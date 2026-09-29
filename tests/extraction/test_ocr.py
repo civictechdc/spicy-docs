@@ -1,5 +1,6 @@
 """OCR backend contract: RapidOCR, AppleVision and MLX accept injected engines, preserve raw detections and
-confidence, convert Apple's bottom-left coordinates to top-left, and refuse partial MLX generation.
+confidence, convert Apple's bottom-left coordinates to top-left, and refuse partial MLX generation; Docling
+converts a rendered page once per converter and refuses a failed conversion.
 """
 
 import sys
@@ -11,7 +12,7 @@ import pytest
 from PIL import Image
 
 from spicy_docs.extraction import Box, ExtractionError, Raster
-from spicy_docs.extraction.ocr import MLX, AppleVision, RapidOCR
+from spicy_docs.extraction.ocr import MLX, AppleVision, Docling, RapidOCR
 
 
 def raster():
@@ -108,3 +109,72 @@ def test_mlx_uses_model_once_passes_image_and_refuses_partial_generation(monkeyp
         with pytest.raises(ExtractionError, match="did not complete") as error:
             backend.recognize(raster())
         assert error.value.details["raw"]["text"] == '<input value="1500.00"/>'
+
+
+@pytest.fixture
+def docling_modules(monkeypatch):
+    """A stand-in docling package: DocumentStream keeps what it was handed, Converter records creations."""
+    made, streams = [], []
+
+    class DocumentStream:
+        def __init__(self, *, name, stream):
+            self.name, self.stream, self._read = name, stream, None
+            streams.append(self)
+
+        def probe(self):
+            data = self.stream.read()
+            self.stream.seek(0)
+            return data
+
+    class Converter:
+        def __init__(self):
+            made.append(self)
+            self.status_name = "SUCCESS"
+            self.markdown, self.document = "# Report\n\n1500.00", {"texts": [{"text": "1500.00"}]}
+
+        def convert(self, source):
+            return SimpleNamespace(
+                status=SimpleNamespace(name=self.status_name),
+                document=SimpleNamespace(
+                    export_to_markdown=lambda: self.markdown, export_to_dict=lambda: self.document
+                ),
+            )
+
+    base_models, converter_module = (
+        ModuleType("docling.datamodel.base_models"),
+        ModuleType("docling.document_converter"),
+    )
+    base_models.DocumentStream = DocumentStream
+    converter_module.DocumentConverter = Converter
+    for name, module in {
+        "docling": ModuleType("docling"),
+        "docling.datamodel": ModuleType("docling.datamodel"),
+        "docling.datamodel.base_models": base_models,
+        "docling.document_converter": converter_module,
+    }.items():
+        monkeypatch.setitem(sys.modules, name, module)
+    return SimpleNamespace(made=made, streams=streams, Converter=Converter)
+
+
+def test_docling_injected_converter_receives_png_and_retains_document(docling_modules):
+    converter = docling_modules.Converter()
+    backend = Docling(converter=converter)
+    result = backend.recognize(raster())
+    assert result.text == "# Report\n\n1500.00"
+    assert result.raw["document"] == {"texts": [{"text": "1500.00"}]}
+    assert result.raw["status"] == "SUCCESS"
+    assert result.configuration["backend"] == "docling" and result.configuration["engine_injected"] is True
+    assert docling_modules.streams[0].name == "page.png"
+    assert docling_modules.streams[0].probe().startswith(b"\x89PNG")
+    assert docling_modules.made == [converter]  # Only the injected instance; a default one is never constructed.
+
+
+def test_docling_default_converter_loads_once_and_failure_is_refused(docling_modules):
+    backend = Docling()
+    for _ in range(2):
+        assert backend.recognize(raster()).text == "# Report\n\n1500.00"
+    assert len(docling_modules.made) == 1
+    docling_modules.made[0].status_name = "FAILURE"
+    with pytest.raises(ExtractionError, match="conversion failed") as error:
+        backend.recognize(raster())
+    assert error.value.details["status"] == "FAILURE"

@@ -29,6 +29,8 @@ pdf-rapidocr = ["rapidocr-onnxruntime>=1.4.4,<2"]
 pdf-apple = ["ocrmac>=1.0.1,<2; sys_platform == 'darwin'"]
 pdf-mlx = ["mlx-vlm==0.7.0; sys_platform == 'darwin' and platform_machine == 'arm64'"]
 pdf-gemini = ["httpx>=0.28,<1"]
+# Docling's own document pipeline (layout model plus OCR) over a rendered page.
+pdf-docling = ["docling>=2,<3"]
 # Structural bill-XML diffing, by the sibling Civic Tech DC engine rather than a
 # copy of it. `sources/congress/bill_tree.py` and `interpretation/section_diff.py`
 # are adapters over it and import nothing when the extra is absent.
