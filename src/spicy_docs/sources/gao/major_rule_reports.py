@@ -10,7 +10,8 @@ title (GAO's heading, ``Agency: Rule``), the product number and GAO's issue date
 
 It is the one GAO listing that reaches back before 2009: GAO-numbered reports from October 2000 on (``GAO-01-...R``),
 and of the OGC-numbered ones before that only OGC-99-12. Its tail also lists GAO products that are not major-rule
-reports; the class rule for them is :func:`collect_major_rule_reports`'s.
+reports, and one legal opinion, so the number decides what a listed page is (:data:`KINDS`). A report the Month in
+Review lists too is one product, its row first: :func:`merge_with_month_in_review` states the precedence.
 
 ``www.gao.gov`` refuses plain clients, so pages come through Zyte, walked by ``listing.py``: one worker, one request
 every 420 seconds (``robots.txt``'s ``Crawl-delay``), under a hard Zyte budget, resuming from its receipts.
@@ -21,7 +22,7 @@ from __future__ import annotations
 
 import argparse
 from collections.abc import Iterable, Sequence
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from html.parser import HTMLParser
 from pathlib import Path
 from typing import Final
@@ -44,6 +45,7 @@ from spicy_docs.sources.gao.listing import (
     walk_command,
     write_items,
 )
+from spicy_docs.sources.gao.month_in_review import MAJOR_RULE_REPORT, GaoListedProduct
 from spicy_docs.sources.gao.native import GaoProductSourceError, gao_product_url
 
 LISTING_URL: Final = "https://www.gao.gov/legal/congressional-review-act/reports-on-major-rules"
@@ -61,6 +63,19 @@ _FIELD_CLASSES: Final = {
     "field--name-field-product-number": "number",
     "field--name-field-issue-date": "published",
 }
+#: A listed page's kind, from its number: the listing names no label, and its tail holds GAO products that are not
+#: major-rule reports, so the number decides, as in the Month in Review.
+#: ``report``: a number GAO gave major-rule reports, ``GAO-`` (October 2000 to February 2017) or ``OGC-``, the
+#: General Counsel's, whose office writes them (before October 2000). A product, on this listing's word.
+REPORT: Final = "report"
+#: ``b-numbered``: a major-rule report from April 2017 by the Month in Review's label, which decides, or a legal
+#: decision (B-286338, a 2000 opinion on whether a charter initiative is a rule). Not a product on this listing's word.
+B_NUMBERED: Final = "b-numbered"
+#: ``other``: another division's number (``AIMD-``, ``GGD-``) or none, a GAO product this listing shows that is no
+#: major-rule report (reviews of federally chartered corporations' audits, a report about major rules). Kept apart.
+OTHER: Final = "other"
+KINDS: Final = (REPORT, B_NUMBERED, OTHER)
+_REPORT_PREFIXES: Final = ("GAO-", "OGC-")
 
 
 @dataclass(frozen=True, slots=True)
@@ -324,6 +339,14 @@ class GaoMajorRuleReport:
     published: str | None
     pages: tuple[int, ...]
 
+    @property
+    def kind(self) -> str:
+        """What the number says this listed page is; see :data:`KINDS`."""
+        number = (self.product_number or "").upper()
+        if number.startswith(_REPORT_PREFIXES):
+            return REPORT
+        return B_NUMBERED if number.startswith("B-") else OTHER
+
 
 @dataclass(frozen=True, slots=True)
 class GaoMajorRuleRun:
@@ -389,11 +412,70 @@ def read_major_rule_run(
     return GaoMajorRuleRun(retained.pages, reports, repeats, SCOPE_KEY in retained.complete_scopes)
 
 
+#: How the Month in Review ends a heading it cut, at about 200 characters; this listing states the heading whole.
+_CUT: Final = "..."
+
+
+def merge_with_month_in_review(
+    listed: Sequence[GaoListedProduct], reports: Sequence[GaoMajorRuleReport]
+) -> tuple[GaoListedProduct, ...]:
+    """GAO's products once each: the Month in Review's, then the major-rule reports only this listing states.
+
+    Precedence. A report both list is the Month in Review's row, which states the label, the release date and the
+    topics this listing lacks. This listing adds only what that row lacks: the whole heading where the Month in
+    Review cut it, and GAO's issue date where the row has none (the Month in Review states only a major-rule report's
+    release date). Its scope key joins the row's scopes. The two must agree on the product number, or it refuses.
+
+    A report only this listing states becomes a product when its number makes it one (:data:`REPORT`), labelled
+    :data:`MAJOR_RULE_REPORT`, titled as listed and dated by its issue date. A B-numbered or other page only this
+    listing states adds nothing: the Month in Review's label decides a B-number.
+    """
+    by_id = {report.product_id: report for report in reports}
+    merged: list[GaoListedProduct] = []
+    for product in listed:
+        report = by_id.get(product.product_id)
+        if report is None:
+            merged.append(product)
+            continue
+        if report.product_number != product.product_number:
+            raise GaoListingSourceError(
+                f"GAO's listings number {product.product_id} {product.product_number} and {report.product_number}"
+            )
+        heading, stem = product.heading, product.heading.removesuffix(_CUT)
+        if heading.endswith(_CUT) and len(report.title) > len(stem) and report.title.startswith(stem):
+            heading = report.title
+        merged.append(
+            replace(
+                product,
+                heading=heading,
+                published=product.published or report.published,
+                scopes=(*product.scopes, SCOPE_KEY),
+            )
+        )
+    seen = {product.product_id for product in listed}
+    merged.extend(
+        GaoListedProduct(
+            report.product_id,
+            report.product_number or "",
+            MAJOR_RULE_REPORT,
+            report.title,
+            report.published,
+            None,
+            (),
+            (SCOPE_KEY,),
+        )
+        for report in reports
+        if report.kind == REPORT and report.product_id not in seen
+    )
+    return tuple(merged)
+
+
 def _read(args: argparse.Namespace) -> int:
     run = read_major_rule_run(args.receipts, args.store)
+    kinds = {kind: sum(report.kind == kind for report in run.reports) for kind in KINDS}
     write_items(
-        (("report", report) for report in run.reports),
-        {"pages": len(run.pages), "reports": len(run.reports), "repeats": run.repeats, "complete": run.complete},
+        ((report.kind, report) for report in run.reports),
+        {"pages": len(run.pages), **kinds, "repeats": run.repeats, "complete": run.complete},
         args.output,
     )
     return 0
@@ -416,9 +498,13 @@ def main(argv: Sequence[str] | None = None) -> int:
 
 
 __all__ = [
+    "B_NUMBERED",
     "DEFAULT_MAX_LAST_PAGE_INDEX",
+    "KINDS",
     "LISTING",
     "LISTING_URL",
+    "OTHER",
+    "REPORT",
     "SCOPE_KEY",
     "GaoMajorRuleEntry",
     "GaoMajorRuleListing",
@@ -427,6 +513,7 @@ __all__ = [
     "GaoMajorRuleRun",
     "collect_major_rule_reports",
     "main",
+    "merge_with_month_in_review",
     "parse_major_rule_page",
     "parser",
     "read_major_rule_run",
