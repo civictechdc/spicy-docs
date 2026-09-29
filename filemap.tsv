@@ -297,6 +297,7 @@ src/spicy_docs/sources/fcc_ecfs_attachments.py	FCC ECFS filing documents: one bo
 src/spicy_docs/sources/fcc_ecfs_capture.py	Durable FCC filing-to-document capture over the existing blob store.	src
 src/spicy_docs/sources/fcc_ecfs_filings.py	Counted FCC filing walks that partition crowded queries by submission timestamp.	src
 src/spicy_docs/sources/fec/__init__.py	Official FEC metadata and separately selected asset acquisition.	src
+src/spicy_docs/sources/fec/agency_profile.py	Bounded agency-report records from one retained FEC FOIA annual XML or Oversight.gov report page.	src
 src/spicy_docs/sources/fec/api_operations.json		config
 src/spicy_docs/sources/fec/assets.py	Select declared equivalent renditions, resolve retained embedded text, and check original prefixes.	src
 src/spicy_docs/sources/fec/audit_profile.py	Publish a complete retained /v1/audit-case/ query using its audit_case_id.	src
@@ -530,6 +531,7 @@ tests/test_fcc_ecfs_capture.py	The FCC operator path replays pinned pages and ke
 tests/test_fcc_ecfs_filings.py	FCC mirror traversal proves bounded leaves and reconciles inclusive timestamp partitions.	test
 tests/test_fec.py	FEC metadata/body separation, source paging and bounded acquisition.	test
 tests/test_fec_agency.py	Legacy report links published by the current FEC agency-report index.	test
+tests/test_fec_agency_profile.py	The retained agency-report profile: pinned originals, complete parsed structures, ordered records, refusals.	test
 tests/test_fec_bulk_dictionary.py	Ordered bulk dictionaries retain the source cells that justify each name.	test
 tests/test_fec_bulk_release.py	Bulk releases count original files and preserve every archive entry.	test
 tests/test_fec_candidate_master.py	The FEC candidate master reader: the bytes it verifies, the header it checks, the rows it keys, and its refusals.	test
