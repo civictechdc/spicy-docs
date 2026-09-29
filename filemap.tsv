@@ -766,6 +766,7 @@ tests/test_fr_doc_number_normalization.py	Cross-parity between the two public Fe
 tests/test_gao_decision_pages.py	A GAO decision page's caption gives the decision's whole B-number list and the day GAO decided it.	test
 tests/test_gao_decisions.py	GAO's outcome for a decision, read from its listing sentence through the closed table (round 5, DRY X1).	test
 tests/test_gao_files.py	GAO report files are selected by product ID and proved by their own bytes.	test
+tests/test_gao_major_rule_reports.py	GAO's Congressional Review Act "Reports on Major Rules" listing is read, walked, re-read and merged once.	test
 tests/test_gao_month_in_review.py	GAO's Month in Review and Annual Index pages are read, walked and re-read as the publisher's own product listing.	test
 tests/test_gao_product_metadata.py	Qualified source heading/date reading does not infer days or accept wrong identities.	test
 tests/test_gao_product_pages_source_native.py	GAO product pages remain exact source evidence, not inferred topic tags.	test

@@ -358,3 +358,8 @@ detail status and its measurement script are in
 Tenth round, 2026-09-28: GAO's Month in Review and Annual Index pages, captured
 through Zyte, are complete and unchanged in their own directory with their own
 table; see [`gao-month-in-review/README.md`](gao-month-in-review/README.md).
+
+Eleventh round, 2026-09-29: GAO's Congressional Review Act "Reports on Major
+Rules" pages, captured through Zyte, are complete and unchanged in their own
+directory with their own table; see
+[`gao-major-rules/README.md`](gao-major-rules/README.md).
