@@ -160,6 +160,34 @@ def test_a_teaser_linking_off_the_product_pages_refuses():
         page(364, body=body)
 
 
+FIRST_TEASER = b'<article class="node node--type-product node--view-mode-teaser-title grid node node--type-product">'
+
+
+@pytest.mark.parametrize(
+    ("old", "new", "message"),
+    [
+        (FIRST_TEASER, b'<article class="node node--type-page">', "teaser that is not a product"),
+        (
+            b'<div class="field field--name-field-product-number',
+            b'<div class="field--name-field-product-number x"></div><div class="field field--name-field-product-number',
+            "repeats its number",
+        ),
+        (
+            (
+                b"<p>Department of Transportation, Federal Aviation Administration: Requirements for "
+                b"Interference-Tolerant Radio Altimeter Systems</p>"
+            ),
+            b"<p> </p>",
+            "teaser 0 lacks a title",
+        ),
+    ],
+)
+def test_a_teaser_gao_did_not_shape_as_a_product_teaser_refuses(old, new, message):
+    assert PAGES[0].count(old) >= 1
+    with pytest.raises(GaoListingSourceError, match=message):
+        page(0, body=PAGES[0].replace(old, new, 1))
+
+
 def test_a_pager_past_the_bound_refuses():
     """A "Load More" whose next page lies past ``max_last_page_index`` is refused rather than walked."""
     with pytest.raises(GaoListingSourceError, match="runs past page index 1"):

@@ -30,6 +30,7 @@ from urllib.parse import unquote
 
 from spicy_docs.reading.markup import HTML_VOID_TAGS, decode_html_page, feed_html
 from spicy_docs.sources.gao.listing import (
+    DEFAULT_MAX_PAGE_BYTES,
     MAX_PAGE_BYTES,
     TRAILING_DUPLICATE_PATH,
     GaoListingMovedError,
@@ -276,7 +277,7 @@ def parse_major_rule_page(
     body: bytes,
     *,
     page_index: int,
-    max_bytes: int = 4 * 1024 * 1024,
+    max_bytes: int = DEFAULT_MAX_PAGE_BYTES,
     max_last_page_index: int = DEFAULT_MAX_LAST_PAGE_INDEX,
     expected_last_page_index: int | None = None,
     expected_page_size: int | None = None,
