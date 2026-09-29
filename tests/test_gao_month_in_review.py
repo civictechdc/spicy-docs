@@ -15,7 +15,7 @@ from urllib.parse import unquote
 import httpx
 import pytest
 
-from spicy_docs.sources.gao import month_in_review
+from spicy_docs.sources.gao import listing, month_in_review
 from spicy_docs.sources.gao.month_in_review import (
     CRAWL_DELAY_SECONDS,
     MAX_BACKOFF_SECONDS,
@@ -417,7 +417,7 @@ def test_the_command_spaces_requests_once_in_the_walk_not_again_in_the_acquirer(
         return 0
 
     monkeypatch.setenv("ZYTE_TOKEN", "test-token-1234567890")
-    monkeypatch.setattr(month_in_review, "walk_listing", capture)
+    monkeypatch.setattr(listing, "walk_listing", capture)
     args = ["walk", "--scope", "2025", "--store", str(tmp_path / "s"), "--receipts", str(tmp_path / "r")]
     assert main([*args, "--max-zyte-requests", "1", "--delay-seconds", "7"]) == 0
     assert seen["spacing_seconds"] == 7 and seen["acquirer"].budget.min_request_interval_seconds == 0
@@ -526,7 +526,7 @@ def test_an_interrupt_stops_the_workers_writes_a_stopped_row_and_propagates(tmp_
             raise KeyboardInterrupt
         return real_join(thread, timeout)
 
-    monkeypatch.setattr(month_in_review.threading.Thread, "join", join)
+    monkeypatch.setattr(threading.Thread, "join", join)
     zyte = FakeZyte(month_site(JUNE, JULY, AUGUST))
     with pytest.raises(KeyboardInterrupt):
         walk(
