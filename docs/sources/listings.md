@@ -15,7 +15,8 @@ zero never establishes absence.
 | GovInfo collection changes | Collection code and `lastModified` start, optional end | `packages` | api.data.gov key |
 | GovInfo package granules | Package identifier | `granules` | api.data.gov key |
 | GAO reports feed | None; about 25 recent products | RSS items | none |
-| GAO Month in Review and Annual Index | A year (probed back to 2009; earlier years untested) or a month; every page of it | Teasers: products once each with their topic headings, B-numbered decisions kept apart | Zyte token (`ZYTE_TOKEN`) |
+| GAO Month in Review and Annual Index | A year (2008 on answers; 2000, 1998 and 1996 answer 404) or a month; every page of it | Teasers: products once each with their topic headings, B-numbered decisions kept apart | Zyte token (`ZYTE_TOKEN`) |
+| GAO Congressional Review Act Reports on Major Rules | None: every page of the one listing | Teasers: each product page once, classed by its number; one row with the Month in Review | Zyte token (`ZYTE_TOKEN`) |
 | LDA lobbying filings | Optional filing year and posted-date window, ordered by `dt_posted` | `results` | optional LDA token |
 | CourtListener search | `type=r` dockets or `type=o` opinion clusters; optional filed window, court, nature of suit, query | `results` | optional CourtListener token |
 | SAM.gov entities | Optional registration status and registration-date window narrow enough for 10,000 records | `entityData` | SAM.gov-issued key |
@@ -473,8 +474,10 @@ are recorded in [decisions](../decisions.md#gaos-own-listing-the-robots-ruling-t
   Zyte budget. The spacing counts from the last contact the receipts record,
   so stopping and resuming never shortens it.
 - **Scopes.** A year page is a calendar year of releases, although its title
-  says "(FY2025)". The walk probed back to 2009; earlier years are untested.
-  The backfill covered 2009-2025 as years plus January-August 2026 as months.
+  says "(FY2025)". The backfill covered 2009-2025 as years plus
+  January-August 2026 as months. Probed 2026-09-29, 2008 answers too (84
+  pages, with a Federal Agency Major Rule Report heading on its last), while
+  2000, 1998 and 1996 answer 404; 2001-2007 are untested.
 - **Shape.** A scope is one Drupal view of 25 teasers per page, paged with
   `?page=N`. Every page must match its scope's first page: title, canonical
   URL, a pager marking the page requested as current, the same last page, and
@@ -586,9 +589,122 @@ workers finish sooner than many workers waiting out long timeouts.
 a walk was asked for but has not finished, started or not, is named
 unfinished. It checks each digest, re-parses each page against its scope's
 first page, and returns the pages with their captures beside the products,
-decisions and others. Offline regressions are in
+decisions and others. The walk, the receipts and the re-read are
+[`sources/gao/listing.py`](../../src/spicy_docs/sources/gao/listing.py)'s,
+shared with the major-rule listing below. Offline regressions are in
 [`test_gao_month_in_review.py`](../../tests/test_gao_month_in_review.py), on
 [complete retained pages](../../tests/fixtures/listings/gao-month-in-review/README.md).
+
+## GAO's Congressional Review Act listing: Reports on Major Rules
+
+GAO lists the reports it makes on major rules under the Congressional Review
+Act (5 U.S.C. 801(a)(2)(A)) at
+`/legal/congressional-review-act/reports-on-major-rules`: "Your search results
+will include any reports on major rules GAO has issued."
+[`sources/gao/major_rule_reports.py`](../../src/spicy_docs/sources/gao/major_rule_reports.py)
+reads it. It is the one GAO listing found that reaches before 2009, so it fills
+`gao_reports`' major-rule reports back to November 2000. Why, and what an
+importer changes, are in
+[decisions](../decisions.md#gaos-major-rule-reports-before-2009-come-from-its-congressional-review-act-listing).
+
+- **Access.** Through Zyte, as the Month in Review. `robots.txt` disallows the
+  CRA rules database's query URLs (`/legal/congressional-review-act/search-database-of-rules?`)
+  but not this page, with or without `?page=`. Its `Crawl-delay: 420` is the
+  default: one request every 420 seconds, about 43 hours for the whole
+  listing. The 2026-10-04 walk ran at a 2-second spacing set by run flag
+  under the owner's standing rulings for GAO's pages (see
+  [decisions](../decisions.md#gaos-major-rule-reports-before-2009-come-from-its-congressional-review-act-listing))
+  and took 16 minutes.
+- **Shape.** One Drupal view of six teasers a page, newest release first,
+  behind an infinite-scroll pager: page N is `?page=%2CN` (the view's pager is
+  element 1). Every page but the last has a "Load More" link to the next; there
+  is no total and no last-page link, and `items_per_page` is ignored. Past the
+  end GAO answers 200 with no view at all, so an empty page is refused, never
+  read as the end: the last page is the one with teasers and no "Load More".
+  A page is the one asked for when its search form's `action` echoes the query
+  requested; the canonical link is the bare URL on every page. Every page
+  before the last must hold the first page's six teasers. The page's own node
+  wraps the view; GAO's theme printed it as a `div` on 2026-09-29 and as an
+  `article` by 2026-10-04, which is the page, not a teaser. Any other
+  `article` outside the view refuses.
+- **What a teaser states.** The product page link, GAO's heading as the title
+  (`Agency: Rule`, with no "Federal Agency Major Rule Report" label), the
+  product number and GAO's issue date ("Published"). Not the release date, the
+  topics, the agency as a field, the RIN or the Federal Register citation.
+  Those last are in each report's letter on its product page, as prose.
+  GAO's issue date is kept as printed: B-338665 reads "Aug 26, 2027".
+- **The number decides what a listed page is.** The tail of the listing holds
+  GAO products that are not major-rule reports and two legal opinions, so:
+  - `GAO-` (November 2000 to February 2017) and `OGC-` (the General
+    Counsel's, whose office writes the reports, before then) are reports: a
+    product, on this listing's word that it is a major-rule report.
+  - A `B-` number is left to the Month in Review, whose label decides it: the
+    B-numbered reports from April 2017 are its products already, and the two
+    before (B-286338, 2000, and B-287557, 2001) are opinions on whether an
+    agency action is a rule.
+  - Any other number (`AIMD-`, `GGD-`) or none is kept apart, named:
+    reviews of federally chartered corporations' audits and a report about
+    major rules.
+- **One row per report, the Month in Review's first.** A report is keyed on
+  the product page it links, as the Month in Review keys it.
+  `merge_with_month_in_review` returns GAO's products once each:
+  - A report both listings state is the Month in Review's row, which carries
+    the label, the release date and the topics. This listing adds only the whole
+    heading where the Month in Review cut it (it ends a long heading "..." at
+    about 200 characters), and its issue date, which the Month in Review never
+    states for a major-rule report. The two must agree on the number, or the
+    merge refuses.
+  - A report only this listing states becomes a Federal Agency Major Rule
+    Report product, titled as listed and dated by its issue date.
+- **A walk that shifts.** At 420 seconds a page the walk takes about 43 hours,
+  and GAO adds a report every few days. A new report enters at the top and
+  pushes every teaser down a place, so the walk reads a page's last teaser again
+  at the top of the next. Reading forward never skips one. The same page with
+  the same fields is one report, counted as a repeat; with differing fields it
+  refuses. A report removed mid-walk would go unseen: the listing states no
+  total to check against.
+
+```sh
+export ZYTE_TOKEN
+uv run --frozen python -m spicy_docs.sources.gao.major_rule_reports walk \
+  --store /persistent/gao-major-rules/blobs \
+  --receipts /persistent/gao-major-rules/receipts.jsonl --max-zyte-requests 400
+uv run --frozen python -m spicy_docs.sources.gao.major_rule_reports read \
+  --store /persistent/gao-major-rules/blobs \
+  --receipts /persistent/gao-major-rules/receipts.jsonl
+```
+
+The walk's receipts, resumption, budget, failure and interrupt rules are the
+Month in Review's above. `read_major_rule_run` returns the verified pages and
+the listed pages once each, with their kind, only once the last page is
+retained. Offline regressions are in
+[`test_gao_major_rule_reports.py`](../../tests/test_gao_major_rule_reports.py),
+on [complete retained pages](../../tests/fixtures/listings/gao-major-rules/README.md).
+
+**What the 2026-10-04 walk holds** (365 pages, one snapshot; receipt
+`corpora/fork-execution-2026-09-21/gao-cra-major-rules/walk-2026-10-04/`,
+`measurement.json`): 2,189 listed pages, none read twice. 1,221 are reports
+(`GAO-` and `OGC-`), 956 B-numbered and 12 other. By GAO's issue date, the
+years only this listing reaches:
+
+| Issued | Reports | Left apart |
+| --- | ---: | --- |
+| 1995-1997 | 0 | 3 other (GGD-95-116R, AIMD-96-31R, AIMD-96-32R) |
+| 1998 | 1 (OGC-99-12) | 1 other (GGD-98-102R, a report about major rules) |
+| 1999 | 0 | 3 other (audit reviews) |
+| 2000 | 12 (from GAO-01-193R, Nov 27) | 5 other (audit reviews), 1 B-numbered (B-286338) |
+| 2001 | 73 | 1 B-numbered (B-287557) |
+| 2002 | 51 | |
+| 2003 | 51 | |
+| 2004 | 61 | |
+| 2005 | 57 | |
+| 2006 | 51 | |
+| 2007 | 61 | |
+| 2008 | 96 | |
+
+From 2009 on, every page it lists is in the Month in Review walk of 2026-09-28
+too, but for seven B-numbered reports issued from 2026-08-31, after that
+walk's last month.
 
 ## Use the routes
 

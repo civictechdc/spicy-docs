@@ -167,6 +167,8 @@ none, measured 2026-09-28 (no major-rule report among the 12,579 rows
 spicy-regs keeps from it, and none in a random 34 of the 3,743 B-numbered
 packages issued 1996-2008, all Comptroller General decisions; receipts in
 `corpora/fork-execution-2026-09-21/gao-month-in-review-review/finish/govinfo/`).
+The next release reads October 2000 to 2008 from GAO's Congressional Review
+Act listing; see [below](#gaos-major-rule-reports-before-2009-come-from-its-congressional-review-act-listing).
 
 **Keys.**
 - A product is keyed on the page the listing links. A GAO number's page is the
@@ -5153,3 +5155,142 @@ readers. `tests/test_body_text_derivation.py` pins the combined implementation;
 `tests/extraction/test_observations.py` checks regional insertion order. The
 version moves so a host's derivation key reflects this change. The default
 body-text PDF path continues to select `NativeText` explicitly.
+
+## GAO's major-rule reports before 2009 come from its Congressional Review Act listing
+
+2026-09-29, finished 2026-10-04, for the next release. The owner ruled on 2026-09-28 that
+`gao_reports` carries every GAO major-rule report, and chose a reader for GAO's
+own Congressional Review Act listing to fill the years before 2009: the Month in
+Review reader reaches 2009 on, and GovInfo holds none from 1996-2008 (entry
+[above](#gaos-own-listing-the-robots-ruling-the-class-rule-and-the-major-rule-exception)).
+[`sources/gao/major_rule_reports.py`](../src/spicy_docs/sources/gao/major_rule_reports.py)
+reads "Reports on Major Rules"; the [guide](sources/listings.md#gaos-congressional-review-act-listing-reports-on-major-rules)
+has its shape. Exploration, the walks, the measurement and the mutation run are
+in `corpora/fork-execution-2026-09-21/gao-cra-major-rules/` (`EXPLORE.md`,
+`walk/` (pages 0-6, 2026-09-29), `walk-2026-10-04/` (the whole listing,
+`measurement.json`), `measure.py`, `mutation_results.json`).
+
+**Access.** `robots.txt` disallows the CRA rules database's query URLs by name,
+not this listing, so it needs no override. The library default keeps its
+420-second `Crawl-delay`, about 43 hours for the 365 pages. The walk of
+2026-10-04 set a 2-second spacing by run flag, under the owner's standing
+rulings for GAO's pages (the Month in Review backfill, 2026-09-28, "zyte in
+parallel"; the decision pages, 2026-10-03, "as fast as possible"), and read the
+whole listing as one snapshot in 16 minutes, 365 Zyte requests.
+
+**GAO's theme moved under the reader.** Between 2026-09-29 and 2026-10-03 GAO's
+pages began printing their own node as an `article` (the decision pages
+captured on 2026-10-03 already do), where they printed a `div`. The reader
+refused that `article` as a teaser outside the listing's view, so the walk's
+first request stopped (`walk-2026-10-04/receipts.jsonl` keeps the refused
+page). The page's own node (`node--type-page node--view-mode-full`) is now the
+page, and any other `article` outside the view still refuses. The Month in
+Review page, a view rather than a node, prints no such wrapper, and its reader
+reads the current page unchanged.
+
+**What it covers.** GAO-numbered major-rule reports from November 2000 (the
+first is GAO-01-193R, issued 2000-11-27) on, and before that only OGC-99-12
+(1998). The CRA's first years, 1996 to
+September 2000, when the General Counsel numbered the reports `OGC-`, are on
+no GAO listing found: the Month in Review's index answers 404 for 1996, 1998
+and 2000 (2008 answers), and GovInfo has none. They stay a gap; see the owner
+question below.
+
+**The number decides, again.** The listing names no label, and its tail
+holds GAO products that are not major-rule reports. `GAO-` and `OGC-` numbers
+are reports, and this listing's word makes them major-rule reports. A `B-`
+number is left to the Month in Review's label: the B-numbered reports from
+April 2017 are its products already, and the two before are legal opinions
+(B-286338, 2000; B-287557, 2001).
+Any other number is kept apart, named.
+
+**One row, the Month in Review's first.** Both listings key a report on its
+product page. Where both state one, the Month in Review's row stands (label,
+release date, topics); this listing fills only its cut heading and its
+missing issue date, and the numbers must agree. A report only this listing
+states joins labelled Federal Agency Major Rule Report and dated by its issue
+date, the one date it states.
+
+**A listing that shifts is read forward.** GAO adds reports while a 43-hour
+walk runs; each pushes the teasers down a place, so a page's last teaser is
+read again on the next. Forward reading never skips one, and a repeat with the
+same fields is one report. The Month in Review's restart-on-move would never
+finish here, so only a changed page size or a "Load More" where the retained
+walk had none counts as a move.
+
+**Shared, not copied.** The paced Zyte walk, its receipts and the digest-checked
+re-read moved from `month_in_review.py` to `sources/gao/listing.py`, with one
+generalisation: a receipt row whose `last_page_index` is null says only that
+another page follows. Month in Review rows always state their last page, so
+its behaviour is unchanged, and every name it exported still imports from it.
+
+**Measured on the whole listing** (the walk of 2026-10-04 against the Month in
+Review walk of 2026-09-28, each re-read and digest-checked by these readers;
+`measure.py`, `walk-2026-10-04/measurement.json` and
+`overlap_disagreements.jsonl`). 2,189 listed pages, none read twice: 1,221
+reports, 956 B-numbered, 12 other.
+
+- Both ways from 2009 on: every one of the Month in Review's 1,654 major-rule
+  reports is listed here with the same number, and every page both list is a
+  Month in Review product labelled Federal Agency Major Rule Report. The seven
+  listed here that the Month in Review walk lacks are B-numbered reports issued
+  2026-08-31 to 2026-10-01, after that walk's last month; they add nothing
+  until a later Month in Review walk labels them.
+- The number rule holds on the whole listing: every GAO-numbered report from
+  2009 to 2017 carries the Month in Review's label, the only B-numbers before
+  2017 are the two opinions, and no report only this listing states is a `-N`
+  twin of a Month in Review product.
+- Titles: 1,329 headings agree; the other 325 are the Month in Review's cut
+  headings, each a prefix of this listing's, which the merge makes whole.
+- Before 2009 the merge adds 514 reports: 1998 1, 2000 12, 2001 73, 2002 51,
+  2003 51, 2004 61, 2005 57, 2006 51, 2007 61, 2008 96. The 12 other pages
+  (AIMD-/GGD-, 1995-2000) stay apart; the handoff's "about fifteen" is 12.
+- Dates are different fields: GAO's issue date here, its release date there.
+  They fall within a month of each other on 1,552 of the 1,654; of the 102 that
+  do not, 90 were issued in 2020-2021, and B-338665's issue date is GAO's typo
+  for 2026 ("Aug 26, 2027").
+
+### What an importer must change
+
+- spicy-regs `sources/gao_listing.py` reads a second walk directory, written
+  by `python -m spicy_docs.sources.gao.major_rule_reports walk`, with
+  `read_major_rule_run(directory / "receipts.jsonl", directory / "blobs")`.
+  It retains each page as evidence (`run.pages`, as the Month in Review's), and
+  reads nothing from a walk whose `complete` is false.
+- It builds `gao_reports` rows from
+  `merge_with_month_in_review(listing_run.products, major_rule_run.reports)`
+  in place of `listing_run.products`: the same `GaoListedProduct` shape, so
+  `listing_rows` needs no other change.
+  - Rows the Month in Review already had keep their values, except the title,
+    made whole where the Month in Review cut it (325 rows), and
+    `published`, now GAO's issue date. `published_date` stays the release date.
+  - Rows only this listing states have `released` null, so `published_date`
+    is GAO's issue date; `topics_json` is `[]`; `product_type` is Federal
+    Agency Major Rule Report; `report_type` is Report. Their `scopes` are
+    `("reports-on-major-rules",)`; a host that wants to tell them apart can
+    give them their own `source` value.
+- `gao_decisions` does not change: the listing's B-numbered pages add
+  nothing, since its newest are major-rule reports the Month in Review's next
+  month will label.
+- The data dictionary's `gao_reports` coverage: major-rule reports from
+  November 2000, not 2009, and the gap from 1996 to November 2000.
+- `walk_listing`, `GaoListingAcquirer`, `GaoListingBudget` and the errors now
+  live in `spicy_docs.sources.gao.listing`; `month_in_review` still exports
+  them, so no import changes.
+
+### Owner questions (recommendation first)
+
+1. **The CRA's first years, 1996 to November 2000, are on no GAO listing
+   found** (OGC-numbered; only OGC-99-12 is listed). Recommendation: accept the
+   gap and state it in the data dictionary now. Reaching them would mean GAO's
+   CRA rules database, whose query URLs `robots.txt` disallows by name; that
+   needs the owner's ruling before even a probe of five requests.
+2. **RIN, Federal Register citation and agency are not listing fields**; they
+   are prose in each report's letter. Recommendation: not now; titles lead with
+   the agency.
+3. **The 12 other pages in the listing's tail** (audit reviews, a report about
+   major rules, two 1996 control reviews) are kept apart, not rows.
+   Recommendation: keep them out.
+4. **Walk spacing** was the fourth question; the owner's standing rulings for
+   GAO's pages answered it, and the walk ran at a run-flag spacing. The library
+   default stays at the crawl delay.
