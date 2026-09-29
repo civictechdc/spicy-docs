@@ -1299,6 +1299,40 @@ def _fec_committee_history_cases() -> list[ShapedCase]:
     return [_case("fec_committee_history", project_committee_master_row(rows[2]), ("C00002592", "2024"))]
 
 
+def _fec_candidate_history_cases() -> list[ShapedCase]:
+    """The retained cn26 sample's first candidate, read and projected; its identity written here."""
+    from rulespec_artifacts import LocalBlobSource
+
+    from spicy_docs.schemas.fec_candidate_history import project_candidate_master_row
+    from spicy_docs.sources.fec.candidate_master import HEADER_URL, candidate_master_url, iter_candidate_master_rows
+
+    folder = FIXTURES / "fec" / "candidate_master"
+    root = Path(tempfile.mkdtemp())
+
+    def retained(name: str, url: str, representation: str) -> dict:
+        raw = (folder / name).read_bytes()
+        digest = hashlib.sha256(raw).hexdigest()
+        (root / "sha256").mkdir(exist_ok=True)
+        (root / "sha256" / digest).write_bytes(raw)
+        return {
+            "requestUrl": url,
+            "observedAt": "2026-09-29T01:00:00+00:00",
+            "responseSha256": f"sha256:{digest}",
+            "byteSize": len(raw),
+            "representation": representation,
+        }
+
+    rows = list(
+        iter_candidate_master_rows(
+            capture=retained("cn26.zip", candidate_master_url(2026), "zip"),
+            header_capture=retained("cn_header_file.csv", HEADER_URL, "opaque"),
+            blob_source=LocalBlobSource(root),
+            cycle=2026,
+        )
+    )
+    return [_case("fec_candidate_history", project_candidate_master_row(rows[0]), ("H0AL01055", "2026"))]
+
+
 # ---------------------------------------------------------------------------
 # The native legal-reference tables: shaped from retained fragments, and as the host published them.
 # ---------------------------------------------------------------------------
@@ -1437,6 +1471,7 @@ def all_cases() -> list[ShapedCase]:
         + _federal_register_cases()
         + _regulations_attribute_cases()
         + _fec_committee_history_cases()
+        + _fec_candidate_history_cases()
         + _native_reference_cases()
     )
     if engine_available():
@@ -1540,6 +1575,7 @@ def test_a_single_column_identity_declares_value_1_and_a_composite_declares_none
         "federal_register": FEDERAL_REGISTER_RECORD_KEY,
         "bill_sections": AT_JOINED_KEY,
         "fec_committee_history": AT_JOINED_KEY,
+        "fec_candidate_history": AT_JOINED_KEY,
         "native_legal_references": AT_JOINED_KEY,
     }
     expected = VALUE_KEY if len(contract.identity) == 1 else declared.get(contract.name)
@@ -1868,6 +1904,7 @@ FILLED_BY: dict[str, tuple[str, ...]] = {
     "document_attributes": ("schemas/regulations_attribute_tables.py",),
     "docket_attributes": ("schemas/regulations_attribute_tables.py",),
     "fec_committee_history": ("schemas/fec_committee_history.py", "sources/fec/committee_master.py"),
+    "fec_candidate_history": ("schemas/fec_candidate_history.py", "sources/fec/candidate_master.py"),
     "comments": ("schemas/regulations.py",),
     # Shaped and read here, with the host's target lookup inside target_candidates_json; ``_evidence`` adds the rows
     # the host published and removes the contracts' own sentences.

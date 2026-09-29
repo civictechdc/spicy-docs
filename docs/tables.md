@@ -90,6 +90,7 @@ column are the contract's.
 | `docket_attributes` | One row per Regulations.gov docket: the attributes the thin dockets table does not carry. | `docket_id` | none | `schemas.regulations_attribute_tables` (`project_docket_attributes`) |
 | `federal_register` | One row per dated Federal Register document: a rule, proposed rule, notice or presidential document. | `document_number`, `publication_date` | none | `schemas.federal_register` (`project_federal_register_document`), plus the host's `rin` |
 | `fec_committee_history` | One row per FEC committee per two-year cycle, as that cycle's bulk committee master states it. | `committee_id`, `cycle` | none | `schemas.fec_committee_history` (`project_committee_master_row`) over `sources.fec.committee_master` |
+| `fec_candidate_history` | One row per FEC candidate per two-year cycle, as that cycle's bulk candidate master states it. | `candidate_id`, `cycle` | none | `schemas.fec_candidate_history` (`project_candidate_master_row`) over `sources.fec.candidate_master` |
 | `native_legal_references` | One scanner observation in one pinned U.S. Code or eCFR XML input: a native href or source credit, or an AUTH or SOURCE note, with every target read from it nested rather than multiplied. | `scope_id`, `input_sha256`, `occurrence_index` | none | `schemas.native_reference_rows`, `interpretation.native_legal_references`, with the host's target lookup |
 | `native_legal_reference_reads` | One row per input scope: its latest complete read of the selected shapes, including a read that found none. | `scope_id` | none | `schemas.native_reference_rows` (`shape_native_reference_read`) |
 
@@ -204,7 +205,7 @@ Python reference DocSpec tests its compiled SQL against. Every contract with a
 one-column identity declares `value/1`, the value itself. A composite declares
 none until it needs one. Then it declares `at-joined/1`: its components in
 contract order, joined by `@`, refused if any is empty or holds `@`. That is
-declared today on `bill_sections`, `fec_committee_history` and
+declared today on `bill_sections`, `fec_committee_history`, `fec_candidate_history` and
 `native_legal_references`. The Federal
 Register keeps its sealed `federal-register-source-record-id/1`, which is the
 same bytes. An entry never changes: a new rule gets a new `name/version`, and
