@@ -99,4 +99,25 @@ that input now remains a regression fixture.
 These readers promote source parsing from research into the provider API.
 Historical research scripts remain dated evidence. Receiving applications still
 need to adopt the package; dataset backfills, Word extraction, recurring refresh,
-immutable release profiles and SpicyRegs rollups have separate completion criteria.
+SpicyRegs rollups have separate completion criteria.
+
+## Seal one retained FEC report
+
+`sources.fec.agency_profile` provides `FEC_AGENCY_REPORT_PROFILE` for the existing
+source-native publisher. Build its scope with `agency_report_scope(capture,
+format="foia-xml")` or `format="oversight-html"`, then pass
+`iter_retained_agency_originals(scope, blob_source=...)` to the publisher. The
+capture pins a complete opaque original by URL, SHA-256, size and observation
+time; the blob source verifies its bytes. No acquisition happens here.
+
+Each release starts with a report record. FOIA element records retain their
+source order; Oversight field, body and asset records retain separate ordinals
+within each list. Their contents are the native readers' complete observations,
+including repeated document candidates. The records' outer ordinal identifies
+their order across the selected report. Linked originals remain unfetched.
+
+The shared release stream uses `application/octet-stream` for the opaque bytes;
+the scope retains the selected format and any captured media type. Scope and
+record/page bounds refuse oversized input. Malformed XML/HTML, Word Flat OPC,
+changed bytes and incomplete replay refuse publication. This profile qualifies
+one explicitly selected original; it does not establish an agency-wide inventory.

@@ -3,18 +3,24 @@
 from __future__ import annotations
 
 import hashlib
+from dataclasses import replace
+from datetime import UTC, datetime
 from io import BytesIO
 from pathlib import Path
 
 import pytest
-from rulespec_artifacts import LocalBlobSource
+from rulespec_artifacts import LocalBlobSource, LocalMemberSource, canonical_json_bytes
 
+from spicy_docs.source_native import SourceNativeReleaseBuild, SourceNativeReleasePublisher, SourceNativeReleaseReader
 from spicy_docs.sources.agency_reports.foia import FoiaReportError
+from spicy_docs.sources.agency_reports.oversight import parse_oversight_report
 from spicy_docs.sources.fec.agency_profile import (
     FEC_AGENCY_REPORT_PROFILE,
     agency_report_scope,
     iter_retained_agency_originals,
 )
+from spicy_docs.storage.blobs import LocalSourceNativeBlobStore
+from tests.releases.fixtures import IMPLEMENTATION_ID, PRODUCER
 
 FIXTURES = Path(__file__).parent / "fixtures" / "agency_reports"
 FOIA_ROOT = "http://leisp.usdoj.gov/niem/FoiaAnnualReport/exchange/1.03"
@@ -70,7 +76,7 @@ def _records(raw: bytes, scope, **stream_kwargs):
             request_key="fec-agency://page/0",
             evidence_ref=scope["capture"]["responseSha256"],
             byte_size=scope["capture"]["byteSize"],
-            media_type="text/xml" if scope["format"] == "foia-xml" else "text/html",
+            media_type="application/octet-stream",
             **stream_kwargs,
         )
     )
@@ -153,7 +159,7 @@ def test_parsing_refuses_a_word_flat_opc_original_and_a_mismatched_stream():
                 request_key="fec-agency://page/0",
                 evidence_ref=scope["capture"]["responseSha256"],
                 byte_size=scope["capture"]["byteSize"] + 1,
-                media_type="text/xml",
+                media_type="application/octet-stream",
             )
         )
 
@@ -177,3 +183,110 @@ def test_the_retained_fixture_parses_end_to_end():
     _, results = _records(raw, scope)
     assert results[0]["record"]["report"]["metadata"]["fiscal_year"]["value"] == "2025"
     assert sum(1 for row in results if row["record"]["kind"] == "foia-element") == len(results) - 1
+
+
+def test_oversight_assets_remain_complete_separate_observations():
+    raw = (FIXTURES / "oversight-data-act.html").read_bytes()
+    scope = agency_report_scope(_capture(raw, OVERSIGHT_URL), format="oversight-html")
+    _, rows = _records(raw, scope)
+    native = parse_oversight_report(raw, url=OVERSIGHT_URL)
+    assert native["assets"]
+    assert [r["record"]["asset"] for r in rows if r["record"]["kind"] == "oversight-asset"] == native["assets"]
+    assert [r["record"]["body"] for r in rows if r["record"]["kind"] == "oversight-body"] == native["bodies"]
+
+
+@pytest.mark.parametrize(
+    "facts",
+    [
+        {"contentLength": "not a length"},
+        {"contentLength": "1", "contentEncoding": "identity"},
+        {"etag": "x" * (2 * 1024**2)},
+    ],
+)
+def test_oversight_capture_uses_the_shared_completeness_and_metadata_bounds(facts):
+    with pytest.raises(ValueError):
+        agency_report_scope({**_capture(OVERSIGHT_BODY, OVERSIGHT_URL), **facts}, format="oversight-html")
+
+
+def test_oversized_input_refuses_before_opening_the_blob():
+    with pytest.raises(ValueError, match="decoded byte bound"):
+        agency_report_scope(_capture(OVERSIGHT_BODY, OVERSIGHT_URL), format="oversight-html", max_decoded_bytes=1)
+
+
+@pytest.mark.parametrize("changed", [FOIA_BODY[:-1], FOIA_BODY.replace(b"2025", b"2024")])
+def test_changed_bytes_refuse_even_when_the_stream_coordinates_match(changed):
+    scope = agency_report_scope(_capture(FOIA_BODY, "https://www.fec.gov/files/foia.xml"), format="foia-xml")
+    with pytest.raises(ValueError, match="bytes differ"):
+        _records(changed, scope)
+
+
+def _publish(tmp_path, raw, *, format="foia-xml", profile=FEC_AGENCY_REPORT_PROFILE, **options):
+    url = OVERSIGHT_URL if format == "oversight-html" else "https://www.fec.gov/files/foia.xml"
+    scope = agency_report_scope(_capture(raw, url), format=format, max_records_per_page=3, **options)
+    output = LocalSourceNativeBlobStore(tmp_path / "output")
+    release = SourceNativeReleasePublisher(
+        profile, blob_store=output, clock=lambda: datetime(2026, 9, 30, tzinfo=UTC)
+    ).publish(
+        iter_retained_agency_originals(scope, blob_source=_store(tmp_path / "input", raw)),
+        build=SourceNativeReleaseBuild(query_scope=scope, producer=PRODUCER, started_at="2026-09-29T00:00:00Z"),
+        destination=tmp_path / "release",
+    )
+    return SourceNativeReleaseReader(
+        LocalMemberSource(release.root),
+        blob_source=output,
+        profile=profile,
+        expected_pin=release.artifact.pin,
+        accepted_verifier_implementation_ids=frozenset({IMPLEMENTATION_ID}),
+    )
+
+
+@pytest.mark.parametrize(
+    "format,filename", [("foia-xml", "foia-fec-2025.xml"), ("oversight-html", "oversight-data-act.html")]
+)
+def test_complete_native_inputs_publish_and_replay_with_exact_evidence(tmp_path, format, filename):
+    raw = (FIXTURES / filename).read_bytes()
+    reader = _publish(tmp_path, raw, format=format)
+    rows = [r["record"] for r in reader.iter_records()]
+    scope = reader.collection_outcome["requestedScope"]
+    _, expected = _records(raw, scope)
+    assert rows == expected
+    assert reader.collection_outcome["acquisitionEvidenceCount"] == 1
+    assert reader.collection_outcome["failedRecordCount"] == 0
+    assert b"".join(reader.iter_evidence(_digest(raw))) == raw
+
+
+@pytest.mark.parametrize("damage", ["missing", "extra", "late-error"])
+def test_replay_refusals_never_leave_a_partial_release(tmp_path, damage):
+    calls = 0
+
+    def parser(stream, **kwargs):
+        nonlocal calls
+        calls += 1
+        for page in FEC_AGENCY_REPORT_PROFILE.parse_file_stream(stream, **kwargs):
+            if calls == 2 and damage == "missing" and page["page"] == 1:
+                return
+            yield page
+        if calls == 2 and damage == "extra":
+            yield page
+        if calls == 2 and damage == "late-error":
+            raise ValueError("late parse refusal")
+
+    with pytest.raises(ValueError):
+        _publish(tmp_path, FOIA_BODY, profile=replace(FEC_AGENCY_REPORT_PROFILE, parse_file_stream=parser))
+    assert calls == 2
+    assert not (tmp_path / "release").exists()
+
+
+def test_serialized_pages_and_records_respect_byte_bounds(tmp_path):
+    from spicy_docs.sources.fec.agency_profile import MAX_PAGE_BYTES
+
+    raw = FOIA_BODY.replace(
+        b"</r:FoiaAnnualReport>", (b"<f:Extra>" + b"x" * 100000 + b"</f:Extra>") * 12 + b"</r:FoiaAnnualReport>"
+    )
+    scope = agency_report_scope(_capture(raw, "https://www.fec.gov/files/foia.xml"), format="foia-xml")
+    pages, _ = _records(raw, scope)
+    assert len(pages) > 1
+    assert all(len(canonical_json_bytes(page)) <= MAX_PAGE_BYTES for page in pages)
+    with pytest.raises(ValueError, match="record exceeds"):
+        _publish(tmp_path, raw, max_record_bytes=4096)
+    assert not (tmp_path / "release").exists()

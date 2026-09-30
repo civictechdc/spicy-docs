@@ -30,19 +30,8 @@ SCOPE_ID = "fec-retained-agency-reports"
 MAX_PAGE_BYTES = 1024**2
 MAX_RECORD_BYTES = 128 * 1024
 MAX_DECODED_BYTES = 64 * 1024**2
-#: Oversights's own public report host; the HTML parser re-checks the /reports/ path shape.
+#: Oversight's own public report host; the HTML parser re-checks the /reports/ path shape.
 OVERSIGHT_URL_PREFIX = "https://www.oversight.gov/reports/"
-#: The optional capture facts an original may carry, mirroring ``sources.fec.originals``.
-_OPTIONAL_CAPTURE_FIELDS = {
-    "resolvedUrl",
-    "mediaType",
-    "via",
-    "etag",
-    "lastModified",
-    "contentEncoding",
-    "contentLength",
-    "objectKey",
-}
 
 
 def _oversight_url(url: object) -> str:
@@ -65,33 +54,11 @@ def _oversight_url(url: object) -> str:
 
 def _oversight_capture(capture: Mapping) -> dict:
     """Validate one retained Oversight page capture: the digest/size/time rules of an FEC original, its own host."""
-    from datetime import datetime
-    from re import fullmatch as _fullmatch
-
-    required = {"requestUrl", "observedAt", "responseSha256", "byteSize", "representation"}
-    if not isinstance(capture, Mapping) or not required <= set(capture) <= required | _OPTIONAL_CAPTURE_FIELDS:
-        raise ValueError("Oversight report capture fields differ")
-    value = dict(capture)
-    _oversight_url(value["requestUrl"])
+    value = original_capture(capture, validate_url=_oversight_url)
     if "resolvedUrl" in value and value["resolvedUrl"] != value["requestUrl"]:
         raise ValueError("Oversight report capture resolved to a different request")
     if value["representation"] != "opaque":
         raise ValueError("Oversight report page is not an opaque original")
-    if type(value["byteSize"]) is not int or not 0 < value["byteSize"] <= MAX_FILE_BYTES:
-        raise ValueError("Oversight report original size exceeds its bound")
-    if (
-        not isinstance(value["responseSha256"], str)
-        or _fullmatch(r"sha256:[0-9a-f]{64}", value["responseSha256"]) is None
-    ):
-        raise ValueError("Oversight report original digest is invalid")
-    try:
-        instant = datetime.fromisoformat(value["observedAt"])
-    except (TypeError, ValueError) as error:
-        raise ValueError("Oversight report observation time is invalid") from error
-    if instant.utcoffset() is None:
-        raise ValueError("Oversight report observation time must include a timezone")
-    if any(not isinstance(value[field], str) for field in _OPTIONAL_CAPTURE_FIELDS if field in value):
-        raise ValueError("Oversight report optional capture facts must be source strings")
     return value
 
 
@@ -120,6 +87,8 @@ def agency_report_scope(
     ):
         if type(value) is not int or not 1 <= value <= maximum:
             raise ValueError("FEC agency report parsing bound is invalid")
+    if capture["byteSize"] > max_decoded_bytes:
+        raise ValueError("FEC agency report exceeds its decoded byte bound")
     return {
         "capture": capture,
         "format": format,
@@ -147,7 +116,8 @@ def _key(index):
 
 def iter_retained_agency_originals(scope, *, blob_source):
     """Yield the scope's one selected original as a single blob page."""
-    capture = _scope(scope)["capture"]
+    scope = _scope(scope)
+    capture = scope["capture"]
     yield SourceNativeBlobPage(
         0,
         0,
@@ -155,40 +125,29 @@ def iter_retained_agency_originals(scope, *, blob_source):
         capture["responseSha256"],
         capture["byteSize"],
         blob_source,
-        "text/xml" if _scope(scope)["format"] == "foia-xml" else "text/html",
+        "application/octet-stream",
     )
 
 
-def _foia_records(stream, scope):
-    from spicy_docs.sources.fec.delimited import selected_stream
-
-    with selected_stream(
-        stream, capture=scope["capture"], member=None, max_members=1, max_decoded_bytes=scope["max_decoded_bytes"]
-    ) as (decoded, _, _digest):
-        raw = decoded.read(scope["max_decoded_bytes"] + 1)
-        if len(raw) > scope["max_decoded_bytes"] or decoded.read(1):
-            raise ValueError("FEC agency report exceeds its decoded byte bound")
-        parsed = parse_foia_annual_report(raw)
+def _records(stream, scope):
+    capture = scope["capture"]
+    raw = stream.read(scope["max_decoded_bytes"] + 1)
+    if len(raw) != capture["byteSize"] or "sha256:" + hashlib.sha256(raw).hexdigest() != capture["responseSha256"]:
+        raise ValueError("FEC agency report bytes differ from the selected capture")
+    if scope["format"] == "foia-xml":
+        parsed = parse_foia_annual_report(raw, max_bytes=scope["max_decoded_bytes"])
         yield {"kind": "foia-report", "report": {"source": parsed["source"], "metadata": parsed["metadata"]}}
         for ordinal, element in enumerate(parsed["elements"]):
             yield {"kind": "foia-element", "ordinal_in_report": ordinal, "element": element}
-
-
-def _oversight_records(stream, scope):
-    from spicy_docs.sources.fec.delimited import selected_stream
-
-    with selected_stream(
-        stream, capture=scope["capture"], member=None, max_members=1, max_decoded_bytes=scope["max_decoded_bytes"]
-    ) as (decoded, _, _digest):
-        raw = decoded.read(scope["max_decoded_bytes"] + 1)
-        if len(raw) > scope["max_decoded_bytes"] or decoded.read(1):
-            raise ValueError("FEC agency report exceeds its decoded byte bound")
-        parsed = parse_oversight_report(raw, url=scope["capture"]["requestUrl"])
+    else:
+        parsed = parse_oversight_report(raw, url=capture["requestUrl"], max_bytes=scope["max_decoded_bytes"])
         yield {"kind": "oversight-report", "report": {"source": parsed["source"], "metadata": parsed["metadata"]}}
         for ordinal, field in enumerate(parsed["metadata"]["fields"]):
             yield {"kind": "oversight-field", "ordinal_in_report": ordinal, "field": field}
         for ordinal, body in enumerate(parsed["bodies"]):
             yield {"kind": "oversight-body", "ordinal_in_report": ordinal, "body": body}
+        for ordinal, asset in enumerate(parsed["assets"]):
+            yield {"kind": "oversight-asset", "ordinal_in_report": ordinal, "asset": asset}
 
 
 def _page(index, rows, *, terminal):
@@ -198,7 +157,7 @@ def _page(index, rows, *, terminal):
 def _parse_file(stream, *, query_scope, request_key, evidence_ref, byte_size, media_type):
     scope = query_scope
     capture = scope["capture"]
-    expected_media = "text/xml" if scope["format"] == "foia-xml" else "text/html"
+    expected_media = "application/octet-stream"
     if (request_key, evidence_ref, byte_size, media_type) != (
         _key(0),
         capture["responseSha256"],
@@ -206,7 +165,7 @@ def _parse_file(stream, *, query_scope, request_key, evidence_ref, byte_size, me
         expected_media,
     ):
         raise ValueError("FEC agency original differs from its selected capture")
-    records = _foia_records(stream, scope) if scope["format"] == "foia-xml" else _oversight_records(stream, scope)
+    records = _records(stream, scope)
     page, rows, size = 0, [], 0
     for ordinal, parsed in enumerate(records):
         row = {
@@ -317,7 +276,7 @@ FEC_AGENCY_REPORT_PROFILE = SourceNativeProfile(
         "coverageLimits": [
             "One selected retained original; no complete agency-report population or archive-wide coverage.",
             "FOIA annual reports keep every XML element, association and namespace declaration literally.",
-            "Oversight report pages keep every field, body and recommendation section with source positions.",
+            "Oversight pages keep every field, body, recommendation section and declared asset with source positions.",
             "No field is interpreted, aggregated or linked; linked document originals are never fetched.",
             "Word Flat OPC remains an acquired document with an explicit native-parser refusal.",
         ],

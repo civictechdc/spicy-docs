@@ -23,8 +23,8 @@ _OPTIONAL_FIELDS = {
 }
 
 
-def original_capture(capture):
-    """Validate one retained original capture's URL, digest, size, timezone and representation, returning a copy."""
+def original_capture(capture, *, validate_url=official_url):
+    """Validate retained capture facts; callers may supply another publisher's URL validator."""
     if not isinstance(capture, Mapping) or not _REQUIRED <= set(capture) <= _REQUIRED | _OPTIONAL_FIELDS:
         raise ValueError("FEC original capture fields differ")
     value = dict(capture)
@@ -32,7 +32,7 @@ def original_capture(capture):
         if name in value:
             if not isinstance(value[name], str) or len(value[name]) > 16 * 1024:
                 raise ValueError("FEC original URL must be bounded text")
-            official_url(value[name])
+            validate_url(value[name])
     if value["representation"] not in ("zip", "opaque"):
         raise ValueError("FEC representation must be explicitly zip or opaque")
     if type(value["byteSize"]) is not int or not 0 < value["byteSize"] <= MAX_FILE_BYTES:
