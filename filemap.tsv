@@ -49,6 +49,7 @@ docs/sources/ecfr-authority.md	eCFR authority metadata	doc
 docs/sources/fcc-ecfs-attachments.md	Capture FCC ECFS filing documents, and backfill the filings that declare them	doc
 docs/sources/fec-bulk.md	Publish retained FEC bulk originals	doc
 docs/sources/fec-filing-fields.md	Label retained FEC filing fields	doc
+docs/sources/fec-postgres.md	Retained FEC PostgreSQL rows	doc
 docs/sources/fec-rows.md	Publish rows from retained FEC originals	doc
 docs/sources/fec.md	Acquire official FEC data	doc
 docs/sources/federal-register-body-sources.md	Federal Register body sources and acquisition	doc
@@ -246,10 +247,12 @@ src/spicy_docs/source_native/store.py	Current source-native blob-store API; stor
 src/spicy_docs/sources/__init__.py	Acquisition readers included in the spicy-docs source-native layer.	src
 src/spicy_docs/sources/administration_policy.py	Read commit-pinned community administration-policy metadata and its archived PDFs.	src
 src/spicy_docs/sources/agency_reports/__init__.py	Agency accountability report readers: FOIA annual reports, Oversight.gov pages and archived IG metadata.	src
+src/spicy_docs/sources/agency_reports/flat_opc.py	Literal Word Flat OPC parts and text tokens; distinct from native FOIA report statistics.	src
 src/spicy_docs/sources/agency_reports/foia.py	Read retained native NIEM FOIA annual reports; no fetching or statistical interpretation.	src
 src/spicy_docs/sources/agency_reports/inspectors_general.py	Read retained unitedstates/inspectors-general report metadata without fetching files.	src
 src/spicy_docs/sources/agency_reports/oversight.py	Read retained Oversight.gov report fields; originals and body text stay separate.	src
 src/spicy_docs/sources/agency_reports/report_blocks.py	Split committee-report text into header-led blocks; a pure, dependency-free port of BillTrax's report-parser.ts.	src
+src/spicy_docs/sources/agency_reports/xml_elements.py	Literal XML element observations shared by agency report and document readers.	src
 src/spicy_docs/sources/base.py	Base interface for acquisition readers.	src
 src/spicy_docs/sources/cbo.py	CBO cost estimates: the per-Congress XML feeds, and what the bot wall refuses.	src
 src/spicy_docs/sources/cfr/__init__.py	Source identities, locators and offline CFR/eCFR response validation.	src
@@ -299,6 +302,7 @@ src/spicy_docs/sources/fcc_ecfs_attachments.py	FCC ECFS filing documents: one bo
 src/spicy_docs/sources/fcc_ecfs_capture.py	Durable FCC filing-to-document capture over the existing blob store.	src
 src/spicy_docs/sources/fcc_ecfs_filings.py	Counted FCC filing walks that partition crowded queries by submission timestamp.	src
 src/spicy_docs/sources/fec/__init__.py	Official FEC metadata and separately selected asset acquisition.	src
+src/spicy_docs/sources/fec/agency_document_profile.py	Additional retained agency document representations, keeping existing native-report release pins stable.	src
 src/spicy_docs/sources/fec/agency_profile.py	Bounded agency-report records from one retained FEC FOIA annual XML or Oversight.gov report page.	src
 src/spicy_docs/sources/fec/api_operations.json		config
 src/spicy_docs/sources/fec/assets.py	Select declared equivalent renditions, resolve retained embedded text, and check original prefixes.	src
@@ -311,6 +315,7 @@ src/spicy_docs/sources/fec/catalog.py	Small, source-owned route declarations; no
 src/spicy_docs/sources/fec/client.py	Official FEC raw metadata readers and independently selected asset transfers.	src
 src/spicy_docs/sources/fec/committee_master.py	The FEC committee master: one row per committee per two-year cycle, from the bulk ``cm<yy>.zip`` files.	src
 src/spicy_docs/sources/fec/delimited.py	One FEC original or selected ZIP member, decoded and split into literal delimited rows with byte coordinates.	src
+src/spicy_docs/sources/fec/document_profile.py	Retained PDF page text and API response observations, without a traversal-completeness claim.	src
 src/spicy_docs/sources/fec/field_layouts.json		config
 src/spicy_docs/sources/fec/filing_profile.py	Publish one pinned, complete OpenFEC processed-filings query observation.	src
 src/spicy_docs/sources/fec/filings.py	Offline positional filing records, separate from financial field mappings.	src
@@ -320,6 +325,8 @@ src/spicy_docs/sources/fec/master.py	Shared complete-header and literal-row read
 src/spicy_docs/sources/fec/metadata.py	Pure FEC metadata parsing; linked bodies are never fetched by these functions.	src
 src/spicy_docs/sources/fec/official_sources.json		config
 src/spicy_docs/sources/fec/originals.py	Shared validation of retained original capture facts, without format inference.	src
+src/spicy_docs/sources/fec/postgres.py	Decode one retained FEC committee-history archive through PostgreSQL's pg_restore.	src
+src/spicy_docs/sources/fec/postgres_profile.py	Replay retained FEC PostgreSQL originals as bounded native COPY observations.	src
 src/spicy_docs/sources/fec/profile.py	Publish retained, explicitly selected OpenFEC committee census responses.	src
 src/spicy_docs/sources/fec/query_profile.py	Shared publication wiring for source-specific retained OpenFEC queries.	src
 src/spicy_docs/sources/fec/retained.py	Bounded retained JSON pages shared by FEC release profiles.	src
@@ -536,18 +543,22 @@ tests/test_fcc_ecfs_capture.py	The FCC operator path replays pinned pages and ke
 tests/test_fcc_ecfs_filings.py	FCC mirror traversal proves bounded leaves and reconciles inclusive timestamp partitions.	test
 tests/test_fec.py	FEC metadata/body separation, source paging and bounded acquisition.	test
 tests/test_fec_agency.py	Legacy report links published by the current FEC agency-report index.	test
+tests/test_fec_agency_documents.py	Distinct retained Word and archived native agency representations use the existing release lifecycle.	test
 tests/test_fec_agency_profile.py	The retained agency-report profile: pinned originals, complete parsed structures, ordered records, refusals.	test
+tests/test_fec_archive_session.py	An archive session reuses verified metadata, never trust in a path or claimed digest.	test
 tests/test_fec_bulk_dictionary.py	Ordered bulk dictionaries retain the source cells that justify each name.	test
 tests/test_fec_bulk_release.py	Bulk releases count original files and preserve every archive entry.	test
 tests/test_fec_candidate_master.py	The FEC candidate master reader: the bytes it verifies, the header it checks, the rows it keys, and its refusals.	test
 tests/test_fec_candidate_release.py	Candidate-query publication preserves exact scope and source observations.	test
 tests/test_fec_committee_master.py	The FEC committee master reader: the bytes it verifies, the header it checks, the rows it keys, and its refusals.	test
+tests/test_fec_documents.py	Retained originals expose usable bodies without promising whole-query or visual completeness.	test
 tests/test_fec_filing_release.py	Selected filing-query publication preserves observations and source evidence.	test
 tests/test_fec_filings.py	Literal filing syntax and source coordinates; fixtures are not valid reports.	test
 tests/test_fec_financial_history_example.py	Known-answer bounds, refusal and resume controls for the financial-history example.	test
 tests/test_fec_layouts.py	Known source drift and independent XLSX-cell replay for literal filing labels.	test
 tests/test_fec_legal_audit_release.py	Legal offsets and audit pages retain source identity, scope and raw evidence.	test
 tests/test_fec_legal_year_example.py	Known-answer metadata, source-loss, refusal and resume controls for the AO example.	test
+tests/test_fec_postgres.py	Native PostgreSQL COPY fidelity, deterministic decoder pins and refusal-before-release.	test
 tests/test_fec_release.py	A retained census releases only replayable, explicitly pinned observations.	test
 tests/test_fec_row_release.py	Whole-stream replay, exact positional values, bounded pages and stream lifetime.	test
 tests/test_federal_register_body_example.py	The offline example keeps exact XML and every response used for fallback.	test

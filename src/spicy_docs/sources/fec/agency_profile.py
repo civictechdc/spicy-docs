@@ -165,15 +165,21 @@ def _parse_file(stream, *, query_scope, request_key, evidence_ref, byte_size, me
         expected_media,
     ):
         raise ValueError("FEC agency original differs from its selected capture")
-    records = _records(stream, scope)
+    yield from _record_pages(_records(stream, scope), scope=scope, evidence_ref=evidence_ref)
+
+
+def _record_pages(records, *, scope, evidence_ref, identity_prefix=None, member=None):
+    """Bound the complete serialization of ordered agency records for both retained profiles."""
     page, rows, size = 0, [], 0
     for ordinal, parsed in enumerate(records):
         row = {
-            "id": f"{evidence_ref}/{ordinal:020d}",
+            "id": f"{identity_prefix or evidence_ref}/{ordinal:020d}",
             "ordinal": ordinal,
             "format": scope["format"],
             "record": parsed,
         }
+        if member is not None:
+            row["member"] = member
         row_size = len(canonical_json_bytes(row))
         overhead = len(canonical_json_bytes(_page(page, [], terminal=False)))
         if overhead + row_size > MAX_PAGE_BYTES or row_size > scope["max_record_bytes"]:

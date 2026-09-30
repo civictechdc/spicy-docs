@@ -64,7 +64,7 @@
 - [Agency scraper completion plan](research/agency-scraper-completion-2026-09-24.md): bounded live qualification, remaining source access and coverage work, and acceptance checks for durable acquisition and release verification.
 - [Fetcher formats](fetcher-formats.md): current inputs and XML/JSON opportunities.
 - [Source-field references](source-reference.md) · [Documented-value drift](source-domain-drift.md)
-- [FEC acquisition](sources/fec.md): official JSON/XML metadata and separate originals · [bulk originals](sources/fec-bulk.md) · [positional rows](sources/fec-rows.md) · [filing fields](sources/fec-filing-fields.md).
+- [FEC acquisition](sources/fec.md): official JSON/XML metadata and separate originals · [bulk originals](sources/fec-bulk.md) · [positional rows](sources/fec-rows.md) · [PostgreSQL rows](sources/fec-postgres.md) · [filing fields](sources/fec-filing-fields.md).
 - [CBO cost estimates](research/cbo-cost-estimate-routes-2026-09-20.md): the routes to the estimate index and text that do not depend on beating cbo.gov's wall · [what landed](research/cbo-cost-estimates-build-2026-09-20.md), re-derived offline from the retained bytes.
 - [Remaining data and delivery gaps](research/remaining-gaps-2026-09-21.md): current cross-repository backlog, evidence, priorities and completion checks after validation, repairs and fork setup.
 - [FEC research and integration handoff](research/fec-data-2026-09-11.md): inventory, bulk acquisition plan and retained evidence.

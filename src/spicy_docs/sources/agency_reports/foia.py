@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import hashlib
 
-from spicy_docs.reading.xml import scan_xml
+from spicy_docs.sources.agency_reports.xml_elements import xml_elements
 
 _EXCHANGE = "http://leisp.usdoj.gov/niem/FoiaAnnualReport/exchange/"
 _EXTENSION = "http://leisp.usdoj.gov/niem/FoiaAnnualReport/extension/"
@@ -30,66 +30,26 @@ def parse_foia_annual_report(body: bytes, *, max_bytes: int = 4 * 1024**2, max_e
     """
     if type(max_elements) is not int or max_elements <= 0:
         raise FoiaReportError("max_elements must be a positive integer")
-    rows: list[dict] = []
-    stack: list[dict] = []
-    declarations: dict[str, str] = {}
     version = ""
 
-    def start(tag: str, attributes: dict[str, str]) -> None:
+    def validate_root(tag):
         nonlocal version
-        if len(rows) >= max_elements:
-            raise FoiaReportError("FOIA annual report exceeds max_elements")
-        parent = stack[-1] if stack else None
-        if parent is None:
-            if tag == _WORD:
-                raise FoiaReportError("Word Flat OPC is not native FOIA data; retain it for document processing")
-            version = next((v for v in ("1.02", "1.03") if tag == f"{{{_EXCHANGE}{v}}}FoiaAnnualReport"), "")
-            if not version:
-                raise FoiaReportError("FOIA annual report has an unsupported root or namespace")
-        path = [] if parent is None else [*rows[parent["index"]]["child_indices"], parent["children"]]
-        if parent is not None:
-            parent["children"] += 1
-        index = len(rows)
-        rows.append(
-            {
-                "child_indices": path,
-                "parent": None if parent is None else parent["index"],
-                "tag": tag,
-                "attributes": attributes,
-                "namespace_declarations": dict(declarations),
-                "text": [],
-                "tail": [],
-            }
-        )
-        declarations.clear()
-        stack.append({"index": index, "children": 0, "last_child": None})
+        if tag == _WORD:
+            raise FoiaReportError("Word Flat OPC is not native FOIA data; retain it for document processing")
+        version = next((v for v in ("1.02", "1.03") if tag == f"{{{_EXCHANGE}{v}}}FoiaAnnualReport"), "")
+        if not version:
+            raise FoiaReportError("FOIA annual report has an unsupported root or namespace")
 
-    def end(_tag: str) -> None:
-        frame = stack.pop()
-        if stack:
-            stack[-1]["last_child"] = frame["index"]
-
-    def data(text: str) -> None:
-        if stack:
-            frame = stack[-1]
-            child = frame["last_child"]
-            rows[frame["index"] if child is None else child]["text" if child is None else "tail"].append(text)
-
-    scan_xml(
+    rows = xml_elements(
         body,
-        start=start,
-        end=end,
-        data=data,
-        namespace=declarations.__setitem__,
         max_bytes=max_bytes,
-        max_depth=64,
+        max_elements=max_elements,
         error_type=FoiaReportError,
         label="FOIA annual report",
+        validate_root=validate_root,
     )
     children: dict[int | None, list[int]] = {}
     for index, row in enumerate(rows):
-        for key in ("text", "tail"):
-            row[key] = "".join(row[key]) if row[key] else None
         children.setdefault(row["parent"], []).append(index)
 
     def fields(parent: int, name: str) -> list[dict]:

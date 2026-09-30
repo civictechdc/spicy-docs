@@ -158,29 +158,38 @@ def _parse_file(stream, *, query_scope, request_key, evidence_ref, byte_size, me
                 max_record_bytes=scope["max_record_bytes"],
             )
         )
-        page, rows, size = 0, [], 0
-        for ordinal, parsed in enumerate(records):
-            member_id = "original" if member is None else str(member["ordinal"])
-            row = {
-                "id": f"{evidence_ref}/{member_id}/{ordinal:020d}",
-                "ordinal": ordinal,
-                "member": member,
-                "record": parsed,
-            }
-            row_size = len(canonical_json_bytes(row))
+        yield from row_pages(
+            records,
+            evidence_ref=evidence_ref,
+            member=member,
+            max_records_per_page=scope["max_records_per_page"],
+        )
+
+
+def row_pages(records, *, evidence_ref, member, max_records_per_page):
+    """Pack native records with stable coordinates and the shared positional page bounds."""
+    page, rows, size = 0, [], 0
+    overhead = len(canonical_json_bytes(_page(page, [], terminal=False)))
+    for ordinal, parsed in enumerate(records):
+        member_id = "original" if member is None else str(member["ordinal"])
+        row = {
+            "id": f"{evidence_ref}/{member_id}/{ordinal:020d}",
+            "ordinal": ordinal,
+            "member": member,
+            "record": parsed,
+        }
+        row_size = len(canonical_json_bytes(row))
+        if overhead + row_size > MAX_PAGE_BYTES:
+            raise ValueError("FEC parsed record exceeds its page byte bound")
+        if rows and (len(rows) == max_records_per_page or overhead + size + row_size + len(rows) > MAX_PAGE_BYTES):
+            yield _page(page, rows, terminal=False)
+            page, rows, size = page + 1, [], 0
             overhead = len(canonical_json_bytes(_page(page, [], terminal=False)))
             if overhead + row_size > MAX_PAGE_BYTES:
                 raise ValueError("FEC parsed record exceeds its page byte bound")
-            if rows and (
-                len(rows) == scope["max_records_per_page"] or overhead + size + row_size + len(rows) > MAX_PAGE_BYTES
-            ):
-                yield _page(page, rows, terminal=False)
-                page, rows, size = page + 1, [], 0
-                if len(canonical_json_bytes(_page(page, [], terminal=False))) + row_size > MAX_PAGE_BYTES:
-                    raise ValueError("FEC parsed record exceeds its page byte bound")
-            rows.append(row)
-            size += row_size
-        yield _page(page, rows, terminal=True)
+        rows.append(row)
+        size += row_size
+    yield _page(page, rows, terminal=True)
 
 
 @dataclass

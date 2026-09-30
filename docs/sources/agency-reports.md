@@ -121,3 +121,49 @@ the scope retains the selected format and any captured media type. Scope and
 record/page bounds refuse oversized input. Malformed XML/HTML, Word Flat OPC,
 changed bytes and incomplete replay refuse publication. This profile qualifies
 one explicitly selected original; it does not establish an agency-wide inventory.
+
+## Retained FOIA.gov archives and Word packages
+
+`sources.fec.agency_document_profile` provides the separate
+`FEC_AGENCY_DOCUMENT_PROFILE`. Existing native-report releases keep their original
+schema and pins. Use `agency_document_scope(capture, format="foia-zip-member",
+member={"ordinal": ..., "name": ...})` for one explicitly selected FEC report in
+a retained `www.foia.gov` ZIP. The existing ZIP reader verifies every member's
+bytes within the declared decoding bound before parsing the exact selected
+member with `parse_foia_annual_report`. The report retains the original archive
+hash, selected member ordinal/name and decoded report hash; record IDs include
+the member ordinal. Other agencies' members remain inventory observations.
+
+Use `format="word-flat-opc"` for a distinct FEC Word XML package. The native FOIA
+reader continues to refuse it. `sources.agency_reports.flat_opc.parse_word_flat_opc`
+uses the existing bounded XML scanner, preserving every element, attribute,
+namespace declaration, direct text, tail and package part. Its `bodies` are
+literal Word text/control tokens with their part, element and child-index path.
+Deleted text, field instructions and control tags stay distinguishable. These
+observations establish neither a rendered document nor accepted revisions,
+statistical equivalence, inferred table cells or visual fidelity. No package
+relationships, embedded resources or linked originals are followed.
+
+Pass `iter_retained_agency_documents(scope, blob_source=...)` to the same
+source-native publisher. Complete byte verification, record/page bounds and
+replay remain shared with the existing agency release path. The receiver can
+inspect package elements separately from native FOIA statistics. Neither reader
+acquires source bytes or performs OCR.
+
+## Retained PDF and API body observations
+
+`fec.document_profile.FEC_DOCUMENT_PROFILE` exposes one retained PDF or API
+response through the existing source release lifecycle. `document_scope` pins
+original bytes, an optional ZIP member, and the explicit format. PDF scope also
+pins the installed `pypdf` version. Each page retains the reader's literal text,
+page number and backend identity. Empty text and page decoding refusal have
+distinct statuses; neither establishes visual or OCR completeness. An unreadable
+or truncated original refuses the selection. An outdated PDF linearization
+length alone does not prove truncation after an incremental update.
+
+API JSON scope selects the existing response mode and retains every top-level
+field, native row, embedded text and asset pointer. These are captured response
+observations: `query_completeness` stays `not-asserted`, including when the response
+points to additional pages. An unsupported response shape keeps its literal
+fields and a shape refusal. The complete legal/filing/audit query profiles remain
+the owners of traversal coverage claims.

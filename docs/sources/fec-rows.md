@@ -127,3 +127,22 @@ refuses instead of changing characters.
 
 The ZIP selection and the row split live once in `spicy_docs.sources.fec.delimited`,
 shared with the positional row profile.
+
+## Reuse complete archive verification within one local build
+
+Wrap a group of retained row reads in
+`spicy_docs.sources.fec.delimited.verified_archive_session()` when several
+collections select members of the same large archive. The first inspection
+checks every member's CRC and digest. The session retains only bounded inventory
+metadata, and hashes each opened original before and after parsing before reusing
+that metadata. Paths and claimed digests do not grant trust. Changed bytes,
+member identities or stricter expansion bounds still refuse. Outside this
+context, each read performs the original complete archive inspection.
+
+The main individual-contribution member and its date-partitioned members remain
+separate physical observations. A source-row overlap receipt can establish equal
+multiplicity; it does not turn their combined count into a financial total or
+apply the retained insertion/deletion files. Keep ambiguous source dictionaries
+as explicit refusals and preserve every positional field, including trailing
+empty fields. PostgreSQL archives use the separate
+[retained PostgreSQL reader](fec-postgres.md).
