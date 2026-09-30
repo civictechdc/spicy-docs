@@ -33,10 +33,11 @@ def project_candidate_master_row(row: Mapping) -> dict[str, str | None]:
     A blank ``CAND_ID`` refuses: it would publish an empty identity.
     """
     fields = row["fields"]
-    if not fields["CAND_ID"]:
+    if not fields["CAND_ID"].strip():
         raise ValueError("FEC candidate master row has a blank CAND_ID")
     projected: dict[str, str | None] = {"candidate_id": fields["CAND_ID"], "cycle": str(row["cycle"])}
     projected.update({column: fields[field] or None for column, field in _FROM_FIELD.items()})
+    FEC_CANDIDATE_HISTORY.spelled_key(projected)
     return projected
 
 
@@ -44,7 +45,7 @@ FEC_CANDIDATE_HISTORY = table_contract(
     "fec_candidate_history",
     grain="One row per FEC candidate per two-year cycle, as that cycle's bulk candidate master states it.",
     identity=("candidate_id", "cycle"),
-    # No component can hold "@": candidate_id is a letter plus eight digits and cycle a four-digit year.
+    # The shared key spelling refuses empty components and the reserved "@" separator.
     key_spelling=AT_JOINED_KEY,
     version_column=None,
     columns={

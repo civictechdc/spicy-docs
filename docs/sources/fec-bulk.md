@@ -1,5 +1,20 @@
 # Publish retained FEC bulk originals
 
+For the candidate master, `sources.fec.candidate_master` names each closing even
+cycle's `cn<yy>.zip` from 1980 onward and reads retained bytes through
+`iter_candidate_master_rows`. Supply that cycle's capture, the retained
+`cn_header_file.csv` capture and a verifying blob source. The reader validates
+the complete bounded header, the sole `cn.txt` member, literal UTF-8 fields and
+every row's byte coordinates. Exhaust the iterator before accepting the file;
+a later malformed row can refuse after earlier rows were yielded.
+
+`schemas.fec_candidate_history.project_candidate_master_row` maps every native
+field to the table's columns, preserving source spellings and turning blank
+non-identity fields into NULL. Empty or ambiguous joined identities refuse.
+The consumer owns table publication, duplicate identity checks and the selected
+cycle population. OpenFEC database dumps and cycles before 1980 are separate
+inputs; this reader does not incorporate them.
+
 Use `FEC_BULK_FILES_PROFILE` to publish caller-selected original files through the
 existing source-native publisher. Each release record describes one file. A ZIP
 record also inventories every archive member. Exact originals remain separate

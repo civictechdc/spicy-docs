@@ -157,6 +157,18 @@ def test_a_blank_committee_id_is_refused_not_published():
         project_committee_master_row(row)
 
 
+def test_the_shared_reader_refuses_a_redirect_to_another_cycle(tmp_path):
+    raw = _zip({"cm.txt": ROW})
+    capture = {**_capture(raw, committee_master_url(2024), "zip"), "resolvedUrl": committee_master_url(2022)}
+    with pytest.raises(ValueError, match="resolved to a different selected file"):
+        _rows(tmp_path, raw, capture=capture)
+
+
+def test_the_shared_reader_refuses_an_overlong_header(tmp_path):
+    with pytest.raises(ValueError, match="header exceeds"):
+        _rows(tmp_path, _zip({"cm.txt": ROW}), header=HEADER + b"\n" * 4096 + b"changed\n")
+
+
 def test_every_header_field_lands_in_exactly_one_column():
     """The projection copies each of the header's fields once, so a new or renamed field fails here.
 

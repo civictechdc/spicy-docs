@@ -69,6 +69,12 @@ def test_the_publishers_header_is_the_one_the_reader_maps():
     assert candidate_master_header(HEADER) == CANDIDATE_MASTER_FIELDS
 
 
+@pytest.mark.parametrize("header", [HEADER + b"\nchanged\n", HEADER + b"\n" * 4096 + b"changed\n"])
+def test_the_reader_checks_the_whole_header_before_yielding(tmp_path, header):
+    with pytest.raises(ValueError, match="header (differs|exceeds)"):
+        _rows(tmp_path, _zip({"cn.txt": ROW}), header=header)
+
+
 def test_cycles_and_urls_are_the_buckets_even_years():
     cycles = candidate_master_cycles(2026)
     assert (cycles[0], cycles[-1], len(cycles)) == (1980, 2026, 24)
@@ -104,6 +110,24 @@ def test_a_blank_identity_refuses(tmp_path):
         project_candidate_master_row(rows[0])
 
 
+@pytest.mark.parametrize("identity", ["   ", "H0@L01055"])
+def test_an_unusable_identity_refuses_without_rewriting_the_source(tmp_path, identity):
+    rows = _rows(tmp_path, _zip({"cn.txt": ROW.replace(b"H0AL01055", identity.encode(), 1)}))
+    assert rows[0]["fields"]["CAND_ID"] == identity
+    with pytest.raises(ValueError):
+        project_candidate_master_row(rows[0])
+
+
+def test_literal_quotes_duplicate_rows_and_late_refusal_keep_their_meaning(tmp_path):
+    literal = ROW.replace(b"CARL, JERRY LEE, JR", b'"LITERAL QUOTES"')
+    rows = _rows(tmp_path, _zip({"cn.txt": literal * 2}))
+    assert [r["fields"]["CAND_NAME"] for r in rows] == ['"LITERAL QUOTES"'] * 2
+    assert rows[0]["source"]["byte_offset"] == 0
+    assert rows[1]["source"]["byte_offset"] == len(literal)
+    with pytest.raises(ValueError, match="2 fields"):
+        _rows(tmp_path, _zip({"cn.txt": literal + b"wrong|width\n"}))
+
+
 @pytest.mark.parametrize(
     ("members", "match"),
     [
@@ -126,6 +150,14 @@ def test_the_reader_refuses_another_cycles_or_representations_capture(tmp_path):
         _rows(tmp_path, raw, capture=_capture(raw, candidate_master_url(2024), "zip"))
     with pytest.raises(ValueError, match="not this cycle"):
         _rows(tmp_path, raw, capture=_capture(raw, candidate_master_url(2026), "opaque"))
+
+
+def test_a_redirect_cannot_change_the_selected_cycle(tmp_path):
+    raw = _zip({"cn.txt": ROW})
+    capture = {**_capture(raw, candidate_master_url(2026), "zip"), "resolvedUrl": candidate_master_url(2024)}
+    with pytest.raises(ValueError, match="resolved to a different selected file"):
+        _rows(tmp_path, raw, capture=capture)
+    assert _rows(tmp_path, raw, capture={**capture, "resolvedUrl": candidate_master_url(2026)})[0]["cycle"] == 2026
 
 
 def test_the_reader_verifies_the_retained_bytes_it_reads(tmp_path):

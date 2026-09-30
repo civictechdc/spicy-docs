@@ -82,7 +82,6 @@ docs/sources/usitc-edis.md	USITC EDIS: investigation dockets, documents and atta
 docs/sources/uslm-laws.md	Capture public laws and statute compilations	doc
 docs/superpowers/specs/2026-08-25-source-native-release-spec.md	SpicyDocs source-native release 2.0	doc
 docs/tables.md	Table contracts	doc
-ecfs_counts.json		config
 examples/__init__.py	Runnable examples checked alongside the package.	src
 examples/cfr_capture.py	Retain one explicit CFR/eCFR source response and its acquisition evidence.	src
 examples/fec_financial_history.py	Capture selected financial CSV histories through the existing FEC reader.	src
@@ -317,6 +316,7 @@ src/spicy_docs/sources/fec/filing_profile.py	Publish one pinned, complete OpenFE
 src/spicy_docs/sources/fec/filings.py	Offline positional filing records, separate from financial field mappings.	src
 src/spicy_docs/sources/fec/layouts.py	Literal official filing field definitions, selected explicitly by the caller.	src
 src/spicy_docs/sources/fec/legal_profile.py	Publish one complete retained legal-search query with an explicit source type.	src
+src/spicy_docs/sources/fec/master.py	Shared complete-header and literal-row reading for FEC committee and candidate masters.	src
 src/spicy_docs/sources/fec/metadata.py	Pure FEC metadata parsing; linked bodies are never fetched by these functions.	src
 src/spicy_docs/sources/fec/official_sources.json		config
 src/spicy_docs/sources/fec/originals.py	Shared validation of retained original capture facts, without format inference.	src
