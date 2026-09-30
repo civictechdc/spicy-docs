@@ -59,6 +59,7 @@ from spicy_docs.schemas.document_citation_tables import (
 from spicy_docs.schemas.fec_candidate_history import FEC_CANDIDATE_HISTORY
 from spicy_docs.schemas.fec_committee_history import FEC_COMMITTEE_HISTORY
 from spicy_docs.schemas.federal_register import FEDERAL_REGISTER
+from spicy_docs.schemas.gao_recommendation_tables import GAO_RECOMMENDATIONS
 from spicy_docs.schemas.hearing_bill_link_tables import HEARING_BILL_LINKS
 from spicy_docs.schemas.law_tables import LAW_CODE_SECTIONS, LAWS, TABLE3_RECORDS
 from spicy_docs.schemas.legislator_tables import MEMBER_PARTY_AFFILIATIONS, MEMBER_TERMS, MEMBERS
@@ -72,7 +73,11 @@ from spicy_docs.schemas.regulations import (
     DOCUMENTS,
     RECORD_TYPES,
 )
-from spicy_docs.schemas.regulations_attribute_tables import DOCKET_ATTRIBUTES, DOCUMENT_ATTRIBUTES
+from spicy_docs.schemas.regulations_attribute_tables import (
+    COMMENT_ATTRIBUTES,
+    DOCKET_ATTRIBUTES,
+    DOCUMENT_ATTRIBUTES,
+)
 from spicy_docs.schemas.roster_tables import COMMITTEE_ASSIGNMENTS, COMMITTEES
 from spicy_docs.schemas.senate_expenditure_tables import SENATE_EXPENDITURES
 from spicy_docs.schemas.tables import COLUMN_TYPES, Reference, Row, TableContract, TableContractError
@@ -138,9 +143,10 @@ _REGISTERED: tuple[TableContract, ...] = (
     DOCKETS,
     DOCUMENTS,
     COMMENTS,
-    # What each document's and docket's detail record states beyond those thin tables, typed natively.
+    # What each document's, docket's and comment's detail record states beyond those thin tables, typed natively.
     DOCUMENT_ATTRIBUTES,
     DOCKET_ATTRIBUTES,
+    COMMENT_ATTRIBUTES,
     # The Federal Register's own table: the dated records the Regulations.gov tables cite by number.
     FEDERAL_REGISTER,
     # The FEC committee master, one row per committee per cycle, from the bulk files.
@@ -150,6 +156,8 @@ _REGISTERED: tuple[TableContract, ...] = (
     # Literal U.S. Code and eCFR reference observations, and each complete read of an input that produced them.
     NATIVE_LEGAL_REFERENCES,
     NATIVE_LEGAL_REFERENCE_READS,
+    # GAO's open recommendations, one row per recommendation per agency, kept once they close.
+    GAO_RECOMMENDATIONS,
 )
 
 if len({contract.name for contract in _REGISTERED}) != len(_REGISTERED):
@@ -186,6 +194,7 @@ __all__ = [
     "COLUMN_TYPES",
     "COMMENT",
     "COMMENTS",
+    "COMMENT_ATTRIBUTES",
     "COMMITTEES",
     "COMMITTEE_ASSIGNMENTS",
     "COMMITTEE_MEETINGS",
@@ -202,6 +211,7 @@ __all__ = [
     "FEC_COMMITTEE_HISTORY",
     "FEDERAL_REGISTER",
     "FINANCIAL_CHANGES",
+    "GAO_RECOMMENDATIONS",
     "HEARING_BILL_LINKS",
     "HEARING_TRANSCRIPTS",
     "HOUSE_ACTIVITY_REPORTS",

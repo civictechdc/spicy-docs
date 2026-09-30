@@ -7,7 +7,7 @@ import platform
 from importlib.metadata import PackageNotFoundError, version
 from pathlib import Path
 from tempfile import TemporaryDirectory
-from typing import Any, cast
+from typing import Any, ClassVar, cast
 
 from .model import Box, ExtractionError, Raster, Recognition, TextBlock
 
@@ -199,3 +199,42 @@ class MLX:
 
     def close(self):
         self._loaded = None
+
+
+class Docling:
+    """Docling's layout-and-OCR pipeline over one rendered page; the converter loads once on first use.
+
+    Text is Docling's Markdown export and the lossless document dict is retained as raw
+    evidence. Blocks are not placed: Docling states provenance in its own page-space
+    bottom-left coordinates, and no measurement has verified a mapping to displayed-page
+    boxes, so the reading stays one whole observation.
+    """
+
+    SUFFIXES: ClassVar[dict[str, str]] = {"image/png": "png", "image/jpeg": "jpg", "image/tiff": "tif"}
+
+    def __init__(self, *, converter=None):
+        self._converter, self._injected = converter, converter is not None
+
+    def recognize(self, image: Raster) -> Recognition:
+        from docling.datamodel.base_models import DocumentStream
+
+        if self._converter is None:
+            from docling.document_converter import DocumentConverter
+
+            self._converter = DocumentConverter()
+        suffix = self.SUFFIXES.get(image.media_type, "png")
+        result = self._converter.convert(DocumentStream(name=f"page.{suffix}", stream=io.BytesIO(image.data)))
+        status = getattr(result, "status", None)
+        raw = {"status": getattr(status, "name", str(status)), "document": result.document.export_to_dict()}
+        if raw["status"] == "FAILURE":
+            raise ExtractionError("Docling conversion failed", details=raw)
+        return Recognition(
+            result.document.export_to_markdown(),
+            {
+                "backend": "docling",
+                "version": _version("docling"),
+                "engine_injected": self._injected,
+                "media_type": image.media_type,
+            },
+            raw,
+        )

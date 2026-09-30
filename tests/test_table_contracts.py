@@ -1254,15 +1254,48 @@ def _federal_register_cases() -> list[ShapedCase]:
 
 def _regulations_attribute_cases() -> list[ShapedCase]:
     """Retained Regulations.gov API detail records, each through its projection; the identity is the record's ``id``."""
-    from spicy_docs.schemas.regulations_attribute_tables import project_docket_attributes, project_document_attributes
+    from spicy_docs.schemas.regulations_attribute_tables import (
+        project_comment_attributes,
+        project_docket_attributes,
+        project_document_attributes,
+    )
 
     folder = FIXTURES / "regulations_gov_attributes"
     documents = json.loads((folder / "documents.json").read_text(encoding="utf-8"))
     dockets = json.loads((folder / "dockets.json").read_text(encoding="utf-8"))
-    return [
-        _case("document_attributes", project_document_attributes(r["id"], r["attributes"]), (r["id"],))
-        for r in documents
-    ] + [_case("docket_attributes", project_docket_attributes(r["id"], r["attributes"]), (r["id"],)) for r in dockets]
+    # Comments: the retained Mirrulations comment objects, each read whole.
+    comments = [
+        json.loads(path.read_text(encoding="utf-8"))["data"]
+        for path in sorted((FIXTURES / "regulations_gov_comments").glob("*.source.json"))
+    ]
+    return (
+        [
+            _case("document_attributes", project_document_attributes(r["id"], r["attributes"]), (r["id"],))
+            for r in documents
+        ]
+        + [_case("docket_attributes", project_docket_attributes(r["id"], r["attributes"]), (r["id"],)) for r in dockets]
+        + [
+            _case("comment_attributes", project_comment_attributes(r["id"], r["attributes"]), (r["id"],))
+            for r in comments
+        ]
+    )
+
+
+def _gao_recommendation_cases() -> list[ShapedCase]:
+    """The retained export excerpt's first record; its key digest written here from the number its text states."""
+    import hashlib
+
+    from spicy_docs.schemas.gao_recommendation_tables import shape_gao_recommendation
+    from spicy_docs.sources.gao.recommendations import parse_recommendations_export
+
+    body = (FIXTURES / "gao_recommendations" / "open-recs-2026-09-28-excerpt.csv").read_bytes()
+    export = parse_recommendations_export(body)
+    first = export.recommendations[0]
+    row = shape_gao_recommendation(first, status_as_of=export.status_as_of, as_of=export.as_of)
+    assert first.recommendation.endswith("(Recommendation 4)")
+    parts = ("number", "gao-26-108061", "recommendation", "4", "department of state")
+    identity = "sha256:" + hashlib.sha256("\x1f".join(parts).encode()).hexdigest()
+    return [_case("gao_recommendations", row, (identity,))]
 
 
 def _fec_committee_history_cases() -> list[ShapedCase]:
@@ -1473,6 +1506,7 @@ def all_cases() -> list[ShapedCase]:
         + _fec_committee_history_cases()
         + _fec_candidate_history_cases()
         + _native_reference_cases()
+        + _gao_recommendation_cases()
     )
     if engine_available():
         cases = _family_cases() + cases
@@ -1903,6 +1937,7 @@ FILLED_BY: dict[str, tuple[str, ...]] = {
     "federal_register": ("schemas/federal_register.py", "sources/federal_register/native.py"),
     "document_attributes": ("schemas/regulations_attribute_tables.py",),
     "docket_attributes": ("schemas/regulations_attribute_tables.py",),
+    "comment_attributes": ("schemas/regulations_attribute_tables.py",),
     "fec_committee_history": ("schemas/fec_committee_history.py", "sources/fec/committee_master.py"),
     "fec_candidate_history": ("schemas/fec_candidate_history.py", "sources/fec/candidate_master.py"),
     "comments": ("schemas/regulations.py",),
@@ -1916,6 +1951,7 @@ FILLED_BY: dict[str, tuple[str, ...]] = {
         "reading/xml_observations.py",
     ),
     "native_legal_reference_reads": ("schemas/native_reference_rows.py",),
+    "gao_recommendations": ("schemas/gao_recommendation_tables.py", "sources/gao/recommendations.py"),
 }
 
 #: A value a description names in backticks.  Prose that says a column carries
@@ -2385,7 +2421,7 @@ def test_the_attribute_projections_type_what_the_publisher_states() -> None:
 def test_each_attribute_column_is_its_api_attribute_in_snake_case_in_attribute_order() -> None:
     from spicy_docs.schemas.regulations_attribute_tables import attribute_of
 
-    for name in ("document_attributes", "docket_attributes"):
+    for name in ("document_attributes", "docket_attributes", "comment_attributes"):
         columns = TABLE_CONTRACTS[name].columns[1:]
         attributes = [attribute_of(column) for column in columns]
         # DocSpec's exporter names a column from its attribute this way; the projection reads the attribute back.
@@ -2393,7 +2429,8 @@ def test_each_attribute_column_is_its_api_attribute_in_snake_case_in_attribute_o
             re.sub(r"(?<=[a-z0-9])([A-Z])", r"_\1", a).lower() + ("_json" if c.endswith("_json") else "")
             for a, c in zip(attributes, columns, strict=True)
         ] == list(columns)
-        assert attributes == sorted(attributes)
+        if name != "comment_attributes":  # frozen as first published, then appended (test_comment_attributes)
+            assert attributes == sorted(attributes)
 
 
 def test_the_attribute_contracts_are_the_lanes_column_list() -> None:
