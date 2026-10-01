@@ -3,12 +3,13 @@
 import hashlib
 import io
 from datetime import UTC, datetime
+from types import SimpleNamespace
 
 import pytest
 from rulespec_artifacts import LocalMemberSource
 
 from spicy_docs.source_native import SourceNativeReleaseBuild, SourceNativeReleasePublisher, SourceNativeReleaseReader
-from spicy_docs.sources.fec import postgres_profile
+from spicy_docs.sources.fec import postgres, postgres_profile
 from spicy_docs.sources.fec.postgres import decode_copy_field, decoder_arguments, postgres_copy_rows, schema_columns
 from spicy_docs.sources.fec.postgres_profile import (
     FEC_POSTGRES_ROWS_PROFILE,
@@ -179,3 +180,139 @@ def test_scope_refuses_changed_decoder_arguments():
     derived["arguments"] = {}
     with pytest.raises(ValueError, match="arguments"):
         postgres_row_scope(capture, derivation=derived)
+
+
+class _Process:
+    """Track process resources without invoking PostgreSQL or a shell."""
+
+    def __init__(self, stdout, *, exit_code=0):
+        self.stdout = stdout
+        self.exit_code = exit_code
+        self.returncode = None
+        self.killed = False
+        self.waits = 0
+
+    def poll(self):
+        return self.returncode
+
+    def kill(self):
+        self.killed = True
+        self.exit_code = -9
+
+    def wait(self):
+        self.waits += 1
+        self.returncode = self.exit_code
+        return self.returncode
+
+
+def _mock_process(monkeypatch, stdout, *, exit_code=0, diagnostics=b""):
+    process = _Process(stdout, exit_code=exit_code)
+    calls = []
+
+    def start(arguments, *, stdout, stderr):
+        calls.append(arguments)
+        assert stdout is postgres.subprocess.PIPE
+        stderr.write(diagnostics)
+        return process
+
+    monkeypatch.setattr(postgres.subprocess, "Popen", start)
+    return process, calls
+
+
+def test_decoder_process_accepts_exact_bound_and_closes_stdout(tmp_path, monkeypatch):
+    process, calls = _mock_process(monkeypatch, io.BytesIO(b"sql\n"))
+    target = tmp_path / "data.sql"
+    postgres._run(["--data-only", "archive.dump"], target, limit=4)
+    assert target.read_bytes() == b"sql\n"
+    assert calls == [["pg_restore", "--data-only", "archive.dump"]]
+    assert process.waits == 1 and not process.killed and process.stdout.closed
+
+
+@pytest.mark.parametrize("failure", ["overflow", "exit", "diagnostics", "read", "existing-output"])
+def test_decoder_process_failure_refuses_and_closes_resources(tmp_path, monkeypatch, failure):
+    class BrokenRead(io.BytesIO):
+        def read(self, size=-1):
+            raise OSError("synthetic pipe read failure")
+
+    stdout = BrokenRead() if failure == "read" else io.BytesIO(b"sql\n")
+    process, _ = _mock_process(
+        monkeypatch,
+        stdout,
+        exit_code=1 if failure == "exit" else 0,
+        diagnostics=b"synthetic warning\n" if failure == "diagnostics" else b"",
+    )
+    target = tmp_path / "data.sql"
+    if failure == "existing-output":
+        target.write_bytes(b"keep this existing evidence")
+    expected = OSError if failure in {"read", "existing-output"} else ValueError
+    with pytest.raises(expected):
+        postgres._run(["--data-only", "archive.dump"], target, limit=3 if failure == "overflow" else 4)
+    assert process.waits == 1 and process.stdout.closed
+    assert process.killed is (failure in {"overflow", "read", "existing-output"})
+    if failure == "existing-output":
+        assert target.read_bytes() == b"keep this existing evidence"
+    if failure == "overflow":
+        assert target.stat().st_size <= 3
+
+
+def _mock_derivation(monkeypatch, *, schema=None, version=b"pg_restore (PostgreSQL) fixture\n"):
+    _, _, sql, _ = _fixture()
+    schema = schema or b"CREATE TABLE disclosure.ofec_committee_history (\n    a text,\n    b text,\n    c text\n);\n"
+    outputs = {"toc": b"native table of contents\n", "schema": schema, "data": sql}
+    calls = []
+
+    def tool_version(arguments, **kwargs):
+        assert arguments == ["pg_restore", "--version"]
+        assert kwargs == {"check": True, "capture_output": True, "timeout": 30}
+        return SimpleNamespace(stdout=version)
+
+    def decode(arguments, output, *, limit):
+        calls.append(arguments)
+        assert output.stem in outputs and len(outputs[output.stem]) <= limit
+        assert postgres.Path(arguments[-1]).read_bytes() == _fixture()[0]
+        output.write_bytes(outputs[output.stem])
+
+    monkeypatch.setattr(postgres.subprocess, "run", tool_version)
+    monkeypatch.setattr(postgres, "_run", decode)
+    return outputs, calls
+
+
+def test_derivation_short_reads_preserve_original_tool_and_output_pins(tmp_path, monkeypatch):
+    class ShortReads(io.BytesIO):
+        def read(self, size=-1):
+            assert size > 0
+            return super().read(min(size, 3))
+
+    original, capture, _, _ = _fixture()
+    outputs, calls = _mock_derivation(monkeypatch)
+    receipt = postgres.derive_postgres_table(ShortReads(original), capture=capture, output_directory=tmp_path / "out")
+    assert receipt["originalSha256"] == capture["responseSha256"]
+    assert receipt["toolVersion"] == "pg_restore (PostgreSQL) fixture"
+    assert receipt["columns"] == [{"name": name, "sql_type": "text"} for name in "abc"]
+    assert receipt["outputs"] == {kind: _pin(raw) for kind, raw in outputs.items()}
+    assert [call[:-1] for call in calls] == list(decoder_arguments(capture["responseSha256"]).values())
+    assert all(not postgres.Path(call[-1]).exists() for call in calls)
+
+
+@pytest.mark.parametrize("damage", ["digest", "short", "long", "version", "schema"])
+def test_derivation_refuses_invalid_input_or_tool_output_without_receipt(tmp_path, monkeypatch, damage):
+    original, capture, _, _ = _fixture()
+    schema = b"CREATE TABLE other.table (\n    a text\n);\n" if damage == "schema" else None
+    _, calls = _mock_derivation(
+        monkeypatch,
+        schema=schema,
+        version=b"another executable\n" if damage == "version" else b"pg_restore (PostgreSQL) fixture\n",
+    )
+    if damage == "digest":
+        capture["responseSha256"] = "sha256:" + "0" * 64
+    elif damage == "short":
+        original = original[:-1]
+    elif damage == "long":
+        original += b"x"
+    with pytest.raises(ValueError):
+        postgres.derive_postgres_table(io.BytesIO(original), capture=capture, output_directory=tmp_path / "out")
+    if damage == "schema":
+        assert len(calls) == 3
+        assert all(not postgres.Path(call[-1]).exists() for call in calls)
+    else:
+        assert calls == []

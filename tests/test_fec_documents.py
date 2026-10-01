@@ -169,3 +169,20 @@ def test_api_raw_reference_keeps_unknown_fields_without_pagination_claim():
     rows = _parse(raw, scope)
     assert [r["value"] for r in rows] == [["001", None, {}, []], "1.2300"]
     assert all(r["kind"] == "api-response-field" for r in rows)
+
+
+def test_api_shape_refusal_keeps_every_field_without_claiming_complete_rows():
+    raw = (
+        b'{"results":[{"link_id":20260930000000000001,"amount":1.2300}],"pagination":{"page":1},"unknown":[null,"001"]}'
+    )
+    rows = _parse(raw, _scope(raw, "api-json"))
+    fields = {row["field"]: row["value"] for row in rows if row["kind"] == "api-response-field"}
+    assert fields == {
+        "results": [{"link_id": "20260930000000000001", "amount": "1.2300"}],
+        "pagination": {"page": 1},
+        "unknown": [None, "001"],
+    }
+    refusals = [row for row in rows if row["kind"] == "api-response-shape-refusal"]
+    assert len(refusals) == 1 and "page controls" in refusals[0]["reason"]
+    assert not any(row["kind"] == "api-record-observation" for row in rows)
+    assert all(row["query_completeness"] == "not-asserted" for row in rows)

@@ -560,6 +560,7 @@ tests/test_fec_legal_audit_release.py	Legal offsets and audit pages retain sourc
 tests/test_fec_legal_year_example.py	Known-answer metadata, source-loss, refusal and resume controls for the AO example.	test
 tests/test_fec_postgres.py	Native PostgreSQL COPY fidelity, deterministic decoder pins and refusal-before-release.	test
 tests/test_fec_release.py	A retained census releases only replayable, explicitly pinned observations.	test
+tests/test_fec_retained_numbers.py	FEC identifiers retain exact digits across the artifact JSON number boundary.	test
 tests/test_fec_row_release.py	Whole-stream replay, exact positional values, bounded pages and stream lifetime.	test
 tests/test_federal_register_body_example.py	The offline example keeps exact XML and every response used for fallback.	test
 tests/test_federal_register_body_sources.py	Source-specific Federal Register body locator and identity rules.	test
