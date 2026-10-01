@@ -1,0 +1,44 @@
+{
+  "version": 1,
+  "scope": "Selected correspondence content checks and a newly constructed scan control; no population or financial-table qualification.",
+  "cases": [
+    {
+      "id": "faa-comment",
+      "source": "../regulations_gov_attachments/FAA-2016-6907-0001-content.pdf",
+      "sha256": "f4494ea77d0f8a0ec0b6e7f64e20c6ffe6c53d3be47cd59245f42f74036a7fc0",
+      "media_type": "application/pdf",
+      "split": "development",
+      "review": "Publisher fixture provenance in ../regulations_gov_attachments/README.md; exposed in prior experiments. Checks only named phrases.",
+      "whole_document": true,
+      "pages": [
+        {
+          "page": 1,
+          "required": [
+            "Comment Info:",
+            "Rank Investigation and Protection, Inc.",
+            "Exemption/Rulemaking"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "scan-control",
+      "source": "scanned-correspondence.pdf",
+      "sha256": "3369d0331925846e7e397ca95d025512e37eb556423a6604edbaf8065da568fc",
+      "media_type": "application/pdf",
+      "split": "heldout",
+      "review": "Synthetic control authored before candidate execution. Exact text declared in README.md; not an independent real-document holdout or handwriting test.",
+      "whole_document": true,
+      "pages": [
+        {
+          "page": 1,
+          "exact_text": "OFFICE OF RECORDS\nCase A17\nPlease do not approve this request.\nThe requested amount is $1,500.00.\nThis letter does not authorize a payment.\nEnd of letter."
+        },
+        {
+          "page": 2,
+          "exact_text": "OFFICE OF RECORDS\nCase A17 - attachment\nNo payment has been issued.\nThe balance is $0.00.\nThe authorization field is blank.\nEnd of attachment."
+        }
+      ]
+    }
+  ]
+}

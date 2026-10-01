@@ -12,7 +12,7 @@ from typing import Any, Protocol
 
 from spicy_docs.transport.credentials import CredentialRefusedError, scrub_credential
 
-from .model import Box, ExtractionError, Raster, Recognition, TextBlock
+from .model import Box, ExtractionError, ProcessingIssue, Raster, Recognition, TextBlock
 from .prompts import FINAL, OVERVIEW, SUMMARY, TRANSCRIBE
 
 DEFAULT_STRIPS = (Box(0, 0, 1, 0.4), Box(0, 0.3, 1, 0.7), Box(0, 0.6, 1, 1))
@@ -231,9 +231,14 @@ class Gemini:
                 Draft202012Validator(schema).validate(final)
             except (ValueError, ValidationError):
                 raise ExtractionError("Gemini final transcription has invalid structure or source references") from None
-            blocks = tuple(TextBlock(b["text"], regions[b["region_id"]]) for b in final["blocks"])
+            blocks = tuple(TextBlock(b["text"], inspected_region=regions[b["region_id"]]) for b in final["blocks"])
             return Recognition(
-                "\n".join(b.text for b in blocks), settings, {"calls": calls, "final": final}, blocks, images
+                "\n".join(b.text for b in blocks),
+                settings,
+                {"calls": calls, "final": final},
+                blocks,
+                images,
+                issues=tuple(ProcessingIssue("provider-uncertainty", message) for message in final["uncertainties"]),
             )
         except ExtractionError as exc:
             raise ExtractionError(

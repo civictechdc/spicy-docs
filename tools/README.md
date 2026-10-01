@@ -12,6 +12,17 @@ uv run --frozen python -m tools.analysis.observation_census --help
 Keep reports with their inputs and command receipts outside the repository.
 Each diagnostic answers one question; it does not verify a whole release.
 
+## Qualify an extraction choice
+
+[ocr_qualification](analysis/ocr_qualification.py) runs an explicitly selected
+local backend against a pinned, reviewed manifest. It retains page observations,
+failure evidence, exact input/output digests and timings in a new receipt
+directory. Exact transcription and cell checks can fail even when all selected
+numbers appear somewhere in the output. See the
+[input guide](../tests/fixtures/ocr_qualification/README.md) for the command,
+development/heldout distinction and limits. Results qualify declared checks on
+those inputs, not a source population.
+
 ## Capture a FERC search
 
 [ferc_search_capture](analysis/ferc_search_capture.py) retains the live

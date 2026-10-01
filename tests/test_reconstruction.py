@@ -176,6 +176,7 @@ def test_evidence_from_a_pdf_page_pairs_the_retained_spans_with_the_normalized_b
                     (),
                     {
                         "id": "native",
+                        "configuration": {"backend": "pymupdf"},
                         "raw": {
                             "blocks": [
                                 {

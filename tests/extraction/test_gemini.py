@@ -64,7 +64,8 @@ def test_multiturn_preserves_history_images_signatures_raw_outputs_and_source_id
     assert [history[i]["parts"][0]["thoughtSignature"] for i in [1, 3, 5, 7]] == [f"signature-{i}" for i in range(1, 5)]
     assert base64.b64decode(history[0]["parts"][0]["inlineData"]["data"]) == image.data
     assert history[-1]["parts"][0] == history[0]["parts"][0]
-    assert result.blocks[0].box == Box(0, 0.3, 1, 0.7)
+    assert result.blocks[0].box is None
+    assert result.blocks[0].inspected_region == Box(0, 0.3, 1, 0.7)
     schema = client.requests[-1]["generationConfig"]["responseJsonSchema"]
     assert schema["properties"]["blocks"]["items"]["properties"]["region_id"]["enum"] == ["P", "S1", "S2", "S3"]
     assert result.raw["calls"][-1]["request"] == client.requests[-1]

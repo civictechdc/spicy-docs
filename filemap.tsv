@@ -108,6 +108,7 @@ src/spicy_docs/cli/sources.py	One registration per source: scope, acquisition, p
 src/spicy_docs/extraction/__init__.py	Optional PDF/image extraction; importing this API loads no model or renderer.	src
 src/spicy_docs/extraction/api.py	Page streaming and composition, independent of recognition providers.	src
 src/spicy_docs/extraction/body_text.py	One text derivation per fetched rendition, so every caller reads one text.	src
+src/spicy_docs/extraction/docling.py	Thin lazy adapter for Docling's rendered-page pipeline and stated table cells.	src
 src/spicy_docs/extraction/gemini.py	Gemini image recognition with an injected client and retained conversations.	src
 src/spicy_docs/extraction/gpo_normalize.py	Post-extraction normalization of GPO-formatted legislative PDF text.	src
 src/spicy_docs/extraction/model.py	Small data types and injectable interfaces for page extraction.	src
@@ -429,6 +430,7 @@ tests/extraction/test_api.py	Extraction API contract: native and injected-backen
 tests/extraction/test_gemini.py	Gemini recognition contract: multiturn history retains images, thought signatures, prompts and raw calls; invalid or…	test
 tests/extraction/test_gpo_corpus_table.py	Pins gap B6's corpus-validation aggregates against the committed per-document JSON, so ``docs/extraction-gpo.md``'s…	test
 tests/extraction/test_gpo_normalize.py	Port of BillTrax's ``pdf-normalize.test.ts`` (27 cases, 9 describes), re-derived for PyMuPDF's line layout: a GPO…	test
+tests/extraction/test_observations.py	Shared observations retain provider order and distinguish inspected from measured geometry.	test
 tests/extraction/test_ocr.py	OCR backend contract: RapidOCR, AppleVision and MLX accept injected engines, preserve raw detections and confidence,…	test
 tests/extraction/test_pypdf.py	PypdfReader contract: a pinned backend version over a retained publisher PDF, one-based integer page selection,…	test
 tests/govinfo_mods_oracle.py	Map MODS records without narrowing the publisher's vocabulary or date syntax.	test
@@ -608,6 +610,7 @@ tests/test_native_diff_navigation.py	Retained printings qualify navigation of ad
 tests/test_native_reference_rows.py	Native U.S. Code and eCFR observations shaped and read through their table contracts, held to the published rows.	test
 tests/test_native_vote_relationships.py	Native positive amendment/treaty blocks stay independent and publisher-spelled.	test
 tests/test_observation_census.py	Fixture coverage for the ``tools/analysis/observation_census.py`` receipt helper.	test
+tests/test_ocr_qualification.py	The qualification gate detects omissions, reordered text, wrong cells and incomplete reads.	test
 tests/test_optional_dependencies.py	Core operations and setup failures with optional imports unavailable.	test
 tests/test_paged_json.py	The shared paged-JSON reader: exact page capture, credential handling, traversal refusals and pooled walks.	test
 tests/test_pdf_family_rollup_tool.py	The PDF-family rollup's rules and the sidecar the report is written from.	test
@@ -714,6 +717,7 @@ tools/analysis/measure_document_capture_pdf_tables.py	Compare fresh PDF captures
 tools/analysis/measure_document_capture_provenance.py	Measure committed DocumentCapture files at two git revisions, without invoking a converter or making requests.	src
 tools/analysis/measure_document_capture_xml.py	Measure full capture XML reversibility from tracked local captures; zero requests.	src
 tools/analysis/observation_census.py	Census the multi-observation record identities in one published release.	src
+tools/analysis/ocr_qualification.py	Qualify an explicit extraction choice against pinned, reviewed page expectations.	src
 tools/analysis/pdf_family_rollup.py	Measure what the PDF-only source families would add to the hosted tables.	src
 tools/analysis/pdf_yield_mods_recheck.py	Re-check the PDF-family rollup's "beyond the index" figures against the package MODS.	src
 tools/analysis/proxy_client_smoke.py	Probe each publisher target once through one proxy provider (Zyte or Firecrawl) and record the answers.	src

@@ -336,6 +336,14 @@ wheels = [
     { url = "https://files.pythonhosted.org/packages/40/32/4048e2be5e38f64ec34ddb2368dc3c8f2da8df1b78de4900280f3839bb07/docling-2.131.0-py3-none-any.whl", hash = "sha256:dc04d26869edef8cc02199fb45fbffedfff4308076d5059f2bb4a9e149f590a4", size = 5220, upload-time = "2026-09-29T08:00:37.76Z" },
 ]
 
+[package.optional-dependencies]
+ocrmac = [
+    { name = "docling-slim", extra = ["feat-ocr-mac"] },
+]
+rapidocr = [
+    { name = "docling-slim", extra = ["feat-ocr-rapidocr-onnx"] },
+]
+
 [[package]]
 name = "docling-core"
 version = "2.99.0"
@@ -430,6 +438,13 @@ wheels = [
 ]
 
 [package.optional-dependencies]
+feat-ocr-mac = [
+    { name = "ocrmac", marker = "sys_platform == 'darwin'" },
+]
+feat-ocr-rapidocr-onnx = [
+    { name = "onnxruntime" },
+    { name = "rapidocr" },
+]
 standard = [
     { name = "accelerate" },
     { name = "beautifulsoup4" },
@@ -2087,7 +2102,7 @@ pdf-apple = [
     { name = "ocrmac", marker = "sys_platform == 'darwin'" },
 ]
 pdf-docling = [
-    { name = "docling" },
+    { name = "docling", extra = ["ocrmac", "rapidocr"] },
 ]
 pdf-gemini = [
     { name = "httpx" },
@@ -2132,7 +2147,7 @@ requires-dist = [
     { name = "boto3", marker = "extra == 'acquisition'" },
     { name = "congressionalrecord", marker = "extra == 'record-speeches'", git = "https://github.com/mikewolfd/congressional-record?rev=ee5ba237b7db90bbf8a8fa438f2eb68a0077d973" },
     { name = "deltatrack", marker = "extra == 'bill-diff'", git = "https://github.com/civictechdc/DeltaTrack?rev=c636448ba08d55bba7cb8c884aad0f5ac1ccf2f6" },
-    { name = "docling", marker = "extra == 'pdf-docling'", specifier = ">=2,<3" },
+    { name = "docling", extras = ["ocrmac", "rapidocr"], marker = "extra == 'pdf-docling'", specifier = "==2.131.0" },
     { name = "duckdb", marker = "extra == 'courtlistener-local'", specifier = ">=1.5.5,<2" },
     { name = "httpx", marker = "extra == 'acquisition'" },
     { name = "httpx", marker = "extra == 'pdf-gemini'", specifier = ">=0.28,<1" },

@@ -1,5 +1,26 @@
 # Choose a PDF extraction approach
 
+## Application default
+
+`DocumentExtractor()` now selects **Docling + Apple Vision + Egret Large +
+TableFormer V1 accurate**, with full-page English OCR, normal cell matching and
+300-DPI PDF rendering. This is the selected default on macOS. RapidOCR is an
+explicit portable alternative within the same layout/table pipeline.
+
+The other retained alternatives are **GLM-OCR through MLX, LightOnOCR-2-1B and
+Qwen2.5-VL-3B** through Docling's full-page VLM pipeline on Apple Silicon. They
+replace the separate OCR/layout/table stages. Selection is explicit; failure does
+not silently trigger another model. See the [API examples](pdf-extraction-api.md#default-and-alternatives).
+
+The selection follows the bounded AppleVision layout and ancillary comparisons
+retained under `~/Work/corpora/supply-2026-09-02/receipts/ocr-framework-comparison-20260930/`.
+Egret Large matched XLarge on the selected checks with less model storage, and
+TableFormer V1 accurate preserved more checked table relationships than the
+tested alternatives. Difficult budget pages, generated descriptions and code
+fidelity remain unresolved. This default is an operating choice, not a claim of
+general accuracy. The earlier research catalog below remains evidence for
+explicit source-specific choices, including native text.
+
 Keep several extraction choices and select them for the source, document family,
 page content and required output. The strongest option for native prose need not
 be the strongest option for a scanned form in the same PDF.
@@ -8,7 +29,7 @@ The [machine-readable choice catalog](pdf-extraction-choices.json) saves named
 options, tested settings, useful combinations, limits and evidence references.
 The catalog is documentation data, not executable configuration. The
 [unified extraction API](pdf-extraction-api.md) implements the selected PyMuPDF,
-RapidOCR, Apple Vision, LightOnOCR, GLM-OCR and Gemini choices, including native
+RapidOCR, Apple Vision, LightOnOCR, GLM-OCR, Docling rendered-page and Gemini choices, including native
 plus regions and multi-turn Gemini. Their catalog entries name the corresponding
 strategy and optional extras. Other converters remain saved research choices.
 DocSpec retains its document and representation lifecycle; source defaults remain
