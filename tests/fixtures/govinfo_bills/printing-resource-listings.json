@@ -1,0 +1,43 @@
+{
+  "basis": "Selected listing fields from retained MCP replies; captured-body fields deliberately excluded because their association is the defect under test. Resource distinction independently checked against retained official XML in the audit.",
+  "evidence": "mcp-chaos-2026-10-02/round2/audit-iris/q03-versions.json",
+  "evidence_sha256": "sha256:11e1cea9168244999511a815a6f93af30ca504e83901164c2833561b39bcf00b",
+  "listings": [
+    {
+      "bill_id": "118-hr-2670",
+      "label": "Enrolled Bill",
+      "version_date": "",
+      "offered_formats_json": "[{\"package_id\":\"BILLS-118hr2670enr\",\"type\":null,\"url\":\"https://www.govinfo.gov/content/pkg/BILLS-118hr2670enr/xml/BILLS-118hr2670enr.xml\"}]"
+    },
+    {
+      "bill_id": "118-hr-2670",
+      "label": "Public Law",
+      "version_date": "2023-12-23T04:59:59Z",
+      "offered_formats_json": "[{\"package_id\":null,\"type\":\"United States Legislative Markup\",\"url\":\"https://www.govinfo.gov/content/pkg/PLAW-118publ31/uslm/PLAW-118publ31.xml\"}]"
+    },
+    {
+      "bill_id": "118-hr-3935",
+      "label": "Enrolled Bill",
+      "version_date": "",
+      "offered_formats_json": "[{\"package_id\":\"BILLS-118hr3935enr\",\"type\":null,\"url\":\"https://www.govinfo.gov/content/pkg/BILLS-118hr3935enr/xml/BILLS-118hr3935enr.xml\"}]"
+    },
+    {
+      "bill_id": "118-hr-3935",
+      "label": "Public Law",
+      "version_date": "2024-05-14T03:59:00Z",
+      "offered_formats_json": "[{\"package_id\":null,\"type\":\"United States Legislative Markup\",\"url\":\"https://www.govinfo.gov/content/pkg/PLAW-118publ63/uslm/PLAW-118publ63.xml\"}]"
+    },
+    {
+      "bill_id": "118-hr-5009",
+      "label": "Enrolled Bill",
+      "version_date": "",
+      "offered_formats_json": "[{\"package_id\":\"BILLS-118hr5009enr\",\"type\":null,\"url\":\"https://www.govinfo.gov/content/pkg/BILLS-118hr5009enr/xml/BILLS-118hr5009enr.xml\"}]"
+    },
+    {
+      "bill_id": "118-hr-5009",
+      "label": "Public Law",
+      "version_date": "2024-12-24T04:59:59Z",
+      "offered_formats_json": "[{\"package_id\":null,\"type\":\"United States Legislative Markup\",\"url\":\"https://www.govinfo.gov/content/pkg/PLAW-118publ159/uslm/PLAW-118publ159.xml\"}]"
+    }
+  ]
+}

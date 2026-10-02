@@ -176,8 +176,8 @@ def test_vocabulary_is_the_union_of_both_billtrax_copies() -> None:
     assert additions == (_MEASURED_119TH_CODES - _GOVINFO_PDF_FETCH_KEYS) | _UPSTREAM_ONLY_CODES
 
 
-def test_every_slug_but_one_keeps_billtraxs_original_govinfo_suffix() -> None:
-    """The one deliberate correction (outcome over rules) is isolated and documented."""
+def test_billtrax_suffixes_keep_only_source_supported_targets() -> None:
+    """The returned-to-House correction and law refusal replace unsupported legacy targets."""
     original_targets = {
         "introduced-in-house": "ih",
         "introduced-in-senate": "is",
@@ -198,7 +198,11 @@ def test_every_slug_but_one_keeps_billtraxs_original_govinfo_suffix() -> None:
     }
     corrected = {"returned-to-the-house-by-unanimous-consent"}
     for slug, original_suffix in original_targets.items():
-        if slug in corrected:
+        if slug == "public-law":
+            assert VERSION_CODES_BY_SLUG[slug].govinfo_suffix is None
+            with pytest.raises(VersionCodeError, match="no BILLS acquisition target"):
+                govinfo_suffix(slug)
+        elif slug in corrected:
             assert govinfo_suffix(slug) == "rhuc", "the measured 119th suffix, not BillTrax's 'rfh'"
         else:
             assert govinfo_suffix(slug) == original_suffix
@@ -303,7 +307,13 @@ def test_name_derived_composition_resolves_or_is_flagged_ambiguous(entry) -> Non
     identity = BillIdentity(119, "hr", 1)
     for measured_type in entry.version_types:
         derived_slug = version_slug(measured_type)
-        resolved_suffix = govinfo_suffix(derived_slug)  # must not raise
+        if entry.govinfo_suffix is None:
+            assert derived_slug == entry.slug
+            assert version_slug_reprints(measured_type) == ()
+            with pytest.raises(VersionCodeError, match="no BILLS acquisition target"):
+                bill_version_package_id(identity, derived_slug)
+            continue
+        resolved_suffix = govinfo_suffix(derived_slug)
         package_id = bill_version_package_id(identity, derived_slug)
         assert package_id.endswith(resolved_suffix)
         reprints = version_slug_reprints(measured_type)

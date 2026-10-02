@@ -506,6 +506,7 @@ tests/test_comment_submitter_projection.py	The agency's submitter class and camp
 tests/test_committee_rosters.py	House Clerk and Senate roster files prove what each states about itself.	test
 tests/test_communication_rin_occurrences.py	Positive native multi-RIN evidence and unchanged scalar compatibility.	test
 tests/test_compare_source_native_releases.py	Check record additions and changes that release counts alone would hide.	test
+tests/test_congress_bill_printing_identity.py	Bill listing identities cannot substitute enrollment for a law resource.	test
 tests/test_congress_bill_status.py	Literal BILLSTATUS fields, offered versions and refusal boundaries.	test
 tests/test_congress_bill_text.py	Current printed bill XML identity, body shape and inert external DTDs.	test
 tests/test_congress_bill_tree.py	The DeltaTrack adapter: the gate, the bodies it reads, and the element inventory.	test

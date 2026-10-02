@@ -235,3 +235,16 @@ keyless from GovInfo on 2026-09-26 (UTC), complete and unchanged. The zip holds
 | --- | --- | --- | --- |
 | `bulk-bills-114-2-sjres.zip` | 31,874 | `09fcc9fda780aaad85e7b3749f2faeda31610dc764ebe96a414e1d271494654d` | [`BILLS-114-2-sjres.zip`](https://www.govinfo.gov/bulkdata/BILLS/114/2/sjres/BILLS-114-2-sjres.zip), `application/zip`, Last-Modified 2023-01-06 01:02:13 GMT |
 | `listing-bills-114-2-sjres.json` | 5,939 | `d971df3810ae84868f9cab28a441536bdfd1a51d1d49ace01be557b3f9c1f0d9` | [`bulkdata/json/BILLS/114/2/sjres`](https://www.govinfo.gov/bulkdata/json/BILLS/114/2/sjres), `application/json` |
+
+
+## Law and enrolled listing identities
+
+`printing-resource-listings.json` retains only the publisher listing fields
+from the selected H.R. 2670, 3935 and 5009 public-law/enrolled MCP witnesses.
+It pins the retained query reply by SHA-256 and deliberately excludes captured
+body fields: their law-to-enrolled association is the defect under test.
+The law offers name distinct PLAW resources; the enrolled offers name BILLS.
+The independent audit retained and parsed their official XML separately in
+`mcp-chaos-2026-10-02/round2/audit-iris/` and `scout-provenance/` outside this
+repository. This fixture establishes selected listing identities, not complete
+law coverage or supported law-section parsing.
