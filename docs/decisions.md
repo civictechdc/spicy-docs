@@ -4375,3 +4375,21 @@ states, accumulated by the host.
 
 What an importer must change: each entry's own list, under the comment
 attributes entry and the GAO recommendations entry.
+
+
+## Law listings never acquire enrolled BILLS resources
+
+A publisher's `Public Law` listing and its `Enrolled Bill` printing are
+separate acquisition targets. Retained H.R. 2670, 3935 and 5009 listing
+witnesses offer PLAW resources for the laws and BILLS resources for enrollment.
+The historical `public-law → enr` fallback attached enrollment to the law
+listing; keeping the label does not justify that substitution.
+
+`public-law` remains a truthful listing slug with no BILLS suffix. The
+source-owned `bill_text_package_id` selector refuses public/private laws,
+unsupported offers and conflicting identities while preserving exact numbered
+packages and same-package renditions. Response/member identity still requires
+an acquisition check. Applications own replacement of held false associations;
+this source correction does not rewrite published data or implement law-section
+parsing. See the [source guide](sources/congress-bill-versions.md#select-the-listed-resource)
+for the API and retained regression evidence.

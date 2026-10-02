@@ -1,7 +1,8 @@
 # Bill-version codes, format choice and bill PDFs
 
-Give SpicyDocs a bill identity and a `version_code` slug from BillTrax's sealed
-vocabulary. It returns the GovInfo BILLS package id for that version, the
+Give SpicyDocs a bill identity and its publisher text-version listing.
+`bill_text_package_id` selects a supported GovInfo BILLS target or returns
+`None` for an unsupported offer. The module also provides the
 format it prefers among the ones a text version offers, and — with a
 [GovInfo body acquirer](govinfo-bodies.md) — that version's PDF. No API key is
 required for the vocabulary or format choice; the PDF fetch needs one, exactly
@@ -49,10 +50,36 @@ authoritative govinfo code list, `tools/fetch_govinfo.py::VERSION_CODES` /
 a separate BillTrax-adjacent project this port otherwise draws nothing from) —
 see "Cross-checked against DeltaTrack upstream" below.
 
+## Select the listed resource
+
+Use `bill_text_package_id(identity, version)` for a `BillTextVersion`. It
+checks the stated package and every offered canonical BILLS URL against the
+bill identity. XML, USLM, HTML, text and PDF renditions may share that exact
+package. Numbered printing suffixes remain unchanged; a type label does not
+override a stated `eas2`, `eh1s` or other numbered package.
+
+Public- and private-law listings return `None`, including listings with stale
+BILLS package fields. Their publisher label, date and offered URLs remain
+unchanged. The retained H.R. 2670, 3935 and 5009 counterexamples offer PLAW
+resources separately from their enrolled BILLS printings; see
+[`printing-resource-listings.json`](../../tests/fixtures/govinfo_bills/printing-resource-listings.json).
+`public-law` retains its listing meaning but has no `govinfo_suffix`.
+`govinfo_suffix` and `bill_version_package_id` raise `VersionCodeError` for
+that listing-only slug.
+
+Any offered resource outside the supported BILLS routes also returns `None`.
+Conflicting packages or a package belonging to another bill raise
+`VersionCodeError`. The name-derived fallback is available only when neither
+a package nor a resource was offered. This selector establishes an acquisition
+target, not acquired bytes: callers must validate the response or archive member
+against that target before attaching a body. An unsupported offer remains
+metadata-only/unacquired; it is not evidence that the publisher has no text.
+Actual law acquisition uses the separate [USLM routes](uslm-laws.md).
+
 ## The vocabulary table
 
 `sources.congress.bill_versions.VERSION_CODES` is one table: each entry names
-a sealed `slug` (what `bill_versions.version_code` would store), the
+a `slug` that preserves the listing meaning, the optional
 `govinfo_suffix` the fallback path builds a package id from, the Congress.gov
 `version_types` measured to produce that slug, the document's own
 `stage_value` attribute spelling where measured, and whether the suffix
@@ -71,7 +98,7 @@ listings, measured 2026-09-19).
 | `engrossed-in-senate` | `es` | yes | 209 | |
 | `placed-on-calendar-senate` | `pcs` | yes | 183 | |
 | `enrolled-bill` | `enr` | yes | 145 | |
-| `public-law` (→ `enr`) | `enr` | no (unconfirmed) | — | deliberate collision with `enrolled-bill`; every sampled `enr` file's API `type` read "Enrolled Bill", never "Public Law" |
+| `public-law` | none | not a BILLS printing | — | preserves a law listing; enrollment is never its acquisition target |
 | `referred-to-house` | `rfh` | yes | 4 | |
 | `engrossed-amendment-senate` | `eas` | yes | 11 | |
 | `engrossed-amendment-house` | `eah` | yes | 7 | |

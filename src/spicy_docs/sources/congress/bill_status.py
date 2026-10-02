@@ -21,7 +21,7 @@ BILLSTATUS_BULKDATA = "https://www.govinfo.gov/bulkdata/BILLSTATUS"
 _PACKAGE = re.compile(r"BILLS-([1-9][0-9]*)(hconres|sconres|hjres|sjres|hres|sres|hr|s)([1-9][0-9]*)([a-z][a-z0-9]*)")
 _PACKAGE_URL = re.compile(
     r"https://www\.govinfo\.gov/content/pkg/(?P<package>BILLS-[A-Za-z0-9]+)/"
-    r"(?P<format>xml|pdf|html|text)/(?P=package)\.(?P<extension>xml|pdf|htm|txt)"
+    r"(?P<format>xml|uslm|pdf|html|text)/(?P=package)\.(?P<extension>xml|pdf|htm|txt)"
 )
 DEFAULT_MAX_BYTES = 16 * 1024 * 1024
 
@@ -335,7 +335,7 @@ def bill_package_id_from_url(identity: BillIdentity, url: str) -> str | None:
     match = _PACKAGE_URL.fullmatch(url)
     if match is None:
         return None
-    if {"xml": "xml", "pdf": "pdf", "html": "htm", "text": "txt"}[match["format"]] != match["extension"]:
+    if {"xml": "xml", "uslm": "xml", "pdf": "pdf", "html": "htm", "text": "txt"}[match["format"]] != match["extension"]:
         return None
     _package_version(identity, match["package"])
     return match["package"]

@@ -1,9 +1,10 @@
 """The sealed bill-version-code vocabulary, printing order, format choice and PDF package ids.
 
 Ported from BillTrax's `VERSION_CODE_TO_GOVINFO_SLUG` and its duplicated
-format-choice helpers; `VERSION_CODES` slugs are never renamed or removed (its
-SQL keys on them), only added, with one suffix corrected to `rhuc` because the
-publisher never spells that version `rfh`. Congress.gov's `type` string is not
+format-choice helpers. Listing slugs preserve publisher meaning; a listing
+without a supported BILLS target has no package suffix. Public and private laws
+never acquire an enrolled BILLS printing. The returned-to-House suffix is `rhuc`
+because the publisher never spells that version `rfh`. Congress.gov's `type` string is not
 unique per printing (it names both `eas` and its numbered reprint `eas2`), so a
 name-derived slug cannot tell them apart: prefer a publisher-stated package id
 from `bill_status.bill_package_id_from_url`, and treat `version_slug` /
@@ -22,7 +23,14 @@ from collections.abc import Sequence
 from dataclasses import dataclass
 from itertools import pairwise
 
-from spicy_docs.sources.congress.bill_status import BillIdentity, BillTextFormat, BillTextVersion
+from spicy_docs.sources.congress.bill_status import (
+    BillIdentity,
+    BillSourceError,
+    BillTextFormat,
+    BillTextVersion,
+    bill_package_id_from_url,
+    bill_xml_locator,
+)
 from spicy_docs.sources.govinfo.bodies import GovInfoBodySourceError, parse_package_id
 
 _SLUG_COLLAPSE = re.compile(r"[^a-z0-9]+")
@@ -48,7 +56,8 @@ class VersionCode:
 
     ``slug`` is what BillTrax stores in ``bill_versions.version_code`` and is
     never renamed. ``govinfo_suffix`` is the BILLS package-id suffix the
-    fallback path (``bill_version_package_id``) builds from this slug.
+    fallback path (``bill_version_package_id``) builds from this slug, or ``None``
+    when the listing does not identify a BILLS printing.
     ``version_types`` are the publisher version-type strings that resolve here,
     measured or cited to upstream, and need not literally equal
     ``slugify(slug)`` (empty when the slug is a short code addressed directly).
@@ -59,7 +68,7 @@ class VersionCode:
     """
 
     slug: str
-    govinfo_suffix: str
+    govinfo_suffix: str | None
     version_types: tuple[str, ...] = ()
     stage_value: str | None = None
     measured_119th: bool = False
@@ -75,15 +84,12 @@ VERSION_CODES: tuple[VersionCode, ...] = (
     VersionCode("enrolled-bill", "enr", ("Enrolled Bill",), "Enrolled-Bill", True),
     VersionCode(
         "public-law",
-        "enr",
+        None,
         ("Public Law",),
-        measured_119th=False,
         note=(
-            "Deliberately collides with enrolled-bill on 'enr' (BillTrax's own "
-            "choice). The 119th census read the API type for every 'enr' file "
-            "sampled as 'Enrolled Bill', never 'Public Law'; this entry is kept "
-            "(BillTrax may see 'Public Law' once a law number posts) but is "
-            "unconfirmed by this measurement."
+            "Preserves the publisher's law listing, not an enrolled BILLS target. "
+            "The retained H.R. 2670, 3935 and 5009 listings offer distinct PLAW "
+            "resources; enrollment cannot substitute for their law resource."
         ),
     ),
     VersionCode("placed-on-calendar-senate", "pcs", ("Placed on Calendar Senate",), "Placed-on-Calendar-Senate", True),
@@ -313,6 +319,8 @@ def version_slug_reprints(version_type: str) -> tuple[str, ...]:
     """
     key = slugify(version_type)
     resolved = version_slug(version_type)
+    if (entry := VERSION_CODES_BY_SLUG.get(resolved)) is not None and entry.govinfo_suffix is None:
+        return ()
     resolved_suffix = govinfo_suffix(resolved)
     claimants = tuple(entry.slug for entry in VERSION_CODES if key in {slugify(t) for t in entry.version_types})
     return tuple(
@@ -321,10 +329,12 @@ def version_slug_reprints(version_type: str) -> tuple[str, ...]:
 
 
 def govinfo_suffix(slug: str) -> str:
-    """The GovInfo BILLS package-id suffix this sealed slug names; an unknown slug raises."""
+    """The supported BILLS suffix; an unknown or listing-only slug raises."""
     entry = VERSION_CODES_BY_SLUG.get(slug)
     if entry is None:
         raise VersionCodeError(f"version_code slug is not in the sealed vocabulary: {slug!r}")
+    if entry.govinfo_suffix is None:
+        raise VersionCodeError(f"version_code has no BILLS acquisition target: {slug!r}")
     return entry.govinfo_suffix
 
 
@@ -342,6 +352,45 @@ def bill_version_package_id(identity: BillIdentity, slug: str) -> str:
         raise TypeError("identity must be a BillIdentity")
     suffix = govinfo_suffix(slug)
     return f"BILLS-{identity.congress}{identity.bill_type}{identity.number}{suffix}"
+
+
+def bill_text_package_id(identity: BillIdentity, version: BillTextVersion) -> str | None:
+    """Select one supported BILLS acquisition target for a publisher listing.
+
+    Laws and explicitly unsupported offers return ``None`` without changing the
+    listing. Stated package fields and supported format URLs must all name the
+    same package of this bill, including its exact numbered suffix; a conflict
+    raises ``VersionCodeError``. Only a listing with no stated package or offered
+    resource may use the name-derived fallback. This selects a target, not proof
+    that response bytes belong to it; the acquirer must validate those separately.
+    """
+    if not isinstance(identity, BillIdentity):
+        raise TypeError("identity must be a BillIdentity")
+    if not isinstance(version, BillTextVersion):
+        raise TypeError("version must be a BillTextVersion")
+    if slugify(version.type or "") in {"public-law", "private-law"}:
+        return None
+    packages: set[str] = set()
+    try:
+        for package_id in (version.package_id, *(format_.package_id for format_ in version.formats)):
+            if package_id is not None:
+                bill_xml_locator(identity, package_id)  # Validate this bill's BILLS identity.
+                packages.add(package_id)
+        for format_ in version.formats:
+            package_id = bill_package_id_from_url(identity, format_.url)
+            if package_id is None:
+                return None
+            packages.add(package_id)
+    except BillSourceError as exc:
+        raise VersionCodeError(str(exc)) from exc
+    if len(packages) > 1:
+        raise VersionCodeError("bill text listing fields disagree on package identity")
+    if packages:
+        return next(iter(packages))
+    try:
+        return bill_version_package_id(identity, version_slug(version.type or ""))
+    except VersionCodeError:
+        return None
 
 
 # ---------------------------------------------------------------------------
@@ -549,6 +598,7 @@ __all__ = [
     "VERSION_CODES_BY_SLUG",
     "VersionCode",
     "VersionCodeError",
+    "bill_text_package_id",
     "bill_version_package_id",
     "choose_format",
     "consecutive_pairs",
