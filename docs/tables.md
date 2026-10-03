@@ -433,7 +433,9 @@ four tables states it in `detail_read` (`true` where the detail route was read,
   `witnesses_json` (each `<witness>` verbatim; NULL, never `[]`, where it
   states none), `held_date` (the first `<heldDate>`) and `mods_event_id` (the
   `<eventId>`, a second reference to `committee_meetings` beside `event_id`,
-  which it never overrides)
+  which it never overrides), and then `committee_system_codes_json` (each
+  `congCommittee` `authorityId`, lower-cased, once, from the record and its
+  granules; `[]` where it names none)
   ([decision](decisions.md#hearing-transcripts-carry-what-their-mods-states)).
 - **`record_issues`** is keyed `(volume, issue)` and doubles as the
   legislative-day calendar: `chambers` is derived from the detail's section

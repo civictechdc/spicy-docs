@@ -350,6 +350,7 @@ def test_hearing_to_meeting_and_back_on_the_captured_pair() -> None:
         "witnesses_json",
         "held_date",
         "mods_event_id",
+        "committee_system_codes_json",
     )
     # Both tables are the same nineteen package columns plus their own
     # appendix: the hearing adds event_id, the report adds the CBO estimate
@@ -359,7 +360,7 @@ def test_hearing_to_meeting_and_back_on_the_captured_pair() -> None:
     shared = [index for index in range(19) if index not in (3, 4)]
     assert [HEARING_TRANSCRIPTS.columns[i] for i in shared] == [COMMITTEE_REPORTS.columns[i] for i in shared]
     assert HEARING_TRANSCRIPTS.columns[20:22] == COMMITTEE_REPORTS.columns[-2:]
-    assert len(HEARING_TRANSCRIPTS.columns) == 25
+    assert len(HEARING_TRANSCRIPTS.columns) == 26
 
 
 def test_meeting_to_bill_on_the_captured_markup() -> None:

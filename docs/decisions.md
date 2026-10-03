@@ -4758,6 +4758,21 @@ state witnesses, 63 of 85 Senate; the subcommittee check flags exactly 63377 →
 subcommittee column was added: the reader exposes it, and the check belongs where the two tables
 meet.
 
+**The committee that held it** (round 6, 2026-10-03; `round6/audit-caetano.md` claim 14: a Ways and
+Means persona could not find his committee's transcripts, because no column named one). Every CHRG
+MODS states its committees as `congCommittee` with the system code as `authorityId` (`hswm00`), and
+`PackageModsIdentity.committees` read them from the root alone, for the citation and hearing-link
+tables. `committee_codes` reads them the way `event_ids` is read, root then granules, because 15 of
+the 185 retained records state the committee only in the granules; `hearing_transcripts` appends
+`committee_system_codes_json`, each code once in the order first stated and lower-cased the way
+`committees.system_code` keys it (CHRG-119hhrg61487 spells `HSAS00`). A MODS that names no committee
+publishes `[]`, not NULL: unlike a witness list, the committee is part of every full record, and
+the one of 185 that names none (CHRG-119hhrg64429) is a stub with an empty title. Over the 185
+records and the audit's four Ways and Means records the column equals a byte-level regex over the
+raw MODS on 189 of 189 (receipt `round6/impl-D3/hearing_committee_measure.out`): one code on 185,
+two on the 3 joint hearings, none on 1. `committees` keeps its root-only reading for the citation and
+House hearing-link tables; the 15 granule-only records are all Senate hearings.
+
 ## CBO's feed items are a table
 
 Unreleased, 2026-10-03; the owner approved the table (round 5 decision 8; scout C's `lucia` section
