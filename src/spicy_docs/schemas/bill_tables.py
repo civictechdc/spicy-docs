@@ -242,6 +242,42 @@ BILL_COMMITTEES = table_contract(
     },
 )
 
+BILL_COMMITTEE_ACTIVITIES = table_contract(
+    "bill_committee_activities",
+    references=(
+        Reference(("bill_id",), "congress_bills", ("bill_id",)),
+        Reference(("bill_id", "system_code"), "bill_committees", ("bill_id", "system_code")),
+    ),
+    grain=(
+        "One row per activity a BILLSTATUS document lists under one of the bill's committees or subcommittees: what "
+        "the committee did and when. A clean key for a committee's work but not a complete one: 119-s-545's lists "
+        "Markup By and no Reported By while its actions record the report, so a report can appear in bill_actions "
+        "only."
+    ),
+    identity=("bill_id", "system_code", "activity_name", "activity_date", "occurrence"),
+    version_column="snapshot_update_date",
+    columns={
+        "bill_id": "The bill whose committee this activity belongs to.",
+        "system_code": "The publisher's identifier of the committee or subcommittee that did it (ssju00).",
+        "activity_name": (
+            "The publisher's activity name exactly as written, in either capitalisation it uses (Reported By and "
+            "Reported by, Referred To and Referred to): Referred To, Markup By, Reported By, Discharged From, "
+            "Hearings By (full committee), Hearings By (subcommittee), Reported Original Measure, Bills of Interest - "
+            "Exchange of Letters, Unknown."
+        ),
+        "activity_date": (
+            "The publisher's timestamp for it, as written (2026-05-11T20:30:49Z); empty where the item states none, "
+            "as every Bills of Interest - Exchange of Letters item does."
+        ),
+        "occurrence": (
+            "1 for an activity's first listing under this committee, 2 for an exact repeat (same name and "
+            "timestamp), and so on: the publisher lists some referrals twice (119-s-545)."
+        ),
+        "parent_system_code": "The parent committee's system code when the activity is a subcommittee's.",
+        "snapshot_update_date": "The parent document's updateDate, so a committee's activities are versioned with its bill.",
+    },
+)
+
 BILL_PUBLISHER_SUMMARIES = table_contract(
     "bill_publisher_summaries",
     references=(Reference(("bill_id",), "congress_bills", ("bill_id",)),),
@@ -457,6 +493,27 @@ def shape_bill_committee(
     }
 
 
+def shape_bill_committee_activity(
+    identity: object,
+    committee: object,
+    activity: object,
+    *,
+    occurrence: int,
+    parent_system_code: str | None,
+    update_date: str | None,
+) -> Row:
+    """One ``bill_committee_activities`` row: one activity item of a committee, counted among its exact repeats."""
+    return {
+        "bill_id": bill_id(identity),
+        "system_code": text(committee.system_code),
+        "activity_name": activity.name or "",
+        "activity_date": activity.date or "",
+        "occurrence": text(occurrence),
+        "parent_system_code": text(parent_system_code),
+        "snapshot_update_date": text(update_date),
+    }
+
+
 def shape_bill_publisher_summary(identity: object, summary: object) -> Row:
     """One ``bill_publisher_summaries`` row: the CRS summary the publisher states."""
     return {
@@ -473,6 +530,7 @@ def shape_bill_publisher_summary(identity: object, summary: object) -> Row:
 __all__ = [
     "BILL_ACTIONS",
     "BILL_COMMITTEES",
+    "BILL_COMMITTEE_ACTIVITIES",
     "BILL_PUBLISHER_SUMMARIES",
     "COMMITTEE_REFERRAL_RULE",
     "CONGRESS_BILLS",
@@ -480,6 +538,7 @@ __all__ = [
     "shape_bill",
     "shape_bill_action",
     "shape_bill_committee",
+    "shape_bill_committee_activity",
     "shape_bill_publisher_summary",
 ]
 

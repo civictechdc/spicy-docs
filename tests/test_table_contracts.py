@@ -148,6 +148,23 @@ BILLSTATUS_FIXTURES: tuple[tuple[str, BillIdentity], ...] = (
 )
 
 
+def _activity_keys(key: str, committees: Any) -> list[tuple[str, ...]]:
+    """Each activity's expected identity, walked here apart from the shaper: committee then its subcommittees."""
+    keys: list[tuple[str, ...]] = []
+    seen: dict[tuple[str, str, str], int] = {}
+
+    def walk(items: Any) -> None:
+        for committee in items:
+            for activity in committee.activities:
+                spelled = (committee.system_code, activity.name or "", activity.date or "")
+                seen[spelled] = seen.get(spelled, 0) + 1
+                keys.append((key, *spelled, str(seen[spelled])))
+            walk(committee.subcommittees)
+
+    walk(committees)
+    return keys
+
+
 def _billstatus_only_cases() -> list[ShapedCase]:
     """Every BILLSTATUS table, over every captured status document."""
     cases: list[ShapedCase] = []
@@ -160,6 +177,8 @@ def _billstatus_only_cases() -> list[ShapedCase]:
             cases.append(_case("bill_actions", row, (key, str(index))))
         for row, committee in zip(tables.bill_committees, status.committees, strict=True):
             cases.append(_case("bill_committees", row, (key, committee.system_code)))
+        for row, expected in zip(tables.bill_committee_activities, _activity_keys(key, status.committees), strict=True):
+            cases.append(_case("bill_committee_activities", row, expected))
         for row, summary in zip(tables.bill_publisher_summaries, status.summaries, strict=True):
             cases.append(_case("bill_publisher_summaries", row, (key, summary.version_code, summary.action_date)))
     return cases
@@ -1855,6 +1874,7 @@ FILLED_BY: dict[str, tuple[str, ...]] = {
     "congress_bills": ("schemas/bill_tables.py", "interpretation/bill_stage.py", "interpretation/money_bills.py"),
     "bill_actions": ("schemas/bill_tables.py", "interpretation/bill_stage.py"),
     "bill_committees": ("schemas/bill_tables.py", "interpretation/money_bills.py"),
+    "bill_committee_activities": ("schemas/bill_tables.py", "sources/congress/bill_status.py"),
     "bill_publisher_summaries": ("schemas/bill_tables.py",),
     "bill_versions": (
         "schemas/bill_version_tables.py",

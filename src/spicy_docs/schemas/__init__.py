@@ -25,6 +25,7 @@ from spicy_docs.schemas.bill_model_tables import (
 )
 from spicy_docs.schemas.bill_tables import (
     BILL_ACTIONS,
+    BILL_COMMITTEE_ACTIVITIES,
     BILL_COMMITTEES,
     BILL_COSPONSORS,
     BILL_PUBLISHER_SUMMARIES,
@@ -86,6 +87,8 @@ _REGISTERED: tuple[TableContract, ...] = (
     CONGRESS_BILLS,
     BILL_ACTIONS,
     BILL_COMMITTEES,
+    # What each committee did and when, from the same document's committee list.
+    BILL_COMMITTEE_ACTIVITIES,
     BILL_COSPONSORS,
     BILL_PUBLISHER_SUMMARIES,
     # The fifth table the same BILLSTATUS document fills (B4): the CBO
@@ -185,6 +188,7 @@ __all__ = [
     "BILL_ACTIONS",
     "BILL_COMMITTEES",
     "BILL_COMMITTEE_ACTIONS",
+    "BILL_COMMITTEE_ACTIVITIES",
     "BILL_COSPONSORS",
     "BILL_PUBLISHER_SUMMARIES",
     "BILL_SECTIONS",

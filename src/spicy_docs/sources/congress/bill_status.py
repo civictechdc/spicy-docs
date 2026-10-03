@@ -144,13 +144,24 @@ class CboCostEstimate:
 
 
 @dataclass(frozen=True, slots=True)
+class CommitteeActivity:
+    """One ``<activities>`` item of a committee: what it did (``Referred To``, ``Markup By``, ``Reported By``...)
+    and when, both as written; ``date`` is ``None`` where the item states none (``Bills of Interest - Exchange of
+    Letters``)."""
+
+    name: str | None
+    date: str | None
+
+
+@dataclass(frozen=True, slots=True)
 class BillCommittee:
     """One committee or subcommittee the measure reached.
 
     ``system_code`` is the publisher's own identifier (``hsap00``) and what a
     referral rule keys on; a committee's ``name`` is prose and is not.
-    ``chamber`` and ``type`` are absent on a subcommittee, and activities are
-    not read here; the caller retains the XML for fields outside this subset.
+    ``chamber`` and ``type`` are absent on a subcommittee. ``activities`` are
+    its own ``<activities>`` items in publisher order, an exact repeat kept as
+    a second item; the caller retains the XML for fields outside this subset.
     """
 
     system_code: str | None
@@ -158,6 +169,7 @@ class BillCommittee:
     chamber: str | None
     type: str | None
     subcommittees: tuple[BillCommittee, ...] = ()
+    activities: tuple[CommitteeActivity, ...] = ()
 
 
 @dataclass(frozen=True, slots=True)
@@ -579,6 +591,10 @@ def _committee(element: Element) -> BillCommittee:
         chamber=_text(element, "chamber"),
         type=_text(element, "type"),
         subcommittees=tuple(_committee(item) for item in _items(element, "subcommittees")),
+        activities=tuple(
+            CommitteeActivity(name=_text(item, "name"), date=_text(item, "date"))
+            for item in _items(element, "activities")
+        ),
     )
 
 
@@ -734,6 +750,7 @@ __all__ = [
     "BillTextVersion",
     "BillTitle",
     "CboCostEstimate",
+    "CommitteeActivity",
     "RecordedVote",
     "RelatedBill",
     "bill_package_id_from_url",

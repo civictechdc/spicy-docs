@@ -4509,3 +4509,19 @@ and the user guide's table 6, which current XML does not use. A measure with onl
 reads NULL. 42 of the 119th's 19,531 short titles change (12 to NULL); 87, 87 and 43 of the
 108th's, 113th's and 118th's hr and s documents. Preferring the display title would move 79 more,
 all acronym-against-expansion within one title type, and was not taken.
+
+**Committee activities get their own table, `bill_committee_activities`.** BILLSTATUS lists
+under each committee what it did and when (Referred To, Markup By, Reported By, Discharged From,
+hearings), and the reader skipped the element on purpose, so "what did Senate Judiciary report
+this year" could only be answered by matching action prose. The reader now keeps each item, and
+the family walk shapes one row per item: identity `(bill_id, system_code, activity_name,
+activity_date, occurrence)`, not a position, so a publisher reordering its list re-keys nothing;
+`occurrence` counts exact repeats, because the publisher lists some referrals twice at one
+instant (S. 3062, S. 545). Names are kept as written, in both capitalisations the publisher
+uses; an undated item (every "Bills of Interest - Exchange of Letters") is keyed with an empty
+date, since a contract key refuses NULL. A table rather than a JSON column because the question
+is a filter on name and date. The grain states the limit: activities are a clean key for a
+committee's report but not a complete one -- S. 545's committee lists Markup By and no Reported
+By while its actions record the report -- so Senate Judiciary's 2026 reports are 20 bills by
+activity and 21 by action text. Over the 119th's 19,531 documents: 32,102 rows on 18,998 bills,
+no reader or family refusal.

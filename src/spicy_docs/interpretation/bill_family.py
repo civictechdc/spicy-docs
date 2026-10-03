@@ -15,6 +15,7 @@ summarizer declined or the model's own reader refused each becomes a named
 from __future__ import annotations
 
 import hashlib
+from collections import Counter
 from collections.abc import Callable, Collection, Iterable, Iterator, Mapping, Sequence
 from dataclasses import dataclass, replace
 from datetime import UTC, datetime
@@ -50,6 +51,7 @@ from spicy_docs.schemas.bill_model_tables import (
 )
 from spicy_docs.schemas.bill_tables import (
     BILL_ACTIONS,
+    BILL_COMMITTEE_ACTIVITIES,
     BILL_COMMITTEES,
     BILL_COSPONSORS,
     BILL_PUBLISHER_SUMMARIES,
@@ -58,6 +60,7 @@ from spicy_docs.schemas.bill_tables import (
     shape_bill,
     shape_bill_action,
     shape_bill_committee,
+    shape_bill_committee_activity,
     shape_bill_cosponsor,
     shape_bill_publisher_summary,
 )
@@ -255,6 +258,7 @@ class BillFamilyTables:
     bills: tuple[Row, ...] = ()
     bill_actions: tuple[Row, ...] = ()
     bill_committees: tuple[Row, ...] = ()
+    bill_committee_activities: tuple[Row, ...] = ()
     bill_publisher_summaries: tuple[Row, ...] = ()
     bill_cosponsors: tuple[Row, ...] = ()
     cbo_cost_estimates: tuple[Row, ...] = ()
@@ -579,6 +583,9 @@ def build_bill_family(
         )
 
     committees: list[Row] = []
+    activities: list[Row] = []
+    # Exact repeats are counted, not dropped: the publisher lists some referrals twice at one instant.
+    repeats: Counter[tuple[str, str, str]] = Counter()
     for committee, parent in _walk_committees(status.committees):
         admit(
             BILL_COMMITTEES,
@@ -593,6 +600,23 @@ def build_bill_family(
                 referral_signal=_referral_signal(committee.system_code),
             ),
         )
+        for activity in committee.activities:
+            spelled = (committee.system_code or "", activity.name or "", activity.date or "")
+            repeats[spelled] += 1
+            admit(
+                BILL_COMMITTEE_ACTIVITIES,
+                activities,
+                (key, *spelled, str(repeats[spelled])),
+                partial(
+                    shape_bill_committee_activity,
+                    identity,
+                    committee,
+                    activity,
+                    occurrence=repeats[spelled],
+                    parent_system_code=parent,
+                    update_date=status.update_date,
+                ),
+            )
 
     publisher_summaries: list[Row] = []
     for summary in status.summaries:
@@ -648,6 +672,7 @@ def build_bill_family(
         bills=tuple(bills),
         bill_actions=tuple(actions),
         bill_committees=tuple(committees),
+        bill_committee_activities=tuple(activities),
         bill_publisher_summaries=tuple(publisher_summaries),
         bill_cosponsors=tuple(cosponsors),
         cbo_cost_estimates=tuple(estimates),

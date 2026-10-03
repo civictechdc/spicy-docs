@@ -45,6 +45,7 @@ column are the contract's.
 | `congress_bills` | One row per bill or resolution, as one BILLSTATUS document states it. | `bill_id` | `update_date` | `interpretation.bill_family` |
 | `bill_actions` | One row per action entry in a bill's BILLSTATUS document, in publisher order. | `bill_id`, `action_index` | `action_date` | `interpretation.bill_family` |
 | `bill_committees` | One row per committee or subcommittee a bill reached, as its BILLSTATUS document names it. | `bill_id`, `system_code` | `snapshot_update_date` | `interpretation.bill_family` |
+| `bill_committee_activities` | One row per activity a BILLSTATUS document lists under one of the bill's committees or subcommittees: what the committee did and when. A clean key for a committee's work but not a complete one: 119-s-545's lists Markup By and no Reported By while its actions record the report, so a report can appear in bill_actions only. | `bill_id`, `system_code`, `activity_name`, `activity_date`, `occurrence` | `snapshot_update_date` | `interpretation.bill_family` |
 | `bill_publisher_summaries` | One row per CRS summary the publisher states on a bill, at the version and action it describes. | `bill_id`, `summary_version_code`, `action_date` | `update_date` | `interpretation.bill_family` |
 | `bill_cosponsors` | One cosponsor occurrence in one retained BILLSTATUS observation. | `bill_id`, `input_sha256`, `cosponsor_index` | none | `interpretation.bill_family` |
 | `cbo_cost_estimates` | One row per bill and CBO publication a source names as a cost estimate of it: the bill's own BILLSTATUS document or CBO's per-Congress feed, read for every Congress and merged, the bill's own record winning where both name one bill and publication. | `bill_id`, `publication_id` | `pub_date` | `interpretation.bill_family` |
@@ -277,8 +278,8 @@ published:
 
 1. referral signals from the committee system codes;
 2. the stage, signing and money-bill findings;
-3. `congress_bills`, `bill_actions`, `bill_committees`, `bill_publisher_summaries`,
-   `bill_cosponsors` and `cbo_cost_estimates` off the same document;
+3. `congress_bills`, `bill_actions`, `bill_committees`, `bill_committee_activities`,
+   `bill_publisher_summaries`, `bill_cosponsors` and `cbo_cost_estimates` off the same document;
 4. `bill_versions`, with the version-kind finding;
 5. `bill_sections`, one row per flattened node;
 6. `section_diffs`, `section_diff_items`, `financial_changes`, over consecutive
