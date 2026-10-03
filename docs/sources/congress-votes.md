@@ -166,16 +166,16 @@ count, a plain XML walk and `parse_clerk_vote` agree on every file.
 | `congress`, `session`, `vote_number` (shared identity) | top-level | `RollCallVote.congress`, `.session`, `.roll_number` |
 | `congress_year` | top-level | `RollCallVote.congress_year` |
 | `vote_date` | top-level | `RollCallVote.date` (literal), `.day` (ISO day; see "Vote day") |
-| `modify_date` | top-level | `RollCallVote.modify_date` |
-| `vote_question_text` | top-level | `RollCallVote.vote_question_text` |
+| `modify_date` | top-level | `RollCallVote.modify_date`; `roll_call_votes.modify_date` |
+| `vote_question_text` | top-level | `RollCallVote.vote_question_text`; `roll_call_votes.vote_question_text` |
 | `vote_document_text` | top-level | `RollCallVote.vote_document_text` |
 | `vote_result_text` | top-level | `RollCallVote.vote_result_text` |
 | `question` | top-level | `RollCallVote.question` |
-| `vote_title` | top-level | `RollCallVote.vote_title` |
-| `majority_requirement` | top-level | `RollCallVote.majority_requirement` |
+| `vote_title` | top-level | `RollCallVote.vote_title`; `roll_call_votes.vote_title` |
+| `majority_requirement` | top-level | `RollCallVote.majority_requirement`; `roll_call_votes.majority_requirement` |
 | `vote_result` | top-level | `RollCallVote.result` |
 | `count/{yeas,nays,present,absent}` | | `RollCallVote.tallies`, the publisher's own count names; a blank count (`<present/>`) is `0` |
-| `tie_breaker/{by_whom,tie_breaker_vote}` | | `RollCallVote.tie_breaker: TieBreaker`, both `None` when the vote was not tied |
+| `tie_breaker/{by_whom,tie_breaker_vote}` | | `RollCallVote.tie_breaker: TieBreaker`, both `None` when the vote was not tied; `roll_call_votes.tie_breaker_by_whom`, `.tie_breaker_vote` |
 | `document/document_congress`, `document_type`, `document_number`, `document_name`, `document_title`, `document_short_title` | | `RollCallVote.document: VoteDocument`, `None` when the file carries no `<document>` at all |
 | `amendment/amendment_number`, `amendment_purpose`, `amendment_to_amendment_number`, `amendment_to_amendment_to_amendment_number`, `amendment_to_document_number`, `amendment_to_document_short_title` | | `RollCallVote.amendment: VoteAmendment`, every field `None` when the vote carried no amendment (the pinned fixture's own case) |
 | `member/member_full`, `last_name`, `first_name` | | `MemberVote.member_full` (also mirrored onto the shared `.name`), `.last_name`, `.first_name` |
@@ -187,6 +187,19 @@ count, a plain XML walk and `parse_clerk_vote` agree on every file.
 what the vote was on; matching either to a bill is `vote_matching`'s job (see
 "Bill link from the vote file"), not this reader's -- the Clerk's own
 statement stays on `legis_num`, unchanged.
+
+Six Senate-only fields reach `roll_call_votes` since 2026-10-03:
+`vote_question_text`, `vote_title`, `majority_requirement`, `modify_date`,
+`tie_breaker_by_whom` and `tie_breaker_vote`, appended after the Clerk-only
+columns. Each is the file's literal, `""` when a captured file states none
+(the 108th's files carry no `modify_date`), and NULL on House rows, on
+linkage-only rows and on Senate rows captured before the columns, until a host
+re-reads them; the two tie-breaker columns are also NULL when the vote was not
+tied, which is the empty `<tie_breaker>` block. They answer what the published
+row could not before: that 119-2-180 and 119-2-182 decided SA 5823 (named only
+in the title and question text, the amendment block being empty), why a 50-50
+roll call reads "Agreed to" (119-1-371: the Vice President voted Yea), and
+which majority a question needed (`1/2`, `3/5`, `2/3`).
 
 `RollCallVote.chamber` is always the normalized `"house"`/`"senate"`; a
 Clerk-only field is `None`/`()` on a Senate record and vice versa.

@@ -49,7 +49,10 @@ AMENDMENTS = table_contract(
         "latest_action_text": "Text of the publisher's latestAction entry on this amendment.",
         "sponsor_bioguide_id": "Bioguide id of the first sponsor the publisher lists.",
         "sponsor_full_name": "Full name of that sponsor, exactly as the publisher spells it.",
-        "sponsor_party": "The sponsor's party string in full, not a single letter.",
+        "sponsor_party": (
+            "The sponsor's party as the list route states it: a one-letter code (D, R, I); NULL for the House "
+            "amendments the Rules Committee sponsors, which name no party."
+        ),
         "amended_bill_id": "Natural key of the bill this amendment amends, where it amends a bill.",
         "amended_amendment_id": "Natural key of the amendment this amendment amends, where it amends one.",
         "url": "The publisher's own URL for this amendment.",
@@ -189,6 +192,35 @@ ROLL_CALL_VOTES = table_contract(
             "Empty when a captured Clerk file states none; NULL on Senate rows, linkage-only rows and House rows "
             "captured before this column."
         ),
+        "vote_question_text": (
+            "The Senate's full question text as the file states it, the amendment and the measure named in words "
+            "(On the Amendment S.Amdt. 2360 to H.R. 1), so it names the amendment voted on even when the "
+            "amendment block is empty (119-2-180 and 119-2-182 name SA 5823 only here and in vote_title). Empty "
+            "when a captured Senate file states none; NULL on House rows, linkage-only rows and Senate rows "
+            "captured before this column."
+        ),
+        "vote_title": (
+            "The Senate's vote title as the file states it (`Amdt. No. 2360, as Amended`). Empty when a captured "
+            "Senate file states none; NULL on House rows, linkage-only rows and Senate rows captured before this "
+            "column."
+        ),
+        "majority_requirement": (
+            "The majority the Senate file states the question needed: `1/2`, `3/5` or `2/3`. Empty when a captured "
+            "Senate file states none; NULL on House rows, linkage-only rows and Senate rows captured before this "
+            "column."
+        ),
+        "modify_date": (
+            "The Senate file's own modify_date literal (`July 1, 2025,  12:57 PM`), when the publisher last changed "
+            "it; sorts as text. Empty when a captured Senate file states none; NULL on House rows, linkage-only "
+            "rows and Senate rows captured before this column."
+        ),
+        "tie_breaker_by_whom": (
+            "Who cast the tie-breaking vote, as the Senate's tie_breaker block names them "
+            "(`Vice President of the United States`): the reason a 50-50 roll call reads Agreed to. NULL when the "
+            "vote was not tied (the block is present and empty), on House rows, linkage-only rows and Senate rows "
+            "captured before this column."
+        ),
+        "tie_breaker_vote": ("The tie-breaking vote as cast (`Yea`); NULL wherever tie_breaker_by_whom is."),
     },
 )
 
@@ -218,7 +250,11 @@ MEMBER_VOTES = table_contract(
             "the 105th's Capps and Bono (CA) and the 107th's Shuster (PA) show it as a gap inside the Congress), so "
             "the crosswalk adds vote_date, checked against each member's service dates."
         ),
-        "bioguide_id": "The voting member's bioguide id, where the publisher or the crosswalk supplies one.",
+        "bioguide_id": (
+            "The voting member's bioguide id: stated by the publisher on a House row (the Clerk's name-id, from "
+            "2003), and filled by the host's crosswalk at merge time on a Senate row, whose file states only lis_id "
+            "(members.lis_id resolves it); NULL where neither supplies one."
+        ),
         "lis_id": "The voting member's Senate LIS id, which only the Senate file carries.",
         "member_name": "The member's name exactly as the roll-call source spells it.",
         "party": "The member's party as the roll-call source states it.",
@@ -404,6 +440,14 @@ def shape_roll_call_vote(
     """
     tally_kind = getattr(vote, "tally_kind", None)
     counts = {} if tally_kind == "candidates" else folded_tally(tally)
+    publisher = getattr(vote, "publisher", None)
+    # Only a captured record of that chamber's file carries the chamber's own fields: a VoteKey (linkage-only row)
+    # and the other chamber's record both read None, which the contract documents as NULL.
+    clerk, senate = publisher == "clerk", publisher == "senate-lis"
+    tie_breaker = getattr(vote, "tie_breaker", None) if senate else None
+
+    def senate_field(name: str) -> str | None:
+        return (getattr(vote, name, None) or "") if senate else None
 
     def related_objects(plural: str, singular: str, fields: tuple[str, ...]) -> str | None:
         if not hasattr(vote, plural) and not hasattr(vote, singular):
@@ -461,9 +505,15 @@ def shape_roll_call_vote(
         "documents_json": documents_json,
         "amendments_json": amendments_json,
         "vote_day": getattr(vote, "day", None) if vote_date in (None, getattr(vote, "date", None)) else None,
-        "legis_num": (getattr(vote, "legis_num", None) or "") if getattr(vote, "publisher", None) == "clerk" else None,
+        "legis_num": (getattr(vote, "legis_num", None) or "") if clerk else None,
         "clerk_body_element": _clerk_body_element(vote),
-        "vote_desc": (getattr(vote, "vote_desc", None) or "") if getattr(vote, "publisher", None) == "clerk" else None,
+        "vote_desc": (getattr(vote, "vote_desc", None) or "") if clerk else None,
+        "vote_question_text": senate_field("vote_question_text"),
+        "vote_title": senate_field("vote_title"),
+        "majority_requirement": senate_field("majority_requirement"),
+        "modify_date": senate_field("modify_date"),
+        "tie_breaker_by_whom": text(None if tie_breaker is None else tie_breaker.by_whom),
+        "tie_breaker_vote": text(None if tie_breaker is None else tie_breaker.tie_breaker_vote),
     }
 
 

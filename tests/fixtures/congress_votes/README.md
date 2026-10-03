@@ -123,6 +123,22 @@ present. The survey that found them read 72 files: every 108th-118th Senate
 vote Voteview codes Present, plus the three impeachment verdicts (receipt
 `~/Work/corpora/fork-execution-2026-09-21/votes-backfill-2026-09-26/survey/vocab.json`).
 
+## A tied vote
+
+`senate-vote-119-1-00371.xml` is the complete, unchanged Senate LIS response
+for the 119th Congress, session 1, vote 371 (On the Amendment S.Amdt. 2360 to
+H.R. 1, July 1, 2025):
+[`vote1191/vote_119_1_00371.xml`](https://www.senate.gov/legislative/LIS/roll_call_votes/vote1191/vote_119_1_00371.xml),
+captured keyless on 2026-10-02 and retained in
+`corpora/mcp-chaos-2026-10-02/round3/audit-beatriz/publisher/`; 28,700 bytes,
+SHA-256 `3a43723c475e88a567204db7c25d35615c0be13f941a80b8473d8287ffcdd1a7`.
+50 Yea, 50 Nay, `Amendment Agreed to`, with `<tie_breaker><by_whom>Vice
+President of the United States</by_whom><tie_breaker_vote>Yea</tie_breaker_vote>`,
+`<majority_requirement>1/2</majority_requirement>` and a `<document>` typed
+`S.Amdt.` with no number beside an `<amendment>` naming `H.R. 1` -- the shape
+every Senate amendment roll call has had since the 115th, and the one
+`vote_matching` reads the amended bill from.
+
 ## Candidate election fixture
 
 `clerk-speaker-119-1-2.xml` is the complete, unchanged House Clerk response for
