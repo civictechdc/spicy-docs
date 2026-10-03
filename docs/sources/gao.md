@@ -25,13 +25,31 @@ not the GAO catalog or linked report files. It emits no attachment renditions.
   digits, then those, `-`, `.` and `,`. Older ids carry dots and a comma
   (`aimd-10.1.22`, `89545-o.m.`, `14508,-14803`), which the hyphen-only grammar
   refused until 2026-10-03 (schema 1.2); the product URL percent-encodes the id
-  as GAO's own links do (`.../products/14508%2C-14803`).
+  as GAO's own links do (`.../products/14508%2C-14803`). An id runs to 256
+  characters (schema 1.3, round 6): a decision's page id is its listed numbers
+  lowercased, up to 252 characters on the CIO-SP4 decisions.
 
 Each deterministic ZIP contains canonical `manifest.json` and exact
 `product.html`. Replay checks members, ZIP metadata, body size/digest, capture
 facts, URL, and extraction, proving each requested product appears once with
 no extras. Labels have HTML character references decoded and outer whitespace
 trimmed; the original HTML remains inspectable.
+
+## Read a decision page's caption
+
+A legal decision's page prints the decision under "View Decision" with a
+caption: "Matter of:", "File:" (every B-number the decision decides) and
+"Date:" (the day GAO decided it, which the listing does not state).
+`decision_pages.read_decision_caption(body, product_id=..., listed=...)` reads
+both from the page's HTML (a captured page, or `product.html` from this
+release's evidence ZIP), after checking the page's canonical link is the
+product's. It reads the caption as GAO typed it -- a list run on to the next
+line, hyphens typed as U+2011 or spaces, "July 3,2018", "Sept. 1, 2021" -- and
+returns None for a page whose decision text has no caption (a letter, a
+report, a decision posted only as a PDF). It refuses a caption that does not
+read, and a File list lacking a number the listing named (`listed`), with the
+reason on the error. Over the 2026-10-03 capture of every decision page, see
+[decisions](../decisions.md#round-6-gao-cut-lists) for what it reads and refuses.
 
 ## Read a topic and its evidence
 

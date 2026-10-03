@@ -71,10 +71,12 @@ def _document(number: str, **changes: object) -> dict[str, object]:
     return value
 
 
-def _single_page_fetch_map(*documents: dict[str, object]) -> tuple[dict[str, bytes], str]:
+def _single_page_fetch_map(
+    *documents: dict[str, object], query_scope: dict[str, str] = QUERY_SCOPE
+) -> tuple[dict[str, bytes], str]:
     """One window, one page, one distinct requestKey."""
 
-    url = federal_register_documents_url(QUERY_SCOPE)
+    url = federal_register_documents_url(query_scope)
     return {url: federal_response(*documents)}, url
 
 
@@ -95,6 +97,7 @@ def _publish_source_release(
     fetch_map: dict[str, bytes],
     *,
     subdir: str = "source",
+    query_scope: dict[str, str] = QUERY_SCOPE,
 ) -> tuple[Path, Path]:
     """Publish one real Federal Register source-native release, backed by the
     fake ``fetch_map`` in place of a live HTTP client, and return its root and
@@ -110,9 +113,9 @@ def _publish_source_release(
         blob_store=LocalSourceNativeBlobStore(blob_store),
         clock=_source_started_at,
     ).publish(
-        iter_federal_register_pages(fetch, query_scope=QUERY_SCOPE),
+        iter_federal_register_pages(fetch, query_scope=query_scope),
         build=SourceNativeReleaseBuild(
-            query_scope=QUERY_SCOPE,
+            query_scope=query_scope,
             producer=PRODUCER,
             started_at="2026-08-25T00:00:00Z",
         ),
@@ -186,11 +189,12 @@ def test_publisher_xml_links_absence_and_null_survive_admission_and_replay(tmp_p
         reader = _release_reader(root, blob_store)
         records = list(reader.iter_records())
         assert [row["record"] for row in records] == documents
-        assert {row["schemaVersion"] for row in records} == {"1.1"}
-        schema = json.loads((root / "schemas/federal-register-document-1.1.schema.json").read_bytes())
-        assert schema["$id"] == "urn:spicy-regs:schema:federal-register-document:1.1"
+        assert {row["schemaVersion"] for row in records} == {"1.2"}
+        schema = json.loads((root / "schemas/federal-register-document-1.2.schema.json").read_bytes())
+        assert schema["$id"] == "urn:spicy-regs:schema:federal-register-document:1.2"
         assert schema["properties"]["full_text_xml_url"] == {"minLength": 1, "type": ["string", "null"]}
         assert not (root / "schemas/federal-register-document-1.0.schema.json").exists()
+        assert not (root / "schemas/federal-register-document-1.1.schema.json").exists()
         xml_renditions = [row for row in reader.iter_renditions() if row["renditionId"] == "body-xml"]
         assert xml_renditions == [
             {
@@ -274,3 +278,34 @@ def test_record_scope_validator_refuses_a_record_outside_its_window() -> None:
     validate({"publication_date": "2026-08-25"}, query_scope={}, page_window=window)
     with pytest.raises(FederalRegisterSourceError, match="date window"):
         validate({"publication_date": "2026-08-26"}, query_scope={}, page_window=window)
+
+
+def test_the_registers_regulations_gov_link_survives_admission_and_replay(tmp_path: Path) -> None:
+    """Real September 2026 records, each shape of ``regulations_dot_gov_info`` among them, admitted under schema 1.2
+    and replayed unchanged."""
+    fixtures = Path(__file__).parent / "fixtures" / "federal_register_documents"
+    scope = {"publishedFrom": "2026-09-01", "publishedThrough": "2026-09-30"}
+    documents = [
+        record
+        for name in ("fr-shapes-2026-10-03.json", "fr-significant-2026-10-03.json")
+        for record in json.loads((fixtures / name).read_bytes())["results"]
+        if record["publication_date"].startswith("2026-09")
+    ]
+    shapes = {json.dumps(sorted(record["regulations_dot_gov_info"])) for record in documents}
+    # Never checked, checked with nothing found, a document and count only, the full object with and without a plan.
+    assert len(documents) == 6 and len(shapes) == 5
+    fetch_map, url = _single_page_fetch_map(*documents, query_scope=scope)
+    assert "fields%5B%5D=regulations_dot_gov_info" in url
+    release_root, blob_store = _publish_source_release(tmp_path, fetch_map, query_scope=scope)
+    destination = tmp_path / "replayed"
+    summary = replay(
+        release_root=release_root,
+        blob_store=blob_store,
+        destination=destination,
+        implementation_id=IMPLEMENTATION_ID,
+        clock=_replay_started_at,
+    )
+    assert summary["publishedRecordCount"] == 6
+    expected = {f"{record['document_number']}@{record['publication_date']}": record for record in documents}
+    for root in (release_root, destination):
+        assert _release_records(root, blob_store) == expected

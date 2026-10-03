@@ -1,6 +1,6 @@
 """Only the selected profile's current acquisition policy version is admissible.
 
-Federal Register's sealed policy identity is 1.3: every other declared version is
+Federal Register's sealed policy identity is 1.4: every other declared version is
 refused, and the current policy names ``full_text_xml_url`` plus the four
 rendition locators with ``missingLocator: emit-null``.
 """
@@ -19,9 +19,9 @@ from spicy_docs.sources.federal_register.native import federal_register_acquisit
 from tests.test_source_native_failure_shape import FIXTURE_PROFILE, _admit, _build_release
 
 
-@pytest.mark.parametrize("declared_version", ["1.0", "1.1", "1.2", "1.3", "99.0"])
+@pytest.mark.parametrize("declared_version", ["1.0", "1.1", "1.2", "1.3", "1.4", "99.0"])
 def test_only_current_federal_register_policy_version_is_accepted(tmp_path: Path, declared_version: str) -> None:
-    """Only a declared policy version of 1.3 is admitted; 1.0-1.2 and 99.0 are refused."""
+    """Only a declared policy version of 1.4 is admitted; 1.0-1.3 and 99.0 are refused."""
     # Use an independently sealed minimal source and the real policy identity;
     # this exercises the former Federal Register historical-allowlist branch.
     profile = replace(
@@ -29,14 +29,14 @@ def test_only_current_federal_register_policy_version_is_accepted(tmp_path: Path
         acquisition_policy_id=FEDERAL_REGISTER_PROFILE.acquisition_policy_id,
         acquisition_policy_version=FEDERAL_REGISTER_PROFILE.acquisition_policy_version,
     )
-    assert profile.acquisition_policy_version == "1.3"
+    assert profile.acquisition_policy_version == "1.4"
 
     def declare_policy(spec: dict[str, Any]) -> None:
         spec["acquisitionPolicyId"] = profile.acquisition_policy_id
         spec["acquisitionPolicyVersion"] = declared_version
 
     release_root, blobs_root = _build_release(tmp_path, published_id="current-record", mutate_spec=declare_policy)
-    if declared_version == "1.3":
+    if declared_version == "1.4":
         _admit(release_root, blobs_root, verify_source_native_admission, profile=profile)
     else:
         with pytest.raises(SourceNativeReleaseError, match="requires current fixture acquisition policy version"):

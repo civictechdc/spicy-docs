@@ -10,10 +10,11 @@ from spicy_docs.releases.profile import SourceNativeProfile
 from spicy_docs.sources.federal_register import native as federal_register
 
 FEDERAL_REGISTER_ACQUISITION_POLICY_ID: Final = "urn:spicy-regs:acquisition:federal-register-paginated"
-# Policy 1.3 adds the publisher's XML locator and pins fields and renditions.
-# Admission and replay require this policy; see docs/sources/federal-register.md.
-FEDERAL_REGISTER_ACQUISITION_POLICY_VERSION: Final = "1.3"
-FEDERAL_REGISTER_SOURCE_SCHEMA_KEY: Final = "schemas/federal-register-document-1.1.schema.json"
+# Policy 1.3 added the publisher's XML locator and pinned fields and renditions; 1.4 (2026-10-03) requests five more
+# fields, so the policy's ``documentFields`` and the request URL change. Admission and replay require this policy;
+# see docs/sources/federal-register.md.
+FEDERAL_REGISTER_ACQUISITION_POLICY_VERSION: Final = "1.4"
+FEDERAL_REGISTER_SOURCE_SCHEMA_KEY: Final = "schemas/federal-register-document-1.2.schema.json"
 
 
 def _federal_register_record_scope(

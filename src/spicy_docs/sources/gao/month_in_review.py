@@ -84,12 +84,22 @@ _LABEL: Final = "GAO listing page"
 _PAGE_HREF = re.compile(r"\?page=(\d+)")
 #: HTML's own whitespace. A non-breaking space is text GAO wrote, and the feed's titles keep it.
 _HTML_WHITESPACE = re.compile(r"[\t\n\f\r ]+")
-#: One B-number as GAO states it: its file number, then whatever suffix older decisions carry (``B-235577.2-O.M.``,
-#: a bare ``B-414056.``). Decisions are kept apart and keyed on their whole stated number, so each part need only
-#: be a B-number, not a checked one.
+#: One B-number as GAO states it: its file number, then whatever suffix older decisions carry (``B-235577.2-O.M.``).
+#: Decisions are kept apart and keyed on their whole stated number, so each part need only be a B-number, not a
+#: checked one.
 _DECISION_NUMBER = re.compile(r"B-\d+[A-Z0-9.\-]*")
-#: Older decisions list their numbers with commas or semicolons, with stray spaces and a trailing separator.
+#: Older decisions list their numbers with commas or semicolons, with stray spaces.
 _DECISION_SEPARATOR = re.compile(r"[,;]")
+#: The lengths at which GAO's listing number field is full: 64 characters for decisions released 2009-2011, 252 from
+#: 2012. On the retained walk of 2026-09-28 (1,212 pages, 7,544 distinct B-numbered fields) no field before 2012 is
+#: longer than 64, and all four at 64 end cut, in a separator or mid-number; from 2012 three fields reach 252 and none
+#: lies between 203 and 252, two of the three ending "et al" (round 6, 2026-10-03). A full field may have lost numbers.
+LISTING_NUMBER_LIMITS: Final = frozenset({64, 252})
+#: A whole B-number's file number: six digits, as every number on that walk has but two GAO typos inside a list.
+_WHOLE_FILE_NUMBER = re.compile(r"B-\d{6}(?!\d)")
+#: A file number and a bare full stop is a number cut before its suffix: 2017's listing states ``B-414056.`` where the
+#: decision's File line states B-414056.3.
+_DANGLING_STOP = re.compile(r"B-\d+\.")
 _TOKENS = re.compile(r"[a-z0-9]+")
 _PRERELEASE = re.compile(r"/prerelease/[a-z0-9]+")
 #: Drupal's suffix for a path alias already taken: 2015 links GAO-16-75SP as ``/products/gao-16-75sp-0``.
@@ -182,6 +192,8 @@ class GaoListingEntry:
     decision_numbers: tuple[str, ...]
     #: GAO's outcome sentence for a decision, as written (``We deny the protest.``); None where the teaser states none.
     status: str | None = None
+    #: True where GAO's listing cut the decision's number list (:func:`decision_numbers`).
+    decision_numbers_cut: bool = False
 
 
 @dataclass(frozen=True, slots=True)
@@ -342,6 +354,41 @@ def _same_letters(slug: str, number: str) -> bool:
     return suffix is not None and _TOKENS.findall(slug[: suffix.start()]) == wanted
 
 
+def _is_b_number(part: str) -> bool:
+    return _DECISION_NUMBER.fullmatch(part) is not None and _DANGLING_STOP.fullmatch(part) is None
+
+
+def _classed(parts: Iterable[str]) -> tuple[tuple[str, ...], tuple[str, ...]]:
+    stated = [part for part in parts if part]
+    return tuple(filter(_is_b_number, stated)), tuple(part for part in stated if not _is_b_number(part))
+
+
+def _parts(text: str) -> list[str]:
+    return [part.strip() for part in _DECISION_SEPARATOR.split(text)]
+
+
+def stated_b_numbers(text: str) -> tuple[tuple[str, ...], tuple[str, ...]]:
+    """A list of decision numbers split on commas and semicolons: its B-numbers, and the other parts it states."""
+    return _classed(_parts(text))
+
+
+def decision_numbers(number: str) -> tuple[tuple[str, ...], bool]:
+    """The B-numbers a decision's listed number states, and whether GAO's listing cut the list.
+
+    The list is cut where it ends ``et al`` or in a separator, holds a part that is not a B-number (a cut-off ``B``,
+    ``B-414056.`` cut before its suffix), or fills the field (:data:`LISTING_NUMBER_LIMITS`). A full field can end mid-number, so its last part is kept only
+    when it is a whole B-number: 2010's ``...,B-401062.6,B-4010`` names no ``B-4010``. The decision page's "File:" line
+    states the whole list (:mod:`spicy_docs.sources.gao.decision_pages`).
+    """
+    parts = _parts(number)
+    full = len(number) in LISTING_NUMBER_LIMITS
+    open_ended = not parts[-1]
+    if full and _WHOLE_FILE_NUMBER.match(parts[-1]) is None:
+        parts.pop()
+    numbers, others = _classed(parts)
+    return numbers, full or open_ended or bool(others)
+
+
 def _entry(position: int, teaser: dict) -> GaoListingEntry:
     """One teaser, classed by its number, with the owner's one exception for major-rule reports.
 
@@ -380,6 +427,7 @@ def _entry(position: int, teaser: dict) -> GaoListingEntry:
         raise GaoListingSourceError(f"{_LABEL} teaser {position} links a page other than its product number")
     product_id: str | None = None
     decisions: tuple[str, ...] = ()
+    cut = False
     if gao_numbered or major_rule:
         try:
             gao_product_id(slug)
@@ -387,10 +435,8 @@ def _entry(position: int, teaser: dict) -> GaoListingEntry:
             raise GaoListingSourceError(f"{_LABEL} teaser {position} names no product id") from error
         product_id = slug
     elif b_numbered and number is not None:
-        # The whole stated number keys a decision. Its parts are what of it reads as B-numbers: GAO cut one long
-        # 2010 list mid-number ("...,B-403648,B"), and a fragment is not a number.
-        parts = (part.strip() for part in _DECISION_SEPARATOR.split(number))
-        decisions = tuple(part for part in parts if _DECISION_NUMBER.fullmatch(part))
+        # The whole stated number keys a decision; its parts are what of it reads as B-numbers.
+        decisions, cut = decision_numbers(number)
         if not decisions:
             raise GaoListingSourceError(f"{_LABEL} teaser {position} names no B-number")
     return GaoListingEntry(
@@ -405,6 +451,7 @@ def _entry(position: int, teaser: dict) -> GaoListingEntry:
         product_id,
         decisions,
         _spelled(fields.get("status"), "status") or None,
+        cut,
     )
 
 
@@ -911,6 +958,8 @@ class GaoListedDecision:
     status: str | None = None
     #: The first listing page (its URL, as requested) that listed this page: the evidence a reader can open.
     listing_page: str | None = None
+    #: True where GAO's listing cut the number list, so ``decision_numbers`` holds only what it names.
+    decision_numbers_cut: bool = False
 
 
 @dataclass(frozen=True, slots=True)
@@ -1001,6 +1050,7 @@ def collect_listing(
                     *seen,
                     status=entry.status,
                     listing_page=first_page,
+                    decision_numbers_cut=entry.decision_numbers_cut,
                 )
             )
         else:
@@ -1200,6 +1250,7 @@ __all__ = [
     "CRAWL_DELAY_SECONDS",
     "DEFAULT_MAX_LAST_PAGE_INDEX",
     "DEFAULT_MAX_PAGE_BYTES",
+    "LISTING_NUMBER_LIMITS",
     "LISTING_URL",
     "MAJOR_RULE_REPORT",
     "MAX_BACKOFF_SECONDS",
@@ -1220,9 +1271,11 @@ __all__ = [
     "GaoListingUnavailableError",
     "RetainedListingPage",
     "collect_listing",
+    "decision_numbers",
     "parse_listing_page",
     "parser",
     "read_listing_run",
+    "stated_b_numbers",
     "walk_listing",
 ]
 

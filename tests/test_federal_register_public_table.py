@@ -64,7 +64,7 @@ def test_cli_projects_current_native_identity_without_losing_reused_numbers(tmp_
     ]
     spec = json.loads((destination / "artifact.json").read_bytes())["spec"]
     assert spec["primaryKey"] == ["document_number", "publication_date"]
-    assert spec["projectionVersion"] == "1.1"
+    assert spec["projectionVersion"] == "1.2"
 
 
 def test_current_projection_refuses_a_wrong_source_identity() -> None:
@@ -115,3 +115,43 @@ def test_compound_key_requires_every_value() -> None:
     """The compound key requires every value."""
     with pytest.raises(PublicTableProjectionError, match="primary key is empty"):
         FEDERAL_REGISTER_PUBLIC_TABLE.row_key({"document_number": "00-111", "publication_date": None})
+
+
+def test_the_public_table_carries_the_registers_regulations_gov_link(tmp_path: Path, capsys) -> None:
+    """Real September 2026 records reach the public Parquet with the link the Register states, and no docket where it
+    states a document alone."""
+    fixtures = Path(__file__).parent / "fixtures" / "federal_register_documents"
+    scope = {"publishedFrom": "2026-09-01", "publishedThrough": "2026-09-30"}
+    documents = [
+        record
+        for name in ("fr-shapes-2026-10-03.json", "fr-significant-2026-10-03.json")
+        for record in json.loads((fixtures / name).read_bytes())["results"]
+        if record["publication_date"].startswith("2026-09")
+    ]
+    source = _publish(tmp_path, _stable_pages(*documents, window=scope), query_scope=scope)
+    destination = tmp_path / "public"
+    arguments = ["publish-public-table", "--table", "federal-register", "--source-release", str(source.root)]
+    arguments += ["--source-blob-store", str(tmp_path / "blobs"), "--destination", str(destination)]
+    arguments += ["--source-accepted-verifier-implementation-id", IMPLEMENTATION_ID]
+    assert main([*arguments, "--implementation-id", IMPLEMENTATION_ID]) == 0
+    receipt = json.loads(capsys.readouterr().out)
+    reader = _public_reader(
+        destination, FEDERAL_REGISTER_PUBLIC_TABLE, ArtifactPin(receipt["logicalId"], receipt["artifactDigest"])
+    )
+    with duckdb.connect() as connection:
+        rows = {row["document_number"]: row for row in reader.duckdb_relation(connection).pl().to_dicts()}
+    assert len(rows) == 6
+    assert (
+        rows["2026-19936"]["regulations_dot_gov_info_json"],
+        rows["2026-19936"]["regulations_dot_gov_checked_at"],
+    ) == ("{}", None)
+    assert (
+        rows["2026-19200"]["regulations_dot_gov_document_id"],
+        rows["2026-19200"]["regulations_dot_gov_docket_id"],
+    ) == (
+        "FERC-2026-5579-0001",
+        None,
+    )
+    assert (rows["2026-19946"]["action"], rows["2026-19946"]["significant"]) == ("Final rule; correction.", "true")
+    spec = json.loads((destination / "artifact.json").read_bytes())["spec"]
+    assert spec["projectionVersion"] == "1.2"

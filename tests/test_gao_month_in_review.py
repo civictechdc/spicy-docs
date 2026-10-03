@@ -216,10 +216,11 @@ OLDER_DECISIONS = [
     ("/products/b-403647%2Cb-403648%2Cb", "B-403647,B-403648,B", ("B-403647", "B-403648")),
     # 2020: Drupal's duplicate-path suffix on a decision's page.
     ("/products/b-331094-0", "B-331094", ("B-331094",)),
+    # 2017: the third number cut before its suffix; the decision's File line states B-414056.3.
     (
         "/products/b-414056%2Cb-414056.2%2Cb-414056.",
         "B-414056,B-414056.2,B-414056.",
-        ("B-414056", "B-414056.2", "B-414056."),
+        ("B-414056", "B-414056.2"),
     ),
     ("/products/b-402003-b-402003.2", "B-402003; B-402003.2", ("B-402003", "B-402003.2")),
     (
@@ -846,3 +847,73 @@ def test_one_decision_listed_with_two_outcome_sentences_refuses():
     edited = page(AUGUST_PAGES[3].replace(b"We deny the protest.", b"We sustain the protest.", 1), index=3)
     with pytest.raises(GaoListingSourceError, match="differing fields"):
         collect_listing([first, edited])
+
+
+# Round 6 (L2): the lists GAO's listing cut, and the field limit that cuts them. Every number field here is GAO's own,
+# from the retained 2026-09-28 walk; the measurement behind the limits is in month_in_review.LISTING_NUMBER_LIMITS.
+CIO_SP4_LISTED = (
+    "B-419956.184,B-419956.185,B-419956.186,B-419956.187,B-419956.188,B-419956.189,B-419956.190,B-419956.191,"
+    "B-419956.192,B-419956.193,B-419956.194,B-419956.195,B-419956.196,B-419956.197,B-419956.198,B-419956.199,"
+    "B-419956.201,B-419956.202,B-419956.203,et al"
+)
+B_412940_LISTED = "B-412940," + ",".join(f"B-412940.{n}" for n in (*range(2, 20), 23, 24, 25))
+CUT_LISTS = [
+    # Filling the 64-character field, 2009-2011: ending in a separator, a bare "B", or mid-number.
+    ("B-401865,B-401865.2,B-401865.3,B-401865.4,B-401865.5,B-401865.6,", 6),
+    ("B-403174,B-403175,B-403176,B-403177,B-403633,B-403647,B-403648,B", 7),
+    ("B-401062.10,B-401062.11,B-401062.12,B-401062.5,B-401062.6,B-4010", 5),
+    ("B-404896,B-404896.2,B-404896.3,B-404896.4,B-404896.5,B-404896.6,", 6),
+    # Filling the 252-character field from 2012: GAO's "et al", and a list ending on a whole number.
+    (CIO_SP4_LISTED, 19),
+    (B_412940_LISTED, 22),
+    # A number cut before its suffix: the decision's File line states B-414056.3.
+    ("B-414056,B-414056.2,B-414056.", 2),
+]
+
+
+@pytest.mark.parametrize(("number", "kept"), CUT_LISTS)
+def test_a_list_the_listing_cut_says_so_and_keeps_only_whole_numbers(number, kept):
+    numbers, cut = month_in_review.decision_numbers(number)
+    assert cut and len(numbers) == kept
+    assert all(month_in_review.stated_b_numbers(part)[0] == (part,) for part in numbers)
+
+
+def test_the_two_field_limits_are_the_lengths_gao_cut_at():
+    assert {len(number) for number, _ in CUT_LISTS[:6]} == month_in_review.LISTING_NUMBER_LIMITS
+
+
+@pytest.mark.parametrize(
+    ("number", "numbers"),
+    [
+        ("B-424129.2", ("B-424129.2",)),
+        ("B-402003; B-402003.2", ("B-402003", "B-402003.2")),
+        ("B-235577.2-O.M.", ("B-235577.2-O.M.",)),
+        # GAO's typos inside a list are its spelling, kept: neither is a cut.
+        ("B-418419,B-418419.2,B-418419.4,B-4184193", ("B-418419", "B-418419.2", "B-418419.4", "B-4184193")),
+        # One character short of the 64-character limit (released 2010-06-04): not cut.
+        ("B-402548,B-402548.2,B-402548.3,B-402548.4,B-402548.5,B-402548.6", None),
+    ],
+)
+def test_a_whole_list_is_not_cut(number, numbers):
+    stated, cut = month_in_review.decision_numbers(number)
+    assert not cut
+    assert stated == (numbers or tuple(number.split(",")))
+
+
+def test_the_retained_pages_flag_the_lists_gao_cut_and_drop_the_fragment():
+    """Two whole listing pages from the walk: the cut list on each is flagged, and nothing else on them is."""
+    pages = {
+        "2010-page-66.html": (
+            GaoListingScope(2010),
+            66,
+            "B-401062.10,B-401062.11,B-401062.12,B-401062.5,B-401062.6,B-4010",
+        ),
+        "2023-page-48.html": (GaoListingScope(2023), 48, CIO_SP4_LISTED),
+    }
+    for name, (scope, index, number) in pages.items():
+        listed = page((FIXTURES / name).read_bytes(), scope=scope, index=index)
+        (cut,) = [entry for entry in listed.entries if entry.decision_numbers_cut]
+        assert cut.product_number == number
+        _, decisions, _ = collect_listing([listed])
+        assert [decision.product_number for decision in decisions if decision.decision_numbers_cut] == [number]
+    assert "B-4010" not in month_in_review.decision_numbers(pages["2010-page-66.html"][2])[0]

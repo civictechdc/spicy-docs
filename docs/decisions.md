@@ -94,12 +94,15 @@ therefore uses `(document_number, publication_date)`; conflicting observations
 of the same pair refuse publication. Policy `1.1` introduced that identity;
 policy `1.2` added the limits of stable observed crawls without changing fields.
 
-Current policy `1.3` adds publisher-stated `full_text_xml_url`, a `body-xml`
-rendition and explicit field/rendition rules. Source schema `1.1` admits the
-nullable field; the generic release schema remains `2.0`. Requests and replay
-require all 23 selected fields and the exact canonical URL. Source record
-identity and public Parquet columns remain unchanged. The proposed
-`correction_of` field was deferred and never accepted.
+Policy `1.3` added publisher-stated `full_text_xml_url`, a `body-xml`
+rendition and explicit field/rendition rules, with source schema `1.1`. Current
+policy `1.4` (2026-10-03) requests five more fields, `action`, `correction_of`,
+`corrections`, `regulations_dot_gov_info` and `significant`, with source schema
+`1.2`; the generic release schema remains `2.0`. Requests and replay require all
+28 selected fields and the exact canonical URL. Source record identity is
+unchanged; the public table gains columns ([below](#round-6-register-fields)).
+Every other field the API documents is excluded by name with its reason
+(`native.EXCLUDED_DOCUMENT_FIELDS`).
 
 Historical rationale: SD-24 / DocSpec decision 0003,
 `docs/decisions/0003-federal-register-record-identity.md` in that repository.
@@ -5020,3 +5023,73 @@ law starts on the following page on 97 of 98 consecutive pairs. Checked against 
 pages for the 62 of those laws it classifies, no classified page falls outside the law's range; 140
 Stat. 74 lies inside 119-74 alone. `USLM_READER_VERSION` moves from `laws-uslm-v2` to `laws-uslm-v3`,
 because a row read under v2 lacks the column and the version is what a host compares to read again.
+
+<a id="round-6-register-fields"></a>
+
+**The Register's regulations.gov link, action line, correction links and significance are requested**
+(round 6, M2 and the owner's field-breadth call, 2026-10-03). The reader requested a closed list of 23
+fields and never asked for `regulations_dot_gov_info`, the Register's own statement of the
+regulations.gov docket and document it matched a document to, with regulations.gov's comment count as
+of its last check: 2026-12696 prints docket FNS-2026-0595, which regulations.gov does not hold, and the
+Register states FNA-2026-0034 (41 comments). Policy `1.4` and source schema `1.2` add it with `action`,
+`correction_of`, `corrections` and `significant`: the request changes, so the sealed records carry
+fields schema `1.1` never admitted. `regulations_dot_gov_info` is a closed object (each key and type the
+API was seen to state in the 1998-2026 samples; an unknown key at any depth refuses the record). Its
+shapes, all real (`tests/fixtures/federal_register_documents/`): `{}` (never checked), the check instant
+alone (checked, nothing found), a document and count but no docket, a docket but no document, and the
+whole object. The public projection (schema `public-federal-register:1.1`, projection `1.2`) keeps it
+verbatim as `regulations_dot_gov_info_json` (`{}` where the Register states nothing, NULL where a row was
+read before the field was requested) and types `regulations_dot_gov_docket_id`, `_document_id`,
+`_comments_count` and `_checked_at` from it alone: a docket is never read off a document id's prefix
+(FERC-2026-5579-0001 states no docket). `action` closes the limit the `document_type` and `subtype`
+columns stated, that a correction, delay or confirmation is typed `Rule` like its rule; `correction_of`
+and `corrections` link only the Register's own editorial corrections (`C1-2012-1234` corrects
+2012-1234), not an agency's correction rule (2026-19946, "Final rule; correction.", links nothing).
+`effective_on` gains its caveat: the API states it on some proposed rules and notices, so a date does not
+show that anything took effect. A test holds requested plus excluded fields to the `DocumentField` list
+of the API's retained OpenAPI document, which was unchanged on 2026-10-03.
+
+**A GAO product id runs to 256 characters** (round 6, L2). A decision's page id is its listed numbers
+lowercased, so it is as long as GAO's listing number field, up to 252 characters (the two CIO-SP4
+decisions of 2023, and B-412940 of 2016). The 128-character bound refused 12 of the 6,664 decision and
+other pages GAO's listing links (retained walk of 2026-09-28), so the product-page acquirer could not
+fetch the very pages that complete a cut list. `MAX_PRODUCT_ID_LENGTH` is 256 and the sealed raw-page
+schema's `productId.maxLength` with it, which moves `gao-product-page-raw` from 1.2 to 1.3: a record
+1.2 refuses is now admitted. The acquisition policy document does not name the bound and is unchanged.
+
+<a id="round-6-gao-cut-lists"></a>
+
+**GAO's cut decision lists are flagged, and the decision page completes them and dates them** (round 6,
+L2 and L3; owner decision 6, 2026-10-03). GAO's listing states a decision's numbers in a field it cuts:
+at 64 characters for decisions released 2009-2011 and 252 from 2012, sometimes ending the list
+`et al` itself. On the retained walk (1,212 pages, 7,544 distinct B-numbered fields) no field before
+2012 is longer than 64 and all four at 64 end cut; from 2012 three fields reach 252 and none lies
+between 203 and 252. The reader kept what parsed and said nothing, and kept `B-4010`, a fragment, as a
+number. `month_in_review.decision_numbers(number)` now returns `(numbers, cut)`: cut where the list ends
+`et al` or in a separator, holds a part that is no B-number (a bare `B`; `B-414056.`, cut before the
+suffix the page states as `.3`), or fills the field, whose last part is then kept only as a whole
+six-digit number. Eight of the walk's 6,602 decisions are cut: the four 64-character lists, the two
+CIO-SP4 lists, B-412940 (252 characters, ending on a whole number) and B-414056. `gao_decisions` gains
+`b_numbers_truncated`.
+
+`decision_pages.read_decision_caption` reads the decision page's caption: "File:" (every B-number) and
+"Date:" (the day GAO decided, a fact the listing never states), on a page whose canonical link is the
+product's. It reads the caption as GAO typed it (a list run on to the next line, hyphens typed as
+U+2011 or a space, no hyphen before six digits, a full stop or footnote mark between numbers, "July
+3,2018", "April 9. 2014", "Sept. 1, 2021"), returns None where the decision text has no caption, and
+refuses a caption that does not read or a File list lacking a number the listing kept. `shape_gao_decision`
+takes the caption: its File list replaces the listing's numbers, `b_numbers_truncated` is then `false`,
+and the new `decided_date` is its date. Over the orchestrator's 2026-10-03 capture of every decision page
+(6,614 of 6,616 held): 6,361 captions read (6,138 bid protests, 111 appropriations, 105 legal others, 7
+vacancies letters); 247 pages print no caption (138 appropriations decisions, 51 legal others including
+the docket-numbered boards, 29 vacancies letters, 19 bid protests posted without their text, 8
+Antideficiency Act reports, 2 "Legal"); 6 refuse, each a publisher typo (the listing's B-45368.3 and
+B-4184193, pages stating B-412893.9 and B-404946.4 for the listing's B-419893.9 and B-404964.4, a page's
+B0408232.4 and 420269.2). Seven of the eight cut lists complete: CIO-SP4 98 and 28 numbers where the
+listing kept 19 each, and every 64-character list one or two more (`B-4010` was B-401062.7 to .9); B-412940's
+page has no decision text, so its row stays truncated. A second route agrees: a plain regex count of each
+File line matches the reader on 6,360 of 6,361 pages (the other is the regex's case), and the date the
+page's own publication block prints equals the caption's on 6,321 (40 differ at the publisher). From
+decided to released: median 7 days, 90th percentile 38, 1,294 the same day, and 24 rows the listing
+dates before the caption does.
+

@@ -47,16 +47,20 @@ SCOPE_ID: Final = "gao-product-pages"
 SCHEMA_NAME: Final = "gao-product-page-raw"
 #: 1.1 (2026-10-03): ``publisherTopic`` is NULL on a page that states no topic field and one readable date.
 #: 1.2 (2026-10-03): ``productId`` admits the dots and commas of ids GAO serves (:data:`PRODUCT_ID_PATTERN`).
-SCHEMA_VERSION: Final = "1.2"
-SCHEMA_PATH: Final = "sources/gao-product-page-raw-1.2.schema.json"
-SOURCE_SCHEMA_KEY: Final = "schemas/gao-product-page-raw-1.2.schema.json"
+#: 1.3 (2026-10-03, round 6): ``productId`` admits up to :data:`MAX_PRODUCT_ID_LENGTH` characters.
+SCHEMA_VERSION: Final = "1.3"
+SCHEMA_PATH: Final = "sources/gao-product-page-raw-1.3.schema.json"
+SOURCE_SCHEMA_KEY: Final = "schemas/gao-product-page-raw-1.3.schema.json"
 RECORD_STEM: Final = "gao-product-page"
 ACQUISITION_POLICY_ID: Final = "urn:spicy-docs:acquisition:gao-product-page-zyte-enumeration"
 #: 1.2 (2026-10-03): the admission rule ``publisherField`` names gained the topic-less, dated page.
 ACQUISITION_POLICY_VERSION: Final = "1.2"
 MAX_TRAVERSALS: Final = 1
 MAX_PRODUCT_IDS: Final = 1_000
-MAX_PRODUCT_ID_LENGTH: Final = 128
+#: A decision's page id is its listed numbers lowercased, so it runs as long as GAO's listing number field: up to 252
+#: characters (the CIO-SP4 decisions, 2023). 128, the bound until round 6, refused 12 of the 6,664 decision and other
+#: pages GAO's listing links (retained walk of 2026-09-28).
+MAX_PRODUCT_ID_LENGTH: Final = 256
 MAX_TOPIC_SLUG_LENGTH: Final = 128
 MAX_TOPIC_LABEL_LENGTH: Final = 512
 MAX_PAGE_BYTES: Final = 8 * 1024 * 1024
@@ -782,7 +786,7 @@ def iter_gao_product_pages(
 
 
 GAO_PRODUCT_PAGE_SCHEMA: Final = {
-    "$id": "urn:spicy-docs:schema:gao-product-page-raw:1.2",
+    "$id": "urn:spicy-docs:schema:gao-product-page-raw:1.3",
     "$schema": "https://json-schema.org/draft/2020-12/schema",
     "additionalProperties": False,
     "properties": {
