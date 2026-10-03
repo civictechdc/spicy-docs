@@ -98,7 +98,7 @@ totals blocks, and every `recorded-vote`:
 | `action-date` | `.../action-date` | `RollCallVote.date` (literal), `.day` (ISO day; see "Vote day") |
 | `action-time` (text and `time-etz`) | `.../action-time` | `RollCallVote.action_time`, `.action_time_etz` |
 | `vote-desc` | `.../vote-desc` | `RollCallVote.vote_desc`; published as `roll_call_votes.vote_desc` |
-| Totals by party | `vote-totals/totals-by-party` (repeated) | `RollCallVote.party_totals: tuple[PartyTotal, ...]`, each `{party, counts}` with the publisher's own count names |
+| Totals by party | `vote-totals/totals-by-party` (repeated) | `RollCallVote.party_totals: tuple[PartyTotal, ...]`, each `{party, counts}` with the publisher's own count names; `roll_call_votes.party_totals_json`, `[]` when a captured file states none, NULL on Senate, linkage-only and pre-column rows |
 | Overall totals | `vote-totals/totals-by-vote` | `RollCallVote.tallies`, the publisher's own count names (`yea-total`, `nay-total`, `present-total`, `not-voting-total`) |
 | `recorded-vote/legislator/@name-id` | bioguide; absent from every file before 2003, present on every legislator from 2003 on | `MemberVote.bioguide_id`, `None` there, and `member_votes.member_key` is `name:` plus the name |
 | `.../@sort-field`, `@unaccented-name`, `@role` | | `MemberVote.sort_field`, `.unaccented_name`, `.role` |

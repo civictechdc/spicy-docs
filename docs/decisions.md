@@ -4525,3 +4525,14 @@ committee's report but not a complete one -- S. 545's committee lists Markup By 
 By while its actions record the report -- so Senate Judiciary's 2026 reports are 20 bills by
 activity and 21 by action text. Over the 119th's 19,531 documents: 32,102 rows on 18,998 bills,
 no reader or family refusal.
+
+**`roll_call_votes` publishes the Clerk's totals by party.** The reader kept every
+`totals-by-party` row and the shaper published none, while `tallies_json` claimed "every count
+the publisher stated"; a roll-call specialist rebuilt the party splits from member rows. The
+contract appends `party_totals_json`: the Clerk's party rows in the file's order, each its party
+name as the Clerk writes it (`member_votes.party` spells the same parties R, D, I) and its four
+counts. `[]` when a captured Clerk file states none (a Speaker election), NULL in three named cases
+(Senate rows, whose files state none; linkage-only rows; House rows captured before the column,
+until re-read), and `tallies_json` now says it holds the overall totals. Tested against the
+file's own member rows aggregated by party, and roll 163 against the split the audit read at the
+Clerk.

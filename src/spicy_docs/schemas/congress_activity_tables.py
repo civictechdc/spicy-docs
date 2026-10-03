@@ -143,8 +143,9 @@ ROLL_CALL_VOTES = table_contract(
         "present": "Present votes, as each publisher counts them.",
         "not_voting": "Members not voting: the Clerk's not-voting-total, or the Senate's absent, folded to one column.",
         "tallies_json": (
-            "Every count the publisher stated, under the publisher's own names, as a JSON object. "
-            "Candidate elections keep literal choice labels here and leave the four ordinary tally columns NULL."
+            "The overall totals the publisher stated, under the publisher's own names, as a JSON object; the "
+            "Clerk's totals by party are party_totals_json. Candidate elections keep literal choice labels here and "
+            "leave the four ordinary tally columns NULL."
         ),
         "member_vote_count": "How many member positions the file carried; the member_votes row count for this roll call.",
         "bill_id": (
@@ -221,6 +222,13 @@ ROLL_CALL_VOTES = table_contract(
             "captured before this column."
         ),
         "tie_breaker_vote": ("The tie-breaking vote as cast (`Yea`); NULL wherever tie_breaker_by_whom is."),
+        "party_totals_json": (
+            "The Clerk's totals by party, as a JSON array in the file's order: each object the party as the Clerk "
+            "names it (Republican, Democratic, Independent; member_votes.party spells the same parties R, D and I) "
+            "and its yea-total, nay-total, present-total and not-voting-total. [] when a captured Clerk file states "
+            "none (a Speaker election). NULL on Senate rows, whose files state none; on linkage-only rows; and on "
+            "House rows captured before this column until they are read again."
+        ),
     },
 )
 
@@ -514,6 +522,11 @@ def shape_roll_call_vote(
         "modify_date": senate_field("modify_date"),
         "tie_breaker_by_whom": text(None if tie_breaker is None else tie_breaker.by_whom),
         "tie_breaker_vote": text(None if tie_breaker is None else tie_breaker.tie_breaker_vote),
+        "party_totals_json": (
+            json_column([{"party": total.party, **total.counts} for total in getattr(vote, "party_totals", ())])
+            if clerk
+            else None
+        ),
     }
 
 

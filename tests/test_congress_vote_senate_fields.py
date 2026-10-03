@@ -31,7 +31,8 @@ def row(vote):
 
 
 def test_the_contract_appends_the_six_senate_fields_after_the_clerk_fields():
-    assert ROLL_CALL_VOTES.columns[-9:] == ("legis_num", "clerk_body_element", "vote_desc", *SENATE_ONLY)
+    start = ROLL_CALL_VOTES.columns.index("legis_num")
+    assert ROLL_CALL_VOTES.columns[start : start + 9] == ("legis_num", "clerk_body_element", "vote_desc", *SENATE_ONLY)
 
 
 def test_a_tied_vote_publishes_who_broke_it_and_the_senates_title_question_and_requirement():

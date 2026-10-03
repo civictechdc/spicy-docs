@@ -49,6 +49,16 @@ wider vocabulary (`Aye`/`No`/`Present`, used on a plain RECORDED VOTE rather
 than a YEA-AND-NAY vote) is accepted by `normalize_vote` but not exercised by
 this fixture.
 
+`clerk-2026-roll163.xml` -- 119th Congress, 2nd session, roll 163
+(13-May-2026), the complete response of
+[`clerk.house.gov/evs/2026/roll163.xml`](https://clerk.house.gov/evs/2026/roll163.xml)
+captured keyless on October 3, 2026 at 07:36:31 UTC by the round-4 Emeka audit
+(`corpora/mcp-chaos-2026-10-02/round4/audit-emeka/clerk/`), 93,654 bytes,
+SHA-256 `6e34f65714a28f6f151729df85b500f7345a2cfe5f1e2318e07ce5d32bfc94d8`.
+A divided vote whose party totals (Republican 34/179/0/4, Democratic
+78/129/0/5, Independent 0/1/0/0) the audit read from this file and from the
+published member rows alike; `party_totals_json` is tested against both.
+
 `senate-vote-119-1-00001.xml` -- 119th Congress, 1st session, vote 1 ("On
 Cloture on the Motion to Proceed S. 5," January 9, 2025). Root
 `<roll_call_vote>`, no DOCTYPE. 99 `<member>` rows (84 Yea, 9 Nay, 0 Present,
