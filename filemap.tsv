@@ -108,6 +108,7 @@ src/spicy_docs/cli/sources.py	One registration per source: scope, acquisition, p
 src/spicy_docs/extraction/__init__.py	Optional PDF/image extraction; importing this API loads no model or renderer.	src
 src/spicy_docs/extraction/api.py	Page streaming and composition, independent of recognition providers.	src
 src/spicy_docs/extraction/body_text.py	One text derivation per fetched rendition, so every caller reads one text.	src
+src/spicy_docs/extraction/derivation.py	The body-text derivation's own version: what a host keys a re-read of extracted text on.	src
 src/spicy_docs/extraction/gemini.py	Gemini image recognition with an injected client and retained conversations.	src
 src/spicy_docs/extraction/gpo_normalize.py	Post-extraction normalization of GPO-formatted legislative PDF text.	src
 src/spicy_docs/extraction/model.py	Small data types and injectable interfaces for page extraction.	src
@@ -486,6 +487,7 @@ tests/test_bill_family.py	One bill through the family builder: the rows it produ
 tests/test_bill_html_xml_gap_tool.py	The HTML/XML gap tool: its rendered block, scoring rules and corpus selection.	test
 tests/test_billstatus_guide.py	Literal guide values and original byte positions precede code-set interpretation.	test
 tests/test_body_text.py	One text derivation per rendition, each on a real publisher response.	test
+tests/test_body_text_derivation.py	The body-text derivation version is pinned to the code it speaks for (round 5, DRY X4).	test
 tests/test_budget_volumes.py	The budget_volume contract, pinned on two of the eight retained volumes.	test
 tests/test_capture_access_refusals.py	A known access refusal stops immediately, including failed and oversize bodies.	test
 tests/test_capture_byte_bound.py	A body refused at the byte bound carries the Content-Length its response stated.	test

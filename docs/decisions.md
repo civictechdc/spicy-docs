@@ -4719,3 +4719,14 @@ in all nine columns, none only live and none only re-shaped; the FY2026 bid-prot
 sustained, 4 sustained in part, 159 denied, 32 dismissed, 32 denied in part and dismissed in part, 26
 requests, as scout C measured; and the five decisions whose GAO docket pages scout C and the auditor
 read (B-424182.2 and .3, B-424321, B-424386, B-424249.2) agree with GAO's coarser docket Outcome.
+
+**The body-text derivation states its own version** (round 5, DRY X4). spicy-regs keyed the re-read
+of every held print on a digest of spicy-docs' `extraction/` and `reading/` directories, which ties it
+to this repository's layout and digests to the hash of nothing if a directory moves.
+`spicy_docs.extraction` now exports `BODY_TEXT_DERIVATION_VERSION` (`001`) and
+`derivation_code_digest()`, the `sha256:` of those two packages' code read through the installed
+package (refusing a package with no code). A test pins the two together, so a change to either
+package fails until its author moves the version (the derived text can change: hosts re-read) or
+re-pins the digest as output-neutral, in the same commit. A host keys on the version, which a
+comment or rename no longer moves. The same pattern still keys the bill-family, laws and
+committee-report re-reads on the whole package's code (`spicy_docs_code()` in spicy-regs).
