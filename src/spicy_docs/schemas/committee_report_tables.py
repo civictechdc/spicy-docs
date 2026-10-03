@@ -245,9 +245,11 @@ HEARING_TRANSCRIPTS = table_contract(
             "published Senate transcripts (2026-10-03)."
         ),
         "held_date": (
-            "The day the hearing was held, as the package's MODS states it in `<heldDate>`; the first where a "
-            "compiled volume states several (CHRG-117shrg56721 states eleven, and hearing_bill_links.held_date is "
-            "NULL there because no date pairs with a bill).  NULL where the MODS states none."
+            "The day the hearing was held, as the package's MODS states it in `<heldDate>`; NULL where the MODS "
+            "states none.  A compiled volume states several (2 of 185 published transcripts, 2026-10-03; "
+            "CHRG-117shrg56721 states eleven) and this is the first: it dates the package, as date_issued does, "
+            "so there it is when the series began, not each session's date.  hearing_bill_links.held_date is NULL "
+            "on the same volume for a different reason: a link pairs a date with a bill, and the volume pairs none."
         ),
         "mods_event_id": (
             "The committee-meeting event id the package's GovInfo MODS states in `<eventId>` (the first, where it "
@@ -428,7 +430,7 @@ def shape_hearing_transcript(
     row["body_completeness"] = text(body_completeness)
     row["text_derivation"] = text(text_derivation)
     row["witnesses_json"] = json_column(list(mods.witnesses)) if mods.witnesses else None
-    row["held_date"] = text(next(iter(mods.held_dates), None))
+    row["held_date"] = text(mods.first_held_date)
     row["mods_event_id"] = text(next(iter(mods.event_ids), None))
     return row
 

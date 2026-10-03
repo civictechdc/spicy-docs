@@ -754,6 +754,20 @@ class PackageModsIdentity:
         """The ``<bill>`` this document's root states it is chiefly about, or ``None``."""
         return _primary_bill(self.bills)
 
+    @property
+    def first_held_date(self) -> str | None:
+        """The first ``<heldDate>`` stated, the date of the package itself; ``held_date`` is the date of one event.
+
+        Two rules on one list, for two questions. ``held_date`` is NULL on a
+        compiled volume because a caller pairs it with each bill the volume
+        covers, and its first date was once published as the date of every one
+        (``_one_held_date``). A transcript row pairs it with nothing: it dates
+        the package, as GovInfo's own ``dateIssued`` does (equal to this on 185
+        of 185 retained CHRG MODS, 2026-10-03), and a compiled volume's row
+        then reads as when its series began, not as each session's date.
+        """
+        return next(iter(self.held_dates), None)
+
 
 def _mods_committees(root: ModsRecord) -> tuple[ModsCommittee, ...]:
     """Every root-level ``<congCommittee>``, read the way ``_mods_bills`` reads bills.

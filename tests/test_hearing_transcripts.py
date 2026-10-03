@@ -112,7 +112,9 @@ def test_a_compiled_volume_keeps_its_first_held_date() -> None:
     """Eleven distinct dates: the row carries the first, while the bill-link scalar stays NULL for want of a pairing."""
     mods = _mods(COMPILED)
     assert len(set(mods.held_dates)) == 11 and mods.held_date is None
-    assert _row(COMPILED)["held_date"] == mods.held_dates[0] == "2021-03-09"
+    assert _row(COMPILED)["held_date"] == mods.first_held_date == mods.held_dates[0] == "2021-03-09"
+    # One date stated: both rules agree, so the two columns differ only on a compiled volume.
+    assert _mods(SENATE).held_date == _mods(SENATE).first_held_date == "2026-07-29"
 
 
 @pytest.mark.parametrize("column", ["witnesses_json", "held_date", "mods_event_id"])
