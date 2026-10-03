@@ -113,42 +113,84 @@ CONGRESS_BILLS = table_contract(
             "How many text versions this BILLSTATUS document offers.  Not the bill_versions row count: "
             "a PDF twin and an upload are rows the publisher's own list does not name."
         ),
-        "public_law_number": "Public law number from the publisher's laws entry, when the measure was enacted.",
+        "public_law_number": (
+            "Public law number from the publisher's laws entry, when the measure became a public law; NULL on a "
+            "private law (law_type says which; its number is laws.law_number)."
+        ),
         "law_type": "The publisher's law type for the first laws entry (Public Law or Private Law).",
         "statutes_at_large_cite": (
-            "NULL here on purpose: the citation is published on laws.statutes_at_large_cite, read from the PLAW "
-            "USLM meta, and the host fills this column by joining laws on bill_id at merge time. The family "
-            "build sees one BILLSTATUS document and its printings; the PLAW is a different package the laws "
-            "rollup acquires once per law, so filling it here would fetch every PLAW twice or read another "
-            "table's output, which the one-pass rule forbids."
+            "NULL here on purpose: the citation is published on laws.statutes_at_large_cite, read from the PLAW USLM "
+            "meta, and the host fills this column by joining laws on bill_id at merge time. The family build sees one "
+            "BILLSTATUS document and its printings; the PLAW is a different package the laws rollup acquires once per "
+            "law, so filling it here would fetch every PLAW twice or read another table's output, which the one-pass "
+            "rule forbids."
         ),
         "stage": (
-            "The whole bill's interpreted legislative stage, read from its actions under the current rule: "
-            "`introduced`, `committee`, `calendared`, `passed_chamber`, `other_chamber`, `passed_both`, `conference`, "
-            "`presented` or `law` (the terminal rung; the literal is `law`, never `enacted`), or an outcome, `failed` "
-            "or `vetoed`, which has no rung. `introduced` is also the default when no rule fires (see stage_rule). "
-            "NULL where the bill's actions were not examined, which is not a statement about enactment. A calendar "
-            "placement, the desk, a motion to proceed or cloture reads `other_chamber` only where the chamber that "
-            "took it (as the text names it, else the system that entered it) is not the one the bill's type "
-            "originates in. In its own chamber a placement on the Union, House or Senate Legislative Calendar reads "
-            "`calendared` (a reported bill awaiting the floor, or one placed there unreported under Senate Rule XIV or "
-            "a discharge), and the desk, a motion to proceed or cloture moves nothing. `passed_both` is the bill's "
-            "state once both chambers have passed it (the Library of Congress's 8000 and 17000 where the actions carry "
-            "codes, else the text), read from the passage that completed it; a later conference, presentation or "
-            "law outranks it. The stage never moves back once a chamber has passed the bill: the other chamber's "
-            "referral or report, a star print or an introduction phrase does not lower it, and only a passage the "
-            "Senate states it vitiated is undone. Where the bill's actions carry publisher codes, the Library of "
-            "Congress's passage code (8000 House, 17000 Senate) is what holds it. A motion's or a point of order's "
-            'result ("motion to proceed ... agreed to in Senate") is not the measure\'s passage, and "disagreed to '
-            'in Senate" reads `failed`.'
+            "The whole bill's interpreted legislative stage: the latest step its actions show under the current rule, "
+            "not a final outcome. On the ladder: `introduced`, `committee`, `calendared`, `passed_chamber`, "
+            "`other_chamber`, `passed_both`, `conference`, `cleared`, `presented` or `law` (the terminal rung; the "
+            "literal is `law`, never `enacted`); or an outcome with no rung, `failed` or `vetoed`. `introduced` is "
+            "also the default when no rule fires (see stage_rule); NULL where the bill's actions were not examined, "
+            "which is "
+            'not a statement about enactment. A number the House reserves for its leadership (title "Reserved for the '
+            'Speaker.") has no actions: it reads `introduced` with stage_rule NULL, or NULL where GovInfo holds no '
+            'document. A mention is not an event: taking over the sponsorship of a bill "originally introduced by" '
+            'another, a floor action citing the text "as introduced" or "as reported", a special rule\'s report or '
+            "description, and a star print classify nothing, and where the publisher's action code names a step, the "
+            "code is read before the text. `calendared` is a placement on the Union, House or Senate Legislative "
+            "Calendar in the bill's own chamber (a reported bill awaiting the floor, or one placed there unreported "
+            "under Senate Rule XIV or a discharge); a later report, order to report, subcommittee referral or floor "
+            "step leaves it `calendared`, and only a referral of the bill to a committee lowers it. `passed_chamber` "
+            "and `other_chamber` both mean the bill's own chamber has passed it; `other_chamber` adds that the other "
+            "chamber has received it or taken a calendar, desk or floor step on it. A calendar placement, the desk, a "
+            "motion to proceed or cloture reads `other_chamber` only where the chamber that took it (as the text names "
+            "it, else the system that entered it) is not the one the bill's type originates in; in its own chamber the "
+            "desk, a motion to proceed or cloture moves nothing. `passed_both` means both chambers have passed it (the "
+            "Library of Congress's 8000 and 17000 where the actions carry codes, else the text) but not, as far as the "
+            "wording shows, in one text: the second passage carried an amendment the other chamber has not "
+            'agreed to, or names none either way (the House\'s "On passage Passed"). It is read from the passage '
+            "that completed it. `conference` is a conference requested, held or reported; the Library of Congress's "
+            '"Resolving differences" exchange of amendments is not one. `cleared` means both chambers have agreed to '
+            'one text: the second chamber passed it as it arrived (the Senate "without amendment", or the House on a '
+            "motion to suspend the rules that names no amendment), a chamber agreed to the other's amendment with no "
+            "amendment of its own, or both agreed to a conference report; the Library of Congress's \"Cleared for "
+            "White "
+            'House." (109th-111th Congresses) reads it too. A bill or joint resolution is then ready for the '
+            "President; a concurrent resolution is complete. `failed` is the latest vote on passage failing in either "
+            "chamber, a failed two-thirds vote to suspend the rules included: the measure can still pass, and it reads "
+            "over an earlier passage by the other chamber until a later step. `vetoed` stands until a recorded "
+            "enactment; a failed override keeps it. The stage never moves back once a chamber has passed the bill: the "
+            "other chamber's referral or report, a star print or an introduction phrase does not lower it, and only a "
+            "passage the Senate states it vitiated is undone; where the actions carry publisher codes, the Library of "
+            "Congress's passage code (8000 House, 17000 Senate) is what holds it. Once `cleared`, no lower rung moves "
+            "it back. A motion's or a point of order's result (\"motion to proceed ... agreed to in Senate\") is not "
+            'the measure\'s passage, and "disagreed to in Senate" reads `failed`.'
         ),
-        "stage_rule": "Which stage rule fired, or NULL when no rule fired and the default stood.",
+        "stage_rule": (
+            "Which rule fired: a stage's own name where that rule read the action's text (`introduced`, `committee`, "
+            "`calendared`, `passed_chamber`, `other_chamber`, `conference`, `cleared`, `presented`, `law`), `cleared` "
+            "also for both chambers' agreement to a conference report, read from the second; `vetoed` for the "
+            "President's veto; `failed_passage` for a failed vote on passage, a failed veto override included (which "
+            "leaves the stage `vetoed`); `action_code` where the Library of Congress's passage or presentation code "
+            "decided it; `became_law_code` for the publisher's became-law code; `passed_both` for the passage that "
+            "left both chambers' passages standing. NULL when no rule fired and the default stood."
+        ),
         "stage_matcher": "The matched text pattern, publisher code or vote-result reading used by the named rule.",
-        "stage_action_index": "Position in the publisher's action list of the action the stage was read from.",
+        "stage_action_index": (
+            "Position in the publisher's action list of the action the stage was read from; the list runs newest "
+            "first, so 0 is the bill's latest action."
+        ),
         "stage_action_date": "Date of the action the stage was read from.",
         "stage_source_text": "The full action text the stage rule matched against, never shortened.",
-        "signed_date": "Interpreted signing date, from the coded became-law action.",
-        "signed_date_rule": "Which of the three signed-date rules produced that answer.",
+        "signed_date": (
+            "The date of the publisher's coded became-law action (36000, E40000 or the BecameLaw type) for a public or "
+            "a private law; NULL where the bill states no law, or states one with no coded action."
+        ),
+        "signed_date_rule": (
+            "Which signed-date rule produced that answer: `public_law_and_became_law_action`, "
+            "`private_law_and_became_law_action`, `public_law_without_became_law_action` (a public law with no coded "
+            "action, so no date) or `no_public_law` (no law entry, or a private law with no coded action)."
+        ),
         "signed_date_action_index": "Position of the became-law action the signing date was read from.",
         "signed_date_action_code": "The publisher's action code on that became-law action.",
         "money_bill_kind": (
@@ -219,7 +261,10 @@ BILL_ACTIONS = table_contract(
     version_column="action_date",
     columns={
         "bill_id": "The bill this action belongs to.",
-        "action_index": "Zero-based position in the publisher's own action list; part of the identity.",
+        "action_index": (
+            "Zero-based position in the publisher's own action list, which runs newest first: 0 is the bill's latest "
+            "action. Part of the identity."
+        ),
         "action_date": "The publisher's actionDate for this action.",
         "action_time": "The publisher's actionTime, where the source system states one.",
         "action_text": "The action text exactly as written, whitespace included; NULL when the publisher stated none.",
@@ -232,12 +277,16 @@ BILL_ACTIONS = table_contract(
         "stage": (
             "The stage this one action's qualified code and text classify as, in the same vocabulary as "
             "congress_bills.stage (`introduced`, `committee`, `calendared`, `passed_chamber`, `other_chamber`, "
-            "`conference`, `presented`, `law`, or the outcomes `failed` and `vetoed`; never `passed_both`, which is a "
-            "bill's state, not one action's); `introduced` with stage_rule NULL when no rule classifies the action, "
-            "as for the desk or a floor step in the bill's own chamber. One action's classification, not the bill's "
-            "state."
+            "`conference`, `cleared`, `presented`, `law`, or the outcomes `failed` and `vetoed`; never `passed_both`, "
+            "which is a bill's state, not one action's); `introduced` with stage_rule NULL when no rule classifies the "
+            "action, as for the desk or a floor step in the bill's own chamber. An action reads `cleared` where its own "
+            "words complete agreement on one text; a chamber's agreement to a conference report reads `conference` "
+            "here, and the bill reads `cleared` from the second. One action's classification, not the bill's state."
         ),
-        "stage_rule": "Which stage rule fired on this action, or NULL when none did.",
+        "stage_rule": (
+            "Which stage rule fired on this action (the names congress_bills.stage_rule lists, but never passed_both), "
+            "or NULL when none did."
+        ),
         "stage_matcher": "The matched text pattern, publisher code or vote-result reading used by the named rule.",
     },
 )
@@ -292,7 +341,9 @@ BILL_COMMITTEE_ACTIVITIES = table_contract(
             "Exchange of Letters, Unknown."
         ),
         "activity_date": (
-            "The publisher's timestamp for it, as written (2026-05-11T20:30:49Z); empty where the item states none, "
+            "The publisher's timestamp for it, as written (2026-05-11T20:30:49Z), in UTC: an evening step can fall on "
+            "the next day here while bill_actions.action_date keeps the day the publisher states for the action "
+            "(119-hr-1703's discharge: 2026-10-01T03:17:50Z here, 2026-09-30 there). Empty where the item states none, "
             "as every Bills of Interest - Exchange of Letters item does."
         ),
         "occurrence": (

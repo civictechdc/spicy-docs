@@ -172,10 +172,11 @@ def test_ladder_order_and_progress() -> None:
         "other_chamber",
         "passed_both",
         "conference",
+        "cleared",
         "presented",
         "law",
     ]
-    assert stage_index("law") == 8
+    assert stage_index("law") == 9
     assert stage_progress("introduced") == 0.0
     assert stage_progress("law") == 1.0
     with pytest.raises(ValueError, match="unknown stage"):
@@ -187,6 +188,8 @@ def test_rule_order_is_the_published_order() -> None:
     assert [rule.stage for rule in STAGE_RULES] == [
         "law",
         "presented",
+        "cleared",
+        "cleared",
         "conference",
         "passed_chamber",
         "other_chamber",
@@ -196,8 +199,10 @@ def test_rule_order_is_the_published_order() -> None:
         "introduced",
     ]
     assert [rule.chambers is not None for rule in STAGE_RULES if rule.stage == "other_chamber"] == [False, True]
+    # The second `cleared` rule is the other chamber's passage of the measure as it arrived.
+    assert [rule.chambers is not None for rule in STAGE_RULES if rule.stage == "cleared"] == [False, True]
     # passed_both is a bill's state, read from both chambers' passages, never one action's rule.
-    assert [rule.own_chamber for rule in STAGE_RULES if rule.chambers is not None] == [False, True]
+    assert [rule.own_chamber for rule in STAGE_RULES if rule.chambers is not None] == [False, False, True]
 
 
 def test_every_chamber_scoped_matcher_names_its_chamber() -> None:
@@ -647,18 +652,18 @@ def test_a_passed_bill_never_moves_back_and_a_motion_is_not_passage(
 
 def test_a_star_print_after_both_chambers_agreed_does_not_move_the_resolution_back():
     """H.Con.Res. 14 (119th): the Senate's star print after the House agreed to the Senate amendment read `committee`.
-    The House's agreement read `conference` from the "Resolving differences" category until round 6; the category is
-    no conference, so the resolution reads the state its two passages leave."""
+    The House's agreement read `conference` from the "Resolving differences" category until round 6; it is the
+    agreement that leaves both chambers with one text, so it reads `cleared`."""
     excerpt = json.loads((_SOURCE_CASES / "BILLSTATUS-119hconres14.actions.json").read_text())
     finding = infer_stage(excerpt["actions"], newest_first=True, bill_type="hconres")
     assert (finding.stage, finding.rule, finding.matcher, finding.action_date) == (
-        "passed_both",
-        "passed_both",
-        "17000",
-        "2025-04-05",
+        "cleared",
+        "cleared",
+        "agreed to the other chamber's amendment",
+        "2025-04-10",
     )
     assert finding.stage == excerpt["expected_stage"]
-    assert infer_stage(excerpt["actions"][::-1], bill_type="hconres").stage == "passed_both"
+    assert infer_stage(excerpt["actions"][::-1], bill_type="hconres").stage == "cleared"
 
 
 def test_a_vitiated_passage_is_undone_and_the_bill_reads_its_earlier_rung():
@@ -844,22 +849,24 @@ def test_published_action_rows_read_the_same_as_the_billstatus_actions(case):
     assert published.stage == case["expected_stage"]
 
 
-# Round 5, owner decision: the `calendared` and `passed_both` rungs.
+# Round 5, owner decision: the `calendared` and `passed_both` rungs; round 6, owner decision: the `cleared` rung.
 @pytest.mark.parametrize(
     ("file", "bill_type", "number", "stage", "matcher", "date"),
     [
-        # Passed the House (8000) and the Senate (17000): read `passed_chamber` from the Senate's text before.
-        ("BILLSTATUS-119hr952.xml", "hr", 952, "passed_both", "17000", "2026-09-22"),
-        # Passed the Senate, then the House under suspension (roll 314 of 2026, 8000).
-        ("BILLSTATUS-119s2403.xml", "s", 2403, "passed_both", "8000", "2026-09-16"),
-        ("BILLSTATUS-119hconres11.xml", "hconres", 11, "passed_both", "17000", "2025-02-19"),
+        # Passed the House (8000), then the Senate "with an amendment" the House has not agreed to (17000).
+        ("BILLSTATUS-119hr2400.xml", "hr", 2400, "passed_both", "17000", "2026-09-30"),
+        # Passed the House, then the Senate "without amendment": `passed_both` in round 5, one text since round 6.
+        ("BILLSTATUS-119hr952.xml", "hr", 952, "cleared", "passed senate without amendment", "2026-09-22"),
+        # Passed the Senate, then the House on a motion "to suspend the rules and pass the bill", not "as amended".
+        ("BILLSTATUS-119s2403.xml", "s", 2403, "cleared", "suspend the rules and pass", "2026-09-16"),
+        ("BILLSTATUS-119hconres11.xml", "hconres", 11, "cleared", "passed senate without amendment", "2025-02-19"),
         # Reported, then placed on the House's own Union Calendar: read `committee` before.
         ("BILLSTATUS-119hr1013.xml", "hr", 1013, "calendared", "placed on the union calendar", "2025-11-28"),
         # Placed on the Senate Legislative Calendar under Rule XIV, unreported: read `introduced` before.
         ("BILLSTATUS-119s4378.xml", "s", 4378, "calendared", "placed on senate legislative calendar", "2026-04-27"),
     ],
 )
-def test_the_calendared_and_passed_both_rungs_read_the_publishers_documents(
+def test_the_calendared_passed_both_and_cleared_rungs_read_the_publishers_documents(
     file, bill_type, number, stage, matcher, date
 ):
     actions = _status_actions(file, 119, bill_type, number)
@@ -868,8 +875,8 @@ def test_the_calendared_and_passed_both_rungs_read_the_publishers_documents(
         infer_stage(reversed(actions), bill_type=bill_type),
     ):
         assert (finding.stage, finding.matcher, finding.action_date) == (stage, matcher, date)
-    if stage == "passed_both":
-        assert finding.rule == "passed_both"
+    if stage in ("passed_both", "cleared"):
+        assert finding.rule == stage
 
 
 def test_passed_both_reads_text_on_an_uncoded_list_and_codes_on_a_coded_one():
@@ -877,15 +884,19 @@ def test_passed_both_reads_text_on_an_uncoded_list_and_codes_on_a_coded_one():
         "Introduced in House",
         "Passed House by recorded vote: 217-212.",
         "Received in the Senate.",
-        "Passed Senate without amendment by Voice Vote.",
+        "Passed Senate with an amendment by Voice Vote.",
     ]
     finding = infer_stage(uncoded, bill_type="hr")
     assert (finding.stage, finding.matcher, finding.action_index) == ("passed_both", "passed senate", 3)
+    # Passed "without amendment", the House's text is the Senate's too (round 6).
+    uncoded[3] = "Passed Senate without amendment by Voice Vote."
+    finding = infer_stage(uncoded, bill_type="hr")
+    assert (finding.stage, finding.matcher, finding.action_index) == ("cleared", "passed senate without amendment", 3)
     coded = [
         {"text": "Introduced in House", "actionCode": "1000", "actionDate": "2026-01-01"},
         {"text": "Passed/agreed to in House: Passed.", "actionCode": "8000", "actionDate": "2026-01-02"},
         {"text": "Received in the Senate.", "actionDate": "2026-01-03", "source_system_name": "Senate"},
-        {"text": "Passed Senate without amendment.", "actionDate": "2026-01-04", "source_system_name": "Senate"},
+        {"text": "Passed Senate with an amendment.", "actionDate": "2026-01-04", "source_system_name": "Senate"},
     ]
     # The Senate states passage only in its text: on a coded list the codes decide, so the House's passage alone holds.
     assert infer_stage(coded, bill_type="hr").stage == "passed_chamber"
@@ -936,7 +947,7 @@ def test_calendared_holds_below_passage_and_never_lowers_a_passed_bill():
         )
 
 
-# --- Round 6: a mention is not an event (rule F) ---
+# --- Round 6: a mention is not an event (rule F) and the `cleared` rung ---
 
 ASSUMING_SPONSORSHIP = (
     "ASSUMING FIRST SPONSORSHIP - Mr. Jackson (IL) asked unanimous consent that he may hereafter be considered as the "
@@ -1050,6 +1061,9 @@ def test_the_stage_reads_its_codes_where_bill_actions_lists_them():
         ("BILLSTATUS-108s1781.xml", 108, "s", 1781, "committee", "referred", "2003-10-24"),
         # A subcommittee referral after the placement is the committee's own business: the bill stays on the calendar.
         ("BILLSTATUS-118hr2640.xml", 118, "hr", 2640, "calendared", "placed on the union calendar", "2023-05-05"),
+        # The Senate agreed to the House amendment ("Resolving differences", 20500): one text, not a conference.
+        ("BILLSTATUS-119s240.xml", 119, "s", 240, "cleared", "agreed to the other chamber's amendment", "2026-09-24"),
+        ("BILLSTATUS-119s283.xml", 119, "s", 283, "cleared", "agreed to the other chamber's amendment", "2026-09-24"),
     ],
 )
 def test_round_6_stage_readings_of_the_publishers_documents(file, congress, bill_type, number, stage, matcher, date):
@@ -1063,11 +1077,46 @@ def test_round_6_stage_readings_of_the_publishers_documents(file, congress, bill
 
 @pytest.mark.parametrize("file", sorted(path.name for path in _SOURCE_CASES.glob("*.actions.json")))
 def test_billstatus_action_excerpts_read_their_expected_stage(file):
-    """The documents kept as action excerpts for size, each recording the whole document's URL, size and SHA-256."""
+    """The documents kept as action excerpts for size (each records the whole document's URL, size and SHA-256):
+    H.R. 3944 (119th, the House requested a conference), S. 1383 (119th, the House's amendment pending in the
+    Senate), H.J.Res. 31 (116th, enacted) and H.Con.Res. 14 (119th)."""
     excerpt = json.loads((_SOURCE_CASES / file).read_text())
     bill_type = excerpt["bill_type"]
     assert infer_stage(excerpt["actions"], newest_first=True, bill_type=bill_type).stage == excerpt["expected_stage"]
     assert infer_stage(excerpt["actions"][::-1], bill_type=bill_type).stage == excerpt["expected_stage"]
+
+
+def test_both_chambers_agreeing_to_a_conference_report_clears_the_measure():
+    """H.J.Res. 31 (116th): the Senate agreed to the conference report (23000), then the House (21000); before its
+    presentation the measure read `conference`, from the House floor's own record of the vote."""
+    excerpt = json.loads((_SOURCE_CASES / "BILLSTATUS-116hjres31.actions.json").read_text())
+    presented = next(i for i, a in enumerate(excerpt["actions"]) if a["text"] == "Presented to President.")
+    before = excerpt["actions"][presented + 2 :]
+    finding = infer_stage(before, newest_first=True, bill_type="hjres")
+    assert (finding.stage, finding.rule, finding.matcher, finding.action_date) == (
+        "cleared",
+        "cleared",
+        "21000",
+        "2019-02-14",
+    )
+    assert finding.source_text.startswith("Conference report agreed to in House")
+    assert infer_stage(before[::-1], bill_type="hjres").stage == "cleared"
+    # One chamber's agreement alone is still a conference.
+    senate_only = [
+        a for a in before if a["action_code"] != "21000" and a["source_system_name"] != "House floor actions"
+    ]
+    assert infer_stage(senate_only, newest_first=True, bill_type="hjres").stage == "conference"
+
+
+def test_the_library_of_congresss_cleared_for_white_house_reads_cleared():
+    """S. 3186 (111th): the House passed it "On passage" (wording that names no amendment either way); the Library of
+    Congress then recorded "Cleared for White House." (109th-111th only)."""
+    actions = _status_actions("BILLSTATUS-111s3186.xml", 111, "s", 3186)
+    cleared = next(i for i, a in enumerate(actions) if a.text == "Cleared for White House.")
+    finding = infer_stage(actions[cleared:], newest_first=True, bill_type="s")
+    assert (finding.stage, finding.matcher, finding.action_date) == ("cleared", "cleared for white house", "2010-03-25")
+    # Without that statement the House's "On passage Passed" leaves both chambers' passages, not one text.
+    assert infer_stage(actions[cleared + 1 :], newest_first=True, bill_type="s").stage == "passed_both"
 
 
 AGREES_SENATE = (
@@ -1082,35 +1131,35 @@ AGREES_HOUSE = (
 @pytest.mark.parametrize(
     ("text", "stage"),
     [
-        (AGREES_SENATE, "introduced"),
-        (AGREES_HOUSE, "introduced"),
+        (AGREES_SENATE, "cleared"),
+        (AGREES_HOUSE, "cleared"),
         (
             (
                 "Resolving differences -- House actions: Pursuant to the provisions of H. Res. 456, the House is "
                 "considered to have agreed to the Senate amendment."
             ),
-            "introduced",
+            "cleared",
         ),
         (
             (
                 "Resolving differences -- House actions: Pursuant to the provisions of H. Res. 1531 the House agreed "
                 "to the Senate amendment."
             ),
-            "introduced",
+            "cleared",
         ),
         (
             (
                 "Resolving differences -- Senate actions: Senate receded from its amendment to the measure by Yea-Nay "
                 "Vote. 81 - 13."
             ),
-            "introduced",
+            "cleared",
         ),
         (
             (
                 "Resolving differences -- Senate actions: Senate concurred in the House amendment to the Senate "
                 "amendment to the House amendment to the Senate amendment Yea-Nay Vote. 68 - 29."
             ),
-            "introduced",
+            "cleared",
         ),
         # A further amendment, part of the other chamber's amendment, a failed motion (the motion fails, not the
         # measure) or a disagreement: not one text.
@@ -1196,5 +1245,161 @@ AGREES_HOUSE = (
         ),
     ],
 )
-def test_the_resolving_differences_category_alone_classifies_nothing(text, stage):
+def test_an_agreement_to_the_other_chambers_amendment_clears_and_the_category_alone_classifies_nothing(text, stage):
     assert infer_stage_from_text(text).stage == stage
+
+
+@pytest.mark.parametrize(
+    ("text", "system", "bill_type", "stage"),
+    [
+        # The other chamber passing the measure as it arrived: the Senate says "without amendment"...
+        ("Passed Senate without amendment by Unanimous Consent.", "Senate", "hr", "cleared"),
+        (
+            (
+                "Passed/agreed to in Senate: Passed Senate, under the order of 12/20/2024, having achieved 60 votes in "
+                "the affirmative, without amendment by Yea-Nay Vote. 85 - 11."
+            ),
+            "Library of Congress",
+            "hr",
+            "cleared",
+        ),
+        (
+            (
+                "Passed/agreed to in Senate: Received in the Senate, read twice, considered, read the third time, and "
+                "passed without amendment by Unanimous Consent."
+            ),
+            "Library of Congress",
+            "hjres",
+            "cleared",
+        ),
+        (
+            (
+                "Received in the Senate, read twice, considered, read the third time, and passed without amendment by "
+                "Unanimous Consent."
+            ),
+            "Senate",
+            "hr",
+            "cleared",
+        ),
+        # ...the House names the text it passes in its suspension motion.
+        (
+            "Passed/agreed to in House: On motion to suspend the rules and pass the bill Agreed to by voice vote.",
+            "Library of Congress",
+            "s",
+            "cleared",
+        ),
+        (
+            "On motion to suspend the rules and agree to the resolution Agreed to by voice vote.",
+            "House floor actions",
+            "sconres",
+            "cleared",
+        ),
+        # Its own chamber's passage "without amendment" (no committee amendment) is a first passage.
+        ("Passed Senate without amendment by Unanimous Consent.", "Senate", "s", "passed_chamber"),
+        (
+            "Passed/agreed to in House: On motion to suspend the rules and pass the bill Agreed to by voice vote.",
+            "Library of Congress",
+            "hr",
+            "passed_chamber",
+        ),
+        # An amendment, or wording that states none either way, leaves the text open.
+        ("Passed Senate with an amendment by Unanimous Consent.", "Senate", "hr", "passed_chamber"),
+        (
+            (
+                "Passed/agreed to in Senate: Resolution agreed to in Senate without amendment and an amended preamble "
+                "by Unanimous Consent."
+            ),
+            "Library of Congress",
+            "hconres",
+            "passed_chamber",
+        ),
+        (
+            (
+                "Passed/agreed to in House: On motion to suspend the rules and pass the bill, as amended Agreed to by "
+                "voice vote."
+            ),
+            "Library of Congress",
+            "s",
+            "passed_chamber",
+        ),
+        (
+            "Passed/agreed to in House: On passage Passed without objection.",
+            "Library of Congress",
+            "s",
+            "passed_chamber",
+        ),
+        (
+            (
+                "Committee on Homeland Security and Governmental Affairs. Ordered to be reported without amendment "
+                "favorably."
+            ),
+            "Senate",
+            "hr",
+            "committee",
+        ),
+    ],
+)
+def test_the_second_chamber_passing_the_text_it_received_clears_the_measure(text, system, bill_type, stage):
+    assert infer_stage_from_action({"text": text, "source_system_name": system}, bill_type=bill_type).stage == stage
+
+
+def test_cleared_holds_against_a_lower_reading_and_needs_both_passages():
+    both = [
+        {"text": "Passed/agreed to in House: Passed.", "actionCode": "8000", "actionDate": "2026-01-02"},
+        {
+            "text": "Passed/agreed to in Senate: Passed Senate without amendment by Unanimous Consent.",
+            "actionCode": "17000",
+            "actionDate": "2026-01-04",
+        },
+    ]
+    finding = infer_stage(both, bill_type="hr")
+    assert (finding.stage, finding.rule, finding.matcher) == ("cleared", "cleared", "passed senate without amendment")
+    # An enrollment message or a later conference statement after it does not lower it; presentation outranks it.
+    later = [{"text": "Message on Senate action sent to the House. (Enrolled.)", "actionDate": "2026-01-05"}]
+    assert infer_stage([*both, *later], bill_type="hr").stage == "cleared"
+    presented = [{"text": "Presented to President.", "actionCode": "28000", "actionDate": "2026-01-06"}]
+    assert infer_stage([*both, *presented], bill_type="hr").stage == "presented"
+    # A vitiated Senate passage undoes the clearing with it.
+    vitiated = [
+        {"text": "Senate vitiated previous passage.", "actionDate": "2026-01-05", "source_system_name": "Senate"}
+    ]
+    assert infer_stage([*both, *vitiated], bill_type="hr").stage == "passed_chamber"
+    # On a coded list the Library of Congress's passage codes decide: the Senate's text alone clears nothing.
+    text_only = [
+        both[0],
+        {"text": "Passed Senate without amendment.", "actionDate": "2026-01-04", "source_system_name": "Senate"},
+    ]
+    assert infer_stage(text_only, bill_type="hr").stage == "passed_chamber"
+    # A bill that passed one chamber only never reads `cleared`, whatever a later action says.
+    one = [both[0], {"text": AGREES_SENATE, "actionCode": "20500", "actionDate": "2026-01-09"}]
+    assert infer_stage(one, bill_type="hr").stage == "passed_chamber"
+
+
+def test_the_stage_rule_column_names_exactly_the_rules_this_module_applies():
+    """The contract prose is a leaf and cannot import this module, so this binds the two: the backticked names in the
+    stage_rule description are exactly ``STAGE_RULE_NAMES``, and every name a rule here can return is one of them."""
+    import re
+
+    from spicy_docs.interpretation.bill_stage import STAGE_RULE_NAMES
+    from spicy_docs.schemas.bill_tables import CONGRESS_BILLS
+
+    assert set(re.findall(r"`([a-z_]+)`", CONGRESS_BILLS.descriptions["stage_rule"])) == set(STAGE_RULE_NAMES)
+    assert {rule.stage for rule in STAGE_RULES} <= set(STAGE_RULE_NAMES)
+
+
+def test_the_signed_date_rule_column_names_exactly_the_signed_date_rules():
+    import re
+
+    from spicy_docs.interpretation.bill_stage import SIGNED_DATE_RULES
+    from spicy_docs.schemas.bill_tables import CONGRESS_BILLS
+
+    assert set(re.findall(r"`([a-z_]+)`", CONGRESS_BILLS.descriptions["signed_date_rule"])) == set(SIGNED_DATE_RULES)
+
+
+def test_the_list_order_and_the_utc_day_are_stated_where_they_are_read():
+    from spicy_docs.schemas.bill_tables import BILL_ACTIONS, BILL_COMMITTEE_ACTIVITIES, CONGRESS_BILLS
+
+    for prose in (BILL_ACTIONS.descriptions["action_index"], CONGRESS_BILLS.descriptions["stage_action_index"]):
+        assert "newest first" in prose and "0 is" in prose
+    assert "UTC" in BILL_COMMITTEE_ACTIVITIES.descriptions["activity_date"]
+    assert "private law" in CONGRESS_BILLS.descriptions["signed_date"]
