@@ -4936,3 +4936,53 @@ lose `reconciliation` (108th 22, 109th 8, 110th 6, 111th 12, 112th 10, 113th 4, 
 `other_money` (appropriations referral and a money word); 3 gain it (115-hr-1, the Tax Cuts and Jobs
 Act; 115-hr-1436; 115-s-554), which the referral-gated rule missed; 3 keep it under the new rule name
 (119-hr-1, 114-hr-3762, 115-s-1). All 846 appropriations-titled money measures keep their kind and rule.
+
+**A mention is not an event: stage rule F, with the publisher's codes read first** (round 6, orchestrator
+decision on scout D's measurement and the review). The `introduced` and `committee` matchers were bare
+substrings, so "a bill originally introduced by", a floor action citing the text "as reported", a special
+rule's report or description, a star print and the Library of Congress's "Resolving differences" category
+read as steps, and before passage the latest such reading won (196 audited bills of the 108th-119th). Where
+the action carries a code, the code now decides first: `introduced` and `committee` fire only on their own
+introduction, referral or report codes (`RUNG_CODES`), and a special rule's codes (`SPECIAL_RULE_CODES`:
+H1L210, H1L220, H12700) classify nothing; a referral is read from its text whatever the code, because the
+House records floor referrals under its narrative code H8D000. Uncoded text is anchored ("introduced" at the
+start, no "as reported", the special-rule and star-print openings skipped), "Resolving differences" is no
+conference matcher, and a conference request is read only where agreed to. One bounded state rule: before
+passage, only a referral of the bill lowers `calendared`. Two alternatives were measured and rejected: a
+general "no rung moves back before passage" hides real returns to committee (S. 1602, 119th; S. 1364,
+117th), and ranking one day's actions by rung misreads S. 1781 (108th), whose referral the publisher lists
+after the same day's placement. The ported BillTrax case that read "Resolving differences" as `conference`
+flips. Measurements and the second route: `docs/sources/bill-stage.md`.
+
+**A `cleared` stage** (round 6, owner decision, 2026-10-03, chosen over wording only). `passed_both` cannot
+say whether both chambers passed one text, and no publisher code says it (the Library of Congress's "Cleared
+for White House." stopped after the 111th Congress). `cleared` sits after `passed_both` and `conference` and
+before `presented`, and is read from the action that completes agreement: the second chamber passing the
+measure as it arrived (the Senate's "without amendment", the House's suspension motion with no "as
+amended"), a chamber agreeing to the other's amendment with none of its own, or both chambers agreeing to a
+conference report (21000/23000, read from the second). It needs both passages to stand, as `passed_both`
+does, and once read no lower rung moves the stage back. Wording that names no amendment either way (the
+House's "On passage Passed", 57 of 343 followed by an exchange) leaves the bill `passed_both`: that is most
+of the 246 of 4,333 presented, enacted or vetoed measures whose history did not read `cleared` first, and it
+leaves 132 Senate concurrent resolutions the House agreed to with no amendment named at `passed_both`
+although GPO printed them enrolled. It applies to concurrent resolutions too, which are complete there. The
+vocabulary gains a key: `stage_progress` divides by nine steps, a consumer with a fixed allowlist must add
+`cleared`, and three round-5 pins (H.R. 952, S. 2403, H.Con.Res. 11) and H.Con.Res. 14's move from
+`passed_both` or `conference` to `cleared`. `bill_actions.stage` reads `cleared` on an action whose own words
+complete agreement.
+
+**A private law's signing date** (round 6, orchestrator decision). `signed_date` read a date only for a
+public law, a gate ported from BillTrax with no reason given, so all 16 private laws of the 108th-119th were
+undated although each carries the coded became-law action (E40000, and the Library of Congress's 41000). The
+date now comes from that action for a private law too, under a new rule name,
+`private_law_and_became_law_action` (appended to `SIGNED_DATE_RULES`; no existing name changes);
+`public_law_number` stays NULL on a private law. The ported test that pinned the gate flips.
+
+**Contract text for the stage vocabulary** (round 6, written after the rules above so it is written once).
+`congress_bills.stage` says the stage is the latest observed step, not a final outcome; what
+`other_chamber`, `passed_both`, `cleared`, `conference` and `failed` mean; that a mention is not an event;
+and how a reserved bill number reads. `stage_rule` names every rule (`STAGE_RULE_NAMES`, bound by a test
+because the schema is a leaf that cannot import the rule table), `stage_action_index` and
+`bill_actions.action_index` say the list runs newest first, `signed_date`, `signed_date_rule` and
+`public_law_number` name the private-law case, and `bill_committee_activities.activity_date` says it is a
+UTC timestamp whose day can differ from `bill_actions.action_date`.
