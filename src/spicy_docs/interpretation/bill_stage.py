@@ -252,7 +252,7 @@ _VOTE_PASSED = re.compile(r"\b(?:passed|agreed to)\b", re.IGNORECASE)
 # 516 actions of the 108th-119th read passage this way (bill family ``fd1bb730...``, 2026-10-03), 46 bills' stage.
 _PROCEDURAL_MOTION = re.compile(r"^(?:\w+ )?motion\b|^point of order\b")
 # "Disagreed to in Senate by Yea-Nay Vote. 47 - 48." is the measure failing, which the Library of Congress codes 18000
-# beside it; the substring "agreed to in senate" read it as passage (6 bills of the 108th-119th). A conference report
+# beside it; the substring "agreed to in senate" read it as passage (8 bills of the 108th-119th). A conference report
 # "disagreed to in House" is the report's, not the measure's, and stays with the conference rule.
 _DISAGREED = re.compile(r"(?:^|\bwas )disagreed to in (?:the )?(?:house|senate)\b")
 
