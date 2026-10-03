@@ -36,10 +36,10 @@ none in their text -- the House's 1,936 "Held at the desk." actions say no
 chamber, and 101 of the Senate's say both -- so the system that entered the
 action (`source_system_name`) supplies it, and a Library of Congress action
 gets none. A scoped matcher fires only where both chambers are known and
-differ; otherwise it classifies nothing and the earlier rung stands. A bill
-reported and placed on its own calendar reads `committee`; one placed there
-unreported (Senate Rule XIV, a discharge) keeps `introduced` or `committee`:
-the ladder has no calendared rung, and adding one is an owner decision. Receipt
+differ; otherwise it classifies nothing and the earlier rung stands, except
+that a named calendar in the bill's own chamber reads `calendared` since round
+5 (below). Until then a bill reported and placed on its own calendar read
+`committee`, and one placed there unreported kept `introduced` or `committee`. Receipt
 ("received in the Senate") is the other chamber whatever is known, and a bare
 "calendar" is a placement, not "calendar days". `infer_stage` and
 `infer_stage_from_action` take `bill_type`; text read alone
@@ -59,6 +59,40 @@ at GovInfo's BILLS collection (GPO, not the BILLSTATUS actions), and every one
 holds its own chamber's reported or placed-on-calendar printing (RS/RH/PCS/PCH).
 The receipt, with the mover list and both scripts, is
 `~/Work/spicy-stack/corpora/mcp-chaos-2026-10-02/round4/scoutD-receipts/`.
+
+## Two rungs the owner added: `calendared` and `passed_both`
+
+The ladder is `introduced`, `committee`, `calendared`, `passed_chamber`,
+`other_chamber`, `passed_both`, `conference`, `presented`, `law` (owner decision,
+round 5, 2026-10-03; `stage_progress` divides by eight steps, not six).
+
+- **`calendared`**: a placement on the Union, House or Senate Legislative Calendar
+  in the bill's own chamber (the matchers round 4 scoped to the other chamber,
+  read as a rung of their own where the chamber is the bill's). It covers a
+  reported bill awaiting the floor and one placed there unreported (Senate Rule
+  XIV, a discharge: S. 4378, S. 4876, S.J.Res. 99 and 156, the round-4 owner
+  item). The bare "calendar", "placed on calendar" and the Discharge Calendar stay
+  out: in the own chamber they also name a return to the calendar or a discharge
+  motion. It is below passage, so it never lowers a passed bill.
+- **`passed_both`**: the bill's state once both chambers' passages stand, by the
+  Library of Congress's `8000` and `17000` on a coded list (as for the hold) and by
+  text the chamber's system entered, or that names the chamber, on an uncoded one;
+  a passage the Senate vitiated does not count. It is read from the passage that
+  completed it, outranks `passed_chamber` and `other_chamber`, and is outranked by
+  `conference`, `presented`, `law` and the outcomes. One action never reads it:
+  `bill_actions.stage` has no `passed_both`.
+
+Replayed over `fd1bb730...` against the round-5 rule before the rungs: the 119th
+moves 655 bills to `calendared` (616 from `committee`, 39 from `introduced`; 249
+House and 406 Senate measures) and 51 to `passed_both` (all from
+`passed_chamber`, the count round 5's scout D measured). The 108th-118th move
+6,111 more to `calendared` (5,422 from `committee`, 685 from `introduced`, and
+the four below) and 701 to `passed_both` (565 from `passed_chamber`, 136 from
+`other_chamber`). Four older bills leave another reading: three House
+special rules whose rule text matched "conference report" now read their House
+Calendar placement, and S. 2011 (110th), placed on the calendar after a failed
+vote, reads `calendared`. 16,435 action rows move from `introduced` to
+`calendared` (1,417 in the 119th).
 
 ## The stage never moves back once passed
 
@@ -145,10 +179,8 @@ stage, rule, matcher and action index of its 172,991 bills with actions; the
 `other_chamber` to `committee`. The receipt is
 `~/Work/corpora/supply-2026-09-02/receipts/unitedstates-reuse-20260928/release-0.51.0/stage-replay/`,
 and `docs/decisions.md` (0.51.0) lists the largest moves. Full legislative lifecycle
-reconstruction, a calendared rung, a rung for passage in both chambers (51
-bills of the 119th read `passed_chamber` after passing the second chamber),
-constitutional-amendment completion, and retrospective timeline queries remain
-separate work. The
+reconstruction, constitutional-amendment completion, and retrospective timeline
+queries remain separate work. The
 existing signing-date API is unchanged.
 
 ```sh

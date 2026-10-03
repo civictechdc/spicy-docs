@@ -86,14 +86,30 @@ CHAMBER_CASES = [
 ]
 
 
+#: The own-chamber reading of each case since round 5: a named calendar (Union, House, Senate Legislative) is the
+#: `calendared` rung there; the desk, a motion to proceed and cloture still classify nothing in the bill's own chamber.
+OWN_CHAMBER_CALENDARS = {
+    "Read the second time. Placed on Senate Legislative Calendar under General Orders. Calendar No. 140.": (
+        "placed on senate legislative calendar"
+    ),
+    "Placed on the Union Calendar, Calendar No. 548.": "placed on the union calendar",
+    "Placed on the House Calendar, Calendar No. 12.": "placed on the house calendar",
+}
+
+
 @pytest.mark.parametrize(("text", "system", "other", "own", "matcher"), CHAMBER_CASES)
 def test_a_calendar_or_floor_step_is_the_other_chamber_only_outside_the_bills_own(text, system, other, own, matcher):
-    """In the other chamber it reads `other_chamber`; in the bill's own it classifies nothing, so the earlier rung
-    stands; with no bill type, or no chamber for a source-system matcher, it claims nothing either."""
+    """In the other chamber it reads `other_chamber`; in the bill's own a named calendar reads `calendared` and any
+    other step classifies nothing, so the earlier rung stands; with no bill type, or no chamber for a source-system
+    matcher, it claims nothing either."""
     action = {"text": text, "source_system_name": system}
     finding = infer_stage_from_action(action, bill_type=other)
     assert (finding.stage, finding.rule, finding.matcher) == ("other_chamber", "other_chamber", matcher)
-    assert infer_stage_from_action(action, bill_type=own).rule is None
+    own_finding = infer_stage_from_action(action, bill_type=own)
+    if text in OWN_CHAMBER_CALENDARS:
+        assert (own_finding.stage, own_finding.matcher) == ("calendared", OWN_CHAMBER_CALENDARS[text])
+    else:
+        assert own_finding.rule is None
     assert infer_stage_from_action(action).rule is None
     assert infer_stage_from_text(text).rule is None
 
@@ -149,13 +165,15 @@ def test_ladder_order_and_progress() -> None:
     assert [stage.key for stage in STAGES] == [
         "introduced",
         "committee",
+        "calendared",
         "passed_chamber",
         "other_chamber",
+        "passed_both",
         "conference",
         "presented",
         "law",
     ]
-    assert stage_index("law") == 6
+    assert stage_index("law") == 8
     assert stage_progress("introduced") == 0.0
     assert stage_progress("law") == 1.0
     with pytest.raises(ValueError, match="unknown stage"):
@@ -171,10 +189,13 @@ def test_rule_order_is_the_published_order() -> None:
         "passed_chamber",
         "other_chamber",
         "other_chamber",
+        "calendared",
         "committee",
         "introduced",
     ]
     assert [rule.chambers is not None for rule in STAGE_RULES if rule.stage == "other_chamber"] == [False, True]
+    # passed_both is a bill's state, read from both chambers' passages, never one action's rule.
+    assert [rule.own_chamber for rule in STAGE_RULES if rule.chambers is not None] == [False, True]
 
 
 def test_every_chamber_scoped_matcher_names_its_chamber() -> None:
@@ -528,14 +549,19 @@ def test_official_billstatus_event_histories(case):
     assert infer_stage(reversed(status.actions), bill_type=bill_type).stage == case["expected_stage"]
 
 
-def test_a_reported_senate_bill_on_its_own_calendar_names_the_report():
-    """S. 3062 (reported 2026-05-11, placed on the Senate calendar that day) reads the report, not the calendar."""
+def test_a_reported_senate_bill_on_its_own_calendar_reads_calendared():
+    """S. 3062 (reported 2026-05-11, placed on the Senate calendar that day): `committee` under round 4's scope, which
+    read no own-chamber placement; `calendared` since the owner added the rung (round 5)."""
     status = parse_bill_status(
         (_SOURCE_CASES / "BILLSTATUS-119s3062.xml").read_bytes(), identity=BillIdentity(119, "s", 3062)
     )
     finding = infer_stage(status.actions, newest_first=True, bill_type="s")
-    assert (finding.stage, finding.matcher, finding.action_date) == ("committee", "reported", "2026-05-11")
-    assert finding.source_text.startswith("Committee on the Judiciary. Reported by Senator Grassley")
+    assert (finding.stage, finding.matcher, finding.action_date) == (
+        "calendared",
+        "placed on senate legislative calendar",
+        "2026-05-11",
+    )
+    assert finding.source_text.startswith("Placed on Senate Legislative Calendar under General Orders")
 
 
 def test_the_stage_column_descriptions_name_every_literal_of_this_vocabulary():
@@ -602,10 +628,15 @@ def test_a_star_print_after_both_chambers_agreed_does_not_move_the_resolution_ba
 
 
 def test_a_vitiated_passage_is_undone_and_the_bill_reads_its_earlier_rung():
-    """S. 94 (116th) passed the Senate, which vitiated the passage and postponed the bill: it reads its report."""
+    """S. 94 (116th) passed the Senate, which vitiated the passage and postponed the bill: it reads its earlier rung,
+    the calendar it was reported to (`committee` before round 5's `calendared` rung)."""
     actions = _status_actions("BILLSTATUS-116s94.xml", 116, "s", 94)
     finding = infer_stage(actions, newest_first=True, bill_type="s")
-    assert (finding.stage, finding.matcher, finding.action_date) == ("committee", "reported", "2019-02-05")
+    assert (finding.stage, finding.matcher, finding.action_date) == (
+        "calendared",
+        "placed on senate legislative calendar",
+        "2019-02-05",
+    )
 
 
 def test_a_vitiated_and_re_referred_bill_reads_committee_until_it_passes_again():
@@ -777,3 +808,95 @@ def test_published_action_rows_read_the_same_as_the_billstatus_actions(case):
         direct.action_index,
     )
     assert published.stage == case["expected_stage"]
+
+
+# Round 5, owner decision: the `calendared` and `passed_both` rungs.
+@pytest.mark.parametrize(
+    ("file", "bill_type", "number", "stage", "matcher", "date"),
+    [
+        # Passed the House (8000) and the Senate (17000): read `passed_chamber` from the Senate's text before.
+        ("BILLSTATUS-119hr952.xml", "hr", 952, "passed_both", "17000", "2026-09-22"),
+        # Passed the Senate, then the House under suspension (roll 314 of 2026, 8000).
+        ("BILLSTATUS-119s2403.xml", "s", 2403, "passed_both", "8000", "2026-09-16"),
+        ("BILLSTATUS-119hconres11.xml", "hconres", 11, "passed_both", "17000", "2025-02-19"),
+        # Reported, then placed on the House's own Union Calendar: read `committee` before.
+        ("BILLSTATUS-119hr1013.xml", "hr", 1013, "calendared", "placed on the union calendar", "2025-11-28"),
+        # Placed on the Senate Legislative Calendar under Rule XIV, unreported: read `introduced` before.
+        ("BILLSTATUS-119s4378.xml", "s", 4378, "calendared", "placed on senate legislative calendar", "2026-04-27"),
+    ],
+)
+def test_the_calendared_and_passed_both_rungs_read_the_publishers_documents(
+    file, bill_type, number, stage, matcher, date
+):
+    actions = _status_actions(file, 119, bill_type, number)
+    for finding in (
+        infer_stage(actions, newest_first=True, bill_type=bill_type),
+        infer_stage(reversed(actions), bill_type=bill_type),
+    ):
+        assert (finding.stage, finding.matcher, finding.action_date) == (stage, matcher, date)
+    if stage == "passed_both":
+        assert finding.rule == "passed_both"
+
+
+def test_passed_both_reads_text_on_an_uncoded_list_and_codes_on_a_coded_one():
+    uncoded = [
+        "Introduced in House",
+        "Passed House by recorded vote: 217-212.",
+        "Received in the Senate.",
+        "Passed Senate without amendment by Voice Vote.",
+    ]
+    finding = infer_stage(uncoded, bill_type="hr")
+    assert (finding.stage, finding.matcher, finding.action_index) == ("passed_both", "passed senate", 3)
+    coded = [
+        {"text": "Introduced in House", "actionCode": "1000", "actionDate": "2026-01-01"},
+        {"text": "Passed/agreed to in House: Passed.", "actionCode": "8000", "actionDate": "2026-01-02"},
+        {"text": "Received in the Senate.", "actionDate": "2026-01-03", "source_system_name": "Senate"},
+        {"text": "Passed Senate without amendment.", "actionDate": "2026-01-04", "source_system_name": "Senate"},
+    ]
+    # The Senate states passage only in its text: on a coded list the codes decide, so the House's passage alone holds.
+    assert infer_stage(coded, bill_type="hr").stage == "passed_chamber"
+    coded.append({"text": "Passed/agreed to in Senate: Passed.", "actionCode": "17000", "actionDate": "2026-01-04"})
+    assert infer_stage(coded, bill_type="hr").stage == "passed_both"
+
+
+def test_a_later_rung_or_an_outcome_outranks_passed_both_and_a_vitiation_undoes_it():
+    both = [
+        {"text": "Passed/agreed to in House: Passed.", "actionCode": "8000", "actionDate": "2026-01-02"},
+        {"text": "Passed/agreed to in Senate: Passed.", "actionCode": "17000", "actionDate": "2026-01-04"},
+    ]
+    assert infer_stage(both, bill_type="hr").stage == "passed_both"
+    presented = [*both, {"text": "Presented to President.", "actionCode": "28000", "actionDate": "2026-01-06"}]
+    assert infer_stage(presented, bill_type="hr").stage == "presented"
+    vetoed = [*both, {"text": "Vetoed by President.", "actionDate": "2026-01-08"}]
+    assert infer_stage(vetoed, bill_type="hr").stage == "vetoed"
+    vitiated = [
+        *both,
+        {"text": "Senate vitiated previous passage.", "actionDate": "2026-01-05", "source_system_name": "Senate"},
+    ]
+    assert infer_stage(vitiated, bill_type="hr").stage == "passed_chamber"
+
+
+def test_calendared_holds_below_passage_and_never_lowers_a_passed_bill():
+    calendared = [
+        {"text": "Introduced in Senate", "actionCode": "10000", "actionDate": "2026-01-01"},
+        {
+            "text": "Placed on Senate Legislative Calendar under General Orders. Calendar No. 1.",
+            "actionDate": "2026-01-02",
+            "source_system_name": "Senate",
+        },
+    ]
+    assert infer_stage(calendared, bill_type="s").stage == "calendared"
+    passed = [
+        *calendared,
+        {"text": "Passed/agreed to in Senate: Passed.", "actionCode": "17000", "actionDate": "2026-01-03"},
+    ]
+    assert infer_stage(passed, bill_type="s").stage == "passed_chamber"
+    # Placed on its own calendar again after passing (a motion to reconsider, say): the passage holds.
+    again = [*passed, {**calendared[1], "actionDate": "2026-01-04"}]
+    assert infer_stage(again, bill_type="s").stage == "passed_chamber"
+    # The Discharge Calendar and the bare "calendar" stay out of the rung in the own chamber.
+    for text in ("Placed on the Discharge Calendar.", "Returned to the Calendar. Calendar No. 9."):
+        assert (
+            infer_stage_from_action({"text": text, "source_system_name": "House floor actions"}, bill_type="hr").rule
+            is None
+        )

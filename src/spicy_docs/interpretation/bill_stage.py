@@ -24,6 +24,7 @@ DEFAULT_STAGE = "introduced"
 LAW_STAGE = "law"
 
 HOUSE, SENATE = "House", "Senate"
+ORIGIN_CHAMBERS_BY_NAME: frozenset[str] = frozenset({HOUSE, SENATE})
 #: The chamber a measure originates in, read from its type. BILLSTATUS ``originChamber`` agrees on every one of the
 #: 173,278 bills of the 108th-119th Congresses in the live bill-family generation (``fd1bb730...``, 2026-10-03).
 ORIGIN_CHAMBERS: Mapping[str, str] = MappingProxyType(
@@ -54,8 +55,12 @@ class Stage:
 STAGES: tuple[Stage, ...] = (
     Stage("introduced", "Introduced", "Intro"),
     Stage("committee", "In committee", "Cmte"),
+    # Owner decision, round 5 (2026-10-03): a placement on the bill's own chamber's calendar is a rung of its own, and so
+    # is passage by both chambers, which `passed_chamber` and `other_chamber` used to stand for.
+    Stage("calendared", "On calendar", "Cal"),
     Stage("passed_chamber", "Passed chamber", "Pass"),
     Stage("other_chamber", "Other chamber", "Other"),
+    Stage("passed_both", "Passed both chambers", "Both"),
     Stage("conference", "Conference", "Conf"),
     Stage("presented", "Presented to President", "Pres"),
     Stage("law", "Became law", "Law"),
@@ -76,12 +81,14 @@ class StageRule:
 
     ``chambers`` scopes a rule to the chamber an action happens in: each matcher's chamber (``HOUSE``, ``SENATE``, or
     ``SOURCE_SYSTEM`` where the text names none), and a matcher fires only where that chamber is known and is not the
-    bill's origin. A matcher skipped for its chamber passes the text on to the next matcher and rule.
+    bill's origin -- or, with ``own_chamber``, only where it is known and is the bill's origin. A matcher skipped for
+    its chamber passes the text on to the next matcher and rule.
     """
 
     stage: str
     matchers: tuple[str, ...]
     chambers: Mapping[str, str] | None = None
+    own_chamber: bool = False
 
 
 # Order is load-bearing and each comment says why, as the original did.
@@ -167,6 +174,21 @@ STAGE_RULES: tuple[StageRule, ...] = (
                 "cloture": SENATE,
             }
         ),
+    ),
+    # The same three named calendars in the bill's own chamber: a reported bill awaiting the floor, or one placed there
+    # unreported (Senate Rule XIV, a discharge). Owner decision, round 5; the bare "calendar", "placed on calendar" and
+    # the Discharge Calendar stay out, since in the own chamber they also name a return or a discharge motion.
+    StageRule(
+        "calendared",
+        ("placed on the union calendar", "placed on senate legislative calendar", "placed on the house calendar"),
+        chambers=MappingProxyType(
+            {
+                "placed on the union calendar": HOUSE,
+                "placed on senate legislative calendar": SENATE,
+                "placed on the house calendar": HOUSE,
+            }
+        ),
+        own_chamber=True,
     ),
     # Before "introduced": "reported" can appear alongside "introduced" and is
     # the more advanced stage.
@@ -276,10 +298,15 @@ def _found(matcher: str, lowered: str) -> bool:
     return matcher in lowered if pattern is None else pattern.search(lowered) is not None
 
 
-def _in_other_chamber(chamber: str, origin_chamber: str | None, source_chamber: str | None) -> bool:
-    """Whether a chamber-scoped matcher's action happened in the chamber the bill did not originate in, as far as known."""
+def _scope_holds(rule: StageRule, matcher: str, origin_chamber: str | None, source_chamber: str | None) -> bool:
+    """Whether a chamber-scoped matcher's action happened in the chamber its rule asks for -- the one the bill did not
+    originate in, or with ``own_chamber`` the one it did -- as far as known; both sides must be known."""
+    assert rule.chambers is not None
+    chamber = rule.chambers[matcher]
     where = source_chamber if chamber == SOURCE_SYSTEM else chamber
-    return where is not None and origin_chamber is not None and where != origin_chamber
+    if where is None or origin_chamber is None:
+        return False
+    return (where == origin_chamber) if rule.own_chamber else (where != origin_chamber)
 
 
 def infer_stage_from_text(
@@ -320,9 +347,7 @@ def infer_stage_from_text(
         for matcher in rule.matchers:
             if not _found(matcher, lowered) or (rule.stage == "law" and not lowered.startswith(matcher)):
                 continue
-            if rule.chambers is not None and not _in_other_chamber(
-                rule.chambers[matcher], origin_chamber, source_chamber
-            ):
+            if rule.chambers is not None and not _scope_holds(rule, matcher, origin_chamber, source_chamber):
                 continue
             return StageFinding(rule.stage, rule.stage, matcher, text, None, None)
     return StageFinding(DEFAULT_STAGE, None, None, text, None, None)
@@ -367,11 +392,17 @@ def infer_stage_from_action(action: object, *, bill_type: str | None = None) -> 
 
 #: Once a bill has passed a chamber, an introduction or committee step -- the other chamber's referral or report, a
 #: star print -- no longer moves the stage back.
-_BEFORE_PASSAGE = frozenset({DEFAULT_STAGE, "committee"})
+_BEFORE_PASSAGE = frozenset({DEFAULT_STAGE, "committee", "calendared"})
 _PASSED_RUNGS = frozenset(STAGE_KEYS[STAGE_KEYS.index("passed_chamber") :])
 #: The Library of Congress's own statement that a chamber passed the measure (``bill_actions.BILLSTATUS_ACTION_CODES``
 #: ``passed_house``/``passed_senate``), with that chamber.
 _PASSAGE_CODE_CHAMBERS: Mapping[str, str] = MappingProxyType({"8000": HOUSE, "17000": SENATE})
+#: A text passage reading that names its chamber, for a list whose actions name no system (bare strings).
+_TEXT_PASSAGE_CHAMBERS: Mapping[str, str] = MappingProxyType(
+    {"passed house": HOUSE, "agreed to in house": HOUSE, "passed senate": SENATE, "agreed to in senate": SENATE}
+)
+#: The rungs a bill passed by both chambers outranks; a later rung (conference, presented, law) or an outcome stands.
+_BELOW_PASSED_BOTH = frozenset({"passed_chamber", "other_chamber"})
 #: The Senate's statement that an earlier passage no longer stands: "Senate vitiated previous passage." on 30 bills of
 #: the 108th-119th (2026-10-03), after which the bill is passed again, returned to the calendar, postponed or
 #: re-referred. No other wording of it, and no House one for a measure's passage, occurs there.
@@ -414,6 +445,11 @@ def infer_stage(actions: Iterable[object], *, newest_first: bool = False, bill_t
     it as before; where it carries none, a passage read from text holds it. A
     "vitiated previous passage" voids that chamber's earlier passage, so a
     bill whose passage was vitiated and then re-referred reads ``committee``.
+
+    ``passed_both`` is the bill's state, never one action's: where both
+    chambers' passages stand (by code on a coded list, by text otherwise) and
+    the latest reading is ``passed_chamber`` or ``other_chamber``, the stage is
+    ``passed_both``, read from the passage that completed it.
     """
     findings: list[tuple[tuple[str, int], StageFinding, str | None]] = []
     vitiations: list[tuple[tuple[str, int], str | None]] = []
@@ -430,28 +466,40 @@ def infer_stage(actions: Iterable[object], *, newest_first: bool = False, bill_t
         if finding.rule is None:
             continue
         chamber = _PASSAGE_CODE_CHAMBERS.get(finding.matcher) if finding.rule == "action_code" else None
-        findings.append(
-            (key, replace(finding, action_index=position, action_date=date), chamber or _action_chamber(action))
-        )
+        chamber = chamber or _action_chamber(action) or _TEXT_PASSAGE_CHAMBERS.get(finding.matcher or "")
+        findings.append((key, replace(finding, action_index=position, action_date=date), chamber))
 
     def stands(key: tuple[str, int], finding: StageFinding, chamber: str | None) -> bool:
         return finding.stage != "passed_chamber" or not any(
             key < vitiated and where in (None, chamber) for vitiated, where in vitiations
         )
 
-    standing = [(key, finding) for key, finding, chamber in findings if stands(key, finding, chamber)]
+    standing = [(key, finding, chamber) for key, finding, chamber in findings if stands(key, finding, chamber)]
     holds = (
-        any(f.rule == "action_code" and f.matcher in _PASSAGE_CODE_CHAMBERS for _, f in standing)
+        any(f.rule == "action_code" and f.matcher in _PASSAGE_CODE_CHAMBERS for _, f, _ in standing)
         if coded
-        else any(f.stage in _PASSED_RUNGS for _, f in standing)
+        else any(f.stage in _PASSED_RUNGS for _, f, _ in standing)
     )
-    candidates = [(key, f) for key, f in standing if not holds or f.stage not in _BEFORE_PASSAGE]
+    # Each chamber's first standing passage: by the Library of Congress's code on a coded list, as for the hold, and by
+    # a text passage the chamber's system entered (or the text names) on an uncoded one.
+    first_passage: dict[str, tuple[tuple[str, int], StageFinding]] = {}
+    for key, finding, chamber in sorted(standing, key=lambda item: item[0]):
+        coded_passage = finding.rule == "action_code" and finding.matcher in _PASSAGE_CODE_CHAMBERS
+        if chamber is not None and (coded_passage if coded else finding.stage == "passed_chamber"):
+            first_passage.setdefault(chamber, (key, finding))
+    candidates = [(key, f) for key, f, _ in standing if not holds or f.stage not in _BEFORE_PASSAGE]
     chosen = (
-        max(((key, f) for key, f in standing if f.stage == LAW_STAGE), default=None, key=lambda item: item[0])
-        or max(((key, f) for key, f in standing if f.stage == "vetoed"), default=None, key=lambda item: item[0])
+        max(((key, f) for key, f, _ in standing if f.stage == LAW_STAGE), default=None, key=lambda item: item[0])
+        or max(((key, f) for key, f, _ in standing if f.stage == "vetoed"), default=None, key=lambda item: item[0])
         or max(candidates, default=None, key=lambda item: item[0])
     )
-    return chosen[1] if chosen else StageFinding(DEFAULT_STAGE, None, None, None, None, None)
+    if chosen is None:
+        return StageFinding(DEFAULT_STAGE, None, None, None, None, None)
+    if chosen[1].stage in _BELOW_PASSED_BOTH and len(first_passage) == len(ORIGIN_CHAMBERS_BY_NAME):
+        # Both chambers have passed it: the stage is that state, read from the passage that completed it.
+        _, completing = max(first_passage.values(), key=lambda item: item[0])
+        return replace(completing, stage="passed_both", rule="passed_both")
+    return chosen[1]
 
 
 # The publisher's own identifiers for "became public law": ``36000`` is the

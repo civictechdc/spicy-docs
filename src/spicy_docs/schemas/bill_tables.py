@@ -124,19 +124,23 @@ CONGRESS_BILLS = table_contract(
         ),
         "stage": (
             "The whole bill's interpreted legislative stage, read from its actions under the current rule: "
-            "`introduced`, `committee`, `passed_chamber`, `other_chamber`, `conference`, `presented` or `law` "
-            "(the terminal rung; the literal is `law`, never `enacted`), or an outcome, `failed` or `vetoed`, "
-            "which has no rung. `introduced` is also the default when no rule fires (see stage_rule). NULL where "
-            "the bill's actions were not examined, which is not a statement about enactment. A calendar placement, "
-            "the desk, a motion to proceed or cloture reads `other_chamber` only where the chamber that took it (as "
-            "the text names it, else the system that entered it) is not the one the bill's type originates in; in its "
-            "own chamber it moves nothing, so a bill reported and placed on its own calendar reads `committee`, and "
-            "one placed there unreported (Senate Rule XIV, a discharge) keeps its earlier rung. The stage never moves "
-            "back once a chamber has passed the bill: the other chamber's referral or report, a star print or an "
-            "introduction phrase does not lower it, and only a passage the Senate states it vitiated is undone. Where "
-            "the bill's actions carry publisher codes, the Library of Congress's passage code (8000 House, 17000 "
-            "Senate) is what holds it. A motion's or a point of order's result (\"motion to proceed ... agreed to in "
-            'Senate") is not the measure\'s passage, and "disagreed to in Senate" reads `failed`.'
+            "`introduced`, `committee`, `calendared`, `passed_chamber`, `other_chamber`, `passed_both`, `conference`, "
+            "`presented` or `law` (the terminal rung; the literal is `law`, never `enacted`), or an outcome, `failed` "
+            "or `vetoed`, which has no rung. `introduced` is also the default when no rule fires (see stage_rule). "
+            "NULL where the bill's actions were not examined, which is not a statement about enactment. A calendar "
+            "placement, the desk, a motion to proceed or cloture reads `other_chamber` only where the chamber that "
+            "took it (as the text names it, else the system that entered it) is not the one the bill's type "
+            "originates in. In its own chamber a placement on the Union, House or Senate Legislative Calendar reads "
+            "`calendared` (a reported bill awaiting the floor, or one placed there unreported under Senate Rule XIV or "
+            "a discharge), and the desk, a motion to proceed or cloture moves nothing. `passed_both` is the bill's "
+            "state once both chambers have passed it (the Library of Congress's 8000 and 17000 where the actions carry "
+            "codes, else the text), read from the passage that completed it; a later conference, presentation or "
+            "law outranks it. The stage never moves back once a chamber has passed the bill: the other chamber's "
+            "referral or report, a star print or an introduction phrase does not lower it, and only a passage the "
+            "Senate states it vitiated is undone. Where the bill's actions carry publisher codes, the Library of "
+            "Congress's passage code (8000 House, 17000 Senate) is what holds it. A motion's or a point of order's "
+            'result ("motion to proceed ... agreed to in Senate") is not the measure\'s passage, and "disagreed to '
+            'in Senate" reads `failed`.'
         ),
         "stage_rule": "Which stage rule fired, or NULL when no rule fired and the default stood.",
         "stage_matcher": "The matched text pattern, publisher code or vote-result reading used by the named rule.",
@@ -224,10 +228,11 @@ BILL_ACTIONS = table_contract(
         "is_latest_action": ("True on the one actions[] entry the publisher's separate latestAction element names."),
         "stage": (
             "The stage this one action's qualified code and text classify as, in the same vocabulary as "
-            "congress_bills.stage (`introduced`, `committee`, `passed_chamber`, `other_chamber`, `conference`, "
-            "`presented`, `law`, or the outcomes `failed` and `vetoed`); `introduced` with stage_rule NULL when no "
-            "rule classifies the action, as for a calendar or floor step in the bill's own chamber. One action's "
-            "classification, not the bill's state."
+            "congress_bills.stage (`introduced`, `committee`, `calendared`, `passed_chamber`, `other_chamber`, "
+            "`conference`, `presented`, `law`, or the outcomes `failed` and `vetoed`; never `passed_both`, which is a "
+            "bill's state, not one action's); `introduced` with stage_rule NULL when no rule classifies the action, "
+            "as for the desk or a floor step in the bill's own chamber. One action's classification, not the bill's "
+            "state."
         ),
         "stage_rule": "Which stage rule fired on this action, or NULL when none did.",
         "stage_matcher": "The matched text pattern, publisher code or vote-result reading used by the named rule.",

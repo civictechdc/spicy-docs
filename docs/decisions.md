@@ -4872,3 +4872,18 @@ reached only that way), so a new import widens it with no list to keep. Seven mo
 two packages (`transport` byte bounds and credential checks) are not followed, since they never
 change a text. `BODY_TEXT_DERIVATION_VERSION` stays `001`: the narrowing changes no derived text,
 only the digest that pins it (`sha256:91fa3ee5…`).
+
+**Two stage rungs: `calendared` and `passed_both`** (round 5, owner decision, 2026-10-03). The ladder
+had no place for a bill reported and waiting on its own chamber's calendar (it read `committee`, or
+`introduced` for a Rule XIV placement) or for a bill both chambers had passed (it read
+`passed_chamber` from the second chamber's passage). `calendared` sits between `committee` and
+`passed_chamber`: a placement on the Union, House or Senate Legislative Calendar in the bill's own
+chamber, the three matchers round 4 scoped to the other chamber, read with a new `own_chamber`
+scope. `passed_both` sits after `other_chamber` and before `conference`, `presented` and `law`: a
+bill's state, never one action's, once both chambers' passages stand (`8000` and `17000` on a coded
+list, text on an uncoded one; a vitiated passage does not count), read from the passage that
+completed it. The 119th moves 655 bills to `calendared` and 51 to `passed_both`; the 108th-118th
+6,111 and 701 (`docs/sources/bill-stage.md`). The vocabulary binding test now requires both
+literals in `congress_bills.stage`, and `bill_actions.stage` names `calendared` and says it never
+holds `passed_both`. `stage_progress` divides by eight steps instead of six, so any display of
+progress fractions moves; a consumer with a fixed stage allowlist must add both keys.

@@ -31,3 +31,10 @@ H.Con.Res. 14 (119th) is 2,358,002 bytes whole, so
 `BILLSTATUS-119hconres14.actions.json` keeps only its 35 actions as
 `parse_bill_status` reads them, in the publisher's order, with the whole
 document's URL, size and SHA-256.
+
+Five more, retrieved 2026-10-03 at 14:15Z, bind the two rungs the owner added in round 5:
+`passed_both` (H.R. 952 and S. 2403, passed by both chambers, and H.Con.Res. 11, agreed to by
+both; each read `passed_chamber` before) and `calendared` (H.R. 1013, reported and placed on the
+Union Calendar, and S. 4378, placed on the Senate Legislative Calendar under Rule XIV without a
+report; they read `committee` and `introduced`). S. 3062, S. 545 and S. 94 now read `calendared`
+too. All whole documents.
