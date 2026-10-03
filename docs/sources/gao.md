@@ -21,6 +21,11 @@ not the GAO catalog or linked report files. It emits no attachment renditions.
   2026-10-03). Otherwise a missing topic is a refusal, not null.
 - Duplicate fields, an empty field, nested labels, unsafe slugs, and incomplete
   markup refuse acquisition.
+- A product id is GAO's own (`native.PRODUCT_ID_PATTERN`): lowercase letters and
+  digits, then those, `-`, `.` and `,`. Older ids carry dots and a comma
+  (`aimd-10.1.22`, `89545-o.m.`, `14508,-14803`), which the hyphen-only grammar
+  refused until 2026-10-03 (schema 1.2); the product URL percent-encodes the id
+  as GAO's own links do (`.../products/14508%2C-14803`).
 
 Each deterministic ZIP contains canonical `manifest.json` and exact
 `product.html`. Replay checks members, ZIP metadata, body size/digest, capture

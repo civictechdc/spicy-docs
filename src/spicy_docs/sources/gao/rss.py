@@ -14,7 +14,7 @@ from collections.abc import Callable
 from dataclasses import dataclass
 from datetime import datetime
 from typing import TYPE_CHECKING
-from urllib.parse import urlsplit
+from urllib.parse import unquote, urlsplit
 from xml.etree.ElementTree import Element
 
 from spicy_docs.reading.rss import DEFAULT_MAX_ITEMS, child_text, read_rss2_channel
@@ -85,7 +85,7 @@ def _product_id_from_link(link: str) -> str:
         or not parts.path.startswith(prefix.path + "/")
     ):
         raise GaoFeedSourceError("GAO feed item link is not a product URL")
-    slug = parts.path.removeprefix(prefix.path + "/")
+    slug = unquote(parts.path.removeprefix(prefix.path + "/"))
     try:
         canonical = gao_product_url(slug)
     except GaoProductSourceError as error:

@@ -4684,7 +4684,7 @@ spicy-docs modules validated by building a URL and discarding it. `gao_product_i
 the id or refuses, and `files.py` and the listing reader now call it. It is narrower than what GAO
 serves: 73 ids the GAO R package carries refuse (72 with a dot, `aimd-10.1.22`, `89545-o.m.`, and
 `14508,-14803`; gao_reports, 2026-10-03), so no host should route those ids through it. Whether
-the grammar admits them is an open question.
+the grammar admits them was then open; the next entry settles it.
 
 **Vote-count and citation-key prose follow the code** (round 5, DRY B4). The tally columns now say
 a blank Senate count element reads 0 (`votes.py` `_optional_int`; 119-senate-1-15 states 50, 50 and
@@ -4849,3 +4849,15 @@ protest."). Sentences that name the protest a request concerns ("… dismissing 
 protest") still decide only the request. No FY2026 bid protest sentence decides both, so the FY2026
 split is unchanged (11/4/159/32/32/26); over the walk, `request` falls from 489 to 475 rows. The
 re-shaped walk still reproduces all 6,616 published rows in the nine columns.
+
+**A GAO product id is the id GAO serves, dots and commas included** (round 5, orchestrator decision
+5). The grammar admitted only hyphenated slugs and refused 73 ids GAO's own product URLs carry
+(`aimd-10.1.22`, `89545-o.m.`, `14508,-14803`); a reader takes the publisher's statement whole.
+`native.PRODUCT_ID_PATTERN` (`^[a-z0-9][a-z0-9.,-]*$`, still 128 characters at most, no slash) is
+now the one grammar for `gao_product_id` and for the sealed raw-page schema's `productId`, which
+moves to `gao-product-page-raw:1.2`; the acquisition policy document is unchanged. `gao_product_url`
+percent-encodes the id as GAO's links do, and the feed reader decodes its link before checking it.
+Measured over all 53,074 published `gao_reports` ids (2026-10-03): every one is admitted, and for
+every row stating a gao.gov product URL (the listing, the R package with its 73, the feed, the repair
+and upstream rows) the URL `gao_product_url` builds equals the stated one, `14508%2C-14803`
+included.

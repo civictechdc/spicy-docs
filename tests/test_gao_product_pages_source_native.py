@@ -381,21 +381,37 @@ def test_the_product_id_grammar_is_public_and_returns_the_id():
 
 
 @pytest.mark.parametrize(
-    "value",
-    [
-        "GAO-26-107693",
-        "gao_26_107693",
-        "-gao-26",
-        "x" * 129,
-        None,
-        # Recorded, not decided: ids the GAO R package carries and gao.gov serves, which this grammar refuses.
-        "aimd-10.1.22",
-        "89545-o.m.",
-        "14508,-14803",
-    ],
+    "value", ["GAO-26-107693", "gao_26_107693", "-gao-26", ".gao", "a/b", "a b", "", "x" * 129, None]
 )
-def test_the_product_id_grammar_refuses_what_is_not_a_bounded_lowercase_slug(value):
+def test_the_product_id_grammar_refuses_what_is_not_a_bounded_lowercase_id(value):
     from spicy_docs.sources.gao.native import GaoProductSourceError, gao_product_id
 
     with pytest.raises(GaoProductSourceError):
         gao_product_id(value)
+
+
+@pytest.mark.parametrize(
+    ("value", "url"),
+    [
+        # Ids GAO itself serves, which the hyphen-only slug grammar refused (round 5, orchestrator decision 5).
+        ("aimd-10.1.22", "https://www.gao.gov/products/aimd-10.1.22"),
+        ("89545-o.m.", "https://www.gao.gov/products/89545-o.m."),
+        ("afmd-8.1.2-rev.", "https://www.gao.gov/products/afmd-8.1.2-rev."),
+        # The comma is percent-encoded as GAO's own link spells it.
+        ("14508,-14803", "https://www.gao.gov/products/14508%2C-14803"),
+        ("gao-26-107693", "https://www.gao.gov/products/gao-26-107693"),
+    ],
+)
+def test_an_id_gao_serves_is_a_product_id_and_builds_gaos_own_url(value, url):
+    from spicy_docs.sources.gao.native import (
+        GAO_PRODUCT_PAGE_SCHEMA,
+        PRODUCT_ID_PATTERN,
+        gao_product_id,
+        gao_product_url,
+    )
+
+    assert gao_product_id(value) == value
+    assert gao_product_url(value) == url
+    # The sealed raw-page schema states the same grammar, so an admitted id's record validates.
+    assert GAO_PRODUCT_PAGE_SCHEMA["properties"]["productId"]["pattern"] == PRODUCT_ID_PATTERN
+    assert GAO_PRODUCT_PAGE_SCHEMA["$id"].endswith(":1.2")

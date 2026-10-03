@@ -79,7 +79,7 @@ def test_cli_refuses_duplicate_product_ids_before_fetching(tmp_path: Path) -> No
 
 
 def test_a_page_that_states_no_topic_publishes_and_verifies_with_a_null_topic(tmp_path: Path) -> None:
-    """The release schema (1.1) admits the explicit null, and independent verification replays it."""
+    """The release schema (1.1 on, 1.2 now) admits the explicit null, and independent verification replays it."""
     page = ANNUAL_PAGE.read_bytes()
     published, errors = StringIO(), StringIO()
     status = main(
@@ -105,4 +105,4 @@ def test_a_page_that_states_no_topic_publishes_and_verifies_with_a_null_topic(tm
     )
     (row,) = reader.iter_records()
     assert row["sourceRecordId"] == ANNUAL and row["record"]["publisherTopic"] is None
-    assert row["schemaVersion"] == "1.1"
+    assert row["schemaVersion"] == "1.2"

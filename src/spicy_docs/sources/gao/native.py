@@ -24,7 +24,7 @@ from html.parser import HTMLParser
 from io import BytesIO
 from itertools import pairwise
 from typing import Any, Final, cast
-from urllib.parse import urlsplit
+from urllib.parse import quote, urlsplit
 from zipfile import ZIP_DEFLATED, BadZipFile, ZipFile
 
 from rulespec_artifacts import (
@@ -46,9 +46,10 @@ SOURCE_SYSTEM_VERSION: Final = "html-product-page-v1"
 SCOPE_ID: Final = "gao-product-pages"
 SCHEMA_NAME: Final = "gao-product-page-raw"
 #: 1.1 (2026-10-03): ``publisherTopic`` is NULL on a page that states no topic field and one readable date.
-SCHEMA_VERSION: Final = "1.1"
-SCHEMA_PATH: Final = "sources/gao-product-page-raw-1.1.schema.json"
-SOURCE_SCHEMA_KEY: Final = "schemas/gao-product-page-raw-1.1.schema.json"
+#: 1.2 (2026-10-03): ``productId`` admits the dots and commas of ids GAO serves (:data:`PRODUCT_ID_PATTERN`).
+SCHEMA_VERSION: Final = "1.2"
+SCHEMA_PATH: Final = "sources/gao-product-page-raw-1.2.schema.json"
+SOURCE_SCHEMA_KEY: Final = "schemas/gao-product-page-raw-1.2.schema.json"
 RECORD_STEM: Final = "gao-product-page"
 ACQUISITION_POLICY_ID: Final = "urn:spicy-docs:acquisition:gao-product-page-zyte-enumeration"
 #: 1.2 (2026-10-03): the admission rule ``publisherField`` names gained the topic-less, dated page.
@@ -67,6 +68,11 @@ EVIDENCE_MEDIA_TYPE: Final = "application/zip"
 TRANSPORT_ID: Final = "zyte-raw-http-v1"
 
 _ASCII_SLUG: Final = re.compile(r"^[a-z0-9]+(?:-[a-z0-9]+)*$")
+#: A GAO product id as GAO's own product URLs spell it: lowercase ASCII letters and digits, then any of those, ``-``,
+#: ``.`` and ``,``. Older ids carry dots and a comma (``aimd-10.1.22``, ``89545-o.m.``, ``14508,-14803``: 73 of the
+#: GAO R package's ids, 2026-10-03); no slash or other character that could leave a URL path segment or a file name.
+PRODUCT_ID_PATTERN: Final = r"^[a-z0-9][a-z0-9.,-]*$"
+_PRODUCT_ID: Final = re.compile(PRODUCT_ID_PATTERN)
 _TOPIC_FIELD_CLASS: Final = "views-field-field-topic"
 _MANIFEST_FIELDS: Final = frozenset(
     {
@@ -114,20 +120,20 @@ GaoProductFetch = Callable[[str], ZyteHttpResponse]
 
 
 def gao_product_id(value: object) -> str:
-    """A GAO product id as its product page spells it (``gao-26-107693``): a bounded lowercase ASCII slug, or refuse.
+    """A GAO product id as GAO's product URL spells it (``gao-26-107693``, ``aimd-10.1.22``), or refuse.
 
-    The one grammar for a product id; a caller validates through it rather than through a URL it then discards.
-    It is narrower than every id GAO serves: 73 ids the GAO R package carries refuse here, 72 of them with a dot
-    (``aimd-10.1.22``, ``89545-o.m.``) and one with a comma (``14508,-14803``), all live on gao.gov (gao_reports,
-    2026-10-03). Whether to admit them is recorded, not decided; until it is, such an id is not a product id here.
+    The one grammar for a product id (:data:`PRODUCT_ID_PATTERN`); a caller validates through it rather than through a
+    URL it then discards. A reader takes the publisher's id whole: until round 5 the grammar admitted only hyphenated
+    slugs and refused 73 ids GAO itself serves.
     """
-    if not isinstance(value, str) or len(value) > MAX_PRODUCT_ID_LENGTH or _ASCII_SLUG.fullmatch(value) is None:
-        raise GaoProductSourceError("GAO product IDs must be bounded lowercase ASCII slugs")
+    if not isinstance(value, str) or len(value) > MAX_PRODUCT_ID_LENGTH or _PRODUCT_ID.fullmatch(value) is None:
+        raise GaoProductSourceError("GAO product IDs must be bounded lowercase ASCII ids of letters, digits, - . and ,")
     return value
 
 
 def gao_product_url(product_id: str) -> str:
-    return f"{SOURCE_SYSTEM_ID}/{gao_product_id(product_id)}"
+    """GAO's product page for an id, the id percent-encoded as GAO's own links encode it (``14508%2C-14803``)."""
+    return f"{SOURCE_SYSTEM_ID}/{quote(gao_product_id(product_id), safe='')}"
 
 
 def gao_product_query_scope(value: Mapping[str, Any]) -> dict[str, Any]:
@@ -776,7 +782,7 @@ def iter_gao_product_pages(
 
 
 GAO_PRODUCT_PAGE_SCHEMA: Final = {
-    "$id": "urn:spicy-docs:schema:gao-product-page-raw:1.1",
+    "$id": "urn:spicy-docs:schema:gao-product-page-raw:1.2",
     "$schema": "https://json-schema.org/draft/2020-12/schema",
     "additionalProperties": False,
     "properties": {
@@ -786,7 +792,7 @@ GAO_PRODUCT_PAGE_SCHEMA: Final = {
         "htmlSha256": {"pattern": "^sha256:[0-9a-f]{64}$", "type": "string"},
         "productId": {
             "maxLength": MAX_PRODUCT_ID_LENGTH,
-            "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+            "pattern": PRODUCT_ID_PATTERN,
             "type": "string",
         },
         "publisherTopic": {
@@ -849,6 +855,7 @@ __all__ = [
     "MAX_PRODUCT_IDS",
     "MAX_TOTAL_HTML_BYTES",
     "MAX_TRAVERSALS",
+    "PRODUCT_ID_PATTERN",
     "PUBLICATION_BLOCK_ID",
     "RECORD_STEM",
     "SCOPE_ID",
