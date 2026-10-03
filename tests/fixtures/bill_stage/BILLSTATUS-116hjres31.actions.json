@@ -1,0 +1,393 @@
+{
+ "source": {
+  "url": "https://www.govinfo.gov/bulkdata/BILLSTATUS/116/hjres/BILLSTATUS-116hjres31.xml",
+  "retrieved_at": "2026-10-03T18:28:15Z",
+  "bytes": 565579,
+  "sha256": "3fbcf5e3679578257b83c23c512a71e5d73c27ac8740323ad2a70961fbfb0709",
+  "transformation": "The document's <actions> as parse_bill_status reads them, in the publisher's (newest-first) order; every other element dropped for size."
+ },
+ "congress": 116,
+ "bill_type": "hjres",
+ "number": 31,
+ "actions": [
+  {
+   "action_date": "2019-02-15",
+   "action_code": "E40000",
+   "action_type": "President",
+   "source_system_name": "House floor actions",
+   "text": "Became Public Law No: 116-6."
+  },
+  {
+   "action_date": "2019-02-15",
+   "action_code": "36000",
+   "action_type": "BecameLaw",
+   "source_system_name": "Library of Congress",
+   "text": "Became Public Law No: 116-6."
+  },
+  {
+   "action_date": "2019-02-15",
+   "action_code": "E30000",
+   "action_type": "President",
+   "source_system_name": "House floor actions",
+   "text": "Signed by President."
+  },
+  {
+   "action_date": "2019-02-15",
+   "action_code": "36000",
+   "action_type": "BecameLaw",
+   "source_system_name": "Library of Congress",
+   "text": "Signed by President."
+  },
+  {
+   "action_date": "2019-02-15",
+   "action_code": "E20000",
+   "action_type": "Floor",
+   "source_system_name": "House floor actions",
+   "text": "Presented to President."
+  },
+  {
+   "action_date": "2019-02-15",
+   "action_code": "28000",
+   "action_type": "President",
+   "source_system_name": "Library of Congress",
+   "text": "Presented to President."
+  },
+  {
+   "action_date": "2019-02-14",
+   "action_code": "H1B000",
+   "action_type": "Floor",
+   "source_system_name": "House floor actions",
+   "text": "Pursuant to the provisions of S. Con. Res. 4, enrollment corrections on H.J. Res. 31 have been made."
+  },
+  {
+   "action_date": "2019-02-14",
+   "action_code": "H42831",
+   "action_type": "ResolvingDifferences",
+   "source_system_name": "House floor actions",
+   "text": "Motions to reconsider laid on the table Agreed to without objection."
+  },
+  {
+   "action_date": "2019-02-14",
+   "action_code": "H42510",
+   "action_type": "ResolvingDifferences",
+   "source_system_name": "House floor actions",
+   "text": "On agreeing to the conference report Agreed to by the Yeas and Nays: 300 - 128 (Roll No. 87). (text: CR 2/13/2019 H1590-1713)"
+  },
+  {
+   "action_date": "2019-02-14",
+   "action_code": "21000",
+   "action_type": "ResolvingDifferences",
+   "source_system_name": "Library of Congress",
+   "text": "Conference report agreed to in House: On agreeing to the conference report Agreed to by the Yeas and Nays: 300 - 128 (Roll No. 87).(text: CR 2/13/2019 H1590-1713)"
+  },
+  {
+   "action_date": "2019-02-14",
+   "action_code": "H42300",
+   "action_type": "ResolvingDifferences",
+   "source_system_name": "House floor actions",
+   "text": "The previous question was ordered pursuant to the rule."
+  },
+  {
+   "action_date": "2019-02-14",
+   "action_code": "H8D000",
+   "action_type": "Floor",
+   "source_system_name": "House floor actions",
+   "text": "DEBATE - The House proceeded with one hour of debate on the conference report to accompany H.J.Res. 31."
+  },
+  {
+   "action_date": "2019-02-14",
+   "action_code": "H40200",
+   "action_type": "ResolvingDifferences",
+   "source_system_name": "House floor actions",
+   "text": "Mrs. Lowey brought up conference report H. Rept. 116-9 for consideration under the provisions of H. Res. 131. (consideration: CR H2016-2024)"
+  },
+  {
+   "action_date": "2019-02-14",
+   "action_code": null,
+   "action_type": "Floor",
+   "source_system_name": "Senate",
+   "text": "Message on Senate action sent to the House."
+  },
+  {
+   "action_date": "2019-02-14",
+   "action_code": null,
+   "action_type": "ResolvingDifferences",
+   "source_system_name": "Senate",
+   "text": "Senate agreed to conference report by Yea-Nay Vote. 83 - 16. Record Vote Number: 26."
+  },
+  {
+   "action_date": "2019-02-14",
+   "action_code": "23000",
+   "action_type": "ResolvingDifferences",
+   "source_system_name": "Library of Congress",
+   "text": "Conference report agreed to in Senate: Senate agreed to conference report by Yea-Nay Vote. 83 - 16. Record Vote Number: 26."
+  },
+  {
+   "action_date": "2019-02-14",
+   "action_code": null,
+   "action_type": "Floor",
+   "source_system_name": "Senate",
+   "text": "Cloture on the conference report invoked in Senate by Yea-Nay Vote. 84 - 15. Record Vote Number: 25. (CR S1364)"
+  },
+  {
+   "action_date": "2019-02-14",
+   "action_code": null,
+   "action_type": "Floor",
+   "source_system_name": "Senate",
+   "text": "Cloture motion on the conference report presented in Senate. (CR S1362)"
+  },
+  {
+   "action_date": "2019-02-14",
+   "action_code": null,
+   "action_type": "ResolvingDifferences",
+   "source_system_name": "Senate",
+   "text": "Conference report considered in Senate. (consideration: CR S1362-1364)"
+  },
+  {
+   "action_date": "2019-02-14",
+   "action_code": null,
+   "action_type": "ResolvingDifferences",
+   "source_system_name": "Senate",
+   "text": "Conference papers: Senate report and manager's statement and official papers held at the desk in Senate."
+  },
+  {
+   "action_date": "2019-02-13",
+   "action_code": "H25200",
+   "action_type": "ResolvingDifferences",
+   "source_system_name": "House floor actions",
+   "text": "Conference report H. Rept. 116-9 filed. (text of conference report: CR H1589-1995)"
+  },
+  {
+   "action_date": "2019-02-13",
+   "action_code": "20900",
+   "action_type": "ResolvingDifferences",
+   "source_system_name": "Library of Congress",
+   "text": "Conference report filed: Conference report H. Rept. 116-9 filed."
+  },
+  {
+   "action_date": "2019-02-13",
+   "action_code": null,
+   "action_type": "ResolvingDifferences",
+   "source_system_name": "Senate",
+   "text": "Conferees agreed to file conference report."
+  },
+  {
+   "action_date": "2019-02-13",
+   "action_code": "20800",
+   "action_type": "ResolvingDifferences",
+   "source_system_name": "Library of Congress",
+   "text": "Conference committee actions: Conferees agreed to file conference report."
+  },
+  {
+   "action_date": "2019-01-30",
+   "action_code": null,
+   "action_type": "ResolvingDifferences",
+   "source_system_name": "Senate",
+   "text": "Conference held."
+  },
+  {
+   "action_date": "2019-01-30",
+   "action_code": "20800",
+   "action_type": "ResolvingDifferences",
+   "source_system_name": "Library of Congress",
+   "text": "Conference committee actions: Conference held."
+  },
+  {
+   "action_date": "2019-01-25",
+   "action_code": "H41800",
+   "action_type": "ResolvingDifferences",
+   "source_system_name": "House floor actions",
+   "text": "The Speaker appointed conferees: Lowey, Roybal-Allard, Price of North Carolina, Lee of California, Cuellar, Aguilar, Granger, Fleischmann, Graves of Georgia, and Palazzo. (consideration: CR S684)"
+  },
+  {
+   "action_date": "2019-01-25",
+   "action_code": "H41610",
+   "action_type": "ResolvingDifferences",
+   "source_system_name": "House floor actions",
+   "text": "On motion that the House disagree to the Senate amendment, and agree to a conference Agreed to without objection."
+  },
+  {
+   "action_date": "2019-01-25",
+   "action_code": "H8D000",
+   "action_type": "Floor",
+   "source_system_name": "House floor actions",
+   "text": "Mrs. Lowey asked unanimous consent to take from the Speaker's table, with the Senate amendment thereto, disagree to the Senate amendment, and agree to the conference requested by the Senate. (consideration: CR H1216)"
+  },
+  {
+   "action_date": "2019-01-25",
+   "action_code": null,
+   "action_type": "Floor",
+   "source_system_name": "Senate",
+   "text": "Message on Senate action sent to the House."
+  },
+  {
+   "action_date": "2019-01-25",
+   "action_code": null,
+   "action_type": "ResolvingDifferences",
+   "source_system_name": "Senate",
+   "text": "Senate insists on its amendment, asks for a conference, appoints conferees Shelby; Capito; Hoeven; Blunt; Leahy; Durbin; Tester."
+  },
+  {
+   "action_date": "2019-01-25",
+   "action_code": null,
+   "action_type": "Floor",
+   "source_system_name": "Senate",
+   "text": "Passed Senate with an amendment by Voice Vote."
+  },
+  {
+   "action_date": "2019-01-25",
+   "action_code": "17000",
+   "action_type": "Floor",
+   "source_system_name": "Library of Congress",
+   "text": "Passed/agreed to in Senate: Passed Senate with an amendment by Voice Vote."
+  },
+  {
+   "action_date": "2019-01-25",
+   "action_code": null,
+   "action_type": "Floor",
+   "source_system_name": "Senate",
+   "text": "Measure laid before Senate by unanimous consent. (consideration: CR S684)"
+  },
+  {
+   "action_date": "2019-01-25",
+   "action_code": null,
+   "action_type": "Floor",
+   "source_system_name": "Senate",
+   "text": "The joint resolution was considered read the second time."
+  },
+  {
+   "action_date": "2019-01-24",
+   "action_code": null,
+   "action_type": "Calendars",
+   "source_system_name": "Senate",
+   "text": "Received in the Senate. Read the first time. Placed on Senate Legislative Calendar under Read the First Time."
+  },
+  {
+   "action_date": "2019-01-24",
+   "action_code": "H38310",
+   "action_type": "Floor",
+   "source_system_name": "House floor actions",
+   "text": "Motion to reconsider laid on the table Agreed to without objection."
+  },
+  {
+   "action_date": "2019-01-24",
+   "action_code": "H37100",
+   "action_type": "Floor",
+   "source_system_name": "House floor actions",
+   "text": "On passage Passed by the Yeas and Nays: 231 - 180 (Roll no. 51). (text: CR H1176-1177)"
+  },
+  {
+   "action_date": "2019-01-24",
+   "action_code": "8000",
+   "action_type": "Floor",
+   "source_system_name": "Library of Congress",
+   "text": "Passed/agreed to in House: On passage Passed by the Yeas and Nays: 231 - 180 (Roll no. 51).(text: CR H1176-1177)"
+  },
+  {
+   "action_date": "2019-01-24",
+   "action_code": "H36110",
+   "action_type": "Floor",
+   "source_system_name": "House floor actions",
+   "text": "On motion to recommit with instructions Failed by the Yeas and Nays: 200 - 214 (Roll no. 50)."
+  },
+  {
+   "action_date": "2019-01-24",
+   "action_code": "H30000",
+   "action_type": "Floor",
+   "source_system_name": "House floor actions",
+   "text": "Considered as unfinished business. (consideration: CR H1181-1183)"
+  },
+  {
+   "action_date": "2019-01-24",
+   "action_code": "H8D000",
+   "action_type": "Floor",
+   "source_system_name": "House floor actions",
+   "text": "POSTPONED PROCEEDINGS - At the conclusion of debate on the motion to recommit, the Chair put the question on agreeing to the motion and by voice vote, announced that the nays had prevailed. Ms. Granger demanded the yeas and nays and the Chair postponed further proceedings on the motion to recommit until later in the legislative day."
+  },
+  {
+   "action_date": "2019-01-24",
+   "action_code": "H8A000",
+   "action_type": "Floor",
+   "source_system_name": "House floor actions",
+   "text": "The previous question on the motion to recommit with instructions was ordered without objection."
+  },
+  {
+   "action_date": "2019-01-24",
+   "action_code": "H8D000",
+   "action_type": "Floor",
+   "source_system_name": "House floor actions",
+   "text": "DEBATE - The House proceeded with 10 minutes of debate on the Granger motion to recommit with instructions. The instructions contained in the motion seek to require the bill to be reported back to the House with an amendment striking the date February 28, 2019 and inserting January 24, 2019 on page 2, line 10."
+  },
+  {
+   "action_date": "2019-01-24",
+   "action_code": "H36100",
+   "action_type": "Floor",
+   "source_system_name": "House floor actions",
+   "text": "Ms. Granger moved to recommit with instructions to the Committee on Appropriations. (text: CR H1181)"
+  },
+  {
+   "action_date": "2019-01-24",
+   "action_code": "H35000",
+   "action_type": "Floor",
+   "source_system_name": "House floor actions",
+   "text": "The previous question was ordered pursuant to the rule."
+  },
+  {
+   "action_date": "2019-01-24",
+   "action_code": "H8D000",
+   "action_type": "Floor",
+   "source_system_name": "House floor actions",
+   "text": "DEBATE - The House proceeded with one hour of debate on H.J. Res. 31."
+  },
+  {
+   "action_date": "2019-01-24",
+   "action_code": "H8D000",
+   "action_type": "Floor",
+   "source_system_name": "House floor actions",
+   "text": "Rule provides for consideration of H.R. 648 and H.J. Res. 31. Rule provides for consideration of H.R. 648 and H.J. Res. 31 under closed rules with one hour of debate for each measure. Rule provides for consideration of motions to suspend the rules through the legislative day of February 1, 2019"
+  },
+  {
+   "action_date": "2019-01-24",
+   "action_code": "H30000",
+   "action_type": "Floor",
+   "source_system_name": "House floor actions",
+   "text": "Considered under the provisions of rule H. Res. 61. (consideration: CR H1176-1181)"
+  },
+  {
+   "action_date": "2019-01-23",
+   "action_code": "H1L220",
+   "action_type": "Floor",
+   "source_system_name": "House floor actions",
+   "text": "Rule H. Res. 61 passed House."
+  },
+  {
+   "action_date": "2019-01-22",
+   "action_code": "H11100",
+   "action_type": "IntroReferral",
+   "source_system_name": "House floor actions",
+   "text": "Referred to the House Committee on Appropriations."
+  },
+  {
+   "action_date": "2019-01-22",
+   "action_code": "H1L210",
+   "action_type": "Floor",
+   "source_system_name": "House floor actions",
+   "text": "Rules Committee Resolution H. Res. 61 Reported to House. Rule provides for consideration of H.R. 648 and H.J. Res. 31. Rule provides for consideration of H.R. 648 and H.J. Res. 31 under closed rules with one hour of debate for each measure. Rule provides for consideration of motions to suspend the rules through the legislative day of February 1, 2019"
+  },
+  {
+   "action_date": "2019-01-22",
+   "action_code": "Intro-H",
+   "action_type": "IntroReferral",
+   "source_system_name": "Library of Congress",
+   "text": "Introduced in House"
+  },
+  {
+   "action_date": "2019-01-22",
+   "action_code": "1000",
+   "action_type": "IntroReferral",
+   "source_system_name": "Library of Congress",
+   "text": "Introduced in House"
+  }
+ ],
+ "expected_stage": "law"
+}

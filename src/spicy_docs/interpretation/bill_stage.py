@@ -3,9 +3,17 @@
 The progress ladder keeps its existing keys. Failed passage and veto are
 separate outcomes, not positions on that ladder. The latest classified action
 wins, except that enactment is terminal, a veto remains until enactment is
-recorded, and once a chamber has passed the bill no introduction or committee
-step moves it back (a vitiated passage is undone). Full source text, matched
+recorded, once a chamber has passed the bill no introduction or committee
+step moves it back (a vitiated passage is undone), once both chambers have
+agreed to one text nothing below `cleared` moves it back, and before passage
+only a referral of the bill lowers `calendared`. Full source text, matched
 rule, and action location stay inspectable.
+
+A mention is not an event: an action reads a step only where it is that step,
+so a publisher code that names the event is read before the text (see
+``RUNG_CODES`` and ``SPECIAL_RULE_CODES``), and text that only cites or
+describes one -- "originally introduced by", "text as reported", a special
+rule's report, a star print -- classifies nothing.
 
 The unitedstates/congress action tests supplied independent veto, failed-vote,
 and resolution cases; see docs/sources/bill-stage.md for source pins and the
@@ -19,9 +27,11 @@ import re
 from collections.abc import Iterable, Mapping
 from dataclasses import dataclass, replace
 from types import MappingProxyType
+from typing import NamedTuple
 
 DEFAULT_STAGE = "introduced"
 LAW_STAGE = "law"
+CLEARED = "cleared"
 
 HOUSE, SENATE = "House", "Senate"
 ORIGIN_CHAMBERS_BY_NAME: frozenset[str] = frozenset({HOUSE, SENATE})
@@ -62,6 +72,10 @@ STAGES: tuple[Stage, ...] = (
     Stage("other_chamber", "Other chamber", "Other"),
     Stage("passed_both", "Passed both chambers", "Both"),
     Stage("conference", "Conference", "Conf"),
+    # Owner decision, round 6 (2026-10-03): both chambers have agreed to one text -- the second passed it as it
+    # arrived, a chamber agreed to the other's amendment with none of its own, or both agreed to a conference report --
+    # which the Library of Congress once stated as "Cleared for White House." (109th-111th Congresses only).
+    Stage("cleared", "Cleared Congress", "Clrd"),
     Stage("presented", "Presented to President", "Pres"),
     Stage("law", "Became law", "Law"),
 )
@@ -77,7 +91,7 @@ _OUTCOME_KEYS = frozenset(stage.key for stage in OUTCOME_STAGES)
 
 @dataclass(frozen=True, slots=True)
 class StageRule:
-    """Lowercase substrings; the first rule with any hit wins.
+    """Lowercase substrings, or a pattern ``_MATCHER_PATTERNS`` keys by the matcher; the first rule with any hit wins.
 
     ``chambers`` scopes a rule to the chamber an action happens in: each matcher's chamber (``HOUSE``, ``SENATE``, or
     ``SOURCE_SYSTEM`` where the text names none), and a matcher fires only where that chamber is known and is not the
@@ -109,13 +123,38 @@ STAGE_RULES: tuple[StageRule, ...] = (
         "presented",
         ("presented to president", "sent to the president", "transmitted to president"),
     ),
+    # Both chambers have agreed to one text (owner decision, round 6): the Library of Congress's own "Cleared for White
+    # House." (109th-111th), or a chamber agreeing to the other's amendment with no amendment of its own -- "Senate
+    # agreed to the House amendment", the House's "motion that the House agree to the Senate amendment ... Agreed to",
+    # "considered to have agreed", a recession. ``_AGREES_TO_THE_OTHER_AMENDMENT`` lists what leaves the text open. Both
+    # chambers agreeing to a conference report clears it too, a bill's state ``infer_stage`` reads (codes 21000/23000).
+    StageRule("cleared", ("cleared for white house", "agreed to the other chamber's amendment")),
+    # The other chamber passing the measure as it arrived: the Senate says "without amendment"; the House names the
+    # text in its suspension motion ("pass the bill", not "pass the bill, as amended"). The House's "On passage Passed"
+    # names no amendment either way -- 57 of the 343 Senate measures the House passed so were followed by an exchange of
+    # amendments, 108th-119th (bill family e264e62b, 2026-10-03) -- so it clears nothing; nor does a first passage.
+    StageRule(
+        "cleared",
+        ("passed senate without amendment", "passed without amendment", "suspend the rules and pass"),
+        chambers=MappingProxyType(
+            {
+                "passed senate without amendment": SENATE,
+                "passed without amendment": SOURCE_SYSTEM,
+                "suspend the rules and pass": HOUSE,
+            }
+        ),
+    ),
+    # The Library of Congress files every exchange of amendments under "Resolving differences" (codes 19500/20500),
+    # agreements and further amendments alike, so the category is no conference (BillTrax read it as one; 29 bills of
+    # the 108th-119th read `conference` from it alone, round 6). A conference is one requested, held or reported.
     StageRule(
         "conference",
         (
             "conference report",
             "conference committee",
-            "resolving differences",
             "requests a conference",
+            "request a conference",
+            "requested a conference",
             "sent to conference",
             "appointed conferees",
             "returned to house from senate with amendment",
@@ -191,7 +230,9 @@ STAGE_RULES: tuple[StageRule, ...] = (
         own_chamber=True,
     ),
     # Before "introduced": "reported" can appear alongside "introduced" and is
-    # the more advanced stage.
+    # the more advanced stage. Neither reads a citation of the text "as reported" or "as introduced", nor an action
+    # that does not begin with the introduction (see ``_MATCHER_PATTERNS``), nor a coded action whose code is not the
+    # rung's own (``RUNG_CODES``).
     StageRule("committee", ("reported", "ordered to be reported", "markup", "referred")),
     StageRule("introduced", ("introduced",)),
 )
@@ -279,18 +320,88 @@ _PROCEDURAL_MOTION = re.compile(r"^(?:\w+ )?motion\b|^point of order\b")
 _DISAGREED = re.compile(r"(?:^|\bwas )disagreed to in (?:the )?(?:house|senate)\b")
 
 
+#: A chamber's amendment as the other names it: "the Senate amendments", "House amendment", "amendment of the House".
+_HOUSE_AMENDMENT = r"(?:the )?(?:house amendments?|amendments? of the house)\b"
+_SENATE_AMENDMENT = r"(?:the )?(?:senate amendments?|amendments? of the senate)\b"
+#: A chamber agreeing to the other's amendment, with the result stated: the Senate "agreed to"/"concurred in" the
+#: House's amendment (or agreed to a motion to, or receded from its own amendment); the House "agreed to" the Senate's,
+#: is "considered to have agreed" by a special rule, or its motion to agree, concur or recede and concur was "Agreed
+#: to". Not where the same action adds an amendment ("with an amendment", "with House amendment No. 2"), takes only
+#: part of the other's (a section, a portion of a divided question, the title alone, one of several numbered
+#: amendments, the ones "striking" or "adding" something), disagrees or fails: then the text is still open (110-hr-2642
+#: and 110-hr-2764 agreed to "House amendment No. 1" with No. 2 still in dispute). A motion made, a cloture vote on one,
+#: a special rule's description and the House agreeing to its own amendments "en gros" name an agreement without being
+#: this one.
+_AGREES_TO_THE_OTHER_AMENDMENT = re.compile(
+    r"^(?!.*(?:\bwith (?:\S+ ){0,3}?amendments?\b|\breplaces it with\b|\bdisagree|\bfailed\b|\bportion\b"
+    r"|\bdivided question\b|\b(?:agree|concur) (?:to|in) (?:all but )?section\b|\bamendments? no\. ?\d|\bnumbered \d"
+    r"|\b(?:striking|adding|inserting)\b))"
+    r"(?!(?!.* and ).*\bamendments? (?:of the (?:house|senate) )?to (?:the )?title\b)"
+    r".*?(?:\bsenate (?:agreed|concurred)\b(?:,? [^.;]*?)? (?:to|in) "
+    + _HOUSE_AMENDMENT
+    + r"|\bsenate agreed to (?:the )?motion to (?:agree to|concur in) "
+    + _HOUSE_AMENDMENT
+    + r"|^motion (?:by senator [^;]*? )?to concur in "
+    + _HOUSE_AMENDMENT
+    + r"[^;]*?\bagreed to\b"
+    + r"|\bsenate receded from its amendment\b"
+    + r"|\bhouse (?:agreed|concurred) (?:to|in) "
+    + _SENATE_AMENDMENT
+    + r"|\bconsidered to have agreed to "
+    + _SENATE_AMENDMENT
+    + r"|\bon motion (?:that )?(?:the house )?(?:to )?(?:to )?(?:suspend the rules and )?"
+    r"(?:recede (?:from [^;]*? )?and )?(?:agree|concur) (?:to|in) (?:"
+    + _SENATE_AMENDMENT
+    + r"|the senate\b)[^;]*?\bagreed to\b)",
+    re.DOTALL,
+)
+#: A second passage "without amendment", not "and an amended preamble" or "and an amendment to the title".
+_WITHOUT_AMENDMENT = r"(?:(?!\bwith\b)[^.;])*?\bwithout amendment\b(?! and (?:an amended preamble|an amendment))"
+
 # The bare "calendar" matcher reads a placement on some calendar, not a span of calendar days, a calendar year or a
 # nomination's calendar number, all of which action text states (House special rules: "through the calendar day of
 # ..."; a Senate sequential referral "for 30 calendar days"). Since the chamber scope, such text no longer moves a
 # measured stage on its own (119-s-1602's referral also says "placed on the calendar", in its own chamber); the
-# pattern keeps the matcher's meaning honest for whatever text comes next.
+# pattern keeps the matcher's meaning honest for whatever text comes next. Round 6: "reported" is not a citation of
+# the text "as reported" ("Considered under suspension of the rules. (... text of measure as reported in House: ...)",
+# 664 actions), "introduced" is an action that begins with the introduction, not "a bill originally introduced by" or
+# "text of measure as introduced" (565 actions), and a conference request is the one agreed to, not the motion made.
 _MATCHER_PATTERNS: Mapping[str, re.Pattern[str]] = MappingProxyType(
     {
         "calendar": re.compile(r"calendar(?! (?:days?|years?|numbers?)\b)"),
         "agreed to in house": re.compile(r"(?<!dis)agreed to in house"),
         "agreed to in senate": re.compile(r"(?<!dis)agreed to in senate"),
+        "reported": re.compile(r"(?<!\bas )reported"),
+        "introduced": re.compile(r"^introduced\b"),
+        "request a conference": re.compile(r"\brequest a conference\b[^;]*?\bagreed to\b"),
+        "cleared for white house": re.compile(r"^cleared for white house\b"),
+        "agreed to the other chamber's amendment": _AGREES_TO_THE_OTHER_AMENDMENT,
+        "passed senate without amendment": re.compile(
+            r"\b(?:passed senate|agreed to in (?:the )?senate)\b" + _WITHOUT_AMENDMENT
+        ),
+        "passed without amendment": re.compile(r"\b(?:passed|agreed to)\b" + _WITHOUT_AMENDMENT),
+        "suspend the rules and pass": re.compile(
+            r"^(?:passed/agreed to in house: )?on motion to suspend the rules and (?:pass|agree to) the "
+            r"(?:bill|joint resolution|concurrent resolution|resolution)\b(?!,? as amended)[^;]*?\bagreed to\b"
+        ),
     }
 )
+#: Text that is another measure's step or a description of one: a special rule ("Rule H. Res. 1333 passed House.",
+#: "Rules Committee Resolution H. Res. 1333 Reported to House.", the House's description "The rule provides ..." /
+#: "The resolution waives ..."), a reprint ("Star Print ordered on the reported bill."), a procedural question. Where
+#: the action carries a code, ``SPECIAL_RULE_CODES`` says so first; this reads the same text without one.
+_NOT_THIS_MEASURES_STEP = (
+    "rule ",
+    "rules committee resolution",
+    "the rule ",
+    "the resolution ",
+    "star print",
+    "on motion to recommit",
+    "on motion to commit",
+)
+#: A citation in parentheses -- "(consideration: CR H5188-5193; text of measure as reported in House: CR H5188)", "(text
+#: as House agreed to Senate amendment: CR H8852)" -- names the text it cites; it is no step of its own.
+_CITATION = re.compile(r"\([^()]*\)")
 
 
 def _found(matcher: str, lowered: str) -> bool:
@@ -310,14 +421,19 @@ def _scope_holds(rule: StageRule, matcher: str, origin_chamber: str | None, sour
 
 
 def infer_stage_from_text(
-    text: str | None, *, origin_chamber: str | None = None, source_chamber: str | None = None
+    text: str | None,
+    *,
+    origin_chamber: str | None = None,
+    source_chamber: str | None = None,
+    rules: Iterable[StageRule] = STAGE_RULES,
 ) -> StageFinding:
     """Classify an action or version description, retaining explicit non-progress outcomes.
 
     ``origin_chamber`` is the bill's (``HOUSE``/``SENATE``) and ``source_chamber`` the chamber whose system entered the
     action; a chamber-scoped matcher (see ``StageRule.chambers``) fires only where both sides are known and differ, so
     text read with neither -- a version description, a committee print's phrase -- reads no calendar or floor step as
-    the other chamber.
+    the other chamber. ``rules`` is the rule table, read in order; ``infer_stage`` re-reads an action without the
+    `cleared` rules where a bill's passages do not both stand.
     """
     if not text:
         return StageFinding(DEFAULT_STAGE, None, None, text, None, None)
@@ -334,18 +450,22 @@ def infer_stage_from_text(
     if failed:
         stage = "vetoed" if "veto" in lowered or "objections of the president" in lowered else "failed"
         return StageFinding(stage, "failed_passage", "failed passage vote", text, None, None)
-    if passage_vote and _VOTE_PASSED.search(lowered):
-        return StageFinding("passed_chamber", "passed_chamber", "successful passage vote", text, None, None)
     # These actions describe a rule or a procedural question, not passage of
     # this bill. Upstream distinguishes vote-aux actions for the same reason.
-    if lowered.startswith(("rule ", "on motion to recommit", "on motion to commit")):
+    if lowered.startswith(_NOT_THIS_MEASURES_STEP):
         return StageFinding(DEFAULT_STAGE, None, None, text, None, None)
     procedural = _PROCEDURAL_MOTION.match(lowered) is not None
-    for rule in STAGE_RULES:
-        if procedural and rule.stage == "passed_chamber":
-            continue
+    uncited = _CITATION.sub("", lowered)
+    for rule in rules:
+        if rule.stage == "passed_chamber":
+            if passage_vote and _VOTE_PASSED.search(lowered):
+                return StageFinding("passed_chamber", "passed_chamber", "successful passage vote", text, None, None)
+            if procedural:
+                continue
         for matcher in rule.matchers:
-            if not _found(matcher, lowered) or (rule.stage == "law" and not lowered.startswith(matcher)):
+            if not _found(matcher, uncited if rule.stage == CLEARED else lowered):
+                continue
+            if rule.stage == "law" and not lowered.startswith(matcher):
                 continue
             if rule.chambers is not None and not _scope_holds(rule, matcher, origin_chamber, source_chamber):
                 continue
@@ -361,32 +481,75 @@ _QUALIFIED_ACTION_CODES = {
     "28000": "presented",
     "E20000": "presented",
 }
+#: The publisher's codes for a referral of the measure to a committee: the guide's (``bill_actions``
+#: ``BILLSTATUS_ACTION_CODES["referred"]``) and the House's joint (H11100-A) and sequential (H11200) referrals.
+_REFERRAL_CODES = frozenset({"H11100", "H11100-A", "H11200", "2000", "11000"})
+#: The publisher's codes for the two rungs below the calendar, read before the text (round 6): an action that carries
+#: a code reads `introduced` or `committee` only where its code is that rung's, so a floor statement (H8D000: "ASSUMING
+#: FIRST SPONSORSHIP ... a bill originally introduced by", "The Clerk reported the resolution"), a consideration citing
+#: the text "as reported" (H30000) or a discharge (H12300) is no introduction or report whatever it quotes. A referral
+#: is the one step read from its text whatever the code: the House records a referral made on the floor -- a motion to
+#: refer agreed to, a veto message the Chair refers -- under its narrative code H8D000, not H11100. An uncoded action
+#: -- the Senate's own entries, the House committees', bare strings -- is read from its text. The guide's codes are
+#: ``bill_actions``'s ``introduced``, ``referred`` and ``reported`` rows; that module imports this one, so a test binds
+#: the two. Intro-H, Intro-S, H11100-A, H11200, H12100 (an original measure reported) and 1010 ("Reported in House")
+#: are the wire's: in bill family e264e62b (2026-10-03) every coded action read `introduced` or `committee` by its text
+#: carries one of these codes, refers the measure on the floor, or misreads a mention.
+RUNG_CODES: Mapping[str, frozenset[str]] = MappingProxyType(
+    {
+        DEFAULT_STAGE: frozenset({"1000", "10000", "Intro-H", "Intro-S"}),
+        "committee": _REFERRAL_CODES | {"5000", "14000", "H12100", "H12200", "1010"},
+    }
+)
+#: The House's codes for a special rule's own steps: the Rules Committee reporting it (H1L210, ``bill_actions``
+#: ``rule_for_consideration``), the House adopting it (H1L220) and the description of what it provides (H12700, which
+#: occurs only on the rule's own list). None is a step of the measure whose list carries it, whatever the text names
+#: ("Reported to House", "the conference report", "a motion to proceed"): 1,947 actions of the 108th-119th read a
+#: stage from one, 42 bills their stage (bill family e264e62b, 2026-10-03).
+SPECIAL_RULE_CODES = frozenset({"H1L210", "H1L220", "H12700"})
 
 
-def infer_stage_from_action(action: object, *, bill_type: str | None = None) -> StageFinding:
+def _action_code(action: object) -> str | None:
+    code = _field(action, "action_code", "actionCode")
+    return code if isinstance(code, str) and code else None
+
+
+def infer_stage_from_action(
+    action: object, *, bill_type: str | None = None, rules: Iterable[StageRule] = STAGE_RULES
+) -> StageFinding:
     """Read qualified BILLSTATUS codes, then the action's complete text.
 
     The GPO guide warns that action codes were reused. E30000 is deliberately
     absent here: real veto and signature records both carry it. Failed/veto
-    text wins over a contradictory passage code. Unknown codes fall back to
-    text and do not manufacture a known event. ``bill_type`` (``hr``, ``sres``...)
-    names the chamber of origin and the action's ``source_system_name`` the
-    chamber it happened in; without them no calendar or floor step reads as
-    the other chamber.
+    text wins over a contradictory passage code, and so does a reading that the
+    passage cleared the measure. A code that names another event classifies
+    the action before its text can (``SPECIAL_RULE_CODES``, ``RUNG_CODES``);
+    other unknown codes fall back to text and do not manufacture a known event.
+    ``bill_type`` (``hr``, ``sres``...) names the chamber of origin and the
+    action's ``source_system_name`` the chamber it happened in; without them no
+    calendar or floor step reads as the other chamber.
     """
+    code = _action_code(action)
+    text = _action_text(action)
+    if _is_became_law(action):
+        return StageFinding(
+            LAW_STAGE, "became_law_code", str(code or _field(action, "action_type", "type")), text, None, None
+        )
+    if code in SPECIAL_RULE_CODES:
+        return StageFinding(DEFAULT_STAGE, None, None, text, None, None)
     system = _field(action, "source_system_name")
     finding = infer_stage_from_text(
-        _action_text(action),
+        text,
         origin_chamber=ORIGIN_CHAMBERS.get(bill_type) if isinstance(bill_type, str) else None,
         source_chamber=SOURCE_SYSTEM_CHAMBERS.get(system) if isinstance(system, str) else None,
+        rules=rules,
     )
-    code = _field(action, "action_code", "actionCode")
-    if _is_became_law(action):
-        matcher = code or _field(action, "action_type", "type")
-        return replace(finding, stage=LAW_STAGE, rule="became_law_code", matcher=str(matcher))
-    if finding.stage in _OUTCOME_KEYS:
+    if finding.stage in _OUTCOME_KEYS or finding.stage == CLEARED:
         return finding
-    stage = _QUALIFIED_ACTION_CODES.get(code) if isinstance(code, str) else None
+    admitted = RUNG_CODES.get(finding.stage)
+    if code is not None and admitted is not None and code not in admitted and not _sends_to_committee(text):
+        finding = StageFinding(DEFAULT_STAGE, None, None, text, None, None)
+    stage = _QUALIFIED_ACTION_CODES.get(code) if code is not None else None
     return finding if stage is None else replace(finding, stage=stage, rule="action_code", matcher=code)
 
 
@@ -394,24 +557,55 @@ def infer_stage_from_action(action: object, *, bill_type: str | None = None) -> 
 #: star print -- no longer moves the stage back.
 _BEFORE_PASSAGE = frozenset({DEFAULT_STAGE, "committee", "calendared"})
 _PASSED_RUNGS = frozenset(STAGE_KEYS[STAGE_KEYS.index("passed_chamber") :])
+#: Once both chambers have agreed to one text, no rung below `cleared` moves it back: an enrollment message, a floor
+#: record of the vote that cleared it, the other chamber's papers held at the desk.
+_BELOW_CLEARED = frozenset(STAGE_KEYS[: STAGE_KEYS.index(CLEARED)])
+_RULES_BELOW_CLEARED = tuple(rule for rule in STAGE_RULES if rule.stage != CLEARED)
 #: The Library of Congress's own statement that a chamber passed the measure (``bill_actions.BILLSTATUS_ACTION_CODES``
 #: ``passed_house``/``passed_senate``), with that chamber.
 _PASSAGE_CODE_CHAMBERS: Mapping[str, str] = MappingProxyType({"8000": HOUSE, "17000": SENATE})
+#: The Library of Congress's "Conference report agreed to in House" (21000) and "... in Senate" (23000), and on a list
+#: without codes the same words at the start of the text.
+_CONFERENCE_AGREEMENT_CODES: Mapping[str, str] = MappingProxyType({"21000": HOUSE, "23000": SENATE})
+_CONFERENCE_AGREED = re.compile(r"^conference report agreed to in (house|senate)\b", re.IGNORECASE)
 #: A text passage reading that names its chamber, for a list whose actions name no system (bare strings).
 _TEXT_PASSAGE_CHAMBERS: Mapping[str, str] = MappingProxyType(
-    {"passed house": HOUSE, "agreed to in house": HOUSE, "passed senate": SENATE, "agreed to in senate": SENATE}
+    {
+        "passed house": HOUSE,
+        "agreed to in house": HOUSE,
+        "passed senate": SENATE,
+        "agreed to in senate": SENATE,
+        "passed senate without amendment": SENATE,
+        "suspend the rules and pass": HOUSE,
+    }
 )
+#: The `cleared` readings that are a chamber's passage, as the hold and `passed_both` count passages on an uncoded list.
+_CLEARING_PASSAGES = frozenset(next(rule for rule in STAGE_RULES if rule.stage == CLEARED and rule.chambers).matchers)
 #: The rungs a bill passed by both chambers outranks; a later rung (conference, presented, law) or an outcome stands.
 _BELOW_PASSED_BOTH = frozenset({"passed_chamber", "other_chamber"})
 #: The Senate's statement that an earlier passage no longer stands: "Senate vitiated previous passage." on 30 bills of
 #: the 108th-119th (2026-10-03), after which the bill is passed again, returned to the calendar, postponed or
 #: re-referred. No other wording of it, and no House one for a measure's passage, occurs there.
 _VITIATED_PASSAGE = re.compile(r"\bvitiated previous passage\b", re.IGNORECASE)
+#: Before passage, a committee step lowers `calendared` only where it sends the bill to a committee: a referral by code
+#: (``_REFERRAL_CODES``), or text that refers it to a committee and not to a subcommittee. A report, an order to report,
+#: a subcommittee referral or a floor step after a placement leaves the bill on the calendar.
+_SENDS_TO_COMMITTEE = re.compile(r"\breferred\b(?![^.;]*\bsubcommittee\b)")
 
 
 def _action_chamber(action: object) -> str | None:
     system = _field(action, "source_system_name")
     return SOURCE_SYSTEM_CHAMBERS.get(system) if isinstance(system, str) else None
+
+
+class _Reading(NamedTuple):
+    """One classified action of a bill: its place, the finding, the chamber it happened in, its code, the action."""
+
+    key: tuple[str, int]
+    finding: StageFinding
+    chamber: str | None
+    code: str | None
+    action: object
 
 
 def infer_stage(actions: Iterable[object], *, newest_first: bool = False, bill_type: str | None = None) -> StageFinding:
@@ -436,6 +630,16 @@ def infer_stage(actions: Iterable[object], *, newest_first: bool = False, bill_t
     An action no rule classifies leaves the stage alone, enactment is terminal,
     and a veto remains until enactment is recorded.
 
+    Before passage, only a referral of the bill lowers `calendared`: a report,
+    an order to report, a subcommittee referral or a floor step after the
+    placement leaves it there (H.R. 744, 119th: the day's report is listed
+    above its own placement), while a referral sends it back (S. 1602, 119th,
+    referred sequentially after its placement). One day's actions are not
+    ranked by rung: the list's order stands. On S. 1781 (108th) the publisher
+    lists the referral by unanimous consent after the same day's General Orders
+    placement, and the referral is the later step; a rule that ranked the
+    placement last would misread it.
+
     The stage never moves back once the bill has passed a chamber: a later
     ``introduced`` or ``committee`` reading (the other chamber's referral or
     report, a star print, an introduction phrase on the passing action) no
@@ -449,71 +653,154 @@ def infer_stage(actions: Iterable[object], *, newest_first: bool = False, bill_t
     ``passed_both`` is the bill's state, never one action's: where both
     chambers' passages stand (by code on a coded list, by text otherwise) and
     the latest reading is ``passed_chamber`` or ``other_chamber``, the stage is
-    ``passed_both``, read from the passage that completed it.
+    ``passed_both``, read from the passage that completed it. `cleared` needs
+    the same two passages and an action that completes agreement on one text
+    (the `cleared` rules, or both chambers' agreement to a conference report,
+    read from the later); from then no lower rung moves it back. Where the
+    passages do not both stand, such an action reads what the rules below
+    `cleared` read.
     """
-    findings: list[tuple[tuple[str, int], StageFinding, str | None]] = []
+    readings: list[_Reading] = []
     vitiations: list[tuple[tuple[str, int], str | None]] = []
     coded = False
     for position, action in enumerate(actions):
         date = _action_date(action)
         key = (date or "", -position if newest_first else position)
-        code = _field(action, "action_code", "actionCode")
-        coded |= isinstance(code, str) and bool(code)
+        code = _action_code(action)
+        coded |= code is not None
         text = _action_text(action)
         if text and _VITIATED_PASSAGE.search(text):
             vitiations.append((key, _action_chamber(action)))
         finding = infer_stage_from_action(action, bill_type=bill_type)
         if finding.rule is None:
             continue
-        chamber = _PASSAGE_CODE_CHAMBERS.get(finding.matcher) if finding.rule == "action_code" else None
-        chamber = chamber or _action_chamber(action) or _TEXT_PASSAGE_CHAMBERS.get(finding.matcher or "")
-        findings.append((key, replace(finding, action_index=position, action_date=date), chamber))
+        chamber = (
+            _PASSAGE_CODE_CHAMBERS.get(code or "")
+            or _CONFERENCE_AGREEMENT_CODES.get(code or "")
+            or _action_chamber(action)
+            or _TEXT_PASSAGE_CHAMBERS.get(finding.matcher or "")
+        )
+        readings.append(_Reading(key, replace(finding, action_index=position, action_date=date), chamber, code, action))
 
-    def stands(key: tuple[str, int], finding: StageFinding, chamber: str | None) -> bool:
-        return finding.stage != "passed_chamber" or not any(
-            key < vitiated and where in (None, chamber) for vitiated, where in vitiations
+    def stands(reading: _Reading) -> bool:
+        return reading.finding.stage not in ("passed_chamber", CLEARED) or not any(
+            reading.key < vitiated and where in (None, reading.chamber) for vitiated, where in vitiations
         )
 
-    standing = [(key, finding, chamber) for key, finding, chamber in findings if stands(key, finding, chamber)]
+    def passage(reading: _Reading) -> bool:
+        # On a coded list the Library of Congress's code, as for the hold; on an uncoded one a passage read from text.
+        if coded:
+            return reading.code in _PASSAGE_CODE_CHAMBERS and reading.finding.stage in ("passed_chamber", CLEARED)
+        return reading.finding.stage == "passed_chamber" or reading.finding.matcher in _CLEARING_PASSAGES
+
+    standing = sorted((reading for reading in readings if stands(reading)), key=lambda reading: reading.key)
+    # Each chamber's first standing passage.
+    first_passage: dict[str, _Reading] = {}
+    for reading in standing:
+        if reading.chamber is not None and passage(reading):
+            first_passage.setdefault(reading.chamber, reading)
+    both_passed = len(first_passage) == len(ORIGIN_CHAMBERS_BY_NAME)
+    if both_passed:
+        standing = sorted([*standing, *_conference_agreed_by_both(standing, coded)], key=lambda reading: reading.key)
+    else:
+        standing = [_below_cleared(reading, bill_type) for reading in standing]
+        standing = [reading for reading in standing if reading.finding.rule is not None]
     holds = (
-        any(f.rule == "action_code" and f.matcher in _PASSAGE_CODE_CHAMBERS for _, f, _ in standing)
+        any(passage(reading) for reading in standing)
         if coded
-        else any(f.stage in _PASSED_RUNGS for _, f, _ in standing)
+        else any(reading.finding.stage in _PASSED_RUNGS for reading in standing)
     )
-    # Each chamber's first standing passage: by the Library of Congress's code on a coded list, as for the hold, and by
-    # a text passage the chamber's system entered (or the text names) on an uncoded one.
-    first_passage: dict[str, tuple[tuple[str, int], StageFinding]] = {}
-    for key, finding, chamber in sorted(standing, key=lambda item: item[0]):
-        coded_passage = finding.rule == "action_code" and finding.matcher in _PASSAGE_CODE_CHAMBERS
-        if chamber is not None and (coded_passage if coded else finding.stage == "passed_chamber"):
-            first_passage.setdefault(chamber, (key, finding))
-    candidates = [(key, f) for key, f, _ in standing if not holds or f.stage not in _BEFORE_PASSAGE]
+    cleared = any(reading.finding.stage == CLEARED for reading in standing)
+    candidates = [
+        reading
+        for reading in standing
+        if not (holds and reading.finding.stage in _BEFORE_PASSAGE)
+        and not (cleared and reading.finding.stage in _BELOW_CLEARED)
+    ]
     chosen = (
-        max(((key, f) for key, f, _ in standing if f.stage == LAW_STAGE), default=None, key=lambda item: item[0])
-        or max(((key, f) for key, f, _ in standing if f.stage == "vetoed"), default=None, key=lambda item: item[0])
-        or max(candidates, default=None, key=lambda item: item[0])
+        _latest(reading for reading in standing if reading.finding.stage == LAW_STAGE)
+        or _latest(reading for reading in standing if reading.finding.stage == "vetoed")
+        or _latest(candidates)
     )
     if chosen is None:
         return StageFinding(DEFAULT_STAGE, None, None, None, None, None)
-    if chosen[1].stage in _BELOW_PASSED_BOTH and len(first_passage) == len(ORIGIN_CHAMBERS_BY_NAME):
+    if chosen.finding.stage == "committee":
+        chosen = _calendared_unless_referred(chosen, standing)
+    if chosen.finding.stage in _BELOW_PASSED_BOTH and both_passed:
         # Both chambers have passed it: the stage is that state, read from the passage that completed it.
-        _, completing = max(first_passage.values(), key=lambda item: item[0])
-        return replace(completing, stage="passed_both", rule="passed_both")
-    return chosen[1]
+        completing = max(first_passage.values(), key=lambda reading: reading.key)
+        return replace(completing.finding, stage="passed_both", rule="passed_both")
+    return chosen.finding
+
+
+def _latest(readings: Iterable[_Reading]) -> _Reading | None:
+    return max(readings, default=None, key=lambda reading: reading.key)
+
+
+def _calendared_unless_referred(chosen: _Reading, standing: list[_Reading]) -> _Reading:
+    """A committee step after a calendar placement, with only such steps between, leaves the placement standing unless
+    it refers the bill to a committee (a ``_REFERRAL_CODES`` code, or ``_SENDS_TO_COMMITTEE`` in its text)."""
+    for reading in reversed([reading for reading in standing if reading.key <= chosen.key]):
+        if reading.finding.stage == "committee" and not _refers(reading):
+            continue
+        return reading if reading.finding.stage == "calendared" else chosen
+    return chosen
+
+
+def _sends_to_committee(text: str | None) -> bool:
+    return bool(text) and _SENDS_TO_COMMITTEE.search(_CITATION.sub("", text.lower())) is not None
+
+
+def _refers(reading: _Reading) -> bool:
+    return reading.code in _REFERRAL_CODES or _sends_to_committee(reading.finding.source_text)
+
+
+def _conference_agreed_by_both(standing: list[_Reading], coded: bool) -> list[_Reading]:
+    """Both chambers' agreement to the conference report, as a `cleared` reading of the later agreement; on a coded
+    list the Library of Congress's 21000/23000, on an uncoded one the same words at the start of the text."""
+    agreed: dict[str, _Reading] = {}
+    for reading in standing:
+        if coded:
+            chamber = _CONFERENCE_AGREEMENT_CODES.get(reading.code or "")
+        else:
+            match = _CONFERENCE_AGREED.match(reading.finding.source_text or "")
+            chamber = match and {"house": HOUSE, "senate": SENATE}[match.group(1).lower()]
+        if chamber:
+            agreed.setdefault(chamber, reading)
+    if len(agreed) < len(ORIGIN_CHAMBERS_BY_NAME):
+        return []
+    completing = max(agreed.values(), key=lambda reading: reading.key)
+    matcher = completing.code or completing.finding.matcher
+    return [completing._replace(finding=replace(completing.finding, stage=CLEARED, rule=CLEARED, matcher=matcher))]
+
+
+def _below_cleared(reading: _Reading, bill_type: str | None) -> _Reading:
+    """A `cleared` reading of a bill whose passages do not both stand, re-read by the rules below `cleared`."""
+    if reading.finding.stage != CLEARED:
+        return reading
+    finding = infer_stage_from_action(reading.action, bill_type=bill_type, rules=_RULES_BELOW_CLEARED)
+    return reading._replace(
+        finding=replace(finding, action_index=reading.finding.action_index, action_date=reading.finding.action_date)
+    )
 
 
 # The publisher's own identifiers for "became public law": ``36000`` is the
 # Library of Congress code (``type`` "BecameLaw") and ``E40000`` the executive
 # code carrying the same event; both appear on the same bill with the same
-# date. ``type`` is checked too so a future code spelling still resolves.
+# date. ``type`` is checked too so a future code spelling still resolves. A
+# private law carries E40000 too, beside the Library of Congress's 41000
+# ("Became Private Law", type "BecameLaw").
 BECAME_PUBLIC_LAW_ACTION_CODES = frozenset({"36000", "E40000"})
 BECAME_PUBLIC_LAW_ACTION_TYPE = "BecameLaw"
 PUBLIC_LAW_TYPE_TERM = "public"
+PRIVATE_LAW_TYPE_TERM = "private"
 
 SIGNED_DATE_RULES: tuple[str, ...] = (
     "public_law_and_became_law_action",
     "public_law_without_became_law_action",
     "no_public_law",
+    # Round 6: a private law's coded became-law action dates its signing too (16 private laws of the 108th-119th).
+    "private_law_and_became_law_action",
 )
 
 
@@ -528,15 +815,20 @@ class SignedDateFinding:
     action_code: str | None
 
 
-def _public_law_number(laws: object) -> str | None:
+def _law_entry(laws: object) -> tuple[str, str] | None:
+    """The kind (``public`` or ``private``) and number of the bill's laws entry, a public one first."""
     if not isinstance(laws, Iterable) or isinstance(laws, str | Mapping):
         return None
+    found: dict[str, str] = {}
     for entry in laws:
-        law_type = _field(entry, "type")
-        number = _field(entry, "number")
-        if isinstance(law_type, str) and PUBLIC_LAW_TYPE_TERM in law_type.lower() and isinstance(number, str):
-            return number
-    return None
+        law_type, number = _field(entry, "type"), _field(entry, "number")
+        if not isinstance(law_type, str) or not isinstance(number, str):
+            continue
+        for term in (PUBLIC_LAW_TYPE_TERM, PRIVATE_LAW_TYPE_TERM):
+            if term in law_type.lower():
+                found.setdefault(term, number)
+    kind = next((term for term in (PUBLIC_LAW_TYPE_TERM, PRIVATE_LAW_TYPE_TERM) if term in found), None)
+    return None if kind is None else (kind, found[kind])
 
 
 def _is_became_law(action: object) -> bool:
@@ -556,11 +848,16 @@ def signed_date(status: object) -> SignedDateFinding:
     number and reports ``public_law_without_became_law_action`` rather than
     falling back to a keyword scan of prose: measured zero on the 118th
     Congress's ``hr``/``s`` bulk zips, but an absent action is not a promise no
-    future one will lack the code.
+    future one will lack the code. A private law is dated the same way
+    (``private_law_and_became_law_action``) but has no public law number; one
+    without a coded action reads ``no_public_law``. BillTrax read only
+    public-law numbers, and the port kept that gate without a reason.
     """
-    number = _public_law_number(_field(status, "laws"))
-    if number is None:
+    entry = _law_entry(_field(status, "laws"))
+    if entry is None:
         return SignedDateFinding(None, None, "no_public_law", None, None)
+    kind, number = entry
+    public_number = number if kind == PUBLIC_LAW_TYPE_TERM else None
     actions = _field(status, "actions")
     if isinstance(actions, Iterable) and not isinstance(actions, str | Mapping):
         for position, action in enumerate(actions):
@@ -570,29 +867,48 @@ def signed_date(status: object) -> SignedDateFinding:
             code = _field(action, "action_code", "actionCode")
             return SignedDateFinding(
                 date if isinstance(date, str) else None,
-                number,
-                "public_law_and_became_law_action",
+                public_number,
+                f"{kind}_law_and_became_law_action",
                 position,
                 code if isinstance(code, str) else None,
             )
-    return SignedDateFinding(None, number, "public_law_without_became_law_action", None, None)
+    if public_number is None:
+        return SignedDateFinding(None, None, "no_public_law", None, None)
+    return SignedDateFinding(None, public_number, "public_law_without_became_law_action", None, None)
+
+
+#: Every name ``stage_rule`` can hold, for a bill or one action: each rung's own text rule, the veto and failed-vote
+#: readings, the Library of Congress's passage and presentation codes, the became-law codes, and the two bill states.
+#: The contract text names exactly these (a test binds the two; the schema is a leaf and cannot import this module).
+STAGE_RULE_NAMES: tuple[str, ...] = (
+    *dict.fromkeys(rule.stage for rule in STAGE_RULES),
+    "vetoed",
+    "failed_passage",
+    "action_code",
+    "became_law_code",
+    "passed_both",
+)
 
 
 __all__ = [
     "BECAME_PUBLIC_LAW_ACTION_CODES",
     "BECAME_PUBLIC_LAW_ACTION_TYPE",
+    "CLEARED",
     "DEFAULT_STAGE",
     "HOUSE",
     "LAW_STAGE",
     "ORIGIN_CHAMBERS",
     "OUTCOME_STAGES",
+    "RUNG_CODES",
     "SENATE",
     "SIGNED_DATE_RULES",
     "SOURCE_SYSTEM",
     "SOURCE_SYSTEM_CHAMBERS",
+    "SPECIAL_RULE_CODES",
     "STAGES",
     "STAGE_KEYS",
     "STAGE_RULES",
+    "STAGE_RULE_NAMES",
     "SignedDateFinding",
     "Stage",
     "StageFinding",

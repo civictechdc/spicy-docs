@@ -38,3 +38,18 @@ both; each read `passed_chamber` before) and `calendared` (H.R. 1013, reported a
 Union Calendar, and S. 4378, placed on the Senate Legislative Calendar under Rule XIV without a
 report; they read `committee` and `introduced`). S. 3062, S. 545 and S. 94 now read `calendared`
 too. All whole documents.
+
+Sixteen more, retrieved 2026-10-03 at 18:27-18:28Z by round 6 (GET log
+`corpora/mcp-chaos-2026-10-02/round6/impl-D1/pub/get.log`, all 200), bind rule F
+and the `cleared` rung. A mention is not an event: H.R. 1114 (assuming sponsorship
+read `introduced`), H.R. 8872 (a Rules Committee resolution's report read
+`committee`), S. 314 (a star print), H.R. 744 (a report listed above its own
+placement); the guards S. 1602, S. 1364 (117th), S. 1781 (108th) and H.R. 2640
+(118th). `cleared`: S. 240 and S. 283 (the Senate agreed to the House
+amendment), H.R. 2400 (`passed_both`, the Senate's amendment pending), S. 3186
+(111th, "Cleared for White House."). H.R. 3377 binds a private law's signing
+date. H.R. 3944 (119th, 481,533 bytes), S. 1383 (119th, 831,332 bytes) and
+H.J.Res. 31 (116th, a conference report agreed by both chambers, 565,579 bytes)
+are kept as `*.actions.json` excerpts like H.Con.Res. 14, each recording the
+whole document's URL, size and SHA-256 and its expected stage. H.R. 952, S.
+2403, H.Con.Res. 11 and H.Con.Res. 14 read `cleared` since round 6.

@@ -63,8 +63,9 @@ The receipt, with the mover list and both scripts, is
 ## Two rungs the owner added: `calendared` and `passed_both`
 
 The ladder is `introduced`, `committee`, `calendared`, `passed_chamber`,
-`other_chamber`, `passed_both`, `conference`, `presented`, `law` (owner decision,
-round 5, 2026-10-03; `stage_progress` divides by eight steps, not six).
+`other_chamber`, `passed_both`, `conference`, `cleared`, `presented`, `law`
+(owner decisions, rounds 5 and 6, 2026-10-03; `stage_progress` divides by nine
+steps since `cleared`, eight before it, six before round 5).
 
 - **`calendared`**: a placement on the Union, House or Senate Legislative Calendar
   in the bill's own chamber (the matchers round 4 scoped to the other chamber,
@@ -79,8 +80,9 @@ round 5, 2026-10-03; `stage_progress` divides by eight steps, not six).
   text the chamber's system entered, or that names the chamber, on an uncoded one;
   a passage the Senate vitiated does not count. It is read from the passage that
   completed it, outranks `passed_chamber` and `other_chamber`, and is outranked by
-  `conference`, `presented`, `law` and the outcomes. One action never reads it:
-  `bill_actions.stage` has no `passed_both`.
+  `conference`, `cleared`, `presented`, `law` and the outcomes. One action never
+  reads it: `bill_actions.stage` has no `passed_both`. It does not say one text:
+  see `cleared` below.
 
 Replayed over `fd1bb730...` against the round-5 rule before the rungs: the 119th
 moves 655 bills to `calendared` (616 from `committee`, 39 from `introduced`; 249
@@ -93,6 +95,143 @@ special rules whose rule text matched "conference report" now read their House
 Calendar placement, and S. 2011 (110th), placed on the calendar after a failed
 vote, reads `calendared`. 16,435 action rows move from `introduced` to
 `calendared` (1,417 in the 119th).
+
+## A mention is not an event (round 6, rule F)
+
+An action reads a step only where it is that step. Before round 6 the
+`committee` and `introduced` matchers were bare substrings, so text that names a
+step without being one read it, and before passage the latest such reading won:
+
+- taking over a bill's sponsorship ("ASSUMING FIRST SPONSORSHIP ... a bill
+  originally introduced by ...") read `introduced` (123 bills);
+- a special rule's report ("Rules Committee Resolution H. Res. 1333 Reported to
+  House"), its adoption, or the House's description of it ("The rule provides
+  ...", "The resolution waives ...") read `committee`, `conference` or
+  `other_chamber` (42 bills from the report alone);
+- "Star Print ordered on the reported bill." read `committee` (10 bills);
+- a floor action citing the text "as reported" or "as introduced" read
+  `committee` or `introduced` (about 1,200 actions);
+- the Library of Congress's "Resolving differences" category (codes
+  19500/20500), which files every exchange of amendments, read `conference` (29
+  bills, none of which had a conference).
+
+The publisher's code is read first where it names the step (`RUNG_CODES`,
+`SPECIAL_RULE_CODES`): an action that carries a code reads `introduced` or
+`committee` only where the code is an introduction (`1000`, `10000`, `Intro-H`,
+`Intro-S`), referral (`H11100`, `H11100-A`, `H11200`, `2000`, `11000`) or report
+(`5000`, `14000`, `H12100`, `H12200`, `1010`) code, and a special rule's codes
+(`H1L210` reported, `H1L220` adopted, `H12700` its description, which occurs
+only on the rule's own list) classify nothing. A referral is the one step read
+from its text whatever the code, because the House records a referral made on
+the floor (a motion to refer agreed to, a veto message the Chair refers) under
+its narrative code `H8D000`. Uncoded actions -- the Senate's own entries, the
+House committees', bare strings -- are read from their text, with `introduced`
+anchored to the start of the action, "reported" not read after "as", and the
+special-rule and star-print openings classifying nothing.
+
+Before passage, only a referral of the bill lowers `calendared`: a report, an
+order to report, a subcommittee referral or a floor step after the placement
+leaves the bill on the calendar (H.R. 744, 119th: the day's report is listed
+above its own placement; H.R. 2640, 118th: a subcommittee referral after it). A
+referral sends it back (S. 1602, 119th, referred sequentially; S. 1364, 117th,
+re-referred by unanimous consent). One day's actions are not ranked by rung: the
+publisher lists S. 1781's (108th) referral by unanimous consent after the same
+day's General Orders placement, and the referral is the later step, so a
+same-day ranking would misread it; it is not part of the rule. The general "no
+rung moves back before passage" rule was measured and rejected: it hides those
+real returns to committee.
+
+Replayed over bill family `e264e62b...` (931,774 actions, 173,273 bills with
+actions; the 16c2285 rule reproduces every published stage, rule, matcher and
+action index), the scout's rule F moves 266 bills. Reading the code first keeps
+two of them where they were and moves nine more, all privileged House
+resolutions whose "The Clerk reported the resolution" (`H8D000`, the Clerk
+reading it aloud) read as a committee report: they read `introduced`. Every
+audited pattern is gone except the legitimate S. 1781 (assuming sponsorship 123
+to 0, Rules Committee resolution 42 to 0, star print 10 to 0, resolving
+differences 29 to 0, same-day order 14 to 1), and no bill's stage is read from a
+`committee` step after its own placement with no referral between (99 before). A
+second route, GPO's printings and the BILLSTATUS committees element of bill
+family `7d901366...`, agrees on 133 of 133 bills moved to `committee` (a
+committee row, no engrossed printing), 9 of 9 moved to `introduced` (no
+committee row, no reported printing), and 99 of 101 moved to `calendared` (a
+reported or placed-on-calendar printing, none engrossed; for the two others, S. 1
+and S. 720 of the 108th, the Senate passed a House companion in their place and
+returned them to the calendar, which printings cannot show). A seeded
+sample of bills the rule does not move, two per stage per Congress, agrees on
+all 24 `committee`, 24 `calendared`, 24 `other_chamber`, 14 `conference` and 24
+`law` readings and on 23 of 23 `passed_chamber`; of 15 `introduced` with data,
+the two it questions are right by their actions (S. 2731, 116th, whose reporting
+the Senate vitiated; S. Res. 520, 119th, placed on the Executive Calendar).
+Receipts: `~/Work/spicy-stack/corpora/mcp-chaos-2026-10-02/round6/impl-D1/`
+(`m1_replay`, `m3_printings`, `m4_recall_F`, `m5_actions`).
+
+## `cleared`: both chambers agreed to one text (round 6)
+
+`passed_both` says both chambers passed the bill, not that they passed one text.
+`cleared` (owner decision, 2026-10-03) is read from the action that completes
+agreement, since no publisher code marks it (the Library of Congress's "Cleared
+for White House." appears only in the 109th-111th Congresses, and reads it):
+
+- the second chamber passing the measure as it arrived: the Senate says "without
+  amendment"; the House names the text in a suspension motion ("On motion to
+  suspend the rules and pass the bill", not "..., as amended");
+- a chamber agreeing to the other's amendment with no amendment of its own
+  ("Senate agreed to the House amendment", "On motion that the House agree to
+  the Senate amendment Agreed to", "considered to have agreed", a recession) --
+  not where the same action adds an amendment, takes only part (a section, a
+  portion of a divided question, the title alone, one of several numbered
+  amendments, those "striking" or "adding" something), disagrees or fails;
+- both chambers agreeing to a conference report (codes `21000`/`23000`), read
+  from the second agreement.
+
+It needs both chambers' passages to stand (by code on a coded list), as
+`passed_both` does; where they do not, such an action reads what the rules below
+`cleared` read. Once it stands, no lower rung moves the stage back. Where the
+wording does not establish one text the bill stays `passed_both` until a later
+step: the House's "On passage Passed" names no amendment either way, and 57 of
+the 343 Senate measures the House passed with those words were followed by an
+exchange of amendments (108th-119th); the House's "On agreeing to the resolution
+Agreed to" on a Senate concurrent resolution, 9 of 137. It applies to every
+measure both chambers act on; a concurrent resolution is complete at `cleared`.
+
+Measured on bill family `e264e62b...`:
+
+- **Recall.** Every bill that reaches presentation, law or a veto was cleared
+  first, so its history as listed before that step should read `cleared`: 4,087
+  of 4,333 do (94.3%; 108th 93.1%, 109th 97.1%, 110th and 111th 100%, 112th
+  93.7%, 113th 92.2%, 114th 92.0%, 115th 90.7%, 116th 87.8%, 117th 92.9%, 118th
+  97.2%, 119th 91.2%). Every miss reads `passed_both` and is wording that does
+  not state one text: the House's "On passage Passed" on a Senate bill or joint
+  resolution (233), a 117th-Congress en bloc suspension listing many measures in
+  one action (9), agreement to one numbered amendment (2), the Senate's "read
+  the third time, and passed" with no amendment named (1), and a Library of
+  Congress text that omits what was agreed (1).
+- **Precision.** No bill reads `cleared` and then shows a further exchange of
+  amendments (four did, and the rule now excludes their wording: H.R. 2642 and
+  H.R. 2764 of the 110th agreed to one of two numbered House amendments, H.R.
+  3221 to a division of them, and H.R. 22 of the 114th to the House's own
+  amendments "en gros"); the 12 bills the check still lists show records of the
+  clearing vote itself, notes on its 60-vote threshold, or motions mooted by it,
+  and one vitiated and repeated adoption of a conference report (H.R. 889,
+  109th: one day reads `cleared` early).
+- **The 119th** (hr, s, hjres, sjres): 29 `cleared` (26 House bills the Senate
+  passed without amendment, S. 2403, S. 240, S. 283), 4 `passed_both` with
+  differences pending (S. 1383, S. 1318, H.R. 2400, H.R. 5349), 1 `conference`
+  (H.R. 3944), 3 `presented`, 2 `vetoed` -- the audit's hand reading.
+- **Printings.** 521 of 554 `cleared` bills hold an enrolled printing; the other
+  33 are 22 House bills the Senate passed in the week before the printing
+  snapshot and 11 House concurrent resolutions of the 108th-110th (adjournments,
+  uses of the Capitol, enrollment corrections) with no enrolled printing. 134
+  bills that read `passed_both` hold an enrolled printing: 132 Senate concurrent
+  resolutions the House agreed to with no amendment named ("On agreeing to the
+  resolution Agreed to", or deemed agreed by a special rule), the gap the
+  wording rule leaves, and two House concurrent resolutions whose last step the
+  action list does not state.
+
+Per action, 10,050 actions now read `cleared` (from `passed_chamber` 7,352,
+`introduced` 1,756, `conference` 665, `other_chamber` 277); 3,612 more change
+under rule F, 3,182 of them `committee` readings of special rules and citations.
 
 ## The stage never moves back once passed
 
@@ -148,11 +287,14 @@ from the words “on passage.”
 
 Only narrowly qualified codes supplement text. `36000`, `E40000`, or the
 `BecameLaw` type establish enactment; `8000`/`17000` establish chamber passage;
-`28000`/`E20000` establish presentation. Explicit failed/veto text overrides a
-contradictory passage code. The enacted-code rule remains the same source rule
-used by the existing signing-date reader. Unknown codes use text. `E30000` is
-intentionally excluded: the retained GPO guide describes signature, but actual
-veto records also carry that code. Codes alone are not a universal event map.
+`28000`/`E20000` establish presentation. Others only stop text from reading a
+step they do not name (see "A mention is not an event"). Explicit failed/veto
+text overrides a contradictory passage code, and a `cleared` reading stands over
+the passage code of the passage that cleared the measure. The enacted-code rule remains the
+same source rule used by the existing signing-date reader. Unknown codes use
+text. `E30000` is intentionally excluded: the retained GPO guide describes
+signature, but actual veto records also carry that code. Codes alone are not a
+universal event map.
 
 ## Why these corrections are qualified
 
@@ -180,8 +322,13 @@ stage, rule, matcher and action index of its 172,991 bills with actions; the
 `~/Work/corpora/supply-2026-09-02/receipts/unitedstates-reuse-20260928/release-0.51.0/stage-replay/`,
 and `docs/decisions.md` (0.51.0) lists the largest moves. Full legislative lifecycle
 reconstruction, constitutional-amendment completion, and retrospective timeline
-queries remain separate work. The
-existing signing-date API is unchanged.
+queries remain separate work.
+
+`signed_date` reads the coded became-law action for a private law too
+(`private_law_and_became_law_action`, round 6): the 16 private laws of the
+108th-119th gain a date (H.R. 3377, 119th: 2026-03-26, Private Law 119-1), and
+`public_law_number` stays NULL on them. A private law with no coded action reads
+`no_public_law`.
 
 ```sh
 uv run --frozen pytest -q tests/test_interpretation_bill_stage.py tests/test_bill_family.py

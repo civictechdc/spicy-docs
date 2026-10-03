@@ -101,7 +101,7 @@ LAWS = table_contract(
             "Date of the publisher's latestAction entry. Usually the became-law action, but the publisher lists a "
             "later action when there is one (119-public-68: a committee report filed after signing), so for the "
             "enactment date read approved_date where the PLAW was captured, else congress_bills.signed_date through "
-            "bill_id (NULL on a private law, rule no_public_law)."
+            "bill_id (a private law's too)."
         ),
         "latest_action_text": "Text of that latestAction entry.",
         "update_date": "The publisher's updateDate on the list row; the merge prefers the larger value.",
