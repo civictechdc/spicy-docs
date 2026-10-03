@@ -38,11 +38,14 @@ from spicy_docs.schemas.tables import (
 #: The Statutes at Large citation as the PLAW USLM ``citableAs`` spells it,
 #: the rule the legislative data map's ``plaw→statute`` edge proved.
 STAT_CITE = re.compile(r"(?P<volume>[0-9]+) Stat\. (?P<page>[0-9]+)")
+#: A printed page's identifier in the PLAW USLM (``/us/stat/140/745``).
+_STAT_PAGE = re.compile(r"/us/stat/(?P<volume>[0-9]+)/(?P<page>[0-9A-Za-z-]+)")
 _LAW_NUMBER = re.compile(r"(?P<congress>[1-9][0-9]{0,2})-(?P<number>[1-9][0-9]*)")
 #: The PLAW bulkdata file grammar (``PLAW-119publ1.xml``), measured over every
 #: file in the 119th's folders; the package id is the stem.
 _PACKAGE_KINDS = {"public": "publ", "private": "pvtl"}
-USLM_READER_VERSION = "laws-uslm-v2"
+#: ``v3`` (2026-10-03) also reads the page markers into ``statutes_at_large_last_page``; a row read under ``v2`` lacks it.
+USLM_READER_VERSION = "laws-uslm-v3"
 USLM_OUTCOMES = ("captured", "captured_partial", "captured_refused", "request_failed", "unavailable", "not_requested")
 LAW_TEXT_OUTCOMES = ("not_requested", "parsed", "refused")
 
@@ -140,6 +143,15 @@ LAWS = table_contract(
         ),
         "law_text_issues_json": "Document-level reading scope and observations about the main-body remainder; section-specific issues are on law_sections. NULL unless parsed.",
         "law_text_url": "Actual resolved XML acquisition URL for an attempted law-text read, distinct from the bill API url. Supplied from capture evidence, never inferred; NULL when unattempted or the caller retained no URL. A refused read does not validate the target's law identity.",
+        "statutes_at_large_last_page": (
+            "The last Statutes at Large page the law is printed on: the last page marker the PLAW USLM states in the "
+            'cited volume (`<page identifier="/us/stat/140/746">`), so a page from statutes_at_large_page to this '
+            "one, in statutes_at_large_volume, is inside the law. On the 102 public laws of the 119th's PLAW file "
+            "(2026-09-14) the first marker is the cited page on every law and the next law starts on the following "
+            "page on 97 of 98 consecutive pairs (one page between on the other). NULL where no USLM was captured, "
+            "it states no citation or no marker in its volume, and on a row read under uslm_reader_version "
+            "laws-uslm-v2 or earlier."
+        ),
     },
 )
 
@@ -292,6 +304,12 @@ def _stat_cite(citable_as: tuple[str, ...]) -> tuple[str | None, str | None, str
     return None, None, None
 
 
+def _last_page(identifiers: tuple[str, ...], volume: str | None) -> str | None:
+    """The page of the last ``/us/stat/{volume}/{page}`` marker in the cited volume, or ``None``."""
+    pages = [m["page"] for i in identifiers if (m := _STAT_PAGE.fullmatch(i)) is not None and m["volume"] == volume]
+    return pages[-1] if volume is not None and pages else None
+
+
 def shape_law(
     record: Mapping[str, Any],
     law: Mapping[str, Any],
@@ -376,12 +394,13 @@ def shape_law(
     latest = record.get("latestAction")
     latest = latest if isinstance(latest, Mapping) else {}
     bill_type = record.get("type")
-    cite = volume = page = None
+    cite = volume = page = last_page = None
     if uslm is not None:
         stated = (str(uslm.congress), uslm.public_private, str(uslm.doc_number))
         if stated != (str(congress), law_type, number):
             raise TableContractError(f"laws: USLM meta states {stated}, not {(str(congress), law_type, number)}")
         cite, volume, page = _stat_cite(uslm.citable_as)
+        last_page = _last_page(uslm.page_identifiers, volume)
         uslm_outcome = "captured" if cite is not None else "captured_partial"
         uslm_reason = None if cite is not None else "statutes_citation_not_stated"
     return {
@@ -422,6 +441,7 @@ def shape_law(
         "law_body_remainder": law_body_remainder,
         "law_text_issues_json": None if law_text_issues is None else json.dumps(law_text_issues, ensure_ascii=False),
         "law_text_url": law_text_url,
+        "statutes_at_large_last_page": last_page,
     }
 
 

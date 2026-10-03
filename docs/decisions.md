@@ -5003,3 +5003,20 @@ spellings (receipt `round6/impl-D3/fec_connected_org_census.out`); `SAME`, `Y` a
 `N/A (NONCONNECTED)` are left as names. spicy-regs' two FEC mappers each compared a name with `NONE`
 alone (`fec_relationships`, and Form 1's affiliated committee in `fec_identity_observations`); they
 import this predicate when that family is next regenerated, because adopting it changes their output.
+
+## A law's last Statutes page is its last page marker
+
+Unreleased, 2026-10-03; round 6 of the MCP persona tests (`round6/audit-yevgenia.md` claim 12,
+`phase2-server.md` M8, `phase3-review.md`). A pinpoint citation such as 140 Stat. 74 names a page inside
+a law, and `laws` held only the first page, so a lookup could match a law's first page and nothing
+else. The PLAW USLM the laws reader already validates prints every page it spans as
+`<page identifier="/us/stat/140/745">`; `UslmScan` now keeps those identifiers in document order
+(`UslmMetadata.page_identifiers`) and `laws` appends `statutes_at_large_last_page`, the page of the last
+marker in the cited volume. A marker in another volume never ends a law, and a law with no citation
+(a private law) has none. Over the 102 public laws of GovInfo's 119th `PLAW-119-public.zip` pinned on
+2026-09-14 (receipt `round6/impl-D3/plaw_page_markers_census.out`, `measure_last_page.out`): every
+law's first marker is its cited page and its markers ascend; no two laws' ranges overlap, and the next
+law starts on the following page on 97 of 98 consecutive pairs. Checked against OLRC's classification
+pages for the 62 of those laws it classifies, no classified page falls outside the law's range; 140
+Stat. 74 lies inside 119-74 alone. `USLM_READER_VERSION` moves from `laws-uslm-v2` to `laws-uslm-v3`,
+because a row read under v2 lacks the column and the version is what a host compares to read again.

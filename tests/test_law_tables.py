@@ -17,6 +17,7 @@ import pytest
 
 from spicy_docs.schemas.law_tables import (
     LAW_CODE_SECTIONS,
+    LAWS,
     STAT_CITE,
     TABLE3_RECORDS,
     USC_PLACES,
@@ -80,6 +81,30 @@ def test_the_statutes_at_large_citation_comes_from_the_uslm_meta_only_through_a_
     assert row["uslm_title"].startswith("Public Law 119–1:")
     assert row["uslm_processed_date"] == "2026-09-09"
     assert row["uslm_sha256"] == USLM_SHA256 and row["uslm_outcome"] == "captured"
+
+
+def test_the_last_statutes_page_is_the_last_page_marker_in_the_cited_volume():
+    """A pinpoint citation (140 Stat. 746) falls inside a law only if the law's last page is known; the PLAW states
+    every page it is printed on as ``<page identifier="/us/stat/140/746">``. P.L. 119-1 runs 139 Stat. 3-5."""
+    assert captured_row()["statutes_at_large_last_page"] == "5"
+    selection = PublicLawSelection(119, "public", 77)
+    uslm = validate_public_law_xml(
+        (FIXTURES / "uslm/plaw-119publ77.xml").read_bytes(),
+        selection=selection,
+        final_url=public_law_xml_locator(selection),
+    )
+    record = {"congress": 119}  # the list record's bill fields are not what this test reads
+    row = shape_law(record, {"number": "119-77", "type": "Public Law"}, uslm=uslm, uslm_outcome="captured")
+    assert (row["statutes_at_large_page"], row["statutes_at_large_last_page"]) == ("745", "746")
+    assert LAWS.columns[-1] == "statutes_at_large_last_page"
+
+
+def test_a_law_with_no_citation_or_no_marker_in_its_volume_has_no_last_page():
+    """A private law states no Statutes citation; a marker in another volume never ends a law."""
+    assert shape_law(LAW_RECORD, LAW_RECORD["laws"][0])["statutes_at_large_last_page"] is None
+    elsewhere = replace(USLM, page_identifiers=("/us/stat/140/9",))
+    row = shape_law(LAW_RECORD, LAW_RECORD["laws"][0], uslm=elsewhere, uslm_outcome="captured")
+    assert (row["statutes_at_large_cite"], row["statutes_at_large_last_page"]) == ("139 Stat. 3", None)
 
 
 def test_a_uslm_meta_for_another_law_never_fills_a_row():

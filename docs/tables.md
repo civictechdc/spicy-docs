@@ -174,7 +174,12 @@ captured again
 citation (a private law, whose own `citableAs` is kept), `captured_refused` a
 `200` body the reader refused (another law's file, or not native USLM), and
 `request_failed` a read that established nothing. `not_requested` means no
-request was made. `table3_records.act_section` is NULL when a meaningful source
+request was made. `laws` then appends `statutes_at_large_last_page`, the
+last `<page identifier="/us/stat/{volume}/{page}">` the PLAW states in its
+cited volume, so a pinpoint page can be matched to the law whose pages hold it;
+reading it moved `uslm_reader_version` to `laws-uslm-v3`
+([decision](decisions.md#a-laws-last-statutes-page-is-its-last-page-marker)).
+`table3_records.act_section` is NULL when a meaningful source
 row leaves its label blank; the `table3-native-rows-v2` reader keeps such rows
 instead of dropping them.
 
