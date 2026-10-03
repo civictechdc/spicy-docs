@@ -4590,3 +4590,21 @@ tables. Over the feeds of 2026-10-03 with no laws map: 15,156 rows, 361 without 
 (receipt `round5/impl-E/cbo/`). The `unnamed` journal count the round's scout proposed is not
 added: the rows replace it.
 
+## A GAO product page that states no topic is admitted with a null topic
+
+2026-10-03; the owner chose this over a hand-entered repair (round 5, `audit-petra.md`; receipt
+`round5/impl-E/gao/`). The product-page release refused a page with no topic field ("a missing topic is a
+refusal"), and `product_metadata` reads only a page the release admitted, so GAO's five Bid Protest
+Annual Reports for FY2021-FY2025 could reach no table: all five state no topic field at all, and print
+their date unlabeled in the publication block. The rule now separates two silences. A page with **no**
+topic field whose one publication block states one readable date is admitted with `publisherTopic` NULL,
+the publisher's own statement that it assigns none (raw schema `gao-product-page-raw` 1.1, acquisition
+policy 1.2); an empty or repeated topic field, or a topic-less page without such a date, still refuses,
+because then the silence may be a damaged page. `native.publication_date` is the one date rule, for the
+gate and for `product_metadata`: the labeled `Published: Mon D, YYYY.` as before, or else a block stating
+exactly its own product number and one bare date, and never a month without a day. spicy-docs now states
+the metadata rule, `PRODUCT_PAGE_METADATA_RULE = gao-qualified-page-heading-publication-block/2`, which
+spicy-regs wrote by hand as `/1`. Replayed over the 47 topic-bearing pages retained on 2026-08-22, every
+topic, title, date and PDF reads as before; the five read their titles, dates and PDFs. A release
+published under schema 1.0 and policy 1.1 names that rule, not this one.
+

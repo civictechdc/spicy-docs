@@ -99,7 +99,7 @@ def test_refused_body_can_reproduce_markup_failure_offline() -> None:
     # Re-run the source's existing field check with retained target bytes only;
     # no fetch or forgiving parser is needed to reproduce the original refusal.
     with pytest.raises(gao.GaoProductSourceError) as replayed:
-        gao._publisher_fields(diagnostic.response_bytes, expected_url=diagnostic.request_key)
+        gao._publisher_fields(diagnostic.response_bytes, product_id=PRODUCT_ID)
     assert str(replayed.value) == str(captured.value)
 
 

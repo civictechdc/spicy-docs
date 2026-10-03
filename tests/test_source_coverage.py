@@ -38,7 +38,7 @@ def test_gao_outcome_explains_exact_id_coverage_through_publish_and_verify(tmp_p
     assert outcome["requestedScope"] == {"productIds": [PRODUCT_ID]}
     assert outcome["sourceStateScope"] == "complete-snapshot"
     assert outcome["traversalAcceptance"] == "source-enumeration"
-    assert outcome["acquisitionPolicyVersion"] == "1.1"
+    assert outcome["acquisitionPolicyVersion"] == "1.2"  # 1.2 admits a topic-less page with one readable date
     assert outcome["acquisitionPolicy"] == GAO_PRODUCT_PAGE_PROFILE.acquisition_policy(outcome["requestedScope"])
     assert outcome["acquisitionPolicy"]["strategy"] == "complete-explicit-product-id-enumeration"
     assert outcome["acquisitionPolicy"]["coverageLimits"] == [
