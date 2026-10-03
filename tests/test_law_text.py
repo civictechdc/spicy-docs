@@ -1,0 +1,235 @@
+"""Native law sections keep their own identities and never borrow enrolled text."""
+
+from __future__ import annotations
+
+import importlib
+import json
+from pathlib import Path
+
+import pytest
+from lxml import etree
+
+from spicy_docs.schemas.law_tables import shape_law
+from spicy_docs.schemas.tables import TableContractError
+from spicy_docs.sources.govinfo.uslm import (
+    PublicLawSelection,
+    UslmSourceError,
+    public_law_xml_locator,
+)
+
+FIXTURES = Path(__file__).parent / "fixtures"
+NS = "http://schemas.gpo.gov/xml/uslm"
+SELECTION = PublicLawSelection(119, "public", 1)
+
+
+def read(body, selection=SELECTION):
+    return importlib.import_module("spicy_docs.sources.govinfo.law_text").read_law_sections(
+        body,
+        selection=selection,
+        final_url=public_law_xml_locator(selection),
+    )
+
+
+def law(main):
+    return (
+        f'<pLaw xmlns="{NS}" xmlns:dc="http://purl.org/dc/elements/1.1/">'
+        "<meta><dc:title>Public Law 119–1</dc:title><congress>119</congress>"
+        "<publicPrivate>public</publicPrivate><docNumber>1</docNumber>"
+        "<citableAs>Public Law 119–1</citableAs></meta><main>" + main + "</main></pLaw>"
+    ).encode()
+
+
+@pytest.mark.parametrize("kind,number,count", [("public", 1, 3), ("private", 1, 1), ("private", 2, 2)])
+def test_real_public_and_private_laws_have_native_section_rows(kind, number, count):
+    code = "publ" if kind == "public" else "pvtl"
+    body = (FIXTURES / f"uslm/plaw-119{code}{number}.xml").read_bytes()
+    document = read(body, PublicLawSelection(119, kind, number))
+    assert document.metadata.public_private == kind
+    assert len(document.sections) == count
+    assert [section.seq for section in document.sections] == list(range(count))
+    assert document.sections[0].publisher_identifier == f"/us/{'pl' if kind == 'public' else 'pvtl'}/119/{number}/s1"
+    assert all(section.body and not section.is_quoted for section in document.sections)
+    assert "BILLS-" not in document.source_sha256
+    tree = etree.fromstring(body)
+    assert all(len(tree.xpath(section.native_path)) == 1 for section in document.sections)
+
+
+def test_wrong_native_identity_and_challenge_body_refuse():
+    with pytest.raises(UslmSourceError):
+        read(law("<section><content>Text</content></section>"), PublicLawSelection(118, "public", 1))
+    with pytest.raises(UslmSourceError):
+        read(b"<html><body>Access denied</body></html>")
+
+
+def test_mixed_inline_and_block_text_preserve_word_and_paragraph_boundaries():
+    section = read(
+        law(
+            '<section id="s"><num value="1">SEC. 1.</num><heading>Title</heading>'
+            "<content>pre<i>fix</i> &amp; tail.</content><p>Second paragraph.</p></section>"
+        )
+    ).sections[0]
+    assert section.body == "prefix & tail.\nSecond paragraph."
+    assert (section.section_number, section.section_number_value, section.heading) == ("SEC. 1.", "1", "Title")
+
+
+def test_nested_quoted_sections_own_text_once_and_parent_keeps_tail():
+    document = read(
+        law(
+            '<section id="outer" identifier="/outer"><num>1</num><heading>Parent</heading>'
+            '<content>Insert:<quotedContent><section id="inner" identifier="/inner"><num>2</num>'
+            "<heading>Child</heading><content>Nested text.</content></section> after nested."
+            "</quotedContent> Parent tail.</content></section>"
+        )
+    )
+    outer, inner = document.sections
+    assert (outer.parent_seq, inner.parent_seq, outer.is_quoted, inner.is_quoted) == (None, 0, False, True)
+    assert "Nested text." not in outer.body and "Nested text." == inner.body
+    assert "after nested." in outer.body and "Parent tail." in outer.body
+    assert sum(s.body.count("Nested text.") for s in document.sections) == 1
+
+
+def test_missing_duplicate_labels_and_ids_keep_distinct_native_positions():
+    sections = read(
+        law(
+            '<section id="same" identifier="/same"><num value="1">1</num><content>A</content></section>'
+            '<section id="same" identifier="/same"><num value="1">1</num><content>B</content></section>'
+            "<section><content>C</content></section>"
+        )
+    ).sections
+    assert [s.body for s in sections] == ["A", "B", "C"]
+    assert len({s.native_path for s in sections}) == 3
+    assert "duplicate_id" in sections[0].issues and "duplicate_identifier" in sections[1].issues
+    assert "duplicate_number" in sections[0].issues
+    assert "missing_number" in sections[2].issues and "missing_id" in sections[2].issues
+
+
+def test_hierarchy_and_namespaced_paths_are_not_derived_from_repeated_labels():
+    body = law(
+        "<division><num>A</num><heading>First</heading><section><num>1</num><content>A</content></section>"
+        "</division><division><num>B</num><heading>Second</heading><section><num>1</num>"
+        "<content>B</content></section></division>"
+    )
+    # A legitimate alternate prefix must not change the recognized USLM structures.
+    root = etree.fromstring(body)
+    prefixed = etree.Element(f"{{{NS}}}pLaw", nsmap={"u": NS, "dc": "http://purl.org/dc/elements/1.1/"})
+    prefixed.extend(root)
+    document = read(etree.tostring(prefixed))
+    assert [s.body for s in document.sections] == ["A", "B"]
+    assert [s.hierarchy[-1]["number"] for s in document.sections] == ["A", "B"]
+    assert all(len(prefixed.xpath(s.native_path)) == 1 for s in document.sections)
+
+
+def test_unknown_markup_keeps_text_and_reports_unknown_structure():
+    section = read(law("<section><content>Known <novel>unknown</novel> tail.</content></section>")).sections[0]
+    assert section.body == "Known unknown tail."
+    assert "unknown_element:novel" in section.issues
+
+
+def test_sectionless_nonempty_main_and_wrong_url_refuse():
+    with pytest.raises(UslmSourceError, match="no native section"):
+        read(law("<content>Unsupported layout.</content>"))
+    reader = importlib.import_module("spicy_docs.sources.govinfo.law_text").read_law_sections
+    body = law("<section><content>Text</content></section>")
+    with pytest.raises(UslmSourceError):
+        reader(body, selection=SELECTION, final_url=public_law_xml_locator(PublicLawSelection(119, "private", 1)))
+    with pytest.raises(UslmSourceError):
+        reader(body, selection=SELECTION, final_url=public_law_xml_locator(SELECTION), max_bytes=len(body) - 1)
+
+
+def test_nested_nonquoted_sections_and_repeated_fields_are_not_inferred():
+    document = read(
+        law(
+            "<level><num>A</num><heading>Division</heading><subdivision><section>"
+            "<num>1</num><num>1a</num><heading>First</heading><heading>Second</heading>"
+            "<content>Parent</content><section><num>2</num><content>Child</content></section>"
+            "Tail</section></subdivision></level>"
+        )
+    )
+    parent, child = document.sections
+    assert not parent.is_quoted and not child.is_quoted and child.parent_seq == 0
+    assert parent.body == "Parent\nTail" and child.body == "Child"
+    assert parent.section_number == "1\n1a" and parent.section_number_value is None
+    assert parent.heading == "First\nSecond"
+    assert "multiple_number_elements" in parent.issues and "multiple_heading_elements" in parent.issues
+    assert [a["element"] for a in parent.hierarchy] == ["level", "subdivision"]
+
+
+def test_foreign_namespace_names_do_not_masquerade_as_native_sections():
+    body = law(
+        '<section xmlns:x="urn:foreign"><content>A<x:section>B</x:section>C</content>'
+        "<x:quotedContent>D</x:quotedContent></section>"
+    )
+    document = read(body)
+    assert len(document.sections) == 1 and document.sections[0].body == "ABC\nD"
+    assert "unknown_element:x:section" in document.sections[0].issues
+    assert "contains_quoted_content" not in document.sections[0].issues
+
+
+def test_xhtml_table_cells_have_boundaries_without_splitting_inline_words():
+    # PLAW-113publ79 uses XHTML th/td cells for its coverage/premium table.
+    document = read(
+        law(
+            '<section><content><table xmlns="http://www.w3.org/1999/xhtml"><tr>'
+            "<th>Coverage Level</th><th>Premium per Cwt.</th></tr><tr>"
+            "<td>$4.50</td><td>$0.010</td></tr></table>pre<i>fix</i></content></section>"
+        )
+    )
+    assert document.sections[0].body == "Coverage Level\nPremium per Cwt.\n$4.50\n$0.010\nprefix"
+    assert "table_structure_rendered_as_text" in document.sections[0].issues
+
+
+def test_law_text_parent_state_distinguishes_no_attempt_success_and_refusal():
+    record = json.loads((FIXTURES / "listings/congress-law-119-1.json").read_text())
+    entry = record["laws"][0]
+    plain = shape_law(record, entry)
+    assert plain["law_text_outcome"] == "not_requested" and plain["law_section_count"] is None
+    reader = importlib.import_module("spicy_docs.sources.govinfo.law_text").LAW_TEXT_READER_VERSION
+    parsed = shape_law(
+        record,
+        entry,
+        law_text_outcome="parsed",
+        law_text_reader_version=reader,
+        law_section_count=3,
+        law_body_remainder="",
+        law_text_issues=("native_sections_with_main_remainder",),
+    )
+    assert parsed["law_section_count"] == "3" and parsed["law_text_reason"] is None
+    refused = shape_law(
+        record,
+        entry,
+        law_text_outcome="refused",
+        law_text_reader_version=reader,
+        law_text_reason="unsupported_law_structure",
+    )
+    assert refused["law_section_count"] is None
+    with pytest.raises(TableContractError):
+        shape_law(record, entry, law_text_outcome="parsed")
+
+
+def test_main_remainder_retains_unsectioned_blocks_and_tails_without_section_text():
+    document = read(
+        law(
+            "<enactingFormula>Be it enacted.</enactingFormula><division><num>A</num>"
+            "<heading>Division heading</heading><appropriations><heading>Agency</heading>"
+            "<content>Unsectioned appropriation.</content></appropriations>"
+            "<section><num>1</num><heading>Section heading</heading><content>Section text.</content>"
+            "</section>Outside tail.</division>"
+        )
+    )
+    assert (
+        document.unsectioned_body
+        == "Be it enacted.\nA\nDivision heading\nAgency\nUnsectioned appropriation.\nOutside tail."
+    )
+    assert document.sections[0].body == "Section text."
+    assert "native_sections_with_main_remainder" in document.issues
+
+
+def test_section_shaper_binds_law_identity_digest_and_declared_columns():
+    from spicy_docs.schemas.law_tables import LAW_SECTIONS, shape_law_section
+
+    document = read(law('<section id="s"><num>1</num><content>Body</content></section>'))
+    row = shape_law_section(document.sections[0], document=document, observed_at="2026-10-02T00:00:00Z")
+    assert row["law_id"] == "119-public-1" and row["seq"] == "0"
+    assert row["source_sha256"] == document.source_sha256
+    assert row["body"] == "Body" and row["is_quoted"] == "false"
+    assert set(row) == set(LAW_SECTIONS.columns)

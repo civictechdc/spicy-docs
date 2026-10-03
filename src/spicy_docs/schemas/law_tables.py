@@ -26,6 +26,7 @@ from spicy_docs.schemas.tables import (
     Reference,
     Row,
     TableContractError,
+    flag,
     natural_key,
     table_contract,
     text,
@@ -41,6 +42,7 @@ _LAW_NUMBER = re.compile(r"(?P<congress>[1-9][0-9]{0,2})-(?P<number>[1-9][0-9]*)
 _PACKAGE_KINDS = {"public": "publ", "private": "pvtl"}
 USLM_READER_VERSION = "laws-uslm-v2"
 USLM_OUTCOMES = ("captured", "captured_partial", "captured_refused", "request_failed", "unavailable", "not_requested")
+LAW_TEXT_OUTCOMES = ("not_requested", "parsed", "refused")
 
 #: Both OLRC tables' appended join key, described once.
 _USC_SECTION_KEY = (
@@ -96,6 +98,39 @@ LAWS = table_contract(
         "uslm_citable_as_json": "Every literal native USLM meta citableAs value, source order retained.",
         "uslm_reason": "Bounded outcome reason token; NULL on complete capture or when no read was attempted.",
         "uslm_reader_version": "Native mapping rule used for this attempted read; old or absent rules require rereading.",
+        "law_text_outcome": "not_requested, parsed or refused: section reading is separate from validated USLM metadata.",
+        "law_text_reader_version": "Section-reader rule for this attempt; NULL when no section read was attempted.",
+        "law_section_count": "Native section occurrences emitted by a successful read, including quoted nested sections; NULL unless parsed.",
+        "law_text_reason": "Bounded reason token for a refused section read; NULL on success or no attempt.",
+        "law_body_remainder": "Main-body text outside every native section subtree, including hierarchy headings and enacting formula; block-spaced like section body. Empty string means parsed with no remainder; NULL means not parsed. Print furniture is excluded with an issue.",
+        "law_text_issues_json": "Document-level reading scope and observations about the main-body remainder; section-specific issues are on law_sections. NULL unless parsed.",
+    },
+)
+
+LAW_SECTIONS = table_contract(
+    "law_sections",
+    grain="One native USLM section occurrence within a public or private law, including explicitly flagged quoted sections.",
+    identity=("law_id", "seq"),
+    version_column="observed_at",
+    # laws uses (congress, law_type, number) as its declared identity. law_id
+    # is the derived join key, like the one on law_code_sections below.
+    columns={
+        "law_id": "Validated congress-kind-number law key; joins laws.law_id and through laws.bill_id to the enacted measure.",
+        "seq": "Zero-based native section occurrence in document order; missing or repeated labels never merge rows.",
+        "publisher_id": "The section element's literal id attribute, including repeats; NULL if missing.",
+        "publisher_identifier": "The section element's literal identifier attribute, not inferred from its number.",
+        "section_number": "Text of the section's direct num element; repeated direct num elements are newline-joined and flagged.",
+        "section_number_value": "The single direct num element's value attribute, where stated; NULL for missing or repeated num elements.",
+        "heading": "Mixed inline text of the direct heading; repeated direct headings are newline-joined and flagged.",
+        "parent_seq": "Occurrence of the nearest containing native section; NULL for sections without a section ancestor.",
+        "hierarchy_json": "Source-order structural ancestors with element, namespace-qualified path, native IDs, number and heading.",
+        "native_path": "Absolute XPath 1.0 using local-name and namespace-uri predicates into the exact source XML.",
+        "body": "Section-owned source text: block boundaries become newlines; inline adjacency survives. Excludes own number/heading, print furniture and nested sections, which have separate rows. This is not consolidated or applied law text.",
+        "is_quoted": "true when a native quotedContent ancestor encloses this section; a quoted section is not a separate enacted section.",
+        "issues_json": "Observed missing/repeated labels or IDs, unknown elements, excluded nested text and print furniture; these observations do not interpret legal effect.",
+        "source_sha256": "SHA-256 of the exact identity-validated law XML shared with the parent law metadata capture.",
+        "reader_version": "Source-owned USLM section-reading rule; no enrolled BILLS parser or diff equivalence is used.",
+        "observed_at": "When the caller captured the law XML, not when this section reader ran.",
     },
 )
 
@@ -204,6 +239,12 @@ def shape_law(
     uslm_observed_at: str | None = None,
     uslm_outcome: str = "not_requested",
     uslm_reason: str | None = None,
+    law_text_outcome: str = "not_requested",
+    law_text_reader_version: str | None = None,
+    law_section_count: int | None = None,
+    law_text_reason: str | None = None,
+    law_body_remainder: str | None = None,
+    law_text_issues: tuple[str, ...] | None = None,
 ) -> Row:
     """One ``laws`` row from one law list record and one of its ``laws[]`` entries.
 
@@ -213,6 +254,32 @@ def shape_law(
     ``captured_partial`` with reason ``statutes_citation_not_stated`` (a private law's own ``citableAs`` is kept in
     ``uslm_citable_as_json``). Without ``uslm``, ``uslm_outcome`` and ``uslm_reason`` say what the attempt found.
     """
+    if law_text_outcome not in LAW_TEXT_OUTCOMES:
+        raise TableContractError(f"laws: law_text_outcome must be one of {LAW_TEXT_OUTCOMES}")
+    if law_text_outcome == "parsed":
+        if (
+            not isinstance(law_body_remainder, str)
+            or not isinstance(law_text_issues, tuple)
+            or any(not isinstance(issue, str) for issue in law_text_issues)
+        ):
+            raise TableContractError("laws: parsed sections require the main-body remainder and reading issues")
+    elif law_body_remainder is not None or law_text_issues is not None:
+        raise TableContractError("laws: only parsed sections carry remainder text and reading issues")
+    if law_text_outcome == "not_requested":
+        if any(value is not None for value in (law_text_reader_version, law_section_count, law_text_reason)):
+            raise TableContractError("laws: an unattempted section read has no version, count or refusal")
+    else:
+        if not isinstance(law_text_reader_version, str) or not law_text_reader_version:
+            raise TableContractError("laws: an attempted section read requires its reader version")
+        if law_text_outcome == "parsed":
+            if type(law_section_count) is not int or law_section_count < 1 or law_text_reason is not None:
+                raise TableContractError("laws: parsed sections require a positive count and no refusal")
+        elif (
+            law_section_count is not None
+            or not isinstance(law_text_reason, str)
+            or re.fullmatch(r"[a-z_]{1,128}", law_text_reason) is None
+        ):
+            raise TableContractError("laws: refused section reads require a bounded reason and no count")
     if uslm_reason is not None and re.fullmatch(r"[a-z_]{1,128}", uslm_reason) is None:
         raise TableContractError("laws: uslm_reason must be a bounded reason token")
     if uslm_outcome not in USLM_OUTCOMES:
@@ -264,6 +331,37 @@ def shape_law(
         "uslm_citable_as_json": None if uslm is None else json.dumps(list(uslm.citable_as), ensure_ascii=False),
         "uslm_reason": uslm_reason,
         "uslm_reader_version": None if uslm_outcome == "not_requested" else USLM_READER_VERSION,
+        "law_text_outcome": law_text_outcome,
+        "law_text_reader_version": law_text_reader_version,
+        "law_section_count": text(law_section_count),
+        "law_text_reason": law_text_reason,
+        "law_body_remainder": law_body_remainder,
+        "law_text_issues_json": None if law_text_issues is None else json.dumps(law_text_issues, ensure_ascii=False),
+    }
+
+
+def shape_law_section(section: object, *, document: object, observed_at: str) -> Row:
+    """Shape one occurrence from its validated document; native labels do not become row identity."""
+    if not 0 <= section.seq < len(document.sections) or document.sections[section.seq] != section:
+        raise TableContractError("law_sections: section does not belong to this validated document")
+    meta = document.metadata
+    return {
+        "law_id": law_id(meta.congress, meta.public_private, meta.doc_number),
+        "seq": text(section.seq),
+        "publisher_id": text(section.publisher_id),
+        "publisher_identifier": text(section.publisher_identifier),
+        "section_number": text(section.section_number),
+        "section_number_value": text(section.section_number_value),
+        "heading": text(section.heading),
+        "parent_seq": text(section.parent_seq),
+        "hierarchy_json": json.dumps(section.hierarchy, ensure_ascii=False),
+        "native_path": section.native_path,
+        "body": section.body,
+        "is_quoted": flag(section.is_quoted),
+        "issues_json": json.dumps(section.issues, ensure_ascii=False),
+        "source_sha256": document.source_sha256,
+        "reader_version": document.reader_version,
+        "observed_at": observed_at,
     }
 
 
@@ -321,11 +419,14 @@ def shape_table3_record(record: object, *, page: object, seq: int, observed_at: 
 __all__ = [
     "LAWS",
     "LAW_CODE_SECTIONS",
+    "LAW_SECTIONS",
+    "LAW_TEXT_OUTCOMES",
     "STAT_CITE",
     "TABLE3_RECORDS",
     "USLM_OUTCOMES",
     "law_id",
     "shape_law",
     "shape_law_code_section",
+    "shape_law_section",
     "shape_table3_record",
 ]

@@ -81,7 +81,56 @@ retained zip. All of them refuse a wrong root, a nested root, a missing or
 repeated identity field, an identity that differs from the request, a body
 larger than `max_bytes`, and any DOCTYPE or entity declaration.
 
-## Read the result correctly
+## Read retained law text
+
+`sources.govinfo.law_text.read_law_sections` reuses the worked DocumentCapture
+USLM grammar and shared markup event tree. Give it the same retained bytes,
+`PublicLawSelection`, and final URL used for metadata validation. It first
+checks the law's native identity through `validate_public_law_xml`; no bill
+printing or enrolled BILLS text can stand in for a public or private law.
+
+```python
+from spicy_docs.sources.govinfo.law_text import read_law_sections
+from spicy_docs.schemas.law_tables import shape_law_section
+
+document = read_law_sections(law.capture.body, selection=law.selection, final_url=law.capture.resolved_url)
+rows = [shape_law_section(section, document=document, observed_at=observed_at) for section in document.sections]
+```
+
+`sections` contains native section occurrences in document order. A row's
+`seq`, rather than its printed number or ID, distinguishes repeated or missing
+labels. Native IDs, identifiers, number text and value, headings, structural
+ancestors and a namespace-qualified XPath remain available. `parent_seq`
+means containment; only a `quotedContent` ancestor sets `is_quoted`.
+
+Each section owns its text once. Its body excludes its own number and heading,
+which have separate fields, and nested section subtrees, which have separate
+rows. Tail text after a nested section stays with its parent. Inline mixed text
+retains adjacency; structural blocks become newline-separated text. This is
+readable source text, not an exact-byte quote, applied amendments or consolidated
+law. The source digest and native paths locate the original XML.
+
+`document.unsectioned_body` retains main-body text outside all section subtrees,
+including division headings, the enacting formula and appropriation blocks.
+The `laws` row stores it in `law_body_remainder`; an empty string records a
+successful read with no remainder. `law_text_issues_json` records reading scope
+and observations. Section-specific `issues_json` reports missing or repeated
+labels, unknown markup and excluded print furniture. Unknown elements retain
+their text; page numbers and running heads are excluded explicitly.
+Native XHTML table cells receive block boundaries so adjacent amounts cannot
+fuse. `table_structure_rendered_as_text` flags the plain-text rendering;
+the retained XML remains the source for cell spans and table layout.
+
+The `law_sections` table joins `laws` through `law_id` and the enacted measure
+through `laws.bill_id`. `law_text_outcome` distinguishes `not_requested`,
+`parsed` and `refused`; the reader version, section count and refusal reason
+travel separately from the metadata acquisition outcome. `parsed` requires a
+nonempty native section set and a successfully read main-body remainder. A
+sectionless layout refuses; the caller must retain the source and reason,
+and preserve a previous successful parent-and-children pair on a failed
+reread. Successful rereads replace the entire law's child set.
+
+## Interpret acquisition evidence
 
 - `metadata` holds publisher spellings. Citations use an en dash
   (`Public Law 119–1`); the citation check tolerates a hyphen but stores the
