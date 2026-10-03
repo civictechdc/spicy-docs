@@ -23,6 +23,42 @@ from spicy_docs.schemas.tables import (
     text,
 )
 
+#: The publisher's title types for a short title that names only part of a measure, exactly as spelled: the XML's
+#: three spellings, observed in every type's 119th BILLSTATUS zip and the hr and s zips of the 108th, 113th and 118th
+#: (GovInfo bulk, 2026-10-03), then the BILLSTATUS user guide's table 6 (retained in
+#: ``tests/fixtures/billstatus_codes``), which current XML does not use. A short title of one of these covers a
+#: division or title of an omnibus (119-hr-1's "FEHB Protection Act of 2025"), not the measure.
+PORTION_SHORT_TITLE_TYPES = frozenset(
+    {
+        "Short Title(s) as Introduced for portions of this bill",
+        "Short Title(s) as Reported to House for portions of this bill",
+        "Short Title(s) as Reported to Senate for portions of this bill",
+        "Short Title(s) as Passed House for portions of this bill",
+        "Short Title(s) as Passed Senate for portions of this bill",
+        "Short Titles as Introduced for portions of this bill",
+        "Short Titles as Reported to House for portions of this bill",
+        "Short Titles as Reported to Senate for portions of this bill",
+        "Short Titles as Passed House for portions of this bill",
+        "Short Titles as Passed Senate for portions of this bill",
+        "Short Titles as Enacted for portions of this bill",
+        "Short Titles on Conference report for portions of this bill",
+        "Short Titles for portions of this bill from ENR (Enrolled) bill text",
+        "Short Titles for portions of this bill from PCS (Placed on Senate Calendar) bill text",
+        "Short Title(s) for portions of this bill from RFS (Referred to Senate) bill text",
+        "Short Title(s) from Engrossed Amendment House for portions of this bill",
+        "Short Title(s) from Engrossed Amendment Senate for portions of this bill",
+        "Other Short Titles for portions of a bill",
+        "Short Title as Introduced for portions of this bill",
+        "Short Title as Reported to House for portions of this bill",
+        "Short Title as Reported to Senate for portions of this bill",
+        "Short Title as Passed House for portions of this bill",
+        "Short Title as Passed Senate for portions of this bill",
+        "Short Title as Enacted for portions of this bill",
+        "Short Title on Conference report for portions of this bill",
+        "Short Titles on Other Versions for portions of this bill",
+    }
+)
+
 #: The rule name ``bill_committees.referral_signal`` is produced by.  The six
 #: system codes it reads live in ``interpretation.money_bills.COMMITTEE_CODES``
 #: and the lookup happens there; this table records which rule was applied.
@@ -122,8 +158,10 @@ CONGRESS_BILLS = table_contract(
             "this is the classifier's input, recorded so a classification can be re-derived."
         ),
         "short_title": (
-            "The publisher's short title, from the first titles[] entry whose titleType names a short title; "
-            "NULL where the measure states none, which is ordinary."
+            "The publisher's short title for the whole measure: the first titles[] entry whose titleType names a "
+            "short title, which is the newest stage's because the publisher lists titles newest stage first, "
+            "skipping the types that name only portions of the bill (an omnibus's divisions); NULL where the measure "
+            "states no short title for the whole of it, which is ordinary."
         ),
         "related_bills_json": (
             "Every relatedBills entry the publisher states, as a JSON array, with each one's relationship "
@@ -248,14 +286,20 @@ def latest_action_index(status: object) -> int | None:
 
 
 def _short_title(titles: object) -> str | None:
-    """The first ``titles[]`` entry whose ``title_type`` names a short title.
+    """The first ``titles[]`` short title for the whole measure, skipping ``PORTION_SHORT_TITLE_TYPES``.
 
-    The publisher versions a short title by chamber and text version, so the first entry is the earliest printing's;
-    ``None`` when the measure states no short title at all, which is ordinary for an official title.
+    The publisher versions a short title by chamber and text version and lists titles newest stage first (the
+    display title, then reported or passed, introduced last), so the first is the newest stage's. ``None`` when the
+    measure states no short title for the whole of it: ordinary for an official title, and the reading for the 12
+    bills of the 119th whose only short titles name portions (2026-10-03).
     """
     for entry in titles or ():
         title_type = entry.title_type
-        if isinstance(title_type, str) and "short title" in title_type.lower():
+        if (
+            isinstance(title_type, str)
+            and "short title" in title_type.lower()
+            and title_type not in PORTION_SHORT_TITLE_TYPES
+        ):
             return entry.title
     return None
 

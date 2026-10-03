@@ -4496,3 +4496,16 @@ movers in the 119th, 3,649 in the 113th-118th, 2,505 in the 108th-112th, none in
 all hold their own chamber's RS/RH/PCS/PCH printing. `bill_actions.stage` text now says what
 the data always held: `introduced` with a NULL rule where no rule classifies the action, not
 NULL.
+
+**`short_title` skips titles that name only portions of a bill.** It took the first `titles[]`
+entry whose type names a short title, and its docstring said that was the earliest printing's;
+the publisher lists titles newest stage first, and the first can be a title for a division of
+an omnibus: H.R. 6719 read "Stop Sextortion Act" (a "for portions of this bill" title as reported
+to the Senate) where its display title and its reported print say "James T. Woods Act", and H.R. 1
+read "FEHB Protection Act of 2025". The shaper now skips `PORTION_SHORT_TITLE_TYPES`, the
+publisher's exact title-type strings rather than a phrase match: three XML spellings observed in
+the 108th, 113th, 118th and 119th zips (one of them "Other Short Titles for portions of a bill")
+and the user guide's table 6, which current XML does not use. A measure with only portions titles
+reads NULL. 42 of the 119th's 19,531 short titles change (12 to NULL); 87, 87 and 43 of the
+108th's, 113th's and 118th's hr and s documents. Preferring the display title would move 79 more,
+all acronym-against-expansion within one title type, and was not taken.

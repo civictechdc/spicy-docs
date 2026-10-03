@@ -2075,6 +2075,53 @@ def test_the_publishers_titles_and_related_bills_reach_their_own_columns() -> No
     assert related[0]["relationship_details"] == [{"identifiedBy": "CRS", "type": "Related bill"}]
 
 
+BILL_STAGE_FIXTURES = FIXTURES / "bill_stage"
+
+
+def test_a_short_title_for_portions_of_the_bill_is_not_the_bills_short_title() -> None:
+    """H.R. 6719 lists first, newest stage first, a Senate-reported title for portions ("Stop Sextortion Act"); the
+    bill's own short title, which its display title and the reported print carry, is "James T. Woods Act"."""
+    identity = BillIdentity(119, "hr", 6719)
+    status = parse_bill_status((BILL_STAGE_FIXTURES / "BILLSTATUS-119hr6719.xml").read_bytes(), identity=identity)
+    assert status.titles[0].title_type == "Short Title(s) as Reported to Senate for portions of this bill"
+    row = family(BillFamilyCapture(status=status, observed_at=OBSERVED_AT), diff=False).bills[0]
+    display = next(entry.title for entry in status.titles if entry.title_type == "Display Title")
+    assert row["short_title"] == display == "James T. Woods Act"
+
+
+def test_a_measure_whose_short_titles_all_name_portions_has_no_short_title() -> None:
+    """Every spelling of a portions type is skipped, the oldest included; a whole-measure title after them is kept."""
+    from spicy_docs.schemas.bill_tables import _short_title
+
+    def title(text: str, kind: str) -> SimpleNamespace:
+        return SimpleNamespace(title=text, title_type=kind)
+
+    portions = [
+        title("Part One Act", "Short Title(s) as Introduced for portions of this bill"),
+        title("Part Two Act", "Short Titles as Passed Senate for portions of this bill"),
+        title("Part Three Act", "Other Short Titles for portions of a bill"),
+        title("To do several things.", "Official Title as Introduced"),
+    ]
+    assert _short_title(portions) is None
+    assert _short_title([*portions, title("Whole Act", "Short Title(s) as Introduced")]) == "Whole Act"
+
+
+def test_every_portions_title_type_the_users_guide_lists_is_skipped() -> None:
+    """The guide's table 6 is the publisher's own vocabulary; its spellings are not the XML's, so both are held."""
+    from spicy_docs.schemas.bill_tables import PORTION_SHORT_TITLE_TYPES
+
+    guide = (FIXTURES / "billstatus_codes" / "guide-2026-08-03.md").read_text()
+    table = guide[guide.index("# 6. Title Type Possible Values") :]
+    listed = {
+        cells[2].strip()
+        for line in table.splitlines()
+        if (cells := line.split("|")) and len(cells) > 3 and "portions" in cells[2]
+    }
+    assert len(listed) == 8
+    assert listed <= PORTION_SHORT_TITLE_TYPES
+    assert all("portions of" in kind for kind in PORTION_SHORT_TITLE_TYPES)
+
+
 def test_member_key_prefers_the_id_the_file_states_over_a_crosswalked_one() -> None:
     """A Senate bioguide comes from the crosswalk, so it cannot be the identity.
 
