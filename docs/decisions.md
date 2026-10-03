@@ -4569,3 +4569,13 @@ motion stopped being the passage read, and 524 action rows reclassified. The onl
 bills still reading `introduced`/`committee` are the 12 the Senate vitiated. The ladder still has
 no rung for passage in both chambers (51 bills of the 119th read `passed_chamber` after the second
 chamber passed them): an owner decision with the calendared rung.
+
+**`nominations.is_civilian` reads both keys the publisher states.** The list route states exactly
+one of `{"isCivilian": true}` and `{"isMilitary": true}` (938 and 1,349 of the 119th's 2,287
+published rows, 2026-10-03), and the shaper read only the first, so every military nomination
+published NULL, which `flag` documents as "not stated". It now reads `isMilitary` as the other
+key's answer: military rows read `false`. Two keys that contradict each other (both true, both
+false) are no answer and read NULL, as the review asked, rather than letting one key win; the
+published `nomination_type_json` keeps both, so a host counts them with `is_civilian IS NULL AND
+nomination_type_json IS NOT NULL` (0 today). The current Congress's list is walked whole each run
+and the merge prefers the new row, so the next scheduled run restates every row.

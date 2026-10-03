@@ -26,10 +26,12 @@ from spicy_docs.schemas.committee_report_tables import COMMITTEE_REPORTS, HEARIN
 from spicy_docs.schemas.congress_index_tables import (
     CHAMBERS_RULE,
     COMMUNICATION_SOURCE_ROUTES,
+    NOMINATIONS,
     PACKAGE_ID_RULE_RECORD,
     PACKAGE_ID_RULE_TREATY,
     shape_committee_meeting,
     shape_house_communication,
+    shape_nomination,
     shape_record_communication,
     shape_record_issue,
     shape_treaty,
@@ -448,3 +450,45 @@ def test_the_registry_holds_the_five_index_tables() -> None:
     assert {"house_communications", "committee_meetings", "record_issues", "treaties", "nominations"} <= set(
         TABLE_CONTRACTS
     )
+
+
+# Round 5: the list route states exactly one of {"isCivilian": true} or {"isMilitary": true} (938 and 1,349 rows of
+# the 119th, 2026-10-03), so a military nomination's civilian answer is stated, as the other key. PN1 (119th) is the
+# first military row the published table holds, its fields as published.
+_PN1 = {
+    "citation": "PN1",
+    "congress": 119,
+    "number": 1,
+    "partNumber": "00",
+    "organization": "Air Force",
+    "receivedDate": "2025-01-08",
+    "nominationType": {"isMilitary": True},
+}
+
+
+@pytest.mark.parametrize(
+    ("kind", "expected"),
+    [
+        ({"isMilitary": True}, "false"),
+        ({"isCivilian": True}, "true"),
+        ({"isCivilian": True, "isMilitary": False}, "true"),
+        ({"isMilitary": False}, "true"),
+        ({}, None),
+        (None, None),
+        # Contradicting keys are no answer; nomination_type_json keeps both for a host to count.
+        ({"isCivilian": True, "isMilitary": True}, None),
+        ({"isCivilian": False, "isMilitary": False}, None),
+    ],
+)
+def test_is_civilian_reads_both_keys_the_publisher_states(kind, expected):
+    record = {**_PN1, "nominationType": kind}
+    row = shape_nomination(record)
+    assert row["is_civilian"] == expected
+    if kind is not None:
+        assert read_json_column(row["nomination_type_json"]) == kind
+
+
+def test_is_civilian_prose_names_both_keys_and_the_contradiction_count():
+    prose = NOMINATIONS.descriptions["is_civilian"]
+    assert "isMilitary" in prose and "isCivilian" in prose
+    assert "is_civilian IS NULL AND nomination_type_json IS NOT NULL" in prose

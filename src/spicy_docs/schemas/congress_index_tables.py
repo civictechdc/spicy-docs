@@ -281,7 +281,13 @@ NOMINATIONS = table_contract(
         "description": "The publisher's description of the nomination.",
         "organization": "The organization the nominee would serve in.",
         "received_date": "The date the Senate received the nomination.",
-        "is_civilian": "Whether the publisher's nominationType says the nomination is civilian.",
+        "is_civilian": (
+            "Whether the nomination is civilian, as the publisher's nominationType states it: `true` where it states "
+            "isCivilian true (or isMilitary false), `false` where it states isMilitary true (or isCivilian false). "
+            "The list route states exactly one of the two keys (2,287 of 2,287 rows of the 119th, 2026-10-03). NULL "
+            "where it states neither, or both with contradicting values; nomination_type_json keeps what it stated, "
+            "so `is_civilian IS NULL AND nomination_type_json IS NOT NULL` counts the contradictions."
+        ),
         "nomination_type_json": "The publisher's nominationType object, as JSON.",
         "latest_action_date": "Date of the publisher's latestAction entry.",
         "latest_action_text": "Text of the publisher's latestAction entry.",
@@ -640,6 +646,20 @@ def shape_treaty(listed: Mapping[str, Any], detail: Mapping[str, Any] | None) ->
     }
 
 
+def _is_civilian(kind: object) -> bool | None:
+    """Read civilian status from both keys the publisher may state: ``{"isCivilian": true}`` or ``{"isMilitary":
+    true}`` (it states exactly one), so a military nomination's answer is stated, as the other key. Two keys that
+    disagree with each other (both true, both false) are no answer, and neither key is none.
+    """
+    stated = _mapping(kind)
+    civilian, military = stated.get("isCivilian"), stated.get("isMilitary")
+    from_civilian = civilian if isinstance(civilian, bool) else None
+    from_military = (not military) if isinstance(military, bool) else None
+    if from_civilian is None:
+        return from_military
+    return from_civilian if from_military in (None, from_civilian) else None
+
+
 def shape_nomination(record: Mapping[str, Any]) -> Row:
     """One ``nominations`` row from the nomination list route's exact publisher dict."""
     if not isinstance(record, Mapping):
@@ -655,7 +675,9 @@ def shape_nomination(record: Mapping[str, Any]) -> Row:
         "description": text(record.get("description")),
         "organization": text(record.get("organization")),
         "received_date": text(record.get("receivedDate")),
-        "is_civilian": flag(civilian) if isinstance(civilian, bool) or civilian is None else text(civilian),
+        "is_civilian": text(civilian)
+        if civilian is not None and not isinstance(civilian, bool)
+        else flag(_is_civilian(kind)),
         "nomination_type_json": None if not isinstance(kind, Mapping) else json_column(dict(kind)),
         "latest_action_date": text(latest.get("actionDate")),
         "latest_action_text": text(latest.get("text")),
