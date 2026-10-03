@@ -519,6 +519,18 @@ are recorded in [decisions](../decisions.md#gaos-own-listing-the-robots-ruling-t
   the stated number token for token: `B-4241292` does not name
   `b-424129.2`. A decision is keyed on its page: 2019-2021 give one B-number
   two pages released months apart.
+- **Cut lists.** GAO's number field holds 64 characters for decisions
+  released 2009-2011 and 252 from 2012, and a long list is cut there, or ended
+  `et al` by GAO. `decision_numbers` returns the numbers and whether the list
+  is cut: it ends `et al` or in a separator, holds a part that is no B-number
+  (a bare `B`, `B-414056.` cut before its suffix), or fills the field, whose
+  last part is then kept only as a whole six-digit number (`B-4010` is
+  dropped). The retained walk of 2026-09-28 holds eight such lists among 6,602
+  decisions. The decision's page states the whole list in its caption's File
+  line, with the day GAO decided it
+  ([`decision_pages.py`](../../src/spicy_docs/sources/gao/decision_pages.py)):
+  the two CIO-SP4 pages (2023) list 98 and 28 numbers where the listing kept 19
+  each.
 - **The outcome sentence.** A decision's teaser states GAO's outcome as a
   sentence (`field--name-field-legal-prod-decision-status`: "We deny the
   protest.", "We deny the protest in part and dismiss it in part."), kept word

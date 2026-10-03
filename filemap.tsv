@@ -355,6 +355,7 @@ src/spicy_docs/sources/ferc/readers.py	Reader connectors over the eLibrary route
 src/spicy_docs/sources/ferc/vocabulary.py	FERC's own docket-prefix and document class/type vocabularies, pinned with their publication identity.	src
 src/spicy_docs/sources/firecrawl.py	Bounded, secret-safe raw HTTP capture through Firecrawl's v2 scrape endpoint.	src
 src/spicy_docs/sources/gao/__init__.py	GAO product-page acquisition profile.	src
+src/spicy_docs/sources/gao/decision_pages.py	The whole B-number list and the decision date a GAO decision page states, read from its caption.	src
 src/spicy_docs/sources/gao/files.py	GAO report files on ``files.gao.gov``: the keyless route to a product's own bytes.	src
 src/spicy_docs/sources/gao/month_in_review.py	GAO's Month in Review and Annual Index: the publisher's own list of the products it issued, by month and year.	src
 src/spicy_docs/sources/gao/native.py	Exact GAO product-page evidence for one source-native release.	src
@@ -594,6 +595,7 @@ tests/test_fetch_crs_summaries.py	Fixture coverage for ``src/spicy_docs/sources/
 tests/test_firecrawl.py	The shared Firecrawl adapter bounds bytes, captures provider provenance, and never surfaces its key.	test
 tests/test_fr_discarded_distinctness.py	Check discarded-observation analysis with synthetic Federal Register releases.	test
 tests/test_fr_doc_number_normalization.py	Cross-parity between the two public Federal Register document-number normalizers.	test
+tests/test_gao_decision_pages.py	A GAO decision page's caption gives the decision's whole B-number list and the day GAO decided it.	test
 tests/test_gao_decisions.py	GAO's outcome for a decision, read from its listing sentence through the closed table (round 5, DRY X1).	test
 tests/test_gao_files.py	GAO report files are selected by product ID and proved by their own bytes.	test
 tests/test_gao_month_in_review.py	GAO's Month in Review and Annual Index pages are read, walked and re-read as the publisher's own product listing.	test

@@ -16,6 +16,8 @@ they do not establish coverage or continuing live availability.
 | `2025-page-49.html` | [https://www.gao.gov/reports-testimonies/month-in-review/2025?page=49](https://www.gao.gov/reports-testimonies/month-in-review/2025?page=49) | 2026-09-28T17:03:22Z | 45,014 | `a3ff94f28285e5dd4302aeae7785ee128aeaf64ed0a907ff82b0ee36f8302fde` | `f4fb6270434bbc467a0273f4764239b5` |
 | `2009-page-0.html` | [https://www.gao.gov/reports-testimonies/month-in-review/2009](https://www.gao.gov/reports-testimonies/month-in-review/2009) | 2026-09-28T17:03:55Z | 75,400 | `b23887c36bebc81b9ac2e70a0b27d1b771e6393c3cb55c1809e6c376c6ad135f` | `b308e80e4509bdb0cf750e98f49a6cb9` |
 | `2011-page-64.html` | [https://www.gao.gov/reports-testimonies/month-in-review/2011?page=64](https://www.gao.gov/reports-testimonies/month-in-review/2011?page=64) | 2026-09-28T21:06:53Z | 73,669 | `bade6e45b51777f820dd0d8fdcb62176465ca8e3894d3999f083322d820de85a` | (retained as refused evidence by the parallel backfill walk; no request id is kept for a refusal) |
+| `2010-page-66.html` | [https://www.gao.gov/reports-testimonies/month-in-review/2010?page=66](https://www.gao.gov/reports-testimonies/month-in-review/2010?page=66) | 2026-09-28T21:50:40Z | 76,275 | `38b57e1a787fcf192c0dba275cc5ed86f119e69e2ed2b18f4e7f182586c39b45` | `923b5aa0427b0a0c49434cec1c0b0d7c` |
+| `2023-page-48.html` | [https://www.gao.gov/reports-testimonies/month-in-review/2023?page=48](https://www.gao.gov/reports-testimonies/month-in-review/2023?page=48) | 2026-09-28T21:51:46Z | 76,993 | `6ec58d3c075ce82b4284a3c84f0add7e23c0477860963be75485080fee8b0144` | `3f3f775d1052a08630b9c032851a43b4` |
 
 The four August pages are one whole month: 100 teasers naming 73 distinct
 numbers, 33 `GAO-26-` products and 40 B-numbered legal decisions, several
@@ -24,7 +26,12 @@ year's last page (two teasers, an overflow pager with no "Last" link);
 `2009-page-0.html` is the oldest year probed, with the older product-number
 forms (`GAO-09-NNN`, `-NNNT`, `-NNNR`, `-NNSP`). `2011-page-64.html` holds the first
 teaser seen with an empty product-number field: an Antideficiency Act report,
-linked as `/products/p00459`, which the backfill walk first refused.
+linked as `/products/p00459`, which the backfill walk first refused. `2010-page-66.html`
+and `2023-page-48.html` come from the 2026-09-28 backfill walk
+(`corpora/gao-listing-walk-2026-09-28/`, retained by digest) and hold two of the
+number lists GAO's listing cut: one filling the 64-character field mid-number
+(`...,B-401062.6,B-4010`), and a CIO-SP4 decision ending `et al` at 252
+characters.
 
 The request ledger, `robots.txt`, and the other probes of that day are in
 `corpora/mcp-chaos-2026-09-28/gao-sitemap/` (`requests.jsonl`, `raw/`).

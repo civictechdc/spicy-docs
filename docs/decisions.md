@@ -4972,3 +4972,40 @@ other pages GAO's listing links (retained walk of 2026-09-28), so the product-pa
 fetch the very pages that complete a cut list. `MAX_PRODUCT_ID_LENGTH` is 256 and the sealed raw-page
 schema's `productId.maxLength` with it, which moves `gao-product-page-raw` from 1.2 to 1.3: a record
 1.2 refuses is now admitted. The acquisition policy document does not name the bound and is unchanged.
+
+<a id="round-6-gao-cut-lists"></a>
+
+**GAO's cut decision lists are flagged, and the decision page completes them and dates them** (round 6,
+L2 and L3; owner decision 6, 2026-10-03). GAO's listing states a decision's numbers in a field it cuts:
+at 64 characters for decisions released 2009-2011 and 252 from 2012, sometimes ending the list
+`et al` itself. On the retained walk (1,212 pages, 7,544 distinct B-numbered fields) no field before
+2012 is longer than 64 and all four at 64 end cut; from 2012 three fields reach 252 and none lies
+between 203 and 252. The reader kept what parsed and said nothing, and kept `B-4010`, a fragment, as a
+number. `month_in_review.decision_numbers(number)` now returns `(numbers, cut)`: cut where the list ends
+`et al` or in a separator, holds a part that is no B-number (a bare `B`; `B-414056.`, cut before the
+suffix the page states as `.3`), or fills the field, whose last part is then kept only as a whole
+six-digit number. Eight of the walk's 6,602 decisions are cut: the four 64-character lists, the two
+CIO-SP4 lists, B-412940 (252 characters, ending on a whole number) and B-414056. `gao_decisions` gains
+`b_numbers_truncated`.
+
+`decision_pages.read_decision_caption` reads the decision page's caption: "File:" (every B-number) and
+"Date:" (the day GAO decided, a fact the listing never states), on a page whose canonical link is the
+product's. It reads the caption as GAO typed it (a list run on to the next line, hyphens typed as
+U+2011 or a space, no hyphen before six digits, a full stop or footnote mark between numbers, "July
+3,2018", "April 9. 2014", "Sept. 1, 2021"), returns None where the decision text has no caption, and
+refuses a caption that does not read or a File list lacking a number the listing kept. `shape_gao_decision`
+takes the caption: its File list replaces the listing's numbers, `b_numbers_truncated` is then `false`,
+and the new `decided_date` is its date. Over the orchestrator's 2026-10-03 capture of every decision page
+(6,614 of 6,616 held): 6,361 captions read (6,138 bid protests, 111 appropriations, 105 legal others, 7
+vacancies letters); 247 pages print no caption (138 appropriations decisions, 51 legal others including
+the docket-numbered boards, 29 vacancies letters, 19 bid protests posted without their text, 8
+Antideficiency Act reports, 2 "Legal"); 6 refuse, each a publisher typo (the listing's B-45368.3 and
+B-4184193, pages stating B-412893.9 and B-404946.4 for the listing's B-419893.9 and B-404964.4, a page's
+B0408232.4 and 420269.2). Seven of the eight cut lists complete: CIO-SP4 98 and 28 numbers where the
+listing kept 19 each, and every 64-character list one or two more (`B-4010` was B-401062.7 to .9); B-412940's
+page has no decision text, so its row stays truncated. A second route agrees: a plain regex count of each
+File line matches the reader on 6,360 of 6,361 pages (the other is the regex's case), and the date the
+page's own publication block prints equals the caption's on 6,321 (40 differ at the publisher). From
+decided to released: median 7 days, 90th percentile 38, 1,294 the same day, and 24 rows the listing
+dates before the caption does.
+

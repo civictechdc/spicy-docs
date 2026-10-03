@@ -2038,6 +2038,7 @@ FILLED_BY: dict[str, tuple[str, ...]] = {
     "gao_decisions": (
         "schemas/gao_decision_tables.py",
         "sources/gao/month_in_review.py",
+        "sources/gao/decision_pages.py",
         "interpretation/gao_decisions.py",
         "interpretation/gao_decision_outcomes.json",
     ),
