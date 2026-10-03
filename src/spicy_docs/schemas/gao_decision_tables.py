@@ -63,12 +63,13 @@ GAO_DECISIONS = table_contract(
         "outcome": (
             "The outcome decision_status states, read by a closed table of GAO's exact sentences: `sustained`, "
             "`sustained_in_part`, `denied`, `dismissed`, `denied_in_part_dismissed_in_part`, or `request` where the "
-            "sentence decides a request (reconsideration, costs, reimbursement, dismissal), even beside a protest. "
+            "sentence decides only a request (reconsideration, costs, reimbursement, dismissal); a sentence deciding "
+            "the protest and a request reads the protest's outcome. "
             "NULL where no sentence is stated or the table does not read it (an advisory opinion, an appropriations "
             "opinion, a wording GAO wrote after the table was made): never a guess."
         ),
         "outcome_rule": (
-            "The table that read outcome, `gao-decision-outcome/001`; NULL where outcome is NULL. A row read under an "
+            "The table that read outcome, `gao-decision-outcome/002`; NULL where outcome is NULL. A row read under an "
             "earlier table names that table."
         ),
     },

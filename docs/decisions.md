@@ -4835,3 +4835,17 @@ since no detail route serves it (and the list route never lists it, so no run sc
 `nominations` is read from the list route only and has no such column. A host keys "the detail
 was read" on `detail_read = 'true'`; a held row published before the column carries NULL there
 until re-read, which a host reads by its old marker.
+
+**GAO outcome table 002: a sentence deciding the protest reads the protest's outcome** (round 5,
+orchestrator decision 4). Table 001 read every sentence naming a request as `request`, so "We deny
+the protest and the request for costs." counted as a request, not a denied protest. Under
+`gao-decision-outcome/002` `request` is a sentence that decides only a request (reconsideration,
+costs, reimbursement, an agency's request to dismiss); a sentence that also decides the protest
+reads the protest's outcome. Thirteen forms moved out of `request` on review, 14 decision rows: six
+to `denied`, three to `denied_in_part_dismissed_in_part`, three to `dismissed` (one, "We dismiss the
+protest, as we conclude it, in essence, is an untimely request for reconsideration", decides only
+the protest) and one to `sustained` ("We grant the request for reconsideration and sustain the
+protest."). Sentences that name the protest a request concerns ("… dismissing the requester's
+protest") still decide only the request. No FY2026 bid protest sentence decides both, so the FY2026
+split is unchanged (11/4/159/32/32/26); over the walk, `request` falls from 489 to 475 rows. The
+re-shaped walk still reproduces all 6,616 published rows in the nine columns.

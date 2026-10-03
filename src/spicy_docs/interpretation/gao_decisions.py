@@ -6,9 +6,10 @@ outcomes through an exact-sentence table (``gao_decision_outcomes.json``), never
 not hold is no outcome and is counted, so a wording GAO writes later is seen rather than guessed. The table's
 provenance and the forms it leaves unmapped are in the file itself.
 
-``request`` means the sentence decides a request -- reconsideration, costs, reimbursement, dismissal -- rather than
-the protest alone, and it is read so even where the sentence also decides a protest ("We deny the protest and the
-request for costs."). GAO's docket pages state one coarser outcome per docket number ("Sustained", "Denied"), not
+``request`` means the sentence decides only a request -- reconsideration, costs, reimbursement, dismissal. A
+sentence that decides the protest and a request reads the protest's outcome ("We deny the protest and the request
+for costs." is ``denied``; "We grant the request for reconsideration and sustain the protest." is ``sustained``),
+since the protest is what the decision is counted by. GAO's docket pages state one coarser outcome per docket number ("Sustained", "Denied"), not
 per decision page; this reading is the listing's, not the docket's.
 
 Interpretation lives here, not in a host (``docs/decisions.md``, 2026-09-19): a host applies
@@ -25,7 +26,7 @@ from importlib.resources import files
 from types import MappingProxyType
 
 #: Moves whenever ``gao_decision_outcomes.json`` changes; ``tests/test_gao_decisions.py`` pins the file's digest.
-GAO_OUTCOME_RULE_VERSION = "001"
+GAO_OUTCOME_RULE_VERSION = "002"
 GAO_OUTCOME_RULE = f"gao-decision-outcome/{GAO_OUTCOME_RULE_VERSION}"
 GAO_DECISION_OUTCOMES: tuple[str, ...] = (
     "sustained",

@@ -32,10 +32,10 @@ def test_the_table_is_pinned_to_its_rule_version() -> None:
     still names that table."""
     raw = files("spicy_docs.interpretation").joinpath("gao_decision_outcomes.json").read_bytes()
     assert (GAO_OUTCOME_RULE_VERSION, hashlib.sha256(raw).hexdigest()) == (
-        "001",
-        "a0cd2d32866ed939bbb0ecc934fc872d53d603c679516df0d0fa7b91d12bbb04",
+        "002",
+        "3823a4d82ab0b714d32285f9d20dc715df5b5e3ba89a39fb198e954a8690ee28",
     )
-    assert GAO_OUTCOME_RULE == "gao-decision-outcome/001"
+    assert GAO_OUTCOME_RULE == "gao-decision-outcome/002"
 
 
 def test_every_seen_form_is_read_or_deliberately_unread() -> None:
@@ -58,8 +58,23 @@ def test_every_seen_form_is_read_or_deliberately_unread() -> None:
         ("We dismiss in part and deny in part the protest.", "denied_in_part_dismissed_in_part"),
         ("We deny the request for reconsideration.", "request"),
         ("We deny and dismiss the requests.", "request"),
-        ("We grant the request for reconsideration and sustain the protest.", "request"),
-        ("We deny the protest and the request for costs.", "request"),
+        # A sentence that decides the protest and a request reads the protest's outcome (rule 002).
+        ("We grant the request for reconsideration and sustain the protest.", "sustained"),
+        ("We deny the protest and the request for costs.", "denied"),
+        (
+            "We dismiss the protest in part, deny the protest in part, and deny the request for costs.",
+            "denied_in_part_dismissed_in_part",
+        ),
+        (
+            (
+                "We dismiss the protest, as we conclude it, in essence, is an untimely request for reconsideration of "
+                "our earlier decision."
+            ),
+            "dismissed",
+        ),
+        # A sentence that decides only a request stays a request, even where it names the protest it concerns.
+        ("We deny the request for reconsideration and modification of the recommendation.", "request"),
+        ("We grant the request and recommend that KWR be reimbursed its protest costs.", "request"),
         # A costs claim decides a request, not the protest.
         ("We deny the claim for costs.", "request"),
         ("We grant Federal Builder's claim in part and deny it in part.", "request"),
