@@ -4669,3 +4669,12 @@ reads as unread and is re-fetched each run. Today 3 `committee_meetings` and 3
 `house_communications` rows hold `[]` there (omitted or stated empty, which the published row
 cannot say) and no `record_issues` or `treaties` row does, so the host should mark a read detail
 by its own read record before adopting this. Published rows restate on their next detail re-read.
+
+**`BillIdentity.from_bill_id` is the inverse of `bill_id`** (round 5, DRY B2). spicy-docs built the
+bill key and exported no way to read it back, so spicy-regs split it in four places, only one of
+which checked the parse rebuilt the key. The inverse now lives beside the identity it returns: it
+refuses, naming the key, anything not `{congress}-{type}-{number}` with a supported type and
+positive integers, and anything that does not rebuild to itself (`119-hr-01`). Over all 421,773
+published `congress_bills` ids it rebuilds 421,757 and refuses exactly the 16 historical ones of
+the 6th-42nd Congresses (`41-hr-742½`, `14-hr-LXXXV`, `17-cen_doc_h-3`), which no BILLSTATUS
+document addresses.
