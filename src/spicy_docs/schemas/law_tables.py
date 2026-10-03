@@ -75,7 +75,11 @@ LAWS = table_contract(
         "title": "The measure's title as the list route states it.",
         "origin_chamber": "The chamber the measure originated in, as the publisher states it.",
         "origin_chamber_code": "The publisher's one-letter origin chamber code.",
-        "latest_action_date": "Date of the publisher's latestAction entry, which for a law is the became-law action.",
+        "latest_action_date": (
+            "Date of the publisher's latestAction entry. Usually the became-law action, but the publisher lists a "
+            "later action when there is one (119-public-68: a committee report filed after signing), so for the "
+            "signing date read approved_date."
+        ),
         "latest_action_text": "Text of that latestAction entry.",
         "update_date": "The publisher's updateDate on the list row; the merge prefers the larger value.",
         "update_date_including_text": "The publisher's updateDateIncludingText on the list row.",
@@ -90,7 +94,10 @@ LAWS = table_contract(
         "uslm_title": "The USLM meta's dc:title, where the PLAW was captured.",
         "uslm_processed_date": "The USLM meta's processedDate, where the PLAW was captured.",
         "uslm_sha256": "Digest of the captured PLAW USLM bytes, so the citation is traceable to one file.",
-        "uslm_observed_at": "When the PLAW USLM was captured.",
+        "uslm_observed_at": (
+            "When the PLAW locator was last read: the validated file's capture, the refused body's, or the 404's. "
+            "NULL only when no read was attempted (not_requested) or the host dropped the attempt's time."
+        ),
         "uslm_outcome": (
             "captured or captured_partial retain validated native metadata; captured_refused retains a refused "
             "capture without unvalidated metadata; request_failed records an attempted read without an accepted "
@@ -103,7 +110,13 @@ LAWS = table_contract(
         "law_text_reader_version": "Section-reader rule for this attempt; NULL when no section read was attempted.",
         "law_section_count": "Native section occurrences emitted by a successful read, including quoted nested sections; NULL unless parsed.",
         "law_text_reason": "Bounded reason token for a refused section read; NULL on success or no attempt.",
-        "law_body_remainder": "Main-body text outside every native section subtree, including hierarchy headings and enacting formula; block-spaced like section body. Empty string means parsed with no remainder; NULL means not parsed. Print furniture is excluded with an issue.",
+        "law_body_remainder": (
+            "Main-body text outside every native section subtree, including hierarchy headings and enacting "
+            "formula; block-spaced like section body. Empty string means parsed with no remainder; NULL means not "
+            "parsed. Print furniture (page numbers, running heads and, from law_text_reader_version "
+            "law-sections-uslm-v2, the margin notes: the approval date, the bill number, the short-title note) is "
+            "excluded with an issue in law_text_issues_json."
+        ),
         "law_text_issues_json": "Document-level reading scope and observations about the main-body remainder; section-specific issues are on law_sections. NULL unless parsed.",
         "law_text_url": "Actual resolved XML acquisition URL for an attempted law-text read, distinct from the bill API url. Supplied from capture evidence, never inferred; NULL when unattempted or the caller retained no URL. A refused read does not validate the target's law identity.",
     },
@@ -127,7 +140,15 @@ LAW_SECTIONS = table_contract(
         "parent_seq": "Occurrence of the nearest containing native section; NULL for sections without a section ancestor.",
         "hierarchy_json": "Source-order structural ancestors with element, namespace-qualified path, native IDs, number and heading.",
         "native_path": "Absolute XPath 1.0 using local-name and namespace-uri predicates into the exact source XML.",
-        "body": "Section-owned source text: block boundaries become newlines; inline adjacency survives. Excludes own number/heading, print furniture and nested sections, which have separate rows. This is not consolidated or applied law text.",
+        "body": (
+            "Section-owned source text: block boundaries become newlines; inline adjacency survives, amending "
+            "actions included. Excludes own number/heading, print furniture and nested sections, which have "
+            "separate rows. Print furniture is the page's apparatus beside the enacted words: page numbers, "
+            "running heads and, from law_text_reader_version law-sections-uslm-v2, the USLM sidenote margin notes "
+            "(`42 USC 405 note.`, a topical catchword such as `Contracts.`), each flagged in issues_json as "
+            "print_furniture_excluded:<element>; under law-sections-uslm-v1 the margin notes were kept as body "
+            "lines. This is not consolidated or applied law text."
+        ),
         "is_quoted": "true when a native quotedContent ancestor encloses this section; a quoted section is not a separate enacted section.",
         "issues_json": "Observed missing/repeated labels or IDs, unknown elements, excluded nested text and print furniture; these observations do not interpret legal effect.",
         "source_sha256": "SHA-256 of the exact identity-validated law XML shared with the parent law metadata capture.",
@@ -152,8 +173,13 @@ LAW_CODE_SECTIONS = table_contract(
         "usc_title": "The U.S. Code title as printed; a trailing A means the title's appendix, per the page's legend.",
         "usc_section": "The U.S. Code section as printed.",
         "action": (
-            "Column 3 verbatim (nt, new, nt new, nt [tbl], prec, fr, to, gen amd, omitted, repealed, ed chg); "
-            "NULL where the page left it blank, which the page's legend reads as amended."
+            "Column 3 verbatim; NULL where the page left it blank. The page's own legend (Explanation of Table, "
+            "column 3, as the retained tbl119pl_2nd.htm prints it): `nt` means note; `nt [tbl]` means note "
+            "[table]; `prec` means preceding; `fr` means a transfer from another section; `to` means a transfer to "
+            "another section; `new` means a new section or new note; `gen amd` means the section or note is "
+            "generally amended; `omitted` means the section is omitted; `repealed` means the section or note is "
+            "repealed; `nt ed chg` and `ed chg` refer to the Editorial Classification Change Table; no entry or "
+            "`nt` by itself means the section or note is amended. Tokens combine (`nt new`: a new note)."
         ),
         "act_section": "The law's own section that did it, as printed; a quoted item after it names a new section.",
         "statutes_at_large_volume": "The volume the page's column header names.",

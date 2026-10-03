@@ -135,8 +135,9 @@ SENATE_EXPENDITURES = table_contract(
         ),
         "file_name": (
             "Which PDF of that package this page is in, `GPO-CDOC-119sdoc3-1.pdf`.  Part of the identity "
-            "because the package's `Full Report` and `Part I` files carry the same printed pages -- measured "
-            "byte-identical extracted text over the first 60 pages of GPO-CDOC-119sdoc3 -- and keying on the "
+            "because the package's two files, `Part I` (-1.pdf) and `Part II` (-2.pdf) as its MODS titles them, "
+            "open with the same printed pages -- measured byte-identical extracted text over the first 60 pages "
+            "of GPO-CDOC-119sdoc3 -- before Part II goes on to its own half of the B- statement, and keying on the "
             "package alone would collide them."
         ),
         "page": "The one-based PDF page the table was found on, as the extraction states it.",

@@ -420,3 +420,16 @@ def test_official_billstatus_event_histories(case):
     )
     assert infer_stage(status.actions, newest_first=True).stage == case["expected_stage"]
     assert infer_stage(reversed(status.actions)).stage == case["expected_stage"]
+
+
+def test_the_stage_column_descriptions_name_every_literal_of_this_vocabulary():
+    """The contract prose is a leaf and cannot import this module, so this binds the two: every stage key and
+    outcome key, and the terminal literal ``law``, appear in both stage descriptions."""
+    from spicy_docs.interpretation.bill_stage import LAW_STAGE, OUTCOME_STAGES, STAGE_KEYS
+    from spicy_docs.schemas.bill_tables import BILL_ACTIONS, CONGRESS_BILLS
+
+    for contract in (CONGRESS_BILLS, BILL_ACTIONS):
+        prose = contract.descriptions["stage"]
+        for key in (*STAGE_KEYS, *(stage.key for stage in OUTCOME_STAGES)):
+            assert f"`{key}`" in prose, (contract.name, key)
+        assert f"`{LAW_STAGE}`" in prose

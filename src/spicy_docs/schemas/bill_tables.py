@@ -86,7 +86,13 @@ CONGRESS_BILLS = table_contract(
             "rollup acquires once per law, so filling it here would fetch every PLAW twice or read another "
             "table's output, which the one-pass rule forbids."
         ),
-        "stage": "Interpreted legislative stage, including failed/vetoed outcomes; enacted law is terminal.",
+        "stage": (
+            "The whole bill's interpreted legislative stage, read from its actions under the current rule: "
+            "`introduced`, `committee`, `passed_chamber`, `other_chamber`, `conference`, `presented` or `law` "
+            "(the terminal rung; the literal is `law`, never `enacted`), or an outcome, `failed` or `vetoed`, "
+            "which has no rung. `introduced` is also the default when no rule fires (see stage_rule). NULL where "
+            "the bill's actions were not examined, which is not a statement about enactment."
+        ),
         "stage_rule": "Which stage rule fired, or NULL when no rule fired and the default stood.",
         "stage_matcher": "The matched text pattern, publisher code or vote-result reading used by the named rule.",
         "stage_action_index": "Position in the publisher's action list of the action the stage was read from.",
@@ -96,7 +102,11 @@ CONGRESS_BILLS = table_contract(
         "signed_date_rule": "Which of the three signed-date rules produced that answer.",
         "signed_date_action_index": "Position of the became-law action the signing date was read from.",
         "signed_date_action_code": "The publisher's action code on that became-law action.",
-        "money_bill_kind": "Interpreted money-bill kind, or NULL when no rule claimed the measure.",
+        "money_bill_kind": (
+            "Interpreted money-bill kind, or NULL when no rule claimed the measure. A title heuristic with "
+            "unmeasured recall: an appropriations act whose title lacks the pattern, or an appropriations division "
+            "inside another bill, is NULL (money_bill_rule names the rule that fired)."
+        ),
         "money_bill_rule": "Which money-bill rule fired, or NULL alongside a NULL kind.",
         "money_bill_reason_codes": (
             "The rule's reason codes, unit-separator joined; BillTrax computed and then discarded these."
@@ -152,7 +162,12 @@ BILL_ACTIONS = table_contract(
         "source_system_name": "Name of the system that reported the action.",
         "recorded_vote_count": "How many recordedVote entries this action carries.",
         "is_latest_action": ("True on the one actions[] entry the publisher's separate latestAction element names."),
-        "stage": "Stage this one action's qualified code and text classify as, including failed/vetoed outcomes.",
+        "stage": (
+            "The stage this one action's qualified code and text classify as, in the same vocabulary as "
+            "congress_bills.stage (`introduced`, `committee`, `passed_chamber`, `other_chamber`, `conference`, "
+            "`presented`, `law`, or the outcomes `failed` and `vetoed`); NULL when no rule classifies the action. "
+            "One action's classification, not the bill's state."
+        ),
         "stage_rule": "Which stage rule fired on this action, or NULL when none did.",
         "stage_matcher": "The matched text pattern, publisher code or vote-result reading used by the named rule.",
     },

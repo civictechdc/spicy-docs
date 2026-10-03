@@ -163,9 +163,16 @@ COMMITTEE_MEETINGS = table_contract(
         "hearing_jacket_count": "How many transcript jackets the detail lists; every one is in hearing_jackets_json.",
         "hearing_jackets_json": "Every transcript jacket number the detail lists, as a JSON array of strings. NULL where no detail was read.",
         "bill_count": "How many bills the detail relates to the meeting; every one is in bill_ids_json.",
-        "bill_ids_json": "Natural keys of every bill in relatedItems.bills, as a JSON array, in publisher order. NULL where no detail was read.",
-        "witness_count": "How many witnesses the detail lists.",
-        "witnesses_json": "Every witness the detail lists, as a JSON array of the publisher's objects. NULL where no detail was read.",
+        "bill_ids_json": (
+            "Natural keys of every bill in relatedItems.bills, as a JSON array, in publisher order; a bill named "
+            "only in a meeting document is not here. NULL where no detail was read."
+        ),
+        "witness_count": "How many witness entries the detail lists, repeats included; not a count of people.",
+        "witnesses_json": (
+            "Every witness entry the detail lists, as a JSON array of the publisher's objects, in publisher order "
+            "and as published: an entry can repeat within one meeting, so count people by name, not entries. NULL "
+            "where no detail was read."
+        ),
         "witness_document_count": "How many witness documents the detail lists.",
         "witness_documents_json": "Every witness document the detail lists, as a JSON array of the publisher's objects. NULL where no detail was read.",
         "meeting_document_count": "How many meeting documents the detail lists.",

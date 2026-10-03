@@ -4393,3 +4393,60 @@ an acquisition check. Applications own replacement of held false associations;
 this source correction does not rewrite published data or implement law-section
 parsing. See the [source guide](sources/congress-bill-versions.md#select-the-listed-resource)
 for the API and retained regression evidence.
+
+## Margin notes are print furniture, and the Senate's own vote fields reach the tables
+
+2026-10-03, from round 3 of the MCP persona tests (`corpora/mcp-chaos-2026-10-02/round3/`,
+`phase2-spicydocs.md` and `implementation-spicydocs.md`).
+
+**Law body text excluded page numbers and running heads but kept margin notes.**
+`sources.govinfo.law_text` registered USLM `sidenote` as a container and `amendingAction`
+as a container too, and derived "which elements break lines" as the union of every
+container and leaf. So every margin note (`42 USC 405 note.`, the approval date, a
+catchword such as `Contracts.`) was a body line with no issue, and every amending-action
+word sat on a line of its own (`is amended` / `by` / `striking`), against the reader's
+own docstring and the published column text. The schema types them the other way:
+`sidenote` is "a note that is to be rendered in the side margins of a page" and
+`amendingAction` is in the `inline` substitution group (uslm-2.0.17.xsd). The grammar
+now says so (`sidenote` is furniture, flagged `print_furniture_excluded:sidenote`;
+`amendingAction` is inline), block-ness is read from the grammar's roles instead of a
+second list, and the reader version moves to `law-sections-uslm-v2` so a host re-reads
+every held law. Measured over the 113 parsed laws of the 119th with the publisher's own
+elements counted by a separate XML walk: 7,068 body lines equal to a sidenote literal
+under v1, 30 under v2 (all `<label>` catchwords in the body of 119-60 and 119-38);
+12,037 lone action-word lines under v1, 0 under v2; 3,852 sections with the same
+`native_path` at the same `seq` under both. Whitespace stays the publisher's: a newline
+written inside a leaf is a line break, and nothing is collapsed or invented around
+excluded furniture (`tests/test_law_text.py` pins both).
+
+**`roll_call_votes` dropped six fields the Senate reader kept.** `parse_senate_vote`
+read `vote_question_text`, `vote_title`, `majority_requirement`, `modify_date` and the
+`tie_breaker` block; `shape_roll_call_vote` published none of them, so a 50-50 roll
+call read "Agreed to" with nothing to say why (119-1-371: the Vice President's Yea), and
+119-2-180 and 119-2-182 could not be seen to decide SA 5823, which only their title and
+question text name. The contract appends the six as Senate-only columns, additive and
+in the pattern `legis_num` set: `""` when a captured file states none, NULL on House
+rows, linkage-only rows and Senate rows captured before the columns; the two tie-breaker
+columns are also NULL when the vote was not tied. Fixture `senate-vote-119-1-00371.xml`.
+
+**An amendment vote's document is `S.Amdt.` with no number since the 115th.** The vote
+file reader fell back to the amendment block only when the document was empty; the
+Senate has typed it `S.Amdt.` with an empty number since mid-115th, so 609 published
+Senate amendment roll calls of the 115th-119th linked no bill while their
+`amendment_to_document_number` named one. `_senate_statement` now reads the unnumbered
+`S.Amdt.` as the empty document; a numbered `S.Amdt.` (the en bloc listing) stays
+`not_a_bill`. The host relinks held rows from their published columns without
+re-fetching a file, and should sample-check the new links against the publisher's
+amendment records before trusting the count.
+
+**Column prose corrected at the owner** (`columns_from: spicy_docs` tables read their
+sentences from these modules): `laws.latest_action_date` (not always the became-law
+action), `laws.uslm_observed_at` (when the locator was last read), `law_code_sections.action`
+(the OLRC legend transcribed from the retained `tbl119pl_2nd.htm`),
+`gao_recommendations.agency` and `.status_as_of`, `committee_meetings.witness_count`,
+`.witnesses_json` and `.bill_ids_json`, `federal_register.document_type`,
+`.regulation_id_numbers_json` and `.subtype`, `amendments.sponsor_party` (a letter),
+`member_votes.bioguide_id` (host crosswalk on Senate rows), `bill_versions.version_date`
+(`''` on enrolled rows), `senate_expenditures.file_name` (Part I and Part II),
+`congress_bills.stage`, `bill_actions.stage` (the literals, `law` not `enacted`) and
+`congress_bills.money_bill_kind` (recall unmeasured).

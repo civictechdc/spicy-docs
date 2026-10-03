@@ -40,7 +40,12 @@ BILL_VERSIONS = table_contract(
         ),
         "source": "Which acquisition path supplied this row (govinfo, congress, govinfo-pdf, upload).",
         "label": "The publisher's version-type string verbatim, which is not unique per printing.",
-        "version_date": "The publisher's date for this printing; the merge prefers the larger value.",
+        "version_date": (
+            "The publisher's date for this printing; the merge prefers the larger value. An enrolled printing's "
+            "date is empty at the publisher (BILLSTATUS `<date/>` and the printing's own dc:date), so version_date "
+            "is '' (not NULL) on enrolled rows, which sorts before every date: order printings with printing_order "
+            "or NULLIF(version_date, '')."
+        ),
         "package_id": "The GovInfo BILLS package id, read from a stated format URL rather than derived by name.",
         "format_name": "Which rendition was read (xml, txt, pdf, html, uslm), as choose_format named it.",
         "format_type": "The publisher's own format type string on the chosen link, where it states one.",
