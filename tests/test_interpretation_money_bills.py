@@ -11,6 +11,7 @@ import pytest
 from spicy_docs.interpretation.money_bills import (
     COMMITTEE_CODES,
     MONEY_BILL_KINDS,
+    MONEY_BILL_RULES,
     SUBCOMMITTEES,
     classify_money_bill,
     detect_fiscal_year,
@@ -315,7 +316,7 @@ def test_a_special_rule_is_not_a_money_bill_and_omnibus_means_appropriations(tit
         ("A resolution expressing the sense of the Senate on supplemental appropriations for disaster relief.", "sres"),
         # A concurrent resolution, the budget resolution included: the vocabulary has no budget-resolution kind.
         (
-            "Expressing the sense of the Congress that the Personal Responsibility Reconciliation Act of 1996 works.",
+            "Expressing the sense of the Congress that continuing appropriations for fiscal year 2026 should be enacted.",
             "hconres",
         ),
         (
@@ -333,3 +334,51 @@ def test_a_simple_or_concurrent_resolution_is_never_a_money_bill(title, bill_typ
         assert (finding.kind, finding.rule, finding.reason_codes) == (None, None, ())
     # The same title on a joint resolution or a bill is still read.
     assert classify_money_bill(title=title, bill_type="hjres", referrals=APPROPS + BUDGET).kind is not None
+
+
+# Round 5, owner decision: `reconciliation` only for a bill that is itself a reconciliation measure.
+RECONCILIATION_CASES = [
+    # Its title states the instructions it carries out (119-hr-1, 114-hr-3762, 115-hr-1): no referral needed.
+    ("An act to provide for reconciliation pursuant to title II of H. Con. Res. 14.", (), "reconciliation"),
+    (
+        (
+            "To provide for reconciliation pursuant to section 2002 of the concurrent resolution on the budget for "
+            "fiscal year 2016."
+        ),
+        (),
+        "reconciliation",
+    ),
+    # Its title is its own name.
+    ("Health Care and Education Reconciliation Act of 2010", (), "reconciliation"),
+    ("Jobs and Growth Tax Relief Reconciliation Act of 2003", (), "reconciliation"),
+    ("Tax Increase Prevention and Reconciliation Act of 2005", (), "reconciliation"),
+    # Amends or repeals another reconciliation act: no kind from that phrase (the 12 omnibus-narrowing fell to).
+    ("To amend the Omnibus Budget Reconciliation Act of 1993 to require the Bureau of Land Management.", (), None),
+    ("A bill to amend the Consolidated Omnibus Budget Reconciliation Act of 1985 to expand coverage.", (), None),
+    ("To repeal the sunset of the Economic Growth and Tax Relief Reconciliation Act of 2001.", (), None),
+    ("Personal Responsibility and Work Opportunity Reconciliation Act Amendments of 2003", (), None),
+    # Other senses of the word.
+    ("Iraq Redeployment Timetable and Political Reconciliation Act of 2008", (), None),
+    ("Cuba Reconciliation Act", (), None),
+    # "Reconciliation" in a title the Budget Committee was referred is no longer enough (117-hr-4988, 119-s-1903).
+    (
+        (
+            "To amend the Congressional Budget Act of 1974 to establish that reconciliation directives may not "
+            "increase the deficit."
+        ),
+        BUDGET,
+        None,
+    ),
+    ("A bill to prohibit changes to Medicare and Medicaid in reconciliation.", BUDGET, None),
+]
+
+
+@pytest.mark.parametrize(("title", "referrals", "kind"), RECONCILIATION_CASES)
+def test_reconciliation_is_a_bill_that_is_itself_a_reconciliation_measure(title, referrals, kind):
+    finding = classify_money_bill(title=title, bill_type="hr", referrals=referrals)
+    assert finding.kind == kind
+    assert finding.rule == (None if kind is None else "title_reconciliation")
+
+
+def test_the_referral_gated_reconciliation_rule_is_gone():
+    assert "budget_committee_reconciliation" not in {rule.name for rule in MONEY_BILL_RULES}

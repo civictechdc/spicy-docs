@@ -4916,3 +4916,23 @@ neither appropriates, and the vocabulary has no budget-resolution kind for the b
 which subsumes the special-rule title test (deleted). Over every 108th-119th bill (`fd1bb730...`):
 22 more lose a kind (108th 1, 109th 3, 110th 3, 113th 1, 114th 1, 115th 5, 116th 2, 117th 1, 118th 2,
 119th 3), and all 846 appropriations-titled money measures keep their kind and rule.
+
+**`reconciliation` only for a bill that is itself a reconciliation measure** (round 5, orchestrator
+decision). The title rule read "budget reconciliation" or "reconciliation act" anywhere, so a bill
+"to amend the Omnibus Budget Reconciliation Act of 1993", "to repeal the sunset of the Economic Growth
+and Tax Relief Reconciliation Act of 2001" or "to repeal ... the Health Care and Education
+Reconciliation Act of 2010" read as reconciliation, and a second rule read "reconciliation" anywhere in
+a title the Budget Committee was referred ("to prohibit changes to Medicare and Medicaid in
+reconciliation"). `title_reconciliation` now needs the bill's own title to state it: the instructions
+it carries out ("To provide for reconciliation pursuant to title II of H. Con. Res. 14.") or a title
+that is its own name ending "Reconciliation Act of YYYY" (not opening "to ..."/"a bill to ...", and
+not Iraq's "Political Reconciliation Act"); `budget_committee_reconciliation` is deleted, since the
+title test needs no referral. The short title was measured and adds one bill (109-s-1932, the Deficit
+Reduction Act of 2005, whose published short title is a portions title that 0.54.0's `short_title` now
+skips), so the classifier stays on the display title; that bill's reconciliation instructions are in
+its official title, which the classifier does not read. Over every 108th-119th bill (`fd1bb730...`): 72
+lose `reconciliation` (108th 22, 109th 8, 110th 6, 111th 12, 112th 10, 113th 4, 114th 4, 115th 3, 116th 1,
+117th 1, 119th 1), the 12 that amend the Omnibus Budget Reconciliation Acts among them; 3 fall to
+`other_money` (appropriations referral and a money word); 3 gain it (115-hr-1, the Tax Cuts and Jobs
+Act; 115-hr-1436; 115-s-554), which the referral-gated rule missed; 3 keep it under the new rule name
+(119-hr-1, 114-hr-3762, 115-s-1). All 846 appropriations-titled money measures keep their kind and rule.

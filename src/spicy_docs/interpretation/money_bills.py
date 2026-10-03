@@ -4,7 +4,7 @@ Reads the bill's title, its identity and which of the six appropriations,
 budget and armed-services committee system codes the publisher referred it to,
 and returns one ``MoneyBillFinding`` -- kind, appropriations subcommittee,
 fiscal year, the rule that fired and its reason codes -- with a ``kind`` of
-``None`` when no rule claims the bill. The ten rules are read in order, most
+``None`` when no rule claims the bill. The rules are read in order, most
 specific first, as the original read them, and the asymmetry that only the
 manual override and the regular-appropriations rule set a subcommittee is
 deliberate: a continuing resolution naming Defense is still a continuing
@@ -141,7 +141,7 @@ class MoneyBillRule:
     sets_subcommittee: bool = False
 
 
-# Rules 2 through 10; rule 1 is the manual override, which is a lookup rather
+# Every rule after the first; rule 1 is the manual override, which is a lookup rather
 # than a pattern and is applied before the table.
 MONEY_BILL_RULES: tuple[MoneyBillRule, ...] = (
     # Before every appropriations test: the NDAA authorizes, it does not appropriate.
@@ -164,16 +164,21 @@ MONEY_BILL_RULES: tuple[MoneyBillRule, ...] = (
             re.IGNORECASE,
         ),
     ),
+    # A reconciliation measure states it in its own title: the instructions it carries out ("To provide for
+    # reconciliation pursuant to title II of H. Con. Res. 14."), or a title that is its own name ending "Reconciliation
+    # Act of YYYY" ("Health Care and Education Reconciliation Act of 2010"). A title that names another reconciliation
+    # act ("To amend the Omnibus Budget Reconciliation Act of 1993 ...", "... made by the Economic Growth and Tax
+    # Relief Reconciliation Act of 2001") amends or repeals one, and the Iraq "Political Reconciliation Act" is not
+    # budget reconciliation (owner decision, round 5). This replaced the rule `budget_committee_reconciliation`, which
+    # read "reconciliation" anywhere in a title the Budget Committee was referred.
     MoneyBillRule(
         "title_reconciliation",
         "reconciliation",
-        re.compile(r"budget\s+reconciliation|reconciliation\s+act", re.IGNORECASE),
-    ),
-    MoneyBillRule(
-        "budget_committee_reconciliation",
-        "reconciliation",
-        re.compile(r"reconciliation", re.IGNORECASE),
-        referral="budget",
+        re.compile(
+            r"\breconciliation\s+pursuant\s+to\b"
+            r"|^(?!(?:an?\s+(?:act|bill)\s+)?to\b)[^.;()]*(?<!political\s)\breconciliation\s+act\s+of\s+\d{4}\.?\s*$",
+            re.IGNORECASE,
+        ),
     ),
     MoneyBillRule(
         "approps_committee_plus_title",
@@ -261,7 +266,7 @@ def classify_money_bill(
     number: int | str | None = None,
     referrals: Iterable[str] = (),
 ) -> MoneyBillFinding:
-    """Apply the ten rules in order and return the first that claims the bill.
+    """Apply the rules in order and return the first that claims the bill.
 
     ``referrals`` names the committee families the publisher referred this bill
     to, from ``REFERRAL_SIGNALS``. ``armed_services`` is accepted and carried
