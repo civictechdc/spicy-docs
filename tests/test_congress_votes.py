@@ -1288,3 +1288,12 @@ def test_live_senate_vote_menu_meets_the_2026_09_19_measured_floor():
     assert result.menu.votes[-1].vote_number == 1  # the oldest listed vote never changes
     assert result.capture.sha256.startswith("sha256:")
     assert result.request_count == 1
+
+
+def test_the_tally_columns_say_a_blank_senate_count_reads_zero():
+    """Round 5 (DRY B4): the `_optional_int` rule belongs in the contract text of the columns it fills."""
+    from spicy_docs.schemas.congress_activity_tables import ROLL_CALL_VOTES
+
+    for column in ("yea", "nay", "present", "not_voting"):
+        assert "reads 0" in ROLL_CALL_VOTES.descriptions[column], column
+    assert "`<present/>`" in ROLL_CALL_VOTES.descriptions["present"]

@@ -1470,3 +1470,33 @@ def test_target_resolved_is_described_as_a_shape_check() -> None:
     from spicy_docs.schemas.document_citation_tables import DOCUMENT_CITATIONS
 
     assert "A shape check, not an existence check" in DOCUMENT_CITATIONS.descriptions["target_resolved"]
+
+
+def test_a_bare_table_label_names_a_spicy_docs_contract_and_no_label_names_the_host() -> None:
+    """Round 5 (DRY B4): ``court_citations`` is a host's table, not a namespace this module owns; "(host-side)" said
+    where a key is resolved. A label is a contract table spicy-docs defines, or a namespace phrase."""
+    from spicy_docs.schemas import TABLE_CONTRACTS
+
+    for rule in CITATION_RULES:
+        label = rule.target_table
+        assert "host" not in label.lower(), rule.name
+        if re.fullmatch(r"[a-z_]+", label):
+            assert label in TABLE_CONTRACTS, (rule.name, label)
+
+
+@pytest.mark.parametrize(
+    ("kind", "printed", "key"),
+    [
+        ("us_reports_cite", "Loper Bright, 603 U.S. 369 (2024)", "603-369"),
+        ("statutes_at_large", "140 Stat. 846", "140-846"),
+    ],
+)
+def test_the_key_shape_describes_the_key_the_rule_builds(kind, printed, key) -> None:
+    """The statutes key is rebuilt from the print: ``laws.statutes_at_large_cite`` spells the same cite ``140 Stat.
+    846``, which the description must not claim is the key's own spelling."""
+    findings = [finding for finding in find_citations(printed, kinds=(kind,)) if finding.kind == kind]
+    assert [finding.target_key for finding in findings] == [key]
+    shape = CITATION_RULES_BY_NAME[kind].target_key_shape
+    assert "{volume}-{page}" in shape and "court_citations" not in shape
+    if kind == "statutes_at_large":
+        assert "rebuilt from the print" in shape and "140 Stat. 846" in shape

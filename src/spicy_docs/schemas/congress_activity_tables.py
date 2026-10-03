@@ -146,10 +146,17 @@ ROLL_CALL_VOTES = table_contract(
         "source_url": "The publisher's own URL for this roll call.",
         "question": "The question put to the chamber, as the publisher states it.",
         "result": "The stated result of the roll call.",
-        "yea": "Yea votes, from the Clerk's yea-total or the Senate's yeas.",
-        "nay": "Nay votes, from the Clerk's nay-total or the Senate's nays.",
-        "present": "Present votes, as each publisher counts them.",
-        "not_voting": "Members not voting: the Clerk's not-voting-total, or the Senate's absent, folded to one column.",
+        "yea": "Yea votes, from the Clerk's yea-total or the Senate's yeas; a blank Senate count reads 0 (see present).",
+        "nay": "Nay votes, from the Clerk's nay-total or the Senate's nays; a blank Senate count reads 0 (see present).",
+        "present": (
+            "Present votes, as each publisher counts them. A Senate count element the file leaves empty or omits "
+            "(`<present/>`) reads 0, which is what the Senate means by it: 119-senate-1-15 states 50 yeas, 50 nays "
+            "and empty present and absent, 100 positions."
+        ),
+        "not_voting": (
+            "Members not voting: the Clerk's not-voting-total, or the Senate's absent, folded to one column. A blank "
+            "Senate `<absent/>` reads 0, as for present."
+        ),
         "tallies_json": (
             "The overall totals the publisher stated, under the publisher's own names, as a JSON object; the "
             "Clerk's totals by party are party_totals_json. Candidate elections keep literal choice labels here and "

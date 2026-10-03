@@ -917,7 +917,10 @@ CITATION_RULES: tuple[CitationRule, ...] = (
         version="002",
         reader=_statutes_hits,
         target_table="laws",
-        target_key_shape="statutes_at_large_cite as {volume}-{page}; a lettered volume or page kept whole",
+        target_key_shape=(
+            "{volume}-{page}, a lettered volume or page kept whole; rebuilt from the print, not copied: "
+            "laws.statutes_at_large_cite spells the same cite 140 Stat. 846"
+        ),
         rejects=("Stat. of the Union", "12 State 45"),
         note="001 required a period and a space ('86 Stat.770' and '116 Stat 2962' went unread)",
     ),
@@ -933,7 +936,7 @@ CITATION_RULES: tuple[CitationRule, ...] = (
         name="cfr_section",
         version="004",
         reader=_cfr_section_hits,
-        target_table="cfr sections (host-side)",
+        target_table="cfr sections",
         target_key_shape="{title}-{part}, or {title}-{part}.{section} where a section is cited",
         rejects=("CFR is the", "40 CRF 60", "A40 CFR 60", "3 CFR, 1977 Comp., p. 123"),
     ),
@@ -1023,8 +1026,8 @@ CITATION_RULES: tuple[CitationRule, ...] = (
         name="us_reports_cite",
         version="002",
         pattern=r"\b\d{1,3}\s+U\.\s?S\.\s+\d{1,4}\b",
-        target_table="court_citations",
-        target_key_shape="citation as {volume}-{page}; the court_citations row with reporter 'U.S.' names the cluster",
+        target_table="supreme court cases (United States Reports volume and page)",
+        target_key_shape="{volume}-{page} of the United States Reports, as printed: 600 U.S. 1 is 600-1",
         rejects=("U.S. Government", "600 US 1"),
         target=_two_part_target("us_reports_cite", _US_REPORTS_PARTS),
     ),

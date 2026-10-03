@@ -4686,3 +4686,12 @@ the id or refuses, and `files.py` and the listing reader now call it. It is narr
 serves: 73 ids the GAO R package carries refuse (72 with a dot, `aimd-10.1.22`, `89545-o.m.`, and
 `14508,-14803`; gao_reports, 2026-10-03), so no host should route those ids through it. Whether
 the grammar admits them is an open question.
+
+**Vote-count and citation-key prose follow the code** (round 5, DRY B4). The tally columns now say
+a blank Senate count element reads 0 (`votes.py` `_optional_int`; 119-senate-1-15 states 50, 50 and
+empty present and absent), a rule stated until now only in the host's table summary. The
+`statutes_at_large` key description claimed `laws.statutes_at_large_cite`'s spelling, which is
+`140 Stat. 846` on every held law; it now says the `{volume}-{page}` key is rebuilt from the print.
+`us_reports_cite` named `court_citations`, a host's table, and `cfr_section` said "(host-side)":
+both are namespaces now, and a test refuses a bare-table label that is not a spicy-docs contract
+and any label naming the host. `CITATION_RULE_SET_VERSION` stays `5609cfaab8bb`.
