@@ -491,8 +491,13 @@ def test_one_days_actions_follow_the_list_order_the_caller_declares(chronologica
     ]
     assert infer_stage(actions).stage == expected
     assert infer_stage(actions[::-1], newest_first=True).stage == expected
-    # Read the wrong way round, the earliest action wins: the direction is the caller's to state.
-    assert infer_stage(actions[::-1]).stage != expected
+    wrong_way_round = infer_stage(actions[::-1]).stage
+    if expected == "passed_chamber":
+        # Once passed, the stage holds: the introduction read as the later step cannot move it back.
+        assert wrong_way_round == expected
+    else:
+        # Read the wrong way round, the earliest action wins: the direction is the caller's to state.
+        assert wrong_way_round != expected
 
 
 @pytest.mark.parametrize("stage", ["failed", "vetoed"])
@@ -544,3 +549,200 @@ def test_the_stage_column_descriptions_name_every_literal_of_this_vocabulary():
         for key in (*STAGE_KEYS, *(stage.key for stage in OUTCOME_STAGES)):
             assert f"`{key}`" in prose, (contract.name, key)
         assert f"`{LAW_STAGE}`" in prose
+
+
+# Round 5 (W5-3): a passed bill's stage never moves back, a motion's result is not passage, and a vitiated passage is
+# undone. Each document below is the publisher's whole BILLSTATUS file (see the fixtures README).
+def _status_actions(file: str, congress: int, bill_type: str, number: int):
+    status = parse_bill_status((_SOURCE_CASES / file).read_bytes(), identity=BillIdentity(congress, bill_type, number))
+    return status.actions
+
+
+@pytest.mark.parametrize(
+    ("file", "congress", "bill_type", "number", "stage", "matcher", "date"),
+    [
+        # The Senate committee's "Ordered to be reported" read `committee` after House passage and Senate receipt.
+        ("BILLSTATUS-119hr7257.xml", 119, "hr", 7257, "other_chamber", "received in the senate", "2026-07-13"),
+        # The House referral after Senate passage and the House's "Held at the desk" read `committee`.
+        ("BILLSTATUS-119s1377.xml", 119, "s", 1377, "other_chamber", "held at the desk", "2026-06-15"),
+        # The Senate's one action opens "Introduced in the Senate, ... passed"; the LoC code beside it states passage.
+        ("BILLSTATUS-119s5600.xml", 119, "s", 5600, "passed_chamber", "17000", "2026-09-29"),
+        # A motion to table the motion to reconsider the failed vote was "agreed to in Senate"; the vote failed.
+        ("BILLSTATUS-119sjres49.xml", 119, "sjres", 49, "failed", "failed passage vote", "2025-04-30"),
+        # A motion to proceed was "agreed to in Senate"; the resolution was never agreed to.
+        ("BILLSTATUS-119sres520.xml", 119, "sres", 520, "introduced", "introduced", "2025-12-01"),
+        # A House bill the Senate proceeded to (and never passed) is in the other chamber, not passed there.
+        ("BILLSTATUS-115hr2579.xml", 115, "hr", 2579, "other_chamber", "motion to proceed", "2018-02-14"),
+        # "Disagreed to in Senate" is the resolution failing (the LoC codes it 18000), not "agreed to in senate".
+        ("BILLSTATUS-116sres333.xml", 116, "sres", 333, "failed", "failed passage vote", "2019-09-25"),
+    ],
+)
+def test_a_passed_bill_never_moves_back_and_a_motion_is_not_passage(
+    file, congress, bill_type, number, stage, matcher, date
+):
+    actions = _status_actions(file, congress, bill_type, number)
+    for finding in (
+        infer_stage(actions, newest_first=True, bill_type=bill_type),
+        infer_stage(reversed(actions), bill_type=bill_type),
+    ):
+        assert (finding.stage, finding.matcher, finding.action_date) == (stage, matcher, date)
+
+
+def test_a_star_print_after_both_chambers_agreed_does_not_move_the_resolution_back():
+    """H.Con.Res. 14 (119th): the Senate's star print after the House agreed to the Senate amendment read `committee`."""
+    excerpt = json.loads((_SOURCE_CASES / "BILLSTATUS-119hconres14.actions.json").read_text())
+    finding = infer_stage(excerpt["actions"], newest_first=True, bill_type="hconres")
+    assert (finding.stage, finding.matcher, finding.action_date) == (
+        "conference",
+        "resolving differences",
+        "2025-04-10",
+    )
+    assert finding.stage == excerpt["expected_stage"]
+    assert infer_stage(excerpt["actions"][::-1], bill_type="hconres").stage == "conference"
+
+
+def test_a_vitiated_passage_is_undone_and_the_bill_reads_its_earlier_rung():
+    """S. 94 (116th) passed the Senate, which vitiated the passage and postponed the bill: it reads its report."""
+    actions = _status_actions("BILLSTATUS-116s94.xml", 116, "s", 94)
+    finding = infer_stage(actions, newest_first=True, bill_type="s")
+    assert (finding.stage, finding.matcher, finding.action_date) == ("committee", "reported", "2019-02-05")
+
+
+def test_a_vitiated_and_re_referred_bill_reads_committee_until_it_passes_again():
+    """S. 734 (117th): passed 2022-08-02, vitiated and re-referred 2022-08-03, then passed again and sent to the House."""
+    actions = _status_actions("BILLSTATUS-117s734.xml", 117, "s", 734)
+    assert infer_stage(actions, newest_first=True, bill_type="s").stage == "other_chamber"
+    # The same history as it stood after the re-referral: newest first, so drop every action before the referral.
+    referral = next(
+        i for i, a in enumerate(actions) if (a.text or "").startswith("Referred to the Committee on Health")
+    )
+    finding = infer_stage(actions[referral:], newest_first=True, bill_type="s")
+    assert (finding.stage, finding.matcher) == ("committee", "referred")
+
+
+def test_a_vitiation_undoes_only_its_own_chambers_passage():
+    actions = [
+        {"text": "Introduced in House", "actionCode": "1000", "actionDate": "2016-05-01"},
+        {
+            "text": "Passed/agreed to in House: On passage Passed by voice vote.",
+            "actionCode": "8000",
+            "actionDate": "2016-05-23",
+        },
+        {
+            "text": "Received in the Senate and Read twice and referred to the Committee.",
+            "actionDate": "2016-05-24",
+            "source_system_name": "Senate",
+        },
+        {
+            "text": "Passed/agreed to in Senate: Passed Senate without amendment.",
+            "actionCode": "17000",
+            "actionDate": "2016-12-05",
+        },
+        {"text": "Senate vitiated previous passage.", "actionDate": "2016-12-05", "source_system_name": "Senate"},
+        {
+            "text": "Returned to the Calendar. Calendar No. 675.",
+            "actionDate": "2016-12-05",
+            "source_system_name": "Senate",
+        },
+    ]
+    finding = infer_stage(actions, bill_type="hr")
+    # The House's coded passage still holds; the Senate's is undone, so its own calendar is the latest step.
+    assert (finding.stage, finding.matcher, finding.source_text) == (
+        "other_chamber",
+        "calendar",
+        "Returned to the Calendar. Calendar No. 675.",
+    )
+
+
+def test_on_a_coded_list_only_the_publishers_passage_code_holds_the_stage():
+    """Where the list carries codes, text alone reads passage but does not hold it; uncoded, the text holds it."""
+    coded = [
+        {"text": "Introduced in Senate", "actionCode": "10000", "actionDate": "2025-01-10"},
+        {
+            "text": "Passed Senate without amendment by Voice Vote.",
+            "actionDate": "2025-02-10",
+            "source_system_name": "Senate",
+        },
+        {
+            "text": "Read twice and referred to the Committee on Finance.",
+            "actionDate": "2025-02-11",
+            "source_system_name": "Senate",
+        },
+    ]
+    assert infer_stage(coded, bill_type="s").stage == "committee"
+    coded[1] = {**coded[1], "actionCode": None}
+    coded.insert(
+        2, {"text": "Passed/agreed to in Senate: Passed Senate.", "actionCode": "17000", "actionDate": "2025-02-10"}
+    )
+    assert infer_stage(coded, bill_type="s").stage == "passed_chamber"
+    uncoded = ["Introduced in Senate", "Passed Senate without amendment.", "Referred to the House Committee."]
+    assert infer_stage(uncoded, bill_type="s").stage == "passed_chamber"
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "Motion to proceed to consideration of measure agreed to in Senate by Unanimous Consent.",
+        (
+            "Motion to table the motion to reconsider the vote by which S.J. Res. 49 failed of passage agreed to in "
+            "Senate by Yea-Nay Vote. 50 - 49."
+        ),
+        (
+            "Motion by Senator Thune to reconsider the vote by which cloture on the motion to proceed to the measure "
+            "was not invoked (Record Vote No. 39) agreed to in Senate by Yea-Nay Vote. 58 - 41."
+        ),
+        "Point of order raised in Senate with respect to the measure agreed to in Senate.",
+    ],
+)
+def test_a_motions_or_point_of_orders_result_is_not_the_measures_passage(text):
+    assert infer_stage_from_text(text).stage != "passed_chamber"
+    assert infer_stage_from_text(text, origin_chamber="House", source_chamber="Senate").stage != "passed_chamber"
+
+
+def test_a_senate_motion_to_proceed_on_a_house_bill_reads_the_other_chamber():
+    text = "Motion to proceed to consideration of measure agreed to in Senate by Voice Vote."
+    finding = infer_stage_from_text(text, origin_chamber="House", source_chamber="Senate")
+    assert (finding.stage, finding.matcher) == ("other_chamber", "motion to proceed")
+
+
+@pytest.mark.parametrize(
+    ("text", "stage"),
+    [
+        ("Disagreed to in Senate by Yea-Nay Vote. 47 - 48. Record Vote Number: 305.", "failed"),
+        (
+            (
+                "Under the order of 12/16/2011, having failed to achieve the required 60 votes in the affirmative, "
+                "was disagreed to in Senate by Yea-Nay Vote. 43 - 56."
+            ),
+            "failed",
+        ),
+        # The report is disagreed to, not the measure: the conference rule keeps it.
+        (
+            (
+                "Conference report disagreed to in House: On agreeing to the conference report Failed by the Yeas "
+                "and Nays: 209 - 224 (Roll no. 598)."
+            ),
+            "conference",
+        ),
+        ("Resolution agreed to in Senate without amendment by Unanimous Consent.", "passed_chamber"),
+    ],
+)
+def test_disagreed_to_is_not_agreed_to(text, stage):
+    assert infer_stage_from_text(text).stage == stage
+
+
+def test_a_veto_still_stands_and_a_failure_then_a_committee_step_reads_committee():
+    vetoed = [
+        {"text": "Passed/agreed to in House: Passed.", "actionCode": "8000", "actionDate": "2020-01-01"},
+        {"text": "Vetoed by President.", "actionDate": "2020-02-01"},
+        {"text": "Referred to the Committee on Rules.", "actionDate": "2020-02-02"},
+    ]
+    assert infer_stage(vetoed, bill_type="hr").stage == "vetoed"
+    failed = [
+        {
+            "text": "On motion to suspend the rules and pass the bill Failed by the Yeas and Nays: 200 - 230.",
+            "actionDate": "2023-09-18",
+        },
+        {"text": "Referred to the House Committee on the Judiciary.", "actionDate": "2023-09-19"},
+    ]
+    assert infer_stage(failed, bill_type="hr").stage == "committee"

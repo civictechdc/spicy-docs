@@ -60,6 +60,50 @@ holds its own chamber's reported or placed-on-calendar printing (RS/RH/PCS/PCH).
 The receipt, with the mover list and both scripts, is
 `~/Work/spicy-stack/corpora/mcp-chaos-2026-10-02/round4/scoutD-receipts/`.
 
+## The stage never moves back once passed
+
+Once a chamber has passed the bill, a later `introduced` or `committee` reading
+no longer moves the stage back: the other chamber's referral or report (H.R.
+7257, reported by a Senate committee after House passage and Senate receipt),
+the other chamber's referral after its receipt (S. 1377), a Senate star print
+after both chambers agreed (H.Con.Res. 14), or an introduction phrase on the
+passing action itself (S. 5600's one Senate action, "Introduced in the Senate,
+read twice, considered, read the third time, and passed", beside the Library
+of Congress's 17000) all read the passage or the later rung instead. Where the
+list carries publisher codes (every BILLSTATUS action list does), only the
+Library of Congress's passage code (`8000` House, `17000` Senate) holds the
+stage; text alone still classifies its action and moves the stage, but does not
+hold it. On an uncoded list (bare strings, a caller without codes) a passage
+read from text holds it. The Senate's "vitiated previous passage" undoes that
+chamber's earlier passage: S. 94 (116th) passed, had the passage vitiated and
+was postponed, and reads `committee`; S. 734 (117th) was vitiated, re-referred
+and passed again, and reads `committee` between the re-referral and the second
+passage.
+
+A motion's or a point of order's result is the motion's: "Motion to proceed to
+consideration of measure agreed to in Senate", "Motion to table the motion to
+reconsider the vote by which S.J. Res. 49 failed of passage ... agreed to" no
+longer read `passed_chamber` (a motion to proceed on a House bill still reads
+`other_chamber`). "Disagreed to in Senate" is the measure failing, which the
+Library of Congress codes `18000` beside it, so it reads `failed`; a
+conference report "disagreed to in House" stays with the conference rule.
+
+Replayed over the live bill-family generation (`fd1bb730...`, 2026-10-03; every
+bill of the 108th-119th, 173,273 with actions), these rules move 23 bills of the
+119th, 323 of the 113th-118th and 1,005 of the 108th-112th, and reclassify 524
+action rows (94 in the 119th: motions read as passage, and 8 "disagreed to").
+No bill with an `8000`/`17000` code reads `introduced` or `committee` any more
+except the 12 whose passage the Senate vitiated, and no bill reads
+`passed_chamber` from text without a passage code. Holding on the code rather
+than on any passage reading changes no bill of that generation: after the motion
+and "disagreed to" guards, the codes and the text agree on which bills passed
+(the one bill passed by text alone, 118-hres-995, was deemed passed by H. Res.
+996 and carries no `8000`). The independent check is GPO's: each of the 119th's
+movers holds the printings its new stage implies at GovInfo's BILLS collection
+(EH/ES plus RFS/RDS/RFH for the 16 raised, only IS/PCS for the 8 lowered; 24 of
+24). Receipts: `~/Work/spicy-stack/corpora/mcp-chaos-2026-10-02/round5/`
+(`scout-D/w53_*` and `implementation-spicydocs.md`).
+
 Public prints and star prints do not establish a legislative stage. Enrollment
 establishes passage, not presentation to the President. Committee referrals
 establish committee consideration, not arrival in the other chamber. Debate on
@@ -101,8 +145,10 @@ stage, rule, matcher and action index of its 172,991 bills with actions; the
 `other_chamber` to `committee`. The receipt is
 `~/Work/corpora/supply-2026-09-02/receipts/unitedstates-reuse-20260928/release-0.51.0/stage-replay/`,
 and `docs/decisions.md` (0.51.0) lists the largest moves. Full legislative lifecycle
-reconstruction, a calendared rung, constitutional-amendment completion, and
-retrospective timeline queries remain separate work. The
+reconstruction, a calendared rung, a rung for passage in both chambers (51
+bills of the 119th read `passed_chamber` after passing the second chamber),
+constitutional-amendment completion, and retrospective timeline queries remain
+separate work. The
 existing signing-date API is unchanged.
 
 ```sh

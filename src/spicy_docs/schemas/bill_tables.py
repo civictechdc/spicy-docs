@@ -131,7 +131,12 @@ CONGRESS_BILLS = table_contract(
             "the desk, a motion to proceed or cloture reads `other_chamber` only where the chamber that took it (as "
             "the text names it, else the system that entered it) is not the one the bill's type originates in; in its "
             "own chamber it moves nothing, so a bill reported and placed on its own calendar reads `committee`, and "
-            "one placed there unreported (Senate Rule XIV, a discharge) keeps its earlier rung."
+            "one placed there unreported (Senate Rule XIV, a discharge) keeps its earlier rung. The stage never moves "
+            "back once a chamber has passed the bill: the other chamber's referral or report, a star print or an "
+            "introduction phrase does not lower it, and only a passage the Senate states it vitiated is undone. Where "
+            "the bill's actions carry publisher codes, the Library of Congress's passage code (8000 House, 17000 "
+            "Senate) is what holds it. A motion's or a point of order's result (\"motion to proceed ... agreed to in "
+            'Senate") is not the measure\'s passage, and "disagreed to in Senate" reads `failed`.'
         ),
         "stage_rule": "Which stage rule fired, or NULL when no rule fired and the default stood.",
         "stage_matcher": "The matched text pattern, publisher code or vote-result reading used by the named rule.",

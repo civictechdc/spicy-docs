@@ -1,0 +1,260 @@
+{
+ "source": {
+  "url": "https://www.govinfo.gov/bulkdata/BILLSTATUS/119/hconres/BILLSTATUS-119hconres14.xml",
+  "retrieved_at": "2026-10-03T11:49:18Z",
+  "bytes": 2358002,
+  "sha256": "c51051b6e7a18325c2cc374c617ccf1333ae9e2eb8dc0e962ad69435ba730eee",
+  "transformation": "The document's <actions> as parse_bill_status reads them, in the publisher's (newest-first) order; every other element dropped for size."
+ },
+ "congress": 119,
+ "bill_type": "hconres",
+ "number": 14,
+ "expected_stage": "conference",
+ "actions": [
+  {
+   "action_date": "2025-05-20",
+   "action_code": null,
+   "action_type": "Floor",
+   "source_system_name": "Senate",
+   "text": "Star Print ordered on the reported concurrent resolution."
+  },
+  {
+   "action_date": "2025-04-10",
+   "action_code": "H41931",
+   "action_type": "ResolvingDifferences",
+   "source_system_name": "House floor actions",
+   "text": "Motion to reconsider laid on the table Agreed to without objection."
+  },
+  {
+   "action_date": "2025-04-10",
+   "action_code": "H41610",
+   "action_type": "ResolvingDifferences",
+   "source_system_name": "House floor actions",
+   "text": "On motion that the House agree to the Senate amendment Agreed to by the Yeas and Nays: 216 - 214 (Roll no. 100). (text: 4/9/2025 CR H1533-1540)"
+  },
+  {
+   "action_date": "2025-04-10",
+   "action_code": "19500",
+   "action_type": "NotUsed",
+   "source_system_name": "Library of Congress",
+   "text": "Resolving differences -- House actions: On motion that the House agree to the Senate amendment Agreed to by the Yeas and Nays: 216 - 214 (Roll no. 100)."
+  },
+  {
+   "action_date": "2025-04-10",
+   "action_code": "H8D000",
+   "action_type": "Floor",
+   "source_system_name": "House floor actions",
+   "text": "Pursuant to clause 1(c) of rule XIX, the House resumed consideration of H. Con. Res. 14. (consideration: CR H1579-1580)"
+  },
+  {
+   "action_date": "2025-04-09",
+   "action_code": "H8D000",
+   "action_type": "Floor",
+   "source_system_name": "House floor actions",
+   "text": "POSTPONED PROCEEDINGS - Pursuant to clause 1(c) of rule XIX, the Chair announced further proceedings on H. Con. Res. 14 would be postponed."
+  },
+  {
+   "action_date": "2025-04-09",
+   "action_code": "H41400",
+   "action_type": "ResolvingDifferences",
+   "source_system_name": "House floor actions",
+   "text": "The previous question was ordered pursuant to the rule."
+  },
+  {
+   "action_date": "2025-04-09",
+   "action_code": "H8D000",
+   "action_type": "Floor",
+   "source_system_name": "House floor actions",
+   "text": "DEBATE - Pursuant to the provisions of H. Res. 313, the House proceeded with one hour of debate on the motion to agree to the Senate amendment to H. Con. Res. 14."
+  },
+  {
+   "action_date": "2025-04-09",
+   "action_code": "H8D000",
+   "action_type": "Floor",
+   "source_system_name": "House floor actions",
+   "text": "Mr. Arrington moved that the House agree to the Senate amendment to H. Con. Res. 14."
+  },
+  {
+   "action_date": "2025-04-09",
+   "action_code": "H40150",
+   "action_type": "ResolvingDifferences",
+   "source_system_name": "House floor actions",
+   "text": "Mr. Arrington moved that the House agree to the Senate amendment. (consideration: CR H1533-1550)"
+  },
+  {
+   "action_date": "2025-04-09",
+   "action_code": "H8D000",
+   "action_type": "Floor",
+   "source_system_name": "House floor actions",
+   "text": "Pursuant to the provisions of H. Res. 313, Mr. Arrington called up the Senate amendment to H. Con. Res. 14."
+  },
+  {
+   "action_date": "2025-04-07",
+   "action_code": null,
+   "action_type": "Floor",
+   "source_system_name": "Senate",
+   "text": "Message on Senate action sent to the House."
+  },
+  {
+   "action_date": "2025-04-05",
+   "action_code": null,
+   "action_type": "Floor",
+   "source_system_name": "Senate",
+   "text": "Resolution agreed to in Senate with an amendment by Yea-Nay Vote. 51 - 48. Record Vote Number: 191."
+  },
+  {
+   "action_date": "2025-04-05",
+   "action_code": "17000",
+   "action_type": "Floor",
+   "source_system_name": "Library of Congress",
+   "text": "Passed/agreed to in Senate: Resolution agreed to in Senate with an amendment by Yea-Nay Vote. 51 - 48. Record Vote Number: 191."
+  },
+  {
+   "action_date": "2025-04-04",
+   "action_code": null,
+   "action_type": "Floor",
+   "source_system_name": "Senate",
+   "text": "Considered by Senate. (consideration: CR S2275-2360)"
+  },
+  {
+   "action_date": "2025-04-03",
+   "action_code": null,
+   "action_type": "Floor",
+   "source_system_name": "Senate",
+   "text": "Measure laid before Senate by motion. (consideration: CR S2159-2168)"
+  },
+  {
+   "action_date": "2025-04-03",
+   "action_code": null,
+   "action_type": "Floor",
+   "source_system_name": "Senate",
+   "text": "Motion to proceed to consideration of measure agreed to in Senate by Yea-Nay Vote. 52 - 48. Record Vote Number: 169."
+  },
+  {
+   "action_date": "2025-04-03",
+   "action_code": null,
+   "action_type": "Floor",
+   "source_system_name": "Senate",
+   "text": "Motion to proceed to consideration of measure made in Senate. (CR S2159)"
+  },
+  {
+   "action_date": "2025-04-02",
+   "action_code": null,
+   "action_type": "Calendars",
+   "source_system_name": "Senate",
+   "text": "Received in the Senate. Placed on Senate Legislative Calendar under General Orders. Calendar No. 38."
+  },
+  {
+   "action_date": "2025-02-25",
+   "action_code": "H37100",
+   "action_type": "Floor",
+   "source_system_name": "House floor actions",
+   "text": "On agreeing to the resolution, as amended Agreed to by the Yeas and Nays: 217 - 215 (Roll no. 50). (text: CR H818-823)"
+  },
+  {
+   "action_date": "2025-02-25",
+   "action_code": "8000",
+   "action_type": "Floor",
+   "source_system_name": "Library of Congress",
+   "text": "Passed/agreed to in House: On agreeing to the resolution, as amended Agreed to by the Yeas and Nays: 217 - 215 (Roll no. 50). (text: CR H818-823)"
+  },
+  {
+   "action_date": "2025-02-25",
+   "action_code": "H30000",
+   "action_type": "Floor",
+   "source_system_name": "House floor actions",
+   "text": "Considered as unfinished business. (consideration: CR H824-825)"
+  },
+  {
+   "action_date": "2025-02-25",
+   "action_code": "H8D000",
+   "action_type": "Floor",
+   "source_system_name": "House floor actions",
+   "text": "Pursuant to clause 1(c) of rule XIX, the House resumed consideration of H. Con. Res. 14."
+  },
+  {
+   "action_date": "2025-02-25",
+   "action_code": "H8D000",
+   "action_type": "Floor",
+   "source_system_name": "House floor actions",
+   "text": "POSTPONED PROCEEDINGS - The Chair announced pursuant to clause 1(c) of rule XIX, further consideration on H. Con. Res. 14 is postponed."
+  },
+  {
+   "action_date": "2025-02-25",
+   "action_code": "H35000",
+   "action_type": "Floor",
+   "source_system_name": "House floor actions",
+   "text": "The previous question was ordered pursuant to the rule."
+  },
+  {
+   "action_date": "2025-02-25",
+   "action_code": "H32600",
+   "action_type": "Floor",
+   "source_system_name": "House floor actions",
+   "text": "The House rose from the Committee of the Whole House on the state of the Union to report H. Con. Res. 14."
+  },
+  {
+   "action_date": "2025-02-25",
+   "action_code": "H8D000",
+   "action_type": "Floor",
+   "source_system_name": "House floor actions",
+   "text": "GENERAL DEBATE - The Committee of the Whole proceeded with three hours of general debate on H. Con. Res. 14."
+  },
+  {
+   "action_date": "2025-02-25",
+   "action_code": "H32400",
+   "action_type": "Floor",
+   "source_system_name": "House floor actions",
+   "text": "The Speaker designated the Honorable Steve Womack to act as Chairman of the Committee."
+  },
+  {
+   "action_date": "2025-02-25",
+   "action_code": "H32020",
+   "action_type": "Floor",
+   "source_system_name": "House floor actions",
+   "text": "House resolved itself into the Committee of the Whole House on the state of the Union pursuant to H. Res. 161 and Rule XVIII."
+  },
+  {
+   "action_date": "2025-02-25",
+   "action_code": "H8D000",
+   "action_type": "Floor",
+   "source_system_name": "House floor actions",
+   "text": "Rule provides for consideration of H.J. Res. 20, H.J. Res. 35 and H. Con. Res. 14. The resolution provides for consideration of two joint resolutions, H.J.Res.20, under a closed rule and H.J.Res. 35, under a closed rule. Also, the resolution provides for consideration of H. Con. Res. 14, under a closed rule. The joint resolutions are debated for one hour each and the concurrent resolution is debated for 3 hours."
+  },
+  {
+   "action_date": "2025-02-25",
+   "action_code": "H30000",
+   "action_type": "Floor",
+   "source_system_name": "House floor actions",
+   "text": "Considered under the provisions of rule H. Res. 161. (consideration: CR H791-823)"
+  },
+  {
+   "action_date": "2025-02-25",
+   "action_code": "H1L220",
+   "action_type": "Floor",
+   "source_system_name": "House floor actions",
+   "text": "Rule H. Res. 161 passed House."
+  },
+  {
+   "action_date": "2025-02-18",
+   "action_code": "H12410",
+   "action_type": "Calendars",
+   "source_system_name": "House floor actions",
+   "text": "Placed on the Union Calendar, Calendar No. 1."
+  },
+  {
+   "action_date": "2025-02-18",
+   "action_code": "H12100",
+   "action_type": "Committee",
+   "source_system_name": "House floor actions",
+   "text": "The House Committee on the Budget reported an original measure, H. Rept. 119-4, by Mr. Arrington."
+  },
+  {
+   "action_date": "2025-02-18",
+   "action_code": "1010",
+   "action_type": "Committee",
+   "source_system_name": "Library of Congress",
+   "text": "The House Committee on the Budget reported an original measure, H. Rept. 119-4, by Mr. Arrington."
+  }
+ ]
+}

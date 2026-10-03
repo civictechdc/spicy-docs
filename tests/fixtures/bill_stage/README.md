@@ -21,3 +21,13 @@ of the GovInfo bulk zip `BILLSTATUS-119-s.zip` read at 07:59Z the same day.
 The same three documents carry the committee activities (S. 545 lists
 `Referred To` twice at one instant) and the "for portions of this bill" short
 title (H.R. 6719) that `bill_committee_activities` and `short_title` test.
+
+Ten more, retrieved 2026-10-03 at 11:49Z by round 5 (GET log in
+`corpora/mcp-chaos-2026-10-02/round5/implementation-spicydocs.md`), bind the
+stage hold, the motion and "disagreed to" guards and vitiated passage: H.R.
+7257, S. 1377, S. 5600, S.J.Res. 49 and S. Res. 520 (119th), H.R. 2579 (115th),
+S. 94 and S. Res. 333 (116th) and S. 734 (117th) are whole documents.
+H.Con.Res. 14 (119th) is 2,358,002 bytes whole, so
+`BILLSTATUS-119hconres14.actions.json` keeps only its 35 actions as
+`parse_bill_status` reads them, in the publisher's order, with the whole
+document's URL, size and SHA-256.

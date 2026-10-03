@@ -4545,3 +4545,27 @@ outcome the row states, which a later unrecorded failure leaves alone, and is NU
 attempt got no response, not only when the host dropped its time; and the `bill_actions` grain
 says only the bill's own action list is read, so a roll call recorded under an amendment's
 actions (H.Res. 1175's rolls 122 and 123) has no row there.
+
+**Round 5: a passed bill's stage never moves back** (`corpora/mcp-chaos-2026-10-02/round5/`,
+`phase2-spicydocs.md` W5-3, the review `phase3-review.md`, and the handoff
+`implementation-spicydocs.md`). "Latest classified action wins" let a chamber-blind `committee`
+or `introduced` reading lower a passed bill: the other chamber's referral or report (H.R. 7257,
+S. 1377), a star print after both chambers agreed (H.Con.Res. 14), an introduction phrase on the
+passing action itself (S. 5600). And the substring "agreed to in senate" read a motion's result as
+the measure's passage (S.J.Res. 49, which failed; S. Res. 520, never agreed to) and "disagreed to
+in Senate" as passage too. Now a motion's or a point of order's result is not passage, "disagreed
+to in" a chamber reads `failed` (the Library of Congress codes it 18000 beside it), and once a
+chamber has passed the bill no introduction or committee step moves the stage back. The review
+asked for the publisher's codes rather than a heuristic: on a coded list only the Library of
+Congress's passage code (8000/17000) holds the stage, and a passage read from text holds it only on
+an uncoded list. Measured, the choice changes no bill of the live generation, because after the two
+guards the codes and the text agree on which bills passed; it stops a future text misreading from
+locking a stage. The review also asked what happens to a vacated passage: the Senate's "vitiated
+previous passage" (30 bills, 108th-119th) now undoes that chamber's earlier passage, so S. 94
+(116th) reads `committee`, not the passage it vitiated. Over the 108th-119th (`fd1bb730...`): 23
+stage moves in the 119th (equal to scout D's patch there; GPO's BILLS printings agree 24/24 with
+its movers), 323 in the 113th-118th and 1,005 in the 108th-112th, 3 matcher-only moves where a
+motion stopped being the passage read, and 524 action rows reclassified. The only `8000`/`17000`
+bills still reading `introduced`/`committee` are the 12 the Senate vitiated. The ladder still has
+no rung for passage in both chambers (51 bills of the 119th read `passed_chamber` after the second
+chamber passed them): an owner decision with the calendared rung.
