@@ -4986,3 +4986,20 @@ match fall from 564 to 3, and Table III records with no line from 1,121 to 4. Wh
 residual the audit lists, where the two tables disagree as published (Table III follows a section
 through a later redesignation, merges subsections, or reads a repealed note as the section's repeal).
 
+
+## An FEC name field's placeholder for "none" is one predicate
+
+Unreleased, 2026-10-03; round 6 of the MCP persona tests (`round6/phase2-dictionary.md` L12,
+`phase2-transforms.md` M6, `phase3-review.md` item 10). Committees file a placeholder where they have no
+connected organization, and FEC's own committee master keeps it: on the published
+`fec_committee_history` (cycles 1980-2026), 59,050 of 148,235 stated `connected_organization_name`
+values are one of 19 spellings, `NONE` (55,824), `BLANK` (1,574, last in 2016), `N/A`, `None`, `-`,
+`"NONE"`, `.`, `none`, `$`, `NA`, `N A`, `/`, `(BLANK)`, `\`, `NONE `, `N/A-NONE`, a row of dots,
+`None.` and `0`. The column stays verbatim and its text says to read these as no connected
+organization. `schemas.fec_committee_history.is_placeholder_name` is the one rule: drop everything
+but letters and digits, fold the case, and a value is a placeholder when nothing is left or what is
+left is `NONE`, `NA`, `NANONE`, `BLANK` or `0`. Over every published value it flags exactly those 19
+spellings (receipt `round6/impl-D3/fec_connected_org_census.out`); `SAME`, `Y` and a one-off
+`N/A (NONCONNECTED)` are left as names. spicy-regs' two FEC mappers each compared a name with `NONE`
+alone (`fec_relationships`, and Form 1's affiliated committee in `fec_identity_observations`); they
+import this predicate when that family is next regenerated, because adopting it changes their output.
