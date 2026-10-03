@@ -367,6 +367,7 @@ src/spicy_docs/sources/govinfo/error_page.py	The one GovInfo error page and its 
 src/spicy_docs/sources/govinfo/law_text.py	Read native sections from retained, identity-validated public/private-law USLM.	src
 src/spicy_docs/sources/govinfo/mods.py	Map MODS records without narrowing the publisher's vocabulary or date syntax.	src
 src/spicy_docs/sources/govinfo/premis.py	Literal GovInfo PREMIS 2 preservation metadata, including files without fixity.	src
+src/spicy_docs/sources/govinfo/senate_expenditure_reports.py	Which GovInfo CDOC package is the Secretary of the Senate's semiannual expenditure report.	src
 src/spicy_docs/sources/govinfo/uslm.py	Explicit GovInfo USLM sources: public and private laws (PLAW) and statute compilations (COMPS).	src
 src/spicy_docs/sources/govinfo/uslm_acquisition.py	Acquire explicit GovInfo USLM sources with exact bytes and bounded HTTP evidence.	src
 src/spicy_docs/sources/lda.py	Senate Lobbying Disclosure Act filings from lda.gov, page by page with exact evidence.	src
@@ -611,6 +612,7 @@ tests/test_govinfo_resolve_unmatched.py	The keyed diagnostic records evidence wi
 tests/test_govinfo_uslm.py	USLM requests and response checks prove native identity and keep publisher spellings.	test
 tests/test_hearing_bill_links.py	The two hearing-to-bill link rules, over the records the measurement retained.	test
 tests/test_hearing_dates_repair.py	Native date conservation and bounded historical package grammar.	test
+tests/test_hearing_detail_and_report_selection.py	Two publisher-record reads a host used to restate: a hearing's meeting event id, and the Senate's expenditure report.	test
 tests/test_hearing_transcripts.py	A hearing transcript row carries what the package's own MODS states about the hearing: event id, held date, witnesses.	test
 tests/test_identifier_shapes.py	Catalog identifier shapes, each rule pinned by the case that bought it.	test
 tests/test_image_header.py	Image-header parsing from the leading bytes: format and dimensions.	test
