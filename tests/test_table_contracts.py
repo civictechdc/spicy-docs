@@ -1034,7 +1034,9 @@ def _law_uslm():
 
 def _laws_cases() -> list[ShapedCase]:
     """The A8 tables: the laws list, the OLRC per-Congress rows, one act's Table III."""
-    from spicy_docs.schemas.law_tables import shape_law, shape_law_code_section, shape_table3_record
+    from spicy_docs.schemas.law_tables import shape_law, shape_law_code_section, shape_law_section, shape_table3_record
+    from spicy_docs.sources.govinfo.law_text import read_law_sections
+    from spicy_docs.sources.govinfo.uslm import PublicLawSelection, public_law_xml_locator
     from spicy_docs.sources.uscode import parse_table3_page
     from spicy_docs.sources.uscode.classification import parse_classification_table
 
@@ -1054,6 +1056,16 @@ def _laws_cases() -> list[ShapedCase]:
             ("119", "public", "1"),
         )
     ]
+    selection = PublicLawSelection(119, "public", 1)
+    document = read_law_sections(_LAW_USLM_BYTES, selection=selection, final_url=public_law_xml_locator(selection))
+    for seq, section in enumerate(document.sections):
+        cases.append(
+            _case(
+                "law_sections",
+                shape_law_section(section, document=document, observed_at=observed),
+                ("119-public-1", str(seq)),
+            )
+        )
     table = parse_classification_table(
         (FIXTURES / "uscode/classification-tbl119pl_2nd-head.htm").read_bytes(), congress=119, session=2
     )
@@ -1895,6 +1907,7 @@ FILLED_BY: dict[str, tuple[str, ...]] = {
     "treaties": ("schemas/congress_index_tables.py",),
     "nominations": ("schemas/congress_index_tables.py",),
     "laws": ("schemas/law_tables.py", "sources/govinfo/uslm.py"),
+    "law_sections": ("schemas/law_tables.py", "sources/govinfo/law_text.py"),
     "law_code_sections": ("schemas/law_tables.py", "sources/uscode/classification.py"),
     "table3_records": ("schemas/law_tables.py",),
     "committees": ("schemas/roster_tables.py",),

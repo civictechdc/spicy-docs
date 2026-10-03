@@ -57,7 +57,7 @@
   "version": "2",
   "implementation": {
    "repository": "spicy-docs",
-   "revision": "8303afaa65af872f12a27a37b556144970a05b60",
+   "revision": "27294ada84b23af4b89265bd2e440ff3116e3e5a",
    "fileSha256": "5f06a00880faddf283ed0d46b86fe05e946a50c93008e44a399dbfa7b61bd202"
   },
   "dependencies": [
@@ -67,11 +67,11 @@
    },
    {
     "name": "spicy-docs",
-    "version": "0.24.2"
+    "version": "0.53.0"
    },
    {
     "name": "rulespec-artifacts",
-    "version": "1.0.14"
+    "version": "1.1.2"
    },
    {
     "name": "pymupdf",
@@ -79,7 +79,15 @@
    },
    {
     "name": "document_capture_sources.py",
-    "version": "sha256:2f9df794054395b99407d20de388cc80d0e65aeac0de2c479310856afb4dec0b"
+    "version": "sha256:6f68001b95f260e8d61f086b494ceae2ef543eb967fdcc6605cba54ad5e74915"
+   },
+   {
+    "name": "spicy_docs/reading/markup_structure.py",
+    "version": "sha256:3103e51ac4132c03009af61558c23d8a1c2e562acbd1eed7ffb2c5ec9e026c92"
+   },
+   {
+    "name": "spicy_docs/sources/govinfo/law_text.py",
+    "version": "sha256:7207fefcb5d3b70ac230c7d63b360363b4d6fac813d51882c527e66c888ec636"
    }
   ]
  },
@@ -107,7 +115,7 @@
     1
    ],
    "pageCount": 1,
-   "lineConverterSha256": "c30c1f9b77b7436126940db5259e85e0fb917c07a957a9c4ea0f5a98e4c0579c",
+   "lineConverterSha256": "e6d84540d9a458fec2df4008b707786c269dbe081fde2058c8a88cffa72e7097",
    "govinfoIdentity": {
     "packageId": "GPO-CDOC-119sdoc3",
     "granuleId": "GPO-CDOC-119sdoc3-1",

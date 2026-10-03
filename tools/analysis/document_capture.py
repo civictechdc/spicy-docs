@@ -61,7 +61,9 @@ from referencing import Registry, Resource
 from rulespec_artifacts import document_capture as rulespec_document_capture
 from rulespec_artifacts import resources as rulespec_resources
 
-from spicy_docs.reading.markup import MarkupEvent, MarkupRead, read_html_events, read_xml_events
+from spicy_docs.reading.markup import MarkupEvent, read_html_events, read_xml_events
+from spicy_docs.reading.markup_structure import Elem, Grammar, element_tree, locator, text_source
+from spicy_docs.sources.govinfo.law_text import USLM
 
 ROOT = Path(__file__).resolve().parents[2]
 SCHEMAS = files("spicy_docs").joinpath("schemas/document_capture/1.0")
@@ -284,106 +286,6 @@ def hoist_span_defaults(spans: Sequence[dict[str, Any]]) -> dict[str, Any]:
 
 
 # --- markup renditions -------------------------------------------------------------
-
-
-@dataclass(frozen=True)
-class Grammar:
-    """A family's element roles. Anything unnamed is transparent; its text becomes a ``text`` leaf.
-
-    Element names keep their prefix (``dc:title``), because a local name can
-    collide with the family's own vocabulary: a bill's ``<title>`` is a
-    division, its Dublin Core ``<dc:title>`` is metadata.
-    """
-
-    name: str
-    containers: Mapping[str, str]
-    leaves: Mapping[str, str]
-    inline: frozenset[str]
-    furniture: Mapping[str, str] = field(default_factory=dict)
-    derivation: str = "native"
-    heading_level: Callable[[Elem], int | None] | None = None
-
-    def role(self, name: str) -> str | None:
-        for table in (self.containers, self.leaves, self.furniture):
-            if name in table:
-                return table[name]
-        return None
-
-
-@dataclass
-class Elem:
-    name: str
-    attributes: dict[str, str | None]
-    byte_start: int
-    byte_end: int | None
-    path: str
-    parts: list[Elem | MarkupEvent] = field(default_factory=list)
-    #: Memo for ``has_structure``. Without it the walk asks the same subtree
-    #: once per enclosing level, which is O(n*depth) over one document.
-    _structure: bool | None = field(default=None, repr=False, compare=False)
-
-    def has_structure(self, grammar: Grammar) -> bool:
-        if self._structure is None:
-            self._structure = any(
-                isinstance(part, Elem)
-                and (
-                    grammar.role(part.name) is not None
-                    or (part.name not in grammar.inline and part.has_structure(grammar))
-                )
-                for part in self.parts
-            )
-        return self._structure
-
-
-def element_tree(read: MarkupRead, body: bytes) -> Elem:
-    """Fold the reader's flat events into a tree, keeping every text event and its byte span."""
-    root = Elem("", {}, 0, len(body), "")
-    stack: list[Elem] = [root]
-    counts: list[dict[str, int]] = [{}]
-    for event in read.events:
-        if event.kind in ("start", "empty"):
-            name = event.name or ""
-            # Counted by local name, not by the prefixed name, so the index is
-            # the one an XPath with no namespace context would compute. The
-            # step keeps the publisher's own spelling; leaf_fragments rewrites
-            # it to *[local-name()='...'] and the index still selects.
-            local = name.rpartition(":")[2]
-            counts[-1][local] = counts[-1].get(local, 0) + 1
-            path = f"{stack[-1].path}/{name}[{counts[-1][local]}]"
-            elem = Elem(name, dict(event.attributes), event.byte_start, None, path)
-            stack[-1].parts.append(elem)
-            if event.kind == "start":
-                stack.append(elem)
-                counts.append({})
-            else:
-                elem.byte_end = event.byte_end
-        elif event.kind == "end":
-            elem = stack.pop()
-            counts.pop()
-            tag = f"</{event.name}>".encode()
-            end = event.byte_start + len(tag)
-            elem.byte_end = end if body[event.byte_start : end] == tag else None
-        elif event.kind == "text" and event.text:
-            stack[-1].parts.append(event)
-    return root
-
-
-def locator(elem: Elem) -> dict[str, Any]:
-    out: dict[str, Any] = {"coordinateSystem": "xml-node-path", "path": elem.path, "element": elem.name}
-    if elem.attributes:
-        out["attributes"] = elem.attributes
-    if elem.byte_end is not None:
-        out.update(start=elem.byte_start, end=elem.byte_end)
-    return out
-
-
-def text_source(event: MarkupEvent) -> dict[str, Any]:
-    return {
-        "coordinateSystem": "utf8-byte",
-        "start": event.byte_start,
-        "end": event.byte_end,
-        "literal": event.is_literal,
-    }
 
 
 class MarkupConverter:
@@ -1112,45 +1014,6 @@ def validate_fragments(fragments: Sequence[Mapping[str, Any]], validator: Draft2
 # --- families ----------------------------------------------------------------
 
 
-USLM = Grammar(
-    name="uslm-law",
-    containers={
-        "meta": "metadata",
-        "preface": "frontMatter",
-        "main": "body",
-        "signatures": "backMatter",
-        "section": "section",
-        "subsection": "paragraph",
-        "paragraph": "paragraph",
-        "subparagraph": "paragraph",
-        "clause": "paragraph",
-        "subclause": "paragraph",
-        "item": "paragraph",
-        "quotedContent": "quote",
-        "amendingAction": "uslm-law:amendingAction",
-        "note": "note",
-        "sidenote": "uslm-law:sidenote",
-        "longTitle": "title",
-        "toc": "uslm-law:toc",
-        "legislativeHistory": "backMatter",
-    },
-    leaves={
-        "heading": "heading",
-        "num": "label",
-        "content": "paragraph",
-        "chapeau": "paragraph",
-        "p": "paragraph",
-        "continuation": "paragraph",
-        "proviso": "paragraph",
-        "docTitle": "title",
-        "officialTitle": "title",
-        "enactingFormula": "uslm-law:enactingFormula",
-        "sourceCredit": "uslm-law:sourceCredit",
-    },
-    furniture={"page": "pageNumber", "centerRunningHead": "runningHead"},
-    inline=frozenset({"ref", "inline", "quotedText", "date", "term", "b", "i", "span", "shortTitle", "def", "br"}),
-)
-
 BILL = Grammar(
     name="bill-xml",
     containers={
@@ -1553,6 +1416,8 @@ def converter_record(family: str, extra: Sequence[tuple[str, str]] = ()) -> dict
             "sha256:" + sha256(Path(__file__).with_name("document_capture_sources.py").read_bytes()),
         )
     )
+    for module in ("reading/markup_structure.py", "sources/govinfo/law_text.py"):
+        deps.append((f"spicy_docs/{module}", "sha256:" + sha256(ROOT.joinpath("src/spicy_docs", module).read_bytes())))
     return {
         "id": f"spicy-docs/tools/analysis/document_capture.py#{family}",
         "version": CONVERTER_VERSION,

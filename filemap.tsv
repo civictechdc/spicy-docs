@@ -154,6 +154,7 @@ src/spicy_docs/reading/image_header.py	Read declared PNG/GIF/JPEG dimensions wit
 src/spicy_docs/reading/json_input.py	Parse source JSON without accepting ambiguous keys or unsupported numbers.	src
 src/spicy_docs/reading/literal_dates.py	Describe a source date without changing its spelling or interpreting an interval.	src
 src/spicy_docs/reading/markup.py	Ordered markup observations with original-byte text positions and no layout policy.	src
+src/spicy_docs/reading/markup_structure.py	Shared structural event tree promoted from the worked DocumentCapture converter.	src
 src/spicy_docs/reading/media_types.py	Media types stated by publishers, with a deterministic URL-suffix fallback to application/octet-stream.	src
 src/spicy_docs/reading/paged_json.py	Bounded traversal of a publisher's paged JSON list operation with exact page evidence.	src
 src/spicy_docs/reading/parquet_footer.py	Footer-only Parquet facts: column names and row count without a data scan.	src
@@ -363,6 +364,7 @@ src/spicy_docs/sources/govinfo/bodies.py	Locate and prove one GovInfo package or
 src/spicy_docs/sources/govinfo/body_acquisition.py	Acquire one GovInfo package or granule body: keyed summary, keyed MODS, then the keyless rendition.	src
 src/spicy_docs/sources/govinfo/discovery.py	Bounded GovInfo JSON discovery: what packages a collection published or changed, and a package's granules.	src
 src/spicy_docs/sources/govinfo/error_page.py	The one GovInfo error page and its two independent witnesses.	src
+src/spicy_docs/sources/govinfo/law_text.py	Read native sections from retained, identity-validated public/private-law USLM.	src
 src/spicy_docs/sources/govinfo/mods.py	Map MODS records without narrowing the publisher's vocabulary or date syntax.	src
 src/spicy_docs/sources/govinfo/premis.py	Literal GovInfo PREMIS 2 preservation metadata, including files without fixity.	src
 src/spicy_docs/sources/govinfo/uslm.py	Explicit GovInfo USLM sources: public and private laws (PLAW) and statute compilations (COMPS).	src
@@ -617,6 +619,7 @@ tests/test_interpretation_money_bills.py	Money-bill classification: the eighteen
 tests/test_iri_minting.py	The minting layer, each rule pinned by the evidence that bought it.	test
 tests/test_json_records.py	The shared JSON record reader: frozen-parser parity, exact record slices, and named refusals.	test
 tests/test_law_tables.py	Enacted-law rows: the citation reaches the row only through a proved join.	test
+tests/test_law_text.py	Native law sections keep their own identities and never borrow enrolled text.	test
 tests/test_lda_and_courtlistener_search.py	LDA and CourtListener list routes: URL builders, optional token credentials, and page continuations.	test
 tests/test_legislative_data_map_tool.py	The legislative data map tool: table rendering, evidence checks, and floor/requirement probes.	test
 tests/test_legislators.py	Community legislators crosswalk: shape rules, indexes, bounds and mocked acquisition.	test

@@ -73,6 +73,7 @@ column are the contract's.
 | `treaties` | One row per treaty document, as the Congress.gov treaty routes state it. | `congress_received`, `number`, `suffix` | `update_date` | `sources.congress.listing` (`treaty`, `treaty-detail`) |
 | `nominations` | One row per nomination or part, as the Congress.gov nomination list route states it. | `congress`, `citation` | `update_date` | `sources.congress.listing` (`nomination`) |
 | `laws` | One row per enacted law the Congress.gov law list route states, with its PLAW USLM citation where captured. | `congress`, `law_type`, `number` | `update_date` | `schemas.law_tables` |
+| `law_sections` | One native USLM section occurrence within a public or private law, including explicitly flagged quoted sections. | `law_id`, `seq` | `observed_at` | `schemas.law_tables` |
 | `law_code_sections` | One row per line of one OLRC per-Congress classification table: a Code place one public law section touched. | `congress`, `session`, `seq` | `observed_at` | `schemas.law_tables` |
 | `table3_records` | One row per classification record of one act in OLRC's Table III, read from its page or the bulk file. | `act_key`, `seq` | `observed_at` | `schemas.law_tables` |
 | `committees` | One row per committee or subcommittee the Congress.gov committee list route states, with its detail record where captured. | `system_code` | `update_date` | `schemas.roster_tables` |
@@ -170,6 +171,14 @@ citation (a private law, whose own `citableAs` is kept), `captured_refused` a
 request was made. `table3_records.act_section` is NULL when a meaningful source
 row leaves its label blank; the `table3-native-rows-v2` reader keeps such rows
 instead of dropping them.
+
+`law_sections` keeps each native USLM section occurrence, including explicitly
+quoted sections, under `(law_id, seq)`. Join through `laws.law_id` and then
+`laws.bill_id`; native publisher IDs and labels remain evidence, not unique
+keys. `laws.law_text_outcome` describes section reading separately from
+metadata capture. `laws.law_body_remainder` retains main-body text outside
+sections, including unsectioned appropriations. The [law-text guide](sources/uslm-laws.md#read-retained-law-text)
+defines body ownership, refusal states, and the source locators.
 
 `report_sections` preserves the source heading in its appended `heading`
 column. The older `agency_label` and `agency_key` columns remain in place but
