@@ -78,15 +78,19 @@ HOUSE_COMMUNICATIONS = table_contract(
             "never through this."
         ),
         "referral_date": "The date of that referral.",
-        "referral_count": "How many committees the detail lists; every one is in committees_json.",
+        "referral_count": "How many committees the detail lists; every one is in committees_json, and NULL where it is NULL.",
         "committees_json": (
             "Every committee referral the detail lists, as a JSON array of the publisher's objects. NULL where "
-            "no detail was read. On a `congressional-record-granule` row, one `{name}` object per committee the "
+            "no detail was read or the detail states no committees; `[]` where it states an empty list. On a `congressional-record-granule` row, one `{name}` object per committee the "
             "printed referral tail names, in printed order."
         ),
         "matching_requirement_number": "Number of the first House reporting requirement the communication matches.",
-        "matching_requirement_count": "How many requirements the detail lists; every one is in matching_requirements_json.",
-        "matching_requirements_json": "Every matching requirement the detail lists, as a JSON array of numbers. NULL where no detail was read.",
+        "matching_requirement_count": (
+            "How many requirements the detail lists; every one is in matching_requirements_json, and NULL where it is NULL."
+        ),
+        "matching_requirements_json": (
+            "Every matching requirement the detail lists, as a JSON array of numbers. NULL where no detail was read or the detail states no such list; `[]` where it states an empty one."
+        ),
         "rin": (
             "The Regulation Identifier Number read from report_nature, where the rule found one: the first "
             "occurrence in rin_occurrences_json that a RIN label directly precedes, as its published key."
@@ -157,31 +161,49 @@ COMMITTEE_MEETINGS = table_contract(
         "location_building": "The building the detail names.",
         "location_room": "The room the detail names.",
         "committee_system_code": "System code of the first committee the detail lists.",
-        "committee_count": "How many committees the detail lists; every one is in committees_json.",
-        "committees_json": "Every committee the detail lists, as a JSON array of the publisher's objects. NULL where no detail was read.",
+        "committee_count": "How many committees the detail lists; every one is in committees_json, and NULL where it is NULL.",
+        "committees_json": (
+            "Every committee the detail lists, as a JSON array of the publisher's objects. NULL where no detail was read or the detail states no such list; `[]` where it states an empty one."
+        ),
         "hearing_jacket": "The first hearing transcript jacket number the detail lists, where it lists any.",
-        "hearing_jacket_count": "How many transcript jackets the detail lists; every one is in hearing_jackets_json.",
-        "hearing_jackets_json": "Every transcript jacket number the detail lists, as a JSON array of strings. NULL where no detail was read.",
-        "bill_count": "How many bills the detail relates to the meeting; every one is in bill_ids_json.",
+        "hearing_jacket_count": (
+            "How many transcript jackets the detail lists; every one is in hearing_jackets_json, and NULL where it is NULL."
+        ),
+        "hearing_jackets_json": (
+            "Every transcript jacket number the detail lists, as a JSON array of strings. NULL where no detail was read or the detail states no such list; `[]` where it states an empty one."
+        ),
+        "bill_count": "How many bills the detail relates to the meeting; every one is in bill_ids_json, and NULL where it is NULL.",
         "bill_ids_json": (
             "Natural keys of every bill in relatedItems.bills, as a JSON array, in publisher order; a bill named "
-            "only in a meeting document is not here. NULL where no detail was read."
+            "only in a meeting document is not here. NULL where no detail was read or the detail states no "
+            "relatedItems.bills; `[]` where it states an empty one."
         ),
-        "witness_count": "How many witness entries the detail lists, repeats included; not a count of people.",
+        "witness_count": (
+            "How many witness entries the detail lists, repeats included; not a count of people. NULL where "
+            "witnesses_json is NULL."
+        ),
         "witnesses_json": (
             "Every witness entry the detail lists, as a JSON array of the publisher's objects, in publisher order "
             "and as published: an entry can repeat within one meeting, so count people by name, not entries. NULL "
-            "where no detail was read."
+            "where no detail was read or the detail states no witnesses (the Senate and NoChamber details retained "
+            "so far omit the key: no witness list, not an empty one); `[]` where it states an empty one."
         ),
-        "witness_document_count": "How many witness documents the detail lists.",
-        "witness_documents_json": "Every witness document the detail lists, as a JSON array of the publisher's objects. NULL where no detail was read.",
-        "meeting_document_count": "How many meeting documents the detail lists.",
-        "meeting_documents_json": "Every meeting document the detail lists, as a JSON array of the publisher's objects. NULL where no detail was read.",
+        "witness_document_count": "How many witness documents the detail lists; NULL where witness_documents_json is NULL.",
+        "witness_documents_json": (
+            "Every witness document the detail lists, as a JSON array of the publisher's objects. NULL where no detail was read or the detail states no such list; `[]` where it states an empty one."
+        ),
+        "meeting_document_count": "How many meeting documents the detail lists; NULL where meeting_documents_json is NULL.",
+        "meeting_documents_json": (
+            "Every meeting document the detail lists, as a JSON array of the publisher's objects. NULL where no detail was read or the detail states no such list; `[]` where it states an empty one."
+        ),
         "document_urls_json": (
             "The URL of every document the meeting lists, witness documents first then meeting documents, "
-            "in publisher order: what the map's meeting-to-documents edge resolves. NULL where no detail was read."
+            "in publisher order: what the map's meeting-to-documents edge resolves. NULL where neither list is "
+            "stated (or no detail was read); `[]` where the stated lists carry no URL."
         ),
-        "videos_json": "Every video link the detail lists, as a JSON array of the publisher's objects. NULL where no detail was read.",
+        "videos_json": (
+            "Every video link the detail lists, as a JSON array of the publisher's objects. NULL where no detail was read or the detail states no such list; `[]` where it states an empty one."
+        ),
         "update_date": "The publisher's updateDate; the merge prefers the larger value.",
         "url": "The publisher's own URL for this meeting, which only the list row states.",
     },
@@ -216,13 +238,18 @@ RECORD_ISSUES = table_contract(
         "issue_date": "The issue date instant as the publisher states it.",
         "chambers": (
             "Which chambers this issue records a sitting of, unit-separator joined and sorted (`house`, `senate`); "
-            "NULL where no detail was read, empty where the detail names no chamber section."
+            "NULL where sections_json is NULL, empty where the detail names no chamber section."
         ),
         "chambers_rule": "How chambers was derived: `section_name`, from the detail's section names.",
-        "section_count": "How many sections the detail lists.",
-        "section_names": "Every section name the detail lists, unit-separator joined, in publisher order.",
-        "sections_json": "Every section the detail lists, as a JSON array of the publisher's objects.",
-        "entire_issue_json": "Every whole-issue rendition the detail lists, as a JSON array of the publisher's objects.",
+        "section_count": "How many sections the detail lists; NULL where sections_json is NULL.",
+        "section_names": (
+            "Every section name the detail lists, unit-separator joined, in publisher order; NULL where sections_json "
+            "is NULL."
+        ),
+        "sections_json": "Every section the detail lists, as a JSON array of the publisher's objects. NULL where no detail was read or the detail states no such list; `[]` where it states an empty one.",
+        "entire_issue_json": (
+            "Every whole-issue rendition the detail lists, as a JSON array of the publisher's objects. NULL where no detail was read or the detail states no such list; `[]` where it states an empty one."
+        ),
         "package_id": (
             "The GovInfo CREC package id read from the file stem of the whole-issue link for part 1. "
             "NULL where the detail lists no part 1, or part 1 links under two stems."
@@ -254,10 +281,12 @@ TREATIES = table_contract(
         "resolution_text": "The resolution of ratification text, where the detail states one.",
         "formal_title": "The detail's `Treaty - Formal Title` entry.",
         "short_title": "The detail's `Treaty - Short Title` entry.",
-        "titles_json": "Every title the detail lists, as a JSON array of the publisher's objects.",
-        "countries_json": "Every country party the detail names, as a JSON array of names.",
-        "index_terms_json": "Every index term the detail names, as a JSON array of names.",
-        "related_docs_json": "Every related document the detail lists, as a JSON array of the publisher's objects.",
+        "titles_json": "Every title the detail lists, as a JSON array of the publisher's objects. NULL where no detail was read or the detail states no such list; `[]` where it states an empty one.",
+        "countries_json": "Every country party the detail names, as a JSON array of names. NULL where no detail was read or the detail states no such list; `[]` where it states an empty one.",
+        "index_terms_json": "Every index term the detail names, as a JSON array of names. NULL where no detail was read or the detail states no such list; `[]` where it states an empty one.",
+        "related_docs_json": (
+            "Every related document the detail lists, as a JSON array of the publisher's objects. NULL where no detail was read or the detail states no such list; `[]` where it states an empty one."
+        ),
         "parts_json": "The publisher's parts object, as JSON.",
         "action_count": "How many actions the detail says the treaty has.",
         "actions_url": "The publisher's URL for the treaty's action list.",
@@ -306,8 +335,10 @@ def _sequence(value: object) -> Sequence[Any]:
 
 
 def _listed(detail: Mapping[str, Any] | None, key: str) -> tuple[Any, ...] | None:
-    """A detail's list: NULL when no detail was read, empty when the detail states none."""
-    if detail is None:
+    """A detail's list as the publisher states it: NULL when no detail was read or the detail states no such key
+    (Congress.gov omits a list rather than stating it empty: a Senate meeting's detail has no ``witnesses`` key),
+    empty only when the detail states an empty list."""
+    if detail is None or detail.get(key) is None:
         return None
     return tuple(_sequence(detail.get(key)))
 
@@ -491,7 +522,8 @@ def shape_committee_meeting(listed: Mapping[str, Any], detail: Mapping[str, Any]
     location = _mapping(read.get("location"))
     committees = _listed(detail, "committees")
     jackets = _listed(detail, "hearingTranscript")
-    bills = None if detail is None else tuple(_sequence(_mapping(detail.get("relatedItems")).get("bills")))
+    related = None if detail is None else detail.get("relatedItems")
+    bills = _listed(related if isinstance(related, Mapping) else None, "bills")
     witnesses = _listed(detail, "witnesses")
     witness_documents = _listed(detail, "witnessDocuments")
     meeting_documents = _listed(detail, "meetingDocuments")
@@ -532,7 +564,9 @@ def shape_committee_meeting(listed: Mapping[str, Any], detail: Mapping[str, Any]
         "meeting_document_count": _count(meeting_documents),
         "meeting_documents_json": _json_or_null(meeting_documents),
         "document_urls_json": (
-            None if detail is None else json_column(_urls(witness_documents or ()) + _urls(meeting_documents or ()))
+            None
+            if witness_documents is None and meeting_documents is None
+            else json_column(_urls(witness_documents or ()) + _urls(meeting_documents or ()))
         ),
         "videos_json": _json_or_null(videos),
         "update_date": text(read.get("updateDate")),
@@ -562,9 +596,10 @@ def _record_package_id(entire: Sequence[Any]) -> str | None:
 def shape_record_issue(listed: Mapping[str, Any], detail: Mapping[str, Any] | None) -> Row:
     """One ``record_issues`` row from a list row and its detail record (the ``issue`` object)."""
     read = _chain(listed, detail)
-    full = None if detail is None else _mapping(detail.get("fullIssue"))
-    sections = None if full is None else tuple(_sequence(full.get("sections")))
-    entire = None if full is None else tuple(_sequence(full.get("entireIssue")))
+    stated = None if detail is None else detail.get("fullIssue")
+    full = stated if isinstance(stated, Mapping) else None
+    sections = _listed(full, "sections")
+    entire = _listed(full, "entireIssue")
     articles = {} if full is None else _mapping(full.get("articles"))
     names = None if sections is None else [str(_mapping(section).get("name")) for section in sections]
     chambers = None if names is None else sorted({SECTION_CHAMBERS[name] for name in names if name in SECTION_CHAMBERS})

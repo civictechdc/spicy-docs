@@ -4645,3 +4645,27 @@ it is a shape check, not an existence check. `press_releases.match_rule` says NU
 matching pass ran, apart from `unmatched`; `pub_date_instant` says the Senate's year-round `EST` is
 taken at its word. The `hearing_transcripts.date_issued` override belongs to the parallel extras
 branch.
+
+**A list the publisher's detail does not state is NULL, not `[]`** (round 5, owner decision
+2026-10-03, asked in product terms after the review recommended it). The congress-index shapers
+read a Congress.gov detail's list as `[]` and its count as `0` whenever the detail omitted the key,
+and Congress.gov omits a list rather than sending it empty: every Senate and NoChamber
+`committee_meetings` row published `witnesses_json` `[]`, `witness_count` `0` (2,265 and 71 rows),
+which reads as "no witnesses" where the publisher stated no witness list (retained details
+338692, 338765 and 338774 have no `witnesses` key). `_listed` now returns NULL when the detail
+omits the key or states it null, and `[]` only for a stated empty list; a count follows its list;
+a row with no detail read keeps every list NULL as before. Columns: house_communications
+`committees_json`, `matching_requirements_json` and their counts; committee_meetings
+`committees_json`, `hearing_jackets_json`, `bill_ids_json` (`relatedItems.bills`),
+`witnesses_json`, `witness_documents_json`, `meeting_documents_json`, `videos_json`, their six
+counts, and `document_urls_json` (NULL only when neither document list is stated); record_issues
+`sections_json`, `entire_issue_json`, `section_count` and the derived `section_names`, `chambers`
+and `chambers_rule`; treaties `titles_json`, `countries_json`, `index_terms_json`,
+`related_docs_json`. That is 28 columns: 16 lists, 9 counts and 3 derived from sections. The
+earlier rule (the 2026-09-19 contract research, §"list-valued column") kept "not read" and
+"stated none" apart, and spicy-regs reads `committees_json`, `sections_json` and `titles_json IS
+NOT NULL` as "the detail was read": under this convention a read detail that omits that one key
+reads as unread and is re-fetched each run. Today 3 `committee_meetings` and 3
+`house_communications` rows hold `[]` there (omitted or stated empty, which the published row
+cannot say) and no `record_issues` or `treaties` row does, so the host should mark a read detail
+by its own read record before adopting this. Published rows restate on their next detail re-read.
