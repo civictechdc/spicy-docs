@@ -522,8 +522,8 @@ returns a `VoteFileStatement`:
 | House | `QUORUM`, `JOURNAL`, `ADJOURN`, `MOTION` | none (`not_a_bill`) |
 | House | no `legis-num` (Speaker elections) | none (`none`) |
 | Senate | one bill document (`H.R.`, `S.`, `S.Res.`, `H.J.Res.` ...) | that bill; the document's own Congress where stated, else the vote's |
-| Senate | an empty document and an amendment to one bill (`amendment_to_document_number` `H.R. 2555`) | the amended bill |
-| Senate | nominations (`PN`), treaties (`Treaty Doc.`), en bloc amendments (`S.Amdt.`) | none (`not_a_bill`) |
+| Senate | an empty document, or one typed `S.Amdt.` with no number, and an amendment to one bill (`amendment_to_document_number` `H.R. 2555`) | the amended bill |
+| Senate | nominations (`PN`), treaties (`Treaty Doc.`), en bloc amendments (a numbered `S.Amdt.`) | none (`not_a_bill`) |
 | Senate | two or more different bills | none (`several`) |
 | Either | any other spelling | none (`unrecognized`, kept in `statement`) |
 

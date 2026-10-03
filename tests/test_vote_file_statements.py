@@ -38,6 +38,8 @@ def _row(name, locator):
         ("senate-vote-117-1-00059.xml", VoteLocator("senate", 117, 1, 59), "bill", "H.Res. 24", "117-hres-24"),
         # En bloc nominations: 48 documents, none a bill.
         ("senate-vote-119-1-00522.xml", VoteLocator("senate", 119, 1, 522), "not_a_bill", None, None),
+        # Since the 115th an amendment vote's document is typed S.Amdt. with no number; the amendment names H.R. 1.
+        ("senate-vote-119-1-00371.xml", VoteLocator("senate", 119, 1, 371), "bill", "amendment to H.R. 1", "119-hr-1"),
     ],
 )
 def test_each_real_file_links_only_the_bill_it_names(fixture, locator, status, statement, bill):
@@ -119,6 +121,14 @@ def _document(kind, number, congress=None):
         ([_document("PN", "17")], [], "not_a_bill", None),
         ([_document("Treaty Doc.", "107-8")], [], "not_a_bill", None),
         ([_document("S.Amdt.", None), _document("PN", "55-25")], [], "not_a_bill", None),
+        # From the 115th on the Senate types the amendment vote's document S.Amdt. with no number: that states no
+        # measure, so the amendment block's amended document is read, as it is for an empty document.
+        ([_document("S.Amdt.", None)], [{"to_document_number": "H.R. 1"}], "bill", "108-hr-1"),
+        ([_document("S.Amdt.", None, 119)], [{"to_document_number": "H.R. 1"}], "bill", "108-hr-1"),
+        ([_document("S.Amdt.", None)], [{"to_document_number": "Treaty Doc. 107-8"}], "not_a_bill", None),
+        ([_document("S.Amdt.", None)], [{"to_document_number": None}], "none", None),
+        # A numbered S.Amdt. is the en bloc listing and stays what it was.
+        ([_document("S.Amdt.", "2360")], [{"to_document_number": "H.R. 1"}], "not_a_bill", None),
         ([_document(None, None)], [{"to_document_number": "Treaty Doc. 107-8"}], "not_a_bill", None),
         ([_document("H.R.", "1"), _document("S.", "2")], [], "several", None),
         ([_document("H.R.", "1"), _document("H.R.", "1")], [], "bill", "108-hr-1"),
