@@ -156,8 +156,11 @@ MONEY_BILL_RULES: tuple[MoneyBillRule, ...] = (
     MoneyBillRule(
         "title_omnibus",
         "omnibus",
+        # "Omnibus" alone named the Omnibus Crime Control and Safe Streets Act, the Omnibus Parks and Public Lands
+        # Management Act and the like in about a hundred titles: an omnibus is an appropriations one here.
         re.compile(
-            r"(consolidated|further\s+consolidated|further\s+continuing)\s+appropriations|\bomnibus\b",
+            r"(consolidated|further\s+consolidated|further\s+continuing)\s+appropriations"
+            r"|\bomnibus\b[^.;()]*?\bappropriations?\b",
             re.IGNORECASE,
         ),
     ),
@@ -190,6 +193,16 @@ MONEY_BILL_RULES: tuple[MoneyBillRule, ...] = (
         ),
         referral="appropriations",
     ),
+)
+
+#: A House special rule: a resolution from the Rules Committee setting the terms on which the House considers another
+#: measure ("Providing for consideration of the bill (H.R. 7148) making further consolidated appropriations ...").
+#: It names the money bill it brings up but appropriates nothing, so it is never a money bill itself; 109 of the
+#: 108th-119th's simple resolutions carried a kind this way (bill family fd1bb730..., 2026-10-03).
+SPECIAL_RULE_TITLE = re.compile(
+    r"^(?:providing\s+for\s+(?:the\s+|further\s+)?(?:consideration|disposition)\s+of"
+    r"|waiving\s+(?:all\s+)?points\s+of\s+order\s+against|relating\s+to\s+(?:the\s+)?consideration\s+of)\b",
+    re.IGNORECASE,
 )
 
 # Force-classification for shell-and-strip vehicles, keyed
@@ -281,6 +294,9 @@ def classify_money_bill(
             text,
         )
 
+    if (bill_type or "").lower() == "hres" and SPECIAL_RULE_TITLE.match(text.strip()):
+        return MoneyBillFinding(None, None, fiscal_year, None, (), congress, bill_type, number, text)
+
     for rule in MONEY_BILL_RULES:
         if rule.referral is not None and rule.referral not in signals:
             continue
@@ -316,6 +332,7 @@ __all__ = [
     "MONEY_BILL_KIND_LABELS",
     "MONEY_BILL_RULES",
     "REFERRAL_SIGNALS",
+    "SPECIAL_RULE_TITLE",
     "SUBCOMMITTEES",
     "SUBCOMMITTEE_REASON_CODE",
     "CommitteeCode",

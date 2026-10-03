@@ -4887,3 +4887,22 @@ completed it. The 119th moves 655 bills to `calendared` and 51 to `passed_both`;
 literals in `congress_bills.stage`, and `bill_actions.stage` names `calendared` and says it never
 holds `passed_both`. `stage_progress` divides by eight steps instead of six, so any display of
 progress fractions moves; a consumer with a fixed stage allowlist must add both keys.
+
+**Money-bill precision: special rules and statutes named "Omnibus" are not money bills** (round 5,
+owner decision, 2026-10-03). Two title rules claimed measures that appropriate nothing. A House
+special rule names the money bill it brings up ("Providing for consideration of the bill (H.R. 7148)
+making further consolidated appropriations ..."), so 115 simple resolutions of the 108th-119th
+carried that bill's kind; `classify_money_bill` now returns no kind for an `hres` whose title is a
+special rule's (`SPECIAL_RULE_TITLE`: "Providing for (the|further) consideration|disposition of",
+"Waiving points of order against", "Relating to consideration of"). And `\bomnibus\b` claimed every
+title naming the Omnibus Crime Control and Safe Streets Act, the Omnibus Parks and Public Lands
+Management Act and the like; the omnibus rule now needs "appropriations" after "omnibus" in the same
+clause, beside the consolidated and further-continuing appropriations spellings it already read.
+Over the 1,408 published money rows (`fd1bb730...`): 193 lose a kind (115 special rules: 56
+continuing resolutions, 40 supplementals, 14 omnibus, 5 reconciliation; 78 omnibus statutes), 15 of
+them in the 119th; 1,202 keep every value; every one of the 847 appropriations-titled money measures
+that is not a special rule keeps its kind. Residual, not fixed here: 12 bills that amend the Omnibus
+Budget Reconciliation Act of 1985 or 1993 now fall to `reconciliation` (`budget reconciliation` in the
+statute's name), as wrong as `omnibus` was; and 20 other simple resolutions (sense of the House
+or Senate, House rules changes) still carry a kind. A simple resolution cannot appropriate, so excluding every
+`hres` and `sres` is the plainer rule, left for the owner.

@@ -154,7 +154,10 @@ CONGRESS_BILLS = table_contract(
         "money_bill_kind": (
             "Interpreted money-bill kind, or NULL when no rule claimed the measure. A title heuristic with "
             "unmeasured recall: an appropriations act whose title lacks the pattern, or an appropriations division "
-            "inside another bill, is NULL (money_bill_rule names the rule that fired)."
+            "inside another bill, is NULL (money_bill_rule names the rule that fired). A House special rule (an H. Res. "
+            '"Providing for consideration of" or "Waiving points of order against" another measure) is never a '
+            "money bill, though it names one, and `omnibus` is an appropriations omnibus only, not a statute named "
+            '"Omnibus" (the Omnibus Crime Control and Safe Streets Act).'
         ),
         "money_bill_rule": "Which money-bill rule fired, or NULL alongside a NULL kind.",
         "money_bill_reason_codes": (

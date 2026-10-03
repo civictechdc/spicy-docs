@@ -240,3 +240,60 @@ def test_hr_9010_reads_fy2027_and_the_legislative_branch():
         "FY2027",
         "Legislative Branch",
     )
+
+
+# Round 5, owner decision: a House special rule is never a money bill, and an omnibus is an appropriations one.
+@pytest.mark.parametrize(
+    ("title", "bill_type", "kind"),
+    [
+        # Special rules: the resolution brings up the money bill; it appropriates nothing (119-hres-1014, -1142, ...).
+        (
+            (
+                "Providing for consideration of the bill (H.R. 7148) making further consolidated appropriations for the "
+                "fiscal year ending September 30, 2026, and for other purposes."
+            ),
+            "hres",
+            None,
+        ),
+        (
+            (
+                "Providing for disposition of the Senate amendment to the bill (H.R. 7147) making further consolidated "
+                "appropriations for the fiscal year ending September 30, 2026."
+            ),
+            "hres",
+            None,
+        ),
+        (
+            (
+                "Waiving points of order against the conference report to accompany the bill (H.R. 3289) making emergency "
+                "supplemental appropriations for defense."
+            ),
+            "hres",
+            None,
+        ),
+        (
+            "Relating to consideration of the joint resolution (H.J. Res. 59) making continuing appropriations.",
+            "hres",
+            None,
+        ),
+        # Only a simple resolution of the House is a special rule; the same words on a bill do not exclude it.
+        (
+            "Providing for consideration of continuing appropriations for fiscal year 2026.",
+            "hjres",
+            "continuing_resolution",
+        ),
+        # Statutes named "Omnibus": not appropriations omnibuses.
+        ("A bill to amend the Omnibus Crime Control and Safe Streets Act of 1968 to reauthorize a program.", "s", None),
+        ("Omnibus Public Land Management Act of 2009", "hr", None),
+        # Appropriations omnibuses keep their kind.
+        ("Consolidated Appropriations Act, 2026", "hr", "omnibus"),
+        ("Further Consolidated Appropriations Act, 2026", "hr", "omnibus"),
+        ("Omnibus Appropriations Act, 2009", "hr", "omnibus"),
+        ("Omnibus Consolidated Appropriations Act, 1997", "hr", "omnibus"),
+    ],
+)
+def test_a_special_rule_is_not_a_money_bill_and_omnibus_means_appropriations(title, bill_type, kind):
+    finding = classify_money_bill(title=title, bill_type=bill_type)
+    assert finding.kind == kind
+    if kind is None:
+        assert finding.rule is None and finding.reason_codes == ()
