@@ -95,13 +95,17 @@ _PRERELEASE = re.compile(r"/prerelease/[a-z0-9]+")
 #: Drupal's suffix for a path alias already taken: 2015 links GAO-16-75SP as ``/products/gao-16-75sp-0``.
 _DUPLICATE_PATH = re.compile(r"-\d+")
 _TRAILING_DUPLICATE_PATH = re.compile(r"-\d+\Z")
+#: Every field class a teaser states. The status (a decision's outcome sentence, "We deny the protest.") is the fourth:
+#: across a retained walk of 1,212 pages and 29,996 teasers these four are the only field classes, and the status was
+#: the one not read (5,936 teasers carry it; round 5, scout C, 2026-10-03).
 _FIELD_CLASSES: Final = {
     "field--name-field-product-number": "number",
     "field--name-field-issue-date": "published",
     "field--name-field-docdate": "released",
+    "field--name-field-legal-prod-decision-status": "status",
 }
 _DATE_PREFIXES: Final = {"published": "Published:", "released": "Publicly Released:"}
-_CAPTURED: Final = frozenset({"label", "heading", "number", "published", "released"})
+_CAPTURED: Final = frozenset({"label", "heading", "number", "published", "released", "status"})
 
 
 class GaoListingSourceError(ValueError):
@@ -176,6 +180,8 @@ class GaoListingEntry:
     released: str | None
     product_id: str | None
     decision_numbers: tuple[str, ...]
+    #: GAO's outcome sentence for a decision, as written (``We deny the protest.``); None where the teaser states none.
+    status: str | None = None
 
 
 @dataclass(frozen=True, slots=True)
@@ -398,6 +404,7 @@ def _entry(position: int, teaser: dict) -> GaoListingEntry:
         _date(fields.get("released"), "released"),
         product_id,
         decisions,
+        _spelled(fields.get("status"), "status") or None,
     )
 
 
@@ -874,6 +881,8 @@ class GaoListedProduct:
     released: str | None
     topics: tuple[str, ...]
     scopes: tuple[str, ...]
+    #: A status on a product's teaser is rare (GAO-20-220SP, an annual bid-protest report) but kept, not dropped.
+    status: str | None = None
 
     @property
     def title(self) -> str:
@@ -898,6 +907,8 @@ class GaoListedDecision:
     released: str | None
     topics: tuple[str, ...]
     scopes: tuple[str, ...]
+    #: GAO's outcome sentence, word for word; None where the listing states none.
+    status: str | None = None
 
 
 @dataclass(frozen=True, slots=True)
@@ -913,6 +924,8 @@ class GaoListedOther:
     released: str | None
     topics: tuple[str, ...]
     scopes: tuple[str, ...]
+    #: GAO's outcome sentence, word for word; None where the listing states none.
+    status: str | None = None
 
 
 @dataclass(frozen=True, slots=True)
@@ -969,16 +982,26 @@ def collect_listing(
         seen = (entry.published, entry.released, tuple(topics), tuple(scopes))
         if entry.product_id is not None:
             products.append(
-                GaoListedProduct(entry.product_id, entry.product_number or "", entry.label, entry.heading, *seen)
+                GaoListedProduct(
+                    entry.product_id, entry.product_number or "", entry.label, entry.heading, *seen, status=entry.status
+                )
             )
         elif entry.decision_numbers:
             decisions.append(
                 GaoListedDecision(
-                    entry.product_number or "", entry.decision_numbers, entry.link, entry.label, entry.heading, *seen
+                    entry.product_number or "",
+                    entry.decision_numbers,
+                    entry.link,
+                    entry.label,
+                    entry.heading,
+                    *seen,
+                    status=entry.status,
                 )
             )
         else:
-            others.append(GaoListedOther(entry.product_number, entry.link, entry.label, entry.heading, *seen))
+            others.append(
+                GaoListedOther(entry.product_number, entry.link, entry.label, entry.heading, *seen, status=entry.status)
+            )
     return tuple(products), tuple(decisions), tuple(others)
 
 
@@ -998,6 +1021,7 @@ def _fixed(entry: GaoListingEntry) -> tuple:
         entry.heading,
         entry.published,
         entry.released,
+        entry.status,
     )
 
 

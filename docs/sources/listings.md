@@ -516,6 +516,17 @@ are recorded in [decisions](../decisions.md#gaos-own-listing-the-robots-ruling-t
   the stated number token for token: `B-4241292` does not name
   `b-424129.2`. A decision is keyed on its page: 2019-2021 give one B-number
   two pages released months apart.
+- **The outcome sentence.** A decision's teaser states GAO's outcome as a
+  sentence (`field--name-field-legal-prod-decision-status`: "We deny the
+  protest.", "We deny the protest in part and dismiss it in part."), kept word
+  for word as `status` on the entry, the decision, and the rare product that
+  states one (GAO-20-220SP, an annual bid-protest report); only HTML
+  whitespace collapses, and a teaser with none reads None. A decision listed
+  twice with two sentences refuses like differing dates. It is the fourth and
+  last field class a teaser carries: the retained walk of 2026-09-28 (1,212
+  pages, 29,996 teasers) holds the number, both dates and this, on 5,936
+  teasers; every FY2026 bid protest decision states one (264 of 264).
+  Normalising the sentence into an outcome is the host's.
 
 ```sh
 export ZYTE_TOKEN

@@ -4622,3 +4622,15 @@ not in `CITATION_RULE_SET_VERSION` (still `5609cfaab8bb`, now tested with every 
 no held extraction reads as stale for it: stored rows take the new label when they are re-read for
 another reason. Making them relabel without a re-read means keeping labels once in a rule table
 joined by rule version, which is an owner item because `target_table` is a sealed column.
+
+**GAO's listing keeps a decision's outcome sentence** (round 5, scout C's T5-1). A Month in Review
+or Annual Index teaser carries four field classes, and the parser read three: the product number
+and the two dates. The fourth, `field--name-field-legal-prod-decision-status`, is GAO's sentence for
+a decision's outcome ("We deny the protest."), on 5,936 of the retained walk's 29,996 teasers
+(every FY2026 bid protest decision, 264 of 264). It is now `status` on `GaoListingEntry`,
+`GaoListedDecision`, `GaoListedOther` and `GaoListedProduct` (the one product stating it,
+GAO-20-220SP, keeps it rather than dropping it), word for word with HTML whitespace collapsed. It is
+part of what must agree wherever GAO lists a teaser twice, so two sentences for one decision refuse;
+the retained walk re-reads with no refusal. The sentence is the source fact; normalising it into an
+outcome is spicy-regs' (`gao_decisions.decision_status`, and an outcome column only under a closed
+mapping, as the review decided).

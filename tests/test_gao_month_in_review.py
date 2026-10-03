@@ -820,3 +820,29 @@ def test_the_command_reads_a_walk_and_refuses_a_walk_without_a_token(tmp_path, m
     args = ["walk", "--scope", "2026-08", "--store", str(tmp_path / "s2"), "--receipts", str(tmp_path / "r2.jsonl")]
     assert main([*args, "--max-zyte-requests", "1"]) == 1
     assert "ZYTE_TOKEN" in capsys.readouterr().err and not (tmp_path / "r2.jsonl").exists()
+
+
+# Round 5 (T5-1): the teaser's fourth field class, GAO's outcome sentence for a decision.
+def test_a_decision_teaser_states_its_outcome_sentence_word_for_word():
+    """B-424129.2 (Wepa Commercial Cleaning) states "  We deny the protest.\\n\\n": runs of whitespace collapse."""
+    entry = next(entry for entry in page(AUGUST_PAGES[3], index=3).entries if entry.product_number == "B-424129.2")
+    assert entry.status == "We deny the protest."
+    _, decisions, _ = collect_listing([page(AUGUST_PAGES[3], index=3)])
+    assert next(d for d in decisions if d.product_number == "B-424129.2").status == "We deny the protest."
+
+
+def test_every_status_the_pages_state_is_read_and_a_teaser_without_one_reads_none():
+    """Counted by a different route: the field's class in the page bytes, once per teaser that states it."""
+    for index, body in enumerate(AUGUST_PAGES):
+        entries = page(body, index=index).entries
+        assert sum(entry.status is not None for entry in entries) == body.count(
+            b"field--name-field-legal-prod-decision-status"
+        )
+    assert {entry.status for entry in page(AUGUST_PAGES[0]).entries if entry.product_id} == {None}
+
+
+def test_one_decision_listed_with_two_outcome_sentences_refuses():
+    first = page(AUGUST_PAGES[3], index=3)
+    edited = page(AUGUST_PAGES[3].replace(b"We deny the protest.", b"We sustain the protest.", 1), index=3)
+    with pytest.raises(GaoListingSourceError, match="differing fields"):
+        collect_listing([first, edited])
