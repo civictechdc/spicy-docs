@@ -317,51 +317,49 @@ each roll's full tally and roster without building the url by hand.
 
 ## House vote index
 
-The Clerk's EVS directory for a session's year has an `index.asp` page that
-links hundred-row pages (`ROLL_000.asp`, `ROLL_100.asp`, ... `ROLL_1100.asp`),
-each row one roll call. `VoteAcquirer.list_house_votes(congress, session)`
-reads `index.asp` and every page it links, and `assemble_clerk_vote_index`
-joins them into one `ClerkVoteIndex`, newest roll first.
+The Clerk numbers each session's roll calls 1..N and serves each as
+`evs/{year}/rollNNN.xml`; a roll it does not serve answers HTTP 200,
+`application/xml`, with an envelope naming the file requested,
+`<xml>Error sanitizing file "roll315.xml". Please try again.</xml>`.
+`parse_clerk_vote` reads any `<xml>` root as that envelope
+(`ClerkRollNotServedError`, a `VoteUnavailableError`) by content, never by its
+65-byte length; an envelope naming another roll is a `VoteIdentityError`.
 
-**Why not Congress.gov.** Measured 2026-09-26: `house-vote/{c}/1` answers 200
-with `pagination.count` 0 for every Congress from the 108th through the 114th,
-and 710 for the 115th. An empty success is not absence, so it cannot bound a
-backfill; the Clerk's own pages can.
+`VoteAcquirer.list_house_votes(congress, session, *, start_roll=1)` probes the
+roll files forward from `start_roll` -- the last roll the caller already holds,
+read again so the listing rests on a file served now -- and stops after
+`CLERK_END_OF_SESSION_RUN` (3) consecutive unserved rolls. It returns a
+`ClerkVoteIndex` of rolls 1..N, newest first, up to the last served roll:
 
-**URL grammar.** `clerk.house.gov/evs/{year}/{page}`, where `{year}` is the
-session's year by the same rule `clerk_url` uses and `{page}` is `index.asp` or
-a name `index.asp` links; `clerk_vote_index_url` builds nothing else. Pages are
-HTML (`text/html`, no declared charset); every measured page is ASCII, which
-`decode_html_page` reads as the UTF-8 it requires.
+- The first probe must be served, so a session serving nothing (one not yet
+  voting, or a held roll the Clerk no longer serves) refuses rather than
+  reading as empty.
+- An unserved roll between served ones stays listed. Its own read fails and is
+  retried on a later run; nothing records it as absent.
+- A 404, a refusal or another identity propagates; a walk past
+  `CLERK_SESSION_ROLL_CAP` (2,048) refuses.
 
-**Field table** (`parse_clerk_vote_index`) -- every cell one row states:
+Each probe is one parsed, identity-proven `acquire`, so the walk is linear in
+the rolls from `start_roll` on: one re-read, the new rolls and the closing run.
 
-| Field | Source | Kept as |
-| --- | --- | --- |
-| congress, session, year (shared identity) | the page's `<H2>` heading, e.g. `116th Congress - 2nd Session (2020)` | checked against the request, then `ClerkVoteIndexPage.congress`, `.session`, `.year` |
-| roll | cell 1 and its link `cgi-bin/vote.asp?year={year}&rollnumber={roll}` | `ClerkVoteIndexEntry.roll_number`; the link's year must be the page's and its roll the printed one |
-| date | cell 2 (`28-Dec`; no year of its own) | `.vote_date` |
-| issue | cell 3 (`H R 6395`, `QUORUM`) | `.issue`, `None` when empty |
-| question | cell 4 | `.question`, `None` when empty |
-| result | cell 5 (`P` passed, `F` failed, `A` agreed to, and rarer letters the page does not define) | `.result`, `None` when empty |
-| title | cell 6 | `.title`, `None` when empty |
+**Why not the Clerk's index pages.** `evs/{year}/index.asp` and the
+hundred-row pages it linked answer 404 for every year since 2026-10-02
+(2020, 2024, 2025 and 2026 checked 2026-10-03 08:01Z and 08:08Z); the
+reader for them was removed in 0.54.0. Measured over every page of 2003-2024
+on 2026-09-26 (14,774 rolls, receipt
+`~/Work/corpora/fork-execution-2026-09-21/votes-backfill-2026-09-26/survey/`),
+every session ran 1..N without a gap and none passed 1,199 rolls; that survey
+is what the 1..N listing and the cap rest on. The Clerk's `/Votes/MemberVotes`
+page is server-rendered and links each roll as `/Votes/{year}{roll}`; the live
+test checks the probe against it.
 
-**Identity and completeness.** Each page's heading must state the requested
-congress and session (`VoteMenuIdentityError`) and the session's year. A row
-that is not six cells, does not link its own roll call, or states no date
-refuses, as does a page with neither rows nor page links. `index.asp` repeats
-the newest rows its last page lists, and a vote cast between two fetches
-appears only on the later page, so a later page's row for a roll replaces an
-earlier one's. The Clerk numbers a session's roll calls consecutively, so the
-assembled rolls must run 1..N; a gap means a page was not read whole and
-refuses rather than shortening the population.
-
-Measured 2026-09-26 over every page of 2003-2024 (the 108th-118th Congresses;
-201 requests, 11.9 MB with the Senate menus): all 14,774 rows have six cells,
-every page is ASCII, and every session runs 1..N -- 14,509 House roll calls in
-all. Empty cells: title 575, issue 35, question 5, result 5; roll and date
-never. The survey script and every page are in
-`~/Work/corpora/fork-execution-2026-09-21/votes-backfill-2026-09-26/survey/`.
+**Why not Congress.gov (yet).** `house-vote/{congress}/{session}` is keyed and
+answered `pagination.count` 0 for every Congress from the 108th through the
+114th (2026-09-26). From the 115th it lists every roll: on 2026-10-03 08:34Z it
+counted 314 for 119-2 and 253 for 116-2, as the Clerk does, each item with
+`rollCallNumber`, the Clerk's `sourceDataURL` and an `updateDate`, in no roll
+order. It could list the 115th on and drive correction re-reads by
+`updateDate`; adopting it is a separate decision.
 
 ## Refusals
 
@@ -426,18 +424,18 @@ print(menu.votes[0].vote_number, menu.votes[0].title)
 print(newest.vote.tallies)
 ```
 
-The House side is the same walk over the Clerk's index; each page is one
-request under the budget, and `request_count` totals them:
+The House side walks the session's roll files. A caller holding through roll
+250 pays the re-read of 250, the three new rolls and the three closing probes:
 
 ```python
 from spicy_docs.sources.congress.votes import VoteAcquirer, VoteBudget, locator_from_index_entry
 
-index_budget = VoteBudget(max_requests=2, max_bytes=512 * 1024, timeout_seconds=30, min_request_interval_seconds=1.0)
-with VoteAcquirer(budget=index_budget) as source:
-    index = source.list_house_votes(116, 2).index
-    newest = source.acquire(locator_from_index_entry(index, index.votes[0]))
+roll_budget = VoteBudget(max_requests=2, max_bytes=512 * 1024, timeout_seconds=30, min_request_interval_seconds=1.0)
+with VoteAcquirer(budget=roll_budget) as source:
+    listing = source.list_house_votes(116, 2, start_roll=250)
+    newest = source.acquire(locator_from_index_entry(listing.index, listing.index.votes[0]))
 
-print(len(index.votes), index.votes[0].title)  # 253 William M. (Mac) Thornberry National Defense Authorization Act
+print(len(listing.index.votes), len(listing.captures))  # 253 7
 ```
 
 ## Evidence
@@ -446,10 +444,10 @@ Real, unmodified vote-body fixtures with provenance, plus the Senate vote
 menu's byte-exact head-and-tail excerpt (over the 200 KB fixture bound; the
 full body's digest is recorded beside it):
 [`tests/fixtures/congress_votes/README.md`](../../tests/fixtures/congress_votes/README.md).
-`tests/test_congress_votes.py` includes four `@pytest.mark.integration`
-tests, one per publisher route (House vote, House vote index, Senate vote,
-Senate vote menu),
-excluded by default (`-m 'not integration and not httpfs'`).
+`tests/test_congress_votes.py` holds `@pytest.mark.integration` tests for
+every publisher route (House vote, House session listing -- checked against the
+Clerk's `/Votes/MemberVotes` -- Senate vote, Senate vote menu), excluded by
+default (`-m 'not integration and not httpfs'`).
 
 ## Change and check
 

@@ -4450,3 +4450,28 @@ action), `laws.uslm_observed_at` (when the locator was last read), `law_code_sec
 (`''` on enrolled rows), `senate_expenditures.file_name` (Part I and Part II),
 `congress_bills.stage`, `bill_actions.stage` (the literals, `law` not `enacted`) and
 `congress_bills.money_bill_kind` (recall unmeasured).
+
+## 0.54.0: the House lister walks roll files, stages are chamber-aware, and four dropped publisher facts reach the tables
+
+2026-10-03, from round 4 of the MCP persona tests (`corpora/mcp-chaos-2026-10-02/round4/`:
+`phase2-spicydocs.md`, the independent review `phase3-review.md`, the orchestrator's decisions
+in `operator-notes.md`, and the handoff `implementation-spicydocs.md`).
+
+**The House roll-call lister reads roll files, not the retired index.** The Clerk's EVS index
+pages (`evs/{year}/index.asp` and the `ROLL_*.asp` pages it linked) answer 404 for every
+year since 2026-10-02, and `list_house_votes` failed on its first request, so the scheduled
+votes run has failed since that day. The roll files still answer, and a roll the Clerk does
+not serve answers HTTP 200 with an `<xml>` envelope naming the file (`Error sanitizing file
+"roll315.xml". Please try again.`), which the reader used to refuse as a malformed file.
+`parse_clerk_vote` now reads any `<xml>` root as `ClerkRollNotServedError` (a
+`VoteUnavailableError`), by content and never by its 65-byte length, and an envelope naming
+another roll as an identity refusal. `list_house_votes(congress, session, *, start_roll=1)`
+keeps its return type and probes forward from the last roll the caller holds until three
+consecutive rolls are unserved, under a 2,048-roll cap; the first probe must be served, so
+an empty session refuses rather than reading as absent, and an unserved roll between served
+ones stays listed rather than truncating the session (the review's objection to a binary
+search). The HTML index reader, its fixtures and `clerk_vote_index_url` are deleted;
+`ClerkVoteIndexEntry` keeps only `roll_number`, the one field a probe can state.
+Congress.gov's `house-vote/{c}/{s}` lists every roll from the 115th with each roll's Clerk
+URL and an `updateDate` (314 for 119-2 and 253 for 116-2 on 2026-10-03, as the Clerk), but it
+is keyed and empty before the 115th; it is recorded as an alternative, not adopted.
