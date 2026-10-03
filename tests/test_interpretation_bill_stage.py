@@ -22,12 +22,14 @@ from spicy_docs.sources.congress.bill_status import BillAction, BillIdentity, pa
 # Cases originally ported from BillTrax/src/lib/congress-api.test.ts. Failed
 # passage, enrollment and reprinting now follow the observed event rather than
 # preserve the original false success labels; see docs/sources/bill-stage.md.
+# "Resolving differences" is the Library of Congress's category for every exchange of amendments (codes 19500/20500),
+# not a conference: BillTrax read it as `conference`; since round 6 the category alone classifies nothing.
 PORTED_CASES = [
     (None, "introduced"),
     ("", "introduced"),
     ("Became Public Law No: 119-12.", "law"),
     ("Presented to President.", "presented"),
-    ("Resolving differences -- House actions: agreed to House amendment.", "conference"),
+    ("Resolving differences -- House actions: agreed to House amendment.", "introduced"),
     ("Received in the Senate and read twice.", "other_chamber"),
     ("Passed/agreed to in House: On passage agreed to.", "passed_chamber"),
     ("Passed House by recorded vote: 217-212.", "passed_chamber"),
@@ -644,16 +646,19 @@ def test_a_passed_bill_never_moves_back_and_a_motion_is_not_passage(
 
 
 def test_a_star_print_after_both_chambers_agreed_does_not_move_the_resolution_back():
-    """H.Con.Res. 14 (119th): the Senate's star print after the House agreed to the Senate amendment read `committee`."""
+    """H.Con.Res. 14 (119th): the Senate's star print after the House agreed to the Senate amendment read `committee`.
+    The House's agreement read `conference` from the "Resolving differences" category until round 6; the category is
+    no conference, so the resolution reads the state its two passages leave."""
     excerpt = json.loads((_SOURCE_CASES / "BILLSTATUS-119hconres14.actions.json").read_text())
     finding = infer_stage(excerpt["actions"], newest_first=True, bill_type="hconres")
-    assert (finding.stage, finding.matcher, finding.action_date) == (
-        "conference",
-        "resolving differences",
-        "2025-04-10",
+    assert (finding.stage, finding.rule, finding.matcher, finding.action_date) == (
+        "passed_both",
+        "passed_both",
+        "17000",
+        "2025-04-05",
     )
     assert finding.stage == excerpt["expected_stage"]
-    assert infer_stage(excerpt["actions"][::-1], bill_type="hconres").stage == "conference"
+    assert infer_stage(excerpt["actions"][::-1], bill_type="hconres").stage == "passed_both"
 
 
 def test_a_vitiated_passage_is_undone_and_the_bill_reads_its_earlier_rung():
@@ -929,3 +934,267 @@ def test_calendared_holds_below_passage_and_never_lowers_a_passed_bill():
             infer_stage_from_action({"text": text, "source_system_name": "House floor actions"}, bill_type="hr").rule
             is None
         )
+
+
+# --- Round 6: a mention is not an event (rule F) ---
+
+ASSUMING_SPONSORSHIP = (
+    "ASSUMING FIRST SPONSORSHIP - Mr. Jackson (IL) asked unanimous consent that he may hereafter be considered as the "
+    "first sponsor of H.R. 1114, a bill originally introduced by Representative Cherfilus-McCormick, for the purpose "
+    "of adding cosponsors and requesting reprintings pursuant to clause 7 of rule XII. Agreed to without objection."
+)
+RULES_COMMITTEE_RESOLUTION = (
+    "Rules Committee Resolution H. Res. 1333 Reported to House. Rule provides for consideration of H.R. 8646, H.R. "
+    "7726, H.R. 7892 and H.R. 8872. The resolution provides for consideration of H.R. 8646 under a structured rule and "
+    "H.R. 7726, H.R. 7892, and H.R. 8872 under a closed rule, with one hour of general debate on each bill. The "
+    "resolution provides for one motion to recommit on each bill."
+)
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        ASSUMING_SPONSORSHIP,
+        RULES_COMMITTEE_RESOLUTION,
+        (
+            "Considered under suspension of the rules. (consideration: CR H5188-5193; text of measure as reported in "
+            "House: CR H5188)"
+        ),
+        "Considered as privileged matter. (consideration: CR H5445-5446; text of measure as introduced: CR H5445)",
+        "The resolution waives clause 6(a) of rule XIII against resolutions reported from the Rules Committee.",
+        "The rule provides for consideration of the conference report to accompany H.R. 2.",
+        "Star Print ordered on the reported bill.",
+        "Sponsor introductory remarks on measure. (CR S2732)",
+    ],
+)
+def test_a_mention_is_not_an_event(text):
+    """Taking over the sponsorship of a bill "originally introduced" by another, a floor action citing the text "as
+    reported" or "as introduced", a special rule's report or description and a star print name an introduction, a
+    report or a conference without being one (round 6, 196 of 266 measured movers)."""
+    assert infer_stage_from_text(text).rule is None
+
+
+@pytest.mark.parametrize(
+    ("action", "expected"),
+    [
+        # A special rule's report (H1L210), adoption (H1L220) or description (H12700) is the rule's step.
+        ({"text": RULES_COMMITTEE_RESOLUTION, "actionCode": "H1L210"}, None),
+        ({"text": "H. Res. 5 passed House.", "actionCode": "H1L220"}, None),
+        (
+            {
+                "text": "The resolution provides for consideration of the conference report to accompany H.R. 2.",
+                "actionCode": "H12700",
+            },
+            None,
+        ),
+        # A floor statement (H8D000) or consideration (H30000) is no introduction or report, whatever it quotes.
+        ({"text": ASSUMING_SPONSORSHIP, "actionCode": "H8D000"}, None),
+        (
+            {
+                "text": "Considered as privileged matter. (consideration: CR H4882; text as reported in House: CR H4882)",
+                "actionCode": "H30000",
+            },
+            None,
+        ),
+        # The publisher's own introduction, referral and report codes still read their rung by the text's matcher.
+        ({"text": "Introduced in House", "actionCode": "Intro-H"}, ("introduced", "introduced")),
+        ({"text": REFERRAL, "actionCode": "H11100"}, ("committee", "referred")),
+        (
+            {"text": "Reported by the Committee on Ways and Means. H. Rept. 119-101.", "actionCode": "5000"},
+            ("committee", "reported"),
+        ),
+        # An uncoded action (the Senate's own entries) is read from its text.
+        (
+            {"text": "Read twice and referred to the Committee on Finance.", "source_system_name": "Senate"},
+            ("committee", "referred"),
+        ),
+    ],
+)
+def test_a_publisher_code_names_the_event_before_the_text(action, expected):
+    finding = infer_stage_from_action(action, bill_type="hr")
+    if expected is None:
+        assert finding.rule is None
+    else:
+        assert (finding.stage, finding.matcher) == expected
+
+
+def test_the_stage_reads_its_codes_where_bill_actions_lists_them():
+    """``bill_actions`` imports this module, so it cannot be imported back; this binds the two code lists instead."""
+    from spicy_docs.interpretation import bill_stage
+    from spicy_docs.interpretation.bill_actions import BILLSTATUS_ACTION_CODES
+
+    def listed(*rows):
+        return {entry.code for row in rows for entry in BILLSTATUS_ACTION_CODES[row]}
+
+    assert listed("introduced") <= bill_stage.RUNG_CODES["introduced"]
+    assert listed("referred", "reported") <= bill_stage.RUNG_CODES["committee"]
+    assert listed("rule_for_consideration") <= bill_stage.SPECIAL_RULE_CODES
+
+
+# Each: the publisher's whole document, the reading, and the action it was read from.
+@pytest.mark.parametrize(
+    ("file", "congress", "bill_type", "number", "stage", "matcher", "date"),
+    [
+        # Taking over the sponsorship (H8D000) of a bill "originally introduced" by another read `introduced`.
+        ("BILLSTATUS-119hr1114.xml", 119, "hr", 1114, "committee", "referred", "2025-02-07"),
+        # H. Res. 1333's report (H1L210) "Reported to House" after the bill's own placement read `committee`.
+        ("BILLSTATUS-119hr8872.xml", 119, "hr", 8872, "calendared", "placed on the union calendar", "2026-05-29"),
+        # "Star Print ordered on the reported bill." after the placement read `committee`.
+        ("BILLSTATUS-119s314.xml", 119, "s", 314, "calendared", "placed on senate legislative calendar", "2025-04-28"),
+        # The day's report is listed above its own placement: a report after a placement does not lower it.
+        ("BILLSTATUS-119hr744.xml", 119, "hr", 744, "calendared", "placed on the union calendar", "2025-10-03"),
+        # Guards: a referral of the bill after a placement lowers it (sequential, by unanimous consent, re-referred).
+        ("BILLSTATUS-119s1602.xml", 119, "s", 1602, "committee", "reported", "2026-03-20"),
+        ("BILLSTATUS-117s1364.xml", 117, "s", 1364, "committee", "referred", "2021-11-02"),
+        # 108-s-1781: the referral by unanimous consent is listed after the same day's placement, and it stands.
+        ("BILLSTATUS-108s1781.xml", 108, "s", 1781, "committee", "referred", "2003-10-24"),
+        # A subcommittee referral after the placement is the committee's own business: the bill stays on the calendar.
+        ("BILLSTATUS-118hr2640.xml", 118, "hr", 2640, "calendared", "placed on the union calendar", "2023-05-05"),
+    ],
+)
+def test_round_6_stage_readings_of_the_publishers_documents(file, congress, bill_type, number, stage, matcher, date):
+    actions = _status_actions(file, congress, bill_type, number)
+    for finding in (
+        infer_stage(actions, newest_first=True, bill_type=bill_type),
+        infer_stage(reversed(actions), bill_type=bill_type),
+    ):
+        assert (finding.stage, finding.matcher, finding.action_date) == (stage, matcher, date)
+
+
+@pytest.mark.parametrize("file", sorted(path.name for path in _SOURCE_CASES.glob("*.actions.json")))
+def test_billstatus_action_excerpts_read_their_expected_stage(file):
+    """The documents kept as action excerpts for size, each recording the whole document's URL, size and SHA-256."""
+    excerpt = json.loads((_SOURCE_CASES / file).read_text())
+    bill_type = excerpt["bill_type"]
+    assert infer_stage(excerpt["actions"], newest_first=True, bill_type=bill_type).stage == excerpt["expected_stage"]
+    assert infer_stage(excerpt["actions"][::-1], bill_type=bill_type).stage == excerpt["expected_stage"]
+
+
+AGREES_SENATE = (
+    "Resolving differences -- Senate actions: Senate agreed to the House amendment to S. 240 by Unanimous Consent."
+)
+AGREES_HOUSE = (
+    "Resolving differences -- House actions: On motion that the House agree to the Senate amendment Agreed to by the "
+    "Yeas and Nays: 216 - 214 (Roll no. 100)."
+)
+
+
+@pytest.mark.parametrize(
+    ("text", "stage"),
+    [
+        (AGREES_SENATE, "introduced"),
+        (AGREES_HOUSE, "introduced"),
+        (
+            (
+                "Resolving differences -- House actions: Pursuant to the provisions of H. Res. 456, the House is "
+                "considered to have agreed to the Senate amendment."
+            ),
+            "introduced",
+        ),
+        (
+            (
+                "Resolving differences -- House actions: Pursuant to the provisions of H. Res. 1531 the House agreed "
+                "to the Senate amendment."
+            ),
+            "introduced",
+        ),
+        (
+            (
+                "Resolving differences -- Senate actions: Senate receded from its amendment to the measure by Yea-Nay "
+                "Vote. 81 - 13."
+            ),
+            "introduced",
+        ),
+        (
+            (
+                "Resolving differences -- Senate actions: Senate concurred in the House amendment to the Senate "
+                "amendment to the House amendment to the Senate amendment Yea-Nay Vote. 68 - 29."
+            ),
+            "introduced",
+        ),
+        # A further amendment, part of the other chamber's amendment, a failed motion (the motion fails, not the
+        # measure) or a disagreement: not one text.
+        (
+            (
+                "Resolving differences -- House actions: On motion that the House agree with an amendment to the "
+                "Senate amendment Agreed to by recorded vote: 217 - 212 (Roll no. 991)."
+            ),
+            "introduced",
+        ),
+        (
+            (
+                "Resolving differences -- Senate actions: Senate concurred in the House amendment to S. 756 with an "
+                "amendment (SA 4108) by Yea-Nay Vote. 87 - 12."
+            ),
+            "introduced",
+        ),
+        (
+            (
+                "Resolving differences -- House actions: On motion to agree to section 512 of the Senate amendment "
+                "Agreed to by the Yeas and Nays: 279 - 147 (Roll no. 277)."
+            ),
+            "introduced",
+        ),
+        (
+            (
+                "Resolving differences -- House actions: On motion that the House suspend the rules and agree to the "
+                "Senate amendment Failed by the Yeas and Nays: (2/3 required): 212 - 131 (Roll no. 654)."
+            ),
+            "introduced",
+        ),
+        (
+            (
+                "Resolving differences -- Senate actions: Senate agreed to the House amendment to the title by "
+                "Unanimous Consent."
+            ),
+            "introduced",
+        ),
+        (
+            "Motion by Senator Thune to concur in the House amendment to S. 1383 made in Senate. (CR S1067)",
+            "introduced",
+        ),
+        (
+            (
+                "Resolving differences -- House actions: On motion that the House disagree to the Senate amendment "
+                "Agreed to by the Yeas and Nays: 272 - 150 (Roll no. 473)."
+            ),
+            "introduced",
+        ),
+        # One of several numbered amendments (110-hr-2642: No. 2 still in dispute), a division, the House's own.
+        (
+            (
+                "Resolving differences -- Senate actions: Senate agreed to the House Amendment No. 1 to the Senate "
+                "amendment by Unanimous Consent."
+            ),
+            "introduced",
+        ),
+        (
+            (
+                "Resolving differences -- Senate actions: Senate agreed to amendments of the House, striking titles VI "
+                "through XI, to the Senate amendment by Voice Vote."
+            ),
+            "introduced",
+        ),
+        (
+            "On motion to agree to the House amendments en gros Agreed to by recorded vote: 363 - 64 (Roll no. 623).",
+            "introduced",
+        ),
+        # The House's conference request is a conference; the category it is filed under is not.
+        (
+            (
+                "Resolving differences -- House actions: On motion that the House disagree to the Senate amendment, "
+                "and request a conference Agreed to by voice vote."
+            ),
+            "conference",
+        ),
+        (
+            (
+                "Resolving differences -- House actions: On motion that the House instruct conferees Failed by the "
+                "Yeas and Nays: 211 - 213 (Roll no. 263)."
+            ),
+            "introduced",
+        ),
+    ],
+)
+def test_the_resolving_differences_category_alone_classifies_nothing(text, stage):
+    assert infer_stage_from_text(text).stage == stage

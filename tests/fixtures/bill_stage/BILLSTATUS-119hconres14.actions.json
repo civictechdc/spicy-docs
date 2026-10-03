@@ -9,7 +9,7 @@
  "congress": 119,
  "bill_type": "hconres",
  "number": 14,
- "expected_stage": "conference",
+ "expected_stage": "passed_both",
  "actions": [
   {
    "action_date": "2025-05-20",

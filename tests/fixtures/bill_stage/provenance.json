@@ -220,6 +220,39 @@
       "expected_stage": "calendared"
     },
     {
+      "file": "BILLSTATUS-119hr1114.xml",
+      "url": "https://www.govinfo.gov/bulkdata/BILLSTATUS/119/hr/BILLSTATUS-119hr1114.xml",
+      "retrieved_at": "2026-10-03T18:27:59Z",
+      "congress": 119,
+      "bill_type": "hr",
+      "number": 1114,
+      "bytes": 12401,
+      "sha256": "0c8c96f44442ab3cd56e1f6bf9bbf214fe6966e50928602d7d4bd92aa8b633ab",
+      "expected_stage": "committee"
+    },
+    {
+      "file": "BILLSTATUS-119hr8872.xml",
+      "url": "https://www.govinfo.gov/bulkdata/BILLSTATUS/119/hr/BILLSTATUS-119hr8872.xml",
+      "retrieved_at": "2026-10-03T18:28:00Z",
+      "congress": 119,
+      "bill_type": "hr",
+      "number": 8872,
+      "bytes": 25900,
+      "sha256": "230d22de1355cebe5353a908c0f711fbf1be8678039d46a6cf938323989e6992",
+      "expected_stage": "calendared"
+    },
+    {
+      "file": "BILLSTATUS-119hr744.xml",
+      "url": "https://www.govinfo.gov/bulkdata/BILLSTATUS/119/hr/BILLSTATUS-119hr744.xml",
+      "retrieved_at": "2026-10-03T18:28:01Z",
+      "congress": 119,
+      "bill_type": "hr",
+      "number": 744,
+      "bytes": 19222,
+      "sha256": "e127ecb99b0f11cf485b652e3fc2bfb0c234daa3d0a0b57f07ff9f426db128f3",
+      "expected_stage": "calendared"
+    },
+    {
       "file": "BILLSTATUS-119hr3377.xml",
       "url": "https://www.govinfo.gov/bulkdata/BILLSTATUS/119/hr/BILLSTATUS-119hr3377.xml",
       "retrieved_at": "2026-10-03T18:28:05Z",
@@ -229,6 +262,61 @@
       "bytes": 15589,
       "sha256": "55f27092a155465309e04a9c71f1cf98769624a4ffbba19e1b1b237691e69756",
       "expected_stage": "law"
+    },
+    {
+      "file": "BILLSTATUS-119s314.xml",
+      "url": "https://www.govinfo.gov/bulkdata/BILLSTATUS/119/s/BILLSTATUS-119s314.xml",
+      "retrieved_at": "2026-10-03T18:28:06Z",
+      "congress": 119,
+      "bill_type": "s",
+      "number": 314,
+      "bytes": 13065,
+      "sha256": "cc7d6171bee97e70eeaa71e634f7a431ec2fed7a48972620a004135e6101c50e",
+      "expected_stage": "calendared"
+    },
+    {
+      "file": "BILLSTATUS-119s1602.xml",
+      "url": "https://www.govinfo.gov/bulkdata/BILLSTATUS/119/s/BILLSTATUS-119s1602.xml",
+      "retrieved_at": "2026-10-03T18:28:09Z",
+      "congress": 119,
+      "bill_type": "s",
+      "number": 1602,
+      "bytes": 13674,
+      "sha256": "69489985078186a7290617e86d5e6dc081c1798def9d0ac1c9eae47ba042d868",
+      "expected_stage": "committee"
+    },
+    {
+      "file": "BILLSTATUS-117s1364.xml",
+      "url": "https://www.govinfo.gov/bulkdata/BILLSTATUS/117/s/BILLSTATUS-117s1364.xml",
+      "retrieved_at": "2026-10-03T18:28:12Z",
+      "congress": 117,
+      "bill_type": "s",
+      "number": 1364,
+      "bytes": 8452,
+      "sha256": "1240f43f0967813cbf0f4eafa7a88e151a9f9b72a191640ff7436f9b68366eb9",
+      "expected_stage": "committee"
+    },
+    {
+      "file": "BILLSTATUS-108s1781.xml",
+      "url": "https://www.govinfo.gov/bulkdata/BILLSTATUS/108/s/BILLSTATUS-108s1781.xml",
+      "retrieved_at": "2026-10-03T18:28:13Z",
+      "congress": 108,
+      "bill_type": "s",
+      "number": 1781,
+      "bytes": 14919,
+      "sha256": "eebd9ecc98339f71fe6812ab596f511e67731fe67dddad9e635bbe52deb7af90",
+      "expected_stage": "committee"
+    },
+    {
+      "file": "BILLSTATUS-118hr2640.xml",
+      "url": "https://www.govinfo.gov/bulkdata/BILLSTATUS/118/hr/BILLSTATUS-118hr2640.xml",
+      "retrieved_at": "2026-10-03T18:28:14Z",
+      "congress": 118,
+      "bill_type": "hr",
+      "number": 2640,
+      "bytes": 38157,
+      "sha256": "0bc50fb26a2e558c83dd8f5a025f0a963e5b4d8030609dd37fd1e353124348f9",
+      "expected_stage": "calendared"
     }
   ]
 }
