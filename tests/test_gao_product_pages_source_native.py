@@ -370,3 +370,32 @@ def test_acquisition_refuses_a_corpus_over_the_total_byte_bound(monkeypatch) -> 
 
     with pytest.raises(GaoProductSourceError, match="total HTML byte bound"):
         list(iter_gao_product_pages(fetch, query_scope={"productIds": product_ids}))
+
+
+# Round 5 (DRY B3): the one product-id grammar, public, so a host validates through it instead of copying it.
+def test_the_product_id_grammar_is_public_and_returns_the_id():
+    from spicy_docs.sources.gao import native
+
+    assert "gao_product_id" in native.__all__
+    assert native.gao_product_id("gao-26-107693") == "gao-26-107693"
+
+
+@pytest.mark.parametrize(
+    "value",
+    [
+        "GAO-26-107693",
+        "gao_26_107693",
+        "-gao-26",
+        "x" * 129,
+        None,
+        # Recorded, not decided: ids the GAO R package carries and gao.gov serves, which this grammar refuses.
+        "aimd-10.1.22",
+        "89545-o.m.",
+        "14508,-14803",
+    ],
+)
+def test_the_product_id_grammar_refuses_what_is_not_a_bounded_lowercase_slug(value):
+    from spicy_docs.sources.gao.native import GaoProductSourceError, gao_product_id
+
+    with pytest.raises(GaoProductSourceError):
+        gao_product_id(value)

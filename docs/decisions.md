@@ -4678,3 +4678,11 @@ positive integers, and anything that does not rebuild to itself (`119-hr-01`). O
 published `congress_bills` ids it rebuilds 421,757 and refuses exactly the 16 historical ones of
 the 6th-42nd Congresses (`41-hr-742½`, `14-hr-LXXXV`, `17-cen_doc_h-3`), which no BILLSTATUS
 document addresses.
+
+**`gao_product_id` is public; its narrowness is recorded, not decided** (round 5, DRY B3). The
+product-id grammar was private, so spicy-regs copied it character for character and two
+spicy-docs modules validated by building a URL and discarding it. `gao_product_id(value)` returns
+the id or refuses, and `files.py` and the listing reader now call it. It is narrower than what GAO
+serves: 73 ids the GAO R package carries refuse (72 with a dot, `aimd-10.1.22`, `89545-o.m.`, and
+`14508,-14803`; gao_reports, 2026-10-03), so no host should route those ids through it. Whether
+the grammar admits them is an open question.

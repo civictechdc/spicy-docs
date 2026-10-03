@@ -101,14 +101,21 @@ class GaoProductSourceError(ValueError):
 GaoProductFetch = Callable[[str], ZyteHttpResponse]
 
 
-def _product_id(value: object) -> str:
+def gao_product_id(value: object) -> str:
+    """A GAO product id as its product page spells it (``gao-26-107693``): a bounded lowercase ASCII slug, or refuse.
+
+    The one grammar for a product id; a caller validates through it rather than through a URL it then discards.
+    It is narrower than every id GAO serves: 73 ids the GAO R package carries refuse here, 72 of them with a dot
+    (``aimd-10.1.22``, ``89545-o.m.``) and one with a comma (``14508,-14803``), all live on gao.gov (gao_reports,
+    2026-10-03). Whether to admit them is recorded, not decided; until it is, such an id is not a product id here.
+    """
     if not isinstance(value, str) or len(value) > MAX_PRODUCT_ID_LENGTH or _ASCII_SLUG.fullmatch(value) is None:
         raise GaoProductSourceError("GAO product IDs must be bounded lowercase ASCII slugs")
     return value
 
 
 def gao_product_url(product_id: str) -> str:
-    return f"{SOURCE_SYSTEM_ID}/{_product_id(product_id)}"
+    return f"{SOURCE_SYSTEM_ID}/{gao_product_id(product_id)}"
 
 
 def gao_product_query_scope(value: Mapping[str, Any]) -> dict[str, Any]:
@@ -119,7 +126,7 @@ def gao_product_query_scope(value: Mapping[str, Any]) -> dict[str, Any]:
     product_ids = value.get("productIds")
     if not isinstance(product_ids, list) or not product_ids or len(product_ids) > MAX_PRODUCT_IDS:
         raise GaoProductSourceError(f"GAO product IDs must contain between 1 and {MAX_PRODUCT_IDS} members")
-    typed = [_product_id(value) for value in product_ids]
+    typed = [gao_product_id(value) for value in product_ids]
     if any(left >= right for left, right in pairwise(typed)):
         raise GaoProductSourceError("GAO product IDs must be ASCII-sorted and distinct")
     return {"productIds": typed}
@@ -175,7 +182,7 @@ def parse_gao_product_request(value: str) -> GaoProductWindow:
         or parsed.password is not None
     ):
         raise GaoProductSourceError("GAO product request URL is invalid")
-    product_id = _product_id(path[2])
+    product_id = gao_product_id(path[2])
     if gao_product_url(product_id) != value:
         raise GaoProductSourceError("GAO product request URL is not canonical")
     return GaoProductWindow(product_id=product_id)
@@ -400,7 +407,7 @@ def parse_gao_product_page_response(raw: bytes) -> Mapping[str, Any]:
         except (BadZipFile, OSError) as error:
             raise GaoProductSourceError("GAO evidence ZIP member is invalid") from error
     manifest = _decode_manifest(manifest_bytes)
-    product_id = _product_id(_manifest_value(manifest, "productId", str))
+    product_id = gao_product_id(_manifest_value(manifest, "productId", str))
     expected_url = gao_product_url(product_id)
     byte_length = _manifest_value(manifest, "byteLength", int)
     sha256 = _manifest_value(manifest, "sha256", str)
@@ -447,7 +454,7 @@ def classify_gao_product_page(value: object) -> dict[str, Any]:
     """Return one faithful, closed product-page record and reject schema drift."""
     if not isinstance(value, Mapping) or set(value) != _RECORD_FIELDS:
         raise GaoProductSourceError("GAO product-page record fields differ")
-    product_id = _product_id(value.get("productId"))
+    product_id = gao_product_id(value.get("productId"))
     expected_url = gao_product_url(product_id)
     for name in ("canonicalUrl", "requestedUrl", "resolvedUrl"):
         if value.get(name) != expected_url:
@@ -484,7 +491,7 @@ def classify_gao_product_page(value: object) -> dict[str, Any]:
 
 def source_record_id(record: Mapping[str, Any]) -> str:
     """The product ID is the source record identity."""
-    return _product_id(record.get("productId"))
+    return gao_product_id(record.get("productId"))
 
 
 def source_record(record: Mapping[str, Any], *, schema_digest: str) -> dict[str, Any]:
@@ -787,6 +794,7 @@ __all__ = [
     "GaoProductTraversalCheck",
     "classify_gao_product_page",
     "gao_product_acquisition_policy",
+    "gao_product_id",
     "gao_product_next_page_url",
     "gao_product_query_scope",
     "gao_product_records_included",

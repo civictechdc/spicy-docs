@@ -39,7 +39,7 @@ from urllib.parse import unquote
 from uuid import uuid4
 
 from spicy_docs.reading.markup import HTML_VOID_TAGS, decode_html_page, feed_html, joined_text
-from spicy_docs.sources.gao.native import GaoProductSourceError, gao_product_url
+from spicy_docs.sources.gao.native import GaoProductSourceError, gao_product_id
 from spicy_docs.transport.captured import CapturedBodyResponse
 from spicy_docs.transport.source_acquirer import SourceAcquirer, check_byte_bound, check_timing, utc_now
 
@@ -382,7 +382,7 @@ def _entry(position: int, teaser: dict) -> GaoListingEntry:
     decisions: tuple[str, ...] = ()
     if gao_numbered or major_rule:
         try:
-            gao_product_url(slug)
+            gao_product_id(slug)
         except GaoProductSourceError as error:
             raise GaoListingSourceError(f"{_LABEL} teaser {position} names no product id") from error
         product_id = slug
