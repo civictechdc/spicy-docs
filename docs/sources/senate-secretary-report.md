@@ -24,7 +24,10 @@ come directly from the independent `senate_expenditures` shaper.
 
 **GovInfo's `CDOC` collection listing**, under package ids of the form
 `GPO-CDOC-119sdoc3` — the `GPO-` prefixed reprint form, not the bare
-`CDOC-119sdoc3`. One package publishes several PDFs:
+`CDOC-119sdoc3`. `is_senate_expenditure_report(package_id, title)`
+(`sources/govinfo/senate_expenditure_reports.py`) selects a listing row by
+that prefix and the report's own title: 5 of the 291 CDOC rows walked for
+2024-01-01..2026-09-20. One package publishes several PDFs:
 
 | Link text | Locator |
 | --- | --- |

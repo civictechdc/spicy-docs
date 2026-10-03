@@ -9,7 +9,7 @@ is written because the print names no estimate key, and the join is on the bill 
 
 from __future__ import annotations
 
-from spicy_docs.schemas.tables import VALUE_KEY, Reference, Row, flag, table_contract, text
+from spicy_docs.schemas.tables import VALUE_KEY, Reference, Row, flag, json_column, table_contract, text
 
 #: Processing identity for report heading segmentation and table shaping.
 #: Hosts include it in their read checkpoint alongside the CBO reader version;
@@ -198,6 +198,7 @@ HEARING_TRANSCRIPTS = table_contract(
     "hearing_transcripts",
     references=(
         Reference(("congress", "chamber", "event_id"), "committee_meetings", ("congress", "chamber", "event_id")),
+        Reference(("congress", "chamber", "mods_event_id"), "committee_meetings", ("congress", "chamber", "event_id")),
     ),
     grain="One row per captured GovInfo hearing transcript package.",
     identity=("package_id",),
@@ -212,6 +213,11 @@ HEARING_TRANSCRIPTS = table_contract(
         ),
         # Overridden in place, so the column keeps its position for anyone
         # pinning the order; only the sentence changes.
+        "date_issued": (
+            "The date GovInfo issued the package; for CHRG packages this is the (first) held date: the summary's "
+            "dateIssued equals the MODS's first heldDate on 185 of 185 published transcripts (2026-10-03), and the "
+            "meeting's date on 117 of 117 matched to committee_meetings.  held_date states it from the MODS itself."
+        ),
         "bill_id": (
             "Always NULL here, and NULL for a stated reason: a legislative hearing is held on a *list* of "
             "bills -- twelve of them on CHRG-118hhrg56198 -- so a scalar column would have to pick one of "
@@ -227,6 +233,33 @@ HEARING_TRANSCRIPTS = table_contract(
             "which committee_meetings.event_id joins on; NULL where the hearing names none or was not looked up."
         ),
         **_BODY_COMPLETENESS_COLUMNS,
+        # Appended after the body-completeness pair, the way a hosted table
+        # takes new columns (docs/tables.md), so every column before keeps its
+        # position: what the package's own GovInfo MODS states about the hearing.
+        "witnesses_json": (
+            "Every witness the package's GovInfo MODS states, as a JSON array of its `<witness>` strings verbatim "
+            "in document order -- name, position and organization as GPO wrote them, unsplit, because the record "
+            "joins them in one string and spells them differently by chamber.  NULL where the MODS states none, "
+            "never `[]`: MODS has no element for an empty witness list, so its silence is absence.  The "
+            "Congress.gov meeting record lists no Senate witness at all, while the MODS lists them for 63 of 85 "
+            "published Senate transcripts (2026-10-03)."
+        ),
+        "held_date": (
+            "The day the hearing was held, as the package's MODS states it in `<heldDate>`; NULL where the MODS "
+            "states none.  A compiled volume states several (2 of 185 published transcripts, 2026-10-03; "
+            "CHRG-117shrg56721 states eleven) and this is the first: it dates the package, as date_issued does, "
+            "so there it is when the series began, not each session's date.  hearing_bill_links.held_date is NULL "
+            "on the same volume for a different reason: a link pairs a date with a bill, and the volume pairs none."
+        ),
+        "mods_event_id": (
+            "The committee-meeting event id the package's GovInfo MODS states in `<eventId>` (the first, where it "
+            "states several), which committee_meetings.event_id joins on with congress and chamber.  A second "
+            "publisher's statement beside event_id, never overriding it: a consumer may fall back to it where "
+            "event_id is NULL.  43 of 185 published transcripts state one, 22 where Congress.gov names none, 21 "
+            "of them Senate; where both state one they agree 21 of 21 (2026-10-03), including a misassignment "
+            "both make (CHRG-118hhrg63377 names 116369, another subcommittee's hearing that day), so agreement "
+            "is not independent confirmation."
+        ),
     },
 )
 
@@ -381,7 +414,8 @@ def shape_hearing_transcript(
 
     There is deliberately no ``bill_id`` argument: that relationship is one-to-many and ``hearing_bill_links`` hosts it,
     so this shaper cannot fill a scalar the contract says is always NULL.  ``event_id`` is the
-    ``associatedMeeting.eventId`` of the Congress.gov hearing detail record, which the package itself does not carry.
+    ``associatedMeeting.eventId`` of the Congress.gov hearing detail record; the package's own MODS statements
+    (``body.mods``: its event ids, held dates and witnesses) fill their own columns beside it and never replace it.
     """
     row = _package_row(
         body,
@@ -391,9 +425,13 @@ def shape_hearing_transcript(
         page_count=page_count,
         text_sha256=text_sha256,
     )
+    mods = body.mods
     row["event_id"] = text(event_id)
     row["body_completeness"] = text(body_completeness)
     row["text_derivation"] = text(text_derivation)
+    row["witnesses_json"] = json_column(list(mods.witnesses)) if mods.witnesses else None
+    row["held_date"] = text(mods.first_held_date)
+    row["mods_event_id"] = text(next(iter(mods.event_ids), None))
     return row
 
 

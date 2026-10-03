@@ -215,6 +215,9 @@ detail routes; its record states `associatedMeeting.eventId`, the key the
 data map's `hearing→meeting` edge resolved, and `formats[].url`, whose file
 stem is the CHRG package id. Measured once, `hearing/119/house/64431`
 (receipt `corpora/supply-2026-09-02/receipts/committee-meetings-edges-2026-09-19/`).
+`hearing_detail_event_id(records, congress=, jacket=)` reads that answer: one
+record whose jacket and Congress are the requested ones, else a refusal, and
+its `associatedMeeting.eventId`, `None` where it names no meeting.
 
 `committee-meeting` closes gap A7 (meetings, hearings and documents): its
 detail record carries `relatedItems.bills`, `hearingTranscript[].jacketNumber`,

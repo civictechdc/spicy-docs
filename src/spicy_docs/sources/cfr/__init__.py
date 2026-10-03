@@ -1,11 +1,15 @@
 """Source identities, locators and offline CFR/eCFR response validation."""
 
 from .annual import (
+    COMPOUND_PART_TITLE,
+    AnnualCfrGranuleId,
     AnnualCfrSection,
     AnnualCfrSectionNumber,
     annual_cfr_granule_token,
     annual_cfr_xml_locator,
+    compound_part,
     scan_annual_cfr_sections,
+    split_annual_cfr_granule_id,
     split_annual_cfr_section,
     validate_annual_cfr_xml,
 )
@@ -30,9 +34,11 @@ from .models import (
 )
 
 __all__ = [
+    "COMPOUND_PART_TITLE",
     "DEFAULT_MAX_BYTES",
     "MAX_CFR_BYTES",
     "AnnualCfrEdition",
+    "AnnualCfrGranuleId",
     "AnnualCfrSection",
     "AnnualCfrSectionNumber",
     "AnnualCfrSelection",
@@ -45,12 +51,14 @@ __all__ = [
     "annual_cfr_edition_locator",
     "annual_cfr_granule_token",
     "annual_cfr_xml_locator",
+    "compound_part",
     "ecfr_bulk_xml_locator",
     "ecfr_titles_locator",
     "ecfr_xml_locator",
     "parse_annual_cfr_edition",
     "parse_ecfr_titles",
     "scan_annual_cfr_sections",
+    "split_annual_cfr_granule_id",
     "split_annual_cfr_section",
     "validate_annual_cfr_xml",
     "validate_ecfr_bulk_xml",

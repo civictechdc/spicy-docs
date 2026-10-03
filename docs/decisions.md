@@ -4730,3 +4730,96 @@ package fails until its author moves the version (the derived text can change: h
 re-pins the digest as output-neutral, in the same commit. A host keys on the version, which a
 comment or rename no longer moves. The same pattern still keys the bill-family, laws and
 committee-report re-reads on the whole package's code (`spicy_docs_code()` in spicy-regs).
+
+## Hearing transcripts carry what their MODS states
+
+Unreleased, 2026-10-03; the owner approved the contract addition (round 5 of the MCP persona tests,
+`corpora/mcp-chaos-2026-10-02/round5/`: scout D's `phase2-spicydocs.md`, `audit-marguerite.md`,
+`phase3-review.md`). `hearing_transcripts.event_id` came only from the Congress.gov hearing record's
+`associatedMeeting`, and witnesses only from Congress.gov's meeting record, which lists none for any
+Senate meeting; the package MODS the body acquirer already fetches states both, and the reader read
+neither. `PackageModsIdentity` gains `event_ids`, `witnesses` and `subcommittees`, read from the root
+and then each constituent, since a hearing published as granules states them only there.
+`hearing_transcripts` appends `witnesses_json`, `held_date` and `mods_event_id` after every existing
+column. `event_id` stays the Congress.gov statement and `mods_event_id` sits beside it with its own
+reference to `committee_meetings`, so a consumer can fall back without a publisher statement being
+overridden. **A witness list the MODS does not state is NULL, never `[]`** (owner decision 4: a
+publisher-absent list is NULL, a stated-empty one `[]`); MODS has no element for an empty list, so
+the column is never `[]`. `held_date` is the first `heldDate` (owner decision), where
+`hearing_bill_links.held_date` stays NULL on a compiled volume because no date pairs with a bill.
+`date_issued` keeps its position and states what it is for CHRG: the summary's `dateIssued`
+equals the MODS's first `heldDate` on 185 of 185. Re-measured with this reader over the 185
+retained MODS (receipt `round5/impl-E/hearings/`): 43 state an event id (22 where Congress.gov names
+none, 21 Senate; 21 of 21 agree where both state one, including 63377 → 116369, which both
+publishers misassign); 42 of those name a held meeting whose Eastern date is the held date; 150
+state witnesses, 63 of 85 Senate; the subcommittee check flags exactly 63377 → 116369. No
+subcommittee column was added: the reader exposes it, and the check belongs where the two tables
+meet.
+
+## CBO's feed items are a table
+
+Unreleased, 2026-10-03; the owner approved the table (round 5 decision 8; scout C's `lucia` section
+of `phase2-transforms.md`, `audit-lucia.md`). `cbo_cost_estimates` is one row per bill and
+publication, so a feed item that names no bill -- the House's weekly "Legislation considered under
+suspension" notices, reconciliation titles, a continuing appropriations act -- had no row, and the
+count `cbo_feed_bills` kept of them was dropped before any host saw it. `cbo_feed_items` is the
+feed itself: one row per item, keyed on `publication_id` (unique over the 15,156 items of the
+108th-119th feeds), with its Congress, `pub_date` in the estimate table's spelling, title, link,
+description, `Bill_Number` as stated (`""` for the empty element every blank item carries) and the
+feed it was read from. It is the whole feed rather than the bill-less items alone, so its meaning
+does not depend on this package's bill rules: a reader anti-joins `cbo_cost_estimates` on
+`publication_id` to find what has no estimate row. `build_cbo_feed_cost_estimates` shapes it in the
+same pass, from the parser that already reads the feed; an undated item is refused from both
+tables. Over the feeds of 2026-10-03 with no laws map: 15,156 rows, 361 without an estimate row
+(352 naming no bill, 9 refused by name), 53 in the 119th (48 suspension notices), 23 dated 2026
+(receipt `round5/impl-E/cbo/`). The `unnamed` journal count the round's scout proposed is not
+added: the rows replace it.
+
+## A GAO product page that states no topic is admitted with a null topic
+
+2026-10-03; the owner chose this over a hand-entered repair (round 5, `audit-petra.md`; receipt
+`round5/impl-E/gao/`). The product-page release refused a page with no topic field ("a missing topic is a
+refusal"), and `product_metadata` reads only a page the release admitted, so GAO's five Bid Protest
+Annual Reports for FY2021-FY2025 could reach no table: all five state no topic field at all, and print
+their date unlabeled in the publication block. The rule now separates two silences. A page with **no**
+topic field whose one publication block states one readable date is admitted with `publisherTopic` NULL,
+the publisher's own statement that it assigns none (raw schema `gao-product-page-raw` 1.1, acquisition
+policy 1.2); an empty or repeated topic field, or a topic-less page without such a date, still refuses,
+because then the silence may be a damaged page. `native.publication_date` is the one date rule, for the
+gate and for `product_metadata`: the labeled `Published: Mon D, YYYY.` as before, or else a block stating
+exactly its own product number and one bare date, and never a month without a day. spicy-docs now states
+the metadata rule, `PRODUCT_PAGE_METADATA_RULE = gao-qualified-page-heading-publication-block/2`, which
+spicy-regs wrote by hand as `/1`. Replayed over the 47 topic-bearing pages retained on 2026-08-22, every
+topic, title, date and PDF reads as before; the five read their titles, dates and PDFs. A release
+published under schema 1.0 and policy 1.1 names that rule, not this one.
+
+## The CFR id grammar ships with its builder
+
+2026-10-03, round 5's DRY review (`phase2-dry.md` X3): spicy-docs built annual CFR package ids and granule
+tokens and exported no way to read them back, so spicy-regs parsed them with ten patterns of its own, and the
+`cfr_section` key was spelled in two places. The patterns move here unchanged in meaning:
+`AnnualCfrSelection.from_package_id` beside `package_id`, `split_annual_cfr_granule_id`, `compound_part`
+(on the same part unit `_PART_NUMBER` is built from) and `citation_grammar.cfr_key`. Every builder now has its
+inverse with a round-trip test, and a test holds the `cfr_section` rule's inline key to `cfr_key` until
+that rule calls it. Equivalence was measured against spicy-regs' own code (cf1863f) over all 322,378 live
+`cfr_sections` rows (generation `eab08a3f…`): every compared field equal, Title 41's compound parts too
+(1,287 rows compounded by both). spicy-regs deletes its patterns at adoption.
+
+## A comment lists every attachment its record lists
+
+2026-10-03, the owner's rule that readers take the publisher's statement whole (round 5, `audit-oyelaran`).
+The comment extract kept only attachments with a `fileUrl` and wrote NULL when none remained, so a
+withheld attachment (`fileFormats` null, `restrictReasonType` Copyrighted) vanished: on
+EPA-HQ-OW-2022-0114, 58 entries on 16 records, and -1540, whose one attachment is copyrighted, read
+NULL as if it had none. `attachments_json` now keeps every entry in the record's order, `formats` NULL
+where no `fileFormats` is stated, `url` NULL where a rendition gives no `fileUrl`, and the restriction
+under the publisher's keys only where stated, so an unrestricted entry keeps its exact spelling: over the
+1,629 retained details of that docket, 405 records with attachments are byte-identical and exactly the 16
+change (receipt `round5/impl-E/comments-*.jsonl`). NULL is a record with no `included` set and `[]` a
+stated empty one, the convention the absent-list decision set. The public-comments reader lists a
+restricted entry with no rendition instead of diagnosing it malformed; no published row held one before,
+so no outcome under policy 1.2 moves. **Backfill:** the comment fill writes only cells the catalog holds as
+NULL, and its retained re-read parts carry the old extract's value, so a re-read under this wheel fills a
+record like -1540 (NULL today) and cannot correct the other 15, whose truncated lists are non-NULL; those
+need an overwrite rule the fill does not have, or a source `modify_date` change.
+

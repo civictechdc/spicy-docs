@@ -42,7 +42,7 @@ from __future__ import annotations
 
 import math
 import re
-from collections.abc import Callable, Hashable, Iterator, Mapping
+from collections.abc import Callable, Hashable, Iterator, Mapping, Sequence
 from dataclasses import dataclass
 from datetime import date, datetime, time, timedelta
 from typing import TYPE_CHECKING, Any, Literal
@@ -737,6 +737,24 @@ def list_route_url(
     path = _route_path(route, values)
     query = _query(from_datetime=from_datetime, to_datetime=to_datetime, limit=limit, sort=sort)
     return f"{API}/{path}?{urlencode(query)}"
+
+
+def hearing_detail_event_id(records: Sequence[Mapping[str, Any]], *, congress: object, jacket: object) -> str | None:
+    """The committee-meeting event id one ``hearing-detail`` answer names as its ``associatedMeeting``, or ``None``.
+
+    The answer is read only as the hearing asked for: exactly one record, whose ``jacketNumber`` and ``congress`` are
+    the requested ones (as integers, since the package id spells a jacket with its leading zeros), else
+    :class:`PagedJsonSourceError`. ``None`` means the record names no meeting, a different answer from a refusal.
+    The ``hearing_transcripts.event_id`` read; spicy-regs held it until 2026-10-03.
+    """
+    if len(records) != 1:
+        raise PagedJsonSourceError(f"hearing-detail answered {len(records)} records, not one")
+    record = records[0]
+    if str(record.get("jacketNumber")) != str(int(str(jacket))) or str(record.get("congress")) != str(congress):
+        raise PagedJsonSourceError("hearing-detail identity differs from the requested jacket")
+    meeting = record.get("associatedMeeting")
+    event_id = meeting.get("eventId") if isinstance(meeting, Mapping) else None
+    return None if event_id is None else str(event_id)
 
 
 def _required_sort(sort: object) -> ListSort:

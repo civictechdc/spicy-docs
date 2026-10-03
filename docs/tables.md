@@ -49,6 +49,7 @@ column are the contract's.
 | `bill_publisher_summaries` | One row per CRS summary the publisher states on a bill, at the version and action it describes. | `bill_id`, `summary_version_code`, `action_date` | `update_date` | `interpretation.bill_family` |
 | `bill_cosponsors` | One cosponsor occurrence in one retained BILLSTATUS observation. | `bill_id`, `input_sha256`, `cosponsor_index` | none | `interpretation.bill_family` |
 | `cbo_cost_estimates` | One row per bill and CBO publication a source names as a cost estimate of it: the bill's own BILLSTATUS document or CBO's per-Congress feed, read for every Congress and merged, the bill's own record winning where both name one bill and publication. | `bill_id`, `publication_id` | `pub_date` | `interpretation.bill_family` |
+| `cbo_feed_items` | One row per item of CBO's keyless per-Congress cost-estimate feed, as CBO lists it, whether or not the item names a bill. | `publication_id` | `pub_date` | `interpretation.bill_family` |
 | `bill_versions` | One row per printing of a bill, per source that supplied it. | `bill_id`, `version_code`, `source` | `version_date` | `interpretation.bill_family` |
 | `bill_sections` | One row per content-bearing node of one bill version, in document order. | `bill_id`, `version_code`, `source`, `seq` | `version_date` | `interpretation.bill_family` |
 | `section_diffs` | One row per compared pair of consecutive printings of one bill. | `bill_id`, `from_version_code`, `from_source`, `to_version_code`, `to_source` | `to_version_date` | `interpretation.bill_family` |
@@ -424,6 +425,13 @@ column.
   publisher's notice that the document is only in the PDF, `pdf_extracted` for
   text from a PDF, `not_flagged` otherwise; no value asserts completeness) and
   `text_derivation`, the named derivation behind `text_sha256`.
+  `hearing_transcripts` then appends what the package's own MODS states about
+  the hearing, read from the MODS the body acquirer already fetched:
+  `witnesses_json` (each `<witness>` verbatim; NULL, never `[]`, where it
+  states none), `held_date` (the first `<heldDate>`) and `mods_event_id` (the
+  `<eventId>`, a second reference to `committee_meetings` beside `event_id`,
+  which it never overrides)
+  ([decision](decisions.md#hearing-transcripts-carry-what-their-mods-states)).
 - **`record_issues`** is keyed `(volume, issue)` and doubles as the
   legislative-day calendar: `chambers` is derived from the detail's section
   names by the map's rule (`House Section`, `Senate Section`), and
@@ -1000,6 +1008,21 @@ is a new table rather than columns appended to `congress_bills`.
   shortfall is structural, since 155 of 395 scored Senate bills were reported
   without a written report. `WHERE report_citation_count = 0` selects bills for which this
   BILLSTATUS capture names no report; it does not prove no CRPT package exists.
+
+**`cbo_feed_items` is the feed itself.** The estimate table's grain is a bill
+and a publication, so an item that names no bill has no row there: the House's
+weekly "Legislation considered under suspension" notices, reconciliation
+titles, a continuing appropriations act. `build_cbo_feed_cost_estimates` now
+shapes every item in the same pass, keyed on `publication_id` (no publication
+is listed twice across the 15,156 items of the 108th-119th feeds), with the
+item's `Bill_Number` exactly as stated, `""` where the element is empty, and the
+feed it came from. A reader finds what has no estimate row by the anti-join on
+`publication_id`: 361 items over the 108th-119th (2026-10-03), 352 naming no
+bill and 9 the family pass refused by name; 53 of the 119th's, 48 of them
+suspension notices and 23 dated 2026
+([decision](decisions.md#cbos-feed-items-are-a-table)). The feed states which
+bills a suspension notice covers only in the walled document, so the row
+cannot say.
 
 **`committee_reports` carries the letter.** A report reprints the CBO letter
 verbatim when its cover carries the statutory recital, and thirteen appended

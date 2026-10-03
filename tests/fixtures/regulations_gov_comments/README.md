@@ -43,3 +43,20 @@ ETL manifest listed (plan `2e9c995713c0f403-s2`, 2026-09-28). For each attribute
 the thin table does not map, it lists the rows that state it (non-null) and its
 exact number of distinct values. `test_comment_attributes` holds
 `comment_attributes`' columns and `COMMENT_ATTRIBUTES_LEFT_OUT` to it.
+
+## Withheld attachments
+
+Two complete Mirrulations comment objects from the same PFAS docket, retained
+2026-09-28 under `mcp-chaos-2026-09-28/audit-scratch-rerun-dana/mirr_all/` and
+copied byte-for-byte; each object's MD5 equals the S3 ETag of its key under
+`s3://mirrulations/raw-data/EPA/EPA-HQ-OW-2022-0114/text-EPA-HQ-OW-2022-0114/comments/`
+(HEAD, 2026-10-03).
+
+| File | Last-Modified | ETag | SHA-256 |
+| --- | --- | --- | --- |
+| `EPA-HQ-OW-2022-0114-1540.source.json` | 2025-04-13 20:20:16Z | `df75de8d6e190fda6ad357b815e93c0a` | `74d7db832b389f5be680829f253716f51b98e74ef92c1e9a8af65aa2a9f0fbf0` |
+| `EPA-HQ-OW-2022-0114-1725.source.json` | 2025-04-13 20:20:22Z | `b05014efdba420d9a3fed2b080ccee52` | `d72e6bb9109f471e537a6c952a67b41c9e52e9245ed54c121bad5c8c1b4c1cf2` |
+
+-1540 lists one attachment, `Copyrighted`, with `fileFormats` null; -1725 lists
+one downloadable attachment (two renditions) and three `Copyrighted` ones.
+

@@ -536,6 +536,10 @@ def _attachment_groups(record: Mapping[str, Any]) -> tuple[list[dict[str, Any]],
     groups: list[dict[str, Any]] = []
     for index, item in enumerate(parsed):
         formats = item.get("formats") if isinstance(item, Mapping) else None
+        if isinstance(item, Mapping) and formats is None and item.get("restrictReasonType") is not None:
+            # A restricted attachment (Copyrighted) states no file: listed, with nothing to fetch, not malformed.
+            groups.append({"index": index, "formats": []})
+            continue
         if not isinstance(item, Mapping) or not isinstance(formats, list):
             diagnostics.append(
                 {

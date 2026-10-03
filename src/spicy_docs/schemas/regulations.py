@@ -37,21 +37,37 @@ def _stated_count(value: object) -> int | None:
     return value
 
 
+#: An attachment's restriction as the record states it, carried under the publisher's own keys and only when stated,
+#: so an unrestricted attachment's entry keeps the spelling it always had.
+_RESTRICTIONS = ("restrictReasonType", "restrictReason")
+
+
+def _comment_attachment(attrs: dict) -> dict:
+    """One attachment the record lists, as listed: a restricted one (``Copyrighted``) offers no file and is kept.
+
+    ``formats`` is NULL where the record states no ``fileFormats`` (every restricted attachment measured: 58 on
+    EPA-HQ-OW-2022-0114), and a rendition with no ``fileUrl`` keeps its place with ``url`` NULL.
+    """
+    stated = attrs.get("fileFormats")
+    entry = {
+        "title": attrs.get("title", ""),
+        "formats": None
+        if stated is None
+        else [{"url": f.get("fileUrl") or None, "format": f.get("format"), "size": f.get("size")} for f in stated],
+    }
+    entry.update({key: attrs[key] for key in _RESTRICTIONS if attrs.get(key) is not None})
+    return entry
+
+
 def _extract_comment(d: dict) -> dict:
     attrs = d.get("data", {}).get("attributes", {})
-
-    # Build compact attachments JSON from the included array
-    attachments = []
-    for inc in d.get("included", []):
-        if inc.get("type") == "attachments":
-            inc_attrs = inc.get("attributes", {})
-            formats = [
-                {"url": f["fileUrl"], "format": f.get("format"), "size": f.get("size")}
-                for f in inc_attrs.get("fileFormats") or []
-                if f.get("fileUrl")
-            ]
-            if formats:
-                attachments.append({"title": inc_attrs.get("title", ""), "formats": formats})
+    # NULL where the record states no ``included`` set, ``[]`` where it states one with no attachment.
+    included = d.get("included")
+    attachments = (
+        None
+        if included is None
+        else [_comment_attachment(inc.get("attributes", {})) for inc in included if inc.get("type") == "attachments"]
+    )
 
     return {
         "comment_id": d.get("data", {}).get("id"),
@@ -73,7 +89,7 @@ def _extract_comment(d: dict) -> dict:
         "posted_date": attrs.get("postedDate"),
         "modify_date": attrs.get("modifyDate"),
         "receive_date": attrs.get("receiveDate"),
-        "attachments_json": json_dumps(attachments) if attachments else None,
+        "attachments_json": None if attachments is None else json_dumps(attachments),
         # Left None here; filled downstream. The run-pipeline ETL (which stays in
         # spicy-regs) fills it inline from Mirrulations' pre-extracted text
         # (transforms.EnrichCommentText), with the PDF text-extraction step
@@ -323,8 +339,12 @@ COMMENTS = table_contract(
         "modify_date": "When the publisher last modified the comment, an ISO 8601 UTC instant.",
         "receive_date": "When the agency received the comment, an ISO 8601 UTC instant.",
         "attachments_json": (
-            "Each attached file's title and renditions, a JSON array of `title` and `formats` objects; NULL when "
-            "there are none."
+            "Every attachment the record lists, in its order, as a JSON array of objects: `title`, `formats` (each "
+            "rendition's `url`, `format` and `size`; `url` NULL where the record gives no fileUrl, `formats` NULL "
+            "where it states no fileFormats) and, only where stated, `restrictReasonType` and `restrictReason`: a "
+            "Copyrighted attachment offers no file but is listed.  NULL where the record states no attachment set, "
+            "`[]` where it states an empty one.  A row read before 2026-10-03 lacks the attachments with no file "
+            "(58 on 16 records of EPA-HQ-OW-2022-0114) and is NULL where only those were listed, until re-read."
         ),
         "text_content": (
             "Text of the attachments, from Mirrulations' own extraction where it has one, else the host's PDF step; "

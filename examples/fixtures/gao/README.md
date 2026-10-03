@@ -9,7 +9,7 @@ digest, and its blob store retains the accepted evidence ZIP or refused HTML.
 | --- | --- | --- |
 | `matching.html` | One topic field says `Information Security` at `/topics/information-security` | Publish that literal topic. |
 | `unexpected.html` | One topic field says `Agency Operations` at `/topics/agency-operations` | Publish that literal topic too; there is no allowed-topic list. |
-| `missing.html` | A navigation topic exists, but the publisher topic field is absent | Refuse the collection and retain the bounded response for diagnosis. |
+| `missing.html` | A navigation topic exists, but the publisher topic field is absent and no publication block states a date | Refuse the collection and retain the bounded response for diagnosis. |
 
 “Matching” and “unexpected” are relative to this example's `Information Security`
 label. They are fixture names, not source classifications or selection rules.

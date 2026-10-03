@@ -21,7 +21,8 @@ _GRANULE_FOLD = str.maketrans("—–.", "---")
 # `\s*` admits headings that begin with a newline (12 CFR 326). Matching before
 # any dash folding keeps `PART 8—4-H CLUB` at 8 and `PART 124—8(a)` at 124;
 # `-(?=[A-Za-z])` ends `PART 1-POSTAL POLICY` at 1 and keeps compound `50-201`.
-_PART_NUMBER = r"[0-9]+[A-Za-z]?(?:-[0-9]+[A-Za-z]?)*"
+_PART_UNIT = r"[0-9]+[A-Za-z]?"
+_PART_NUMBER = rf"{_PART_UNIT}(?:-{_PART_UNIT})*"
 _HEADINGS = {
     tag: re.compile(rf"\s*{tag}\s+({_PART_NUMBER})(?=[—–\s]|-(?=[A-Za-z])|$)", re.IGNORECASE)
     for tag in ("PART", "SUBPART")
@@ -41,11 +42,89 @@ def annual_cfr_granule_token(number: str) -> str:
     return _GRANULE_DROP.sub("", number).translate(_GRANULE_FOLD)
 
 
+# A granule id is its package id plus tokens: `CFR-2024-title48-vol5-chap7-appA`, `…-part700`, `…-sec60-1`. Read
+# here rather than by each host (spicy-regs held these ten patterns until 2026-10-03), each exactly as it was:
+# letter suffixes stay in a part (Part 1203a is not 1203); `-idN` is GovInfo's duplicate suffix (`sec849-504-id915`
+# is printed section 849-504); `app`/`toc` after a section token (`sec746-10-app1`, `sec1002-31-toc-id1699`) is an
+# attachment of that section, not a section.
+_EDITION = re.compile(r"CFR-(\d{4})")
+_TITLE_TOKEN = re.compile(r"title(\d+)")
+_PART_TOKEN = re.compile(r"part(\d+[A-Za-z]*)")
+_SECTION_REST = re.compile(r"sec([\w.-]+)")
+_ATTACHED = re.compile(r"^(\d+[A-Za-z]*)-(.+-(?:app|toc).*)$")
+_HOST = re.compile(r"^(.+?)-(?:app|toc)")
+_SECTION_TOKEN = re.compile(r"-sec(.+?)(?:-id\d+)?$")
+_PART_GRANULE = re.compile(r"-part(\d+[A-Za-z]*)(?:-id\d+)?$")
+#: Title 41 numbers parts by chapter and part (60-1, 60-2), and its part granule ids keep only the chapter
+#: (``part60``, ``part60-id334``): the part survives as the heading's leading ``N-`` ("2-AFFIRMATIVE ACTION
+#: PROGRAMS" is Part 60-2). No other title numbers parts so; elsewhere that heading shape is prose (7 CFR 8 "4-H
+#: CLUB NAME AND EMBLEM", 31 CFR 82 "5-CENT AND ONE-CENT COIN REGULATIONS"). Compared with a granule's title token.
+COMPOUND_PART_TITLE = "41"
+_COMPOUND_HEADING = re.compile(rf"^({_PART_UNIT})-")
+
+
+@dataclass(frozen=True, slots=True)
+class AnnualCfrGranuleId:
+    """What a GovInfo annual CFR granule id spells, token by token; never where a section sits.
+
+    ``edition_year`` and ``title`` come from the package id where one is given, else the granule id. ``part`` is the
+    ``part`` token, or, for an appendix or TOC of a section where no part token is spelled (``sec746-10-app1``), the
+    section token's leading number. ``section`` is the rest of the ``sec`` token as spelled, ``-idN`` included, or that
+    attachment's remainder (``10-app1``). Neither establishes a plain section's enclosing part: the volume scan does
+    (``scan_annual_cfr_sections``), keyed by ``section_token``, the ``sec`` token less ``-idN``. ``host_section`` is
+    the section an appendix or TOC token attaches to (``746-10``), and ``part_granule`` the part a part granule's own
+    id names (``part60``, ``part60-id334``; not ``part60-id334-subpartA``).
+    """
+
+    edition_year: str | None
+    title: str | None
+    part: str | None
+    section: str | None
+    section_token: str | None
+    host_section: str | None
+    part_granule: str | None
+
+
+def _first(pattern: re.Pattern[str], text: str | None) -> str | None:
+    match = pattern.search(text) if text else None
+    return match[1] if match else None
+
+
+def split_annual_cfr_granule_id(granule_id: str, *, package_id: str | None = None) -> AnnualCfrGranuleId:
+    """Read one granule id's tokens (see :class:`AnnualCfrGranuleId`); linear in the id."""
+    stated = package_id or granule_id
+    part = _first(_PART_TOKEN, granule_id)
+    section = _first(_SECTION_REST, granule_id)
+    attached = _ATTACHED.match(section) if part is None and section is not None else None
+    if attached:
+        part, section = attached[1], attached[2]
+    token = _first(_SECTION_TOKEN, granule_id)
+    host = _HOST.match(token) if token else None
+    return AnnualCfrGranuleId(
+        edition_year=_first(_EDITION, stated),
+        title=_first(_TITLE_TOKEN, stated),
+        part=part,
+        section=section,
+        section_token=token,
+        host_section=host[1] if host else None,
+        part_granule=_first(_PART_GRANULE, granule_id),
+    )
+
+
+def compound_part(chapter: str, heading: str | None) -> str | None:
+    """A Title 41 part as its part granule states it: chapter ``60`` and heading "2-AFFIRMATIVE ..." are ``60-2``.
+
+    ``None`` where the heading leads with no part number (the "Reserved" part granules), which names no part.
+    """
+    number = _COMPOUND_HEADING.match(heading or "")
+    return f"{chapter}-{number[1]}" if number else None
+
+
 def annual_cfr_xml_locator(identity: AnnualCfrSelection) -> str:
     """Name the requested edition; older printed revision dates may remain inside."""
     if not isinstance(identity, AnnualCfrSelection):
         raise CfrSourceError("identity must be an AnnualCfrSelection")
-    package = f"CFR-{identity.year}-title{identity.title}-vol{identity.volume}"
+    package = identity.package_id
     if identity.section is not None:
         granule = package + "-sec" + annual_cfr_granule_token(identity.section)
         return f"https://www.govinfo.gov/content/pkg/{package}/xml/{granule}.xml"

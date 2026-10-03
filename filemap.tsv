@@ -371,6 +371,7 @@ src/spicy_docs/sources/govinfo/error_page.py	The one GovInfo error page and its 
 src/spicy_docs/sources/govinfo/law_text.py	Read native sections from retained, identity-validated public/private-law USLM.	src
 src/spicy_docs/sources/govinfo/mods.py	Map MODS records without narrowing the publisher's vocabulary or date syntax.	src
 src/spicy_docs/sources/govinfo/premis.py	Literal GovInfo PREMIS 2 preservation metadata, including files without fixity.	src
+src/spicy_docs/sources/govinfo/senate_expenditure_reports.py	Which GovInfo CDOC package is the Secretary of the Senate's semiannual expenditure report.	src
 src/spicy_docs/sources/govinfo/uslm.py	Explicit GovInfo USLM sources: public and private laws (PLAW) and statute compilations (COMPS).	src
 src/spicy_docs/sources/govinfo/uslm_acquisition.py	Acquire explicit GovInfo USLM sources with exact bytes and bounded HTTP evidence.	src
 src/spicy_docs/sources/lda.py	Senate Lobbying Disclosure Act filings from lda.gov, page by page with exact evidence.	src
@@ -497,6 +498,7 @@ tests/test_cfr_acquisition.py	CFR source requests preserve exact responses, boun
 tests/test_cfr_agencies.py	Source values survive without census, identifier or legal policy.	test
 tests/test_cfr_capture_example.py	The runnable capture example retains exact bytes and truthful failure evidence.	test
 tests/test_cfr_edition.py	Publisher flags classify editions; body dates cannot establish cover-only status.	test
+tests/test_cfr_granule_ids.py	GovInfo's annual CFR package and granule ids read back by the grammar that builds them, and one CFR key spelling.	test
 tests/test_cfr_section_ancestry.py	Annual CFR sections take their part from the enclosing PART heading, never the number or granule id.	test
 tests/test_cfr_sources.py	CFR request locators and response checks retain source dates and refuse false identity.	test
 tests/test_cfr_subject_index.py	CFR subject-index HTML: literal source markup, anomalies and original-byte positions.	test
@@ -507,6 +509,7 @@ tests/test_citation_context_qualification.py	Retained historical context and exp
 tests/test_citation_grammar.py	The single citation grammar, and the two defects the port fixed.	test
 tests/test_citations.py	The citation rules and the two activity reports they are pinned on.	test
 tests/test_cli_list_pages.py	One command walks any registered list route: exact page blobs, receipt rows, and refusals that exit non-zero.	test
+tests/test_comment_attachments.py	Every attachment a comment's record lists reaches attachments_json, a restricted one with no file included.	test
 tests/test_comment_attributes.py	comment_attributes: document_attributes' rules applied to comments, less the owner's email, phone and fax ruling.	test
 tests/test_comment_reference_projection.py	Native parent-document evidence stays distinct from docket and object IDs.	test
 tests/test_comment_submitter_projection.py	The agency's submitter class and campaign count reach the comments table as stated.	test
@@ -615,6 +618,8 @@ tests/test_govinfo_resolve_unmatched.py	The keyed diagnostic records evidence wi
 tests/test_govinfo_uslm.py	USLM requests and response checks prove native identity and keep publisher spellings.	test
 tests/test_hearing_bill_links.py	The two hearing-to-bill link rules, over the records the measurement retained.	test
 tests/test_hearing_dates_repair.py	Native date conservation and bounded historical package grammar.	test
+tests/test_hearing_detail_and_report_selection.py	Two publisher-record reads a host used to restate: a hearing's meeting event id, and the Senate's expenditure report.	test
+tests/test_hearing_transcripts.py	A hearing transcript row carries what the package's own MODS states about the hearing: event id, held date, witnesses.	test
 tests/test_identifier_shapes.py	Catalog identifier shapes, each rule pinned by the case that bought it.	test
 tests/test_image_header.py	Image-header parsing from the leading bytes: format and dimensions.	test
 tests/test_inspectors_general.py	Retained community IG metadata keeps source fields separate from archive paths.	test

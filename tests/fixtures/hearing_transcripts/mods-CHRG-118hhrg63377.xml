@@ -1,0 +1,1032 @@
+<mods xmlns:xlink="http://www.w3.org/1999/xlink" xmlns:exslt="http://exslt.org/common" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns="http://www.loc.gov/mods/v3" version="3.3" xsi:schemaLocation="http://www.loc.gov/mods/v3 http://www.loc.gov/standards/mods/v3/mods-3-3.xsd" ID="P0b002ee1e8639d73">
+    <name type="corporate">
+         <namePart>United States Government Publishing Office</namePart>
+         <role>
+              <roleTerm authority="marcrelator" type="text">publisher</roleTerm>
+              <roleTerm authority="marcrelator" type="code">pbl</roleTerm>
+        </role>
+         <role>
+              <roleTerm authority="marcrelator" type="text">distributor</roleTerm>
+              <roleTerm authority="marcrelator" type="code">dst</roleTerm>
+        </role>
+    </name>
+    <name type="corporate">
+         <namePart>United States</namePart>
+         <namePart>Congress</namePart>
+         <namePart>House of Representatives</namePart>
+         <role>
+              <roleTerm authority="marcrelator" type="text">author</roleTerm>
+              <roleTerm authority="marcrelator" type="code">aut</roleTerm>
+        </role>
+         <description>Government Organization</description>
+    </name>
+    <typeOfResource>text</typeOfResource>
+    <genre authority="marcgt">government publication</genre>
+    <language>
+         <languageTerm type="code" authority="iso639-2b">eng</languageTerm>
+    </language>
+    <extension>
+         <collectionCode>CHRG</collectionCode>
+         <category>Congressional Committee Materials</category>
+         <waisDatabaseName>118_house_hearings</waisDatabaseName>
+         <branch>legislative</branch>
+         <dateIngested>2026-09-21</dateIngested>
+    </extension>
+    <titleInfo>
+         <title>LIGHTS, CAMERA, SUBSCRIPTIONS: STATE OF THE VIDEO MARKETPLACE</title>
+    </titleInfo>
+    <titleInfo type="alternative"></titleInfo>
+    <location>
+         <url displayLabel="Content Detail" access="object in context">https://www.govinfo.gov/app/details/CHRG-118hhrg63377</url>
+         <url displayLabel="HTML rendition" access="raw object">https://www.govinfo.gov/content/pkg/CHRG-118hhrg63377/html/CHRG-118hhrg63377.htm</url>
+         <url displayLabel="PDF rendition" access="raw object">https://www.govinfo.gov/content/pkg/CHRG-118hhrg63377/pdf/CHRG-118hhrg63377.pdf</url>
+    </location>
+    <originInfo>
+         <publisher>U.S. Government Publishing Office</publisher>
+         <dateIssued encoding="w3cdtf">2023-09-13</dateIssued>
+         <issuance>monographic</issuance>
+    </originInfo>
+    <physicalDescription>
+         <note type="source content type">deposited</note>
+         <digitalOrigin>born digital</digitalOrigin>
+         <extent>221 digital object pages</extent>
+    </physicalDescription>
+    <classification authority="sudocs">Y 4.C 73/8:</classification>
+    <identifier type="uri">https://www.govinfo.gov/app/details/CHRG-118hhrg63377</identifier>
+    <identifier type="local">P0b002ee1e8639d73</identifier>
+    <identifier type="former package identifier">f:63377.txt</identifier>
+    <recordInfo>
+         <recordContentSource authority="marcorg">DGPO</recordContentSource>
+         <recordCreationDate encoding="w3cdtf">2026-09-21</recordCreationDate>
+         <recordChangeDate encoding="w3cdtf">2026-09-21</recordChangeDate>
+         <recordIdentifier source="DGPO">CHRG-118hhrg63377</recordIdentifier>
+         <recordOrigin>machine generated</recordOrigin>
+         <languageOfCataloging>
+              <languageTerm type="code" authority="iso639-2b">eng</languageTerm>
+        </languageOfCataloging>
+    </recordInfo>
+    <accessCondition type="GPO scope determination">fdlp</accessCondition>
+    <extension>
+         <docClass>HHRG</docClass>
+         <accessId>CHRG-118hhrg63377</accessId>
+         <type>G</type>
+         <chamber>HOUSE</chamber>
+         <congress years="2023-2024">118</congress>
+         <session>1</session>
+         <heldDate>2023-09-13</heldDate>
+         <preferredCitation>Serial No. 118-62</preferredCitation>
+    </extension>
+    <extension>
+         <searchTitle>LIGHTS, CAMERA, SUBSCRIPTIONS: STATE OF THE VIDEO MARKETPLACE</searchTitle>
+         <granuleClass>OTHERPART</granuleClass>
+         <accessId>CHRG-118hhrg63377</accessId>
+         <graphicsInPDF>true</graphicsInPDF>
+         <witness>Curtis Legeyt, President and CEO, National Association of Broadcasters</witness>
+         <witness>Grant B. Spellmeyer, President and CEO, America&apos;s Communications Association--ACA Connects</witness>
+         <witness>David Gandler, Board Member and CEO, Fubotv INC</witness>
+         <witness>Jonathan Schwantes, Senior Policy Counsel and Manager of Special Projects, Consumer Reports</witness>
+         <isAppropriation>false</isAppropriation>
+         <congSerial chamber="H" congress="118" number="62"></congSerial>
+         <jacketId>63-377</jacketId>
+         <congCommittee authorityId="hsif00" chamber="H" congress="118" type="S">
+                                    
+              <name type="authority-standard">Committee on Energy and Commerce</name>
+                                    
+              <name type="authority-short">Energy and Commerce</name>
+                                    
+              <subCommittee>
+                                            
+                   <name type="parsed">Subcommittee on Communications and Technology</name>
+                                        
+            </subCommittee>
+                                
+        </congCommittee>
+         <eventId>116369</eventId>
+         <videoUrl>https://www.youtube.com/embed/sa8wplVa-tc?enablejsapi=1&amp;rel=0</videoUrl>
+         <congMember bioGuideId="A000372" chamber="H" congress="118" party="R" role="COMMMEMBER" state="GA">
+                                    
+              <name type="parsed">RICK W. ALLEN of Georgia</name>
+                                    
+              <name type="authority-fnf">Rick W. Allen</name>
+                                    
+              <name type="authority-lnf">Allen, Rick W.</name>
+                                    
+              <name type="authority-other">Rick Allen</name>
+                                
+        </congMember>
+         <congMember bioGuideId="A000377" chamber="H" congress="118" party="R" role="COMMMEMBER" state="ND">
+                                    
+              <name type="parsed">KELLY ARMSTRONG of North Dakota</name>
+                                    
+              <name type="authority-fnf">Kelly Armstrong</name>
+                                    
+              <name type="authority-lnf">Armstrong, Kelly</name>
+                                
+        </congMember>
+         <congMember bioGuideId="B001248" chamber="H" congress="118" party="R" role="COMMMEMBER" state="TX">
+                                    
+              <name type="parsed">MICHAEL C. BURGESS of Texas</name>
+                                    
+              <name type="authority-fnf">Michael C. Burgess</name>
+                                    
+              <name type="authority-lnf">Burgess, Michael C.</name>
+                                    
+              <name type="authority-other">Michael Burgess</name>
+                                
+        </congMember>
+         <congMember bioGuideId="B001257" chamber="H" congress="118" party="R" role="COMMMEMBER" state="FL">
+                                    
+              <name type="parsed">GUS M. BILIRAKIS of Florida</name>
+                                    
+              <name type="authority-fnf">Gus M. Bilirakis</name>
+                                    
+              <name type="authority-lnf">Bilirakis, Gus M.</name>
+                                    
+              <name type="authority-other">Gus Bilirakis</name>
+                                
+        </congMember>
+         <congMember bioGuideId="B001275" chamber="H" congress="118" party="R" role="COMMMEMBER" state="IN">
+                                    
+              <name type="parsed">LARRY BUCSHON of Indiana</name>
+                                    
+              <name type="authority-fnf">Larry Bucshon</name>
+                                    
+              <name type="authority-lnf">Bucshon, Larry</name>
+                                
+        </congMember>
+         <congMember bioGuideId="B001300" chamber="H" congress="118" party="D" role="COMMMEMBER" state="CA">
+                                    
+              <name type="parsed">NANETTE DIAZ BARRAGAN of California</name>
+                                    
+              <name type="authority-fnf">Nanette Diaz Barragan</name>
+                                    
+              <name type="authority-lnf">Barragan, Nanette Diaz</name>
+                                    
+              <name type="authority-other">Nanette Barragan</name>
+                                
+        </congMember>
+         <congMember bioGuideId="B001306" chamber="H" congress="118" party="R" role="COMMMEMBER" state="OH">
+                                    
+              <name type="parsed">TROY BALDERSON of Ohio</name>
+                                    
+              <name type="authority-fnf">Troy Balderson</name>
+                                    
+              <name type="authority-lnf">Balderson, Troy</name>
+                                
+        </congMember>
+         <congMember bioGuideId="C001039" chamber="H" congress="118" party="R" role="COMMMEMBER" state="FL">
+                                    
+              <name type="parsed">KAT CAMMACK of Florida</name>
+                                    
+              <name type="authority-fnf">Kat Cammack</name>
+                                    
+              <name type="authority-lnf">Cammack, Kat</name>
+                                
+        </congMember>
+         <congMember bioGuideId="C001066" chamber="H" congress="118" party="D" role="COMMMEMBER" state="FL">
+                                    
+              <name type="parsed">KATHY CASTOR of Florida</name>
+                                    
+              <name type="authority-fnf">Kathy Castor</name>
+                                    
+              <name type="authority-lnf">Castor, Kathy</name>
+                                
+        </congMember>
+         <congMember bioGuideId="C001067" chamber="H" congress="118" party="D" role="COMMMEMBER" state="NY">
+                                    
+              <name type="parsed">YVETTE D. CLARKE of New York</name>
+                                    
+              <name type="authority-fnf">Yvette D. Clarke</name>
+                                    
+              <name type="authority-lnf">Clarke, Yvette D.</name>
+                                    
+              <name type="authority-other">Yvette Clarke</name>
+                                
+        </congMember>
+         <congMember bioGuideId="C001097" chamber="H" congress="118" party="D" role="COMMMEMBER" state="CA">
+                                    
+              <name type="parsed">TONY CARDENAS of California</name>
+                                    
+              <name type="authority-fnf">Tony Cardenas</name>
+                                    
+              <name type="authority-lnf">Cardenas, Tony</name>
+                                
+        </congMember>
+         <congMember bioGuideId="C001114" chamber="H" congress="118" party="R" role="COMMMEMBER" state="UT">
+                                    
+              <name type="parsed">JOHN R. CURTIS of Utah</name>
+                                    
+              <name type="authority-fnf">John R. Curtis</name>
+                                    
+              <name type="authority-lnf">Curtis, John R.</name>
+                                    
+              <name type="authority-other">John Curtis</name>
+                                
+        </congMember>
+         <congMember bioGuideId="C001119" chamber="H" congress="118" party="D" role="COMMMEMBER" state="MN">
+                                    
+              <name type="parsed">ANGIE CRAIG of Minnesota</name>
+                                    
+              <name type="authority-fnf">Angie Craig</name>
+                                    
+              <name type="authority-lnf">Craig, Angie</name>
+                                
+        </congMember>
+         <congMember bioGuideId="C001120" chamber="H" congress="118" party="R" role="COMMMEMBER" state="TX">
+                                    
+              <name type="parsed">DAN CRENSHAW of Texas</name>
+                                    
+              <name type="authority-fnf">Dan Crenshaw</name>
+                                    
+              <name type="authority-lnf">Crenshaw, Dan</name>
+                                
+        </congMember>
+         <congMember bioGuideId="D000197" chamber="H" congress="118" party="D" role="COMMMEMBER" state="CO">
+                                    
+              <name type="parsed">DIANA DeGETTE of Colorado</name>
+                                    
+              <name type="authority-fnf">Diana DeGette</name>
+                                    
+              <name type="authority-lnf">DeGette, Diana</name>
+                                
+        </congMember>
+         <congMember bioGuideId="D000615" chamber="H" congress="118" party="R" role="COMMMEMBER" state="SC">
+                                    
+              <name type="parsed">JEFF DUNCAN of South Carolina</name>
+                                    
+              <name type="authority-fnf">Jeff Duncan</name>
+                                    
+              <name type="authority-lnf">Duncan, Jeff</name>
+                                
+        </congMember>
+         <congMember bioGuideId="D000624" chamber="H" congress="118" party="D" role="COMMMEMBER" state="MI">
+                                    
+              <name type="parsed">DEBBIE DINGELL of Michigan</name>
+                                    
+              <name type="authority-fnf">Debbie Dingell</name>
+                                    
+              <name type="authority-lnf">Dingell, Debbie</name>
+                                
+        </congMember>
+         <congMember bioGuideId="D000628" chamber="H" congress="118" party="R" role="COMMMEMBER" state="FL">
+                                    
+              <name type="parsed">NEAL P. DUNN of Florida</name>
+                                    
+              <name type="authority-fnf">Neal P. Dunn</name>
+                                    
+              <name type="authority-lnf">Dunn, Neal P.</name>
+                                    
+              <name type="authority-other">Neal Dunn</name>
+                                
+        </congMember>
+         <congMember bioGuideId="E000215" chamber="H" congress="118" party="D" role="COMMMEMBER" state="CA">
+                                    
+              <name type="parsed">ANNA G. ESHOO of California</name>
+                                    
+              <name type="authority-fnf">Anna G. Eshoo</name>
+                                    
+              <name type="authority-lnf">Eshoo, Anna G.</name>
+                                    
+              <name type="authority-other">Anna Eshoo</name>
+                                
+        </congMember>
+         <congMember bioGuideId="F000468" chamber="H" congress="118" party="D" role="COMMMEMBER" state="TX">
+                                    
+              <name type="parsed">LIZZIE FLETCHER of Texas</name>
+                                    
+              <name type="authority-fnf">Lizzie Fletcher</name>
+                                    
+              <name type="authority-lnf">Fletcher, Lizzie</name>
+                                
+        </congMember>
+         <congMember bioGuideId="F000469" chamber="H" congress="118" party="R" role="COMMMEMBER" state="ID">
+                                    
+              <name type="parsed">RUSS FULCHER of Idaho</name>
+                                    
+              <name type="authority-fnf">Russ Fulcher</name>
+                                    
+              <name type="authority-lnf">Fulcher, Russ</name>
+                                
+        </congMember>
+         <congMember bioGuideId="G000558" chamber="H" congress="118" party="R" role="COMMMEMBER" state="KY">
+                                    
+              <name type="parsed">BRETT GUTHRIE of Kentucky</name>
+                                    
+              <name type="authority-fnf">Brett Guthrie</name>
+                                    
+              <name type="authority-lnf">Guthrie, Brett</name>
+                                
+        </congMember>
+         <congMember bioGuideId="H001067" chamber="H" congress="118" party="R" role="COMMMEMBER" state="NC">
+                                    
+              <name type="parsed">RICHARD HUDSON of North Carolina</name>
+                                    
+              <name type="authority-fnf">Richard Hudson</name>
+                                    
+              <name type="authority-lnf">Hudson, Richard</name>
+                                
+        </congMember>
+         <congMember bioGuideId="H001086" chamber="H" congress="118" party="R" role="COMMMEMBER" state="TN">
+                                    
+              <name type="parsed">DIANA HARSHBARGER of Tennessee</name>
+                                    
+              <name type="authority-fnf">Diana Harshbarger</name>
+                                    
+              <name type="authority-lnf">Harshbarger, Diana</name>
+                                
+        </congMember>
+         <congMember bioGuideId="J000292" chamber="H" congress="118" party="R" role="COMMMEMBER" state="OH">
+                                    
+              <name type="parsed">BILL JOHNSON of Ohio</name>
+                                    
+              <name type="authority-fnf">Bill Johnson</name>
+                                    
+              <name type="authority-lnf">Johnson, Bill</name>
+                                
+        </congMember>
+         <congMember bioGuideId="J000302" chamber="H" congress="118" party="R" role="COMMMEMBER" state="PA">
+                                    
+              <name type="parsed">JOHN JOYCE of Pennsylvania</name>
+                                    
+              <name type="authority-fnf">John Joyce</name>
+                                    
+              <name type="authority-lnf">Joyce, John</name>
+                                
+        </congMember>
+         <congMember bioGuideId="K000382" chamber="H" congress="118" party="D" role="COMMMEMBER" state="NH">
+                                    
+              <name type="parsed">ANN M. KUSTER of New Hampshire</name>
+                                    
+              <name type="authority-fnf">Ann M. Kuster</name>
+                                    
+              <name type="authority-lnf">Kuster, Ann M.</name>
+                                    
+              <name type="authority-other">Ann Kuster</name>
+                                
+        </congMember>
+         <congMember bioGuideId="K000385" chamber="H" congress="118" party="D" role="COMMMEMBER" state="IL">
+                                    
+              <name type="parsed">ROBIN L. KELLY of Illinois</name>
+                                    
+              <name type="authority-fnf">Robin L. Kelly</name>
+                                    
+              <name type="authority-lnf">Kelly, Robin L.</name>
+                                    
+              <name type="authority-other">Robin Kelly</name>
+                                
+        </congMember>
+         <congMember bioGuideId="L000566" chamber="H" congress="118" party="R" role="COMMMEMBER" state="OH">
+                                    
+              <name type="parsed">ROBERT E. LATTA of Ohio</name>
+                                    
+              <name type="authority-fnf">Robert E. Latta</name>
+                                    
+              <name type="authority-lnf">Latta, Robert E.</name>
+                                    
+              <name type="authority-other">Robert Latta</name>
+                                
+        </congMember>
+         <congMember bioGuideId="L000589" chamber="H" congress="118" party="R" role="COMMMEMBER" state="AZ">
+                                    
+              <name type="parsed">DEBBIE LESKO of Arizona</name>
+                                    
+              <name type="authority-fnf">Debbie Lesko</name>
+                                    
+              <name type="authority-lnf">Lesko, Debbie</name>
+                                
+        </congMember>
+         <congMember bioGuideId="M001159" chamber="H" congress="118" party="R" role="COMMMEMBER" state="WA">
+                                    
+              <name type="parsed">CATHY McMORRIS RODGERS of Washington</name>
+                                    
+              <name type="authority-fnf">Cathy McMorris Rodgers</name>
+                                    
+              <name type="authority-lnf">McMorris Rodgers, Cathy</name>
+                                    
+              <name type="authority-other">Cathy Rodgers</name>
+                                
+        </congMember>
+         <congMember bioGuideId="M001163" chamber="H" congress="118" party="D" role="COMMMEMBER" state="CA">
+                                    
+              <name type="parsed">DORIS O. MATSUI of California</name>
+                                    
+              <name type="authority-fnf">Doris O. Matsui</name>
+                                    
+              <name type="authority-lnf">Matsui, Doris O.</name>
+                                    
+              <name type="authority-other">Doris Matsui</name>
+                                
+        </congMember>
+         <congMember bioGuideId="O000019" chamber="H" congress="118" party="R" role="COMMMEMBER" state="CA">
+                                    
+              <name type="parsed">JAY OBERNOLTE of California</name>
+                                    
+              <name type="authority-fnf">Jay Obernolte</name>
+                                    
+              <name type="authority-lnf">Obernolte, Jay</name>
+                                
+        </congMember>
+         <congMember bioGuideId="P000034" chamber="H" congress="118" party="D" role="COMMMEMBER" state="NJ">
+                                    
+              <name type="parsed">FRANK PALLONE, Jr. of New Jersey</name>
+                                    
+              <name type="authority-fnf">Frank Pallone, Jr.</name>
+                                    
+              <name type="authority-lnf">Pallone, Frank</name>
+                                    
+              <name type="authority-other">Frank Pallone</name>
+                                
+        </congMember>
+         <congMember bioGuideId="P000048" chamber="H" congress="118" party="R" role="COMMMEMBER" state="TX">
+                                    
+              <name type="parsed">AUGUST PFLUGER of Texas</name>
+                                    
+              <name type="authority-fnf">August Pfluger</name>
+                                    
+              <name type="authority-lnf">Pfluger, August</name>
+                                
+        </congMember>
+         <congMember bioGuideId="P000608" chamber="H" congress="118" party="D" role="COMMMEMBER" state="CA">
+                                    
+              <name type="parsed">SCOTT H. PETERS of California</name>
+                                    
+              <name type="authority-fnf">Scott H. Peters</name>
+                                    
+              <name type="authority-lnf">Peters, Scott H.</name>
+                                    
+              <name type="authority-other">Scott Peters</name>
+                                
+        </congMember>
+         <congMember bioGuideId="P000609" chamber="H" congress="118" party="R" role="COMMMEMBER" state="AL">
+                                    
+              <name type="parsed">GARY J. PALMER of Alabama</name>
+                                    
+              <name type="authority-fnf">Gary J. Palmer</name>
+                                    
+              <name type="authority-lnf">Palmer, Gary J.</name>
+                                    
+              <name type="authority-other">Gary Palmer</name>
+                                
+        </congMember>
+         <congMember bioGuideId="P000615" chamber="H" congress="118" party="R" role="COMMMEMBER" state="IN">
+                                    
+              <name type="parsed">GREG PENCE of Indiana</name>
+                                    
+              <name type="authority-fnf">Greg Pence</name>
+                                    
+              <name type="authority-lnf">Pence, Greg</name>
+                                
+        </congMember>
+         <congMember bioGuideId="R000599" chamber="H" congress="118" party="D" role="COMMMEMBER" state="CA">
+                                    
+              <name type="parsed">RAUL RUIZ of California</name>
+                                    
+              <name type="authority-fnf">Raul Ruiz</name>
+                                    
+              <name type="authority-lnf">Ruiz, Raul</name>
+                                
+        </congMember>
+         <congMember bioGuideId="S001145" chamber="H" congress="118" party="D" role="COMMMEMBER" state="IL">
+                                    
+              <name type="parsed">JAN SCHAKOWSKY of Illinois</name>
+                                    
+              <name type="authority-fnf">Janice D. Schakowsky</name>
+                                    
+              <name type="authority-lnf">Schakowsky, Janice D.</name>
+                                    
+              <name type="authority-other">Janice Schakowsky</name>
+                                
+        </congMember>
+         <congMember bioGuideId="S001168" chamber="H" congress="118" party="D" role="COMMMEMBER" state="MD">
+                                    
+              <name type="parsed">JOHN P. SARBANES of Maryland</name>
+                                    
+              <name type="authority-fnf">John P. Sarbanes</name>
+                                    
+              <name type="authority-lnf">Sarbanes, John P.</name>
+                                    
+              <name type="authority-other">John Sarbanes</name>
+                                
+        </congMember>
+         <congMember bioGuideId="S001200" chamber="H" congress="118" party="D" role="COMMMEMBER" state="FL">
+                                    
+              <name type="parsed">DARREN SOTO of Florida</name>
+                                    
+              <name type="authority-fnf">Darren Soto</name>
+                                    
+              <name type="authority-lnf">Soto, Darren</name>
+                                
+        </congMember>
+         <congMember bioGuideId="S001216" chamber="H" congress="118" party="D" role="COMMMEMBER" state="WA">
+                                    
+              <name type="parsed">KIM SCHRIER of Washington</name>
+                                    
+              <name type="authority-fnf">Kim Schrier</name>
+                                    
+              <name type="authority-lnf">Schrier, Kim</name>
+                                
+        </congMember>
+         <congMember bioGuideId="T000469" chamber="H" congress="118" party="D" role="COMMMEMBER" state="NY">
+                                    
+              <name type="parsed">PAUL TONKO of New York</name>
+                                    
+              <name type="authority-fnf">Paul Tonko</name>
+                                    
+              <name type="authority-lnf">Tonko, Paul</name>
+                                
+        </congMember>
+         <congMember bioGuideId="T000482" chamber="H" congress="118" party="D" role="COMMMEMBER" state="MA">
+                                    
+              <name type="parsed">LORI TRAHAN of Massachusetts</name>
+                                    
+              <name type="authority-fnf">Lori Trahan</name>
+                                    
+              <name type="authority-lnf">Trahan, Lori</name>
+                                
+        </congMember>
+         <congMember bioGuideId="V000131" chamber="H" congress="118" party="D" role="COMMMEMBER" state="TX">
+                                    
+              <name type="parsed">MARC A. VEASEY of Texas</name>
+                                    
+              <name type="authority-fnf">Marc A. Veasey</name>
+                                    
+              <name type="authority-lnf">Veasey, Marc A.</name>
+                                    
+              <name type="authority-other">Marc Veasey</name>
+                                
+        </congMember>
+         <congMember bioGuideId="W000798" chamber="H" congress="118" party="R" role="COMMMEMBER" state="MI">
+                                    
+              <name type="parsed">TIM WALBERG of Michigan</name>
+                                    
+              <name type="authority-fnf">Tim Walberg</name>
+                                    
+              <name type="authority-lnf">Walberg, Tim</name>
+                                
+        </congMember>
+         <congMember bioGuideId="W000814" chamber="H" congress="118" party="R" role="COMMMEMBER" state="TX">
+                                    
+              <name type="parsed">RANDY K. WEBER, Sr. of Texas</name>
+                                    
+              <name type="authority-fnf">Randy K. Weber, Sr.</name>
+                                    
+              <name type="authority-lnf">Weber, Randy K. Sr.</name>
+                                    
+              <name type="authority-other">Randy Weber</name>
+                                    
+              <name type="authority-other">Randy K. Weber</name>
+                                
+        </congMember>
+         <congMember chamber="H" congress="118" role="COMMMEMBER" state="DE">
+                                    
+              <name type="parsed">LISA BLUNT ROCHESTER of Delaware</name>
+                                
+        </congMember>
+         <isNomination>false</isNomination>
+         <isErrata>false</isErrata>
+    </extension>
+    <name type="corporate">
+         <namePart>United States</namePart>
+         <namePart>Congress</namePart>
+         <namePart>House of Representatives</namePart>
+         <namePart>Committee on Energy and Commerce</namePart>
+         <role>
+              <roleTerm authority="marcrelator" type="text">associated name</roleTerm>
+              <roleTerm authority="marcrelator" type="code">asn</roleTerm>
+        </role>
+         <description>Government Organization</description>
+    </name>
+    <name type="personal">
+         <namePart>Rick W. Allen</namePart>
+         <affiliation>United States House of Representatives</affiliation>
+         <role>
+              <roleTerm type="text">committee member</roleTerm>
+        </role>
+         <description>United States Congressional Member</description>
+    </name>
+    <name type="personal">
+         <namePart>Kelly Armstrong</namePart>
+         <affiliation>United States House of Representatives</affiliation>
+         <role>
+              <roleTerm type="text">committee member</roleTerm>
+        </role>
+         <description>United States Congressional Member</description>
+    </name>
+    <name type="personal">
+         <namePart>Michael C. Burgess</namePart>
+         <affiliation>United States House of Representatives</affiliation>
+         <role>
+              <roleTerm type="text">committee member</roleTerm>
+        </role>
+         <description>United States Congressional Member</description>
+    </name>
+    <name type="personal">
+         <namePart>Gus M. Bilirakis</namePart>
+         <affiliation>United States House of Representatives</affiliation>
+         <role>
+              <roleTerm type="text">committee member</roleTerm>
+        </role>
+         <description>United States Congressional Member</description>
+    </name>
+    <name type="personal">
+         <namePart>Larry Bucshon</namePart>
+         <affiliation>United States House of Representatives</affiliation>
+         <role>
+              <roleTerm type="text">committee member</roleTerm>
+        </role>
+         <description>United States Congressional Member</description>
+    </name>
+    <name type="personal">
+         <namePart>Nanette Diaz Barragan</namePart>
+         <affiliation>United States House of Representatives</affiliation>
+         <role>
+              <roleTerm type="text">committee member</roleTerm>
+        </role>
+         <description>United States Congressional Member</description>
+    </name>
+    <name type="personal">
+         <namePart>Troy Balderson</namePart>
+         <affiliation>United States House of Representatives</affiliation>
+         <role>
+              <roleTerm type="text">committee member</roleTerm>
+        </role>
+         <description>United States Congressional Member</description>
+    </name>
+    <name type="personal">
+         <namePart>Kat Cammack</namePart>
+         <affiliation>United States House of Representatives</affiliation>
+         <role>
+              <roleTerm type="text">committee member</roleTerm>
+        </role>
+         <description>United States Congressional Member</description>
+    </name>
+    <name type="personal">
+         <namePart>Kathy Castor</namePart>
+         <affiliation>United States House of Representatives</affiliation>
+         <role>
+              <roleTerm type="text">committee member</roleTerm>
+        </role>
+         <description>United States Congressional Member</description>
+    </name>
+    <name type="personal">
+         <namePart>Yvette D. Clarke</namePart>
+         <affiliation>United States House of Representatives</affiliation>
+         <role>
+              <roleTerm type="text">committee member</roleTerm>
+        </role>
+         <description>United States Congressional Member</description>
+    </name>
+    <name type="personal">
+         <namePart>Tony Cardenas</namePart>
+         <affiliation>United States House of Representatives</affiliation>
+         <role>
+              <roleTerm type="text">committee member</roleTerm>
+        </role>
+         <description>United States Congressional Member</description>
+    </name>
+    <name type="personal">
+         <namePart>John R. Curtis</namePart>
+         <affiliation>United States House of Representatives</affiliation>
+         <role>
+              <roleTerm type="text">committee member</roleTerm>
+        </role>
+         <description>United States Congressional Member</description>
+    </name>
+    <name type="personal">
+         <namePart>Angie Craig</namePart>
+         <affiliation>United States House of Representatives</affiliation>
+         <role>
+              <roleTerm type="text">committee member</roleTerm>
+        </role>
+         <description>United States Congressional Member</description>
+    </name>
+    <name type="personal">
+         <namePart>Dan Crenshaw</namePart>
+         <affiliation>United States House of Representatives</affiliation>
+         <role>
+              <roleTerm type="text">committee member</roleTerm>
+        </role>
+         <description>United States Congressional Member</description>
+    </name>
+    <name type="personal">
+         <namePart>Diana DeGette</namePart>
+         <affiliation>United States House of Representatives</affiliation>
+         <role>
+              <roleTerm type="text">committee member</roleTerm>
+        </role>
+         <description>United States Congressional Member</description>
+    </name>
+    <name type="personal">
+         <namePart>Jeff Duncan</namePart>
+         <affiliation>United States House of Representatives</affiliation>
+         <role>
+              <roleTerm type="text">committee member</roleTerm>
+        </role>
+         <description>United States Congressional Member</description>
+    </name>
+    <name type="personal">
+         <namePart>Debbie Dingell</namePart>
+         <affiliation>United States House of Representatives</affiliation>
+         <role>
+              <roleTerm type="text">committee member</roleTerm>
+        </role>
+         <description>United States Congressional Member</description>
+    </name>
+    <name type="personal">
+         <namePart>Neal P. Dunn</namePart>
+         <affiliation>United States House of Representatives</affiliation>
+         <role>
+              <roleTerm type="text">committee member</roleTerm>
+        </role>
+         <description>United States Congressional Member</description>
+    </name>
+    <name type="personal">
+         <namePart>Anna G. Eshoo</namePart>
+         <affiliation>United States House of Representatives</affiliation>
+         <role>
+              <roleTerm type="text">committee member</roleTerm>
+        </role>
+         <description>United States Congressional Member</description>
+    </name>
+    <name type="personal">
+         <namePart>Lizzie Fletcher</namePart>
+         <affiliation>United States House of Representatives</affiliation>
+         <role>
+              <roleTerm type="text">committee member</roleTerm>
+        </role>
+         <description>United States Congressional Member</description>
+    </name>
+    <name type="personal">
+         <namePart>Russ Fulcher</namePart>
+         <affiliation>United States House of Representatives</affiliation>
+         <role>
+              <roleTerm type="text">committee member</roleTerm>
+        </role>
+         <description>United States Congressional Member</description>
+    </name>
+    <name type="personal">
+         <namePart>Brett Guthrie</namePart>
+         <affiliation>United States House of Representatives</affiliation>
+         <role>
+              <roleTerm type="text">committee member</roleTerm>
+        </role>
+         <description>United States Congressional Member</description>
+    </name>
+    <name type="personal">
+         <namePart>Richard Hudson</namePart>
+         <affiliation>United States House of Representatives</affiliation>
+         <role>
+              <roleTerm type="text">committee member</roleTerm>
+        </role>
+         <description>United States Congressional Member</description>
+    </name>
+    <name type="personal">
+         <namePart>Diana Harshbarger</namePart>
+         <affiliation>United States House of Representatives</affiliation>
+         <role>
+              <roleTerm type="text">committee member</roleTerm>
+        </role>
+         <description>United States Congressional Member</description>
+    </name>
+    <name type="personal">
+         <namePart>Bill Johnson</namePart>
+         <affiliation>United States House of Representatives</affiliation>
+         <role>
+              <roleTerm type="text">committee member</roleTerm>
+        </role>
+         <description>United States Congressional Member</description>
+    </name>
+    <name type="personal">
+         <namePart>John Joyce</namePart>
+         <affiliation>United States House of Representatives</affiliation>
+         <role>
+              <roleTerm type="text">committee member</roleTerm>
+        </role>
+         <description>United States Congressional Member</description>
+    </name>
+    <name type="personal">
+         <namePart>Ann M. Kuster</namePart>
+         <affiliation>United States House of Representatives</affiliation>
+         <role>
+              <roleTerm type="text">committee member</roleTerm>
+        </role>
+         <description>United States Congressional Member</description>
+    </name>
+    <name type="personal">
+         <namePart>Robin L. Kelly</namePart>
+         <affiliation>United States House of Representatives</affiliation>
+         <role>
+              <roleTerm type="text">committee member</roleTerm>
+        </role>
+         <description>United States Congressional Member</description>
+    </name>
+    <name type="personal">
+         <namePart>Robert E. Latta</namePart>
+         <affiliation>United States House of Representatives</affiliation>
+         <role>
+              <roleTerm type="text">committee member</roleTerm>
+        </role>
+         <description>United States Congressional Member</description>
+    </name>
+    <name type="personal">
+         <namePart>Debbie Lesko</namePart>
+         <affiliation>United States House of Representatives</affiliation>
+         <role>
+              <roleTerm type="text">committee member</roleTerm>
+        </role>
+         <description>United States Congressional Member</description>
+    </name>
+    <name type="personal">
+         <namePart>Cathy McMorris Rodgers</namePart>
+         <affiliation>United States House of Representatives</affiliation>
+         <role>
+              <roleTerm type="text">committee member</roleTerm>
+        </role>
+         <description>United States Congressional Member</description>
+    </name>
+    <name type="personal">
+         <namePart>Doris O. Matsui</namePart>
+         <affiliation>United States House of Representatives</affiliation>
+         <role>
+              <roleTerm type="text">committee member</roleTerm>
+        </role>
+         <description>United States Congressional Member</description>
+    </name>
+    <name type="personal">
+         <namePart>Jay Obernolte</namePart>
+         <affiliation>United States House of Representatives</affiliation>
+         <role>
+              <roleTerm type="text">committee member</roleTerm>
+        </role>
+         <description>United States Congressional Member</description>
+    </name>
+    <name type="personal">
+         <namePart>Frank Pallone, Jr.</namePart>
+         <affiliation>United States House of Representatives</affiliation>
+         <role>
+              <roleTerm type="text">committee member</roleTerm>
+        </role>
+         <description>United States Congressional Member</description>
+    </name>
+    <name type="personal">
+         <namePart>August Pfluger</namePart>
+         <affiliation>United States House of Representatives</affiliation>
+         <role>
+              <roleTerm type="text">committee member</roleTerm>
+        </role>
+         <description>United States Congressional Member</description>
+    </name>
+    <name type="personal">
+         <namePart>Scott H. Peters</namePart>
+         <affiliation>United States House of Representatives</affiliation>
+         <role>
+              <roleTerm type="text">committee member</roleTerm>
+        </role>
+         <description>United States Congressional Member</description>
+    </name>
+    <name type="personal">
+         <namePart>Gary J. Palmer</namePart>
+         <affiliation>United States House of Representatives</affiliation>
+         <role>
+              <roleTerm type="text">committee member</roleTerm>
+        </role>
+         <description>United States Congressional Member</description>
+    </name>
+    <name type="personal">
+         <namePart>Greg Pence</namePart>
+         <affiliation>United States House of Representatives</affiliation>
+         <role>
+              <roleTerm type="text">committee member</roleTerm>
+        </role>
+         <description>United States Congressional Member</description>
+    </name>
+    <name type="personal">
+         <namePart>Raul Ruiz</namePart>
+         <affiliation>United States House of Representatives</affiliation>
+         <role>
+              <roleTerm type="text">committee member</roleTerm>
+        </role>
+         <description>United States Congressional Member</description>
+    </name>
+    <name type="personal">
+         <namePart>Janice D. Schakowsky</namePart>
+         <affiliation>United States House of Representatives</affiliation>
+         <role>
+              <roleTerm type="text">committee member</roleTerm>
+        </role>
+         <description>United States Congressional Member</description>
+    </name>
+    <name type="personal">
+         <namePart>John P. Sarbanes</namePart>
+         <affiliation>United States House of Representatives</affiliation>
+         <role>
+              <roleTerm type="text">committee member</roleTerm>
+        </role>
+         <description>United States Congressional Member</description>
+    </name>
+    <name type="personal">
+         <namePart>Darren Soto</namePart>
+         <affiliation>United States House of Representatives</affiliation>
+         <role>
+              <roleTerm type="text">committee member</roleTerm>
+        </role>
+         <description>United States Congressional Member</description>
+    </name>
+    <name type="personal">
+         <namePart>Kim Schrier</namePart>
+         <affiliation>United States House of Representatives</affiliation>
+         <role>
+              <roleTerm type="text">committee member</roleTerm>
+        </role>
+         <description>United States Congressional Member</description>
+    </name>
+    <name type="personal">
+         <namePart>Paul Tonko</namePart>
+         <affiliation>United States House of Representatives</affiliation>
+         <role>
+              <roleTerm type="text">committee member</roleTerm>
+        </role>
+         <description>United States Congressional Member</description>
+    </name>
+    <name type="personal">
+         <namePart>Lori Trahan</namePart>
+         <affiliation>United States House of Representatives</affiliation>
+         <role>
+              <roleTerm type="text">committee member</roleTerm>
+        </role>
+         <description>United States Congressional Member</description>
+    </name>
+    <name type="personal">
+         <namePart>Marc A. Veasey</namePart>
+         <affiliation>United States House of Representatives</affiliation>
+         <role>
+              <roleTerm type="text">committee member</roleTerm>
+        </role>
+         <description>United States Congressional Member</description>
+    </name>
+    <name type="personal">
+         <namePart>Tim Walberg</namePart>
+         <affiliation>United States House of Representatives</affiliation>
+         <role>
+              <roleTerm type="text">committee member</roleTerm>
+        </role>
+         <description>United States Congressional Member</description>
+    </name>
+    <name type="personal">
+         <namePart>Randy K. Weber, Sr.</namePart>
+         <affiliation>United States House of Representatives</affiliation>
+         <role>
+              <roleTerm type="text">committee member</roleTerm>
+        </role>
+         <description>United States Congressional Member</description>
+    </name>
+    <name type="personal">
+         <namePart>LISA BLUNT ROCHESTER of Delaware</namePart>
+         <affiliation>United States House of Representatives</affiliation>
+         <role>
+              <roleTerm type="text">committee member</roleTerm>
+        </role>
+         <description>United States Congressional Member</description>
+    </name>
+    <name type="personal">
+         <namePart>Curtis Legeyt, President and CEO, National Association of Broadcasters</namePart>
+         <role>
+              <roleTerm authority="marcrelator" type="text">witness</roleTerm>
+              <roleTerm authority="marcrelator" type="code">wit</roleTerm>
+        </role>
+         <description>Hearing Witness</description>
+    </name>
+    <name type="personal">
+         <namePart>Grant B. Spellmeyer, President and CEO, America&apos;s Communications Association--ACA Connects</namePart>
+         <role>
+              <roleTerm authority="marcrelator" type="text">witness</roleTerm>
+              <roleTerm authority="marcrelator" type="code">wit</roleTerm>
+        </role>
+         <description>Hearing Witness</description>
+    </name>
+    <name type="personal">
+         <namePart>David Gandler, Board Member and CEO, Fubotv INC</namePart>
+         <role>
+              <roleTerm authority="marcrelator" type="text">witness</roleTerm>
+              <roleTerm authority="marcrelator" type="code">wit</roleTerm>
+        </role>
+         <description>Hearing Witness</description>
+    </name>
+    <name type="personal">
+         <namePart>Jonathan Schwantes, Senior Policy Counsel and Manager of Special Projects, Consumer Reports</namePart>
+         <role>
+              <roleTerm authority="marcrelator" type="text">witness</roleTerm>
+              <roleTerm authority="marcrelator" type="code">wit</roleTerm>
+        </role>
+         <description>Hearing Witness</description>
+    </name>
+    <relatedItem type="isReferencedBy">
+         <identifier type="Jacket citation"></identifier>
+    </relatedItem>
+    <relatedItem type="isReferencedBy">
+         <titleInfo>
+              <title>United States Congress Serial Number 62 (118th Congress)</title>
+        </titleInfo>
+         <identifier type="congressional serial number">Serial No. 118-62</identifier>
+    </relatedItem>
+</mods>

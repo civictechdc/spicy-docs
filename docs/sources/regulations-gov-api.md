@@ -148,6 +148,13 @@ And an attachment can exist with `fileFormats: null` and a
 attachment. `declared_files()` returns one entry per rendition and an empty
 tuple for the withheld case, so both stay visible.
 
+A comment row's `attachments_json` keeps every attachment the record's
+`included` set lists, the withheld ones too: `formats` NULL where the record
+states no `fileFormats`, `url` NULL where a rendition gives no `fileUrl`, and
+`restrictReasonType`/`restrictReason` only where stated, so an unrestricted
+entry is spelled as it always was. NULL means the record states no `included`
+set, `[]` an empty one (2026-10-03).
+
 Flat document rows keep the main document's `fileFormats` in the compatibility
 field `attachments_json`. Separate attachment resources belong in
 `attachment_records_json`. Validate an explicitly read `AttachmentRelationship`
