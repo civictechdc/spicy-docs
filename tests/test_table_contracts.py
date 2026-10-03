@@ -64,6 +64,7 @@ from spicy_docs.schemas.cost_estimate_tables import (
 )
 from spicy_docs.schemas.legislator_tables import shape_member, shape_member_term
 from spicy_docs.schemas.regulations import DOCUMENT, RECORD_TYPES
+from spicy_docs.schemas.scorecard_tables import SCORECARD_TABLES
 from spicy_docs.schemas.tables import (
     AT_JOINED_KEY,
     FEDERAL_REGISTER_RECORD_KEY,
@@ -1447,6 +1448,54 @@ def _source_occurrence_cases() -> list[ShapedCase]:
     return result
 
 
+def _scorecard_cases() -> list[ShapedCase]:
+    """Synthetic publisher-shaped rows; original third-party captures remain private.
+
+    Exercise the actual source row builder and full bundle validator. Expected
+    identities come from the fixture inputs, independently of the resulting rows.
+    This checks table wiring, not qualification of a live publisher.
+    """
+    from tests.test_scorecards_common import bundle
+
+    shaped = bundle()
+    document = shaped.primary
+    shaped.add(
+        "scorecard_methodologies",
+        document,
+        "/methods/method-a",
+        methodology_id="method-a",
+        methodology_text="Synthetic disclosed method",
+    )
+    shaped.metric(document, "component-a", "Synthetic component", path="/metrics/component-a", primary=False)
+    shaped.add(
+        "scorecard_metric_components",
+        document,
+        "/metrics/annual/component-a",
+        parent_metric_id="annual",
+        component_metric_id="component-a",
+    )
+    tables = shaped.finish("Complete synthetic fixture scope; not a publisher edition claim").tables
+    edition = "synthetic:2025"
+    expected = {
+        "scorecard_publishers": [("synthetic",)],
+        "scorecards": [(edition,)],
+        "scorecard_snapshots": [(shaped.snapshot_id,)],
+        "scorecard_methodologies": [(edition, "method-a")],
+        "scorecard_metrics": [(edition, "annual"), (edition, "component-a")],
+        "scorecard_items": [(edition, "item-a")],
+        "scorecard_metric_items": [(edition, "annual", "item-a", "participation-a")],
+        "scorecard_metric_components": [(edition, "annual", "component-a")],
+        "scorecard_members": [(edition, "member-a")],
+        "scorecard_member_ratings": [(edition, "annual", "member-a")],
+        "scorecard_member_item_results": [(edition, "item-a", "member-a", "result-a")],
+    }
+    return [
+        _case(name, row, identity)
+        for name, identities in expected.items()
+        for row, identity in zip(tables[name], identities, strict=True)
+    ]
+
+
 def all_cases() -> list[ShapedCase]:
     cases = (
         _source_occurrence_cases()
@@ -1472,6 +1521,7 @@ def all_cases() -> list[ShapedCase]:
         + _fec_committee_history_cases()
         + _native_reference_cases()
         + _gao_recommendation_cases()
+        + _scorecard_cases()
     )
     if engine_available():
         cases = _family_cases() + cases
@@ -1802,6 +1852,7 @@ def test_every_contract_has_its_row_on_the_tables_page() -> None:
 #: which code fills it before its prose can be checked at all.
 SOURCE = Path(__file__).parent.parent / "src" / "spicy_docs"
 FILLED_BY: dict[str, tuple[str, ...]] = {
+    **{name: ("schemas/scorecard_tables.py", "sources/scorecards/common.py") for name in SCORECARD_TABLES},
     "bill_cosponsors": ("schemas/bill_tables.py", "sources/congress/bill_status.py"),
     "member_party_affiliations": ("schemas/legislator_tables.py", "sources/legislators.py"),
     "congress_bills": ("schemas/bill_tables.py", "interpretation/bill_stage.py", "interpretation/money_bills.py"),

@@ -88,19 +88,42 @@ rapid = Docling(settings=DoclingSettings(ocr_engine="rapidocr"))
 glm = Docling(settings=DoclingVlmSettings(model="glm-ocr"))
 lighton = Docling(settings=DoclingVlmSettings(model="lightonocr"))
 qwen = Docling(settings=DoclingVlmSettings(model="qwen2.5-vl-3b"))
+ovis = Docling(settings=DoclingVlmSettings(model="ovisocr2"))
+nu_content = Docling(settings=DoclingVlmSettings(model="nuextract3"))
 
 # Select an alternative for the document, or use it in a per-page override.
 alternative = DocumentExtractor(FullPage(glm), reader=DefaultReader(dpi=300))
 ```
 
-RapidOCR keeps Egret Large and TableFormer V1. GLM-OCR, LightOnOCR-2-1B and
-Qwen2.5-VL-3B use Docling's full-page VLM pipeline through MLX. That pipeline
+RapidOCR keeps Egret Large and TableFormer V1. GLM-OCR, LightOnOCR-2-1B,
+Qwen2.5-VL-3B, OvisOCR2 and NuExtract3 use Docling's full-page VLM pipeline
+through MLX. NuExtract3 here uses its content-transcription prompt; the
+structured JSON template experiment is a separate native-MLX route. The VLM pipeline
 replaces separate OCR, layout and table recognition; its output does not claim to
 have run Egret or TableFormer. Model prompts come from Docling's presets; the
-selected MLX weights and Egret revision are pinned to the retained comparison.
+OvisOCR2 and NuExtract3 prompts match the retained content-transcription runs.
+The selected MLX weights and Egret revision are pinned to the retained comparison.
 Each call retains its pipeline, effective options, model identity and raw output.
-An explicit `artifacts_path` still requires caller verification of the model files;
-Docling trusts its repo-named directories. Retained runs require `model_identity`.
+`DoclingVlmSettings.image_scale` defaults to `300/72` and sets both Docling's
+VLM crop scale and pipeline image scale; each selected model uses temperature zero.
+Retained runs require `model_identity`. Prepare and verify a pinned model before
+building the extractor:
+
+```python
+settings = DoclingVlmSettings(model="ovisocr2", artifacts_path="/retained/docling-models")
+identity = settings.prepare_artifacts(local_files_only=True)  # Omit the flag to download the pinned revision.
+backend = Docling(settings=settings, model_identity=identity)
+```
+
+Preparation downloads only bounded model/config file types from the pinned
+revision, copies configuration files into Docling's repo-named artifact directory,
+and links weight files to the Hugging Face cache. For OvisOCR2 and NuExtract3,
+it changes the nested `processor_config.json` image processor from
+`Qwen3VLImageProcessor` to the tested `Qwen2VLImageProcessor` in the prepared
+copy; it does not alter cached source files. An existing prepared directory must
+match every expected file hash and file name or preparation refuses it. The
+returned identity includes those hashes. Keep the cache available while using
+linked weights. `local_files_only=True` requires the pinned snapshot to be cached.
 
 The alternatives are explicit selections, with no automatic fallback chain.
 Picture descriptions, chart extraction and code/formula enrichment remain off.
@@ -116,8 +139,8 @@ OCR scale; that is distinct from a PDF rendered at a known resolution.
 | `RapidOCR` | injected engine or ONNX engine keyword options, including thread counts |
 | `AppleVision` | accurate/fast recognition, languages, injected engine factory |
 | `MLX` | Standalone model, revision, prompt, token limit, temperature, seed; `lighton()` and `glm(task=...)` supply saved defaults |
-| `Docling` | `DoclingSettings` for standard OCR/tables, or `DoclingVlmSettings` for the MLX alternatives; timeout, export, injected converter identity and model artifact identity |
-| `Gemini` | injected generation client, model, single/multi-turn mode, generation settings, single-call and multi-turn prompts, covering strips |
+| `Docling` | `DoclingSettings` for standard OCR/tables, or `DoclingVlmSettings` for the MLX alternatives; image scale, timeout, export, injected converter identity and prepared model artifact identity |
+| `Gemini` | injected generation client, model, single/multi-turn/structured mode, generation settings, prompts, structured outcome schema, covering strips |
 | `GeminiClient` | credential, injected HTTP client, timeout, response byte limit |
 
 `GeminiClient` closes only an HTTP client it created. `MLX.close()` releases its
@@ -140,6 +163,70 @@ for page in extractor.extract(
 
 The [offline example](../../examples/pdf_extraction.py) demonstrates the same pattern
 with an injected test backend and a known native document.
+
+## Gemini page outcomes
+
+Use `mode="structured"` when a source reader needs specific fields from a page.
+Supply the desired JSON Schema and a prompt that defines literal values, blanks,
+unknowns and page boundaries. The shared backend validates the returned shape;
+the source reader still checks fidelity, row counts and cross-page relationships.
+
+```python
+schema = {
+    "type": "object",
+    "properties": {
+        "rows": {
+            "type": "array",
+            "items": {
+                "type": "object",
+                "properties": {
+                    "member_text": {"type": "string"},
+                    "score_text": {"type": ["string", "null"]},
+                },
+                "required": ["member_text", "score_text"],
+                "additionalProperties": False,
+            },
+        },
+    },
+    "required": ["rows"],
+    "additionalProperties": False,
+}
+with GeminiClient(api_key=key) as client:
+    backend = Gemini(
+        client,
+        mode="structured",
+        outcome_schema=schema,
+        prompt=(
+            "Copy every visible member row on this page. Preserve score text "
+            "exactly, including punctuation. Use an empty string for a visibly "
+            "blank score and null for an unreadable score. Do not infer values."
+        ),
+        generation={"temperature": 0},
+    )
+    extractor = DocumentExtractor(FullPage(backend))
+    for page in extractor.extract(pdf_bytes, media_type="application/pdf"):
+        observation = page.content.observations[0]
+        outcome = observation.raw["outcome"]
+        retain(page)  # Caller-owned private storage, subject to source rights.
+```
+
+Structured mode requires an explicit prompt and a self-contained Draft 2020-12
+schema. Local references are checked before a provider call; external references
+are refused. The request includes `responseMimeType="application/json"` and
+`responseJsonSchema`. The backend requires one candidate ending with `STOP`, then
+strictly parses JSON and validates it locally. Duplicate keys, malformed or fenced
+JSON, non-finite numbers, truncation and schema mismatches raise `ExtractionError`.
+They never become successful empty pages.
+
+The observation retains the parsed outcome under `raw["outcome"]`, the original
+JSON text, complete request and provider response under `raw["calls"]`, effective
+model/settings/prompt/schema, and the supplied raster in `images`. Failure details
+retain the request, response where available, and configuration. Credentials are
+scrubbed before remote diagnostics are retained. A schema does not establish
+measured cell geometry: this mode emits no inferred `TableObservation` records.
+The caller must finish every selected page and validate the source-defined scope
+before treating an edition as complete; matching a schema does not prove that the
+model copied every visible value correctly.
 
 ## Small interfaces, explicit choices
 
@@ -227,6 +314,22 @@ and a stream-event count above the requested token limit are refused with raw
 evidence intact. The latter is a suspected token cap: Docling's MLX engine reports
 an unspecified finish reason and counts a final stream event alongside tokens.
 Conversion completion still does not establish transcription accuracy.
+For the built-in full-page VLM alternatives, SpicyDocs converts the retained
+Markdown through Marko's GitHub Flavored Markdown renderer and Docling's HTML
+backend. This preserves HTML tables nested in lists. Pipe-delimited fragments
+without a valid Markdown separator remain text, with `unstructured_pipe_rows`
+in `raw.markdown_conversion.warnings`; they are not recovered table records.
+Spans crossing HTML row groups and Markdown rows that would truncate or invent
+cells raise an extraction error. Uneven HTML form rows remain observations, with
+`ragged_table_rows` under `raw.markdown_conversion.table_warnings`; missing slots
+remain unknown. Explicit empty headers and valid merged cells remain supported.
+
+The conversion identity and package versions accompany each result. The exact
+model response remains in `raw.pages`; `raw.upstream_document` and
+`raw.upstream_text` retain Docling's original conversion, and `raw.document` and
+`raw.text` contain the corrected conversion. Generated Markdown has no measured
+cell geometry. Table adaptation errors retain the full provider response and
+configuration, with the offending table under `table_error`.
 Raw generated HTML, including `input` value attributes, remains intact. Generated
 image filenames are text, not proof that an asset exists.
 

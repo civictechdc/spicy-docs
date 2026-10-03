@@ -5,6 +5,7 @@ from __future__ import annotations
 import base64
 import copy
 import json
+import math
 import re
 from collections.abc import Mapping
 from itertools import pairwise
@@ -58,7 +59,7 @@ class GeminiClient:
                 if response.status_code != 200:
                     raise ExtractionError(f"Gemini HTTP {response.status_code}", details=raw)
                 try:
-                    parsed = json.loads(raw)
+                    parsed = _strict_json(raw)
                 except ValueError:
                     raise ExtractionError("Gemini returned invalid JSON", details=raw) from None
                 if not isinstance(parsed, dict):
@@ -100,6 +101,74 @@ def json_generation_config(
     return config
 
 
+def _unique_fields(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError("JSON repeats an object key")
+        result[key] = value
+    return result
+
+
+def _invalid_constant(value):
+    raise ValueError("JSON contains a non-finite number")
+
+
+def _finite_float(value):
+    number = float(value)
+    if not math.isfinite(number):
+        raise ValueError("JSON number exceeds finite precision")
+    return number
+
+
+def _strict_json(text):
+    try:
+        return json.loads(
+            text, object_pairs_hook=_unique_fields, parse_constant=_invalid_constant, parse_float=_finite_float
+        )
+    except RecursionError:
+        raise ValueError("JSON nesting exceeds the decoder bound") from None
+
+
+def _outcome_validator(schema):
+    """Validate caller shape before a paid call; schemas never fetch remote resources."""
+    from jsonschema import Draft202012Validator
+    from referencing import Registry, Resource
+    from referencing.exceptions import NoSuchResource, Unresolvable
+    from referencing.jsonschema import DRAFT202012
+
+    if not isinstance(schema, Mapping):
+        raise TypeError("outcome_schema must be a JSON schema object")
+    try:
+        selected = _strict_json(json.dumps(dict(schema), allow_nan=False))
+    except (TypeError, ValueError):
+        raise ValueError("outcome_schema must contain JSON values") from None
+    Draft202012Validator.check_schema(selected)
+
+    def refuse_resource(uri):
+        raise NoSuchResource(ref=uri)
+
+    resource = Resource(selected, DRAFT202012)
+    registry = Registry(retrieve=refuse_resource).with_resource("urn:spicy-docs:outcome", resource)
+
+    def references(current, resolver):
+        if isinstance(current.contents, dict):
+            for key in ("$ref", "$dynamicRef"):
+                if key in current.contents:
+                    ref = current.contents[key]
+                    if not isinstance(ref, str) or not ref.startswith("#"):
+                        raise ValueError("outcome_schema references must be local to the schema")
+                    resolver.lookup(ref)
+        for child in current.subresources():
+            references(child, resolver.in_subresource(child))
+
+    try:
+        references(resource, registry.resolver("urn:spicy-docs:outcome").in_subresource(resource))
+    except (Unresolvable, RecursionError):
+        raise ValueError("outcome_schema has an unresolved local reference") from None
+    return selected, Draft202012Validator(selected, registry=registry)
+
+
 def _message(image, text):
     return {
         "role": "user",
@@ -111,6 +180,8 @@ def _message(image, text):
 
 
 def _answer(raw):
+    if not isinstance(raw, dict):
+        raise ExtractionError("Gemini response must be an object", details=raw)
     candidates = raw.get("candidates", [])
     if (
         not isinstance(candidates, list)
@@ -139,14 +210,24 @@ class Gemini:
         model="gemini-3.8-flash",
         mode="single",
         generation: dict[str, Any] | None = None,
-        prompt=TRANSCRIBE,
+        prompt=None,
+        outcome_schema: Mapping[str, Any] | None = None,
         overview_prompt=OVERVIEW,
         summary_prompt=SUMMARY,
         final_prompt=FINAL,
         strips=DEFAULT_STRIPS,
     ):
-        if mode not in {"single", "multiturn"}:
-            raise ValueError("Gemini mode must be single or multiturn")
+        if mode not in {"single", "multiturn", "structured"}:
+            raise ValueError("Gemini mode must be single, multiturn or structured")
+        if mode == "structured":
+            if not isinstance(prompt, str) or not prompt.strip() or outcome_schema is None:
+                raise ValueError("structured mode requires an explicit prompt and outcome_schema")
+            self.outcome_schema, self._validator = _outcome_validator(outcome_schema)
+        elif outcome_schema is not None:
+            raise ValueError("outcome_schema requires structured mode")
+        else:
+            self.outcome_schema, self._validator = None, None
+        prompt = TRANSCRIBE if prompt is None else prompt
         if not 1 <= len(strips) <= 8 or any(b.x0 != 0 or b.x1 != 1 for b in strips):
             raise ValueError("provide one to eight full-width strips")
         if strips[0].y0 != 0 or strips[-1].y1 != 1 or any(a.y0 >= b.y0 or a.y1 < b.y0 for a, b in pairwise(strips)):
@@ -154,12 +235,21 @@ class Gemini:
         self.client, self.model, self.mode, self.prompt = client, model, mode, prompt
         self.prompts = {"overview": overview_prompt, "summary": summary_prompt, "final": final_prompt}
         self.strips = tuple(strips)
-        self.generation = {"maxOutputTokens": 8192, "thinkingConfig": {"thinkingLevel": "low"}, **(generation or {})}
+        self.generation: dict[str, Any] = {
+            "maxOutputTokens": 8192,
+            "thinkingConfig": {"thinkingLevel": "low"},
+            **copy.deepcopy(generation or {}),
+        }
+        if self.outcome_schema is not None:
+            if "responseSchema" in self.generation:
+                raise ValueError("structured mode uses outcome_schema, not generation responseSchema")
+            self.generation = json_generation_config(self.generation, schema=copy.deepcopy(self.outcome_schema))
         if not 1 <= self.generation["maxOutputTokens"] <= 32768 or self.generation.get("candidateCount", 1) != 1:
             raise ValueError("require one candidate and 1..32768 maxOutputTokens")
 
     def recognize(self, image: Raster) -> Recognition:
         from jsonschema import Draft202012Validator, ValidationError
+        from referencing.exceptions import Unresolvable
 
         from .pages import crop
 
@@ -169,12 +259,15 @@ class Gemini:
             "model": self.model,
             "mode": self.mode,
             "generation": copy.deepcopy(self.generation),
-            "prompts": {"single": self.prompt} if self.mode == "single" else dict(self.prompts),
+            "prompts": {self.mode: self.prompt} if self.mode in {"single", "structured"} else dict(self.prompts),
         }
+
+        if self.outcome_schema is not None:
+            settings["outcome_schema"] = copy.deepcopy(self.outcome_schema)
 
         def call(stage, history, schema=None):
             config = copy.deepcopy(self.generation)
-            if schema:
+            if schema is not None:
                 config = json_generation_config(config, schema=schema)
             body = {"contents": copy.deepcopy(history), "generationConfig": config}
             record = {"stage": stage, "request": copy.deepcopy(body)}
@@ -184,6 +277,21 @@ class Gemini:
             return _answer(raw)
 
         try:
+            if self.mode == "structured":
+                text, _ = call("structured-page", [_message(image, self.prompt)], self.outcome_schema)
+                try:
+                    outcome = _strict_json(text)
+                    assert self._validator is not None
+                    self._validator.validate(outcome)
+                except (ValueError, ValidationError):
+                    raise ExtractionError(
+                        "Gemini page outcome is invalid JSON or does not match outcome_schema"
+                    ) from None
+                except (Unresolvable, RecursionError):
+                    # An unresolved local reference is schema failure, never a
+                    # reason to fetch another document or admit unvalidated data.
+                    raise ExtractionError("Gemini page outcome schema could not be evaluated") from None
+                return Recognition(text, settings, {"calls": calls, "outcome": outcome}, images=(image,))
             if self.mode == "single":
                 text, _ = call("full", [_message(image, self.prompt)])
                 return Recognition(text, settings, {"calls": calls}, images=(image,))
@@ -227,7 +335,7 @@ class Gemini:
             history = [*history, copy.deepcopy(content), _message(image, self.prompts["final"])]
             text, _ = call("final", history, schema)
             try:
-                final = json.loads(text)
+                final = _strict_json(text)
                 Draft202012Validator(schema).validate(final)
             except (ValueError, ValidationError):
                 raise ExtractionError("Gemini final transcription has invalid structure or source references") from None

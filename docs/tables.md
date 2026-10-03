@@ -64,6 +64,17 @@ column are the contract's.
 | `members` | One row per legislator in one capture of the community crosswalk. | `bioguide_id` | `observed_at` | `sources.legislators` |
 | `member_terms` | One row per term a legislator served, in the crosswalk's own order. | `bioguide_id`, `term_index` | `observed_at` | `sources.legislators` |
 | `member_party_affiliations` | One nested party affiliation in one retained community-crosswalk observation. | `bioguide_id`, `input_sha256`, `term_index`, `affiliation_index` | none | `sources.legislators` |
+| `scorecard_publishers` | One stable publisher identity; historical names remain on edition observations. | `publisher_id` | none | `sources.scorecards` |
+| `scorecards` | One publisher-defined edition, with a series_id for continuity; a live series is not itself an edition. | `scorecard_id` | none | `sources.scorecards` |
+| `scorecard_snapshots` | One complete accepted edition capture and parse; unsuccessful attempts remain in the run journal. | `snapshot_id` | none | `sources.scorecards` |
+| `scorecard_methodologies` | One source-stated rule set in an edition, scoped to chamber and cohort as stated. | `scorecard_id`, `methodology_id` | none | `sources.scorecards` |
+| `scorecard_metrics` | One publisher measurement for an explicit chamber, cohort and period in an edition. | `scorecard_id`, `metric_id` | none | `sources.scorecards` |
+| `scorecard_items` | One publisher-identified action or scoring item; multiple actions on one bill remain separate. | `scorecard_id`, `item_id` | none | `sources.scorecards` |
+| `scorecard_metric_items` | One item's participation in a metric under a particular source rule. | `scorecard_id`, `metric_id`, `item_id`, `participation_id` | none | `sources.scorecards` |
+| `scorecard_metric_components` | One source-stated relationship between a component metric and its parent metric. | `scorecard_id`, `parent_metric_id`, `component_metric_id` | none | `sources.scorecards` |
+| `scorecard_members` | One source member occurrence/context in the edition, including ungraded or excluded members. | `scorecard_id`, `publisher_member_key` | none | `sources.scorecards` |
+| `scorecard_member_ratings` | One source-reported metric value for a member; different grades, ranks and scores remain distinct measurements. | `scorecard_id`, `metric_id`, `publisher_member_key` | none | `sources.scorecards` |
+| `scorecard_member_item_results` | One publisher-reported member result for an item, with optional source-stated metric participation. Metric-free grids require no fabricated measurement. | `scorecard_id`, `item_id`, `publisher_member_key`, `result_id` | none | `sources.scorecards` |
 | `committee_reports` | One row per published part of a captured GovInfo committee report package, with the CBO estimate it reprints or refuses. | `package_id`, `part_id` | `last_modified` | `sources.govinfo.body_acquisition`, `interpretation.cbo_estimates` |
 | `report_sections` | One row per heading block parsed out of one committee report part's text. | `package_id`, `part_id`, `seq` | `last_modified` | `sources.agency_reports.report_blocks` |
 | `hearing_transcripts` | One row per captured GovInfo hearing transcript package. | `package_id` | `last_modified` | `sources.govinfo.body_acquisition`, `sources.congress.listing` (`hearing-detail`) |

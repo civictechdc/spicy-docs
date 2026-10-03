@@ -120,6 +120,15 @@ def docling_modules(monkeypatch):
     made, streams, built = [], [], []
     monkeypatch.setattr("spicy_docs.extraction.docling.platform.system", lambda: "Darwin")
     monkeypatch.setattr("spicy_docs.extraction.docling.platform.machine", lambda: "arm64")
+    # This fixture tests converter lifecycle/identity with stand-in Docling modules.
+    # Real saved-response conversion is covered in test_docling_markdown.py.
+    monkeypatch.setattr(
+        "spicy_docs.extraction.docling.convert_markdown",
+        lambda text: (
+            SimpleNamespace(export_to_markdown=lambda **options: text, export_to_dict=lambda: {"texts": []}),
+            {"backend": "test-double"},
+        ),
+    )
 
     class DocumentStream:
         def __init__(self, *, name, stream):
@@ -404,6 +413,8 @@ def test_docling_default_preserves_selected_ocr_layout_and_tables():
         ("glm-ocr", "mlx-community/GLM-OCR-bf16", "24f15402e83baa0a80eeeaecf5480e172abc6f2e"),
         ("lightonocr", "mlx-community/LightOnOCR-2-1B-bf16", "16e06849ba5c689f782473651914d6613d25d884"),
         ("qwen2.5-vl-3b", "mlx-community/Qwen2.5-VL-3B-Instruct-bf16", "33765717028a7f0514ea1d213035cddf4b32c500"),
+        ("ovisocr2", "mlx-community/OvisOCR2-8bit", "703d23a97d7e6474c7b53e991d6606362d10773f"),
+        ("nuextract3", "numind/NuExtract3-mlx-4bits", "29c38269f94054282bf9ea97a20dfc6bb8bbefea"),
     ],
 )
 def test_docling_vlm_selects_pipeline_and_retains_model_identity(docling_modules, model, repo, revision):
@@ -417,6 +428,9 @@ def test_docling_vlm_selects_pipeline_and_retains_model_identity(docling_modules
     assert result.configuration["pipeline"] == "vlm"
     assert result.configuration["vlm_model"] == repo
     assert result.configuration["vlm_revision"] == revision
+    assert options.images_scale == pytest.approx(300 / 72)
+    assert options.vlm_options.scale == pytest.approx(300 / 72)
+    assert options.vlm_options.model_spec.temperature == 0
     assert result.configuration["ocr_engine"] is None and result.configuration["table_engine"] is None
     assert result.raw["pages"][0]["predictions"]["vlm_response"]["text"] == result.text
     if model == "lightonocr":
@@ -424,10 +438,17 @@ def test_docling_vlm_selects_pipeline_and_retains_model_identity(docling_modules
         assert options.vlm_options.model_spec.prompt == ""
     if model == "glm-ocr":
         assert options.vlm_options.model_spec.prompt == "Text Recognition:"
+    if model == "ovisocr2":
+        assert (
+            "Preserve the original text without translation or paraphrasing." in options.vlm_options.model_spec.prompt
+        )
+    if model == "nuextract3":
+        assert options.vlm_options.model_spec.prompt == ""
 
 
 @pytest.mark.parametrize(
-    "stop,count", [("unspecified", 9), ("length", 8), ("content_filter", 2), ("inference_error", 0)]
+    "stop,count",
+    [("unspecified", 9), ("length", 8), ("content_filter", 2), ("content_filtered", 2), ("inference_error", 0)],
 )
 def test_docling_vlm_refuses_incomplete_output_even_if_conversion_succeeded(docling_modules, stop, count):
     from spicy_docs.extraction import DoclingVlmSettings
@@ -482,3 +503,24 @@ def test_docling_options_do_not_mutate_upstream_presets():
     after = VlmConvertOptions.from_preset("qwen")
     assert before == after.model_dump(mode="json")
     assert after.model_spec.get_revision(VlmEngineType.MLX) == "main"
+
+
+def test_docling_vlm_scale_is_finite_positive_and_applies_to_both_options():
+    from spicy_docs.extraction import DoclingVlmSettings
+
+    for bad in (0, -1, float("inf"), float("nan")):
+        with pytest.raises(ValueError, match="image_scale"):
+            DoclingVlmSettings(image_scale=bad)
+    options = DoclingVlmSettings(model="ovisocr2", image_scale=2.5).options()
+    assert options.images_scale == options.vlm_options.scale == 2.5
+
+
+def test_docling_new_models_do_not_mutate_upstream_presets():
+    from docling.datamodel.pipeline_options import VlmConvertOptions
+
+    from spicy_docs.extraction import DoclingVlmSettings
+
+    before = VlmConvertOptions.from_preset("glm_ocr").model_dump(mode="json")
+    for model in ("ovisocr2", "nuextract3"):
+        DoclingVlmSettings(model=model).options()
+    assert VlmConvertOptions.from_preset("glm_ocr").model_dump(mode="json") == before

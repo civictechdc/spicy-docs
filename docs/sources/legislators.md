@@ -92,13 +92,45 @@ excerpt below, alongside Warner. See the module docstring in
 [`legislators.py`](../../src/spicy_docs/sources/legislators.py) for the full
 list and reasoning.
 
-Fields this module reads but does not gate a refusal on — `id.icpsr`,
-`id.govtrack`, `id.opensecrets`, `id.wikidata` — are read as optional. Real
+Identifier fields `id.icpsr`, `id.govtrack`, `id.votesmart`, `id.opensecrets`
+and `id.wikidata` are optional; absence becomes `None`, while a supplied value
+must have the source's expected type. Real
 records are missing each of them: `id.icpsr` is absent on 252 current-era and
 many historical records, `id.opensecrets` on the large majority of historical
 records (its tracking starts around 1989), and a freshly seated House member
-(`G000607`, current file) has no `id.wikidata` yet. All three are real,
+(`G000607`, current file) has no `id.wikidata` yet. These are real,
 common absences, not malformed input.
+
+`id.votesmart` is an integer in the upstream source and remains an optional
+integer on `Legislator.votesmart`. `shape_member` publishes its decimal spelling
+as `members.votesmart_id` (VARCHAR), or null when unstated. This extends the
+existing crosswalk read; it does not fetch Vote Smart or acquire another
+congressional dataset. See the upstream
+[identifier dictionary](https://github.com/unitedstates/congress-legislators/blob/d5af3d2d2490f8c6532c9490b1f47a76cacca699/README.md#legislator-data-dictionary).
+
+Vote Smart IDs do not create a single-value source lookup index. If the source
+assigns one value to multiple Bioguides, each record keeps that value so a
+downstream resolver can retain the candidates and test historical context.
+String or Boolean source values refuse; the reader does not coerce them to
+integers or invent IDs from names.
+
+Historical identities stay in the same existing crosswalk read.
+`members.other_names_json` preserves the source's `other_names` list in order,
+including partial name attributes, explicit nulls, literal `start`/`end` strings,
+and extension fields. An unchanged attribute is omitted from a patch rather
+than filled in by this reader. `members.bioguide_previous_json` preserves
+`id.bioguide_previous` in source order, including repeated values. No date is
+invented for those identifiers. For both fields, an absent source field is SQL
+NULL, an explicit source null is JSON text `null`, and an empty list is `[]`.
+Wrong container or known-field types refuse the file; unrecognized date text
+remains source evidence for a downstream resolver to decline.
+
+The pinned [upstream dictionary](https://github.com/unitedstates/congress-legislators/blob/d5af3d2d2490f8c6532c9490b1f47a76cacca699/README.md)
+defines previous Bioguide IDs as alternative IDs formerly assigned to the same
+person, and historical names as partial changes with optional date bounds.
+SpicyDocs retains those assertions without making a first-wins alias index or
+assigning an effective period to an undated name. Exact historical resolution
+belongs downstream and must account for collisions and the stated dates.
 
 ## This is a civil-society source, not a publisher
 

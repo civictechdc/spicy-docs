@@ -9,6 +9,7 @@ import json
 from io import BytesIO
 
 import httpx
+import jsonschema
 import pytest
 from PIL import Image
 
@@ -194,3 +195,184 @@ def test_response_size_bound_and_strip_coverage():
         GeminiClient(api_key="test-key-long", http_client=http, max_response_bytes=10).generate("gemini-test", {})
     with pytest.raises(ValueError, match="without gaps"):
         Gemini(Client(), mode="multiturn", strips=(Box(0, 0, 1, 0.2), Box(0, 0.4, 1, 1)))
+
+
+OUTCOME_SCHEMA = {
+    "type": "object",
+    "properties": {
+        "rows": {
+            "type": "array",
+            "items": {
+                "type": "object",
+                "properties": {
+                    "member": {"type": "string"},
+                    "values": {"type": "array", "items": {"type": ["string", "null"]}, "minItems": 4, "maxItems": 4},
+                },
+                "required": ["member", "values"],
+                "additionalProperties": False,
+            },
+        },
+        "notes": {"type": "array", "items": {"type": "string"}},
+    },
+    "required": ["rows", "notes"],
+    "additionalProperties": False,
+}
+OUTCOME = {"rows": [{"member": "Synthetic Member", "values": ["94%", "✓", "", None]}], "notes": []}
+
+
+def structured(client, **kwargs):
+    return Gemini(
+        client,
+        mode="structured",
+        prompt="Copy exact visible fields; preserve blank and unknown.",
+        outcome_schema=OUTCOME_SCHEMA,
+        **kwargs,
+    )
+
+
+def test_structured_page_validates_literal_outcome_and_retains_request_schema_settings_and_render():
+    client, image = Client(OUTCOME), raster()
+    schema, generation = copy.deepcopy(OUTCOME_SCHEMA), {"temperature": 0, "maxOutputTokens": 1234}
+    backend = Gemini(
+        client, mode="structured", outcome_schema=schema, prompt="Copy literal cells.", generation=generation
+    )
+    assert isinstance(schema["properties"], dict)
+    schema["properties"].clear()
+    generation["temperature"] = 1
+    result = backend.recognize(image)
+    assert len(client.requests) == 1
+    request = client.requests[0]
+    assert request["generationConfig"]["responseMimeType"] == "application/json"
+    assert request["generationConfig"]["responseJsonSchema"] == OUTCOME_SCHEMA
+    assert request["generationConfig"]["temperature"] == 0
+    assert result.configuration["generation"] == request["generationConfig"]
+    assert result.configuration["outcome_schema"] == OUTCOME_SCHEMA
+    assert result.configuration["prompts"] == {"structured": "Copy literal cells."}
+    assert result.raw["outcome"] == OUTCOME
+    assert result.text == json.dumps(OUTCOME)
+    assert result.raw["calls"][0]["response"]["usageMetadata"]["promptTokenCount"] == 7
+    assert base64.b64decode(request["contents"][0]["parts"][0]["inlineData"]["data"]) == image.data
+    assert result.images == (image,)
+    assert result.tables == () and result.blocks == ()  # A schema does not invent cell geometry or relationships.
+
+
+@pytest.mark.parametrize(
+    "outcome",
+    [
+        {},
+        {"rows": [{"member": "Synthetic", "values": ["94%", "✓", ""]}], "notes": []},
+        {"rows": [{"member": "Synthetic", "values": [94, "✓", "", None]}], "notes": []},
+        {"rows": [], "notes": [], "inferred": "not allowed"},
+    ],
+)
+def test_structured_schema_failure_keeps_complete_provider_answer_and_input(outcome):
+    client = Client(outcome)
+    with pytest.raises(ExtractionError, match="outcome_schema") as caught:
+        structured(client).recognize(raster())
+    details = caught.value.details
+    assert details["configuration"]["outcome_schema"] == OUTCOME_SCHEMA
+    assert len(details["calls"]) == 1
+    assert details["calls"][0]["response"] == response(json.dumps(outcome), "signature-1")
+    assert details["calls"][0]["request"]["contents"][0]["parts"][0]["inlineData"]["data"]
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        '{"rows": [], "rows": [], "notes": []}',
+        '{"rows": [{"member":"A","member":"B","values":["","","",null]}], "notes": []}',
+        '{"rows": [], "notes": []',
+        '```json\n{"rows":[],"notes":[]}\n```',
+        '{"value": NaN}',
+        '{"value": Infinity}',
+        '{"value": 1e999}',
+        '{"rows": [{"values": [1e999]}]}',
+    ],
+)
+def test_structured_refuses_duplicate_malformed_fenced_and_nonfinite_json(text):
+    class Raw:
+        def generate(self, model, body):
+            return response(text)
+
+    with pytest.raises(ExtractionError) as caught:
+        structured(Raw()).recognize(raster())
+    assert caught.value.details["calls"][0]["response"]["candidates"][0]["content"]["parts"][0]["text"] == text
+
+
+@pytest.mark.parametrize("number", ["1e999", "-1e999", "NaN", "Infinity"])
+def test_structured_refuses_nonfinite_numbers_even_when_schema_allows_numbers(number):
+    class Raw:
+        def generate(self, model, body):
+            return response('{"values": [' + number + "]}")
+
+    schema = {"type": "object", "properties": {"values": {"type": "array", "items": {"type": "number"}}}}
+    with pytest.raises(ExtractionError, match="invalid JSON"):
+        Gemini(Raw(), mode="structured", outcome_schema=schema, prompt="Copy values.").recognize(raster())
+
+
+@pytest.mark.parametrize("finish", ["MAX_TOKENS", "SAFETY", "RECITATION", None])
+def test_structured_requires_stop_even_when_json_matches_schema(finish):
+    class Blocked:
+        def generate(self, model, body):
+            raw = response(json.dumps(OUTCOME))
+            raw["candidates"][0]["finishReason"] = finish
+            return raw
+
+    with pytest.raises(ExtractionError, match="blocked, ambiguous or incomplete") as caught:
+        structured(Blocked()).recognize(raster())
+    assert caught.value.details["calls"][0]["response"]["candidates"][0]["finishReason"] == finish
+
+
+@pytest.mark.parametrize(
+    "kwargs",
+    [
+        {"mode": "structured", "outcome_schema": OUTCOME_SCHEMA},
+        {"mode": "structured", "prompt": "Read"},
+        {"mode": "single", "outcome_schema": OUTCOME_SCHEMA},
+        {"mode": "structured", "prompt": "Read", "outcome_schema": {"type": "not-a-type"}},
+        {"mode": "structured", "prompt": "Read", "outcome_schema": {"$ref": "https://example.test/schema"}},
+    ],
+)
+def test_structured_invalid_configuration_refuses_before_provider_call(kwargs):
+    client = Client()
+    with pytest.raises((ValueError, jsonschema.exceptions.SchemaError)):
+        Gemini(client, **kwargs)
+    assert client.requests == []
+
+
+def test_structured_local_reference_validates_without_remote_schema_access():
+    schema = {
+        "$defs": {"literal": {"type": "string"}},
+        "type": "object",
+        "properties": {"value": {"$ref": "#/$defs/literal"}},
+        "required": ["value"],
+    }
+    client = Client({"value": "A+"})
+    result = Gemini(client, mode="structured", outcome_schema=schema, prompt="Read literal.").recognize(raster())
+    assert result.raw["outcome"] == {"value": "A+"}
+    schema["properties"]["value"]["$ref"] = "#/$defs/missing"
+    calls_before = len(client.requests)
+    with pytest.raises(ValueError, match="unresolved local reference"):
+        Gemini(client, mode="structured", outcome_schema=schema, prompt="Read literal.")
+    assert len(client.requests) == calls_before
+
+
+def test_structured_composes_with_existing_document_extractor_without_fabricated_tables():
+    from spicy_docs.extraction import DocumentExtractor, FullPage
+
+    image = raster()
+    pages = list(DocumentExtractor(FullPage(structured(Client(OUTCOME)))).extract(image.data, media_type="image/png"))
+    assert len(pages) == 1 and pages[0].metadata["page"] == 1
+    assert pages[0].content.observations[0].raw["outcome"] == OUTCOME
+    assert pages[0].content.observations[0].images[0].data == image.data
+    assert pages[0].tables == ()
+
+
+def test_client_refuses_duplicate_wire_json_without_losing_raw_diagnostic():
+    raw = '{"candidates":[],"candidates":[]}'
+    with (
+        httpx.Client(transport=httpx.MockTransport(lambda request: httpx.Response(200, text=raw))) as http,
+        pytest.raises(ExtractionError, match="invalid JSON") as caught,
+    ):
+        GeminiClient(api_key="test-key-long", http_client=http).generate("gemini-test", {})
+    assert caught.value.details == raw

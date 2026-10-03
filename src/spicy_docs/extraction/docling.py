@@ -9,6 +9,7 @@ from dataclasses import dataclass
 from importlib.metadata import PackageNotFoundError, version
 from typing import Any, Literal
 
+from .docling_markdown import CONVERSION, convert_markdown
 from .model import ExtractionError, Raster, Recognition, TableCell, TableObservation
 
 
@@ -64,7 +65,9 @@ class DoclingSettings(_DoclingBaseSettings):
 
     def check_platform(self):
         if self.ocr_engine == "ocrmac" and platform.system() != "Darwin":
-            raise ExtractionError("Apple Vision requires macOS; select DoclingSettings(ocr_engine='rapidocr') elsewhere")
+            raise ExtractionError(
+                "Apple Vision requires macOS; select DoclingSettings(ocr_engine='rapidocr') elsewhere"
+            )
 
     def options(self):
         from docling.datamodel.pipeline_options import (
@@ -107,15 +110,18 @@ class DoclingSettings(_DoclingBaseSettings):
 class DoclingVlmSettings(_DoclingBaseSettings):
     """Full-page MLX alternatives; these replace separate OCR/layout/table stages."""
 
-    model: Literal["glm-ocr", "lightonocr", "qwen2.5-vl-3b"] = "glm-ocr"
+    model: Literal["glm-ocr", "lightonocr", "qwen2.5-vl-3b", "ovisocr2", "nuextract3"] = "glm-ocr"
     max_tokens: int = 4096
+    image_scale: float = 300 / 72
 
     def __post_init__(self):
         _DoclingBaseSettings.__post_init__(self)
-        if self.model not in {"glm-ocr", "lightonocr", "qwen2.5-vl-3b"}:
+        if self.model not in {"glm-ocr", "lightonocr", "qwen2.5-vl-3b", "ovisocr2", "nuextract3"}:
             raise ValueError("unsupported Docling VLM model")
         if type(self.max_tokens) is not int or self.max_tokens < 1:
             raise ValueError("max_tokens must be a positive integer")
+        if not math.isfinite(self.image_scale) or self.image_scale <= 0:
+            raise ValueError("image_scale must be finite and positive")
 
     def check_platform(self):
         if platform.system() != "Darwin" or platform.machine() != "arm64":
@@ -123,21 +129,59 @@ class DoclingVlmSettings(_DoclingBaseSettings):
 
     def options(self):
         from docling.datamodel.pipeline_options import VlmConvertOptions, VlmPipelineOptions
+        from docling.datamodel.pipeline_options_vlm_model import ResponseFormat
+        from docling.datamodel.stage_model_specs import VlmModelSpec
         from docling.datamodel.vlm_engine_options import MlxVlmEngineOptions, VlmEngineType
 
-        # Reuse Docling's prompts and parsers, pinning the MLX weights tested here.
-        preset, revision = {
+        # Reuse Docling's prompts and pipeline, pinning the MLX weights tested here.
+        existing = {
             "glm-ocr": ("glm_ocr", "24f15402e83baa0a80eeeaecf5480e172abc6f2e"),
             "lightonocr": ("lightonocr", "16e06849ba5c689f782473651914d6613d25d884"),
             "qwen2.5-vl-3b": ("qwen", "33765717028a7f0514ea1d213035cddf4b32c500"),
-        }[self.model]
-        vlm = VlmConvertOptions.from_preset(preset, engine_options=MlxVlmEngineOptions()).model_copy(deep=True)
-        vlm.model_spec.engine_overrides[VlmEngineType.MLX].revision = revision
+        }
+        if self.model in existing:
+            preset, revision = existing[self.model]
+            vlm = VlmConvertOptions.from_preset(preset, engine_options=MlxVlmEngineOptions()).model_copy(deep=True)
+            vlm.model_spec.engine_overrides[VlmEngineType.MLX].revision = revision
+        else:
+            from .docling_assets import ADDITIONAL_VLM_MODELS
+
+            repo, revision, prompt = ADDITIONAL_VLM_MODELS[self.model]
+            spec = VlmModelSpec(
+                name=self.model,
+                default_repo_id=repo,
+                revision=revision,
+                prompt=prompt,
+                response_format=ResponseFormat.MARKDOWN,
+                max_new_tokens=self.max_tokens,
+                temperature=0,
+            )
+            vlm = VlmConvertOptions(model_spec=spec, engine_options=MlxVlmEngineOptions())
         vlm.model_spec.max_new_tokens = self.max_tokens
+        vlm.model_spec.temperature = 0
+        vlm.scale = self.image_scale
         return VlmPipelineOptions(
             vlm_options=vlm,
             document_timeout=self.document_timeout,
             artifacts_path=self.artifacts_path,
+            images_scale=self.image_scale,
+        )
+
+    def prepare_artifacts(self, *, local_files_only: bool = False) -> dict:
+        """Prepare pinned MLX assets for Docling and return their file identity."""
+        if self.artifacts_path is None:
+            raise ValueError("artifacts_path is required to prepare Docling VLM assets")
+        from .docling_assets import prepare_vlm_artifacts
+
+        options = self.options()
+        spec = options.vlm_options.model_spec
+        engine = options.vlm_options.engine_options.engine_type
+        return prepare_vlm_artifacts(
+            artifacts_path=self.artifacts_path,
+            repo_id=spec.get_repo_id(engine),
+            revision=spec.get_revision(engine),
+            processor_compatibility=self.model in {"ovisocr2", "nuextract3"},
+            local_files_only=local_files_only,
         )
 
 
@@ -163,7 +207,25 @@ def _dump(value):
 
 def _versions():
     result = {}
-    for name in ("docling", "docling-core", "docling-ibm-models", "docling-parse", "rapidocr", "ocrmac", "mlx-vlm"):
+    for name in (
+        "docling",
+        "docling-core",
+        "docling-ibm-models",
+        "docling-parse",
+        "marko",
+        "beautifulsoup4",
+        "rapidocr",
+        "ocrmac",
+        "mlx-vlm",
+        "mlx",
+        "mlx-metal",
+        "transformers",
+        "torch",
+        "tokenizers",
+        "huggingface-hub",
+        "safetensors",
+        "numpy",
+    ):
         try:
             result[name] = version(name)
         except PackageNotFoundError:
@@ -275,14 +337,21 @@ class Docling:
             "model_identity": self.model_identity,
             "model_identity_resolved": bool(self.converter_identity if self._injected else self.model_identity),
             "pipeline": "standard" if standard else ("vlm" if vlm else None),
+            "markdown_conversion": CONVERSION if vlm else None,
             "ocr_engine": self._options.ocr_options.kind if standard else None,
             "table_engine": self._options.table_structure_options.kind
             if standard and self._options.do_table_structure
             else None,
-            "vlm_model": self._options.vlm_options.model_spec.get_repo_id(self._options.vlm_options.engine_options.engine_type)
-            if vlm else None,
-            "vlm_revision": self._options.vlm_options.model_spec.get_revision(self._options.vlm_options.engine_options.engine_type)
-            if vlm else None,
+            "vlm_model": self._options.vlm_options.model_spec.get_repo_id(
+                self._options.vlm_options.engine_options.engine_type
+            )
+            if vlm
+            else None,
+            "vlm_revision": self._options.vlm_options.model_spec.get_revision(
+                self._options.vlm_options.engine_options.engine_type
+            )
+            if vlm
+            else None,
             "pipeline_options": None
             if self._injected
             else self._options.model_dump(mode="json", serialize_as_any=True),
@@ -344,10 +413,39 @@ class Docling:
                 # Docling's MLX engine counts stream events, including a final event,
                 # and currently reports unspecified even at the token limit.
                 count = prediction.get("num_tokens")
-                if prediction.get("stop_reason") in {"length", "content_filtered", "inference_error"} or (
-                    isinstance(count, int) and count > self.settings.max_tokens
-                ):
+                if prediction.get("stop_reason") in {
+                    "length",
+                    "content_filter",
+                    "content_filtered",
+                    "inference_error",
+                } or (isinstance(count, int) and count > self.settings.max_tokens):
                     raise ExtractionError("Docling VLM generation may be incomplete", details=raw)
             if not raw["pages"]:
                 raise ExtractionError("Docling VLM returned no page predictions", details=raw)
-        return Recognition(text, configuration, raw, tables=adapt_tables(raw["document"]), text_format="markdown")
+            # These full-page alternatives emit Markdown. Reparse the retained response
+            # through GFM so nested HTML survives and malformed pipe rows remain text.
+            # Keep upstream output separately; it can already have dropped source rows.
+            if len(raw["pages"]) != 1:
+                raise ExtractionError("Docling rendered-page VLM returned multiple page predictions", details=raw)
+            source = raw["pages"][0]["predictions"]["vlm_response"].get("text")
+            if not isinstance(source, str) or not source.strip():
+                raise ExtractionError("Docling VLM returned no prediction text", details=raw)
+            raw["upstream_document"], raw["upstream_text"] = raw["document"], raw["text"]
+            try:
+                document, receipt = convert_markdown(source)
+                raw["document"] = _dump(document.export_to_dict())
+                raw["markdown_conversion"] = receipt
+                text = document.export_to_markdown(**self.settings.export_options())
+                raw["text"] = text
+            except ExtractionError as exc:
+                raw["conversion_error"] = exc.details
+                raise ExtractionError(str(exc), details=raw) from exc
+            except Exception as exc:
+                raw["conversion_error"] = {"type": type(exc).__name__}
+                raise ExtractionError("Docling generated Markdown conversion failed", details=raw) from exc
+        try:
+            tables = adapt_tables(raw["document"])
+        except ExtractionError as exc:
+            raw["table_error"] = exc.details
+            raise ExtractionError(str(exc), details=raw) from exc
+        return Recognition(text, configuration, raw, tables=tables, text_format="markdown")

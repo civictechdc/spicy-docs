@@ -78,10 +78,12 @@ from spicy_docs.schemas.regulations_attribute_tables import (
     DOCUMENT_ATTRIBUTES,
 )
 from spicy_docs.schemas.roster_tables import COMMITTEE_ASSIGNMENTS, COMMITTEES
+from spicy_docs.schemas.scorecard_tables import SCORECARD_TABLES
 from spicy_docs.schemas.senate_expenditure_tables import SENATE_EXPENDITURES
 from spicy_docs.schemas.tables import COLUMN_TYPES, Reference, Row, TableContract, TableContractError
 
 _REGISTERED: tuple[TableContract, ...] = (
+    *SCORECARD_TABLES.values(),
     CONGRESS_BILLS,
     BILL_ACTIONS,
     BILL_COMMITTEES,
