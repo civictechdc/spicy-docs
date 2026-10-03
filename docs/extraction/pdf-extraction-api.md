@@ -1,8 +1,11 @@
 # Extract PDF and image content through injected components
 
 SpicyDocs exposes one page-streaming Python API for retained PDF and image bytes.
-The caller supplies a strategy and can replace the document reader or recognition
-backend. SpicyDocs owns these optional, reusable extraction adapters; DocSpec
+With no strategy, `DocumentExtractor()` uses Docling with **Apple Vision accurate
+English OCR, Egret Large layout and TableFormer V1 accurate**, with normal cell
+matching and full-page OCR. The default PDF reader renders at 300 DPI. Callers can
+supply another strategy, document reader or recognition backend.
+SpicyDocs owns these optional, reusable extraction adapters; DocSpec
 continues to own document lifecycle, retained stages, retries and dataset execution.
 This is a Python library API; it does not start an HTTP service.
 
@@ -27,14 +30,16 @@ flowchart LR
 
 ```python
 from spicy_docs.extraction import DocumentExtractor, FullPage, NativeText, NativeWithRegions, Box
-from spicy_docs.extraction.ocr import RapidOCR, AppleVision, MLX
+from spicy_docs.extraction.ocr import RapidOCR, AppleVision, MLX, Docling, DoclingSettings
 from spicy_docs.extraction.gemini import Gemini, GeminiClient
 
+default = DocumentExtractor()  # Apple Vision + Egret Large + TableFormer V1; macOS.
 native = DocumentExtractor(NativeText())
 local_ocr = DocumentExtractor(FullPage(RapidOCR()))
 apple_ocr = DocumentExtractor(FullPage(AppleVision()))
 local_vision = DocumentExtractor(FullPage(MLX.lighton()))
 tables = DocumentExtractor(FullPage(MLX.glm(task="table")))
+structured = DocumentExtractor(FullPage(Docling(settings=DoclingSettings(table_mode="accurate"))))
 
 with GeminiClient(api_key=key) as client:
     regional = DocumentExtractor(
@@ -55,10 +60,77 @@ image input because an empty native layer would not establish an empty image.
 ## Install and configure
 
 Install `[pdf]` for the default PDF/image reader and add the provider you use:
-`[pdf,pdf-rapidocr]`, `[pdf,pdf-apple]`, `[pdf,pdf-mlx]`, or `[pdf,pdf-gemini]`.
+`[pdf,pdf-rapidocr]`, `[pdf,pdf-apple]`, `[pdf,pdf-mlx]`, `[pdf,pdf-docling]`, or `[pdf,pdf-gemini]`.
 See [installation](../installation.md). Apple Vision requires macOS; MLX requires
 Apple Silicon. The MLX backend downloads the selected pinned model on first use.
 Core imports and injected readers/backends require no rendering or model packages.
+
+### Default and alternatives
+
+Install `[pdf,pdf-docling]` for the default stack and the Docling RapidOCR
+alternative. This pins the Docling version used in the comparison and installs its
+OCR dependencies. Apple Vision requires macOS; selecting it elsewhere raises a
+clear error. Choose RapidOCR explicitly on another platform. Add `[pdf-mlx]` for
+the MLX alternatives on Apple Silicon.
+
+```python
+from spicy_docs.extraction import (
+    DefaultReader,
+    Docling,
+    DoclingSettings,
+    DoclingVlmSettings,
+    DocumentExtractor,
+    FullPage,
+)
+
+default = DocumentExtractor()
+rapid = Docling(settings=DoclingSettings(ocr_engine="rapidocr"))
+glm = Docling(settings=DoclingVlmSettings(model="glm-ocr"))
+lighton = Docling(settings=DoclingVlmSettings(model="lightonocr"))
+qwen = Docling(settings=DoclingVlmSettings(model="qwen2.5-vl-3b"))
+ovis = Docling(settings=DoclingVlmSettings(model="ovisocr2"))
+nu_content = Docling(settings=DoclingVlmSettings(model="nuextract3"))
+
+# Select an alternative for the document, or use it in a per-page override.
+alternative = DocumentExtractor(FullPage(glm), reader=DefaultReader(dpi=300))
+```
+
+RapidOCR keeps Egret Large and TableFormer V1. GLM-OCR, LightOnOCR-2-1B,
+Qwen2.5-VL-3B, OvisOCR2 and NuExtract3 use Docling's full-page VLM pipeline
+through MLX. NuExtract3 here uses its content-transcription prompt; the
+structured JSON template experiment is a separate native-MLX route. The VLM pipeline
+replaces separate OCR, layout and table recognition; its output does not claim to
+have run Egret or TableFormer. Model prompts come from Docling's presets; the
+OvisOCR2 and NuExtract3 prompts match the retained content-transcription runs.
+The selected MLX weights and Egret revision are pinned to the retained comparison.
+Each call retains its pipeline, effective options, model identity and raw output.
+`DoclingVlmSettings.image_scale` defaults to `300/72` and sets both Docling's
+VLM crop scale and pipeline image scale; each selected model uses temperature zero.
+Retained runs require `model_identity`. Prepare and verify a pinned model before
+building the extractor:
+
+```python
+settings = DoclingVlmSettings(model="ovisocr2", artifacts_path="/retained/docling-models")
+identity = settings.prepare_artifacts(local_files_only=True)  # Omit the flag to download the pinned revision.
+backend = Docling(settings=settings, model_identity=identity)
+```
+
+Preparation downloads only bounded model/config file types from the pinned
+revision, copies configuration files into Docling's repo-named artifact directory,
+and links weight files to the Hugging Face cache. For OvisOCR2 and NuExtract3,
+it changes the nested `processor_config.json` image processor from
+`Qwen3VLImageProcessor` to the tested `Qwen2VLImageProcessor` in the prepared
+copy; it does not alter cached source files. An existing prepared directory must
+match every expected file hash and file name or preparation refuses it. The
+returned identity includes those hashes. Keep the cache available while using
+linked weights. `local_files_only=True` requires the pinned snapshot to be cached.
+
+The alternatives are explicit selections, with no automatic fallback chain.
+Picture descriptions, chart extraction and code/formula enrichment remain off.
+When supplying a strategy, the existing reader default remains 200 DPI; pass a
+reader as above to compare at 300 DPI. Rendered PDF PNGs retain their DPI metadata.
+For image input without DPI metadata, Docling assumes 72 DPI when applying its
+OCR scale; that is distinct from a PDF rendered at a known resolution.
 
 | Component | Caller controls |
 | --- | --- |
@@ -66,8 +138,9 @@ Core imports and injected readers/backends require no rendering or model package
 | `DocumentExtractor` | strategy, reader, `max_input_bytes`, `tables`, selected pages, per-page overrides |
 | `RapidOCR` | injected engine or ONNX engine keyword options, including thread counts |
 | `AppleVision` | accurate/fast recognition, languages, injected engine factory |
-| `MLX` | model, revision, prompt, token limit, temperature, seed; `lighton()` and `glm(task=...)` supply saved defaults |
-| `Gemini` | injected generation client, model, single/multi-turn mode, generation settings, single-call and multi-turn prompts, covering strips |
+| `MLX` | Standalone model, revision, prompt, token limit, temperature, seed; `lighton()` and `glm(task=...)` supply saved defaults |
+| `Docling` | `DoclingSettings` for standard OCR/tables, or `DoclingVlmSettings` for the MLX alternatives; image scale, timeout, export, injected converter identity and prepared model artifact identity |
+| `Gemini` | injected generation client, model, single/multi-turn/structured mode, generation settings, prompts, structured outcome schema, covering strips |
 | `GeminiClient` | credential, injected HTTP client, timeout, response byte limit |
 
 `GeminiClient` closes only an HTTP client it created. `MLX.close()` releases its
@@ -91,6 +164,84 @@ for page in extractor.extract(
 The [offline example](../../examples/pdf_extraction.py) demonstrates the same pattern
 with an injected test backend and a known native document.
 
+## Gemini page outcomes
+
+Use `mode="structured"` when a source reader needs specific fields from a page.
+Supply the desired JSON Schema and a prompt that defines literal values, blanks,
+unknowns and page boundaries. The shared backend validates the returned shape;
+the source reader still checks fidelity, row counts and cross-page relationships.
+
+```python
+schema = {
+    "type": "object",
+    "properties": {
+        "rows": {
+            "type": "array",
+            "items": {
+                "type": "object",
+                "properties": {
+                    "member_text": {"type": "string"},
+                    "score_text": {"type": ["string", "null"]},
+                },
+                "required": ["member_text", "score_text"],
+                "additionalProperties": False,
+            },
+        },
+    },
+    "required": ["rows"],
+    "additionalProperties": False,
+}
+with GeminiClient(api_key=key) as client:
+    backend = Gemini(
+        client,
+        mode="structured",
+        outcome_schema=schema,
+        prompt=(
+            "Copy every visible member row on this page. Preserve score text "
+            "exactly, including punctuation. Use an empty string for a visibly "
+            "blank score and null for an unreadable score. Do not infer values."
+        ),
+        generation={"temperature": 0},
+    )
+    extractor = DocumentExtractor(FullPage(backend))
+    for page in extractor.extract(pdf_bytes, media_type="application/pdf"):
+        observation = page.content.observations[0]
+        outcome = observation.raw["outcome"]
+        retain(page)  # Caller-owned private storage, subject to source rights.
+```
+
+Structured mode requires an explicit prompt and a self-contained Draft 2020-12
+schema. Local references are checked before a provider call; external references
+are refused. The request includes `responseMimeType="application/json"` and
+`responseJsonSchema`. The backend requires one candidate ending with `STOP`, then
+strictly parses JSON and validates it locally. Duplicate keys, malformed or fenced
+JSON, non-finite numbers, truncation and schema mismatches raise `ExtractionError`.
+They never become successful empty pages.
+
+The observation retains the parsed outcome under `raw["outcome"]`, the original
+JSON text, complete request and provider response under `raw["calls"]`, effective
+model/settings/prompt/schema, and the supplied raster in `images`. Failure details
+retain the request, response where available, and configuration. Credentials are
+scrubbed before remote diagnostics are retained. A schema does not establish
+measured cell geometry: this mode emits no inferred `TableObservation` records.
+The caller must finish every selected page and validate the source-defined scope
+before treating an edition as complete; matching a schema does not prove that the
+model copied every visible value correctly.
+
+Structured recognition also accepts related detail images:
+
+```python
+observation = backend.recognize(identity_image, additional_images=(continuation_image,))
+```
+
+The optional keyword accepts at most seven additional `Raster` images. Other
+modes refuse it before calling the provider. The caller explains the source
+relationship in the prompt; the output schema still describes the desired data.
+All supplied images remain in `observation.images`, in request order. The exact
+request retains their bytes, and configuration retains each image's hash, size,
+media type and original `Box`, including when provider output is refused. This
+does not automatically align records or establish complete source coverage.
+
 ## Small interfaces, explicit choices
 
 - `DocumentReader.open(bytes, media_type)` returns an owned document supporting
@@ -101,7 +252,7 @@ with an injected test backend and a known native document.
   `NativeText`, `FullPage` and `NativeWithRegions` implement it. An injected strategy
   can implement source-specific routing; built-ins never guess the best model.
 - An `ImageBackend.recognize(image)` returns text, optional boxes, effective
-  configuration and raw outputs. RapidOCR, Apple Vision, MLX and Gemini implement it.
+  configuration and raw outputs. RapidOCR, Apple Vision, MLX, Docling and Gemini implement it.
   Gemini accepts an injected client; OCR backends retain their loaded engine across pages.
 
 These interfaces are structural Python `Protocol`s. A new backend only implements
@@ -124,6 +275,19 @@ When supplying blocks, their joined text must preserve the complete recognition
 text. Backend boxes describe the supplied image; SpicyDocs maps them back to the
 page. A model's region reference describes the image it inspected, not exact glyph
 coordinates or proof that its transcription is correct.
+
+`TextBlock.box` is a measured text location when a provider supplies one.
+`inspected_region` states only which image region was examined. Whole-page model
+output without measured geometry keeps `box=None`; Gemini strip references use
+`inspected_region`. Observations also retain their `text_format`, processing
+`issues`, and provider-stated tables. Reconstruction can consume these shared
+blocks without a PyMuPDF dictionary; font/style data stays unknown where the
+provider does not state it. Native PyMuPDF observations retain their style reader.
+
+Regional replacement preserves native provider order and inserts a region at its
+first replaced native line. A region without a native anchor is appended in the
+caller's selection order with a processing issue; geometric sorting does not
+establish a multi-column reading order.
 
 `DocumentExtractor` validates input size, media type and page selection before
 recognition. It yields one page result at a time. Explicit per-page strategy
@@ -156,6 +320,30 @@ Credential refusals remain `CredentialRefusedError`. Input selection/configurati
 errors raise `ValueError`; renderer and local SDK errors can propagate directly.
 A yielded page is complete for its requested strategy. Earlier yielded pages do
 not establish completion when a later page fails or the caller stops early.
+Docling accepts only explicit `SUCCESS`. Partial, missing and unknown statuses
+raise an extraction error with the available document, partial text and provider
+diagnostics. Those observations remain useful failure evidence.
+For the MLX alternatives, missing predictions, explicit incomplete stop reasons,
+and a stream-event count above the requested token limit are refused with raw
+evidence intact. The latter is a suspected token cap: Docling's MLX engine reports
+an unspecified finish reason and counts a final stream event alongside tokens.
+Conversion completion still does not establish transcription accuracy.
+For the built-in full-page VLM alternatives, SpicyDocs converts the retained
+Markdown through Marko's GitHub Flavored Markdown renderer and Docling's HTML
+backend. This preserves HTML tables nested in lists. Pipe-delimited fragments
+without a valid Markdown separator remain text, with `unstructured_pipe_rows`
+in `raw.markdown_conversion.warnings`; they are not recovered table records.
+Spans crossing HTML row groups and Markdown rows that would truncate or invent
+cells raise an extraction error. Uneven HTML form rows remain observations, with
+`ragged_table_rows` under `raw.markdown_conversion.table_warnings`; missing slots
+remain unknown. Explicit empty headers and valid merged cells remain supported.
+
+The conversion identity and package versions accompany each result. The exact
+model response remains in `raw.pages`; `raw.upstream_document` and
+`raw.upstream_text` retain Docling's original conversion, and `raw.document` and
+`raw.text` contain the corrected conversion. Generated Markdown has no measured
+cell geometry. Table adaptation errors retain the full provider response and
+configuration, with the offending table under `table_error`.
 Raw generated HTML, including `input` value attributes, remains intact. Generated
 image filenames are text, not proof that an asset exists.
 
@@ -164,7 +352,40 @@ source-native release, choose a source's default processor or establish financia
 correctness. The [saved choices](pdf-extraction-choices.md) record the evidence
 and quality limitations behind each backend.
 
+## Retained OCR processing and qualification
+
+Docling records effective pipeline and export options plus installed provider and
+platform versions. Its default layout models can name mutable upstream revisions;
+configuration recording alone does not pin those model bytes. Retained callers
+must supply an explicit model-artifact identity, or an injected converter identity,
+before using `require_reproducible_identity()`. The caller must verify that the
+declared identity describes the artifacts actually supplied to the converter.
+
+DocSpec's [OCR adapter](../../../DocSpec/docs/scanned-documents.md) connects these
+observations to its existing retention, page segmentation and reuse facilities.
+The adapter retains OCR evidence before generating searchable text; model calls
+are not required to verify retained page mappings.
+
+Use the [qualification command](../../tools/analysis/ocr_qualification.py) against
+a pinned manifest before adopting an extraction choice. The
+[included inputs](../../tests/fixtures/ocr_qualification/README.md) cover exposed
+correspondence and a synthetic scan control. The command checks selected page
+completion, exact text or declared phrases, reading order, and exact table cells.
+It retains raw observations and timing separately, rejects changed input digests
+and split leakage, and returns failure when any declared check fails. A passing
+result covers the declared expectations only.
+
 ## Table geometry
+
+Providers can also return tables directly in `Recognition.tables`, which travel
+through their observation to `PageResult.tables` independently of `tables=True`.
+Docling table cells retain stated headers and merged spans in `cell_details`;
+their native provenance stays in `raw`. Geometry that has not been mapped and
+qualified in displayed-page coordinates remains `None`. The `cells` matrix keeps
+unknown/missing values as `None`, observed empty values as `""`, and merged-cell
+text at its anchor. Consumers must inspect spans when expanding merged cells.
+`tables=True` adds native PyMuPDF observations; it does not reconcile provider
+tables or vote differing values into a source fact.
 
 `DocumentExtractor(strategy, tables=True)` runs PyMuPDF's `page.find_tables()`
 on each retained PDF page and attaches the result to `PageResult.tables`, a
@@ -197,8 +418,8 @@ cell rather than one account per row (see the pinned real-page test in
 `tests/extraction/test_api.py` and its fixture's README). [The measured
 row-recovery rate on two real committee reports](../sources/govinfo-bodies.md#table-geometry-recovered-from-the-pdf),
 and the verdict on when reaching for it is worth the cost, are in the GovInfo
-bodies doc. Image input and a PDF page with no ruled table both leave
-`PageResult.tables` empty; that is not an error.
+bodies doc. Native table detection adds no tables for image input or a PDF page
+with no detected ruled table; provider-stated tables remain available separately.
 
 The adapter checks cover known text/geometry, blank controls, raw output retention,
 invalid responses, credential scrubbing and optional-import boundaries. Small live

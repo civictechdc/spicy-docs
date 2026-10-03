@@ -2,6 +2,7 @@
 
 from .api import DocumentExtractor, FullPage, NativeText, NativeWithRegions
 from .body_text import BodyText, BodyTextError, RenditionCleanup, body_text, rendition_text
+from .docling import Docling, DoclingSettings, DoclingVlmSettings
 from .model import (
     Box,
     DocumentReader,
@@ -13,8 +14,10 @@ from .model import (
     PageContent,
     PageResult,
     PageStrategy,
+    ProcessingIssue,
     Raster,
     Recognition,
+    TableCell,
     TableObservation,
     TextBlock,
 )
@@ -25,6 +28,9 @@ __all__ = [
     "BodyTextError",
     "Box",
     "DefaultReader",
+    "Docling",
+    "DoclingSettings",
+    "DoclingVlmSettings",
     "DocumentExtractor",
     "DocumentReader",
     "ExtractionError",
@@ -38,9 +44,11 @@ __all__ = [
     "PageContent",
     "PageResult",
     "PageStrategy",
+    "ProcessingIssue",
     "Raster",
     "Recognition",
     "RenditionCleanup",
+    "TableCell",
     "TableObservation",
     "TextBlock",
     "body_text",

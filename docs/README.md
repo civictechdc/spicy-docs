@@ -46,6 +46,10 @@
 - [Congress bulk bill text](sources/congress-bulk-bills.md): one BILLS folder per Congress, session and bill type from the 113th on, its listing read first and its zip once for the printings a caller keeps.
 - [GovInfo package bodies](sources/govinfo-bodies.md): a report, hearing, Record, document or directory body by package id, identity proved from the summary and MODS before any body byte.
 - [Legislators crosswalk](sources/legislators.md): the community legislators JSON as the bioguide, LIS and FEC identifier crosswalk, pinned by capture.
+- [Congressional scorecards](sources/scorecards.md): publisher-specific readers, source completeness and PDF qualification limits.
+- [AFP and IJM scorecard APIs](sources/scorecards-api-readers.md): literal measurements, publisher-specific scopes and live qualification limits.
+- [HRC congressional scorecard](sources/scorecards-hrc.md): pinned reviewed PDF observations, source-faithful reader and semantic Gemini outcomes.
+- [GovTrack scorecard discovery](sources/scorecards-govtrack-discovery.md): pinned repository metadata and original-publisher leads, without rating imports.
 - [Appropriations press releases](sources/press-releases.md): the House and Senate Appropriations Committees' RSS feeds at their two live URLs, every channel and item field kept, identity proved from the channel body.
 - [Roll-call votes](sources/congress-votes.md): House Clerk and Senate LIS vote XML by locator, identity proved against the file, tallies and every member's vote with bioguide ids through the legislators crosswalk.
 - [Committee rosters](sources/committee-rosters.md): the Congress.gov committee route beside the House Clerk's and Senate's roster files, whose assignments are proved from each file's own Congress statement.

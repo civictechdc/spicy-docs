@@ -17,6 +17,7 @@ from pathlib import Path
 import httpx
 import pytest
 
+from spicy_docs.schemas.legislator_tables import MEMBERS, shape_member
 from spicy_docs.sources.legislators import (
     DEFAULT_MAX_CURRENT_BYTES,
     LEGISLATORS_CURRENT_URL,
@@ -47,6 +48,7 @@ def base_row() -> dict:
             "lis": "S001",
             "fec": ["S8WA00194"],
             "govtrack": 400001,
+            "votesmart": 123456,
             "icpsr": 12345,
             "opensecrets": "N00000001",
             "wikidata": "Q1",
@@ -75,6 +77,7 @@ def test_a_well_formed_record_round_trips_every_field():
     assert record.bioguide == "T000001" and record.lis == "S001"
     assert record.fec == ("S8WA00194",)
     assert (record.icpsr, record.govtrack, record.opensecrets, record.wikidata) == (12345, 400001, "N00000001", "Q1")
+    assert record.votesmart == 123456
     assert (record.name_first, record.name_last) == ("Test", "Legislator")
     (term,) = record.terms
     assert (term.type, term.start, term.end, term.state) == ("sen", "2001-01-03", "2007-01-03", "WA")
@@ -92,7 +95,7 @@ def test_a_rep_terms_district_is_kept_as_the_publisher_spelled_string():
     assert term.district == "0" and term.party is None
 
 
-@pytest.mark.parametrize("field", ["lis", "fec", "icpsr", "govtrack", "opensecrets", "wikidata"])
+@pytest.mark.parametrize("field", ["lis", "fec", "icpsr", "govtrack", "votesmart", "opensecrets", "wikidata"])
 def test_absent_optional_id_fields_are_none_or_empty_not_refused(field):
     """An absent optional id field is ``None`` or empty rather than a refusal."""
     row = base_row()
@@ -100,6 +103,85 @@ def test_absent_optional_id_fields_are_none_or_empty_not_refused(field):
     result = parse_legislators(encoded([row]), max_bytes=BOUND)
     record = result.records[0]
     assert getattr(record, field) in (None, ())
+
+
+@pytest.mark.parametrize("value", [123456, None])
+def test_votesmart_source_integer_becomes_optional_member_text(value):
+    row = base_row()
+    row["id"]["votesmart"] = value
+    (record,) = parse_legislators(encoded([row]), max_bytes=BOUND).records
+    member = shape_member(record, roster="current", observed_at="2026-10-03T12:00:00Z")
+    MEMBERS.checked(member)
+    assert record.votesmart == value
+    assert member["votesmart_id"] == (str(value) if value is not None else None)
+    assert all(value is None or isinstance(value, str) for value in member.values())
+
+
+@pytest.mark.parametrize("value", ["123456", True, [], {}])
+def test_votesmart_wrong_source_type_refuses_without_string_coercion(value):
+    row = base_row()
+    row["id"]["votesmart"] = value
+    with pytest.raises(LegislatorsSourceError, match="record 0.*non-integer id.votesmart"):
+        parse_legislators(encoded([row]), max_bytes=BOUND)
+
+
+def test_duplicate_votesmart_values_preserve_both_source_people_for_downstream_resolution():
+    rows = [base_row(), base_row()]
+    rows[1]["id"].update(bioguide="T000002", lis="S002", fec=[])
+    records = parse_legislators(encoded(rows), max_bytes=BOUND).records
+    shaped = [shape_member(record, roster="historical", observed_at="2026-10-03T12:00:00Z") for record in records]
+    assert [(row["bioguide_id"], row["votesmart_id"]) for row in shaped] == [
+        ("T000001", "123456"),
+        ("T000002", "123456"),
+    ]
+
+
+def test_historical_identity_lists_preserve_patch_dates_nulls_order_and_extensions():
+    row = base_row()
+    row["other_names"] = [
+        {"last": "Earlier", "middle": None, "end": "1995-01-03"},
+        {"first": "Tést", "start": "unrecognized date", "source_note": {"literal": True}},
+    ]
+    row["id"]["bioguide_previous"] = ["P000002", "P000001", "P000002"]
+    (record,) = parse_legislators(encoded([row]), max_bytes=BOUND).records
+    member = shape_member(record, roster="historical", observed_at="2026-10-03T12:00:00Z")
+    MEMBERS.checked(member)
+    names_text, ids_text = member["other_names_json"], member["bioguide_previous_json"]
+    assert isinstance(names_text, str) and isinstance(ids_text, str)
+    assert json.loads(names_text) == row["other_names"]
+    assert json.loads(ids_text) == row["id"]["bioguide_previous"]
+    assert all(value is None or isinstance(value, str) for value in member.values())
+
+
+@pytest.mark.parametrize("field", ["other_names", "bioguide_previous"])
+@pytest.mark.parametrize("state", ["absent", "null", "empty"])
+def test_historical_identity_list_states_remain_distinct(field, state):
+    row = base_row()
+    container = row if field == "other_names" else row["id"]
+    if state != "absent":
+        container[field] = None if state == "null" else []
+    (record,) = parse_legislators(encoded([row]), max_bytes=BOUND).records
+    expected = {"absent": None, "null": "null", "empty": "[]"}[state]
+    assert getattr(record, field + "_json") == expected
+
+
+@pytest.mark.parametrize(
+    ("field", "value"),
+    [
+        ("other_names", {}),
+        ("other_names", ["Earlier"]),
+        ("other_names", [{"end": 1995}]),
+        ("other_names", [{"last": False}]),
+        ("bioguide_previous", "P000001"),
+        ("bioguide_previous", [None]),
+        ("bioguide_previous", [""]),
+    ],
+)
+def test_historical_identity_wrong_shapes_refuse_the_source(field, value):
+    row = base_row()
+    (row if field == "other_names" else row["id"])[field] = value
+    with pytest.raises(LegislatorsSourceError, match=field):
+        parse_legislators(encoded([row]), max_bytes=BOUND)
 
 
 def test_a_term_with_no_end_date_parses_as_in_progress_not_a_refusal():

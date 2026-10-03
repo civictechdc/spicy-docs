@@ -92,6 +92,21 @@ def test_native_pdf_source_identity_and_blank_control():
     assert not results[0].content.observations[0].images
 
 
+def test_default_extractor_selects_docling_and_preserves_300_dpi_raster():
+    from spicy_docs.extraction import Docling
+
+    extractor = DocumentExtractor()
+    assert isinstance(extractor.strategy, FullPage)
+    assert isinstance(extractor.strategy.backend, Docling)
+    assert extractor.reader.dpi == 300
+    with extractor.reader.open(pdf(), "application/pdf") as document:
+        raster = document.page(1).render()
+    with Image.open(BytesIO(raster.data)) as image:
+        assert image.info["dpi"] == pytest.approx((300, 300), abs=0.01)
+    # An explicit strategy keeps the existing reader default unless a reader is supplied.
+    assert DocumentExtractor(NativeText()).reader.dpi == 200
+
+
 def test_tables_option_is_off_by_default():
     source = pdf_with_table()
     results = list(DocumentExtractor(NativeText()).extract(source, media_type="application/pdf"))

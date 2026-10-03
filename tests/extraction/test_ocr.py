@@ -102,6 +102,7 @@ def test_mlx_uses_model_once_passes_image_and_refuses_partial_generation(monkeyp
             result = backend.recognize(raster())
             assert result.text == '<input value="1500.00"/>'
             assert result.raw["prompt_tokens"] == 12
+            assert result.text_format == "html"
         assert sum(event[0] == "load" for event in events) == 1
         backend.close()
         assert backend._loaded is None
@@ -114,7 +115,20 @@ def test_mlx_uses_model_once_passes_image_and_refuses_partial_generation(monkeyp
 @pytest.fixture
 def docling_modules(monkeypatch):
     """A stand-in docling package: DocumentStream keeps what it was handed, Converter records creations."""
-    made, streams = [], []
+    from docling.datamodel import pipeline_options
+
+    made, streams, built = [], [], []
+    monkeypatch.setattr("spicy_docs.extraction.docling.platform.system", lambda: "Darwin")
+    monkeypatch.setattr("spicy_docs.extraction.docling.platform.machine", lambda: "arm64")
+    # This fixture tests converter lifecycle/identity with stand-in Docling modules.
+    # Real saved-response conversion is covered in test_docling_markdown.py.
+    monkeypatch.setattr(
+        "spicy_docs.extraction.docling.convert_markdown",
+        lambda text: (
+            SimpleNamespace(export_to_markdown=lambda **options: text, export_to_dict=lambda: {"texts": []}),
+            {"backend": "test-double"},
+        ),
+    )
 
     class DocumentStream:
         def __init__(self, *, name, stream):
@@ -126,34 +140,55 @@ def docling_modules(monkeypatch):
             self.stream.seek(0)
             return data
 
+    class ImageFormatOption:
+        def __init__(self, *, pipeline_options, pipeline_cls=None):
+            built.append((pipeline_options, pipeline_cls))
+
     class Converter:
-        def __init__(self):
+        def __init__(self, *, format_options=None):
             made.append(self)
             self.status_name = "SUCCESS"
             self.markdown, self.document = "# Report\n\n1500.00", {"texts": [{"text": "1500.00"}]}
+            self.pages = [
+                {
+                    "predictions": {
+                        "vlm_response": {
+                            "text": "# Report\n\n1500.00",
+                            "stop_reason": "unspecified",
+                            "num_tokens": 8,
+                        }
+                    }
+                }
+            ]
 
-        def convert(self, source):
+        def convert(self, source, *, raises_on_error):
+            assert raises_on_error is False
             return SimpleNamespace(
                 status=SimpleNamespace(name=self.status_name),
                 document=SimpleNamespace(
-                    export_to_markdown=lambda: self.markdown, export_to_dict=lambda: self.document
+                    export_to_markdown=lambda **options: self.markdown, export_to_dict=lambda: self.document
                 ),
+                pages=self.pages,
             )
 
-    base_models, converter_module = (
-        ModuleType("docling.datamodel.base_models"),
-        ModuleType("docling.document_converter"),
-    )
-    base_models.DocumentStream = DocumentStream
-    converter_module.DocumentConverter = Converter
+    base_models = ModuleType("docling.datamodel.base_models")
+    converter_module = ModuleType("docling.document_converter")
+    vlm_module = ModuleType("docling.pipeline.vlm_pipeline")
+    vlm_module.VlmPipeline = type("VlmPipeline", (), {})
+    base_models.DocumentStream, base_models.InputFormat = DocumentStream, SimpleNamespace(IMAGE="image")
+    converter_module.DocumentConverter, converter_module.ImageFormatOption = Converter, ImageFormatOption
     for name, module in {
         "docling": ModuleType("docling"),
         "docling.datamodel": ModuleType("docling.datamodel"),
         "docling.datamodel.base_models": base_models,
+        "docling.datamodel.pipeline_options": pipeline_options,
         "docling.document_converter": converter_module,
+        "docling.pipeline.vlm_pipeline": vlm_module,
     }.items():
         monkeypatch.setitem(sys.modules, name, module)
-    return SimpleNamespace(made=made, streams=streams, Converter=Converter)
+    return SimpleNamespace(
+        made=made, streams=streams, built=built, Converter=Converter, VlmPipeline=vlm_module.VlmPipeline
+    )
 
 
 def test_docling_injected_converter_receives_png_and_retains_document(docling_modules):
@@ -164,6 +199,8 @@ def test_docling_injected_converter_receives_png_and_retains_document(docling_mo
     assert result.raw["document"] == {"texts": [{"text": "1500.00"}]}
     assert result.raw["status"] == "SUCCESS"
     assert result.configuration["backend"] == "docling" and result.configuration["engine_injected"] is True
+    # An injected converter's engines are not inferred.
+    assert result.configuration["ocr_engine"] is None and result.configuration["table_engine"] is None
     assert docling_modules.streams[0].name == "page.png"
     assert docling_modules.streams[0].probe().startswith(b"\x89PNG")
     assert docling_modules.made == [converter]  # Only the injected instance; a default one is never constructed.
@@ -174,7 +211,316 @@ def test_docling_default_converter_loads_once_and_failure_is_refused(docling_mod
     for _ in range(2):
         assert backend.recognize(raster()).text == "# Report\n\n1500.00"
     assert len(docling_modules.made) == 1
+    result = backend.recognize(raster())
+    assert result.configuration["ocr_engine"] == "ocrmac"
+    assert result.configuration["table_engine"] == "docling_tableformer"
     docling_modules.made[0].status_name = "FAILURE"
     with pytest.raises(ExtractionError, match="conversion failed") as error:
         backend.recognize(raster())
     assert error.value.details["status"] == "FAILURE"
+
+
+@pytest.mark.parametrize("status", ["PARTIAL_SUCCESS", "PENDING", "STARTED", "UNKNOWN", None])
+def test_docling_refuses_noncompleted_status_and_keeps_partial_text(docling_modules, status):
+    converter = docling_modules.Converter()
+    converter.status_name = status
+    with pytest.raises(ExtractionError, match="did not complete") as error:
+        Docling(converter=converter).recognize(raster())
+    assert error.value.details["text"] == "# Report\n\n1500.00"
+    assert error.value.details["document"]["texts"][0]["text"] == "1500.00"
+    assert error.value.details["status"] == status
+
+
+def test_docling_retained_identity_refuses_unknown_model_assets(docling_modules):
+    with pytest.raises(ValueError, match="converter_identity"):
+        Docling(converter=docling_modules.Converter()).require_reproducible_identity()
+    with pytest.raises(ValueError, match="model_identity"):
+        Docling().require_reproducible_identity()
+    identity = {"model_artifacts_sha256": "caller-pinned"}
+    assert Docling(model_identity=identity).require_reproducible_identity()["model_identity"] == identity
+
+
+def test_docling_explicit_options_use_supported_installed_pipeline_fields():
+    from spicy_docs.extraction.ocr import DoclingSettings
+
+    options = DoclingSettings(
+        ocr_engine="rapidocr",
+        languages=("en",),
+        table_mode="fast",
+        document_timeout=30,
+        ocr_scale=1.0,
+        cell_matching=False,
+    ).options()
+    assert options.ocr_options.kind == "rapidocr"
+    assert options.ocr_options.lang == ["en"] and options.ocr_options.scale == 1
+    assert options.table_structure_options.mode.value == "fast"
+    assert options.table_structure_options.do_cell_matching is False
+    assert options.document_timeout == 30
+
+
+def test_docling_table_keeps_blank_unknown_spans_headers_and_native_geometry():
+    from spicy_docs.extraction.docling import adapt_tables
+
+    table = {
+        "data": {
+            "num_rows": 2,
+            "num_cols": 3,
+            "table_cells": [
+                {
+                    "text": "Revenue",
+                    "start_row_offset_idx": 0,
+                    "end_row_offset_idx": 1,
+                    "start_col_offset_idx": 0,
+                    "end_col_offset_idx": 2,
+                    "column_header": True,
+                    "bbox": {"l": 4, "t": 5, "r": 40, "b": 50},
+                },
+                {
+                    "text": "",
+                    "start_row_offset_idx": 1,
+                    "end_row_offset_idx": 2,
+                    "start_col_offset_idx": 0,
+                    "end_col_offset_idx": 1,
+                },
+                {
+                    "text": "0",
+                    "start_row_offset_idx": 1,
+                    "end_row_offset_idx": 2,
+                    "start_col_offset_idx": 1,
+                    "end_col_offset_idx": 2,
+                },
+            ],
+        }
+    }
+    (observed,) = adapt_tables({"tables": [table]})
+    assert observed.cells == (("Revenue", None, None), ("", "0", None))
+    assert observed.bbox is None and all(box is None for row in observed.cell_boxes for box in row)
+    assert observed.cell_details[0].column_span == 2
+    assert observed.cell_details[0].column_header is True
+    assert observed.raw == table
+
+
+def test_docling_partial_timeout_keeps_provider_diagnostics_and_parsed_pages(docling_modules):
+    converter = docling_modules.Converter()
+    document = SimpleNamespace(
+        export_to_dict=lambda: {"texts": []},
+        export_to_markdown=lambda **kwargs: "partial reading",
+    )
+    converter.convert = lambda source, **kwargs: SimpleNamespace(
+        status=SimpleNamespace(name="PARTIAL_SUCCESS"),
+        document=document,
+        errors=[{"category": "timeout", "error_message": "deadline exceeded"}],
+        pages=[{"page_no": 1, "parsed_page": {"textline_cells": [{"text": "partial reading"}]}}],
+        timings={"ocr": {"times": [0.2]}},
+        confidence={"mean_score": 0.4},
+    )
+    with pytest.raises(ExtractionError) as error:
+        Docling(converter=converter).recognize(raster())
+    raw = error.value.details
+    assert raw["errors"][0]["category"] == "timeout"
+    assert raw["pages"][0]["parsed_page"]["textline_cells"][0]["text"] == "partial reading"
+    assert raw["timings"] == {"ocr": {"times": [0.2]}}
+    assert raw["text"] == "partial reading"
+
+
+@pytest.mark.parametrize("mutation", ["outside", "overlap", "inconsistent"])
+def test_docling_refuses_ambiguous_or_invalid_table_relationships(mutation):
+    from spicy_docs.extraction.docling import adapt_tables
+
+    cell = {
+        "text": "1500",
+        "start_row_offset_idx": 0,
+        "end_row_offset_idx": 1,
+        "start_col_offset_idx": 0,
+        "end_col_offset_idx": 2,
+    }
+    data = {"num_rows": 1, "num_cols": 2, "table_cells": [cell]}
+    if mutation == "outside":
+        cell["end_col_offset_idx"] = 3
+    elif mutation == "overlap":
+        data["table_cells"].append({**cell, "start_col_offset_idx": 1})
+    else:
+        cell["col_span"] = 1
+    with pytest.raises(ExtractionError) as error:
+        adapt_tables({"tables": [{"data": data}]})
+    assert error.value.details["data"] == data
+
+
+def test_docling_pydantic_confidence_nonfinite_scores_remain_explicit_json_evidence():
+    import json
+
+    from docling.datamodel.document import ConfidenceReport
+
+    from spicy_docs.extraction.docling import _dump
+
+    confidence = ConfidenceReport()
+    raw = _dump(confidence)
+    # Installed Docling reports NaN for scores with no observed samples.
+    encoded = json.dumps(raw, allow_nan=False)
+    assert "nonfinite_float" in encoded and "nan" in encoded
+    assert _dump({"positive": float("inf"), "negative": -float("inf")}) == {
+        "positive": {"nonfinite_float": "positive_infinity"},
+        "negative": {"nonfinite_float": "negative_infinity"},
+    }
+
+
+def test_docling_identity_keeps_concrete_nested_provider_settings():
+    from spicy_docs.extraction.ocr import DoclingSettings
+
+    configured = Docling(
+        settings=DoclingSettings(
+            ocr_engine="rapidocr",
+            languages=("en",),
+            table_mode="fast",
+            cell_matching=False,
+        )
+    ).configuration()["pipeline_options"]
+    assert configured["table_structure_options"] == {"do_cell_matching": False, "mode": "fast"}
+    assert configured["ocr_options"]["backend"] == "onnxruntime"
+    assert configured["ocr_options"]["lang"] == ["en"]
+    assert configured["layout_options"]["model_spec"]["repo_id"] == "docling-project/docling-layout-egret-large"
+    assert configured["layout_options"]["model_spec"]["revision"] == "fff417c78abd6bab338c87706c95a8d79dc68f1e"
+
+
+def test_docling_default_preserves_selected_ocr_layout_and_tables():
+    from spicy_docs.extraction import DoclingSettings
+
+    options = DoclingSettings().options()
+    assert options.ocr_options.kind == "ocrmac"
+    assert options.ocr_options.lang == ["en-US"]
+    assert options.ocr_options.recognition == "accurate"
+    assert options.ocr_options.mode.value == "full_page"
+    assert options.ocr_options.scale == pytest.approx(300 / 72)
+    assert options.layout_options.model_spec.repo_id == "docling-project/docling-layout-egret-large"
+    assert not options.layout_options.skip_cell_assignment
+    assert options.layout_options.create_orphan_clusters
+    assert options.table_structure_options.kind == "docling_tableformer"
+    assert options.table_structure_options.mode.value == "accurate"
+    assert options.table_structure_options.do_cell_matching
+    assert not any(
+        (
+            options.do_picture_description,
+            options.do_chart_extraction,
+            options.do_code_enrichment,
+            options.do_formula_enrichment,
+        )
+    )
+
+
+@pytest.mark.parametrize(
+    "model,repo,revision",
+    [
+        ("glm-ocr", "mlx-community/GLM-OCR-bf16", "24f15402e83baa0a80eeeaecf5480e172abc6f2e"),
+        ("lightonocr", "mlx-community/LightOnOCR-2-1B-bf16", "16e06849ba5c689f782473651914d6613d25d884"),
+        ("qwen2.5-vl-3b", "mlx-community/Qwen2.5-VL-3B-Instruct-bf16", "33765717028a7f0514ea1d213035cddf4b32c500"),
+        ("ovisocr2", "mlx-community/OvisOCR2-8bit", "703d23a97d7e6474c7b53e991d6606362d10773f"),
+        ("nuextract3", "numind/NuExtract3-mlx-4bits", "29c38269f94054282bf9ea97a20dfc6bb8bbefea"),
+    ],
+)
+def test_docling_vlm_selects_pipeline_and_retains_model_identity(docling_modules, model, repo, revision):
+    from spicy_docs.extraction import DoclingVlmSettings
+
+    backend = Docling(settings=DoclingVlmSettings(model=model))
+    result = backend.recognize(raster())
+    options, pipeline = docling_modules.built[0]
+    assert pipeline is docling_modules.VlmPipeline
+    assert options.vlm_options.engine_options.engine_type.value == "mlx"
+    assert result.configuration["pipeline"] == "vlm"
+    assert result.configuration["vlm_model"] == repo
+    assert result.configuration["vlm_revision"] == revision
+    assert options.images_scale == pytest.approx(300 / 72)
+    assert options.vlm_options.scale == pytest.approx(300 / 72)
+    assert options.vlm_options.model_spec.temperature == 0
+    assert result.configuration["ocr_engine"] is None and result.configuration["table_engine"] is None
+    assert result.raw["pages"][0]["predictions"]["vlm_response"]["text"] == result.text
+    if model == "lightonocr":
+        assert options.vlm_options.max_size == 1540
+        assert options.vlm_options.model_spec.prompt == ""
+    if model == "glm-ocr":
+        assert options.vlm_options.model_spec.prompt == "Text Recognition:"
+    if model == "ovisocr2":
+        assert (
+            "Preserve the original text without translation or paraphrasing." in options.vlm_options.model_spec.prompt
+        )
+    if model == "nuextract3":
+        assert options.vlm_options.model_spec.prompt == ""
+
+
+@pytest.mark.parametrize(
+    "stop,count",
+    [("unspecified", 9), ("length", 8), ("content_filter", 2), ("content_filtered", 2), ("inference_error", 0)],
+)
+def test_docling_vlm_refuses_incomplete_output_even_if_conversion_succeeded(docling_modules, stop, count):
+    from spicy_docs.extraction import DoclingVlmSettings
+
+    backend = Docling(settings=DoclingVlmSettings(max_tokens=8))
+    # Eight MLX stream events may be seven tokens plus finalization, so equality alone is insufficient.
+    backend.recognize(raster())
+    prediction = docling_modules.made[0].pages[0]["predictions"]["vlm_response"]
+    prediction.update(stop_reason=stop, num_tokens=count)
+    with pytest.raises(ExtractionError, match="may be incomplete") as error:
+        backend.recognize(raster())
+    assert error.value.details["status"] == "SUCCESS"
+    assert error.value.details["pages"][0]["predictions"]["vlm_response"] == prediction
+    assert error.value.details["text"] == "# Report\n\n1500.00"
+
+
+@pytest.mark.parametrize("pages", [[], [{"predictions": {"vlm_response": None}}]])
+def test_docling_vlm_refuses_missing_raw_prediction(docling_modules, pages):
+    from spicy_docs.extraction import DoclingVlmSettings
+
+    backend = Docling(settings=DoclingVlmSettings())
+    backend.recognize(raster())
+    docling_modules.made[0].pages = pages
+    with pytest.raises(ExtractionError, match="prediction"):
+        backend.recognize(raster())
+
+
+def test_docling_platform_requires_explicit_portable_choice(docling_modules, monkeypatch):
+    from spicy_docs.extraction import DoclingSettings, DoclingVlmSettings
+
+    monkeypatch.setattr("spicy_docs.extraction.docling.platform.system", lambda: "Linux")
+    with pytest.raises(ExtractionError, match="requires macOS"):
+        Docling().recognize(raster())
+    with pytest.raises(ExtractionError, match="Apple Silicon"):
+        Docling(settings=DoclingVlmSettings()).recognize(raster())
+    assert not docling_modules.made
+    result = Docling(settings=DoclingSettings(ocr_engine="rapidocr")).recognize(raster())
+    assert result.configuration["ocr_engine"] == "rapidocr"
+    assert result.configuration["pipeline"] == "standard"
+
+
+def test_docling_options_do_not_mutate_upstream_presets():
+    from docling.datamodel.pipeline_options import LayoutObjectDetectionOptions, VlmConvertOptions
+    from docling.datamodel.vlm_engine_options import VlmEngineType
+
+    from spicy_docs.extraction import DoclingSettings, DoclingVlmSettings
+
+    before = VlmConvertOptions.from_preset("qwen").model_dump(mode="json")
+    DoclingSettings().options()
+    DoclingVlmSettings(model="qwen2.5-vl-3b", max_tokens=64).options()
+    assert LayoutObjectDetectionOptions.from_preset("layout_egret_large").model_spec.revision == "main"
+    after = VlmConvertOptions.from_preset("qwen")
+    assert before == after.model_dump(mode="json")
+    assert after.model_spec.get_revision(VlmEngineType.MLX) == "main"
+
+
+def test_docling_vlm_scale_is_finite_positive_and_applies_to_both_options():
+    from spicy_docs.extraction import DoclingVlmSettings
+
+    for bad in (0, -1, float("inf"), float("nan")):
+        with pytest.raises(ValueError, match="image_scale"):
+            DoclingVlmSettings(image_scale=bad)
+    options = DoclingVlmSettings(model="ovisocr2", image_scale=2.5).options()
+    assert options.images_scale == options.vlm_options.scale == 2.5
+
+
+def test_docling_new_models_do_not_mutate_upstream_presets():
+    from docling.datamodel.pipeline_options import VlmConvertOptions
+
+    from spicy_docs.extraction import DoclingVlmSettings
+
+    before = VlmConvertOptions.from_preset("glm_ocr").model_dump(mode="json")
+    for model in ("ovisocr2", "nuextract3"):
+        DoclingVlmSettings(model=model).options()
+    assert VlmConvertOptions.from_preset("glm_ocr").model_dump(mode="json") == before

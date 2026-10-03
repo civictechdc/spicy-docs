@@ -71,6 +71,10 @@ docs/sources/public-comments.md	Captured public comments	doc
 docs/sources/raw-readers.md	Raw readers and projections	doc
 docs/sources/regulations-gov-api.md	Regulations.gov through the official API	doc
 docs/sources/regulations-gov.md	Regulations.gov through Mirrulations	doc
+docs/sources/scorecards-api-readers.md	AFP and IJM public scorecard readers	doc
+docs/sources/scorecards-govtrack-discovery.md	GovTrack scorecard publisher discovery	doc
+docs/sources/scorecards-hrc.md	HRC congressional scorecard	doc
+docs/sources/scorecards.md	Congressional scorecard readers	doc
 docs/sources/sec-comments.md	Capture SEC rulemaking comments	doc
 docs/sources/senate-secretary-report.md	Report of the Secretary of the Senate	doc
 docs/sources/supreme-court.md	Capture Supreme Court slip opinions	doc
@@ -108,6 +112,9 @@ src/spicy_docs/cli/sources.py	One registration per source: scope, acquisition, p
 src/spicy_docs/extraction/__init__.py	Optional PDF/image extraction; importing this API loads no model or renderer.	src
 src/spicy_docs/extraction/api.py	Page streaming and composition, independent of recognition providers.	src
 src/spicy_docs/extraction/body_text.py	One text derivation per fetched rendition, so every caller reads one text.	src
+src/spicy_docs/extraction/docling.py	Thin lazy adapter for Docling's rendered-page pipeline and stated table cells.	src
+src/spicy_docs/extraction/docling_assets.py	Prepare pinned MLX snapshots without modifying the Hugging Face cache.	src
+src/spicy_docs/extraction/docling_markdown.py	Convert generated Markdown through GFM and Docling HTML without inferring table structure.	src
 src/spicy_docs/extraction/gemini.py	Gemini image recognition with an injected client and retained conversations.	src
 src/spicy_docs/extraction/gpo_normalize.py	Post-extraction normalization of GPO-formatted legislative PDF text.	src
 src/spicy_docs/extraction/model.py	Small data types and injectable interfaces for page extraction.	src
@@ -228,6 +235,7 @@ src/spicy_docs/schemas/native_reference_rows.py	The native legal-reference table
 src/spicy_docs/schemas/regulations.py	The regulations.gov docket, document and comment record types, and the contracts of the tables published from them.	src
 src/spicy_docs/schemas/regulations_attribute_tables.py	The Regulations.gov attribute tables: what a document's, docket's or comment's API detail record states beyond the…	src
 src/spicy_docs/schemas/roster_tables.py	The ``committees`` table (Congress.gov ``committee/{congress}`` list rows with the ``committee-detail`` record folded…	src
+src/spicy_docs/schemas/scorecard_tables.py	Frozen scorecards-v1 source tables. All values are literal text or NULL.	src
 src/spicy_docs/schemas/senate_expenditure_tables.py	``senate_expenditures``: one row per ruled row of one of the print's three ruled grids (``appropriation_summary``,…	src
 src/spicy_docs/schemas/source_native_release/2.0/acquisition-ledger.schema.json		config
 src/spicy_docs/schemas/source_native_release/2.0/acquisition-page.schema.json		config
@@ -390,6 +398,21 @@ src/spicy_docs/sources/regulations_gov/scope.py	Regulations.gov query scope, com
 src/spicy_docs/sources/regulations_gov/validation.py	Validate exact Regulations.gov object fields and nested source structures.	src
 src/spicy_docs/sources/sam.py	SAM.gov entity registrations, page by page with exact evidence.	src
 src/spicy_docs/sources/sam_extract.py	SAM.gov bulk entity extracts: trigger, poll, defensive parse.	src
+src/spicy_docs/sources/scorecards/__init__.py	Publisher-specific third-party congressional scorecard readers.	src
+src/spicy_docs/sources/scorecards/afl_cio.py	AFL-CIO's official 2025 workbooks and publisher item pages.	src
+src/spicy_docs/sources/scorecards/afp.py	Americans for Prosperity's current federal scorecard; original public API literals.	src
+src/spicy_docs/sources/scorecards/c4ip.py	C4IP's complete first-edition official report PDF and its disclosed grades/methods.	src
+src/spicy_docs/sources/scorecards/common.py	Shared mechanics for explicit scorecard readers; publisher meaning stays in each adapter.	src
+src/spicy_docs/sources/scorecards/govtrack_discovery.py	Read pinned GovTrack publisher metadata as discovery leads, never ratings.	src
+src/spicy_docs/sources/scorecards/heritage_action.py	Heritage Action's current public scorecard API and complete displayed member catalog.	src
+src/spicy_docs/sources/scorecards/hrc.py	HRC's qualified final 118th Congress PDF, replayed from reviewed source facts.	src
+src/spicy_docs/sources/scorecards/hrc_outcomes.py	Source-fact outcomes for HRC's final 118th Congress scorecard.	src
+src/spicy_docs/sources/scorecards/humane.py	Humane World Action Fund's complete final 2025 PDF, both chamber charts.	src
+src/spicy_docs/sources/scorecards/ijm.py	IJM current federal scorecard API reader with source-stated grade configuration.	src
+src/spicy_docs/sources/scorecards/lcv.py	LCV's 2025 CSV exports, corroborated against complete HTML tables and every vote detail.	src
+src/spicy_docs/sources/scorecards/nea.py	NEA's published 119th Congress (2025) grades and disclosed scored-vote list.	src
+src/spicy_docs/sources/scorecards/pdf_observations.py	Consume retained Docling page observations; never select or implement an OCR engine.	src
+src/spicy_docs/sources/scorecards/rds_bt50.py	Mechanics of the public rds-bt50-scorecard plugin observed on IJM and AFP.	src
 src/spicy_docs/sources/sec_comments/__init__.py	SEC rulemaking public comments from sec.gov's own comment pages: index, listings, files, reader.	src
 src/spicy_docs/sources/sec_comments/acquisition.py	Keyless, paced capture of SEC comment pages and files under the publisher's fair-access policy.	src
 src/spicy_docs/sources/sec_comments/join.py	The SEC comments join: rulemakings, retained regulations.gov SEC documents, and SEC comment files.	src
@@ -438,9 +461,12 @@ src/spicy_docs/transport/source_acquirer.py	Shared shape for explicit source acq
 src/spicy_docs/transport/zyte.py	Route one bounded capture through Zyte as an injectable ``httpx`` transport.	src
 tests/__init__.py		test
 tests/extraction/test_api.py	Extraction API contract: native and injected-backend observations carry source sha256 and page metadata, tables are…	test
+tests/extraction/test_docling_assets.py	Pinned Docling MLX artifact preparation without model downloads.	test
+tests/extraction/test_docling_markdown.py	Replay retained Markdown conversion losses and reject ambiguous generated table structure.	test
 tests/extraction/test_gemini.py	Gemini recognition contract: multiturn history retains images, thought signatures, prompts and raw calls; invalid or…	test
 tests/extraction/test_gpo_corpus_table.py	Pins gap B6's corpus-validation aggregates against the committed per-document JSON, so ``docs/extraction-gpo.md``'s…	test
 tests/extraction/test_gpo_normalize.py	Port of BillTrax's ``pdf-normalize.test.ts`` (27 cases, 9 describes), re-derived for PyMuPDF's line layout: a GPO…	test
+tests/extraction/test_observations.py	Shared observations retain provider order and distinguish inspected from measured geometry.	test
 tests/extraction/test_ocr.py	OCR backend contract: RapidOCR, AppleVision and MLX accept injected engines, preserve raw detections and confidence,…	test
 tests/extraction/test_pypdf.py	PypdfReader contract: a pinned backend version over a retained publisher PDF, one-based integer page selection,…	test
 tests/govinfo_mods_oracle.py	Map MODS records without narrowing the publisher's vocabulary or date syntax.	test
@@ -629,6 +655,7 @@ tests/test_native_diff_navigation.py	Retained printings qualify navigation of ad
 tests/test_native_reference_rows.py	Native U.S. Code and eCFR observations shaped and read through their table contracts, held to the published rows.	test
 tests/test_native_vote_relationships.py	Native positive amendment/treaty blocks stay independent and publisher-spelled.	test
 tests/test_observation_census.py	Fixture coverage for the ``tools/analysis/observation_census.py`` receipt helper.	test
+tests/test_ocr_qualification.py	The qualification gate detects omissions, reordered text, wrong cells and incomplete reads.	test
 tests/test_optional_dependencies.py	Core operations and setup failures with optional imports unavailable.	test
 tests/test_paged_json.py	The shared paged-JSON reader: exact page capture, credential handling, traversal refusals and pooled walks.	test
 tests/test_pdf_family_rollup_tool.py	The PDF-family rollup's rules and the sidecar the report is written from.	test
@@ -654,6 +681,15 @@ tests/test_retained_refusals.py	Retained refusals keep response evidence safe an
 tests/test_sam_and_usaspending.py	SAM.gov and USAspending list routes: placeholder credentials dropped, POST pages recorded.	test
 tests/test_sam_extract.py	Hermetic tests for the SAM.gov bulk-extract path (no network).	test
 tests/test_scaling.py	The scaling helper itself: a linear reader passes, a quadratic one fails, a runaway one is stopped after two overruns…	test
+tests/test_scorecards_adapters.py	Synthetic publisher layouts prove refusal and identity behavior, not live coverage.	test
+tests/test_scorecards_afp.py	Synthetic plugin responses; live publisher bodies remain in the private corpus.	test
+tests/test_scorecards_common.py	Synthetic checks of frozen scorecard rows and refusal boundaries; no publisher bytes.	test
+tests/test_scorecards_govtrack_discovery.py	Synthetic mixed-format discovery inputs cannot leak secondary rating rows.	test
+tests/test_scorecards_hrc.py	Synthetic HRC facts test admission; production source bytes remain private.	test
+tests/test_scorecards_hrc_outcomes.py	HRC source facts are keyed records; image geometry stays in private evidence.	test
+tests/test_scorecards_ijm.py	IJM synthetic current-edition parsing, explicitly separate from live qualification.	test
+tests/test_scorecards_pdf.py	Synthetic structured PDF observations: completeness, provenance and refusal boundaries.	test
+tests/test_scorecards_source_layouts.py	Synthetic publisher-shaped fixtures for LCV and AFL; no retained publisher bodies.	test
 tests/test_sec_comments.py	SEC comment pages keep the publisher's spellings, prove their identity from their own statements, and never read an…	test
 tests/test_sec_comments_join.py	The SEC comments join connects rulemakings, retained mirror SEC documents, and comment files.	test
 tests/test_sec_comments_join_coverage_tool.py	SEC coverage receipts count actual mirror documents and retain the Federal Register chain independently.	test
@@ -735,6 +771,7 @@ tools/analysis/measure_document_capture_pdf_tables.py	Compare fresh PDF captures
 tools/analysis/measure_document_capture_provenance.py	Measure committed DocumentCapture files at two git revisions, without invoking a converter or making requests.	src
 tools/analysis/measure_document_capture_xml.py	Measure full capture XML reversibility from tracked local captures; zero requests.	src
 tools/analysis/observation_census.py	Census the multi-observation record identities in one published release.	src
+tools/analysis/ocr_qualification.py	Qualify an explicit extraction choice against pinned, reviewed page expectations.	src
 tools/analysis/pdf_family_rollup.py	Measure what the PDF-only source families would add to the hosted tables.	src
 tools/analysis/pdf_yield_mods_recheck.py	Re-check the PDF-family rollup's "beyond the index" figures against the package MODS.	src
 tools/analysis/proxy_client_smoke.py	Probe each publisher target once through one proxy provider (Zyte or Firecrawl) and record the answers.	src

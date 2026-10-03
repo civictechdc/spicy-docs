@@ -67,6 +67,34 @@ class TextBlock:
     box: Box | None = None
     confidence: float | None = None
     observation: str = ""
+    inspected_region: Box | None = None
+
+
+@dataclass(frozen=True, slots=True)
+class ProcessingIssue:
+    """A provider or composition limitation retained separately from raw output."""
+
+    code: str
+    message: str
+
+
+@dataclass(frozen=True, slots=True)
+class TableCell:
+    """One provider-stated cell; indexes are zero-based and spans preserve merged cells."""
+
+    row: int
+    column: int
+    text: str | None
+    box: Box | None = None
+    row_span: int = 1
+    column_span: int = 1
+    column_header: bool = False
+    row_header: bool = False
+    row_section: bool = False
+
+    def __post_init__(self):
+        if self.row < 0 or self.column < 0 or self.row_span < 1 or self.column_span < 1:
+            raise ValueError("cell indexes must be nonnegative and spans positive")
 
 
 @dataclass(frozen=True, slots=True)
@@ -81,8 +109,14 @@ class Recognition:
     raw: Any
     blocks: tuple[TextBlock, ...] = ()
     images: tuple[Raster, ...] = ()
+    text_format: str = "plain"
+    issues: tuple[ProcessingIssue, ...] = ()
+    inspected_region: Box | None = None
+    tables: tuple[TableObservation, ...] = ()
 
     def __post_init__(self):
+        if self.text_format not in ("plain", "markdown", "html"):
+            raise ValueError("text_format must be plain, markdown or html")
         if self.blocks and "\n".join(block.text for block in self.blocks) != self.text:
             raise ValueError("recognition blocks must preserve the complete recognition text")
 
@@ -95,6 +129,10 @@ class Observation:
     raw: Any
     blocks: tuple[TextBlock, ...]
     images: tuple[Raster, ...] = ()
+    text_format: str = "plain"
+    issues: tuple[ProcessingIssue, ...] = ()
+    inspected_region: Box | None = None
+    tables: tuple[TableObservation, ...] = ()
 
 
 @dataclass(frozen=True, slots=True)
@@ -109,33 +147,26 @@ class PageContent:
 
 @dataclass(frozen=True, slots=True)
 class TableObservation:
-    """One detected table's geometry and cell text, kept beside a page's text.
+    """Provider-stated table cells and geometry, kept beside page text.
 
-    Built from PyMuPDF's ``page.find_tables()`` on the retained page (see
-    ``pages.py::_PDFPage.find_tables``) and never merged into ``PageContent`` or
-    ``PageResult.text``: native text extraction emits every table label then every
-    amount, destroying the row, so a table observation is the row or nothing rather
-    than a guess folded back into the line-by-line text.
+    ``None`` cell text means unknown or missing; ``""`` means observed empty.
+    Geometry can be absent even when text is known. ``cell_details`` preserves
+    provider-stated headers and merged spans; ``raw`` retains its original table.
     """
 
     page: int
-    bbox: Box
+    bbox: Box | None
     row_count: int
     column_count: int
-    #: Row-major cell text, exactly as PyMuPDF's ``Table.extract()`` returns
-    #: it: ``""`` for a ruled, empty cell; ``None`` where PyMuPDF finds no
-    #: cell region at all at that position (measured on a real committee
-    #: report's total row, position 0 -- see the pinned real-page test in
-    #: ``tests/extraction/test_api.py``), matching a ``None`` at the same
-    #: position in ``cell_boxes`` below.
+    #: Row-major values preserve unknown versus observed empty.
     cells: tuple[tuple[str | None, ...], ...]
-    #: Row-major per-cell boxes in the same normalized displayed-page
-    #: coordinates as ``TextBlock.box``. ``None`` exactly where ``cells`` is
-    #: ``None`` at that position: no cell region there to place.
+    #: Measured boxes only; unavailable geometry is None.
     cell_boxes: tuple[tuple[Box | None, ...], ...]
     #: The extractor's own confidence, when it states one. PyMuPDF's table
     #: finder does not, so this is ``None`` for every observation it produces.
     confidence: float | None = None
+    raw: Any = None
+    cell_details: tuple[TableCell, ...] = ()
 
     def __post_init__(self):
         if self.page < 1:
@@ -152,13 +183,12 @@ class TableObservation:
 
 @dataclass(frozen=True, slots=True)
 class PageResult:
-    """One page's metadata, content and — only when opted in — its table geometry."""
+    """One page's metadata, content and provider-stated tables."""
 
     metadata: dict[str, Any]
     content: PageContent
-    #: Table geometry for the page, kept beside ``content`` and never merged
-    #: into it. Empty unless the caller opted in (``DocumentExtractor(...,
-    #: tables=True)``) and the retained page supports table detection.
+    #: Provider tables, plus native table detection when opted in, kept beside
+    #: content without folding cell relationships into page text.
     tables: tuple[TableObservation, ...] = ()
 
     @property

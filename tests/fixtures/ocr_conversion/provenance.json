@@ -1,0 +1,32 @@
+[
+  {
+    "file": "lightonocr-audit-checklist.md",
+    "source": "/Users/mikewolfd/Work/congressional-tech/output/docling-ocr-comparison-20261001/lightonocr/audit-checklist/prediction.txt",
+    "sha256": "b2efccb49c658f65e0bf5cf5d1edd667c2bda3680fbba3d703e5329ff3da26eb",
+    "role": "primary saved model output"
+  },
+  {
+    "file": "glm-ocr-expense-table.md",
+    "source": "/Users/mikewolfd/Work/congressional-tech/output/docling-ocr-comparison-20261001/glm-ocr/expense-table/prediction.txt",
+    "sha256": "fa0781ef0fca1902163b97a67037b8517dbd81cc86322680e1c7891f75090c58",
+    "role": "primary saved model output"
+  },
+  {
+    "file": "lightonocr-expense-table.md",
+    "source": "/Users/mikewolfd/Work/congressional-tech/output/docling-ocr-comparison-20261001/lightonocr/expense-table/prediction.txt",
+    "sha256": "e2e8789792e936b69ce68cf00777b92be76d71e0968f7eefd86ee7566999834c",
+    "role": "primary saved model output"
+  },
+  {
+    "file": "nuextract3-expense-table.md",
+    "source": "/Users/mikewolfd/Work/congressional-tech/output/docling-ocr-comparison-20261001/nuextract3/expense-table/prediction.txt",
+    "sha256": "45d43453ca66c6e77f60eeb808ef08cc39386a98b113fd095f9938dc058ec660",
+    "role": "primary saved model output"
+  },
+  {
+    "file": "ovisocr2-expense-table.md",
+    "source": "/Users/mikewolfd/Work/congressional-tech/output/docling-ocr-comparison-20261001/diagnostic-repeat/ovisocr2/expense-table/prediction.txt",
+    "sha256": "417b955a369877706bc99f49caa4d2e006f6b5cb1d22bc1782fe929b54f8a343",
+    "role": "independent diagnostic repeat"
+  }
+]

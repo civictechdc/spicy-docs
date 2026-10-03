@@ -18,6 +18,7 @@ from .model import (
     PageContent,
     PageResult,
     PageStrategy,
+    ProcessingIssue,
     Raster,
     Recognition,
     TextBlock,
@@ -26,8 +27,18 @@ from .model import (
 
 def _observation(id: str, recognition: Recognition, image: Raster | None = None) -> Observation:
     # Provider block coordinates are relative to the supplied image, not the PDF.
-    blocks = recognition.blocks or ((TextBlock(recognition.text, Box()),) if recognition.text else ())
-    blocks = tuple(replace(b, box=image.box.place(b.box) if image and b.box else b.box, observation=id) for b in blocks)
+    blocks = recognition.blocks or ((TextBlock(recognition.text),) if recognition.text else ())
+    blocks = tuple(
+        replace(
+            b,
+            box=image.box.place(b.box) if image and b.box else b.box,
+            inspected_region=image.box.place(b.inspected_region)
+            if image and b.inspected_region
+            else b.inspected_region,
+            observation=id,
+        )
+        for b in blocks
+    )
     return Observation(
         id,
         recognition.text,
@@ -35,6 +46,23 @@ def _observation(id: str, recognition: Recognition, image: Raster | None = None)
         recognition.raw,
         blocks,
         recognition.images or ((image,) if image else ()),
+        recognition.text_format,
+        recognition.issues,
+        image.box if image else recognition.inspected_region,
+        tuple(
+            replace(
+                table,
+                bbox=image.box.place(table.bbox) if image and table.bbox else table.bbox,
+                cell_boxes=tuple(
+                    tuple(image.box.place(box) if image and box else box for box in row) for row in table.cell_boxes
+                ),
+                cell_details=tuple(
+                    replace(cell, box=image.box.place(cell.box) if image and cell.box else cell.box)
+                    for cell in table.cell_details
+                ),
+            )
+            for table in recognition.tables
+        ),
     )
 
 
@@ -114,19 +142,47 @@ class NativeWithRegions:
                 raise
             observations.append(observation)
             kept.extend(observation.blocks)
-        kept.sort(key=lambda b: (b.box.y0, b.box.x0) if b.box else (0, 0))
+        # Insert each region at the first replaced native line, preserving the
+        # provider's order within columns. Regions without a native anchor follow
+        # native content in caller-selected order; geometry is not reading order.
+        ordered = []
+        pending = list(observations[1:])
+        for block in native.blocks:
+            for observation in tuple(pending):
+                region = observation.inspected_region
+                if region and block.box and region.contains(block.box):
+                    ordered.extend(observation.blocks)
+                    pending.remove(observation)
+            if block in kept:
+                ordered.append(block)
+        for observation in pending:
+            ordered.extend(observation.blocks)
+            index = observations.index(observation)
+            observations[index] = replace(
+                observation,
+                issues=(
+                    *observation.issues,
+                    ProcessingIssue(
+                        "unanchored-region-order",
+                        "Region has no replaced native line; appended in selected region order.",
+                    ),
+                ),
+            )
+        kept = ordered
         return PageContent(tuple(kept), tuple(observations))
 
 
 class DocumentExtractor:
     """One API for PDFs and images; caller owns acquisition and result retention.
 
+    Without a strategy, use Docling with Apple Vision, Egret Large and accurate
+    TableFormer V1, rendering PDFs at 300 DPI. Explicit strategies remain injectable.
     Iterate to exhaustion or close the returned generator to release the document.
     A failure after earlier yielded pages does not make the whole document complete.
     ``tables=True`` runs PyMuPDF's ``find_tables()`` on each retained PDF page
     and attaches the result to ``PageResult.tables``, independent of ``strategy``
-    and never merged into ``PageResult.text``; it costs nothing extra for image
-    input (``PageResult.tables`` stays empty), defaults to ``False`` so no existing
+    and never merged into ``PageResult.text``; native detection adds nothing for
+    image input, while provider-stated tables remain. It defaults to ``False`` so no existing
     caller's output changes, and adds roughly six times the whole-document wall
     time of ``tables=False`` for a recovery rate that depends entirely on whether
     the source PDF's tables are ruled.
@@ -134,7 +190,7 @@ class DocumentExtractor:
 
     def __init__(
         self,
-        strategy: PageStrategy,
+        strategy: PageStrategy | None = None,
         *,
         reader: DocumentReader | None = None,
         max_input_bytes: int = 64 * 1024**2,
@@ -142,10 +198,15 @@ class DocumentExtractor:
     ):
         if max_input_bytes < 1:
             raise ValueError("max_input_bytes must be positive")
+        use_default = strategy is None
+        if strategy is None:
+            from .docling import Docling
+
+            strategy = FullPage(Docling())
         if reader is None:
             from .pages import DefaultReader
 
-            reader = DefaultReader()
+            reader = DefaultReader(dpi=300 if use_default else 200)
         self.strategy, self.reader, self.max_input_bytes, self.tables = strategy, reader, max_input_bytes, tables
 
     def extract(
@@ -193,5 +254,10 @@ class DocumentExtractor:
                         "coordinates": "normalized displayed page; top-left origin",
                     },
                     content,
-                    page.find_tables() if self.tables else (),
+                    tuple(
+                        replace(table, page=number)
+                        for observation in content.observations
+                        for table in observation.tables
+                    )
+                    + (page.find_tables() if self.tables else ()),
                 )

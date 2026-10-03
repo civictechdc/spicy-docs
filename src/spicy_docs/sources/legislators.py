@@ -74,7 +74,7 @@ _FEC_CONGRESSIONAL_ID = re.compile(r"[HS]\d[A-Z]{2}\d{5}")
 _FEC_PRESIDENTIAL_ID = re.compile(r"P\d{8}")
 _ISO_DATE = re.compile(r"\d{4}-\d{2}-\d{2}")
 _TERM_TYPES = ("rep", "sen")
-_ID_INT_FIELDS = ("icpsr", "govtrack")
+_ID_INT_FIELDS = ("icpsr", "govtrack", "votesmart")
 
 # Shape rules for simple scalar string fields: (key, required, pattern-or-None-for-"just non-empty", message).
 _ID_STRING_RULES = (
@@ -181,6 +181,9 @@ class Legislator:
     name_last: str
     terms: tuple[Term, ...]
     source_record_index: int | None = None
+    votesmart: int | None = None
+    other_names_json: str | None = None
+    bioguide_previous_json: str | None = None
 
 
 @dataclass(frozen=True, slots=True)
@@ -248,6 +251,31 @@ def _read_fec(value: object, index: int) -> tuple[str, ...]:
                 f"shape: {fec_id!r}"
             )
     return tuple(value)
+
+
+def _historical_identity_json(container: dict, field: str, index: int) -> str | None:
+    """Keep source patches, list order, explicit nulls and extension fields.
+
+    Dates stay literal: downstream resolution qualifies intervals rather than
+    inventing a validity period for an undated or unrecognized name patch.
+    """
+    if field not in container:
+        return None
+    value = container[field]
+    where = f"community legislators record {index} {field}"
+    if value is not None and not isinstance(value, list):
+        raise LegislatorsSourceError(f"{where} must be a list or null")
+    for position, entry in enumerate(value or []):
+        if field == "bioguide_previous":
+            if not isinstance(entry, str) or not entry.strip():
+                raise LegislatorsSourceError(f"{where}[{position}] must be a nonempty string")
+        else:
+            if not isinstance(entry, dict):
+                raise LegislatorsSourceError(f"{where}[{position}] must be an object")
+            for key in ("first", "middle", "last", "suffix", "nickname", "official_full", "start", "end"):
+                if entry.get(key) is not None and not isinstance(entry[key], str):
+                    raise LegislatorsSourceError(f"{where}[{position}].{key} must be a string or null")
+    return json.dumps(value, ensure_ascii=False, separators=(",", ":"), allow_nan=False)
 
 
 def _read_affiliations(term: dict, record_index: int, term_index: int) -> tuple[tuple[PartyAffiliation, ...], str]:
@@ -346,12 +374,15 @@ def _read_record(row: object, index: int) -> Legislator:
         fec=fec,
         icpsr=ints["icpsr"],
         govtrack=ints["govtrack"],
+        votesmart=ints["votesmart"],
         opensecrets=ids["opensecrets"],
         wikidata=ids["wikidata"],
         name_first=names["first"],
         name_last=names["last"],
         terms=terms,
         source_record_index=index,
+        other_names_json=_historical_identity_json(row, "other_names", index),
+        bioguide_previous_json=_historical_identity_json(identifiers, "bioguide_previous", index),
     )
 
 

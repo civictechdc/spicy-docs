@@ -60,10 +60,13 @@ class BlockOptional(importlib.abc.MetaPathFinder):
             raise AssertionError('Unexpected optional import: ' + fullname)
 sys.meta_path.insert(0, BlockOptional())
 import {module}
-from spicy_docs.extraction import DocumentExtractor, FullPage, Recognition
+from spicy_docs.extraction import Docling, DoclingVlmSettings, DocumentExtractor, FullPage, Recognition
 from spicy_docs.extraction.ocr import MLX
 from spicy_docs.extraction.gemini import Gemini
 extractor = DocumentExtractor(FullPage(MLX.lighton()))
+default = DocumentExtractor()
+alternative = DocumentExtractor(FullPage(Docling(settings=DoclingVlmSettings(model='glm-ocr'))))
+assert default.reader.dpi == 300
 assert Recognition('native', {{}}, {{}}).text == 'native'
 """
     completed = subprocess.run([sys.executable, "-c", probe], capture_output=True, text=True, check=False)

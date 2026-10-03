@@ -7,7 +7,7 @@ import platform
 from importlib.metadata import PackageNotFoundError, version
 from pathlib import Path
 from tempfile import TemporaryDirectory
-from typing import Any, ClassVar, cast
+from typing import Any, cast
 
 from .model import Box, ExtractionError, Raster, Recognition, TextBlock
 
@@ -109,6 +109,7 @@ class MLX:
         max_tokens: int = 8192,
         temperature: float = 0,
         seed: int = 0,
+        text_format: str = "plain",
     ):
         if max_tokens < 1 or temperature < 0:
             raise ValueError("max_tokens must be positive and temperature nonnegative")
@@ -116,6 +117,9 @@ class MLX:
             raise ValueError("a remote model identifier requires an explicit revision")
         self.model, self.revision, self.prompt = model, revision, prompt
         self.max_tokens, self.temperature, self.seed = max_tokens, temperature, seed
+        if text_format not in {"plain", "markdown", "html"}:
+            raise ValueError("text_format must be plain, markdown or html")
+        self.text_format = text_format
         self._loaded: tuple[Any, Any, dict, str] | None = None
 
     @classmethod
@@ -141,6 +145,7 @@ class MLX:
         if task not in prompts:
             raise ValueError("GLM task must be text, table or formula")
         options.setdefault("prompt", prompts[task])
+        options.setdefault("text_format", "html" if task == "table" else "plain")
         return cls(model, revision=revision, **options)
 
     def recognize(self, image: Raster) -> Recognition:
@@ -174,6 +179,7 @@ class MLX:
             "max_tokens": self.max_tokens,
             "temperature": self.temperature,
             "seed": self.seed,
+            "text_format": self.text_format,
         }
         mx.random.seed(self.seed)
         parts, last = [], None
@@ -195,46 +201,11 @@ class MLX:
         }
         if last is None or raw["finish_reason"] != "stop" or (raw["generation_tokens"] or 0) >= self.max_tokens:
             raise ExtractionError("MLX generation did not complete", details={"configuration": settings, "raw": raw})
-        return Recognition(text, settings, raw)
+        return Recognition(text, settings, raw, text_format=self.text_format)
 
     def close(self):
         self._loaded = None
 
 
-class Docling:
-    """Docling's layout-and-OCR pipeline over one rendered page; the converter loads once on first use.
-
-    Text is Docling's Markdown export and the lossless document dict is retained as raw
-    evidence. Blocks are not placed: Docling states provenance in its own page-space
-    bottom-left coordinates, and no measurement has verified a mapping to displayed-page
-    boxes, so the reading stays one whole observation.
-    """
-
-    SUFFIXES: ClassVar[dict[str, str]] = {"image/png": "png", "image/jpeg": "jpg", "image/tiff": "tif"}
-
-    def __init__(self, *, converter=None):
-        self._converter, self._injected = converter, converter is not None
-
-    def recognize(self, image: Raster) -> Recognition:
-        from docling.datamodel.base_models import DocumentStream
-
-        if self._converter is None:
-            from docling.document_converter import DocumentConverter
-
-            self._converter = DocumentConverter()
-        suffix = self.SUFFIXES.get(image.media_type, "png")
-        result = self._converter.convert(DocumentStream(name=f"page.{suffix}", stream=io.BytesIO(image.data)))
-        status = getattr(result, "status", None)
-        raw = {"status": getattr(status, "name", str(status)), "document": result.document.export_to_dict()}
-        if raw["status"] == "FAILURE":
-            raise ExtractionError("Docling conversion failed", details=raw)
-        return Recognition(
-            result.document.export_to_markdown(),
-            {
-                "backend": "docling",
-                "version": _version("docling"),
-                "engine_injected": self._injected,
-                "media_type": image.media_type,
-            },
-            raw,
-        )
+# The Docling adapter is separate so importing OCR providers does not load Docling.
+from .docling import Docling, DoclingSettings, DoclingVlmSettings  # noqa: F401

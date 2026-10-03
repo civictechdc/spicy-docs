@@ -66,8 +66,8 @@ class StyledRun:
     text: str
     font: str | None = None
     size: float | None = None
-    bold: bool = False
-    italic: bool = False
+    bold: bool | None = False
+    italic: bool | None = False
     tags: tuple[str, ...] = ()
     break_to_page: str | None = None
 
@@ -219,7 +219,12 @@ def _block_json(block: EvidenceBlock) -> dict[str, Any]:
     data = asdict(block)
     data["box"] = None if block.box is None else [block.box.x0, block.box.y0, block.box.x1, block.box.y1]
     data["runs"] = [
-        {key: value for key, value in asdict(run).items() if value not in (None, False, ())} for run in block.runs
+        {
+            key: value
+            for key, value in asdict(run).items()
+            if value not in (None, False, ()) or (key in ("bold", "italic") and value is None)
+        }
+        for run in block.runs
     ]
     return {key: value for key, value in data.items() if value is not None}
 
@@ -271,7 +276,7 @@ def region_id(index: int) -> str:
 @dataclass(frozen=True, slots=True)
 class _Line:
     text: str
-    box: Box
+    box: Box | None
     runs: tuple[StyledRun, ...]
 
 
@@ -287,7 +292,9 @@ def _native_lines(page: PageResult) -> Iterator[_Line]:
     observation = next((o for o in page.content.observations if o.id == _NATIVE_OBSERVATION), None)
     if observation is None or not isinstance(observation.raw, Mapping):
         raise EvidenceError("PDF evidence needs the native observation with its retained PyMuPDF dict")
-    blocks = [block for block in page.content.blocks if block.observation == _NATIVE_OBSERVATION]
+    blocks = list(
+        getattr(observation, "blocks", tuple(b for b in page.content.blocks if b.observation == _NATIVE_OBSERVATION))
+    )
     cursor = 0
     for raw_block in observation.raw.get("blocks", ()):
         for line in raw_block.get("lines", ()):
@@ -329,6 +336,8 @@ def _assemble(lines: Iterable[_Line]) -> Iterator[tuple[_Line, int]]:
     for line in lines:
         if (
             current is not None
+            and current.box is not None
+            and line.box is not None
             and _same_band(current.box, line.box)
             and line.box.x0 >= current.box.x1 - _ADVANCE_TOLERANCE
         ):
@@ -347,6 +356,32 @@ def _assemble(lines: Iterable[_Line]) -> Iterator[tuple[_Line, int]]:
         yield current, count
 
 
+def _page_lines(page: PageResult) -> Iterator[tuple[_Line, int]]:
+    """Keep shared block order; native style and assembly apply only to consecutive native runs."""
+    native_observation = next((o for o in page.content.observations if o.id == _NATIVE_OBSERVATION), None)
+    is_pymupdf = (
+        native_observation is not None and getattr(native_observation, "configuration", {}).get("backend") == "pymupdf"
+    )
+    native = [b for b in page.content.blocks if b.observation == _NATIVE_OBSERVATION] if is_pymupdf else []
+    styled = (
+        {
+            id(block): line
+            for block, line in zip(getattr(native_observation, "blocks", native), _native_lines(page), strict=True)
+        }
+        if native and native_observation
+        else {}
+    )
+    pending: list[_Line] = []
+    for block in page.content.blocks:
+        if is_pymupdf and block.observation == _NATIVE_OBSERVATION:
+            pending.append(styled[id(block)])
+            continue
+        yield from _assemble(pending)
+        pending.clear()
+        yield _Line(block.text, block.box, (StyledRun(block.text, bold=None, italic=None),) if block.text else ()), 1
+    yield from _assemble(pending)
+
+
 def evidence_from_pages(pages: Iterable[PageResult], *, source_sha256: str | None = None) -> EvidenceDocument:
     """Build the document from ``extraction``'s retained pages, one block per assembled printed line."""
     blocks: list[EvidenceBlock] = []
@@ -358,7 +393,7 @@ def evidence_from_pages(pages: Iterable[PageResult], *, source_sha256: str | Non
         digest = digest or page.metadata.get("source_sha256")
         if type(number) is not int:
             raise EvidenceError("PageResult metadata must state its 1-based page number")
-        for index, (line, fragments) in enumerate(_assemble(_native_lines(page)), 1):
+        for index, (line, fragments) in enumerate(_page_lines(page), 1):
             blocks.append(
                 EvidenceBlock(
                     id=block_id(len(blocks) + 1),
