@@ -10,7 +10,7 @@ from spicy_docs.sources.scorecards.common import (
     validate_scorecard_bundle,
 )
 
-ADAPTERS = ("lcv", "afl_cio", "heritage_action", "humane_world_action", "nea", "c4ip", "afp", "ijm")
+ADAPTERS = ("lcv", "afl_cio", "heritage_action", "humane_world_action", "nea", "c4ip", "afp", "ijm", "hrc")
 
 
 def get_adapter(name: str):

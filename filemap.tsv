@@ -72,7 +72,7 @@ docs/sources/regulations-gov-api.md	Regulations.gov through the official API	doc
 docs/sources/regulations-gov.md	Regulations.gov through Mirrulations	doc
 docs/sources/scorecards-api-readers.md	AFP and IJM public scorecard readers	doc
 docs/sources/scorecards-govtrack-discovery.md	GovTrack scorecard publisher discovery	doc
-docs/sources/scorecards-hrc.md	HRC congressional scorecard qualification	doc
+docs/sources/scorecards-hrc.md	HRC congressional scorecard	doc
 docs/sources/scorecards.md	Congressional scorecard readers	doc
 docs/sources/sec-comments.md	Capture SEC rulemaking comments	doc
 docs/sources/senate-secretary-report.md	Report of the Secretary of the Senate	doc
@@ -393,6 +393,7 @@ src/spicy_docs/sources/scorecards/c4ip.py	C4IP's complete first-edition official
 src/spicy_docs/sources/scorecards/common.py	Shared mechanics for explicit scorecard readers; publisher meaning stays in each adapter.	src
 src/spicy_docs/sources/scorecards/govtrack_discovery.py	Read pinned GovTrack publisher metadata as discovery leads, never ratings.	src
 src/spicy_docs/sources/scorecards/heritage_action.py	Heritage Action's current public scorecard API and complete displayed member catalog.	src
+src/spicy_docs/sources/scorecards/hrc.py	HRC's qualified final 118th Congress PDF, replayed from reviewed source facts.	src
 src/spicy_docs/sources/scorecards/hrc_outcomes.py	Source-fact outcomes for HRC's final 118th Congress scorecard.	src
 src/spicy_docs/sources/scorecards/humane.py	Humane World Action Fund's complete final 2025 PDF, both chamber charts.	src
 src/spicy_docs/sources/scorecards/ijm.py	IJM current federal scorecard API reader with source-stated grade configuration.	src
@@ -663,6 +664,7 @@ tests/test_scorecards_adapters.py	Synthetic publisher layouts prove refusal and 
 tests/test_scorecards_afp.py	Synthetic plugin responses; live publisher bodies remain in the private corpus.	test
 tests/test_scorecards_common.py	Synthetic checks of frozen scorecard rows and refusal boundaries; no publisher bytes.	test
 tests/test_scorecards_govtrack_discovery.py	Synthetic mixed-format discovery inputs cannot leak secondary rating rows.	test
+tests/test_scorecards_hrc.py	Synthetic HRC facts test admission; production source bytes remain private.	test
 tests/test_scorecards_hrc_outcomes.py	HRC source facts are keyed records; image geometry stays in private evidence.	test
 tests/test_scorecards_ijm.py	IJM synthetic current-edition parsing, explicitly separate from live qualification.	test
 tests/test_scorecards_pdf.py	Synthetic structured PDF observations: completeness, provenance and refusal boundaries.	test

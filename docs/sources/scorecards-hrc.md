@@ -1,10 +1,53 @@
-# HRC congressional scorecard qualification
+# HRC congressional scorecard
 
-HRC's original source is available. Page-specific Gemini outcome schemas and
-validation are implemented in `scorecards.hrc_outcomes`; a complete PDF reader
-has not qualified. There is no `hrc` reader in the adapter registry. Task
-`ss-s50y` tracks implementation and qualification; source discovery and schema
-validation alone do not establish accurate transcription or parser support.
+`scorecards.hrc.HRCReader` reads the independently qualified final 118th Congress
+PDF and its exact reviewed structured observations. It makes no model calls.
+Both inputs have fixed qualification pins; changed or missing inputs refuse the
+whole update. Other editions and newly generated observations need separate
+qualification before this reader can accept them.
+
+The caller injects the private observation bytes and a retention callback, then
+uses the same `list_scorecards(context)` and `acquire_scorecard(edition, context)`
+methods as other readers. The list method checks the original index and returns
+only the supported closed edition, with `is_current=False`; it is not an archive
+census. Acquisition reads the original PDF through the bounded HTTP context.
+
+```python
+from spicy_docs.sources.scorecards.hrc import EDITION, HRCReader
+
+reader = HRCReader(qualified_observations_bytes, retain_observations)
+result = reader.acquire_scorecard(EDITION, context)
+```
+
+`retain_observations(document, exact_bytes, stage=...)` must retain the complete
+asset privately before returning a fresh canonical UUID4 `observation_id`.
+The asset contains full source facts, selected-record locators and hashes of
+the original model observations. It is not an HTTP response. Do not route it to
+the public HTTP capture callback. Public field locators contain the opaque
+observation ID, original PDF page and semantic JSON pointer, never private paths
+or model response bodies. Public evidence policy still defaults to `hash_only`.
+
+For this pinned edition, original-source readback establishes 100 Senate and
+440 House named members, their three published scores and all displayed action
+results. These are inspected source counts, not publisher-declared aggregate
+totals. `source_declared_counts_json` stays empty. The qualification receipts
+and immutable input pins are recorded in the SpicyRegs research path below.
+
+| Source facts | Published representation |
+| --- | --- |
+| Named members and literal state/district/party | Member rows with source notes; no official identities added |
+| Bare scores, `NA`, `N/A`, and `100^` | Literal ratings; no invented percent unit. The source caret routes that historical rating to a House-period metric and retains the caret and legend meaning. |
+| Lettered items, exact citations and requested actions | Separate chamber/item keys; explicit source targets and citation occurrences |
+| Displayed result glyphs | Member/item results with no inferred weights, participation, official action or reproduced score |
+| Legends and delegate scoring statement | Source methodology rows |
+| Full item narratives and other source notes | Complete privately retained structured facts and locators |
+| New Jersey district 9 vacancy | Explicit retained non-member disposition: source label, footnote 11, three `N/A` scores and 41 blank cells. No member, rating or result rows are fabricated. |
+
+The vacancy is an explicit V1 tabular limitation, not an omitted source row.
+The completeness witness accounts for it separately. The introductory letter,
+cover and back-cover narrative remain in the original PDF outside the typed
+scorecard scope. Source notes describe member-specific scoring exceptions;
+this reader does not infer a universal participation or reproduction formula.
 
 The [original publisher index](https://www.hrc.org/resources/congressional-scorecard)
 checked on 2026-10-03 advertises the
@@ -88,8 +131,9 @@ source-page binding and directly verify the resulting member/item associations.
 Glyph output is an explicit transcription of the visible symbol: `●`, `○`,
 `⊗`, `P`, or the printed `N/A`. It is not an inferred official action. The
 source `^` legend identifies a House score even when the member's current row
-appears in the Senate section. Later table shaping must retain that historical
-chamber context. No percentages or scores are calculated.
+appears in the Senate section. Table shaping preserves that historical chamber
+context. The printed `NA` rating on physical page 20 also remains distinct from
+`N/A`. No percentages or scores are calculated.
 
 The existing Gemini backend retains the schema, prompt, generation settings,
 original request and response, rendered image, and validated outcome. The HRC
@@ -110,18 +154,12 @@ separate PDF text parser or OCR engine.
 | Docling with pinned OvisOCR2 | The header has 19 columns: member, three scores, and A–O. Member rows split party into an additional field but still have only 19 cells. They consequently preserve at most 14 of the 15 action cells; some contain an unexpected null. The original visibly contains every A–O action cell. The output also substitutes glyphs. |
 | Default Docling, diagnostic configuration | Returns no table observations and omits the entire member grid. Several endnotes are mistranscribed. This run has not established pinned default-model identity and is not eligible for source-table admission. |
 
-Neither output supports complete member-to-action alignment. A full source
-snapshot must therefore remain refused; a successful HTTP read or OCR process
-does not establish complete transcription. No ratings or action rows were
-published from these observations. The older 111th Congress layout is a
-separate unqualified historical shape.
-
-The next admission step is reliable extraction of every score/action
-cell, legend, and exception through the structured page path.
-Only then should an explicit HRC parser check chamber boundaries, item headers,
-member identities, endnotes, complete page inventory, and source cell fidelity.
-The checked observations cannot be repaired by silently filling missing cells
-or substituting official votes.
+Neither earlier output supports complete member-to-action alignment. Those
+observations remain refused; the reader selects only later observations whose
+individual source facts passed complete direct readback. A successful HTTP
+read, OCR process or repeated model answer does not establish transcription
+fidelity. Missing cells are never filled from official votes. The older 111th
+Congress layout remains a separate unqualified historical shape.
 
 Hash-only receipts and a reusable probe are in the SpicyRegs research directory
 `docs/research/scorecards/work/integration/hrc/`. Full PDF bytes, rendered pages,

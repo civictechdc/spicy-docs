@@ -141,7 +141,7 @@ def validate_outcome(number: int, outcome: dict, *, member_grid_only: bool = Fal
             raise ValueError("HRC item result is missing, uncertain or has an unqualified glyph")
         if any(
             not isinstance(rating["value_text"], str)
-            or re.fullmatch(r"(?:\d{1,3}|N/A)\^?", rating["value_text"]) is None
+            or re.fullmatch(r"(?:\d{1,3}|N/A|NA)\^?", rating["value_text"]) is None
             for rating in member["ratings"]
         ):
             raise ValueError("HRC published rating is missing or has an unqualified presentation")
