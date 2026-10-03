@@ -4475,3 +4475,24 @@ search). The HTML index reader, its fixtures and `clerk_vote_index_url` are dele
 Congress.gov's `house-vote/{c}/{s}` lists every roll from the 115th with each roll's Clerk
 URL and an `updateDate` (314 for 119-2 and 253 for 116-2 on 2026-10-03, as the Clerk), but it
 is keyed and empty before the 115th; it is recorded as an alternative, not adopted.
+
+**Calendar and floor steps read `other_chamber` only in the other chamber.** The rule matched
+"placed on senate legislative calendar", "placed on the union calendar", "motion to proceed",
+"cloture", "held at the desk" and a bare "calendar" as substrings with no chamber, so a
+Senate bill reported and placed on the Senate's own calendar read `other_chamber`: 659 of the
+119th's 1,453 `other_chamber` bills, which a no-SQL persona caught on eight. The chamber of
+origin is now read inside the rule from the bill's type (`ORIGIN_CHAMBERS`), not passed by a
+caller as a second fact that could disagree with the first; each of those matchers names its
+chamber, or defers to the system that entered the action where its text names none ("Held at
+the desk." never does), and fires only where that chamber is known and is not the origin.
+Elsewhere it classifies nothing and the earlier rung stands; no rung is added (a calendared
+stage, for Rule XIV placements and discharged resolutions, is an owner decision). Receipt stays
+unscoped. `infer_stage` and `infer_stage_from_action` gain an optional `bill_type`; without it
+no scoped matcher fires, so a host that re-derives stages must pass it and each action's
+`source_system_name`. Published matcher spellings do not move: the new House-calendar matchers
+sit after the bare "calendar" that already caught them. Measured over the live bill family: 659
+movers in the 119th, 3,649 in the 113th-118th, 2,505 in the 108th-112th, none into
+`other_chamber`; a seeded 40 of the 119th's movers hold no other-chamber printing at GovInfo and
+all hold their own chamber's RS/RH/PCS/PCH printing. `bill_actions.stage` text now says what
+the data always held: `introduced` with a NULL rule where no rule classifies the action, not
+NULL.

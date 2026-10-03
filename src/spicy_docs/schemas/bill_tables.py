@@ -91,7 +91,11 @@ CONGRESS_BILLS = table_contract(
             "`introduced`, `committee`, `passed_chamber`, `other_chamber`, `conference`, `presented` or `law` "
             "(the terminal rung; the literal is `law`, never `enacted`), or an outcome, `failed` or `vetoed`, "
             "which has no rung. `introduced` is also the default when no rule fires (see stage_rule). NULL where "
-            "the bill's actions were not examined, which is not a statement about enactment."
+            "the bill's actions were not examined, which is not a statement about enactment. A calendar placement, "
+            "the desk, a motion to proceed or cloture reads `other_chamber` only where the chamber that took it (as "
+            "the text names it, else the system that entered it) is not the one the bill's type originates in; in its "
+            "own chamber it moves nothing, so a bill reported and placed on its own calendar reads `committee`, and "
+            "one placed there unreported (Senate Rule XIV, a discharge) keeps its earlier rung."
         ),
         "stage_rule": "Which stage rule fired, or NULL when no rule fired and the default stood.",
         "stage_matcher": "The matched text pattern, publisher code or vote-result reading used by the named rule.",
@@ -165,8 +169,9 @@ BILL_ACTIONS = table_contract(
         "stage": (
             "The stage this one action's qualified code and text classify as, in the same vocabulary as "
             "congress_bills.stage (`introduced`, `committee`, `passed_chamber`, `other_chamber`, `conference`, "
-            "`presented`, `law`, or the outcomes `failed` and `vetoed`); NULL when no rule classifies the action. "
-            "One action's classification, not the bill's state."
+            "`presented`, `law`, or the outcomes `failed` and `vetoed`); `introduced` with stage_rule NULL when no "
+            "rule classifies the action, as for a calendar or floor step in the bill's own chamber. One action's "
+            "classification, not the bill's state."
         ),
         "stage_rule": "Which stage rule fired on this action, or NULL when none did.",
         "stage_matcher": "The matched text pattern, publisher code or vote-result reading used by the named rule.",

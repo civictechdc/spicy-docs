@@ -16,9 +16,28 @@ from __future__ import annotations
 import re
 from collections.abc import Iterable, Mapping
 from dataclasses import dataclass, replace
+from types import MappingProxyType
 
 DEFAULT_STAGE = "introduced"
 LAW_STAGE = "law"
+
+HOUSE, SENATE = "House", "Senate"
+#: The chamber a measure originates in, read from its type. BILLSTATUS ``originChamber`` agrees on every one of the
+#: 173,278 bills of the 108th-119th Congresses in the live bill-family generation (``fd1bb730...``, 2026-10-03).
+ORIGIN_CHAMBERS: Mapping[str, str] = MappingProxyType(
+    {
+        **dict.fromkeys(("hr", "hres", "hjres", "hconres"), HOUSE),
+        **dict.fromkeys(("s", "sres", "sjres", "sconres"), SENATE),
+    }
+)
+#: The chamber whose system entered an action, by the publisher's ``sourceSystem/name``. The Senate states only its
+#: name (no code); the Library of Congress system names no chamber.
+SOURCE_SYSTEM_CHAMBERS: Mapping[str, str] = MappingProxyType(
+    {"Senate": SENATE, "House floor actions": HOUSE, "House committee actions": HOUSE}
+)
+#: A matcher whose text names no chamber, so the system that entered the action says where it happened: every one of
+#: the 1,936 House "Held at the desk." actions names neither chamber, and 101 of the Senate's name both.
+SOURCE_SYSTEM = "source system"
 
 
 @dataclass(frozen=True, slots=True)
@@ -51,10 +70,16 @@ _OUTCOME_KEYS = frozenset(stage.key for stage in OUTCOME_STAGES)
 
 @dataclass(frozen=True, slots=True)
 class StageRule:
-    """Lowercase substrings; the first rule with any hit wins."""
+    """Lowercase substrings; the first rule with any hit wins.
+
+    ``chambers`` scopes a rule to the chamber an action happens in: each matcher's chamber (``HOUSE``, ``SENATE``, or
+    ``SOURCE_SYSTEM`` where the text names none), and a matcher fires only where that chamber is known and is not the
+    bill's origin. A matcher skipped for its chamber passes the text on to the next matcher and rule.
+    """
 
     stage: str
     matchers: tuple[str, ...]
+    chambers: Mapping[str, str] | None = None
 
 
 # Order is load-bearing and each comment says why, as the original did.
@@ -106,18 +131,39 @@ STAGE_RULES: tuple[StageRule, ...] = (
             "passed by voice vote",
         ),
     ),
+    # A measure is received only by the chamber it did not originate in, so receipt is the other chamber whatever the
+    # bill.
+    StageRule("other_chamber", ("received in the senate", "received in the house")),
+    # Calendars, the desk, motions to proceed and cloture exist in the chamber of origin too; there they classify
+    # nothing and the earlier rung stands (a reported bill reads `committee`). 659 of the 119th's 1,453
+    # `other_chamber` bills read it from their own chamber before this scope (round 4, 2026-10-03). The bare
+    # "calendar" keeps its place ahead of the House calendars it already caught, so published matcher spellings
+    # do not move; the named ones only add a chamber where no source system names one.
     StageRule(
         "other_chamber",
         (
-            "received in the senate",
-            "received in the house",
             "placed on calendar",
             "placed on the union calendar",
             "placed on senate legislative calendar",
             "calendar",
+            "placed on the house calendar",
+            "discharge calendar",
             "held at the desk",
             "motion to proceed",
             "cloture",
+        ),
+        chambers=MappingProxyType(
+            {
+                "placed on calendar": SOURCE_SYSTEM,
+                "placed on the union calendar": HOUSE,
+                "placed on senate legislative calendar": SENATE,
+                "calendar": SOURCE_SYSTEM,
+                "placed on the house calendar": HOUSE,
+                "discharge calendar": HOUSE,
+                "held at the desk": SOURCE_SYSTEM,
+                "motion to proceed": SENATE,
+                "cloture": SENATE,
+            }
         ),
     ),
     # Before "introduced": "reported" can appear alongside "introduced" and is
@@ -200,8 +246,37 @@ _VOTE_FAILED = re.compile(r"\b(?:failed|rejected|not agreed to)\b", re.IGNORECAS
 _VOTE_PASSED = re.compile(r"\b(?:passed|agreed to)\b", re.IGNORECASE)
 
 
-def infer_stage_from_text(text: str | None) -> StageFinding:
-    """Classify an action or version description, retaining explicit non-progress outcomes."""
+# The bare "calendar" matcher reads a placement on some calendar, not a span of calendar days, a calendar year or a
+# nomination's calendar number, all of which action text states (House special rules: "through the calendar day of
+# ..."; a Senate sequential referral "for 30 calendar days"). Since the chamber scope, such text no longer moves a
+# measured stage on its own (119-s-1602's referral also says "placed on the calendar", in its own chamber); the
+# pattern keeps the matcher's meaning honest for whatever text comes next.
+_MATCHER_PATTERNS: Mapping[str, re.Pattern[str]] = MappingProxyType(
+    {"calendar": re.compile(r"calendar(?! (?:days?|years?|numbers?)\b)")}
+)
+
+
+def _found(matcher: str, lowered: str) -> bool:
+    pattern = _MATCHER_PATTERNS.get(matcher)
+    return matcher in lowered if pattern is None else pattern.search(lowered) is not None
+
+
+def _in_other_chamber(chamber: str, origin_chamber: str | None, source_chamber: str | None) -> bool:
+    """Whether a chamber-scoped matcher's action happened in the chamber the bill did not originate in, as far as known."""
+    where = source_chamber if chamber == SOURCE_SYSTEM else chamber
+    return where is not None and origin_chamber is not None and where != origin_chamber
+
+
+def infer_stage_from_text(
+    text: str | None, *, origin_chamber: str | None = None, source_chamber: str | None = None
+) -> StageFinding:
+    """Classify an action or version description, retaining explicit non-progress outcomes.
+
+    ``origin_chamber`` is the bill's (``HOUSE``/``SENATE``) and ``source_chamber`` the chamber whose system entered the
+    action; a chamber-scoped matcher (see ``StageRule.chambers``) fires only where both sides are known and differ, so
+    text read with neither -- a version description, a committee print's phrase -- reads no calendar or floor step as
+    the other chamber.
+    """
     if not text:
         return StageFinding(DEFAULT_STAGE, None, None, text, None, None)
     lowered = text.lower().strip()
@@ -221,8 +296,13 @@ def infer_stage_from_text(text: str | None) -> StageFinding:
         return StageFinding(DEFAULT_STAGE, None, None, text, None, None)
     for rule in STAGE_RULES:
         for matcher in rule.matchers:
-            if matcher in lowered and (rule.stage != "law" or lowered.startswith(matcher)):
-                return StageFinding(rule.stage, rule.stage, matcher, text, None, None)
+            if not _found(matcher, lowered) or (rule.stage == "law" and not lowered.startswith(matcher)):
+                continue
+            if rule.chambers is not None and not _in_other_chamber(
+                rule.chambers[matcher], origin_chamber, source_chamber
+            ):
+                continue
+            return StageFinding(rule.stage, rule.stage, matcher, text, None, None)
     return StageFinding(DEFAULT_STAGE, None, None, text, None, None)
 
 
@@ -236,15 +316,23 @@ _QUALIFIED_ACTION_CODES = {
 }
 
 
-def infer_stage_from_action(action: object) -> StageFinding:
+def infer_stage_from_action(action: object, *, bill_type: str | None = None) -> StageFinding:
     """Read qualified BILLSTATUS codes, then the action's complete text.
 
     The GPO guide warns that action codes were reused. E30000 is deliberately
     absent here: real veto and signature records both carry it. Failed/veto
     text wins over a contradictory passage code. Unknown codes fall back to
-    text and do not manufacture a known event.
+    text and do not manufacture a known event. ``bill_type`` (``hr``, ``sres``...)
+    names the chamber of origin and the action's ``source_system_name`` the
+    chamber it happened in; without them no calendar or floor step reads as
+    the other chamber.
     """
-    finding = infer_stage_from_text(_action_text(action))
+    system = _field(action, "source_system_name")
+    finding = infer_stage_from_text(
+        _action_text(action),
+        origin_chamber=ORIGIN_CHAMBERS.get(bill_type) if isinstance(bill_type, str) else None,
+        source_chamber=SOURCE_SYSTEM_CHAMBERS.get(system) if isinstance(system, str) else None,
+    )
     code = _field(action, "action_code", "actionCode")
     if _is_became_law(action):
         matcher = code or _field(action, "action_type", "type")
@@ -255,11 +343,14 @@ def infer_stage_from_action(action: object) -> StageFinding:
     return finding if stage is None else replace(finding, stage=stage, rule="action_code", matcher=code)
 
 
-def infer_stage(actions: Iterable[object], *, newest_first: bool = False) -> StageFinding:
+def infer_stage(actions: Iterable[object], *, newest_first: bool = False, bill_type: str | None = None) -> StageFinding:
     """Return the stage of the latest action any rule classifies.
 
     ``actions`` holds ``BillAction`` records, mappings shaped like published
-    action rows, or bare action-text strings, and text is read whole. "Latest"
+    action rows, or bare action-text strings, and text is read whole; a
+    mapping carries the action's ``source_system_name`` as the published row
+    does. ``bill_type`` is the measure's own type, read for the chamber of
+    origin (``ORIGIN_CHAMBERS``). "Latest"
     is the later ``actionDate``, then the later place in the list; an undated
     action never outranks a dated one. A BILLSTATUS list runs newest first, so
     its caller passes ``newest_first=True`` and a day's first classified action
@@ -278,7 +369,7 @@ def infer_stage(actions: Iterable[object], *, newest_first: bool = False) -> Sta
     enacted: tuple[tuple[str, int], StageFinding] | None = None
     vetoed: tuple[tuple[str, int], StageFinding] | None = None
     for position, action in enumerate(actions):
-        finding = infer_stage_from_action(action)
+        finding = infer_stage_from_action(action, bill_type=bill_type)
         if finding.rule is None:
             continue
         date = _action_date(action)
@@ -374,9 +465,14 @@ __all__ = [
     "BECAME_PUBLIC_LAW_ACTION_CODES",
     "BECAME_PUBLIC_LAW_ACTION_TYPE",
     "DEFAULT_STAGE",
+    "HOUSE",
     "LAW_STAGE",
+    "ORIGIN_CHAMBERS",
     "OUTCOME_STAGES",
+    "SENATE",
     "SIGNED_DATE_RULES",
+    "SOURCE_SYSTEM",
+    "SOURCE_SYSTEM_CHAMBERS",
     "STAGES",
     "STAGE_KEYS",
     "STAGE_RULES",

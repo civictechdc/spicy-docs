@@ -42,17 +42,6 @@ PORTED_CASES = [
     ("Failed of passage in House.", "failed"),
     ("Agreed to in House without objection.", "passed_chamber"),
     ("Passed by recorded vote: 240 - 190.", "passed_chamber"),
-    ("Held at the desk.", "other_chamber"),
-    (
-        "Read the second time. Placed on Senate Legislative Calendar under General Orders. Calendar No. 140.",
-        "other_chamber",
-    ),
-    ("Placed on the Union Calendar, Calendar No. 548.", "other_chamber"),
-    ("Motion to proceed to consideration of measure made in Senate.", "other_chamber"),
-    (
-        "Cloture on the motion to proceed to the measure not invoked in Senate by Yea-Nay Vote. 54 - 45.",
-        "other_chamber",
-    ),
     ("Star Print ordered on the bill.", "introduced"),
     ("Approved by President.", "law"),
     ("Became Public Law No: 119-86.", "law"),
@@ -63,6 +52,96 @@ PORTED_CASES = [
 def test_ported_stage_cases(text: str | None, expected: str) -> None:
     """Each ported action or version-type text infers its pinned stage."""
     assert infer_stage_from_text(text).stage == expected
+
+
+# Calendar and floor steps happen in both chambers. BillTrax pinned each of these as `other_chamber` whatever the
+# bill; 659 of the 119th's 1,453 `other_chamber` bills read it from their own chamber that way (round 4). Each case:
+# the action as the publisher's system entered it, then a bill of the other chamber and one of its own.
+CHAMBER_CASES = [
+    ("Held at the desk.", "House floor actions", "s", "hr", "held at the desk"),
+    (
+        "Read the second time. Placed on Senate Legislative Calendar under General Orders. Calendar No. 140.",
+        "Senate",
+        "hr",
+        "s",
+        "placed on senate legislative calendar",
+    ),
+    (
+        "Placed on the Union Calendar, Calendar No. 548.",
+        "House floor actions",
+        "s",
+        "hr",
+        "placed on the union calendar",
+    ),
+    ("Placed on the House Calendar, Calendar No. 12.", "House floor actions", "sres", "hres", "calendar"),
+    ("Motion to proceed to consideration of measure made in Senate.", "Senate", "hr", "s", "motion to proceed"),
+    (
+        "Cloture on the motion to proceed to the measure not invoked in Senate by Yea-Nay Vote. 54 - 45.",
+        "Senate",
+        "hjres",
+        "sjres",
+        "motion to proceed",
+    ),
+    ("Cloture motion on the measure filed in Senate.", "Senate", "hconres", "sconres", "cloture"),
+]
+
+
+@pytest.mark.parametrize(("text", "system", "other", "own", "matcher"), CHAMBER_CASES)
+def test_a_calendar_or_floor_step_is_the_other_chamber_only_outside_the_bills_own(text, system, other, own, matcher):
+    """In the other chamber it reads `other_chamber`; in the bill's own it classifies nothing, so the earlier rung
+    stands; with no bill type, or no chamber for a source-system matcher, it claims nothing either."""
+    action = {"text": text, "source_system_name": system}
+    finding = infer_stage_from_action(action, bill_type=other)
+    assert (finding.stage, finding.rule, finding.matcher) == ("other_chamber", "other_chamber", matcher)
+    assert infer_stage_from_action(action, bill_type=own).rule is None
+    assert infer_stage_from_action(action).rule is None
+    assert infer_stage_from_text(text).rule is None
+
+
+def test_a_named_calendar_supplies_the_chamber_a_chamberless_system_does_not():
+    """A Library of Congress action names no chamber; text naming a House calendar still places it in the House."""
+    action = {
+        "text": "Assigned to the Discharge Calendar, Calendar No. 9.",
+        "source_system_name": "Library of Congress",
+    }
+    finding = infer_stage_from_action(action, bill_type="s")
+    assert (finding.stage, finding.matcher) == ("other_chamber", "discharge calendar")
+    assert infer_stage_from_action(action, bill_type="hr").rule is None
+    # The bare matcher has no chamber of its own here, so it waits for one that does.
+    assert infer_stage_from_action({**action, "text": "Placed on the Private Calendar."}, bill_type="s").rule is None
+
+
+def test_receipt_is_the_other_chamber_whatever_is_known():
+    """A measure is received only by the chamber it did not originate in, so receipt needs no chamber to read."""
+    assert infer_stage_from_text("Received in the House.").stage == "other_chamber"
+    assert infer_stage_from_action({"text": "Received in the Senate."}, bill_type="hr").stage == "other_chamber"
+
+
+def test_calendar_days_are_not_a_calendar_placement():
+    """A span of calendar days, a calendar year or a calendar number is no placement, wherever it is entered."""
+    house_bill_in_senate = {"source_system_name": "Senate"}
+    for text in (
+        "Referred to the Committee on Finance for a period not to exceed 30 calendar days.",
+        "Considered under a rule in order at any time through the calendar day of March 1, 2026.",
+        "Senate agreed to proceed to the consideration of nominations with a calendar number.",
+    ):
+        finding = infer_stage_from_action({**house_bill_in_senate, "text": text}, bill_type="hr")
+        assert finding.matcher != "calendar", text
+    placed = infer_stage_from_action({**house_bill_in_senate, "text": "Returned to the Calendar."}, bill_type="hr")
+    assert (placed.stage, placed.matcher) == ("other_chamber", "calendar")
+
+
+def test_a_senate_referral_naming_its_own_calendar_reads_committee():
+    """119-s-1602's sequential referral also says "placed on the calendar"; in the Senate, for a Senate bill, the
+    committee rule classifies it (its matcher is the "reported" in "if not reported"), where it read `other_chamber`."""
+    text = (
+        "Referred sequentially to the Committee on Commerce, Science, and Transportation, pursuant to the order of "
+        "March 3, 1988, for 30 calendar days excluding any day on which the Senate is not in session, and if not "
+        "reported by that day, the Committee be discharged from further consideration thereof, and the bill be "
+        "placed on the calendar."
+    )
+    finding = infer_stage_from_action({"text": text, "source_system_name": "Senate"}, bill_type="s")
+    assert (finding.stage, finding.matcher) == ("committee", "reported")
 
 
 def test_ladder_order_and_progress() -> None:
@@ -91,9 +170,30 @@ def test_rule_order_is_the_published_order() -> None:
         "conference",
         "passed_chamber",
         "other_chamber",
+        "other_chamber",
         "committee",
         "introduced",
     ]
+    assert [rule.chambers is not None for rule in STAGE_RULES if rule.stage == "other_chamber"] == [False, True]
+
+
+def test_every_chamber_scoped_matcher_names_its_chamber() -> None:
+    """A scoped rule states a chamber for each matcher it holds, and only one of the three it may say."""
+    from spicy_docs.interpretation.bill_stage import HOUSE, SENATE, SOURCE_SYSTEM
+
+    for rule in STAGE_RULES:
+        if rule.chambers is not None:
+            assert set(rule.chambers) == set(rule.matchers)
+            assert set(rule.chambers.values()) <= {HOUSE, SENATE, SOURCE_SYSTEM}
+
+
+def test_origin_chamber_is_read_from_every_bill_type() -> None:
+    """The eight BILLSTATUS types each originate in one chamber, by the letter they begin with."""
+    from spicy_docs.interpretation.bill_stage import ORIGIN_CHAMBERS
+    from spicy_docs.sources.congress.bill_status import BILL_TYPES
+
+    assert set(ORIGIN_CHAMBERS) == BILL_TYPES
+    assert all(chamber == {"h": "House", "s": "Senate"}[kind[0]] for kind, chamber in ORIGIN_CHAMBERS.items())
 
 
 def test_finding_names_the_rule_and_the_matcher() -> None:
@@ -418,8 +518,19 @@ def test_official_billstatus_event_histories(case):
         (_SOURCE_CASES / case["file"]).read_bytes(),
         identity=BillIdentity(case["congress"], case["bill_type"], case["number"]),
     )
-    assert infer_stage(status.actions, newest_first=True).stage == case["expected_stage"]
-    assert infer_stage(reversed(status.actions)).stage == case["expected_stage"]
+    bill_type = case["bill_type"]
+    assert infer_stage(status.actions, newest_first=True, bill_type=bill_type).stage == case["expected_stage"]
+    assert infer_stage(reversed(status.actions), bill_type=bill_type).stage == case["expected_stage"]
+
+
+def test_a_reported_senate_bill_on_its_own_calendar_names_the_report():
+    """S. 3062 (reported 2026-05-11, placed on the Senate calendar that day) reads the report, not the calendar."""
+    status = parse_bill_status(
+        (_SOURCE_CASES / "BILLSTATUS-119s3062.xml").read_bytes(), identity=BillIdentity(119, "s", 3062)
+    )
+    finding = infer_stage(status.actions, newest_first=True, bill_type="s")
+    assert (finding.stage, finding.matcher, finding.action_date) == ("committee", "reported", "2026-05-11")
+    assert finding.source_text.startswith("Committee on the Judiciary. Reported by Senator Grassley")
 
 
 def test_the_stage_column_descriptions_name_every_literal_of_this_vocabulary():
