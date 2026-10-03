@@ -4823,3 +4823,15 @@ NULL, and its retained re-read parts carry the old extract's value, so a re-read
 record like -1540 (NULL today) and cannot correct the other 15, whose truncated lists are non-NULL; those
 need an overwrite rule the fill does not have, or a source `modify_date` change.
 
+
+**`detail_read` says whether a congress-index row's detail was read** (round 5, orchestrator
+decision on the read markers). Under the NULL-for-absent-lists convention a read detail that omits
+a list leaves that column NULL, so `committees_json`, `sections_json` and `titles_json` could no
+longer stand for "the detail was read", which spicy-regs keyed its re-read scheduling on (6 held
+rows would have been re-fetched every run). `house_communications`, `committee_meetings`,
+`record_issues` and `treaties` append `detail_read`: `true` where the Congress.gov detail route was
+read, `false` for a list-only row; a `congressional-record-granule` communication reads `false`,
+since no detail route serves it (and the list route never lists it, so no run schedules one).
+`nominations` is read from the list route only and has no such column. A host keys "the detail
+was read" on `detail_read = 'true'`; a held row published before the column carries NULL there
+until re-read, which a host reads by its old marker.

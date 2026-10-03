@@ -138,6 +138,10 @@ HOUSE_COMMUNICATIONS = table_contract(
             "The `record-communication-` rule identity that produced the derived fields "
             "(`RECORD_COMMUNICATION_RULE_VERSION`); NULL on a publisher-decomposed row."
         ),
+        "detail_read": (
+            "`true` where the Congress.gov detail route was read for this row, `false` where the row holds the list route's record only (a detail not yet reached under a run's cap, or refused). The one test of whether a detail was read: a list column cannot say it, because a read detail omits a list it does not state and the column is then NULL as for an unread one."
+            " `false` on a `congressional-record-granule` row, which no detail route serves."
+        ),
     },
 )
 
@@ -206,6 +210,9 @@ COMMITTEE_MEETINGS = table_contract(
         ),
         "update_date": "The publisher's updateDate; the merge prefers the larger value.",
         "url": "The publisher's own URL for this meeting, which only the list row states.",
+        "detail_read": (
+            "`true` where the Congress.gov detail route was read for this row, `false` where the row holds the list route's record only (a detail not yet reached under a run's cap, or refused). The one test of whether a detail was read: a list column cannot say it, because a read detail omits a list it does not state and the column is then NULL as for an unread one."
+        ),
     },
 )
 
@@ -259,6 +266,9 @@ RECORD_ISSUES = table_contract(
         "articles_url": "The publisher's URL for the issue's article list.",
         "update_date": "The publisher's updateDate; the merge prefers the larger value.",
         "url": "The publisher's own URL for this issue.",
+        "detail_read": (
+            "`true` where the Congress.gov detail route was read for this row, `false` where the row holds the list route's record only (a detail not yet reached under a run's cap, or refused). The one test of whether a detail was read: a list column cannot say it, because a read detail omits a list it does not state and the column is then NULL as for an unread one."
+        ),
     },
 )
 
@@ -294,6 +304,9 @@ TREATIES = table_contract(
         "package_id_rule": "How package_id was derived: `cdoc_tdoc_number`.",
         "update_date": "The publisher's updateDate; the merge prefers the larger value.",
         "url": "The publisher's own URL for this treaty, which only the list row states.",
+        "detail_read": (
+            "`true` where the Congress.gov detail route was read for this row, `false` where the row holds the list route's record only (a detail not yet reached under a run's cap, or refused). The one test of whether a detail was read: a list column cannot say it, because a read detail omits a list it does not state and the column is then NULL as for an unread one."
+        ),
     },
 )
 
@@ -427,6 +440,7 @@ def shape_house_communication(
         "record_granule_id": None,
         "record_entry_text": None,
         "reconstruction_rule_version": None,
+        "detail_read": flag(detail is not None),
     }
 
 
@@ -494,6 +508,7 @@ def shape_record_communication(
         "record_granule_id": text(entry.record_granule_id),
         "record_entry_text": text(entry.entry_text),
         "reconstruction_rule_version": text(entry.rule_version),
+        "detail_read": flag(False),
     }
 
 
@@ -571,6 +586,7 @@ def shape_committee_meeting(listed: Mapping[str, Any], detail: Mapping[str, Any]
         "videos_json": _json_or_null(videos),
         "update_date": text(read.get("updateDate")),
         "url": text(listed.get("url")),
+        "detail_read": flag(detail is not None),
     }
 
 
@@ -622,6 +638,7 @@ def shape_record_issue(listed: Mapping[str, Any], detail: Mapping[str, Any] | No
         "articles_url": text(articles.get("url")),
         "update_date": text(read.get("updateDate")),
         "url": text(read.get("url")),
+        "detail_read": flag(detail is not None),
     }
 
 
@@ -678,6 +695,7 @@ def shape_treaty(listed: Mapping[str, Any], detail: Mapping[str, Any] | None) ->
         "package_id_rule": None if package_id is None else PACKAGE_ID_RULE_TREATY,
         "update_date": text(read.get("updateDate")),
         "url": text(listed.get("url")),
+        "detail_read": flag(detail is not None),
     }
 
 

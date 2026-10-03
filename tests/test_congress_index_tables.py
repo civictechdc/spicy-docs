@@ -564,3 +564,47 @@ def test_a_record_issue_or_treaty_detail_omitting_a_list_leaves_it_null():
     shaped = shape_treaty(listed, bare)
     assert shaped["index_terms_json"] is None and shaped["related_docs_json"] is None
     assert shaped["titles_json"] is not None
+
+
+# Round 5 (orchestrator decision 1): with absent lists NULL, no list column can say a detail was read, so each table
+# whose shaper takes a detail states it in one column, which a host's "detail was read" test keys on.
+def test_detail_read_says_whether_the_detail_route_was_read_and_no_list_column_has_to():
+    meeting = shape_committee_meeting(_NOCHAMBER_338692, _NOCHAMBER_338692)
+    assert meeting["detail_read"] == "true" and meeting["witnesses_json"] is None
+    assert shape_committee_meeting(_NOCHAMBER_338692, None)["detail_read"] == "false"
+
+    rows = _listing("congress-house-communication-list.json")["houseCommunications"]
+    detail = _listing("congress-house-communication-detail.json")["houseCommunication"]
+    # A read detail that omits every list still reads as read.
+    bare = {key: value for key, value in detail.items() if key not in ("committees", "matchingRequirements")}
+    communication = shape_house_communication(rows[0], bare)
+    assert communication["committees_json"] is None and communication["detail_read"] == "true"
+    assert shape_house_communication(rows[1], None)["detail_read"] == "false"
+
+    issue = _listing("congress-daily-congressional-record-detail.json")["issue"]
+    assert shape_record_issue(issue, issue)["detail_read"] == "true"
+    assert shape_record_issue(issue, None)["detail_read"] == "false"
+    treaty = _listing("congress-treaty-detail.json")["treaty"][0]
+    listed = _listing("congress-treaty-list.json")["treaties"][0]
+    assert shape_treaty(listed, treaty)["detail_read"] == "true"
+    assert shape_treaty(listed, None)["detail_read"] == "false"
+
+
+def test_every_table_whose_shaper_takes_a_detail_states_detail_read_last():
+    from spicy_docs.schemas.congress_index_tables import (
+        COMMITTEE_MEETINGS,
+        HOUSE_COMMUNICATIONS,
+        RECORD_ISSUES,
+        TREATIES,
+    )
+
+    for contract in (HOUSE_COMMUNICATIONS, COMMITTEE_MEETINGS, RECORD_ISSUES, TREATIES):
+        assert contract.columns[-1] == "detail_read", contract.name
+    assert "detail_read" not in NOMINATIONS.columns  # list route only: there is no detail to read
+
+
+def test_a_record_granule_communication_states_no_detail_was_read():
+    """A reconstructed pre-114th communication has committees from the print and no Congress.gov detail."""
+    _, row = _reconstructed()
+    assert row["source_route"] == "congressional-record-granule"
+    assert row["committees_json"] is not None and row["detail_read"] == "false"

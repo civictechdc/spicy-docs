@@ -342,9 +342,9 @@ rather than sending it empty: a Senate meeting has no `witnesses` key), `[]`
 only when the detail states an empty list, and its count follows it. Nothing is
 invented for either. Until round 5 an omitted list read `[]`, which said "the
 publisher stated none" where it had stated nothing (owner decision,
-2026-10-03); a NULL list no longer proves the detail was unread, so a host that
-needs that fact keeps its own read record rather than inferring it from a list
-column.
+2026-10-03); a NULL list no longer proves the detail was unread, so each of the
+four tables states it in `detail_read` (`true` where the detail route was read,
+`false` for a list-only row or a Record-granule communication).
 
 - **`house_communications`** is the regulatory bridge: every typed detail
   field, the referral's system code and date, `is_rulemaking` (the publisher's
