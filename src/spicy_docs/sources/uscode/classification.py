@@ -4,7 +4,8 @@ For the current Congress, OLRC publishes one fixed-width ``<PRE>`` table per
 session in two orders, by public law (``tbl{congress}pl_{session}.htm``) and by
 Code citation (``tbl{congress}cd_{session}.htm``), linked from
 ``classification/tables.shtml``; the column offsets are read from the page's own
-header line, never assumed. This is the per-Congress view of a new law's
+header line and the page column from where its statviewer links start, never
+assumed. This is the per-Congress view of a new law's
 sections, where Table III (``spicy_docs.sources.uscode``) is the historical
 per-act view. Both readers prove the identity the page states before taking a
 row -- the index's own ``<title>``, the table's Congress-and-session caption --
@@ -16,6 +17,7 @@ from __future__ import annotations
 
 import html
 import re
+from collections import Counter
 from dataclasses import dataclass
 from typing import Literal
 from urllib.parse import parse_qs, urlsplit
@@ -220,19 +222,38 @@ def _offsets(header: str) -> tuple[dict[str, int], str | None]:
     return offsets, volume["volume"]
 
 
+def _page_column(lines: list[str], label_column: int) -> int:
+    """Where the page cell starts on a row with no link of its own: the column the table's links usually start at.
+
+    OLRC prints the ``139 Stat.`` label three columns left of the pages it heads (67 against 70 on every linked row
+    of both archived 119th session tables, 2025-12-28 and 2026-02-19), so an act section of 23 characters or more
+    reaches past the label and slicing there cut it. A table with no links keeps the label's column.
+    """
+    starts = Counter(link.start() for line in lines if (link := _STAT_LINK.search(line)) is not None)
+    return starts.most_common(1)[0][0] if starts else label_column
+
+
 def _record(line: str, seq: int, offsets: dict[str, int], congress: int) -> ClassificationRecord:
+    """One data line; the page cell starts where the row's own statviewer link does, else at ``offsets["Stat."]``.
+
+    The link is the publisher's own mark of where the page is: a 26- or 27-character act section pushes it past
+    the usual column (Pub. L. 119-60 §7201(c), 71 and 72), and a 25-character one touches it with no space.
+    """
     link_volume = link_page = None
+    page_column = offsets["Stat."]
     link = _STAT_LINK.search(line)
     if link is not None:
         query = parse_qs(urlsplit(link["href"]).query, keep_blank_values=True)
         link_volume = (query.get("volume") or [""])[0] or None
         link_page = (query.get("page") or [""])[0] or None
+        page_column = link.start()
         line = line[: link.start()] + link["text"] + line[link.end() :]
     if "<" in line:
         raise UsCodeSourceError(f"classification table row {seq} carries markup other than a statviewer link")
-    columns = ("Title", "Section", "Description", "Pub. L.", "Sec.", "Stat.")
-    stops = [offsets[name] for name in columns] + [len(line)]
-    cells = [html.unescape(line[stops[i] : stops[i + 1]]).strip() for i in range(len(columns))]
+    if page_column <= offsets["Sec."]:
+        raise UsCodeSourceError(f"classification table row {seq} has a statviewer link left of the act-section column")
+    stops = [offsets[name] for name in _COLUMNS] + [page_column, len(line)]
+    cells = [html.unescape(line[stops[i] : stops[i + 1]]).strip() for i in range(len(stops) - 1)]
     title, section, description, law_number, act_section, page = cells
     law = _LAW_NUMBER.fullmatch(law_number)
     if law is None:
@@ -293,6 +314,7 @@ def parse_classification_table(
     if header_index is None:
         raise UsCodeSourceError("classification table lacks its column header line")
     offsets, volume = _offsets(lines[header_index])
+    offsets["Stat."] = _page_column(lines[header_index + 1 :], offsets["Stat."])
     records: list[ClassificationRecord] = []
     for line in lines[header_index + 1 :]:
         if not line.strip() or set(line.strip()) <= {"-", " "}:

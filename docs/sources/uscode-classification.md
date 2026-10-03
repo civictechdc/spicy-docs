@@ -32,7 +32,14 @@ establish its own identity before a single row is read:
 - **The rows are a fixed-width `<PRE>` block, not an HTML table.** The column
   offsets are read from the page's own header line, never assumed: on
   2026-09-19 all 583 data lines of the 2nd-session table sliced at those
-  offsets with none left over.
+  offsets with none left over. The page column is the exception: OLRC prints
+  the `139 Stat.` label at column 67 but every page at column 70 or later, so
+  an act section of 23 characters or more reached past the label and lost its
+  last characters to the page cell (three 119-21 rows on the archived
+  1st-session table, nineteen 119-60 rows published 2026-10-03). The page cell
+  starts where the row's own statviewer link starts; a row with no link uses
+  the column the table's links usually start at, and a table with no links the
+  label's.
 - **Column 3 is the publisher's action vocabulary, kept verbatim** (`nt`,
   `new`, `nt new`, `nt [tbl]`, `prec`, `repealed`, `gen amd`, `omitted`, ...);
   the blank the legend reads as "amended" is kept as NULL, and the reading
