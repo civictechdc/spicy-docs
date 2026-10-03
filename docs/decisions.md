@@ -4620,3 +4620,21 @@ that rule calls it. Equivalence was measured against spicy-regs' own code (cf186
 `cfr_sections` rows (generation `eab08a3f…`): every compared field equal, Title 41's compound parts too
 (1,287 rows compounded by both). spicy-regs deletes its patterns at adoption.
 
+## A comment lists every attachment its record lists
+
+2026-10-03, the owner's rule that readers take the publisher's statement whole (round 5, `audit-oyelaran`).
+The comment extract kept only attachments with a `fileUrl` and wrote NULL when none remained, so a
+withheld attachment (`fileFormats` null, `restrictReasonType` Copyrighted) vanished: on
+EPA-HQ-OW-2022-0114, 58 entries on 16 records, and -1540, whose one attachment is copyrighted, read
+NULL as if it had none. `attachments_json` now keeps every entry in the record's order, `formats` NULL
+where no `fileFormats` is stated, `url` NULL where a rendition gives no `fileUrl`, and the restriction
+under the publisher's keys only where stated, so an unrestricted entry keeps its exact spelling: over the
+1,629 retained details of that docket, 405 records with attachments are byte-identical and exactly the 16
+change (receipt `round5/impl-E/comments-*.jsonl`). NULL is a record with no `included` set and `[]` a
+stated empty one, the convention the absent-list decision set. The public-comments reader lists a
+restricted entry with no rendition instead of diagnosing it malformed; no published row held one before,
+so no outcome under policy 1.2 moves. **Backfill:** the comment fill writes only cells the catalog holds as
+NULL, and its retained re-read parts carry the old extract's value, so a re-read under this wheel fills a
+record like -1540 (NULL today) and cannot correct the other 15, whose truncated lists are non-NULL; those
+need an overwrite rule the fill does not have, or a source `modify_date` change.
+
