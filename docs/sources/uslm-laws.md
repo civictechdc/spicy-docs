@@ -106,7 +106,18 @@ means containment; only a `quotedContent` ancestor sets `is_quoted`.
 Each section owns its text once. Its body excludes its own number and heading,
 which have separate fields, and nested section subtrees, which have separate
 rows. Tail text after a nested section stays with its parent. Inline mixed text
-retains adjacency; structural blocks become newline-separated text. This is
+retains adjacency; structural blocks become newline-separated text. Print
+furniture is excluded with an issue: page numbers, running heads and, since
+`law-sections-uslm-v2`, the `sidenote` margin notes the Statutes at Large
+prints beside the enacted words (`42 USC 405 note.`, the approval date, a
+topical catchword such as `Contracts.`), which USLM types as notes rendered in
+the page margin. `amendingAction` is inline in the schema and stays inside its
+sentence (`is amended by striking paragraph (11) and inserting the following:`
+is one line). Whitespace is the publisher's: a newline written inside a leaf
+stays a line break, and nothing is collapsed or invented around excluded
+furniture. The reader version names the rule (`v1` kept margin notes as body
+lines and broke a line at every amending action; measured on the 113 parsed
+laws of the 119th, 7,068 and 12,037 such lines, both 0 under `v2`). This is
 readable source text, not an exact-byte quote, applied amendments or consolidated
 law. The source digest and native paths locate the original XML.
 

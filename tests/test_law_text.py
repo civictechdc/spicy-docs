@@ -262,3 +262,87 @@ def test_section_shaper_binds_law_identity_digest_and_declared_columns():
     assert row["source_sha256"] == document.source_sha256
     assert row["body"] == "Body" and row["is_quoted"] == "false"
     assert set(row) == set(LAW_SECTIONS.columns)
+
+
+# ---------------------------------------------------------------------------
+# PLAW-119publ77: margin notes beside the enacted words, inline amending actions, a page break inside a sentence.
+# ---------------------------------------------------------------------------
+
+PLAW_119_77 = (FIXTURES / "uslm/plaw-119publ77.xml").read_bytes()
+AMENDING_CLAUSE = (
+    "Section 205(r) of the Social Security Act (42 U.S.C. 405(r)), as amended by section 801(a)(7) of title VIII of "
+    "division FF of the Consolidated Appropriations Act, 2021 (Public Law 116–260), is amended by striking "
+    "paragraph (11) and inserting the following:"
+)
+
+
+def test_margin_notes_are_print_furniture_and_amending_actions_stay_inside_the_sentence():
+    """The four USLM <sidenote> notes of P.L. 119-77 are not the law's words; the amending clause is one source line."""
+    document = read(PLAW_119_77, PublicLawSelection(119, "public", 77))
+    short_title, section_2 = document.sections
+    lines = [line for section in document.sections for line in section.body.split("\n")]
+    for note in ("42 USC 1305 note.", "Contracts.", "Notification.", "42 USC 405 note."):
+        assert note not in lines
+    assert AMENDING_CLAUSE in lines
+    # The "Contracts." note sits between two sentences of quoted paragraph (11): removing it leaves the sentences.
+    assert "with such agency. The Commissioner of Social Security and the agency" in section_2.body
+    remainder = document.unsectioned_body.split("\n")
+    for note in ("Feb. 10, 2026", "[S. 269]", "Ending Improper Payments to Deceased People Act."):
+        assert note not in remainder
+    assert "print_furniture_excluded:sidenote" in short_title.issues
+    assert "print_furniture_excluded:sidenote" in section_2.issues
+    assert "print_furniture_excluded:sidenote" in document.issues
+    assert "print_furniture_excluded:page" in section_2.issues
+    assert "contains_quoted_content" in section_2.issues
+
+
+def test_a_sidenote_before_the_heading_and_inside_quoted_content_is_excluded_without_gluing_words():
+    document = read(
+        law(
+            '<section id="s"><num value="1">SEC. 1.</num><sidenote><p>42 USC 1 note.</p></sidenote>'
+            "<heading>Title</heading><content>alpha<sidenote><p>Contracts.</p></sidenote> beta "
+            "<quotedContent><paragraph><num>(1)</num><content>gamma. <sidenote><p>Note.</p></sidenote>delta."
+            "</content></paragraph></quotedContent></content></section>"
+        )
+    )
+    section = document.sections[0]
+    assert section.body == "alpha beta\n(1)\ngamma. delta."
+    assert section.heading == "Title"
+    assert "print_furniture_excluded:sidenote" in section.issues
+
+
+def test_an_amending_action_inside_quoted_text_or_beside_emphasis_breaks_no_line():
+    section = read(
+        law(
+            '<section><content>by <amendingAction type="delete">striking</amendingAction> “<quotedText>is '
+            '<amendingAction type="amend">amended</amendingAction></quotedText>” and <i>so</i> on.</content>'
+            "</section>"
+        )
+    ).sections[0]
+    assert section.body == "by striking “is amended” and so on."
+    assert not any(issue.startswith("unknown_element") for issue in section.issues)
+
+
+def test_a_newline_the_publisher_wrote_around_a_page_break_stays_a_line_break():
+    """The whitespace policy: the publisher's own whitespace is kept, neither collapsed nor invented.
+
+    P.L. 119-77 breaks "the end of subparagraph (B)" at a page turn with a literal newline after the <page>
+    element, so the body shows that break; the page number itself contributes no text and is flagged. Where the
+    publisher wrote a space on both sides of the furniture, both spaces stay: the reader does not re-flow text.
+    """
+    section = read(
+        law(
+            '<section><content>the end of <page identifier="/us/stat/140/746">140 STAT. 746</page>\n'
+            "subparagraph (B) and</content></section>"
+        )
+    ).sections[0]
+    assert section.body == "the end of\nsubparagraph (B) and"
+    assert "print_furniture_excluded:page" in section.issues
+    spaced = read(law("<section><content>the end of <page>140 STAT. 746</page> subparagraph (B)</content></section>"))
+    assert spaced.sections[0].body == "the end of  subparagraph (B)"
+
+
+def test_the_reader_version_names_the_margin_note_rule():
+    assert (
+        importlib.import_module("spicy_docs.sources.govinfo.law_text").LAW_TEXT_READER_VERSION == "law-sections-uslm-v2"
+    )
