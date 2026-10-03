@@ -1190,7 +1190,8 @@ def test_a_money_bill_publishes_its_kind_beside_every_input_the_rule_read() -> N
     columns beside the referral signals, so a row can be re-derived from itself; the rule itself is covered in
     ``tests/test_interpretation_money_bills.py``.
     """
-    status = status_for("status-119hres10.xml", BillIdentity(119, "hres", 10))
+    # A bill, not a simple resolution: no H. Res. is a money bill (round 5).
+    status = status_for("status-119hr300.xml", BillIdentity(119, "hr", 300))
     appropriation = replace(
         status,
         title="Making appropriations for the Department of Defense for fiscal year 2027.",

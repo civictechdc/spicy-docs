@@ -195,15 +195,13 @@ MONEY_BILL_RULES: tuple[MoneyBillRule, ...] = (
     ),
 )
 
-#: A House special rule: a resolution from the Rules Committee setting the terms on which the House considers another
-#: measure ("Providing for consideration of the bill (H.R. 7148) making further consolidated appropriations ...").
-#: It names the money bill it brings up but appropriates nothing, so it is never a money bill itself; 109 of the
-#: 108th-119th's simple resolutions carried a kind this way (bill family fd1bb730..., 2026-10-03).
-SPECIAL_RULE_TITLE = re.compile(
-    r"^(?:providing\s+for\s+(?:the\s+|further\s+)?(?:consideration|disposition)\s+of"
-    r"|waiving\s+(?:all\s+)?points\s+of\s+order\s+against|relating\s+to\s+(?:the\s+)?consideration\s+of)\b",
-    re.IGNORECASE,
-)
+#: Bill types that are never a money bill. A simple resolution (H. Res., S. Res.) binds one chamber and appropriates
+#: nothing: a House special rule names the money bill it brings up ("Providing for consideration of the bill (H.R.
+#: 7148) making further consolidated appropriations ..."), and a sense-of-the-chamber or rules-change resolution names a
+#: continuing resolution or an appropriation. A concurrent resolution is never presented and appropriates nothing
+#: either; the budget resolution is one, and the kind vocabulary has no budget-resolution kind (owner decision, round
+#: 5). 135 of the 108th-119th's money rows were these types (bill family fd1bb730..., 2026-10-03).
+NOT_MONEY_BILL_TYPES: frozenset[str] = frozenset({"hres", "sres", "hconres", "sconres"})
 
 # Force-classification for shell-and-strip vehicles, keyed
 # ``{congress}-{lowercase type}-{number}``. Empty until one is measured.
@@ -294,7 +292,7 @@ def classify_money_bill(
             text,
         )
 
-    if (bill_type or "").lower() == "hres" and SPECIAL_RULE_TITLE.match(text.strip()):
+    if (bill_type or "").lower() in NOT_MONEY_BILL_TYPES:
         return MoneyBillFinding(None, None, fiscal_year, None, (), congress, bill_type, number, text)
 
     for rule in MONEY_BILL_RULES:
@@ -331,8 +329,8 @@ __all__ = [
     "MONEY_BILL_KINDS",
     "MONEY_BILL_KIND_LABELS",
     "MONEY_BILL_RULES",
+    "NOT_MONEY_BILL_TYPES",
     "REFERRAL_SIGNALS",
-    "SPECIAL_RULE_TITLE",
     "SUBCOMMITTEES",
     "SUBCOMMITTEE_REASON_CODE",
     "CommitteeCode",

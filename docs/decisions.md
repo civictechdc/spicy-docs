@@ -4906,3 +4906,13 @@ Budget Reconciliation Act of 1985 or 1993 now fall to `reconciliation` (`budget 
 statute's name), as wrong as `omnibus` was; and 20 other simple resolutions (sense of the House
 or Senate, House rules changes) still carry a kind. A simple resolution cannot appropriate, so excluding every
 `hres` and `sres` is the plainer rule, left for the owner.
+
+**A simple or concurrent resolution is never a money bill** (round 5, orchestrator decision on the
+money residuals). The special-rule title test left 20 simple resolutions with a kind (sense of the
+House or Senate, House rules changes naming an omnibus or a continuing resolution) and two
+concurrent ones. A simple resolution binds one chamber and a concurrent one is never presented;
+neither appropriates, and the vocabulary has no budget-resolution kind for the budget resolution.
+`NOT_MONEY_BILL_TYPES` (`hres`, `sres`, `hconres`, `sconres`) now return no kind whatever the title,
+which subsumes the special-rule title test (deleted). Over every 108th-119th bill (`fd1bb730...`):
+22 more lose a kind (108th 1, 109th 3, 110th 3, 113th 1, 114th 1, 115th 5, 116th 2, 117th 1, 118th 2,
+119th 3), and all 846 appropriations-titled money measures keep their kind and rule.

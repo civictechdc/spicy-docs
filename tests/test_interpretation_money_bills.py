@@ -242,7 +242,8 @@ def test_hr_9010_reads_fy2027_and_the_legislative_branch():
     )
 
 
-# Round 5, owner decision: a House special rule is never a money bill, and an omnibus is an appropriations one.
+# Round 5, owner decision: a House special rule is never a money bill (now as any simple or concurrent resolution, below),
+# and an omnibus is an appropriations one.
 @pytest.mark.parametrize(
     ("title", "bill_type", "kind"),
     [
@@ -297,3 +298,38 @@ def test_a_special_rule_is_not_a_money_bill_and_omnibus_means_appropriations(tit
     assert finding.kind == kind
     if kind is None:
         assert finding.rule is None and finding.reason_codes == ()
+
+
+@pytest.mark.parametrize(
+    ("title", "bill_type"),
+    [
+        # Sense of the House: names the appropriations it wants passed (118-hres-964, 116-hres-11).
+        (
+            (
+                "Providing the sense of the House of Representatives that the House should not adjourn until the annual "
+                "appropriations bills are enacted."
+            ),
+            "hres",
+        ),
+        ("Amending the Rules of the House of Representatives to prohibit omnibus appropriations bills.", "hres"),
+        ("A resolution expressing the sense of the Senate on supplemental appropriations for disaster relief.", "sres"),
+        # A concurrent resolution, the budget resolution included: the vocabulary has no budget-resolution kind.
+        (
+            "Expressing the sense of the Congress that the Personal Responsibility Reconciliation Act of 1996 works.",
+            "hconres",
+        ),
+        (
+            (
+                "An original concurrent resolution setting forth the congressional budget for fiscal year 2026 and "
+                "providing for budget reconciliation."
+            ),
+            "sconres",
+        ),
+    ],
+)
+def test_a_simple_or_concurrent_resolution_is_never_a_money_bill(title, bill_type):
+    for referrals in ((), APPROPS, BUDGET):
+        finding = classify_money_bill(title=title, bill_type=bill_type, referrals=referrals)
+        assert (finding.kind, finding.rule, finding.reason_codes) == (None, None, ())
+    # The same title on a joint resolution or a bill is still read.
+    assert classify_money_bill(title=title, bill_type="hjres", referrals=APPROPS + BUDGET).kind is not None
