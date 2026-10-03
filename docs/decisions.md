@@ -4631,9 +4631,8 @@ a decision's outcome ("We deny the protest."), on 5,936 of the retained walk's 2
 `GaoListedDecision`, `GaoListedOther` and `GaoListedProduct` (the one product stating it,
 GAO-20-220SP, keeps it rather than dropping it), word for word with HTML whitespace collapsed. It is
 part of what must agree wherever GAO lists a teaser twice, so two sentences for one decision refuse;
-the retained walk re-reads with no refusal. The sentence is the source fact; normalising it into an
-outcome is spicy-regs' (`gao_decisions.decision_status`, and an outcome column only under a closed
-mapping, as the review decided).
+the retained walk re-reads with no refusal. The sentence is the source fact; reading it into an
+outcome is `interpretation.gao_decisions`, below.
 
 **Contract prose bound to the code, round 5** (scout A's `phase2-dictionary.md`, D5-4 and D5-12).
 `document_citations.cite_kind` listed 9 of the 13 kinds the table stores; it now names all 13 and a
@@ -4695,3 +4694,28 @@ empty present and absent), a rule stated until now only in the host's table summ
 `us_reports_cite` named `court_citations`, a host's table, and `cfr_section` said "(host-side)":
 both are namespaces now, and a test refuses a bare-table label that is not a spicy-docs contract
 and any label naming the host. `CITATION_RULE_SET_VERSION` stays `5609cfaab8bb`.
+
+**GAO's decision outcome is read here, and `gao_decisions` is a spicy-docs contract** (round 5, DRY
+X1, decided by the orchestrator: interpretation lives in spicy-docs, per the 2026-09-19 decision;
+the status commit's message saying normalising is the host's is superseded). `interpretation.
+gao_decisions` reads GAO's sentence through a closed table, `gao_decision_outcomes.json`: every one of
+the 326 sentence forms the retained walk states (5,935 of 6,616 decision rows) was drafted by round-5
+scout C's verb reading and reviewed by outcome, and the table holds 295 of them under six outcomes
+(`sustained`, `sustained_in_part`, `denied`, `dismissed`, `denied_in_part_dismissed_in_part`,
+`request`) and lists 31 that state no outcome of a decision (advisory opinions to a court,
+appropriations opinions, costs recommendations) as read as none. The review corrected scout C's
+draft on eleven forms, none from FY2026: three costs claims read `request`, not `denied`, and eight
+narratives (an advisory opinion opens "On July 19, we dismissed ...") are unmapped. A sentence the
+table lacks reads NULL and `unmapped_sentences` counts it for the host's journal; nothing is
+matched by pattern. `GAO_OUTCOME_RULE_VERSION` (`001`, rule `gao-decision-outcome/001`) moves with
+the table, whose digest a test pins, and each row names the table that read it (`outcome_rule`), so
+a host re-applies it to every held row with no re-read of the listing. `schemas.gao_decision_tables`
+puts the host's nine columns under contract, with `decision_date` renamed `released_date` (owner,
+2026-10-03: it is the release, B-424477 was decided 2026-08-07 and released 2026-08-28), and adds
+`decision_status`, `outcome` and `outcome_rule`; `GaoListedDecision` and `GaoListedOther` carry the
+first listing page that listed them, so the host stops re-walking every page. Proof: re-shaping the
+retained walk through the contract reproduces all 6,616 published rows (gao-reports `42d9c8a5...`)
+in all nine columns, none only live and none only re-shaped; the FY2026 bid-protest split is 11
+sustained, 4 sustained in part, 159 denied, 32 dismissed, 32 denied in part and dismissed in part, 26
+requests, as scout C measured; and the five decisions whose GAO docket pages scout C and the auditor
+read (B-424182.2 and .3, B-424321, B-424386, B-424249.2) agree with GAO's coarser docket Outcome.

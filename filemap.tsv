@@ -125,6 +125,8 @@ src/spicy_docs/interpretation/cbo_estimates.py	Whether a committee report reprin
 src/spicy_docs/interpretation/citation_grammar.py	One home for CFR and legal-authority citation grammars.	src
 src/spicy_docs/interpretation/citations.py	What one document's text cites, as named rules over the normalized text.	src
 src/spicy_docs/interpretation/communication_rin.py	Read the RINs a House executive communication states in its report nature.	src
+src/spicy_docs/interpretation/gao_decision_outcomes.json		config
+src/spicy_docs/interpretation/gao_decisions.py	GAO's outcome for a legal decision, read from the sentence its own listing states, through a closed table.	src
 src/spicy_docs/interpretation/gemini_call.py	Adapter: a Gemini client as the ``ModelCall`` seam the model-backed modules take.	src
 src/spicy_docs/interpretation/hearing_bill_links.py	Which bills a hearing was held on, per source, with the rule that said so.	src
 src/spicy_docs/interpretation/identifier_shapes.py	Catalog identifier shapes: RIN, Federal Register documents, dockets.	src
@@ -220,6 +222,7 @@ src/spicy_docs/schemas/document_citation_tables.py	The shared ``document_citatio
 src/spicy_docs/schemas/fec_candidate_history.py	The FEC candidate master as a table: one row per candidate per two-year cycle, and its row projection.	src
 src/spicy_docs/schemas/fec_committee_history.py	The FEC committee master as a table: one row per committee per two-year cycle, and its row projection.	src
 src/spicy_docs/schemas/federal_register.py	Stable public Federal Register source columns and their faithful projection.	src
+src/spicy_docs/schemas/gao_decision_tables.py	The ``gao_decisions`` table: every legal decision page GAO's own Month in Review and Annual Index list.	src
 src/spicy_docs/schemas/gao_recommendation_tables.py	The ``gao_recommendations`` table: every recommendation GAO's open-recommendations export has listed, as last listed.	src
 src/spicy_docs/schemas/hearing_bill_link_tables.py	One row per (hearing, bill, source) stating a hearing was held on or noticed for a bill.	src
 src/spicy_docs/schemas/law_tables.py	The ``laws`` table (Congress.gov law list rows joined to their PLAW USLM citation), ``law_code_sections`` (OLRC…	src
@@ -585,6 +588,7 @@ tests/test_fetch_crs_summaries.py	Fixture coverage for ``src/spicy_docs/sources/
 tests/test_firecrawl.py	The shared Firecrawl adapter bounds bytes, captures provider provenance, and never surfaces its key.	test
 tests/test_fr_discarded_distinctness.py	Check discarded-observation analysis with synthetic Federal Register releases.	test
 tests/test_fr_doc_number_normalization.py	Cross-parity between the two public Federal Register document-number normalizers.	test
+tests/test_gao_decisions.py	GAO's outcome for a decision, read from its listing sentence through the closed table (round 5, DRY X1).	test
 tests/test_gao_files.py	GAO report files are selected by product ID and proved by their own bytes.	test
 tests/test_gao_month_in_review.py	GAO's Month in Review and Annual Index pages are read, walked and re-read as the publisher's own product listing.	test
 tests/test_gao_product_metadata.py	Qualified source heading/date reading does not infer days or accept wrong identities.	test

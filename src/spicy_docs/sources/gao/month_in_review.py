@@ -909,6 +909,8 @@ class GaoListedDecision:
     scopes: tuple[str, ...]
     #: GAO's outcome sentence, word for word; None where the listing states none.
     status: str | None = None
+    #: The first listing page (its URL, as requested) that listed this page: the evidence a reader can open.
+    listing_page: str | None = None
 
 
 @dataclass(frozen=True, slots=True)
@@ -926,6 +928,8 @@ class GaoListedOther:
     scopes: tuple[str, ...]
     #: GAO's outcome sentence, word for word; None where the listing states none.
     status: str | None = None
+    #: The first listing page (its URL, as requested) that listed this page: the evidence a reader can open.
+    listing_page: str | None = None
 
 
 @dataclass(frozen=True, slots=True)
@@ -958,11 +962,11 @@ def collect_listing(
     (``gao-16-75sp`` and ``gao-16-75sp-0``) is one product, on the base page, when every other field agrees; a twin
     that differs (``gao-14-280r-0``, a VA major-rule report beside Defense's ``gao-14-280r``) is its own product.
     """
-    found: dict[tuple[str, str], tuple[GaoListingEntry, list[str], list[str]]] = {}
+    found: dict[tuple[str, str], tuple[GaoListingEntry, list[str], list[str], str]] = {}
     for page in pages:
         for entry in page.entries:
             key = ("product", entry.product_id) if entry.product_id else ("page", unquote(entry.link))
-            held = found.setdefault(key, (entry, [], []))
+            held = found.setdefault(key, (entry, [], [], page.scope.page_url(page.page_index)))
             if _fixed(held[0]) != _fixed(entry):
                 raise GaoListingSourceError(
                     f"GAO listing states {entry.product_number or entry.link} with differing fields"
@@ -974,11 +978,11 @@ def collect_listing(
         suffix = _TRAILING_DUPLICATE_PATH.search(key[1])
         base = ("product", key[1][: suffix.start()]) if suffix else None
         if base in found and _same_product(found[base][0], found[key][0]):
-            _, topics, scopes = found.pop(key)
+            _, topics, scopes, _ = found.pop(key)
             for held, values in ((found[base][1], topics), (found[base][2], scopes)):
                 held.extend(value for value in values if value not in held)
     products, decisions, others = [], [], []
-    for entry, topics, scopes in found.values():
+    for entry, topics, scopes, first_page in found.values():
         seen = (entry.published, entry.released, tuple(topics), tuple(scopes))
         if entry.product_id is not None:
             products.append(
@@ -996,11 +1000,20 @@ def collect_listing(
                     entry.heading,
                     *seen,
                     status=entry.status,
+                    listing_page=first_page,
                 )
             )
         else:
             others.append(
-                GaoListedOther(entry.product_number, entry.link, entry.label, entry.heading, *seen, status=entry.status)
+                GaoListedOther(
+                    entry.product_number,
+                    entry.link,
+                    entry.label,
+                    entry.heading,
+                    *seen,
+                    status=entry.status,
+                    listing_page=first_page,
+                )
             )
     return tuple(products), tuple(decisions), tuple(others)
 

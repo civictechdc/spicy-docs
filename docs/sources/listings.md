@@ -526,7 +526,9 @@ are recorded in [decisions](../decisions.md#gaos-own-listing-the-robots-ruling-t
   last field class a teaser carries: the retained walk of 2026-09-28 (1,212
   pages, 29,996 teasers) holds the number, both dates and this, on 5,936
   teasers; every FY2026 bid protest decision states one (264 of 264).
-  Normalising the sentence into an outcome is the host's.
+  `interpretation.gao_decisions` reads it into an outcome through a closed
+  table of GAO's exact sentences, and `schemas.gao_decision_tables` shapes the
+  `gao_decisions` row (`decision_status`, `outcome`, `outcome_rule`).
 
 ```sh
 export ZYTE_TOKEN

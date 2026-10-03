@@ -1329,6 +1329,29 @@ def _gao_recommendation_cases() -> list[ShapedCase]:
     return [_case("gao_recommendations", row, (identity,))]
 
 
+def _gao_decision_cases() -> list[ShapedCase]:
+    """B-424129.2 from the retained August 2026 listing page 3, with the outcome its sentence reads as."""
+    from spicy_docs.interpretation.gao_decisions import decision_outcome
+    from spicy_docs.schemas.gao_decision_tables import shape_gao_decision
+    from spicy_docs.sources.gao.month_in_review import GaoListingScope, collect_listing, parse_listing_page
+
+    body = (FIXTURES / "listings" / "gao-month-in-review" / "2026-08-page-3.html").read_bytes()
+    page = parse_listing_page(body, scope=GaoListingScope(2026, 8), page_index=3)
+    _, decisions, _ = collect_listing([page])
+    decision = next(item for item in decisions if item.product_number == "B-424129.2")
+    row = shape_gao_decision(decision, outcome=decision_outcome(decision.status))
+    assert (row["decision_status"], row["outcome"]) == ("We deny the protest.", "denied")
+    return [
+        _case(
+            "gao_decisions",
+            row,
+            ("B-424129.2", "https://www.gao.gov/products/b-424129.2"),
+            b_numbers_json=["B-424129.2"],
+            topics_json=list(decision.topics),
+        )
+    ]
+
+
 def _fec_committee_history_cases() -> list[ShapedCase]:
     """The retained cm24 sample's principal campaign committee, read and projected; its identity written here."""
     from rulespec_artifacts import LocalBlobSource
@@ -1538,6 +1561,7 @@ def all_cases() -> list[ShapedCase]:
         + _fec_candidate_history_cases()
         + _native_reference_cases()
         + _gao_recommendation_cases()
+        + _gao_decision_cases()
     )
     if engine_available():
         cases = _family_cases() + cases
@@ -1985,6 +2009,12 @@ FILLED_BY: dict[str, tuple[str, ...]] = {
     ),
     "native_legal_reference_reads": ("schemas/native_reference_rows.py",),
     "gao_recommendations": ("schemas/gao_recommendation_tables.py", "sources/gao/recommendations.py"),
+    "gao_decisions": (
+        "schemas/gao_decision_tables.py",
+        "sources/gao/month_in_review.py",
+        "interpretation/gao_decisions.py",
+        "interpretation/gao_decision_outcomes.json",
+    ),
 }
 
 #: A value a description names in backticks.  Prose that says a column carries
