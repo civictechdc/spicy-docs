@@ -52,7 +52,7 @@ from spicy_docs.schemas.congress_index_tables import (
     RECORD_ISSUES,
     TREATIES,
 )
-from spicy_docs.schemas.cost_estimate_tables import CBO_COST_ESTIMATES
+from spicy_docs.schemas.cost_estimate_tables import CBO_COST_ESTIMATES, CBO_FEED_ITEMS
 from spicy_docs.schemas.document_citation_tables import (
     DOCUMENT_CITATIONS,
     HOUSE_ACTIVITY_REPORTS,
@@ -94,6 +94,9 @@ _REGISTERED: tuple[TableContract, ...] = (
     # The fifth table the same BILLSTATUS document fills (B4): the CBO
     # cost-estimate index, keyless where CBO's own site is walled.
     CBO_COST_ESTIMATES,
+    # CBO's per-Congress feed itself, every item, read in the same pass as the
+    # feed's estimate rows: what names no bill has no estimate row to hold it.
+    CBO_FEED_ITEMS,
     BILL_VERSIONS,
     BILL_SECTIONS,
     SECTION_DIFFS,
@@ -196,6 +199,7 @@ __all__ = [
     "BILL_VERSIONS",
     "BUDGET_VOLUMES",
     "CBO_COST_ESTIMATES",
+    "CBO_FEED_ITEMS",
     "COLUMN_TYPES",
     "COMMENT",
     "COMMENTS",

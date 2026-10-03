@@ -19,7 +19,7 @@ from spicy_docs.interpretation.bill_family import (
     build_bill_family,
     build_cbo_feed_cost_estimates,
 )
-from spicy_docs.schemas import CBO_COST_ESTIMATES, CONGRESS_BILLS
+from spicy_docs.schemas import CBO_COST_ESTIMATES, CBO_FEED_ITEMS, CONGRESS_BILLS
 from spicy_docs.schemas.cost_estimate_tables import (
     BILLSTATUS_BULK,
     CBO_FEED,
@@ -539,8 +539,72 @@ def test_title_bill_id_is_filled_on_billstatus_rows_too() -> None:
     assert mapped.cbo_cost_estimates[0]["title_bill_id"] == "118-hr-801"
 
 
+# --- the feed's own items -----------------------------------------------------------
+
+FEED_119 = parse_cbo_cost_estimates_feed(
+    (Path(__file__).parent / "fixtures" / "cbo" / "cbo-119congress-cost-estimates.xml").read_bytes()
+)
+
+
+def _feed_items(tables) -> dict[str, dict]:
+    return {CBO_FEED_ITEMS.key(row)[0]: CBO_FEED_ITEMS.checked(row) for row in tables.cbo_feed_items}
+
+
+def test_the_feed_items_table_holds_a_blank_suspension_item_cbo_cost_estimates_cannot() -> None:
+    """62589, the House's weekly suspension notice, names no bill, so no estimate row can hold it; the feed's own
+    table holds every item, and the anti-join on publication_id is what has no estimate row."""
+    tables = build_cbo_feed_cost_estimates(FEED_119, 119)
+    items = _feed_items(tables)
+    assert sorted(items) == ["62589", "62720"]
+    assert sorted(set(items) - {row["publication_id"] for row in tables.cbo_cost_estimates}) == ["62589"]
+    blank = items["62589"]
+    assert blank == {
+        "publication_id": "62589",
+        "congress": "119",
+        "pub_date": "2026-09-11T21:00:00Z",
+        "title": (
+            "Legislation considered under suspension of the Rules of the House of Representatives during the week "
+            "of September 14, 2026"
+        ),
+        "link": "https://www.cbo.gov/publication/62589",
+        "description": (
+            "The Majority Leader of the House of Representatives announces bills that will be considered under "
+            "suspension of the rules in that chamber. CBO estimates the effects of those bills on direct spending "
+            "and revenues."
+        ),
+        "bill_number": "",
+        "feed_url": "https://www.cbo.gov/rss/119congress-cost-estimates.xml",
+    }
+    assert items["62720"]["bill_number"] == "S. 4429"
+
+
+def test_every_item_of_the_feed_is_a_row_whatever_its_estimate_route_made_of_it() -> None:
+    """The 112th excerpt's ten items: a numbered bill, a blank titled by a bill, a blank titled by a law the host did
+    not map, a blank titled by nothing; all ten are rows, and the estimate rows they carry match on publication_id."""
+    tables = build_cbo_feed_cost_estimates(FEED_112, 112)
+    items = _feed_items(tables)
+    assert len(items) == len(FEED_112.items) == 10
+    unrowed = sorted(set(items) - {row["publication_id"] for row in tables.cbo_cost_estimates})
+    assert unrowed == ["22098", "43234"]  # Public Law 112-8 without a laws map, and a title naming nothing
+    assert (items["43585"]["bill_number"], items["43626"]["bill_number"]) == ("", "H.R. 1707")
+    assert {row["pub_date"] for row in tables.cbo_cost_estimates} <= {row["pub_date"] for row in items.values()}
+
+
+def test_a_bare_number_item_maps_to_its_estimate_and_keeps_its_bill_number_as_stated() -> None:
+    """The 117th's Bill_Number 700 is still H.R. 700's estimate row, and the item table keeps the bare 700."""
+    feed = parse_cbo_cost_estimates_feed(
+        (FIXTURES.parent / "cbo" / "cbo-117congress-cost-estimates.excerpt.xml").read_bytes()
+    )
+    tables = build_cbo_feed_cost_estimates(feed, 117)
+    assert [CBO_COST_ESTIMATES.key(row) for row in tables.cbo_cost_estimates] == [("117-hr-700", "58395")]
+    assert _feed_items(tables)["58395"]["bill_number"] == "700"
+
+
 def test_an_unmappable_item_or_an_undated_one_is_a_named_refusal() -> None:
-    """A Bill_Number no rule maps and a Date that names no instant each file a refusal, never a row or silence."""
+    """A Bill_Number no rule maps and a Date that names no instant each file a refusal, never a row or silence.
+
+    The unmappable item is still a feed item, its Bill_Number as stated; the undated one is refused from both tables.
+    """
     body = (
         b'<?xml version="1.0"?>\n<response><item key="0"><Title>T</Title><Date>Tue, 18 Sep 2012 23:59:00 -0400</Date>'
         b"<Link>https://www.cbo.gov/publication/1</Link><Description></Description><Bill_Number>S.A. 948</Bill_Number>"
@@ -549,11 +613,13 @@ def test_an_unmappable_item_or_an_undated_one_is_a_named_refusal() -> None:
     )
     tables = build_cbo_feed_cost_estimates(parse_cbo_cost_estimates_feed(body), 112)
     assert tables.cbo_cost_estimates == ()
-    assert [(r.identity, r.reason.split(":")[0]) for r in tables.refusals] == [
-        (("112", "1"), "cbo_feed_bill"),
-        (("112", "2"), "cbo_feed_date"),
+    assert [(r.table, r.identity, r.reason.split(":")[0]) for r in tables.refusals] == [
+        ("cbo_cost_estimates", ("112", "1"), "cbo_feed_bill"),
+        ("cbo_cost_estimates", ("112", "2"), "cbo_feed_date"),
+        ("cbo_feed_items", ("2",), "cbo_feed_date"),
     ]
     assert "bill_number 'S.A. N'" in tables.refusals[0].reason
+    assert [(row["publication_id"], row["bill_number"]) for row in tables.cbo_feed_items] == [("1", "S.A. 948")]
 
 
 @pytest.mark.parametrize(

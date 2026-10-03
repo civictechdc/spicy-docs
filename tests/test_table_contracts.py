@@ -23,7 +23,7 @@ import pytest
 
 from spicy_docs.extraction.body_text import rendition_text
 from spicy_docs.extraction.gpo_normalize import GpoPageCleanup, normalize_gpo_pages
-from spicy_docs.interpretation.bill_family import BillFamilyCapture
+from spicy_docs.interpretation.bill_family import BillFamilyCapture, build_cbo_feed_cost_estimates
 from spicy_docs.interpretation.cbo_estimates import read_cbo_estimate, recital_bill_id
 from spicy_docs.interpretation.communication_rin import rin_from_report_nature
 from spicy_docs.interpretation.release_matching import compile_bill_patterns, match_releases
@@ -77,6 +77,7 @@ from spicy_docs.schemas.tables import (
     value_key,
 )
 from spicy_docs.sources.agency_reports.report_blocks import parse_agency_blocks
+from spicy_docs.sources.cbo import parse_cbo_cost_estimates_feed
 from spicy_docs.sources.congress.bill_status import BillIdentity, parse_bill_status
 from spicy_docs.sources.congress.bill_tree import engine_available
 from spicy_docs.sources.congress.press_releases import PRESS_RELEASE_FEEDS, parse_press_release_feed
@@ -215,6 +216,15 @@ def _cost_estimate_cases() -> list[ShapedCase]:
                 )
             )
     return cases
+
+
+def _feed_item_cases() -> list[ShapedCase]:
+    """Every item of the retained 119th feed excerpt, a blank suspension notice among them
+    (``tests/fixtures/cbo/README.md``), through the same pass that shapes the feed's estimate rows."""
+    feed = parse_cbo_cost_estimates_feed((FIXTURES / "cbo" / "cbo-119congress-cost-estimates.xml").read_bytes())
+    tables = build_cbo_feed_cost_estimates(feed, 119)
+    assert tables.refusals == ()
+    return [_case("cbo_feed_items", row, (row["publication_id"],)) for row in tables.cbo_feed_items]
 
 
 def _family_cases() -> list[ShapedCase]:
@@ -1528,6 +1538,7 @@ def all_cases() -> list[ShapedCase]:
         + _budget_volume_cases()
         # --- B4: the CBO cost-estimate index, off the same BILLSTATUS document. ---
         + _cost_estimate_cases()
+        + _feed_item_cases()
         # --- The build order's step 4: the Senate expenditure tables. ---
         + _senate_expenditure_cases()
         + _hearing_bill_link_cases()
@@ -1963,6 +1974,8 @@ FILLED_BY: dict[str, tuple[str, ...]] = {
         "sources/congress/bill_status.py",
         "sources/cbo.py",
     ),
+    # Round 5: the same feed, every item, shaped in the pass that reads the feed's estimate rows.
+    "cbo_feed_items": ("schemas/cost_estimate_tables.py", "sources/cbo.py", "interpretation/bill_family.py"),
     # The host shapes these through its copy of the extract here and fills its text columns itself; ``_evidence`` adds
     # the rows it published and removes the contracts' own sentences.
     "dockets": ("schemas/regulations.py",),

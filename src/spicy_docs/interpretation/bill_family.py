@@ -74,11 +74,13 @@ from spicy_docs.schemas.cost_estimate_tables import (
     BILLSTATUS_BULK,
     CBO_COST_ESTIMATES,
     CBO_FEED,
+    CBO_FEED_ITEMS,
     FOUND_BY_BILLSTATUS,
     PUBLICATION_ID_RULE,
     fold_cbo_cost_estimates,
     publication_id,
     shape_cbo_cost_estimate,
+    shape_cbo_feed_item,
 )
 from spicy_docs.schemas.tables import Row, TableContract, TableContractError, bill_id, joined
 from spicy_docs.sources.cbo import (
@@ -87,6 +89,7 @@ from spicy_docs.sources.cbo import (
     CboSourceError,
     LawBills,
     cbo_feed_bills,
+    cbo_per_congress_feed_locator,
     feed_item_pub_date,
     law_bill,
     title_citation,
@@ -262,6 +265,7 @@ class BillFamilyTables:
     bill_publisher_summaries: tuple[Row, ...] = ()
     bill_cosponsors: tuple[Row, ...] = ()
     cbo_cost_estimates: tuple[Row, ...] = ()
+    cbo_feed_items: tuple[Row, ...] = ()
     bill_versions: tuple[Row, ...] = ()
     bill_sections: tuple[Row, ...] = ()
     section_diffs: tuple[Row, ...] = ()
@@ -758,7 +762,7 @@ def build_cbo_feed_cost_estimates(
     report_citations: Mapping[BillIdentity, Sequence[str]] | None = None,
     law_bills: LawBills | None = None,
 ) -> BillFamilyTables:
-    """``cbo_cost_estimates`` rows for every bill one Congress's CBO feed names, and what it refused.
+    """``cbo_cost_estimates`` rows for every bill one Congress's CBO feed names, its ``cbo_feed_items``, and what it refused.
 
     The feed route, ``source`` ``cbo_feed``, for every Congress, through the
     same fold, refusals and shaper as :func:`build_bill_family`'s; a host
@@ -773,8 +777,10 @@ def build_cbo_feed_cost_estimates(
     whose ``Date`` names no instant, is a named refusal.  ``law_bills``, the
     host's map from a public law to its bill, lets a title leading with a law
     name that bill: in ``title_bill_id`` on every row, and as the bill of a
-    blank item titled only by the law (``found_by`` ``title_law``).  Linear in
-    the items.
+    blank item titled only by the law (``found_by`` ``title_law``).  Every
+    item with a dated instant is also one ``cbo_feed_items`` row, from the
+    same pass, so an item that names no bill is published rather than only
+    counted.  Linear in the items.
     """
     named = cbo_feed_bills(feed, congress, law_bills=law_bills)
     admit = _Admitter()
@@ -786,11 +792,23 @@ def build_cbo_feed_cost_estimates(
         )
     items = {item.publication_id: item for item in feed.items}
     dates: dict[str, str] = {}
+    feed_items: list[Row] = []
+    feed_url = cbo_per_congress_feed_locator(congress)
     for item in feed.items:
         try:
             dates[item.publication_id] = feed_item_pub_date(item)
         except CboSourceError as error:
             admit.refuse(CBO_COST_ESTIMATES.name, (str(congress), item.publication_id), f"cbo_feed_date: {error}")
+            admit.refuse(CBO_FEED_ITEMS.name, (item.publication_id,), f"cbo_feed_date: {error}")
+            continue
+        admit(
+            CBO_FEED_ITEMS,
+            feed_items,
+            (item.publication_id,),
+            partial(
+                shape_cbo_feed_item, item, congress=congress, pub_date=dates[item.publication_id], feed_url=feed_url
+            ),
+        )
     rows: list[Row] = []
     for bill in named.bills:
         ways = dict(zip(bill.publication_ids, bill.found_by, strict=True))
@@ -806,7 +824,9 @@ def build_cbo_feed_cost_estimates(
             law_bills=law_bills,
             found_by=[ways[item.publication_id] for _, _, item in dated],
         )
-    return BillFamilyTables(cbo_cost_estimates=tuple(rows), refusals=tuple(admit.refusals))
+    return BillFamilyTables(
+        cbo_cost_estimates=tuple(rows), cbo_feed_items=tuple(feed_items), refusals=tuple(admit.refusals)
+    )
 
 
 def build_bill_printings(

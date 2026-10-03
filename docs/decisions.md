@@ -4570,3 +4570,23 @@ publishers misassign); 42 of those name a held meeting whose Eastern date is the
 state witnesses, 63 of 85 Senate; the subcommittee check flags exactly 63377 → 116369. No
 subcommittee column was added: the reader exposes it, and the check belongs where the two tables
 meet.
+
+## CBO's feed items are a table
+
+Unreleased, 2026-10-03; the owner approved the table (round 5 decision 8; scout C's `lucia` section
+of `phase2-transforms.md`, `audit-lucia.md`). `cbo_cost_estimates` is one row per bill and
+publication, so a feed item that names no bill -- the House's weekly "Legislation considered under
+suspension" notices, reconciliation titles, a continuing appropriations act -- had no row, and the
+count `cbo_feed_bills` kept of them was dropped before any host saw it. `cbo_feed_items` is the
+feed itself: one row per item, keyed on `publication_id` (unique over the 15,156 items of the
+108th-119th feeds), with its Congress, `pub_date` in the estimate table's spelling, title, link,
+description, `Bill_Number` as stated (`""` for the empty element every blank item carries) and the
+feed it was read from. It is the whole feed rather than the bill-less items alone, so its meaning
+does not depend on this package's bill rules: a reader anti-joins `cbo_cost_estimates` on
+`publication_id` to find what has no estimate row. `build_cbo_feed_cost_estimates` shapes it in the
+same pass, from the parser that already reads the feed; an undated item is refused from both
+tables. Over the feeds of 2026-10-03 with no laws map: 15,156 rows, 361 without an estimate row
+(352 naming no bill, 9 refused by name), 53 in the 119th (48 suspension notices), 23 dated 2026
+(receipt `round5/impl-E/cbo/`). The `unnamed` journal count the round's scout proposed is not
+added: the rows replace it.
+

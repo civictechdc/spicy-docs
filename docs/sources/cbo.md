@@ -118,6 +118,14 @@ publication id, because the feed runs newest first and its order within one
 report citations are the bill's own BILLSTATUS `<committeeReports>`, which the
 host passes in; a bill it passes none for publishes NULL there.
 
+**Every item is also a `cbo_feed_items` row.** The same pass shapes the feed
+itself, one row per item keyed on `publication_id`, so the items no estimate
+row can hold are published rather than only counted: 15,156 rows over the
+108th-119th feeds of 2026-10-03, of which 352 name no bill (53 in the 119th, 48
+of them weekly suspension notices) and 9 are the refusals above. Each row
+states `Bill_Number` as CBO does, `""` for the empty element every blank item
+carries ([tables](../tables.md#the-cbo-cost-estimate-is-an-index-here-and-a-span-there)).
+
 **One estimate can stand under two bills.** The identity is `(bill_id,
 publication_id)`, so where the routes file one publication under different
 bills, both rows publish: the 112th feed files 22065, CBO's estimate of P.L.
