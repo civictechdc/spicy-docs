@@ -130,7 +130,8 @@ BILL_COMMITTEE_ACTIONS = table_contract(
             "consumer wanting certainty re-reads the sentence at `sentence_start`."
         ),
         "evidence_page": (
-            "The printed page the bill designator sits on, one-based, where the rendition states page "
+            "The one-based page the bill designator sits on, counted in the rendition's own page sequence (for a "
+            "PDF, the page's position in the file, not the folio printed on it), where the rendition states page "
             "boundaries; NULL where it states none."
         ),
         "rule_name": (

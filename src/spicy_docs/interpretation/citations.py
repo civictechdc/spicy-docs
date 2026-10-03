@@ -1135,9 +1135,11 @@ class CitationFinding:
     ``span_start`` and ``span_end`` are character offsets into the same text
     the rule ran over -- the normalized text a ``BodyText`` carries, never the
     publisher's bytes -- so a consumer holding that text can re-read the span.
-    ``page`` is the printed page the match *starts* on, and is ``None`` for a
-    rendition that states no page boundary; a match that straddles a boundary
-    is attributed to the page it began on.
+    ``page`` is the one-based place, in the rendition's own page sequence, of
+    the page the match *starts* on -- a PDF's file position, not the folio
+    printed on it -- and is ``None`` for a rendition that states no page
+    boundary; a match that straddles a boundary is attributed to the page it
+    began on.
     """
 
     kind: str

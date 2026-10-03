@@ -1442,3 +1442,31 @@ def test_doubling_a_document_does_not_quadruple_the_reading_of_every_grammar_kin
         "parts 60 and 61; Docket No. EPA-HQ-OAR-2004-0015, RINs 2060-AU12 and 2060-AU13. "
     )
     assert_scales(lambda text: find_citations(text, kinds=GRAMMAR_KINDS), block * 300, block * 600, bound=3)
+
+
+# Round 5: contract prose bound to the code it describes (scout A's D5-4). The schemas module is a leaf and does not
+# import this one, so these tests bind the two, as the stage vocabulary's does.
+def test_the_cite_kind_description_names_every_stored_kind_and_no_other() -> None:
+    from spicy_docs.schemas.document_citation_tables import DOCUMENT_CITATIONS
+
+    prose = DOCUMENT_CITATIONS.descriptions["cite_kind"]
+    assert set(re.findall(r"`([a-z_]+)`", prose)) == set(DOCUMENT_CITATION_KINDS)
+
+
+def test_evidence_page_is_the_pages_place_in_the_file_not_its_printed_folio() -> None:
+    """BUDGET-2027-PER's PDF page 83 prints the folio "Governmental Receipts 75"; the row says 83."""
+    from spicy_docs.schemas.bill_action_tables import BILL_COMMITTEE_ACTIONS
+    from spicy_docs.schemas.document_citation_tables import DOCUMENT_CITATIONS
+
+    pages = [f"page {index}" for index in range(1, 83)]
+    pages.append("Governmental Receipts 75\nInflation Reduction Act (Public Law 117-169)")
+    findings = find_citations("\n".join(pages), pages=pages, kinds=("public_law",))
+    assert [finding.page for finding in findings] == [83]
+    for contract in (DOCUMENT_CITATIONS, BILL_COMMITTEE_ACTIONS):
+        assert "not the folio printed on it" in contract.descriptions["evidence_page"]
+
+
+def test_target_resolved_is_described_as_a_shape_check() -> None:
+    from spicy_docs.schemas.document_citation_tables import DOCUMENT_CITATIONS
+
+    assert "A shape check, not an existence check" in DOCUMENT_CITATIONS.descriptions["target_resolved"]

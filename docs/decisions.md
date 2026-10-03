@@ -4634,3 +4634,14 @@ part of what must agree wherever GAO lists a teaser twice, so two sentences for 
 the retained walk re-reads with no refusal. The sentence is the source fact; normalising it into an
 outcome is spicy-regs' (`gao_decisions.decision_status`, and an outcome column only under a closed
 mapping, as the review decided).
+
+**Contract prose bound to the code, round 5** (scout A's `phase2-dictionary.md`, D5-4 and D5-12).
+`document_citations.cite_kind` listed 9 of the 13 kinds the table stores; it now names all 13 and a
+test binds the sentence to `DOCUMENT_CITATION_KINDS` both ways. `evidence_page` (here and on
+`bill_committee_actions`) said "printed page" and is the page's place in the rendition's own
+sequence (`bisect` over the extracted pages): for a PDF the file position, not the folio, so
+BUDGET-2027-PER's PDF page 83, printed "Governmental Receipts 75", is 83. `target_resolved` now says
+it is a shape check, not an existence check. `press_releases.match_rule` says NULL means no
+matching pass ran, apart from `unmatched`; `pub_date_instant` says the Senate's year-round `EST` is
+taken at its word. The `hearing_transcripts.date_issued` override belongs to the parallel extras
+branch.
