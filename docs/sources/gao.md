@@ -85,6 +85,26 @@ and untrusted response URL/header metadata. Direct `iter_gao_product_pages()`
 calls attach `refused_response` to the original exception in memory; the shared
 publisher persists it and supplies failed-run references.
 
+## A page that states no topic is refused, so no product row comes from it
+
+The topic rule refuses a whole product page, not only its topic, and
+`product_metadata.product_page_metadata` reads title, date and Full Report link
+only from a release that passed it. GAO's Bid Protest Annual Reports to
+Congress for FY2021-FY2025 (`gao-22-900379`, `gao-23-900462`,
+`gao-24-900538`, `gao-25-900611`, `gao-26-900695`) answer HTTP 200 through Zyte
+with their canonical URL, one heading and one Full Report link each, and state
+no `views-field-field-topic` at all: 5 of 5 refused, exact bytes retained as
+failed-acquisition evidence (2026-10-03, receipt
+`corpora/mcp-chaos-2026-10-02/round5/impl-E/gao/`). Their publication block
+also states the date unlabeled (`GAO-22-900379` then `Nov 16, 2021`), which the
+metadata reader's explicit `Published:` rule does not read. On the keyless
+file host every online-report index and four of the five product-id PDF paths
+answer `403`, which never establishes absence there; `gao-22-900379`'s PDF
+answers 200, and the other four pages link numbered asset paths
+(`/assets/890/882727.pdf`) instead. Admitting a topic-less page, and reading the
+unlabeled date, are rule changes to this release's sealed evidence, not
+retries; until one is decided these products reach no table from this route.
+
 ## Change and check
 
 Owners: [`native.py`](../../src/spicy_docs/sources/gao/native.py) for capture/parsing,
