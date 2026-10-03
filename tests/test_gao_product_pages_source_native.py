@@ -372,6 +372,15 @@ def test_acquisition_refuses_a_corpus_over_the_total_byte_bound(monkeypatch) -> 
         list(iter_gao_product_pages(fetch, query_scope={"productIds": product_ids}))
 
 
+#: Two decision page ids as GAO's listing links them (retained walk of 2026-09-28), 252 characters each.
+CIO_SP4 = (
+    "b-419956.184,b-419956.185,b-419956.186,b-419956.187,b-419956.188,b-419956.189,b-419956.190,b-419956.191,"
+    "b-419956.192,b-419956.193,b-419956.194,b-419956.195,b-419956.196,b-419956.197,b-419956.198,b-419956.199,"
+    "b-419956.201,b-419956.202,b-419956.203,et-al"
+)
+B_412940 = "b-412940," + ",".join(f"b-412940.{n}" for n in (*range(2, 20), 23, 24, 25))
+
+
 # Round 5 (DRY B3): the one product-id grammar, public, so a host validates through it instead of copying it.
 def test_the_product_id_grammar_is_public_and_returns_the_id():
     from spicy_docs.sources.gao import native
@@ -381,7 +390,7 @@ def test_the_product_id_grammar_is_public_and_returns_the_id():
 
 
 @pytest.mark.parametrize(
-    "value", ["GAO-26-107693", "gao_26_107693", "-gao-26", ".gao", "a/b", "a b", "", "x" * 129, None]
+    "value", ["GAO-26-107693", "gao_26_107693", "-gao-26", ".gao", "a/b", "a b", "", "x" * 257, None]
 )
 def test_the_product_id_grammar_refuses_what_is_not_a_bounded_lowercase_id(value):
     from spicy_docs.sources.gao.native import GaoProductSourceError, gao_product_id
@@ -400,6 +409,10 @@ def test_the_product_id_grammar_refuses_what_is_not_a_bounded_lowercase_id(value
         # The comma is percent-encoded as GAO's own link spells it.
         ("14508,-14803", "https://www.gao.gov/products/14508%2C-14803"),
         ("gao-26-107693", "https://www.gao.gov/products/gao-26-107693"),
+        # The longest page ids GAO's listing links, 252 characters: a CIO-SP4 decision (2023), which the 128-character
+        # bound refused until round 6, and the 2016 decision whose listed number fills its field too.
+        (CIO_SP4, "https://www.gao.gov/products/" + CIO_SP4.replace(",", "%2C")),
+        (B_412940, "https://www.gao.gov/products/" + B_412940.replace(",", "%2C")),
     ],
 )
 def test_an_id_gao_serves_is_a_product_id_and_builds_gaos_own_url(value, url):
@@ -414,4 +427,4 @@ def test_an_id_gao_serves_is_a_product_id_and_builds_gaos_own_url(value, url):
     assert gao_product_url(value) == url
     # The sealed raw-page schema states the same grammar, so an admitted id's record validates.
     assert GAO_PRODUCT_PAGE_SCHEMA["properties"]["productId"]["pattern"] == PRODUCT_ID_PATTERN
-    assert GAO_PRODUCT_PAGE_SCHEMA["$id"].endswith(":1.2")
+    assert GAO_PRODUCT_PAGE_SCHEMA["$id"].endswith(":1.3")

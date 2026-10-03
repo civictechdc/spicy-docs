@@ -4965,3 +4965,10 @@ and `corrections` link only the Register's own editorial corrections (`C1-2012-1
 show that anything took effect. A test holds requested plus excluded fields to the `DocumentField` list
 of the API's retained OpenAPI document, which was unchanged on 2026-10-03.
 
+**A GAO product id runs to 256 characters** (round 6, L2). A decision's page id is its listed numbers
+lowercased, so it is as long as GAO's listing number field, up to 252 characters (the two CIO-SP4
+decisions of 2023, and B-412940 of 2016). The 128-character bound refused 12 of the 6,664 decision and
+other pages GAO's listing links (retained walk of 2026-09-28), so the product-page acquirer could not
+fetch the very pages that complete a cut list. `MAX_PRODUCT_ID_LENGTH` is 256 and the sealed raw-page
+schema's `productId.maxLength` with it, which moves `gao-product-page-raw` from 1.2 to 1.3: a record
+1.2 refuses is now admitted. The acquisition policy document does not name the bound and is unchanged.
