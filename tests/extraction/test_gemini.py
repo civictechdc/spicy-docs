@@ -376,3 +376,74 @@ def test_client_refuses_duplicate_wire_json_without_losing_raw_diagnostic():
     ):
         GeminiClient(api_key="test-key-long", http_client=http).generate("gemini-test", {})
     assert caught.value.details == raw
+
+
+def test_structured_additional_images_retain_exact_request_bytes_regions_and_order():
+    from spicy_docs.extraction.pages import crop
+
+    client, image = Client(OUTCOME), raster()
+    detail = crop(image, Box(0, 0.2, 1, 0.5))
+    result = structured(client).recognize(image, additional_images=(detail,))
+    assert result.raw["outcome"] == OUTCOME
+    assert result.images == (image, detail)
+    parts = client.requests[0]["contents"][0]["parts"]
+    assert [base64.b64decode(part["inlineData"]["data"]) for part in parts[:-1]] == [image.data, detail.data]
+    assert result.raw["calls"][0]["request"] == client.requests[0]
+    assert parts[-1]["text"] == "Copy exact visible fields; preserve blank and unknown."
+    assert result.configuration["input_images"][1]["box"] == [0, 0.2, 1, 0.5]
+    assert result.configuration["input_images"][1]["pixels"] == [20, 30]
+    assert result.tables == () and result.blocks == ()
+
+
+def test_structured_additional_images_are_retained_when_outcome_refuses():
+    from spicy_docs.extraction.pages import crop
+
+    image = raster()
+    detail = crop(image, Box(0, 0.4, 1, 1))
+    with pytest.raises(ExtractionError, match="outcome_schema") as caught:
+        structured(Client({})).recognize(image, additional_images=(detail,))
+    evidence = caught.value.details
+    parts = evidence["calls"][0]["request"]["contents"][0]["parts"]
+    assert base64.b64decode(parts[1]["inlineData"]["data"]) == detail.data
+    assert evidence["configuration"]["input_images"][1]["box"] == [0, 0.4, 1, 1]
+    assert evidence["calls"][0]["response"]
+
+
+@pytest.mark.parametrize("mode", ["single", "multiturn"])
+def test_additional_images_require_structured_mode_before_call(mode):
+    client = Client()
+    with pytest.raises(ValueError, match="structured mode"):
+        Gemini(client, mode=mode).recognize(raster(), additional_images=(raster(),))
+    assert client.requests == []
+
+
+@pytest.mark.parametrize(
+    "additional",
+    [
+        None,
+        "image",
+        iter(()),
+        (object(),),
+        (Raster(b"", 1, 1),),
+        (Raster(b"x", 0, 1),),
+        (Raster(b"x", 1, 1, media_type="text/plain"),),
+    ],
+)
+def test_invalid_additional_images_refuse_before_call(additional):
+    client = Client(OUTCOME)
+    with pytest.raises(ValueError, match="additional_images"):
+        structured(client).recognize(raster(), additional_images=additional)
+    assert client.requests == []
+
+
+def test_additional_images_have_finite_count_and_default_call_is_unchanged():
+    client, image = Client(OUTCOME), raster()
+    result = structured(client).recognize(image, additional_images=(image,) * 7)
+    assert len(result.images) == 8
+    assert len(client.requests[0]["contents"][0]["parts"]) == 9
+    with pytest.raises(ValueError, match="at most seven"):
+        structured(client).recognize(image, additional_images=(image,) * 8)
+    assert len(client.requests) == 1
+    ordinary = structured(Client(OUTCOME)).recognize(image)
+    assert ordinary.images == (image,)
+    assert "input_images" not in ordinary.configuration

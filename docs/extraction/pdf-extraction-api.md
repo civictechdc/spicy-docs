@@ -228,6 +228,20 @@ The caller must finish every selected page and validate the source-defined scope
 before treating an edition as complete; matching a schema does not prove that the
 model copied every visible value correctly.
 
+Structured recognition also accepts related detail images:
+
+```python
+observation = backend.recognize(identity_image, additional_images=(continuation_image,))
+```
+
+The optional keyword accepts at most seven additional `Raster` images. Other
+modes refuse it before calling the provider. The caller explains the source
+relationship in the prompt; the output schema still describes the desired data.
+All supplied images remain in `observation.images`, in request order. The exact
+request retains their bytes, and configuration retains each image's hash, size,
+media type and original `Box`, including when provider output is refused. This
+does not automatically align records or establish complete source coverage.
+
 ## Small interfaces, explicit choices
 
 - `DocumentReader.open(bytes, media_type)` returns an owned document supporting

@@ -58,6 +58,15 @@ source notes and result definitions. The output contains no panel labels,
 coordinates, visual headers or anonymous arrays of cells. Reordering records
 does not change their meaning.
 
+Schema version `hrc-118-source-facts/3` adds a separate `vacant_seats` collection.
+The original physical page 19 identifies New Jersey district 9 as `Vacant`, with
+footnote 11, three printed `N/A` scores, and blank action cells. It is not a
+member. Its source label, district, markers, ratings and keyed blank results stay
+together without a fabricated person or party. Vacancy result cells use null;
+they cannot become `N/A` or an action. Ordinary member party and result validation
+remain strict. Earlier version-2 observations retain their original schemas and
+provenance; they are not silently rewritten as version 3.
+
 After generation, the validator checks unique source keys and required period
 and item coverage. It also refuses unreadable results, unknown glyphs, discarded
 party punctuation, model uncertainty, duplicate members and incomplete inspected
@@ -72,6 +81,9 @@ member_grid_only=True)`; that scope does not qualify notes outside the image or
 prove complete page or edition coverage. House source identity/result association
 still needs qualification across its wide spread; generated geometry is not a
 substitute for that evidence.
+The structured backend's `additional_images` keyword can supply corresponding
+identity and continuation crops together. The caller must retain their common
+source-page binding and directly verify the resulting member/item associations.
 
 Glyph output is an explicit transcription of the visible symbol: `●`, `○`,
 `⊗`, `P`, or the printed `N/A`. It is not an inferred official action. The

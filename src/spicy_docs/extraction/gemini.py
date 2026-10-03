@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import base64
 import copy
+import hashlib
 import json
 import math
 import re
@@ -169,11 +170,14 @@ def _outcome_validator(schema):
     return selected, Draft202012Validator(selected, registry=registry)
 
 
-def _message(image, text):
+def _message(image, text, additional_images=()):
     return {
         "role": "user",
         "parts": [
-            {"inlineData": {"mimeType": image.media_type, "data": base64.b64encode(image.data).decode()}},
+            *[
+                {"inlineData": {"mimeType": source.media_type, "data": base64.b64encode(source.data).decode()}}
+                for source in (image, *additional_images)
+            ],
             {"text": text},
         ],
     }
@@ -247,12 +251,36 @@ class Gemini:
         if not 1 <= self.generation["maxOutputTokens"] <= 32768 or self.generation.get("candidateCount", 1) != 1:
             raise ValueError("require one candidate and 1..32768 maxOutputTokens")
 
-    def recognize(self, image: Raster) -> Recognition:
+    def recognize(self, image: Raster, *, additional_images: tuple[Raster, ...] = ()) -> Recognition:
+        """Read one image, with up to seven related source images in structured mode.
+
+        The caller defines their relationship in the prompt. Additional images
+        are source evidence, not output geometry or an automatic page join.
+        """
         from jsonschema import Draft202012Validator, ValidationError
         from referencing.exceptions import Unresolvable
 
         from .pages import crop
 
+        if not isinstance(additional_images, (tuple, list)) or len(additional_images) > 7:
+            raise ValueError("additional_images must be a bounded sequence of at most seven Raster images")
+        if additional_images and self.mode != "structured":
+            raise ValueError("additional_images requires structured mode")
+        if any(
+            not isinstance(source, Raster)
+            or not isinstance(source.data, bytes)
+            or not source.data
+            or not isinstance(source.width, int)
+            or not isinstance(source.height, int)
+            or source.width < 1
+            or source.height < 1
+            or not isinstance(source.box, Box)
+            or not isinstance(source.media_type, str)
+            or not source.media_type.startswith("image/")
+            for source in additional_images
+        ):
+            raise ValueError("additional_images must contain nonempty Raster images with valid dimensions and regions")
+        additional_images = tuple(additional_images)
         calls = []
         settings = {
             "backend": "gemini",
@@ -264,6 +292,16 @@ class Gemini:
 
         if self.outcome_schema is not None:
             settings["outcome_schema"] = copy.deepcopy(self.outcome_schema)
+        if additional_images:
+            settings["input_images"] = [
+                {
+                    "sha256": hashlib.sha256(source.data).hexdigest(),
+                    "media_type": source.media_type,
+                    "pixels": [source.width, source.height],
+                    "box": [source.box.x0, source.box.y0, source.box.x1, source.box.y1],
+                }
+                for source in (image, *additional_images)
+            ]
 
         def call(stage, history, schema=None):
             config = copy.deepcopy(self.generation)
@@ -278,7 +316,9 @@ class Gemini:
 
         try:
             if self.mode == "structured":
-                text, _ = call("structured-page", [_message(image, self.prompt)], self.outcome_schema)
+                text, _ = call(
+                    "structured-page", [_message(image, self.prompt, additional_images)], self.outcome_schema
+                )
                 try:
                     outcome = _strict_json(text)
                     assert self._validator is not None
@@ -291,7 +331,9 @@ class Gemini:
                     # An unresolved local reference is schema failure, never a
                     # reason to fetch another document or admit unvalidated data.
                     raise ExtractionError("Gemini page outcome schema could not be evaluated") from None
-                return Recognition(text, settings, {"calls": calls, "outcome": outcome}, images=(image,))
+                return Recognition(
+                    text, settings, {"calls": calls, "outcome": outcome}, images=(image, *additional_images)
+                )
             if self.mode == "single":
                 text, _ = call("full", [_message(image, self.prompt)])
                 return Recognition(text, settings, {"calls": calls}, images=(image,))

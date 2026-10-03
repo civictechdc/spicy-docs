@@ -20,7 +20,7 @@ def _array(items: dict) -> dict:
 
 TEXT = {"type": "string"}
 MAYBE_TEXT = {"type": ["string", "null"]}
-SCHEMA_VERSION = "hrc-118-source-facts/2"
+SCHEMA_VERSION = "hrc-118-source-facts/3"
 SENATE_ITEMS = tuple(string.ascii_uppercase[:15])
 HOUSE_ITEMS = tuple(string.ascii_uppercase) + tuple(letter * 2 for letter in string.ascii_uppercase[:15])
 RATING_PERIODS = ("118th SCORE", "117th SCORE", "116th SCORE")
@@ -59,6 +59,18 @@ def outcome_schema(number: int) -> dict:
             )
         )
         properties["result_definitions"] = _array(_object({"result_text": TEXT, "meaning_text": TEXT}))
+        properties["vacant_seats"] = _array(
+            _object(
+                {
+                    "label_text": TEXT,
+                    "state_text": TEXT,
+                    "district_text": TEXT,
+                    "footnote_markers": _array(TEXT),
+                    "ratings": _array(_object({"period_text": TEXT, "value_text": MAYBE_TEXT})),
+                    "item_results": _array(_object({"item_key": TEXT, "result_text": MAYBE_TEXT})),
+                }
+            )
+        )
     elif kind == "items":
         properties["scored_items"] = _array(
             _object(
@@ -112,7 +124,12 @@ def validate_outcome(number: int, outcome: dict, *, member_grid_only: bool = Fal
     if kind != "members":
         return
     members = outcome["members"]
-    expected_count = {4: 40, 5: 40, 6: 20, 10: 26, 26: 6}.get(number)
+    expected_count = {
+        4: 40,
+        5: 40,
+        6: 20,
+        **dict(zip(range(10, 27), (26, 31, 29, 29, 27, 27, 27, 27, 25, 28, 28, 28, 27, 30, 27, 18, 6), strict=True)),
+    }.get(number)
     if not members or expected_count is not None and len(members) != expected_count:
         raise ValueError("HRC member count differs from the inspected source scope")
     expected_items = SENATE_ITEMS if number <= 6 else HOUSE_ITEMS
@@ -128,7 +145,7 @@ def validate_outcome(number: int, outcome: dict, *, member_grid_only: bool = Fal
             for rating in member["ratings"]
         ):
             raise ValueError("HRC published rating is missing or has an unqualified presentation")
-        if not member["member_name_text"] or member["party_text"] not in {"(D)", "(R)", "(I)"}:
+        if member["member_name_text"] in {"", "Vacant"} or member["party_text"] not in {"(D)", "(R)", "(I)"}:
             raise ValueError("HRC member identity is incomplete")
         if number <= 6 and member["district_text"] is not None:
             raise ValueError("HRC Senate members do not have source district values")
@@ -136,6 +153,23 @@ def validate_outcome(number: int, outcome: dict, *, member_grid_only: bool = Fal
         if identity in identities:
             raise ValueError("HRC source repeats a member identity")
         identities.add(identity)
+    vacancies = outcome["vacant_seats"]
+    if len(vacancies) != (1 if number == 19 else 0):
+        raise ValueError("HRC vacancy coverage differs from the inspected source")
+    for vacancy in vacancies:
+        if (
+            vacancy["label_text"] != "Vacant"
+            or vacancy["state_text"] != "NEW JERSEY"
+            or vacancy["district_text"] != "9"
+            or vacancy["footnote_markers"] != ["11"]
+        ):
+            raise ValueError("HRC vacancy source identity changed")
+        _unique_keys(vacancy["ratings"], "period_text", RATING_PERIODS, "vacancy rating period")
+        _unique_keys(vacancy["item_results"], "item_key", HOUSE_ITEMS, "vacancy item")
+        if any(rating["value_text"] != "N/A" for rating in vacancy["ratings"]):
+            raise ValueError("HRC vacancy ratings must preserve the printed N/A values")
+        if any(result["result_text"] is not None for result in vacancy["item_results"]):
+            raise ValueError("HRC vacancy item cells are visibly blank, not N/A or votes")
 
 
 def outcome_prompt(number: int) -> str:
@@ -164,6 +198,11 @@ and printed P or N/A literally. Preserve result definitions from the source lege
 including ^ for a historical House score. Never infer a mark from party, score,
 neighboring members or official votes. Only extract notes visible in this image.
 Page and image-region coordinates are retained externally, not in this outcome.
+Put an explicitly vacant seat in vacant_seats, not members. Preserve its printed
+label, state, district, footnote markers and ratings. A visibly blank vacancy
+item cell has null result_text and does not mean N/A, a vote or an unreadable
+mark. Never invent a person or party for a vacancy. Ordinary member marks that
+cannot be read still require a recorded uncertainty.
 """
     elif kind == "items":
         instruction += """

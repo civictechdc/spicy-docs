@@ -21,6 +21,7 @@ def _senate():
         "notes": [{"marker_text": str(number), "text": f"Synthetic note {number}"} for number in range(1, 8)],
         "scoring_notes": [],
         "result_definitions": [{"result_text": "⊗", "meaning_text": "Did not vote"}],
+        "vacant_seats": [],
         "members": [
             {
                 "member_name_text": f"Example {number}",
@@ -135,3 +136,62 @@ def test_unknown_fields_and_duplicate_identities_refuse():
     result["members"][1] = deepcopy(result["members"][0])
     with pytest.raises(ValueError, match="repeats"):
         validate_outcome(6, result)
+
+
+def _house_with_vacancy():
+    result = _senate()
+    result["notes"] = []
+    result["members"] = [deepcopy(result["members"][0]) for _ in range(28)]
+    for number, member in enumerate(result["members"]):
+        member.update(member_name_text=f"Synthetic {number}", district_text=str(number + 1), state_text="SYNTHETIC")
+        member["item_results"] = [{"item_key": key, "result_text": "○"} for key in HOUSE_ITEMS]
+    result["vacant_seats"] = [
+        {
+            "label_text": "Vacant",
+            "state_text": "NEW JERSEY",
+            "district_text": "9",
+            "footnote_markers": ["11"],
+            "ratings": [{"period_text": period, "value_text": "N/A"} for period in RATING_PERIODS],
+            "item_results": [{"item_key": key, "result_text": None} for key in HOUSE_ITEMS],
+        }
+    ]
+    return result
+
+
+def test_explicit_vacancy_is_separate_from_members_and_keeps_blank_cells():
+    result = _house_with_vacancy()
+    original = deepcopy(result)
+    validate_outcome(19, result)
+    assert result == original
+    assert "party_text" not in result["vacant_seats"][0]
+    assert "member_name_text" not in result["vacant_seats"][0]
+
+
+@pytest.mark.parametrize("replacement", ["N/A", "○", "", "P"])
+def test_vacancy_blank_cells_cannot_become_scores_or_actions(replacement):
+    result = _house_with_vacancy()
+    result["vacant_seats"][0]["item_results"][0]["result_text"] = replacement
+    with pytest.raises(ValueError, match="visibly blank"):
+        validate_outcome(19, result)
+
+
+def test_vacancy_omission_or_fabricated_member_refuses():
+    result = _house_with_vacancy()
+    result["vacant_seats"] = []
+    with pytest.raises(ValueError, match="vacancy coverage"):
+        validate_outcome(19, result)
+    result = _house_with_vacancy()
+    result["members"][0]["member_name_text"] = "Vacant"
+    with pytest.raises(ValueError, match="identity"):
+        validate_outcome(19, result)
+
+
+def test_vacancy_does_not_weaken_member_party_or_allow_person_ids():
+    result = _house_with_vacancy()
+    result["members"][0]["party_text"] = None
+    with pytest.raises(ValidationError):
+        validate_outcome(19, result)
+    result = _house_with_vacancy()
+    result["vacant_seats"][0]["bioguide_id"] = "invented"
+    with pytest.raises(ValidationError):
+        validate_outcome(19, result)
