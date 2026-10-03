@@ -189,7 +189,11 @@ CONGRESS_BILLS = table_contract(
 BILL_ACTIONS = table_contract(
     "bill_actions",
     references=(Reference(("bill_id",), "congress_bills", ("bill_id",)),),
-    grain="One row per action entry in a bill's BILLSTATUS document, in publisher order.",
+    grain=(
+        "One row per entry of the bill's own action list (actions in its BILLSTATUS document), in publisher order; "
+        "actions recorded under the bill's amendments (amendments/amendment/actions) are not rows, so a roll call on "
+        "an amendment can have no action here."
+    ),
     identity=("bill_id", "action_index"),
     version_column="action_date",
     columns={

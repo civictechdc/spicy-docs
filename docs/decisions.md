@@ -4536,3 +4536,12 @@ counts. `[]` when a captured Clerk file states none (a Speaker election), NULL i
 until re-read), and `tallies_json` now says it holds the overall totals. Tested against the
 file's own member rows aggregated by party, and roll 163 against the split the audit read at the
 Clerk.
+
+**Column prose corrected at the owner, round 4** (scout A's `phase2-dictionary.md`, verified
+against the code that fills each): `laws.latest_action_date` now ends with where the enactment
+date is when no PLAW was captured (`congress_bills.signed_date` through `bill_id`, NULL on a
+private law under rule `no_public_law`); `laws.uslm_observed_at` says it dates the read whose
+outcome the row states, which a later unrecorded failure leaves alone, and is NULL when the
+attempt got no response, not only when the host dropped its time; and the `bill_actions` grain
+says only the bill's own action list is read, so a roll call recorded under an amendment's
+actions (H.Res. 1175's rolls 122 and 123) has no row there.

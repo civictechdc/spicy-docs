@@ -78,7 +78,8 @@ LAWS = table_contract(
         "latest_action_date": (
             "Date of the publisher's latestAction entry. Usually the became-law action, but the publisher lists a "
             "later action when there is one (119-public-68: a committee report filed after signing), so for the "
-            "signing date read approved_date."
+            "enactment date read approved_date where the PLAW was captured, else congress_bills.signed_date through "
+            "bill_id (NULL on a private law, rule no_public_law)."
         ),
         "latest_action_text": "Text of that latestAction entry.",
         "update_date": "The publisher's updateDate on the list row; the merge prefers the larger value.",
@@ -95,8 +96,9 @@ LAWS = table_contract(
         "uslm_processed_date": "The USLM meta's processedDate, where the PLAW was captured.",
         "uslm_sha256": "Digest of the captured PLAW USLM bytes, so the citation is traceable to one file.",
         "uslm_observed_at": (
-            "When the PLAW locator was last read: the validated file's capture, the refused body's, or the 404's. "
-            "NULL only when no read was attempted (not_requested) or the host dropped the attempt's time."
+            "When the read whose outcome this row states got its response: the validated file's capture, the refused "
+            "body's, or the 404's; a later failed read the row does not record leaves it unchanged. NULL when no read "
+            "was attempted (not_requested) or the attempt got no response."
         ),
         "uslm_outcome": (
             "captured or captured_partial retain validated native metadata; captured_refused retains a refused "
