@@ -206,6 +206,35 @@ def test_law_text_parent_state_distinguishes_no_attempt_success_and_refusal():
         shape_law(record, entry, law_text_outcome="parsed")
 
 
+def test_law_text_url_retains_actual_capture_url_and_is_not_inferred():
+    record = json.loads((FIXTURES / "listings/congress-law-119-1.json").read_text())
+    entry = record["laws"][0]
+    assert shape_law(record, entry)["law_text_url"] is None
+    url = public_law_xml_locator(SELECTION)
+    for outcome in ("parsed", "refused"):
+        fields = {"law_text_outcome": outcome, "law_text_reader_version": "law-sections-uslm-v1"}
+        if outcome == "parsed":
+            fields.update(law_section_count=3, law_body_remainder="", law_text_issues=())
+        else:
+            fields.update(law_text_reason="unsupported_law_structure")
+        row = shape_law(record, entry, law_text_url=url, **fields)
+        assert row["law_text_url"] == url and row["url"] == record["url"]
+        assert shape_law(record, entry, **fields)["law_text_url"] is None
+        for invalid in (
+            0,
+            "",
+            "/relative.xml",
+            "file:///tmp/law.xml",
+            "https://",
+            "https://user:key@example.test/a",
+            "https://example.test/a\n",
+        ):
+            with pytest.raises(TableContractError):
+                shape_law(record, entry, law_text_url=invalid, **fields)
+    with pytest.raises(TableContractError):
+        shape_law(record, entry, law_text_url=url)
+
+
 def test_main_remainder_retains_unsectioned_blocks_and_tails_without_section_text():
     document = read(
         law(

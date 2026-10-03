@@ -130,6 +130,13 @@ sectionless layout refuses; the caller must retain the source and reason,
 and preserve a previous successful parent-and-children pair on a failed
 reread. Successful rereads replace the entire law's child set.
 
+Pass the capture's actual `resolved_url` to `shape_law(law_text_url=...)` so
+readers can open the XML cited by the section rows. This value is separate
+from the bill API's `laws.url`; the shaper never constructs an acquisition
+claim from the law number. Unattempted reads leave it NULL. A refused read
+can retain its actual response URL, without claiming that body proved the
+law's identity.
+
 ## Interpret acquisition evidence
 
 - `metadata` holds publisher spellings. Citations use an en dash

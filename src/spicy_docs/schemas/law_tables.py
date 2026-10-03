@@ -21,6 +21,7 @@ import json
 import re
 from collections.abc import Mapping
 from typing import Any
+from urllib.parse import urlsplit
 
 from spicy_docs.schemas.tables import (
     Reference,
@@ -104,6 +105,7 @@ LAWS = table_contract(
         "law_text_reason": "Bounded reason token for a refused section read; NULL on success or no attempt.",
         "law_body_remainder": "Main-body text outside every native section subtree, including hierarchy headings and enacting formula; block-spaced like section body. Empty string means parsed with no remainder; NULL means not parsed. Print furniture is excluded with an issue.",
         "law_text_issues_json": "Document-level reading scope and observations about the main-body remainder; section-specific issues are on law_sections. NULL unless parsed.",
+        "law_text_url": "Actual resolved XML acquisition URL for an attempted law-text read, distinct from the bill API url. Supplied from capture evidence, never inferred; NULL when unattempted or the caller retained no URL. A refused read does not validate the target's law identity.",
     },
 )
 
@@ -245,6 +247,7 @@ def shape_law(
     law_text_reason: str | None = None,
     law_body_remainder: str | None = None,
     law_text_issues: tuple[str, ...] | None = None,
+    law_text_url: str | None = None,
 ) -> Row:
     """One ``laws`` row from one law list record and one of its ``laws[]`` entries.
 
@@ -256,6 +259,27 @@ def shape_law(
     """
     if law_text_outcome not in LAW_TEXT_OUTCOMES:
         raise TableContractError(f"laws: law_text_outcome must be one of {LAW_TEXT_OUTCOMES}")
+    if law_text_url is not None:
+        if law_text_outcome == "not_requested":
+            raise TableContractError("laws: an unattempted section read has no acquired URL")
+        if not isinstance(law_text_url, str) or any(c.isspace() or ord(c) < 32 or ord(c) == 127 for c in law_text_url):
+            raise TableContractError(
+                "laws: law_text_url must be an absolute HTTP(S) URL without credentials or whitespace"
+            )
+        try:
+            parsed_url = urlsplit(law_text_url)
+            if (
+                parsed_url.scheme not in {"http", "https"}
+                or not parsed_url.hostname
+                or parsed_url.username is not None
+                or parsed_url.password is not None
+            ):
+                raise ValueError("not an absolute credential-free HTTP URL")
+            _ = parsed_url.port  # Reject malformed ports without changing the stated URL.
+        except ValueError as exc:
+            raise TableContractError(
+                "laws: law_text_url must be an absolute HTTP(S) URL without credentials or whitespace"
+            ) from exc
     if law_text_outcome == "parsed":
         if (
             not isinstance(law_body_remainder, str)
@@ -337,6 +361,7 @@ def shape_law(
         "law_text_reason": law_text_reason,
         "law_body_remainder": law_body_remainder,
         "law_text_issues_json": None if law_text_issues is None else json.dumps(law_text_issues, ensure_ascii=False),
+        "law_text_url": law_text_url,
     }
 
 
