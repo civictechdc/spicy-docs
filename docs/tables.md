@@ -153,9 +153,12 @@ pin that prefix by digest, so it is frozen on purpose and every new column is
 appended.
 
 `law_code_sections` and `table3_records` append `usc_section_key`: the
-printed `usc_section` lower-cased, with every dash spelling an ASCII hyphen
+bare section lower-cased, with every dash spelling an ASCII hyphen
 (`schemas.tables.usc_section_key`), the spelling RefSpec's section oracle keys
-on. Join on it, never on the printed column, and fold the other side the same
+on; and `usc_place` (`section`, `note`, `preceding`, `note_preceding`), the
+place Table III prints inside its section and the per-Congress table at the
+head of `action`. Both come from `schemas.law_tables.usc_section_place`. Join
+on them, never on the printed column, and fold the other side the same
 way. **The citation side is already folded by the same function:**
 `document_citations`' `usc_section` (rule 002) keys through the citation
 grammar, which folds each section through `usc_section_key`, so

@@ -2261,7 +2261,9 @@ a hyphen. `usc_section_key` is `normalize_section` exactly: it trims,
 lower-cases, and turns each of the same nine dash spellings into an ASCII
 hyphen. It does not strip subsection detail or zero pads, because neither
 table prints either. Table III's note and chapter spellings (`1 nt`,
-`ch. 12A`) stay in the key, lower-cased.
+`ch. 12A`) stayed in the key until 2026-10-03, when the note words moved to
+`usc_place` and a chapter, list or range stopped being keyed
+([below](#both-olrc-classification-tables-key-the-bare-section-and-state-its-place)).
 
 **A derived column instead of a fold at join time.** Every consumer was left
 to fold at join time, and that is how the miss went unnoticed. A printed column
@@ -4936,3 +4938,36 @@ lose `reconciliation` (108th 22, 109th 8, 110th 6, 111th 12, 112th 10, 113th 4, 
 `other_money` (appropriations referral and a money word); 3 gain it (115-hr-1, the Tax Cuts and Jobs
 Act; 115-hr-1436; 115-s-554), which the referral-gated rule missed; 3 keep it under the new rule name
 (119-hr-1, 114-hr-3762, 115-s-1). All 846 appropriations-titled money measures keep their kind and rule.
+
+## Both OLRC classification tables key the bare section and state its place
+
+Unreleased, 2026-10-03; round 6 of the MCP persona tests (`corpora/mcp-chaos-2026-10-02/round6/`:
+`audit-yevgenia.md` claim 17 and q13, scout D's `phase2-spicydocs.md` M7b, `phase3-review.md` ruling 5).
+The shared `usc_section_key` text promised one section key, but Table III prints a note or preceding
+place inside its section (`668dd nt`, `11 nts`, `prec. 1071`, `nt. prec. 791`) and the key kept those
+words, while `law_code_sections` prints the bare section and leads `action` with `nt`, `nts` or `prec`.
+On the published 119th-Congress rows (laws generation `c1ed486d`), 1,121 of 2,983 Table III keys
+carried the words; joining the two tables on the key, 558 per-Congress note or preceding lines met the
+bare section's record (the wrong row) and 564 met nothing. The ruling: this is a correction, not a
+product choice, so the key moves.
+
+`usc_section_place(usc_section, action)` in `schemas.law_tables` returns `(usc_section_key,
+usc_place)` for a row of either table: the place words are read off Table III's section, or off the
+head of column 3, and the one word left is folded by `tables.usc_section_key`. `usc_place` is
+`section`, `note`, `preceding` or `note_preceding` and is appended after the key on both tables. A
+transfer's `tr fr 14/548` is not read, because its section is the other end's. A value that names no
+single section (a list, a range, a chapter: 12,094 of the 317,590 records of the bulk file at 119-73,
+none of them a 119th-Congress record) keys nothing and has no place, rather than keying printed text
+that can meet no row. `usc_section` and `action` stay as printed. **Published key values move on
+1,121 Table III rows** (`668dd nt` becomes `668dd`, place `note`); no `law_code_sections` key moves.
+The function is exported so a host re-derives both columns of a held row from its stored
+`usc_section` and `action` without re-reading OLRC.
+
+Measured over the published rows by the audit's own SQL regex normalization (receipt
+`round6/impl-D3/measure_place.py`): the derived key and place agree on 2,983 of 2,983 Table III rows
+and the place on 3,665 of 3,665 per-Congress rows. Joined on `(usc_title, usc_section_key,
+usc_place)`, no line meets another place's record; per-Congress note or preceding lines with no
+match fall from 564 to 3, and Table III records with no line from 1,121 to 4. What remains is the
+residual the audit lists, where the two tables disagree as published (Table III follows a section
+through a later redesignation, merges subsections, or reads a repealed note as the section's repeal).
+

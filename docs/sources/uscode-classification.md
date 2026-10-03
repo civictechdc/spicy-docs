@@ -86,9 +86,11 @@ and the Statutes at Large volume back, which is the register's Table III
 proof. The measured captures and their whole-page counts are in
 `corpora/supply-2026-09-02/receipts/olrc-classification-2026-09-19/`.
 
-Both tables keep the section as printed (`4980D`, `1400Z-1`) and append
-`usc_section_key`, its lower-cased, dash-folded join key (`4980d`,
-`1400z-1`). Case carries no identity in the Code, and 142 of the 814 lettered
+Both tables keep the section as printed (`4980D`, `1400Z-1`, Table III's
+`1101 nt`) and append `usc_section_key`, the bare section as a lower-cased,
+dash-folded join key (`4980d`, `1400z-1`, `1101`), and `usc_place`, the note
+or preceding place Table III prints in the section and this table at the head
+of column 3 ([decision](../decisions.md#both-olrc-classification-tables-key-the-bare-section-and-state-its-place)). Case carries no identity in the Code, and 142 of the 814 lettered
 rows in the retained 119th-Congress table (captured 2026-09-19) print a
 capital; see
 [the decision](../decisions.md#us-code-section-join-keys-are-lower-cased-on-both-sides).
