@@ -13,6 +13,8 @@ from spicy_docs.interpretation.money_bills import (
     MONEY_BILL_KINDS,
     SUBCOMMITTEES,
     classify_money_bill,
+    detect_fiscal_year,
+    detect_subcommittee,
     referrals_from_committee_codes,
 )
 
@@ -157,3 +159,84 @@ def test_armed_services_is_carried_but_claims_nothing_on_its_own() -> None:
     """An armed-services referral alone recognizes no money bill."""
     finding = classify_money_bill(title="To authorize a study of base housing", referrals=("armed_services",))
     assert finding.kind is None
+
+
+# Round 5 (B5-1): display titles of the 119th and earlier, as the bill family publishes them (generation fd1bb730...),
+# with the fiscal year and subcommittee each states.
+TITLE_CASES = [
+    # The long title states the year as the fiscal year's end; it read no year before.
+    (
+        (
+            "Making appropriations for the Legislative Branch for the fiscal year ending September 30, 2027, and for "
+            "other purposes."
+        ),
+        "FY2027",
+        "Legislative Branch",
+    ),
+    (
+        (
+            "Making appropriations for military construction, the Department of Veterans Affairs, and related agencies "
+            "for the fiscal year ending September 30, 2027, and for other purposes."
+        ),
+        "FY2027",
+        "Military Construction, Veterans Affairs",
+    ),
+    # The House has named the State subcommittee "National Security, Department of State" since the 118th.
+    (
+        (
+            "Making appropriations for national security, Department of State, and related programs for the fiscal year "
+            "ending September 30, 2027, and for other purposes."
+        ),
+        "FY2027",
+        "State, Foreign Operations",
+    ),
+    (
+        "National Security, Department of State, and Related Programs Appropriations Act, 2026",
+        "FY2026",
+        "State, Foreign Operations",
+    ),
+    (
+        "Departments of Commerce and Justice, Science, and Related Agencies Appropriations Act, 2007",
+        "FY2007",
+        "Commerce, Justice, Science",
+    ),
+    (
+        (
+            "Making appropriations for the Departments of Transportation, and Housing and Urban Development, and related "
+            "agencies for the fiscal year ending September 30, 2020, and for other purposes."
+        ),
+        "FY2020",
+        "Transportation, HUD",
+    ),
+    # An appropriations act's year with words between: every continuing resolution of this shape read none.
+    ("Continuing Appropriations and Extensions Act, 2027", "FY2027", None),
+    # The display title, not the short title: 117-hr-4373's short title names the FY2022 act it reused.
+    ("Further Additional Continuing Appropriations and Extensions Act, 2023", "FY2023", None),
+    # The two shipped spellings still come first, so every value read before stands.
+    ("Legislative Branch Appropriations Act, 2004", "FY2004", "Legislative Branch"),
+    # "Act of 2025" is a statute's name, not an appropriations act's year.
+    ("Disaster Relief Appropriations Act of 2025", None, None),
+]
+
+
+@pytest.mark.parametrize(("title", "fiscal_year", "subcommittee"), TITLE_CASES)
+def test_the_title_states_the_fiscal_year_and_subcommittee(title, fiscal_year, subcommittee):
+    assert detect_fiscal_year(title) == fiscal_year
+    assert detect_subcommittee(title) == subcommittee
+
+
+def test_hr_9010_reads_fy2027_and_the_legislative_branch():
+    """119-hr-9010 published regular_appropriations with its subcommittee and no fiscal year."""
+    finding = classify_money_bill(
+        title="Making appropriations for the Legislative Branch for the fiscal year ending September 30, 2027, and "
+        "for other purposes.",
+        congress=119,
+        bill_type="hr",
+        number=9010,
+        referrals=("appropriations",),
+    )
+    assert (finding.kind, finding.fiscal_year, finding.subcommittee) == (
+        "regular_appropriations",
+        "FY2027",
+        "Legislative Branch",
+    )

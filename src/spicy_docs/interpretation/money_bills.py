@@ -82,7 +82,9 @@ SUBCOMMITTEES: tuple[Subcommittee, ...] = (
         "Agriculture, Rural Development, FDA",
         re.compile(r"agriculture[,\s]+rural\s+development|agriculture\s+and\s+related", re.IGNORECASE),
     ),
-    Subcommittee("Commerce, Justice, Science", re.compile(r"commerce[,\s]+justice[,\s]+science", re.IGNORECASE)),
+    Subcommittee(
+        "Commerce, Justice, Science", re.compile(r"commerce[,\s]+(?:and\s+)?justice[,\s]+science", re.IGNORECASE)
+    ),
     Subcommittee(
         "Defense",
         re.compile(r"\bdepartment\s+of\s+defense\b|^defense\b|\bdefense\s+appropriations", re.IGNORECASE),
@@ -101,15 +103,30 @@ SUBCOMMITTEES: tuple[Subcommittee, ...] = (
     Subcommittee("Legislative Branch", re.compile(r"legislative\s+branch", re.IGNORECASE)),
     Subcommittee(
         "Military Construction, Veterans Affairs",
-        re.compile(r"military\s+construction[,\s]+(veterans|and\s+veterans)", re.IGNORECASE),
+        re.compile(r"military\s+construction[,\s]+(?:and\s+)?(?:the\s+department\s+of\s+)?veterans", re.IGNORECASE),
     ),
-    Subcommittee("State, Foreign Operations", re.compile(r"state[,\s]+foreign\s+operations", re.IGNORECASE)),
-    Subcommittee("Transportation, HUD", re.compile(r"transportation[,\s]+housing", re.IGNORECASE)),
+    # The House has named this subcommittee National Security, Department of State, and Related Programs since the
+    # 118th; the label stays the statutory vocabulary's.
+    Subcommittee(
+        "State, Foreign Operations",
+        re.compile(
+            r"state[,\s]+foreign\s+operations|national\s+security[,\s]+(?:the\s+)?department\s+of\s+state",
+            re.IGNORECASE,
+        ),
+    ),
+    Subcommittee("Transportation, HUD", re.compile(r"transportation[,\s]+(?:and\s+)?housing", re.IGNORECASE)),
 )
 
+#: The display title states the year as ``fiscal year 2027``, as an appropriations act's year, as the long title's
+#: ``for the fiscal year ending September 30, 2027``, or as an appropriations act's year with words between
+#: (``Continuing Appropriations and Extensions Act, 2027``); the first two keep their place, so every value read before
+#: stands. The short title is not read: a reused vehicle's names another act (117-hr-4373's ``... Appropriations Act,
+#: 2022`` beside the title ``... Extensions Act, 2023``).
 FISCAL_YEAR_PATTERNS: tuple[re.Pattern[str], ...] = (
     re.compile(r"fiscal\s+year\s+(\d{4})", re.IGNORECASE),
     re.compile(r"appropriations\s+act,?\s+(\d{4})", re.IGNORECASE),
+    re.compile(r"fiscal\s+year\s+ending\s+september\s+30,?\s+(\d{4})", re.IGNORECASE),
+    re.compile(r"appropriations\b[^.;()]*?\bacts?,?\s+(\d{4})\b", re.IGNORECASE),
 )
 
 

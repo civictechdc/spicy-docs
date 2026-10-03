@@ -4579,3 +4579,21 @@ false) are no answer and read NULL, as the review asked, rather than letting one
 published `nomination_type_json` keeps both, so a host counts them with `is_civilian IS NULL AND
 nomination_type_json IS NOT NULL` (0 today). The current Congress's list is walked whole each run
 and the merge prefers the new row, so the next scheduled run restates every row.
+
+**`congress_bills.fiscal_year` reads the long title's year, and the subcommittee the House's names**
+(round 5, B5-1). The two title spellings read "fiscal year 2027" and "Appropriations Act, 2027", so
+every House long title ("for the fiscal year ending September 30, 2027") and every continuing
+resolution with words before "Act" ("Continuing Appropriations and Extensions Act, 2027") read no
+year: H.R. 9010 published its subcommittee and no fiscal year. Two spellings follow the shipped
+ones, which keep their place, so every value read before stands. The subcommittee patterns also
+read the long titles ("military construction, the Department of Veterans Affairs"), "Commerce
+and Justice, Science", "Transportation, and Housing", and the House's National Security,
+Department of State name, under the existing statutory labels. Over the 1,407 money rows of the
+108th-119th (`fd1bb730...`): every published value reproduces, 141 NULL fiscal years gain one (17
+in the 119th, including H.R. 8469, 8595, 9010 and every recent continuing resolution), 10 NULL
+subcommittees are filled, and no kind changes. The short title is not read: the year closing it
+agrees with the title's on 530 of 533 rows, and the three it contradicts are reused vehicles whose
+short title names another act (117-hr-4373). Left as found: 107 House special rules ("Providing
+for consideration of ...") carry a money kind and now also the fiscal year of the bill they bring
+up, and `\bomnibus\b` claims "Omnibus Crime Control" and similar titles; both change
+`money_bill_kind`, so they are a separate precision change.

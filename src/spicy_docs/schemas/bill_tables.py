@@ -156,8 +156,17 @@ CONGRESS_BILLS = table_contract(
         "money_bill_reason_codes": (
             "The rule's reason codes, unit-separator joined; BillTrax computed and then discarded these."
         ),
-        "fiscal_year": "Fiscal year detected in the title, spelled FY plus the year.",
-        "appropriations_subcommittee": "Which of the twelve appropriations subcommittees the title names.",
+        "fiscal_year": (
+            "Fiscal year the display title states, spelled FY plus the year: `fiscal year 2027`, the long title's "
+            "`for the fiscal year ending September 30, 2027`, or an appropriations act's closing year "
+            "(`... Appropriations Act, 2027`, `Continuing Appropriations and Extensions Act, 2027`). Never read from "
+            "short_title, which a reused vehicle takes from the act it replaced. NULL where the title states none."
+        ),
+        "appropriations_subcommittee": (
+            "Which of the twelve appropriations subcommittees the title names, under the statutory names: the "
+            "House's National Security, Department of State, and Related Programs reads `State, Foreign "
+            "Operations`. Read only where the regular-appropriations rule (or a manual override) classified the bill."
+        ),
         "referral_signals": (
             "The referral signals the money-bill classifier was given, sorted and unit-separator joined; "
             "this is the classifier's input, recorded so a classification can be re-derived."
