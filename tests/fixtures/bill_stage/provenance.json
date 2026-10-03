@@ -218,6 +218,17 @@
       "bytes": 21434,
       "sha256": "6a55d44b76ad3af215ffefdb3a98b258f7b8bace489ad575bff36b93dc610a54",
       "expected_stage": "calendared"
+    },
+    {
+      "file": "BILLSTATUS-119hr3377.xml",
+      "url": "https://www.govinfo.gov/bulkdata/BILLSTATUS/119/hr/BILLSTATUS-119hr3377.xml",
+      "retrieved_at": "2026-10-03T18:28:05Z",
+      "congress": 119,
+      "bill_type": "hr",
+      "number": 3377,
+      "bytes": 15589,
+      "sha256": "55f27092a155465309e04a9c71f1cf98769624a4ffbba19e1b1b237691e69756",
+      "expected_stage": "law"
     }
   ]
 }

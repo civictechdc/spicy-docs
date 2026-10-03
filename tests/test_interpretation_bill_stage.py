@@ -375,10 +375,39 @@ def test_no_public_law_entry_means_no_signing_date() -> None:
     assert (finding.signed_date, finding.public_law_number, finding.rule) == (None, None, "no_public_law")
 
 
-def test_a_private_law_is_not_a_public_law() -> None:
-    """A private law does not satisfy the public-law rule."""
+def test_a_private_law_is_signed_too_but_has_no_public_law_number() -> None:
+    """A private law's coded became-law action dates its signing as a public law's does; its number is not a public
+    law number. BillTrax read only public-law numbers and the port kept that gate with no reason given, leaving all 16
+    private laws of the 108th-119th undated (round 6)."""
     finding = signed_date({"laws": [{"type": "Private Law", "number": "119-3"}], "actions": LAW_ACTIONS})
-    assert finding.rule == "no_public_law"
+    assert (finding.signed_date, finding.public_law_number, finding.rule) == (
+        "2025-07-04",
+        None,
+        "private_law_and_became_law_action",
+    )
+    assert (finding.action_index, finding.action_code) == (2, "36000")
+
+
+def test_a_private_law_without_a_coded_action_has_no_date() -> None:
+    actions = ({"text": "Became Private Law No: 119-3.", "actionDate": "2026-03-26"},)
+    finding = signed_date({"laws": [{"type": "Private Law", "number": "119-3"}], "actions": actions})
+    assert (finding.signed_date, finding.public_law_number, finding.rule) == (None, None, "no_public_law")
+
+
+def test_a_private_laws_signing_date_reads_the_publishers_document():
+    """H.R. 3377 (119th) became Private Law 119-1 on 2026-03-26 (E40000 and the Library of Congress's 41000)."""
+    from spicy_docs.interpretation.bill_stage import SIGNED_DATE_RULES
+
+    status = parse_bill_status(
+        (_SOURCE_CASES / "BILLSTATUS-119hr3377.xml").read_bytes(), identity=BillIdentity(119, "hr", 3377)
+    )
+    finding = signed_date(status)
+    assert (finding.signed_date, finding.public_law_number, finding.rule) == (
+        "2026-03-26",
+        None,
+        "private_law_and_became_law_action",
+    )
+    assert finding.rule in SIGNED_DATE_RULES
 
 
 def test_a_public_law_without_a_coded_action_keeps_the_number_and_names_the_outcome() -> None:

@@ -61,8 +61,9 @@ old outcome beside the new one.
 - **Stage inference reads untruncated action text.** The source truncated the
   status to 100 characters before inferring, although the column held 500.
 - **One signing-date derivation.** The bill's `laws` entry establishes that it
-  became law; the action whose `actionCode` is the publisher's became-public-law
-  code supplies the date. Neither of the two disagreeing keyword scans survives,
+  became law; the action whose `actionCode` is the publisher's became-law
+  code supplies the date, for a private law as for a public one (round 6; the
+  port had kept BillTrax's public-law-only gate with no reason given). Neither of the two disagreeing keyword scans survives,
   and a law without a coded action is reported as such rather than guessed at.
   Measured 2026-09-19 over the 118th Congress's `hr` and `s` BILLSTATUS bulk
   zips (16,213 members, none refused): 269 bills carry a `laws` entry, and all

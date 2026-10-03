@@ -505,15 +505,20 @@ def infer_stage(actions: Iterable[object], *, newest_first: bool = False, bill_t
 # The publisher's own identifiers for "became public law": ``36000`` is the
 # Library of Congress code (``type`` "BecameLaw") and ``E40000`` the executive
 # code carrying the same event; both appear on the same bill with the same
-# date. ``type`` is checked too so a future code spelling still resolves.
+# date. ``type`` is checked too so a future code spelling still resolves. A
+# private law carries E40000 too, beside the Library of Congress's 41000
+# ("Became Private Law", type "BecameLaw").
 BECAME_PUBLIC_LAW_ACTION_CODES = frozenset({"36000", "E40000"})
 BECAME_PUBLIC_LAW_ACTION_TYPE = "BecameLaw"
 PUBLIC_LAW_TYPE_TERM = "public"
+PRIVATE_LAW_TYPE_TERM = "private"
 
 SIGNED_DATE_RULES: tuple[str, ...] = (
     "public_law_and_became_law_action",
     "public_law_without_became_law_action",
     "no_public_law",
+    # Round 6: a private law's coded became-law action dates its signing too (16 private laws of the 108th-119th).
+    "private_law_and_became_law_action",
 )
 
 
@@ -528,15 +533,20 @@ class SignedDateFinding:
     action_code: str | None
 
 
-def _public_law_number(laws: object) -> str | None:
+def _law_entry(laws: object) -> tuple[str, str] | None:
+    """The kind (``public`` or ``private``) and number of the bill's laws entry, a public one first."""
     if not isinstance(laws, Iterable) or isinstance(laws, str | Mapping):
         return None
+    found: dict[str, str] = {}
     for entry in laws:
-        law_type = _field(entry, "type")
-        number = _field(entry, "number")
-        if isinstance(law_type, str) and PUBLIC_LAW_TYPE_TERM in law_type.lower() and isinstance(number, str):
-            return number
-    return None
+        law_type, number = _field(entry, "type"), _field(entry, "number")
+        if not isinstance(law_type, str) or not isinstance(number, str):
+            continue
+        for term in (PUBLIC_LAW_TYPE_TERM, PRIVATE_LAW_TYPE_TERM):
+            if term in law_type.lower():
+                found.setdefault(term, number)
+    kind = next((term for term in (PUBLIC_LAW_TYPE_TERM, PRIVATE_LAW_TYPE_TERM) if term in found), None)
+    return None if kind is None else (kind, found[kind])
 
 
 def _is_became_law(action: object) -> bool:
@@ -556,11 +566,16 @@ def signed_date(status: object) -> SignedDateFinding:
     number and reports ``public_law_without_became_law_action`` rather than
     falling back to a keyword scan of prose: measured zero on the 118th
     Congress's ``hr``/``s`` bulk zips, but an absent action is not a promise no
-    future one will lack the code.
+    future one will lack the code. A private law is dated the same way
+    (``private_law_and_became_law_action``) but has no public law number; one
+    without a coded action reads ``no_public_law``. BillTrax read only
+    public-law numbers, and the port kept that gate without a reason.
     """
-    number = _public_law_number(_field(status, "laws"))
-    if number is None:
+    entry = _law_entry(_field(status, "laws"))
+    if entry is None:
         return SignedDateFinding(None, None, "no_public_law", None, None)
+    kind, number = entry
+    public_number = number if kind == PUBLIC_LAW_TYPE_TERM else None
     actions = _field(status, "actions")
     if isinstance(actions, Iterable) and not isinstance(actions, str | Mapping):
         for position, action in enumerate(actions):
@@ -570,12 +585,14 @@ def signed_date(status: object) -> SignedDateFinding:
             code = _field(action, "action_code", "actionCode")
             return SignedDateFinding(
                 date if isinstance(date, str) else None,
-                number,
-                "public_law_and_became_law_action",
+                public_number,
+                f"{kind}_law_and_became_law_action",
                 position,
                 code if isinstance(code, str) else None,
             )
-    return SignedDateFinding(None, number, "public_law_without_became_law_action", None, None)
+    if public_number is None:
+        return SignedDateFinding(None, None, "no_public_law", None, None)
+    return SignedDateFinding(None, public_number, "public_law_without_became_law_action", None, None)
 
 
 __all__ = [
