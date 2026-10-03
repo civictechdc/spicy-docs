@@ -4597,3 +4597,16 @@ short title names another act (117-hr-4373). Left as found: 107 House special ru
 for consideration of ...") carry a money kind and now also the fiscal year of the bill they bring
 up, and `\bomnibus\b` claims "Omnibus Crime Control" and similar titles; both change
 `money_bill_kind`, so they are a separate precision change.
+
+**`senate_expenditures.office` reads a wrapped label whole; rule version 002** (round 5, B5-2).
+The office was the one line above `Funding Year`, and the print wraps a long label:
+`CHAIRMAN MAJORITY POLICY COMMITTEE` / `(D)` published as `(D)`, and the Majority and Minority
+Conference chairs of both parties as `COMMITTEE (D)` and `COMMITTEE (R)`, merging distinct
+offices. The office is now every line between the section heading and the `Funding Year` line
+(one line where no heading is above, NULL where the heading is directly above). Over the first 80
+pages of the eight files the host holds (`6ce66a59...`, 2026-10-03), the old rule reproduces 312 of
+312 published office pages, and the new one changes 36 of them (181 rows); every other label
+stands. A byte-identical replay of the old reader could not see this, which is why the ledger's
+replay passed. `SENATE_EXPENDITURE_RULE_VERSION` moves to `002`, so a merge prefers the re-read and
+the host re-reads all eight files in one run. Fixture: PDF pages 29 and 32 of
+`GPO-CDOC-119sdoc6-1.pdf`, cut from a copy byte-identical to the publisher's.

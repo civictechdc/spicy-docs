@@ -29,6 +29,16 @@ The source PDFs (5,657,813 and 5,192,693 bytes, SHA-256
 `2248097b…` and `8c0198e5…`) are not committed; their digests agree with the
 rollup receipt's `requests.jsonl`.
 
+**A third cut, two pages that are not a range.** `GPO-CDOC-119sdoc6-1.pages29-32.pdf`
+is PDF pages 29 and 32 (printed B-13 and B-16) of Part I of the report for October 1,
+2025 – March 31, 2026, cut the same way on 2026-10-03 from a copy byte-identical to
+the publisher's (GET 2026-10-03T12:01:07Z, 5,004,566 bytes, SHA-256 `65b5b563…`,
+1,259 pages); the cut script asserts that both pages' text and table cells equal the
+volume's. Each page states an office label the print wraps over two lines,
+`CHAIRMAN MAJORITY CONFERENCE` / `COMMITTEE (D)` and `CHAIRMAN MAJORITY POLICY
+COMMITTEE` / `(D)`, which the office rule read as its last line alone (round 5,
+B5-2). 81,041 bytes, SHA-256 `44bd2c4b2de17ccefd32ab65b1b9ce949ab18546a0ee415a7fefa57649279260`.
+
 ## Why these two ranges
 
 **A totals check needs a whole section.** Each fixture carries one complete
