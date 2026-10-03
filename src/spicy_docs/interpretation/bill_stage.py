@@ -224,9 +224,10 @@ def _field(record: object, *names: str) -> object:
 
 
 def _action_text(action: object) -> str | None:
+    """A ``BillAction``'s ``text``, or a published ``bill_actions`` row's ``action_text``."""
     if action is None or isinstance(action, str):
         return action
-    value = _field(action, "text")
+    value = _field(action, "text", "action_text")
     return value if isinstance(value, str) else None
 
 

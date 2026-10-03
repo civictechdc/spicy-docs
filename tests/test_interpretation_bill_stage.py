@@ -746,3 +746,34 @@ def test_a_veto_still_stands_and_a_failure_then_a_committee_step_reads_committee
         {"text": "Referred to the House Committee on the Judiciary.", "actionDate": "2023-09-19"},
     ]
     assert infer_stage(failed, bill_type="hr").stage == "committee"
+
+
+@pytest.mark.parametrize("case", json.loads((_SOURCE_CASES / "provenance.json").read_text())["files"])
+def test_published_action_rows_read_the_same_as_the_billstatus_actions(case):
+    """A mapping shaped like a published ``bill_actions`` row (``action_text``, not ``text``) reads the same stage as
+    the BILLSTATUS actions it was shaped from, as the docstring promises (round 5, DRY B1): a host re-deriving a
+    held bill's stage passes its published rows as they are."""
+    from spicy_docs.schemas.bill_tables import shape_bill_action
+
+    bill_type = case["bill_type"]
+    identity = BillIdentity(case["congress"], bill_type, case["number"])
+    status = parse_bill_status((_SOURCE_CASES / case["file"]).read_bytes(), identity=identity)
+    rows = [
+        shape_bill_action(
+            identity,
+            action,
+            action_index=index,
+            is_latest=False,
+            stage=infer_stage_from_action(action, bill_type=bill_type),
+        )
+        for index, action in enumerate(status.actions)
+    ]
+    assert all("text" not in row and "action_text" in row for row in rows)
+    published = infer_stage(rows, newest_first=True, bill_type=bill_type)
+    direct = infer_stage(status.actions, newest_first=True, bill_type=bill_type)
+    assert (published.stage, published.matcher, published.action_index) == (
+        direct.stage,
+        direct.matcher,
+        direct.action_index,
+    )
+    assert published.stage == case["expected_stage"]
