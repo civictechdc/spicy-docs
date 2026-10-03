@@ -8,32 +8,69 @@ from spicy_docs.extraction import BODY_TEXT_DERIVATION_VERSION, derivation, deri
 
 
 def test_the_version_is_pinned_to_the_code_it_names() -> None:
-    """A change to ``extraction`` or ``reading`` fails here. If what a rendition derives to can change, move
+    """A change to a module of the derivation fails here. If what a rendition derives to can change, move
     ``BODY_TEXT_DERIVATION_VERSION`` (a host re-reads its held texts); if it cannot, re-pin the digest. Either way the
     commit says which."""
     assert (BODY_TEXT_DERIVATION_VERSION, derivation_code_digest()) == ("001", PINNED_DIGEST)
 
 
-def test_the_digest_reads_code_and_data_files_only_and_moves_with_them(monkeypatch) -> None:
-    files = derivation._code_files(derivation.files("spicy_docs.extraction"), "spicy_docs.extraction")
-    names = [name for name, _ in files]
-    assert "spicy_docs.extraction/body_text.py" in names and "spicy_docs.extraction/derivation.py" in names
-    assert not any("__pycache__" in name or name.endswith(".pyc") for name in names)
+def test_the_derivation_is_the_modules_body_text_imports_inside_extraction_and_reading() -> None:
+    """Narrowed in round 5 from the two whole packages: an unrelated reader (``reading.rss``) or this module never
+    re-pins it. ``api`` is reached only by a function-level import in ``body_text``, and ``reading.markup``'s import of
+    ``transport.source_acquirer`` (byte bounds) is not followed."""
+    assert derivation.derivation_modules() == (
+        "spicy_docs.extraction.api",
+        "spicy_docs.extraction.body_text",
+        "spicy_docs.extraction.gpo_normalize",
+        "spicy_docs.extraction.model",
+        "spicy_docs.extraction.pages",
+        "spicy_docs.reading.markup",
+        "spicy_docs.reading.xml",
+    )
+
+
+def test_the_digest_moves_with_a_derivation_module_and_not_with_another(monkeypatch) -> None:
     before = derivation_code_digest()
-    real = derivation._code_files
+    real = derivation._source
 
-    def edited(root, prefix):
-        found = real(root, prefix)
-        return [(name, raw + b"#" if name.endswith("gpo_normalize.py") else raw) for name, raw in found]
+    class Edited:
+        def __init__(self, source):
+            self.source, self.name = source, source.name
 
-    monkeypatch.setattr(derivation, "_code_files", edited)
+        def read_bytes(self):
+            return self.source.read_bytes() + b"#"
+
+        def read_text(self, encoding="utf-8"):
+            return self.source.read_text(encoding=encoding)
+
+    def edited(target):
+        def source(name):
+            found = real(name)
+            return Edited(found) if found is not None and name == target else found
+
+        return source
+
+    monkeypatch.setattr(derivation, "_source", edited("spicy_docs.extraction.gpo_normalize"))
     assert derivation_code_digest() != before
+    monkeypatch.setattr(derivation, "_source", edited("spicy_docs.reading.rss"))
+    assert derivation_code_digest() == before
 
 
-def test_a_package_with_no_code_refuses_rather_than_digesting_nothing(monkeypatch) -> None:
-    monkeypatch.setattr(derivation, "_code_files", lambda root, prefix: [])
-    with pytest.raises(RuntimeError, match="holds no code file"):
+def test_a_new_import_widens_the_derivation_without_a_list_to_update(monkeypatch) -> None:
+    real = derivation._imported
+
+    def with_rss(module, source):
+        found = real(module, source)
+        return found | {"spicy_docs.reading.rss"} if module == derivation.DERIVATION_ROOT else found
+
+    monkeypatch.setattr(derivation, "_imported", with_rss)
+    assert "spicy_docs.reading.rss" in derivation.derivation_modules()
+
+
+def test_a_module_with_no_source_refuses_rather_than_digesting_nothing(monkeypatch) -> None:
+    monkeypatch.setattr(derivation, "_source", lambda module: None)
+    with pytest.raises(RuntimeError, match="has no source file"):
         derivation_code_digest()
 
 
-PINNED_DIGEST = "sha256:db76c608b1154cf62db303035d51c0627988d03b98dac2e2b9e69223fef9b61f"
+PINNED_DIGEST = "sha256:91fa3ee590c657b9d6de7b2b15df039cc9010b2aee9a10807bf1b6a4bfbfd434"

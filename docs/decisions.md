@@ -4861,3 +4861,14 @@ Measured over all 53,074 published `gao_reports` ids (2026-10-03): every one is 
 every row stating a gao.gov product URL (the listing, the R package with its 73, the feed, the repair
 and upstream rows) the URL `gao_product_url` builds equals the stated one, `14508%2C-14803`
 included.
+
+**The derivation pin covers what `body_text` imports, not two whole packages** (round 5,
+orchestrator decision 6). Pinning all of `extraction/` and `reading/` meant an edit to any reader
+there (the RSS reader, a YAML loader) forced a re-pin of a version no host should move for it. The
+digest now covers `derivation_modules()`: `extraction.body_text` and its import closure inside those
+two packages, found from the import statements themselves, function-level ones included (`api` is
+reached only that way), so a new import widens it with no list to keep. Seven modules today: `api`,
+`body_text`, `gpo_normalize`, `model`, `pages`, `reading.markup` and `reading.xml`. Imports leaving the
+two packages (`transport` byte bounds and credential checks) are not followed, since they never
+change a text. `BODY_TEXT_DERIVATION_VERSION` stays `001`: the narrowing changes no derived text,
+only the digest that pins it (`sha256:91fa3ee5…`).
