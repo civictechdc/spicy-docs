@@ -18,6 +18,8 @@ availability.
 | `table3-fulldump-head.xml` | reduced: the first 3 `<act>` elements of `fulldump@119-73.xml` (126,260,704 bytes) inside [`table3-xml-bulk.zip`](https://uscode.house.gov/table3/table3-xml-bulk.zip) | 4,948 | `158d910a5d76fd9cf954a382061e600ff3121af9651a41d3f4b983a33a9d1c1a` |
 | `classification-tables-index.shtml` | reduced: [`classification/tables.shtml`](https://uscode.house.gov/classification/tables.shtml) (39,140 bytes) minus its 27 KB navigation menu, everything else kept | 13,285 | `6a4fbfe2c5834745dfbaabd4418549e25bf3dca3b2ac25a63e3e7fc241cfcba0` |
 | `classification-tbl119pl_2nd-head.htm` | reduced: [`classification/tbl119pl_2nd.htm`](https://uscode.house.gov/classification/tbl119pl_2nd.htm) (115,140 bytes, 583 rows) through its column header plus 10 of the 583 data lines, closed | 14,073 | `2eb046d9bab9bce8a04606d23cff48b51b4ac942f653e3e0e6bb747b73e2fda6` |
+| `classification-tbl119pl_1st-20251228.htm` | reduced: the 1st-session table as the Internet Archive kept it, OLRC's own bytes ([`20251228061103id_`](https://web.archive.org/web/20251228061103id_/https://uscode.house.gov/classification/tbl119pl_1st.htm): 166,220 bytes, SHA-256 `995801ce12295b2cc7d58befc3aaab0eab167516186034b5a8fa62416e62c1c7`; Public Laws 119-1 through 119-59, prepared December 18, 2025, 982 rows), every data line kept | 140,384 | `b9162b1eb0639b08120858ac9487c2757e4feba2b7687b10dbfacb74242f7016` |
+| `classification-tbl119pl_2nd-20260219.htm` | reduced: the 2nd-session table the same way ([`20260219014319id_`](https://web.archive.org/web/20260219014319id_/https://uscode.house.gov/classification/tbl119pl_2nd.htm): 77,240 bytes, SHA-256 `f2fbce2ea311f53f758b75e09d2e22f1f5b25f02090e6fe860ab1cdc64cabd92`; Public Laws 119-70 and 119-74 through 119-77, prepared February 10, 2026, 294 rows), every data line kept | 51,404 | `73b0a6734b677d9aafbed75b0f666128a99c670b3b1fb94d4073e5d8e995bd0a` |
 
 ## Reductions, stated exactly
 
@@ -41,6 +43,12 @@ appended; no byte inside a kept region was rewritten except as noted here.
   receipt; the two orders were parsed there to the same 583-row multiset. The tenth line was added on
   2026-09-23 by `cut_fixture.py` in `corpora/supply-2026-09-02/receipts/usc-section-key-2026-09-23/`,
   which keeps every earlier byte and inserts that line before `</pre>`.
+- **The two archived session tables are whole pages** minus the site menu and session id, because the
+  page-column tests read every row: on the 1st-session page OLRC prints the `139 Stat.` label at column 67 and
+  every page at column 70, and three 119-21 act sections of 23 characters reach past the label. The audit of
+  2026-10-03 fetched them when OLRC's own site served "Under Maintenance" pages for every classification URL;
+  the bytes, the cut script (`cut_fixtures.py`) and the old-against-new reader measurement over every retained
+  session table are in `corpora/mcp-chaos-2026-10-02/round6/impl-D3/` and `round6/audit-yevgenia/`.
 - The truncated Table III fixture is **not** reduced beyond the session id: its
   point is that the publisher's answer stops mid-menu, and shortening it would
   remove the evidence. The publisher drops the connection there, and the tests

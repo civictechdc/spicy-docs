@@ -2261,7 +2261,9 @@ a hyphen. `usc_section_key` is `normalize_section` exactly: it trims,
 lower-cases, and turns each of the same nine dash spellings into an ASCII
 hyphen. It does not strip subsection detail or zero pads, because neither
 table prints either. Table III's note and chapter spellings (`1 nt`,
-`ch. 12A`) stay in the key, lower-cased.
+`ch. 12A`) stayed in the key until 2026-10-03, when the note words moved to
+`usc_place` and a chapter, list or range stopped being keyed
+([below](#both-olrc-classification-tables-key-the-bare-section-and-state-its-place)).
 
 **A derived column instead of a fold at join time.** Every consumer was left
 to fold at join time, and that is how the miss went unnoticed. A printed column
@@ -4756,6 +4758,21 @@ state witnesses, 63 of 85 Senate; the subcommittee check flags exactly 63377 →
 subcommittee column was added: the reader exposes it, and the check belongs where the two tables
 meet.
 
+**The committee that held it** (round 6, 2026-10-03; `round6/audit-caetano.md` claim 14: a Ways and
+Means persona could not find his committee's transcripts, because no column named one). Every CHRG
+MODS states its committees as `congCommittee` with the system code as `authorityId` (`hswm00`), and
+`PackageModsIdentity.committees` read them from the root alone, for the citation and hearing-link
+tables. `committee_codes` reads them the way `event_ids` is read, root then granules, because 15 of
+the 185 retained records state the committee only in the granules; `hearing_transcripts` appends
+`committee_system_codes_json`, each code once in the order first stated and lower-cased the way
+`committees.system_code` keys it (CHRG-119hhrg61487 spells `HSAS00`). A MODS that names no committee
+publishes `[]`, not NULL: unlike a witness list, the committee is part of every full record, and
+the one of 185 that names none (CHRG-119hhrg64429) is a stub with an empty title. Over the 185
+records and the audit's four Ways and Means records the column equals a byte-level regex over the
+raw MODS on 189 of 189 (receipt `round6/impl-D3/hearing_committee_measure.out`): one code on 185,
+two on the 3 joint hearings, none on 1. `committees` keeps its root-only reading for the citation and
+House hearing-link tables; the 15 granule-only records are all Senate hearings.
+
 ## CBO's feed items are a table
 
 Unreleased, 2026-10-03; the owner approved the table (round 5 decision 8; scout C's `lucia` section
@@ -4936,3 +4953,70 @@ lose `reconciliation` (108th 22, 109th 8, 110th 6, 111th 12, 112th 10, 113th 4, 
 `other_money` (appropriations referral and a money word); 3 gain it (115-hr-1, the Tax Cuts and Jobs
 Act; 115-hr-1436; 115-s-554), which the referral-gated rule missed; 3 keep it under the new rule name
 (119-hr-1, 114-hr-3762, 115-s-1). All 846 appropriations-titled money measures keep their kind and rule.
+
+## Both OLRC classification tables key the bare section and state its place
+
+Unreleased, 2026-10-03; round 6 of the MCP persona tests (`corpora/mcp-chaos-2026-10-02/round6/`:
+`audit-yevgenia.md` claim 17 and q13, scout D's `phase2-spicydocs.md` M7b, `phase3-review.md` ruling 5).
+The shared `usc_section_key` text promised one section key, but Table III prints a note or preceding
+place inside its section (`668dd nt`, `11 nts`, `prec. 1071`, `nt. prec. 791`) and the key kept those
+words, while `law_code_sections` prints the bare section and leads `action` with `nt`, `nts` or `prec`.
+On the published 119th-Congress rows (laws generation `c1ed486d`), 1,121 of 2,983 Table III keys
+carried the words; joining the two tables on the key, 558 per-Congress note or preceding lines met the
+bare section's record (the wrong row) and 564 met nothing. The ruling: this is a correction, not a
+product choice, so the key moves.
+
+`usc_section_place(usc_section, action)` in `schemas.law_tables` returns `(usc_section_key,
+usc_place)` for a row of either table: the place words are read off Table III's section, or off the
+head of column 3, and the one word left is folded by `tables.usc_section_key`. `usc_place` is
+`section`, `note`, `preceding` or `note_preceding` and is appended after the key on both tables. A
+transfer's `tr fr 14/548` is not read, because its section is the other end's. A value that names no
+single section (a list, a range, a chapter: 12,094 of the 317,590 records of the bulk file at 119-73,
+none of them a 119th-Congress record) keys nothing and has no place, rather than keying printed text
+that can meet no row. `usc_section` and `action` stay as printed. **Published key values move on
+1,121 Table III rows** (`668dd nt` becomes `668dd`, place `note`); no `law_code_sections` key moves.
+The function is exported so a host re-derives both columns of a held row from its stored
+`usc_section` and `action` without re-reading OLRC.
+
+Measured over the published rows by the audit's own SQL regex normalization (receipt
+`round6/impl-D3/measure_place.py`): the derived key and place agree on 2,983 of 2,983 Table III rows
+and the place on 3,665 of 3,665 per-Congress rows. Joined on `(usc_title, usc_section_key,
+usc_place)`, no line meets another place's record; per-Congress note or preceding lines with no
+match fall from 564 to 3, and Table III records with no line from 1,121 to 4. What remains is the
+residual the audit lists, where the two tables disagree as published (Table III follows a section
+through a later redesignation, merges subsections, or reads a repealed note as the section's repeal).
+
+
+## An FEC name field's placeholder for "none" is one predicate
+
+Unreleased, 2026-10-03; round 6 of the MCP persona tests (`round6/phase2-dictionary.md` L12,
+`phase2-transforms.md` M6, `phase3-review.md` item 10). Committees file a placeholder where they have no
+connected organization, and FEC's own committee master keeps it: on the published
+`fec_committee_history` (cycles 1980-2026), 59,050 of 148,235 stated `connected_organization_name`
+values are one of 19 spellings, `NONE` (55,824), `BLANK` (1,574, last in 2016), `N/A`, `None`, `-`,
+`"NONE"`, `.`, `none`, `$`, `NA`, `N A`, `/`, `(BLANK)`, `\`, `NONE `, `N/A-NONE`, a row of dots,
+`None.` and `0`. The column stays verbatim and its text says to read these as no connected
+organization. `schemas.fec_committee_history.is_placeholder_name` is the one rule: drop everything
+but letters and digits, fold the case, and a value is a placeholder when nothing is left or what is
+left is `NONE`, `NA`, `NANONE`, `BLANK` or `0`. Over every published value it flags exactly those 19
+spellings (receipt `round6/impl-D3/fec_connected_org_census.out`); `SAME`, `Y` and a one-off
+`N/A (NONCONNECTED)` are left as names. spicy-regs' two FEC mappers each compared a name with `NONE`
+alone (`fec_relationships`, and Form 1's affiliated committee in `fec_identity_observations`); they
+import this predicate when that family is next regenerated, because adopting it changes their output.
+
+## A law's last Statutes page is its last page marker
+
+Unreleased, 2026-10-03; round 6 of the MCP persona tests (`round6/audit-yevgenia.md` claim 12,
+`phase2-server.md` M8, `phase3-review.md`). A pinpoint citation such as 140 Stat. 74 names a page inside
+a law, and `laws` held only the first page, so a lookup could match a law's first page and nothing
+else. The PLAW USLM the laws reader already validates prints every page it spans as
+`<page identifier="/us/stat/140/745">`; `UslmScan` now keeps those identifiers in document order
+(`UslmMetadata.page_identifiers`) and `laws` appends `statutes_at_large_last_page`, the page of the last
+marker in the cited volume. A marker in another volume never ends a law, and a law with no citation
+(a private law) has none. Over the 102 public laws of GovInfo's 119th `PLAW-119-public.zip` pinned on
+2026-09-14 (receipt `round6/impl-D3/plaw_page_markers_census.out`, `measure_last_page.out`): every
+law's first marker is its cited page and its markers ascend; no two laws' ranges overlap, and the next
+law starts on the following page on 97 of 98 consecutive pairs. Checked against OLRC's classification
+pages for the 62 of those laws it classifies, no classified page falls outside the law's range; 140
+Stat. 74 lies inside 119-74 alone. `USLM_READER_VERSION` moves from `laws-uslm-v2` to `laws-uslm-v3`,
+because a row read under v2 lacks the column and the version is what a host compares to read again.

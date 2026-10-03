@@ -1,4 +1,4 @@
-"""A hearing transcript row carries what the package's own MODS states about the hearing: event id, held date, witnesses."""
+"""A hearing transcript row carries what the package's own MODS states: event id, held date, witnesses, committees."""
 
 from __future__ import annotations
 
@@ -20,6 +20,12 @@ HOUSE = "CHRG-118hhrg63377"
 GRANULES = "CHRG-118shrg63051"
 #: A compiled volume: eleven distinct held dates.
 COMPILED = "CHRG-117shrg56721"
+#: A Ways and Means hearing (round 6, audit-caetano claim 14: the row named no committee).
+WAYS_AND_MEANS = "CHRG-119hhrg59656"
+#: A joint hearing: the Senate's Veterans' Affairs committee, then the House's Small Business committee.
+JOINT = "CHRG-114shrg25637"
+#: A record that states no committee.
+NO_COMMITTEE = "CHRG-119hhrg64429"
 
 
 def _mods(package: str):
@@ -30,7 +36,7 @@ def _mods(package: str):
     return validate_package_mods(raw, package=package, final_url=package_mods_locator(package), max_bytes=1_000_000)
 
 
-def _row(package: str, *, event_id: str | None = None) -> dict:
+def _row(package: str, *, event_id: str | None = None, mods=None) -> dict:
     """One row shaped from the package's own MODS; the capture facts are placeholders the tests do not read."""
     capture = SimpleNamespace(
         requested_url="u", resolved_url="u", byte_size=1, sha256="sha256:" + "0" * 64, observed_at="t"
@@ -41,7 +47,7 @@ def _row(package: str, *, event_id: str | None = None) -> dict:
         body_capture=capture,
         format="htm",
         body=SimpleNamespace(media_type="text/html"),
-        mods=_mods(package),
+        mods=_mods(package) if mods is None else mods,
     )
     return shape_hearing_transcript(body, event_id=event_id)
 
@@ -117,7 +123,45 @@ def test_a_compiled_volume_keeps_its_first_held_date() -> None:
     assert _mods(SENATE).held_date == _mods(SENATE).first_held_date == "2026-07-29"
 
 
-@pytest.mark.parametrize("column", ["witnesses_json", "held_date", "mods_event_id"])
+MODS_COLUMNS = ("witnesses_json", "held_date", "mods_event_id", "committee_system_codes_json")
+
+
+@pytest.mark.parametrize("column", MODS_COLUMNS)
 def test_the_mods_columns_are_appended_after_every_existing_column(column: str) -> None:
-    assert HEARING_TRANSCRIPTS.columns[-3:] == ("witnesses_json", "held_date", "mods_event_id")
+    assert HEARING_TRANSCRIPTS.columns[-4:] == MODS_COLUMNS
     assert column in HEARING_TRANSCRIPTS.descriptions
+
+
+@pytest.mark.parametrize(
+    ("package", "codes"),
+    [
+        (WAYS_AND_MEANS, ["hswm00"]),
+        (SENATE, ["spag00"]),
+        (HOUSE, ["hsif00"]),
+        (JOINT, ["ssva00", "hssm00"]),
+        # The root states no committee; both granules state ssju00, which the row names once.
+        (GRANULES, ["ssju00"]),
+    ],
+)
+def test_the_committee_codes_the_mods_states_reach_the_row(package: str, codes: list[str]) -> None:
+    """Each ``congCommittee``'s ``authorityId``, the system code the committee tables key on, in MODS order."""
+    assert json.loads(_row(package)["committee_system_codes_json"]) == codes
+
+
+def test_a_mods_that_states_no_committee_code_publishes_an_empty_list() -> None:
+    """CHRG-119hhrg64429's record states no ``congCommittee`` at all (1 of 185 published transcripts, 2026-10-03):
+    the MODS was read and named none, so ``[]``; NULL stays for a row not read since the column was added."""
+    assert _mods(NO_COMMITTEE).committee_codes == ()
+    assert _row(NO_COMMITTEE)["committee_system_codes_json"] == "[]"
+
+
+def test_a_committee_code_is_keyed_the_way_the_committee_tables_key_it() -> None:
+    """CHRG-119hhrg61487 spells its authority id ``HSAS00`` (1 of 185); ``committees.system_code`` keys ``hsas00``.
+    The Ways and Means record re-spelled that way stands in for it, so the fold is tested on one fixture."""
+    raw = (FIXTURES / "hearing_transcripts" / f"mods-{WAYS_AND_MEANS}.xml").read_bytes()
+    shouted = raw.replace(b'authorityId="hswm00"', b'authorityId="HSWM00"')
+    mods = validate_package_mods(
+        shouted, package=WAYS_AND_MEANS, final_url=package_mods_locator(WAYS_AND_MEANS), max_bytes=1_000_000
+    )
+    assert mods.committee_codes == ("HSWM00",)
+    assert json.loads(_row(WAYS_AND_MEANS, mods=mods)["committee_system_codes_json"]) == ["hswm00"]

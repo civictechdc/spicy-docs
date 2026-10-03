@@ -733,6 +733,11 @@ class PackageModsIdentity:
     #: apart (CHRG-118hhrg63377's Communications and Technology, against the
     #: Oversight and Investigations meeting both publishers pair it with).
     subcommittees: tuple[str, ...] = ()
+    #: Every ``<congCommittee>``'s ``authorityId``, as stated, read the way
+    #: ``event_ids`` is: ``committees`` reads the root alone, and 15 of the
+    #: 185 retained CHRG MODS (2026-10-03) state their committee only in the
+    #: granules (CHRG-118shrg63051's ``ssju00``, once in each).
+    committee_codes: tuple[str, ...] = ()
     #: The part 1 (``CRPT-119hrpt811-pt1``) the root states in place of the
     #: package's own stem, or ``None``. A granule of this package, never a
     #: package id: ``offered_formats`` were proved at its stem, which is where
@@ -907,17 +912,21 @@ def _stated_records(parsed: GovInfoModsPackage) -> tuple[ModsRecord, ...]:
     return (parsed.package, *parsed.constituents)
 
 
-def _stated_texts(records: tuple[ModsRecord, ...], *path: str, name_type: str | None = None) -> tuple[str, ...]:
+def _stated_texts(
+    records: tuple[ModsRecord, ...], *path: str, name_type: str | None = None, attribute: str | None = None
+) -> tuple[str, ...]:
     """Every nonempty text at ``extension/<path>`` across ``records``, in document order, repetitions kept.
 
     ``name_type`` keeps only elements whose ``type`` attribute is that value
-    (a ``<name type="parsed">``).
+    (a ``<name type="parsed">``); ``attribute`` reads that attribute's value
+    in place of the element's text (a ``<congCommittee authorityId="...">``).
     """
     return tuple(
         text
         for record in records
         for element in record.fields("extension", *path)
-        if (name_type is None or element.attribute("type") == name_type) and (text := element.text.strip())
+        if (name_type is None or element.attribute("type") == name_type)
+        and (text := (element.text if attribute is None else element.attribute(attribute) or "").strip())
     )
 
 
@@ -1420,6 +1429,7 @@ def validate_package_mods(
         event_ids=_stated_texts(records, "eventId"),
         witnesses=_stated_texts(records, "witness"),
         subcommittees=_stated_texts(records, "congCommittee", "subCommittee", "name", name_type="parsed"),
+        committee_codes=_stated_texts(records, "congCommittee", attribute="authorityId"),
         part_id=part_id,
         parts=_report_parts(parsed, identity, root_part),
     )

@@ -260,6 +260,15 @@ HEARING_TRANSCRIPTS = table_contract(
             "both make (CHRG-118hhrg63377 names 116369, another subcommittee's hearing that day), so agreement "
             "is not independent confirmation."
         ),
+        "committee_system_codes_json": (
+            "The committees the package's GovInfo MODS names as holding the hearing: each `congCommittee` "
+            "`authorityId`, the system code committees.system_code and committee_meetings.committee_system_code key "
+            "on (`hswm00`), lower-cased the way they key it, once each in the order the MODS first states it, as a "
+            "JSON array. Read from the record and then each of its granules, because a hearing published as several "
+            "states its committee only there (15 of 185 published transcripts, 2026-10-03); a joint hearing names "
+            "two (3 of 185). `[]` where the MODS names none (1 of 185); NULL on a row not read since the column was "
+            "added."
+        ),
     },
 )
 
@@ -415,7 +424,8 @@ def shape_hearing_transcript(
     There is deliberately no ``bill_id`` argument: that relationship is one-to-many and ``hearing_bill_links`` hosts it,
     so this shaper cannot fill a scalar the contract says is always NULL.  ``event_id`` is the
     ``associatedMeeting.eventId`` of the Congress.gov hearing detail record; the package's own MODS statements
-    (``body.mods``: its event ids, held dates and witnesses) fill their own columns beside it and never replace it.
+    (``body.mods``: its event ids, held dates, witnesses and committee codes) fill their own columns beside it and
+    never replace it.
     """
     row = _package_row(
         body,
@@ -432,6 +442,7 @@ def shape_hearing_transcript(
     row["witnesses_json"] = json_column(list(mods.witnesses)) if mods.witnesses else None
     row["held_date"] = text(mods.first_held_date)
     row["mods_event_id"] = text(next(iter(mods.event_ids), None))
+    row["committee_system_codes_json"] = json_column(list(dict.fromkeys(code.lower() for code in mods.committee_codes)))
     return row
 
 

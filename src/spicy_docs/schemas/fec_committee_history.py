@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import re
 from collections.abc import Mapping
 
 from spicy_docs.schemas.tables import AT_JOINED_KEY, table_contract
@@ -25,6 +26,25 @@ _FROM_FIELD: dict[str, str] = {
     "connected_organization_name": "CONNECTED_ORG_NM",
     "candidate_id": "CAND_ID",
 }
+
+
+#: What is left of a filed placeholder once everything but letters and digits is dropped and the case folded: ``NONE``,
+#: ``"NONE"``, ``None.``; ``N/A``, ``NA``, ``N A``; ``N/A-NONE``; ``BLANK``, ``(BLANK)``; ``0``; and punctuation alone
+#: (``-``, ``.``, ``$``, ``/``). Every spelling measured on the published fec_committee_history (2026-10-03: 59,050 of
+#: its 148,235 stated connected organizations, 55,824 of them ``NONE``); none of them is a name.
+_PLACEHOLDER_LETTERS = frozenset({"", "NONE", "NA", "NANONE", "BLANK", "0"})
+
+
+def is_placeholder_name(value: object) -> bool:
+    """Whether a name a committee filed is its placeholder for "none" (``NONE``, ``N/A``, ``-``, ``BLANK``, ...).
+
+    FEC's own files keep these verbatim, and so does this table; a consumer reads one as no organization or committee
+    named. A blank field is not a placeholder: it is already NULL. One rule for every FEC name field that takes them,
+    so the connected organization and Form 1's affiliated committee read placeholders alike.
+    """
+    if not isinstance(value, str) or not value:
+        return False
+    return re.sub(r"[^0-9A-Za-z]", "", value).upper() in _PLACEHOLDER_LETTERS
 
 
 def project_committee_master_row(row: Mapping) -> dict[str, str | None]:
@@ -63,9 +83,14 @@ FEC_COMMITTEE_HISTORY = table_contract(
         "party": "The party affiliation code (`CMTE_PTY_AFFILIATION`); NULL when blank.",
         "filing_frequency": "The filing frequency code (`CMTE_FILING_FREQ`), literal; NULL when blank.",
         "organization_type": "The interest-group category code (`ORG_TP`); NULL when blank.",
-        "connected_organization_name": "The connected organization's name (`CONNECTED_ORG_NM`); NULL when blank.",
+        "connected_organization_name": (
+            "The connected organization's name (`CONNECTED_ORG_NM`) as the committee filed it; NULL when blank. "
+            "Committees often file a placeholder instead (`NONE`, `N/A`, `-`, and until 2016 `BLANK`), kept verbatim "
+            "as FEC's own committee master carries it: read one as no connected organization "
+            "(schemas.fec_committee_history.is_placeholder_name says which values are)."
+        ),
         "candidate_id": "The candidate the committee is linked to that cycle (`CAND_ID`); NULL when none.",
     },
 )
 
-__all__ = ["FEC_COMMITTEE_HISTORY", "project_committee_master_row"]
+__all__ = ["FEC_COMMITTEE_HISTORY", "is_placeholder_name", "project_committee_master_row"]

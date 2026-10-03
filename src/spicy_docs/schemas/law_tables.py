@@ -6,13 +6,14 @@ bulk folder and the USLM file share one key; ``law_code_sections`` keys on posit
 twice on one page.  ``congress_bills.statutes_at_large_cite`` stays NULL on purpose: the citation lives in the PLAW USLM
 the laws rollup acquires once per law, so the host joins ``laws`` on ``bill_id`` at merge time.
 
-Both OLRC tables append ``usc_section_key``, the printed ``usc_section`` folded by ``tables.usc_section_key``, so a
-key folded the same way (``31-5318a``) meets a row printed ``5318A``.  The citation side is not folded yet:
-``document_citations``' ``usc_section`` rule 001 keeps the printed case, so a consumer folds it through the same helper
-until B4's grammar, which lower-cases and adopts the helper, lands.  The key is last on
-purpose: spicy-regs' ``merge_contract_table`` re-reads the contract, and its ``merge_table`` selects a column a prior
+Both OLRC tables append ``usc_section_key``, the bare section folded by ``tables.usc_section_key``, so a key folded the
+same way (``31-5318a``) meets a row printed ``5318A``, and ``usc_place``, where on that section the row lands; both come
+from :func:`usc_section_place`, which a host also runs over a held row's stored ``usc_section`` and ``action``.  The
+citation side is not folded yet: ``document_citations``' ``usc_section`` rule 001 keeps the printed case, so a consumer
+folds it through the same helper until B4's grammar, which lower-cases and adopts the helper, lands.  The two are last
+on purpose: spicy-regs' ``merge_contract_table`` re-reads the contract, and its ``merge_table`` selects a column a prior
 Parquet file lacks as ``CAST(NULL AS VARCHAR)`` (``test_merge_null_fills_columns_the_prior_table_lacks``), so rows
-published before the column carry NULL until their scope is captured again.
+published before a column carry NULL until their scope is captured again or re-derived.
 """
 
 from __future__ import annotations
@@ -37,19 +38,40 @@ from spicy_docs.schemas.tables import (
 #: The Statutes at Large citation as the PLAW USLM ``citableAs`` spells it,
 #: the rule the legislative data map's ``plaw→statute`` edge proved.
 STAT_CITE = re.compile(r"(?P<volume>[0-9]+) Stat\. (?P<page>[0-9]+)")
+#: A printed page's identifier in the PLAW USLM (``/us/stat/140/745``).
+_STAT_PAGE = re.compile(r"/us/stat/(?P<volume>[0-9]+)/(?P<page>[0-9A-Za-z-]+)")
 _LAW_NUMBER = re.compile(r"(?P<congress>[1-9][0-9]{0,2})-(?P<number>[1-9][0-9]*)")
 #: The PLAW bulkdata file grammar (``PLAW-119publ1.xml``), measured over every
 #: file in the 119th's folders; the package id is the stem.
 _PACKAGE_KINDS = {"public": "publ", "private": "pvtl"}
-USLM_READER_VERSION = "laws-uslm-v2"
+#: ``v3`` (2026-10-03) also reads the page markers into ``statutes_at_large_last_page``; a row read under ``v2`` lacks it.
+USLM_READER_VERSION = "laws-uslm-v3"
 USLM_OUTCOMES = ("captured", "captured_partial", "captured_refused", "request_failed", "unavailable", "not_requested")
 LAW_TEXT_OUTCOMES = ("not_requested", "parsed", "refused")
 
-#: Both OLRC tables' appended join key, described once.
+#: Where on a Code section a classification lands, in the words of OLRC's legend (``nt`` note, ``prec`` preceding).
+USC_PLACES = ("section", "note", "preceding", "note_preceding")
+_NOTE_WORDS = frozenset({"nt", "nt.", "nts", "nts."})
+_PRECEDING_WORDS = frozenset({"prec", "prec."})
+_PLACE_WORDS = _NOTE_WORDS | _PRECEDING_WORDS
+
+#: Both OLRC tables' appended join key and place, described once.
 _USC_SECTION_KEY = (
-    "usc_section as a join key: lower-cased, with every dash spelling an ASCII hyphen, as RefSpec's section oracle "
-    "keys it. Fold the other side the same way (schemas.tables.usc_section_key): document_citations' usc_section rule "
-    "001 keeps the printed case and dashes. NULL where usc_section is, and on rows published before the column existed."
+    "The one U.S. Code section the row names, as a join key: the section number without Table III's printed note "
+    "words (`nt`, `nts`, `prec.`; usc_place states them), lower-cased, with every dash spelling an ASCII hyphen, as "
+    "RefSpec's section oracle keys it. Both OLRC tables key it the same way, so they meet on usc_title, "
+    "usc_section_key and usc_place; without usc_place a note line meets the section's own line. Fold another source "
+    "the same way (schemas.tables.usc_section_key): document_citations' usc_section rule 001 keeps the printed case "
+    "and dashes. NULL where usc_section is NULL or names no single section (a list, a range or a chapter, which Table "
+    "III prints for some older acts), and on rows published before the column existed."
+)
+_USC_PLACE = (
+    "Where on that section the row lands: `section` (the section itself), `note` (a note under it; OLRC's `nt` or "
+    "`nts`), `preceding` (the place just before it, such as a chapter or subchapter heading a law adds there; `prec`) "
+    "or `note_preceding` (a note at that place). Read from the section as Table III prints it (`1101 nt`, `prec. "
+    "1071`, `nt. prec. 791`) and from the head of law_code_sections.action (`nt new`, `prec`, `nt prec new`), by "
+    "schemas.law_tables.usc_section_place. NULL where usc_section_key is NULL, and on rows published before the column "
+    "existed."
 )
 
 LAWS = table_contract(
@@ -121,6 +143,15 @@ LAWS = table_contract(
         ),
         "law_text_issues_json": "Document-level reading scope and observations about the main-body remainder; section-specific issues are on law_sections. NULL unless parsed.",
         "law_text_url": "Actual resolved XML acquisition URL for an attempted law-text read, distinct from the bill API url. Supplied from capture evidence, never inferred; NULL when unattempted or the caller retained no URL. A refused read does not validate the target's law identity.",
+        "statutes_at_large_last_page": (
+            "The last Statutes at Large page the law is printed on: the last page marker the PLAW USLM states in the "
+            'cited volume (`<page identifier="/us/stat/140/746">`), so a page from statutes_at_large_page to this '
+            "one, in statutes_at_large_volume, is inside the law. On the 102 public laws of the 119th's PLAW file "
+            "(2026-09-14) the first marker is the cited page on every law and the next law starts on the following "
+            "page on 97 of 98 consecutive pairs (one page between on the other). NULL where no USLM was captured, "
+            "it states no citation or no marker in its volume, and on a row read under uslm_reader_version "
+            "laws-uslm-v2 or earlier."
+        ),
     },
 )
 
@@ -181,7 +212,9 @@ LAW_CODE_SECTIONS = table_contract(
             "another section; `new` means a new section or new note; `gen amd` means the section or note is "
             "generally amended; `omitted` means the section is omitted; `repealed` means the section or note is "
             "repealed; `nt ed chg` and `ed chg` refer to the Editorial Classification Change Table; no entry or "
-            "`nt` by itself means the section or note is amended. Tokens combine (`nt new`: a new note)."
+            "`nt` by itself means the section or note is amended. Tokens combine (`nt new`: a new note). A transfer "
+            "prints as `tr fr <title>/<section>` (from that section) or `tr to <title>/<section>` (to it), the "
+            "legend's `fr` and `to`. The leading `nt` or `prec` is the row's place, which usc_place states."
         ),
         "act_section": "The law's own section that did it, as printed; a quoted item after it names a new section.",
         "statutes_at_large_volume": "The volume the page's column header names.",
@@ -193,6 +226,7 @@ LAW_CODE_SECTIONS = table_contract(
         "prepared_date": "The date the page states it was prepared.",
         "observed_at": "When the page was captured; the merge prefers the larger value.",
         "usc_section_key": _USC_SECTION_KEY,
+        "usc_place": _USC_PLACE,
     },
 )
 
@@ -219,10 +253,20 @@ TABLE3_RECORDS = table_contract(
         ),
         "record_page": "The Statutes at Large page for this record.",
         "usc_title": "The Code title the section went to; NULL where it went nowhere.",
-        "usc_section": "The Code section the section went to; NULL where it went nowhere.",
-        "status": "Table III's status for the record (repealed, omitted, and the like).",
+        "usc_section": (
+            "The Code section the section went to, as Table III prints it: a note or preceding place is part of the "
+            "value (`1101 nt`, `prec. 1071`, `nt. prec. 791`), where law_code_sections prints the bare section and "
+            "puts `nt` or `prec` in action; usc_section_key and usc_place split it. NULL where it went nowhere."
+        ),
+        "status": (
+            "Table III's status for the record, as printed and not expanded: `Rep.` (repealed) or `Elim.` "
+            "(eliminated) on the 119th Congress's records; older acts also print `Rev. T.` (revised title) or a "
+            "Revised Statutes or Internal Revenue Code reference (`R.S. Sec 572`). NULL where it prints none. The "
+            "per-Congress tables spell a repeal `repealed` in law_code_sections.action."
+        ),
         "observed_at": "When the page or bulk file was captured; the merge prefers the larger value.",
         "usc_section_key": _USC_SECTION_KEY,
+        "usc_place": _USC_PLACE,
     },
 )
 
@@ -258,6 +302,12 @@ def _stat_cite(citable_as: tuple[str, ...]) -> tuple[str | None, str | None, str
         if match is not None:
             return match[0], match["volume"], match["page"]
     return None, None, None
+
+
+def _last_page(identifiers: tuple[str, ...], volume: str | None) -> str | None:
+    """The page of the last ``/us/stat/{volume}/{page}`` marker in the cited volume, or ``None``."""
+    pages = [m["page"] for i in identifiers if (m := _STAT_PAGE.fullmatch(i)) is not None and m["volume"] == volume]
+    return pages[-1] if volume is not None and pages else None
 
 
 def shape_law(
@@ -344,12 +394,13 @@ def shape_law(
     latest = record.get("latestAction")
     latest = latest if isinstance(latest, Mapping) else {}
     bill_type = record.get("type")
-    cite = volume = page = None
+    cite = volume = page = last_page = None
     if uslm is not None:
         stated = (str(uslm.congress), uslm.public_private, str(uslm.doc_number))
         if stated != (str(congress), law_type, number):
             raise TableContractError(f"laws: USLM meta states {stated}, not {(str(congress), law_type, number)}")
         cite, volume, page = _stat_cite(uslm.citable_as)
+        last_page = _last_page(uslm.page_identifiers, volume)
         uslm_outcome = "captured" if cite is not None else "captured_partial"
         uslm_reason = None if cite is not None else "statutes_citation_not_stated"
     return {
@@ -390,6 +441,7 @@ def shape_law(
         "law_body_remainder": law_body_remainder,
         "law_text_issues_json": None if law_text_issues is None else json.dumps(law_text_issues, ensure_ascii=False),
         "law_text_url": law_text_url,
+        "statutes_at_large_last_page": last_page,
     }
 
 
@@ -418,9 +470,37 @@ def shape_law_section(section: object, *, document: object, observed_at: str) ->
     }
 
 
+def usc_section_place(usc_section: object, action: object = None) -> tuple[str | None, str | None]:
+    """``(usc_section_key, usc_place)`` for a row of either OLRC classification table, from its printed columns.
+
+    Table III prints the place inside the section (``668dd nt``, ``11 nts``, ``prec. 1071``, ``nt. prec. 791``, and
+    for older acts ``prec.7101``, ``3901 nt prec.``); the per-Congress tables print the bare section and lead column 3
+    with it (``nt new``, ``prec``, ``nt prec new``, ``nts prec ed chg``; a transfer's ``tr fr 14/548`` is not read).
+    The key is the one word left once the place words are read off, folded by ``tables.usc_section_key``. A value
+    naming no single section -- a list, range or chapter (``13, 13a``, ``137 to 137-2``, ``ch. 12A``: 12,094 of the
+    317,590 records of Table III's bulk file at 119-73) -- gives ``(None, None)``, as a NULL section does. A host
+    re-derives a held row's two columns from its stored ``usc_section`` and ``action`` with this, without a re-read.
+    """
+    if usc_section is None:
+        return None, None
+    words = re.sub(r"\bprec\.(?=\S)", "prec. ", str(usc_section)).split()
+    rest = [word for word in words if word.lower() not in _PLACE_WORDS]
+    if len(rest) != 1 or "," in rest[0]:
+        return None, None
+    note = any(word.lower() in _NOTE_WORDS for word in words)
+    preceding = any(word.lower() in _PRECEDING_WORDS for word in words)
+    lead = str(action or "").split()
+    if lead[:1] in (["nt"], ["nts"]):
+        note, lead = True, lead[1:]
+    preceding = preceding or lead[:1] == ["prec"]
+    place = ("note_preceding" if preceding else "note") if note else ("preceding" if preceding else "section")
+    return usc_section_key(rest[0]), place
+
+
 def shape_law_code_section(record: object, *, table: object, observed_at: str) -> Row:
     """One ``law_code_sections`` row from one ``ClassificationRecord`` on its ``ClassificationTable``."""
     number = _split_law_number(record.law_number, table.congress)
+    key, place = usc_section_place(record.usc_section, record.description)
     return {
         "congress": text(table.congress),
         "session": text(table.session),
@@ -441,7 +521,8 @@ def shape_law_code_section(record: object, *, table: object, observed_at: str) -
         "stated_laws": text(table.stated_laws),
         "prepared_date": text(table.prepared_date),
         "observed_at": text(observed_at),
-        "usc_section_key": usc_section_key(record.usc_section),
+        "usc_section_key": key,
+        "usc_place": place,
     }
 
 
@@ -450,6 +531,7 @@ def shape_table3_record(record: object, *, page: object, seq: int, observed_at: 
 
     A bulk ``<act>`` fragment can stand in for the page: the row then carries the file's own spellings.
     """
+    key, place = usc_section_place(record.usc_section)
     return {
         "act_key": text(page.key),
         "stated_key": text(page.stated_key),
@@ -465,7 +547,8 @@ def shape_table3_record(record: object, *, page: object, seq: int, observed_at: 
         "usc_section": text(record.usc_section),
         "status": text(record.status),
         "observed_at": text(observed_at),
-        "usc_section_key": usc_section_key(record.usc_section),
+        "usc_section_key": key,
+        "usc_place": place,
     }
 
 
@@ -476,10 +559,12 @@ __all__ = [
     "LAW_TEXT_OUTCOMES",
     "STAT_CITE",
     "TABLE3_RECORDS",
+    "USC_PLACES",
     "USLM_OUTCOMES",
     "law_id",
     "shape_law",
     "shape_law_code_section",
     "shape_law_section",
     "shape_table3_record",
+    "usc_section_place",
 ]

@@ -1,0 +1,150 @@
+<mods xmlns:xlink="http://www.w3.org/1999/xlink" xmlns:exslt="http://exslt.org/common" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns="http://www.loc.gov/mods/v3" version="3.3" xsi:schemaLocation="http://www.loc.gov/mods/v3 http://www.loc.gov/standards/mods/v3/mods-3-3.xsd" ID="P0b002ee19552abd4">
+    <name type="corporate">
+         <namePart>United States Government Publishing Office</namePart>
+         <role>
+              <roleTerm authority="marcrelator" type="text">publisher</roleTerm>
+              <roleTerm authority="marcrelator" type="code">pbl</roleTerm>
+        </role>
+         <role>
+              <roleTerm authority="marcrelator" type="text">distributor</roleTerm>
+              <roleTerm authority="marcrelator" type="code">dst</roleTerm>
+        </role>
+    </name>
+    <name type="corporate">
+         <namePart>United States</namePart>
+         <namePart>Congress</namePart>
+         <namePart>Senate</namePart>
+         <role>
+              <roleTerm authority="marcrelator" type="text">author</roleTerm>
+              <roleTerm authority="marcrelator" type="code">aut</roleTerm>
+        </role>
+         <description>Government Organization</description>
+    </name>
+    <typeOfResource>text</typeOfResource>
+    <genre authority="marcgt">government publication</genre>
+    <language>
+         <languageTerm type="code" authority="iso639-2b">eng</languageTerm>
+    </language>
+    <extension>
+         <collectionCode>CHRG</collectionCode>
+         <category>Congressional Committee Materials</category>
+         <waisDatabaseName>114_senate_hearings</waisDatabaseName>
+         <branch>legislative</branch>
+         <dateIngested>2017-06-24</dateIngested>
+    </extension>
+    <titleInfo>
+         <title>[ERRATA] MANIPULATION AND FRAUD IN THE REPORTING OF VA SMALL BUSINESS GOALS</title>
+    </titleInfo>
+    <titleInfo type="alternative"></titleInfo>
+    <location>
+         <url displayLabel="Content Detail" access="object in context">https://www.govinfo.gov/app/details/CHRG-114shrg25637</url>
+         <url displayLabel="HTML rendition" access="raw object">https://www.govinfo.gov/content/pkg/CHRG-114shrg25637/html/CHRG-114shrg25637.htm</url>
+         <url displayLabel="PDF rendition" access="raw object">https://www.govinfo.gov/content/pkg/CHRG-114shrg25637/pdf/CHRG-114shrg25637.pdf</url>
+    </location>
+    <originInfo>
+         <publisher>U.S. Government Publishing Office</publisher>
+         <dateIssued encoding="w3cdtf">2015-06-23</dateIssued>
+         <issuance>monographic</issuance>
+    </originInfo>
+    <physicalDescription>
+         <note type="source content type">deposited</note>
+         <digitalOrigin>born digital</digitalOrigin>
+         <extent>2 digital object pages</extent>
+    </physicalDescription>
+    <classification authority="sudocs">Y 4.V 64/4:</classification>
+    <identifier type="uri">https://www.govinfo.gov/app/details/CHRG-114shrg25637</identifier>
+    <identifier type="local">P0b002ee19552abd4</identifier>
+    <identifier type="ILS system id">001003980</identifier>
+    <identifier type="former package identifier">f:25637.txt</identifier>
+    <recordInfo>
+         <recordContentSource authority="marcorg">DGPO</recordContentSource>
+         <recordCreationDate encoding="w3cdtf">2017-06-24</recordCreationDate>
+         <recordChangeDate encoding="w3cdtf">2025-08-21</recordChangeDate>
+         <recordIdentifier source="DGPO">CHRG-114shrg25637</recordIdentifier>
+         <recordOrigin>machine generated</recordOrigin>
+         <languageOfCataloging>
+              <languageTerm type="code" authority="iso639-2b">eng</languageTerm>
+        </languageOfCataloging>
+    </recordInfo>
+    <accessCondition type="GPO scope determination">fdlp</accessCondition>
+    <extension>
+         <docClass>SHRG</docClass>
+         <accessId>CHRG-114shrg25637</accessId>
+         <type>G</type>
+         <chamber>SENATE</chamber>
+         <congress years="2015-2016">114</congress>
+         <session>1</session>
+         <heldDate>2015-06-23</heldDate>
+         <preferredCitation>Serial No. 114-27</preferredCitation>
+    </extension>
+    <extension>
+         <searchTitle>[ERRATA] MANIPULATION AND FRAUD IN THE REPORTING OF VA SMALL BUSINESS GOALS</searchTitle>
+         <granuleClass>ERRATA</granuleClass>
+         <accessId>CHRG-114shrg25637</accessId>
+         <errataNumber>1</errataNumber>
+         <errata marked="true">MANIPULATION AND FRAUD IN THE REPORTING OF VA SMALL BUSINESS GOALS</errata>
+         <graphicsInPDF>true</graphicsInPDF>
+         <isAppropriation>false</isAppropriation>
+         <congSerial chamber="S" congress="114" number="27"></congSerial>
+         <jacketId>25-637</jacketId>
+         <congCommittee authorityId="ssva00" chamber="S" congress="114" type="S">
+                                    
+              <name type="authority-standard">Committee on Veterans&apos; Affairs</name>
+                                    
+              <name type="authority-short">Veterans&apos; Affairs</name>
+                                    
+              <subCommittee>
+                                            
+                   <name type="parsed">Subcommittee on Oversight and Investigations</name>
+                                        
+            </subCommittee>
+                                
+        </congCommittee>
+         <congCommittee authorityId="hssm00" chamber="H" congress="114" type="S">
+                                    
+              <name type="authority-standard">Committee on Small Business</name>
+                                    
+              <name type="authority-short">Small Business</name>
+                                    
+              <subCommittee>
+                                            
+                   <name type="parsed">Subcommittee on Investigations, Oversight, and Regulations</name>
+                                        
+            </subCommittee>
+                                
+        </congCommittee>
+         <isNomination>false</isNomination>
+         <isErrata>true</isErrata>
+    </extension>
+    <name type="corporate">
+         <namePart>United States</namePart>
+         <namePart>Congress</namePart>
+         <namePart>Senate</namePart>
+         <namePart>Committee on Veterans&apos; Affairs</namePart>
+         <role>
+              <roleTerm authority="marcrelator" type="text">associated name</roleTerm>
+              <roleTerm authority="marcrelator" type="code">asn</roleTerm>
+        </role>
+         <description>Government Organization</description>
+    </name>
+    <name type="corporate">
+         <namePart>United States</namePart>
+         <namePart>Congress</namePart>
+         <namePart>House of Representatives</namePart>
+         <namePart>Committee on Small Business</namePart>
+         <role>
+              <roleTerm authority="marcrelator" type="text">associated name</roleTerm>
+              <roleTerm authority="marcrelator" type="code">asn</roleTerm>
+        </role>
+         <description>Government Organization</description>
+    </name>
+    <relatedItem type="isReferencedBy">
+         <identifier type="Jacket citation"></identifier>
+    </relatedItem>
+    <relatedItem type="isReferencedBy">
+         <titleInfo>
+              <title>United States Congress Serial Number 27 (114th Congress)</title>
+        </titleInfo>
+         <identifier type="congressional serial number">Serial No. 114-27</identifier>
+    </relatedItem>
+</mods>
