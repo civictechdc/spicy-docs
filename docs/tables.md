@@ -417,6 +417,13 @@ invented for either.
   publisher's notice that the document is only in the PDF, `pdf_extracted` for
   text from a PDF, `not_flagged` otherwise; no value asserts completeness) and
   `text_derivation`, the named derivation behind `text_sha256`.
+  `hearing_transcripts` then appends what the package's own MODS states about
+  the hearing, read from the MODS the body acquirer already fetched:
+  `witnesses_json` (each `<witness>` verbatim; NULL, never `[]`, where it
+  states none), `held_date` (the first `<heldDate>`) and `mods_event_id` (the
+  `<eventId>`, a second reference to `committee_meetings` beside `event_id`,
+  which it never overrides)
+  ([decision](decisions.md#hearing-transcripts-carry-what-their-mods-states)).
 - **`record_issues`** is keyed `(volume, issue)` and doubles as the
   legislative-day calendar: `chambers` is derived from the detail's section
   names by the map's rule (`House Section`, `Senate Section`), and

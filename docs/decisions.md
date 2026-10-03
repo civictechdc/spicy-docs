@@ -4545,3 +4545,28 @@ outcome the row states, which a later unrecorded failure leaves alone, and is NU
 attempt got no response, not only when the host dropped its time; and the `bill_actions` grain
 says only the bill's own action list is read, so a roll call recorded under an amendment's
 actions (H.Res. 1175's rolls 122 and 123) has no row there.
+
+## Hearing transcripts carry what their MODS states
+
+Unreleased, 2026-10-03; the owner approved the contract addition (round 5 of the MCP persona tests,
+`corpora/mcp-chaos-2026-10-02/round5/`: scout D's `phase2-spicydocs.md`, `audit-marguerite.md`,
+`phase3-review.md`). `hearing_transcripts.event_id` came only from the Congress.gov hearing record's
+`associatedMeeting`, and witnesses only from Congress.gov's meeting record, which lists none for any
+Senate meeting; the package MODS the body acquirer already fetches states both, and the reader read
+neither. `PackageModsIdentity` gains `event_ids`, `witnesses` and `subcommittees`, read from the root
+and then each constituent, since a hearing published as granules states them only there.
+`hearing_transcripts` appends `witnesses_json`, `held_date` and `mods_event_id` after every existing
+column. `event_id` stays the Congress.gov statement and `mods_event_id` sits beside it with its own
+reference to `committee_meetings`, so a consumer can fall back without a publisher statement being
+overridden. **A witness list the MODS does not state is NULL, never `[]`** (owner decision 4: a
+publisher-absent list is NULL, a stated-empty one `[]`); MODS has no element for an empty list, so
+the column is never `[]`. `held_date` is the first `heldDate` (owner decision), where
+`hearing_bill_links.held_date` stays NULL on a compiled volume because no date pairs with a bill.
+`date_issued` keeps its position and states what it is for CHRG: the summary's `dateIssued`
+equals the MODS's first `heldDate` on 185 of 185. Re-measured with this reader over the 185
+retained MODS (receipt `round5/impl-E/hearings/`): 43 state an event id (22 where Congress.gov names
+none, 21 Senate; 21 of 21 agree where both state one, including 63377 → 116369, which both
+publishers misassign); 42 of those name a held meeting whose Eastern date is the held date; 150
+state witnesses, 63 of 85 Senate; the subcommittee check flags exactly 63377 → 116369. No
+subcommittee column was added: the reader exposes it, and the check belongs where the two tables
+meet.

@@ -1,0 +1,374 @@
+<mods xmlns:xlink="http://www.w3.org/1999/xlink" xmlns:exslt="http://exslt.org/common" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns="http://www.loc.gov/mods/v3" version="3.3" xsi:schemaLocation="http://www.loc.gov/mods/v3 http://www.loc.gov/standards/mods/v3/mods-3-3.xsd" ID="P0b002ee1e87d5868">
+    <name type="corporate">
+         <namePart>United States Government Publishing Office</namePart>
+         <role>
+              <roleTerm authority="marcrelator" type="text">publisher</roleTerm>
+              <roleTerm authority="marcrelator" type="code">pbl</roleTerm>
+        </role>
+         <role>
+              <roleTerm authority="marcrelator" type="text">distributor</roleTerm>
+              <roleTerm authority="marcrelator" type="code">dst</roleTerm>
+        </role>
+    </name>
+    <name type="corporate">
+         <namePart>United States</namePart>
+         <namePart>Congress</namePart>
+         <namePart>Senate</namePart>
+         <role>
+              <roleTerm authority="marcrelator" type="text">author</roleTerm>
+              <roleTerm authority="marcrelator" type="code">aut</roleTerm>
+        </role>
+         <description>Government Organization</description>
+    </name>
+    <typeOfResource>text</typeOfResource>
+    <genre authority="marcgt">government publication</genre>
+    <language>
+         <languageTerm type="code" authority="iso639-2b">eng</languageTerm>
+    </language>
+    <extension>
+         <collectionCode>CHRG</collectionCode>
+         <category>Congressional Committee Materials</category>
+         <waisDatabaseName>119_senate_hearings</waisDatabaseName>
+         <branch>legislative</branch>
+         <dateIngested>2026-09-24</dateIngested>
+    </extension>
+    <titleInfo>
+         <title>THE AI DECEPTION MACHINE: DEEPFAKES, CHATBOTS, AND THE NEW FRONTIER OF SENIOR FRAUD</title>
+    </titleInfo>
+    <titleInfo type="alternative"></titleInfo>
+    <location>
+         <url displayLabel="Content Detail" access="object in context">https://www.govinfo.gov/app/details/CHRG-119shrg64451</url>
+         <url displayLabel="HTML rendition" access="raw object">https://www.govinfo.gov/content/pkg/CHRG-119shrg64451/html/CHRG-119shrg64451.htm</url>
+         <url displayLabel="PDF rendition" access="raw object">https://www.govinfo.gov/content/pkg/CHRG-119shrg64451/pdf/CHRG-119shrg64451.pdf</url>
+    </location>
+    <originInfo>
+         <publisher>U.S. Government Publishing Office</publisher>
+         <dateIssued encoding="w3cdtf">2026-07-29</dateIssued>
+         <issuance>monographic</issuance>
+    </originInfo>
+    <physicalDescription>
+         <note type="source content type">deposited</note>
+         <digitalOrigin>born digital</digitalOrigin>
+         <extent>156 digital object pages</extent>
+    </physicalDescription>
+    <classification authority="sudocs">Y 4.AG 4:</classification>
+    <identifier type="uri">https://www.govinfo.gov/app/details/CHRG-119shrg64451</identifier>
+    <identifier type="local">P0b002ee1e87d5868</identifier>
+    <identifier type="former package identifier">f:64451.txt</identifier>
+    <recordInfo>
+         <recordContentSource authority="marcorg">DGPO</recordContentSource>
+         <recordCreationDate encoding="w3cdtf">2026-09-24</recordCreationDate>
+         <recordChangeDate encoding="w3cdtf">2026-09-24</recordChangeDate>
+         <recordIdentifier source="DGPO">CHRG-119shrg64451</recordIdentifier>
+         <recordOrigin>machine generated</recordOrigin>
+         <languageOfCataloging>
+              <languageTerm type="code" authority="iso639-2b">eng</languageTerm>
+        </languageOfCataloging>
+    </recordInfo>
+    <accessCondition type="GPO scope determination">fdlp</accessCondition>
+    <extension>
+         <docClass>SHRG</docClass>
+         <accessId>CHRG-119shrg64451</accessId>
+         <type>G</type>
+         <chamber>SENATE</chamber>
+         <congress years="2025-2026">119</congress>
+         <session>2</session>
+         <number>513</number>
+         <heldDate>2026-07-29</heldDate>
+         <preferredCitation>S. Hrg. 119-513</preferredCitation>
+    </extension>
+    <extension>
+         <searchTitle>THE AI DECEPTION MACHINE: DEEPFAKES, CHATBOTS, AND THE NEW FRONTIER OF SENIOR FRAUD</searchTitle>
+         <granuleClass>OTHERPART</granuleClass>
+         <accessId>CHRG-119shrg64451</accessId>
+         <graphicsInPDF>true</graphicsInPDF>
+         <isAppropriation>false</isAppropriation>
+         <congSerial chamber="S" congress="119" number="34"></congSerial>
+         <jacketId>64-451</jacketId>
+         <congCommittee authorityId="spag00" chamber="S" congress="119" type="P">
+                                    
+              <name type="authority-standard">Special Committee on Aging</name>
+                                    
+              <name type="authority-short">Aging (Special)</name>
+                                
+        </congCommittee>
+         <eventId>338685</eventId>
+         <congMember bioGuideId="A000382" chamber="S" congress="119" party="D" role="COMMMEMBER" state="MD">
+                                    
+              <name type="parsed">ANGELA ALSOBROOKS of Maryland</name>
+                                    
+              <name type="authority-fnf">Angela D. Alsobrooks</name>
+                                    
+              <name type="authority-lnf">Alsobrooks, Angela D.</name>
+                                    
+              <name type="authority-other">Angela Alsobrooks</name>
+                                
+        </congMember>
+         <congMember bioGuideId="G000555" chamber="S" congress="119" party="D" role="COMMMEMBER" state="NY">
+                                    
+              <name type="parsed">KIRSTEN E. GILLIBRAND of New York</name>
+                                    
+              <name type="authority-fnf">Kirsten E. Gillibrand</name>
+                                    
+              <name type="authority-lnf">Gillibrand, Kirsten E.</name>
+                                    
+              <name type="authority-other">Kirsten Gillibrand</name>
+                                
+        </congMember>
+         <congMember bioGuideId="H001104" chamber="S" congress="119" party="R" role="COMMMEMBER" state="OH">
+                                    
+              <name type="parsed">JON HUSTED of Ohio</name>
+                                    
+              <name type="authority-fnf">Jon Husted</name>
+                                    
+              <name type="authority-lnf">Husted, Jon</name>
+                                
+        </congMember>
+         <congMember bioGuideId="J000293" chamber="S" congress="119" party="R" role="COMMMEMBER" state="WI">
+                                    
+              <name type="parsed">RON JOHNSON of Wisconsin</name>
+                                    
+              <name type="authority-fnf">Ron Johnson</name>
+                                    
+              <name type="authority-lnf">Johnson, Ron</name>
+                                
+        </congMember>
+         <congMember bioGuideId="J000312" chamber="S" congress="119" party="R" role="COMMMEMBER" state="WV">
+                                    
+              <name type="parsed">JIM JUSTICE of West Virginia</name>
+                                    
+              <name type="authority-fnf">James C. Justice</name>
+                                    
+              <name type="authority-lnf">Justice, James C.</name>
+                                    
+              <name type="authority-other">James Justice</name>
+                                
+        </congMember>
+         <congMember bioGuideId="K000377" chamber="S" congress="119" party="D" role="COMMMEMBER" state="AZ">
+                                    
+              <name type="parsed">MARK KELLY of Arizona</name>
+                                    
+              <name type="authority-fnf">Mark Kelly</name>
+                                    
+              <name type="authority-lnf">Kelly, Mark</name>
+                                
+        </congMember>
+         <congMember bioGuideId="K000394" chamber="S" congress="119" party="D" role="COMMMEMBER" state="NJ">
+                                    
+              <name type="parsed">ANDY KIM of New Jersey</name>
+                                    
+              <name type="authority-fnf">Andy Kim</name>
+                                    
+              <name type="authority-lnf">Kim, Andy</name>
+                                
+        </congMember>
+         <congMember bioGuideId="M001243" chamber="S" congress="119" party="R" role="COMMMEMBER" state="PA">
+                                    
+              <name type="parsed">DAVE McCORMICK of Pennsylvania</name>
+                                    
+              <name type="authority-fnf">David McCormick</name>
+                                    
+              <name type="authority-lnf">McCormick, David</name>
+                                    
+              <name type="authority-other">David H. McCormick</name>
+                                
+        </congMember>
+         <congMember bioGuideId="M001244" chamber="S" congress="119" party="R" role="COMMMEMBER" state="FL">
+                                    
+              <name type="parsed">ASHLEY MOODY of Florida</name>
+                                    
+              <name type="authority-fnf">Ashley Moody</name>
+                                    
+              <name type="authority-lnf">Moody, Ashley</name>
+                                
+        </congMember>
+         <congMember bioGuideId="S001217" chamber="S" congress="119" party="R" role="COMMMEMBER" state="FL">
+                                    
+              <name type="parsed">RICK SCOTT of Florida</name>
+                                    
+              <name type="authority-fnf">Rick Scott</name>
+                                    
+              <name type="authority-lnf">Scott, Rick</name>
+                                
+        </congMember>
+         <congMember bioGuideId="T000278" chamber="S" congress="119" party="R" role="COMMMEMBER" state="AL">
+                                    
+              <name type="parsed">TOMMY TUBERVILLE of Alabama</name>
+                                    
+              <name type="authority-fnf">Tommy Tuberville</name>
+                                    
+              <name type="authority-lnf">Tuberville, Tommy</name>
+                                
+        </congMember>
+         <congMember bioGuideId="W000790" chamber="S" congress="119" party="D" role="COMMMEMBER" state="GA">
+                                    
+              <name type="parsed">RAPHAEL WARNOCK of Georgia</name>
+                                    
+              <name type="authority-fnf">Raphael G. Warnock</name>
+                                    
+              <name type="authority-lnf">Warnock, Raphael G.</name>
+                                    
+              <name type="authority-other">Raphael Warnock</name>
+                                
+        </congMember>
+         <congMember bioGuideId="W000817" chamber="S" congress="119" party="D" role="COMMMEMBER" state="MA">
+                                    
+              <name type="parsed">ELIZABETH WARREN of Massachusetts</name>
+                                    
+              <name type="authority-fnf">Elizabeth Warren</name>
+                                    
+              <name type="authority-lnf">Warren, Elizabeth</name>
+                                    
+              <name type="authority-other">Elizabeth A. Warren</name>
+                                
+        </congMember>
+         <bill congress="119" context="BODY" number="3774" type="S"></bill>
+         <bill congress="119" context="BODY" number="9668" type="HR"></bill>
+         <isNomination>false</isNomination>
+         <isErrata>false</isErrata>
+    </extension>
+    <name type="corporate">
+         <namePart>United States</namePart>
+         <namePart>Congress</namePart>
+         <namePart>Senate</namePart>
+         <namePart>Special Committee on Aging</namePart>
+         <role>
+              <roleTerm authority="marcrelator" type="text">associated name</roleTerm>
+              <roleTerm authority="marcrelator" type="code">asn</roleTerm>
+        </role>
+         <description>Government Organization</description>
+    </name>
+    <name type="personal">
+         <namePart>Angela D. Alsobrooks</namePart>
+         <affiliation>United States Senate</affiliation>
+         <role>
+              <roleTerm type="text">committee member</roleTerm>
+        </role>
+         <description>United States Congressional Member</description>
+    </name>
+    <name type="personal">
+         <namePart>Kirsten E. Gillibrand</namePart>
+         <affiliation>United States Senate</affiliation>
+         <role>
+              <roleTerm type="text">committee member</roleTerm>
+        </role>
+         <description>United States Congressional Member</description>
+    </name>
+    <name type="personal">
+         <namePart>Jon Husted</namePart>
+         <affiliation>United States Senate</affiliation>
+         <role>
+              <roleTerm type="text">committee member</roleTerm>
+        </role>
+         <description>United States Congressional Member</description>
+    </name>
+    <name type="personal">
+         <namePart>Ron Johnson</namePart>
+         <affiliation>United States Senate</affiliation>
+         <role>
+              <roleTerm type="text">committee member</roleTerm>
+        </role>
+         <description>United States Congressional Member</description>
+    </name>
+    <name type="personal">
+         <namePart>James C. Justice</namePart>
+         <affiliation>United States Senate</affiliation>
+         <role>
+              <roleTerm type="text">committee member</roleTerm>
+        </role>
+         <description>United States Congressional Member</description>
+    </name>
+    <name type="personal">
+         <namePart>Mark Kelly</namePart>
+         <affiliation>United States Senate</affiliation>
+         <role>
+              <roleTerm type="text">committee member</roleTerm>
+        </role>
+         <description>United States Congressional Member</description>
+    </name>
+    <name type="personal">
+         <namePart>Andy Kim</namePart>
+         <affiliation>United States Senate</affiliation>
+         <role>
+              <roleTerm type="text">committee member</roleTerm>
+        </role>
+         <description>United States Congressional Member</description>
+    </name>
+    <name type="personal">
+         <namePart>David McCormick</namePart>
+         <affiliation>United States Senate</affiliation>
+         <role>
+              <roleTerm type="text">committee member</roleTerm>
+        </role>
+         <description>United States Congressional Member</description>
+    </name>
+    <name type="personal">
+         <namePart>Ashley Moody</namePart>
+         <affiliation>United States Senate</affiliation>
+         <role>
+              <roleTerm type="text">committee member</roleTerm>
+        </role>
+         <description>United States Congressional Member</description>
+    </name>
+    <name type="personal">
+         <namePart>Rick Scott</namePart>
+         <affiliation>United States Senate</affiliation>
+         <role>
+              <roleTerm type="text">committee member</roleTerm>
+        </role>
+         <description>United States Congressional Member</description>
+    </name>
+    <name type="personal">
+         <namePart>Tommy Tuberville</namePart>
+         <affiliation>United States Senate</affiliation>
+         <role>
+              <roleTerm type="text">committee member</roleTerm>
+        </role>
+         <description>United States Congressional Member</description>
+    </name>
+    <name type="personal">
+         <namePart>Raphael G. Warnock</namePart>
+         <affiliation>United States Senate</affiliation>
+         <role>
+              <roleTerm type="text">committee member</roleTerm>
+        </role>
+         <description>United States Congressional Member</description>
+    </name>
+    <name type="personal">
+         <namePart>Elizabeth Warren</namePart>
+         <affiliation>United States Senate</affiliation>
+         <role>
+              <roleTerm type="text">committee member</roleTerm>
+        </role>
+         <description>United States Congressional Member</description>
+    </name>
+    <relatedItem type="isReferencedBy">
+         <identifier type="Jacket citation"></identifier>
+    </relatedItem>
+    <relatedItem type="isReferencedBy">
+         <titleInfo>
+              <title>United States Senate Bill 3774 (119th Congress)</title>
+        </titleInfo>
+         <identifier type="Congressional Bill citation">S. 3774</identifier>
+         <extension>
+              <congress>119</congress>
+              <context>BODY</context>
+        </extension>
+    </relatedItem>
+    <relatedItem type="isReferencedBy">
+         <titleInfo>
+              <title>United States House Bill 9668 (119th Congress)</title>
+        </titleInfo>
+         <identifier type="Congressional Bill citation">H.R. 9668</identifier>
+         <extension>
+              <congress>119</congress>
+              <context>BODY</context>
+        </extension>
+    </relatedItem>
+    <relatedItem type="isReferencedBy">
+         <titleInfo>
+              <title>United States Congress Serial Number 34 (119th Congress)</title>
+        </titleInfo>
+         <identifier type="congressional serial number">Serial No. 119-34</identifier>
+    </relatedItem>
+</mods>

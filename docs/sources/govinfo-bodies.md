@@ -835,6 +835,21 @@ re-derive from the print something the publisher already stated (measured
 | `PackageModsIdentity.reports` | MODS root `extension/congReport` | The sibling reports this one names, as CRPT package ids (11 and 15): the report-to-report edge, stated rather than read off the print. |
 | `PackageModsIdentity.members` | MODS root `extension/congMember` | Who the publisher names in a role, with `submitted_by` for `role="SUBMITTEDBY"`. **The one bioguide id these documents state** — the citation rules measured zero *printed* ones across ten families — and it can be absent: -118hrpt968 states `M001157`, -118hrpt965 states the member with chamber, congress, role and state and no id at all. An element with no id is kept, because the absent id is the fact a caller needs. |
 
+**What a hearing's MODS states about the hearing.** Three more facts are read
+for the `hearing_transcripts` columns, from the root's extension and then
+each constituent's, because a hearing published as a transcript and addenda
+states them only in the granules (11 of the 185 retained CHRG MODS,
+2026-10-03; CHRG-118shrg63051). Each keeps document order and repetitions,
+as `held_dates` does:
+
+| Field | Where | What it settles |
+| --- | --- | --- |
+| `PackageModsIdentity.event_ids` | `extension/eventId` | The committee-meeting event id Congress.gov's meeting routes key on: 43 of the 185, 22 of them where the Congress.gov hearing record names no meeting, 21 Senate. Where both state one they agree 21 of 21, a misassignment included (CHRG-118hhrg63377 → 116369), so it is a second statement, not a check. |
+| `PackageModsIdentity.witnesses` | `extension/witness` | Each witness as one verbatim string (name, position, organization as GPO joined them; a Senate record may write `Abbate, Julie`). 150 of the 185 state some, 63 of 85 Senate, where the Congress.gov meeting record states none. Empty means silence: MODS has no element for an empty list. |
+| `PackageModsIdentity.subcommittees` | `extension/congCommittee/subCommittee/name[@type="parsed"]` | The subcommittee GPO says held the hearing. Against the meeting a MODS event id names, it agrees on 18, is missing on one side on 23, and disagrees on exactly one, 63377 → 116369: the check that tells two same-day meetings of one committee apart. |
+
+`heldDate` stays root-only: all 185 state it there and no constituent does.
+
 **What the CRPT body adds that these do not.** The eight House committee
 activity reports the [PDF-family rollup](../research/pdf-family-rollup-yield-2026-09-20.md)
 read are what `document_citations` was first built on, and the
