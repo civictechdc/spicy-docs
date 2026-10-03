@@ -71,7 +71,10 @@ DOCUMENT_CITATIONS = table_contract(
             "The exact characters the rule matched, so a false positive is readable from the row without the "
             "document in hand."
         ),
-        "target_table": "Which table or publisher addresses the target key, as the rule names it.",
+        "target_table": (
+            "The namespace the target key belongs to, as the rule names it (`congress_bills`, `gao products "
+            "(product id as GAO prints it)`): what the key identifies, not whether a host holds a table of it."
+        ),
         "target_resolved": (
             "Whether `target_key` is the hosted target's own spelling.  `false` means the rule found the cite "
             "but nothing settled the key: a bill with no stated Congress, or a committee name no supplied "

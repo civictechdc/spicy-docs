@@ -4610,3 +4610,15 @@ stands. A byte-identical replay of the old reader could not see this, which is w
 replay passed. `SENATE_EXPENDITURE_RULE_VERSION` moves to `002`, so a merge prefers the re-read and
 the host re-reads all eight files in one run. Fixture: PDF pages 29 and 32 of
 `GPO-CDOC-119sdoc6-1.pdf`, cut from a copy byte-identical to the publisher's.
+
+**Citation rule labels name a namespace, not a host's holdings** (round 5, B5-4). Four
+`target_table` labels stated what a host holds: "gao products (not hosted; gao/files.py selection
+key)" went stale when spicy-regs added `gao_reports`, while all 337 published GAO rows kept saying
+"not hosted"; "courtlistener clusters (not hosted)", and "no hosted target yet" on `dollar_amount`
+and `fiscal_year`, make the same kind of claim. They now name the namespace only ("gao products
+(product id as GAO prints it)", "courtlistener clusters", "dollar amounts (the financial_changes
+amount shape)", "fiscal years"), and a property test refuses "hosted" in any label. The label is
+not in `CITATION_RULE_SET_VERSION` (still `5609cfaab8bb`, now tested with every label changed), so
+no held extraction reads as stale for it: stored rows take the new label when they are re-read for
+another reason. Making them relabel without a re-read means keeping labels once in a rule table
+joined by rule version, which is an owner item because `target_table` is a sealed column.

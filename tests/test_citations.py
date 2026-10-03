@@ -13,7 +13,7 @@ from __future__ import annotations
 import hashlib
 import json
 import re
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from pathlib import Path
 
 import pytest
@@ -227,6 +227,21 @@ def test_the_rule_set_version_is_pinned_to_these_rules() -> None:
     fail.
     """
     assert CITATION_RULE_SET_VERSION == "5609cfaab8bb"
+
+
+@pytest.mark.parametrize("rule", CITATION_RULES, ids=lambda rule: rule.name)
+def test_a_rule_label_names_a_namespace_not_what_a_host_holds(rule) -> None:
+    """``target_table`` is acquisition metadata: "gao products (not hosted ...)" went stale when the host added
+    gao_reports, and every stored row repeats the label (round 5, B5-4)."""
+    assert "hosted" not in rule.target_table.lower()
+
+
+def test_a_rule_label_is_not_part_of_the_rule_set_digest() -> None:
+    """Relabelling moves no rule's identity, so no held extraction reads as stale for it."""
+    from spicy_docs.interpretation.citations import _rule_set_version
+
+    relabelled = tuple(replace(rule, target_table=f"relabelled {rule.name}") for rule in CITATION_RULES)
+    assert _rule_set_version(relabelled) == CITATION_RULE_SET_VERSION == "5609cfaab8bb"
 
 
 def test_the_stored_kinds_are_every_rule_that_reaches_a_key() -> None:

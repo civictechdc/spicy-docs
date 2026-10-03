@@ -824,6 +824,8 @@ class CitationRule:
 
     name: str
     version: str
+    #: The namespace the key belongs to, never what a host holds: a host's tables change without this module, and
+    #: every stored row repeats the label. Not in the rule-set digest, so a relabel re-reads nothing by itself.
     target_table: str
     target_key_shape: str
     pattern: str | None = None
@@ -968,7 +970,7 @@ CITATION_RULES: tuple[CitationRule, ...] = (
         name="gao_product_id",
         version="001",
         pattern=r"\bGAO[-–]\d{2}[-–]\d{3,6}(?:[A-Z]{1,3})?\b",
-        target_table="gao products (not hosted; gao/files.py selection key)",
+        target_table="gao products (product id as GAO prints it)",
         target_key_shape="product_id as GAO-YY-NNNNN",
         rejects=("GAO reported", "GAO-2026"),
         target=_printed_id_target("gao_product_id"),
@@ -1008,7 +1010,7 @@ CITATION_RULES: tuple[CitationRule, ...] = (
         # Not preceded by ``L.``: ``Pub. L. No. 89-136`` is a public law, and the
         # first rule read it as a circuit docket in the GAO sample.
         pattern=r"(?<!L\.)(?<!L\. )\bNo\.\s?\d{2}[-–]\d{1,4}\b",
-        target_table="courtlistener clusters (not hosted)",
+        target_table="courtlistener clusters",
         target_key_shape="docket_number as {term}-{sequence}",
         rejects=("No. 25", "Number 24-1001", "Pub. L. No. 89-136", "P.L. No. 89-136"),
         note=(
@@ -1051,7 +1053,7 @@ CITATION_RULES: tuple[CitationRule, ...] = (
         name="dollar_amount",
         version="001",
         pattern=r"\$[\d,]+(?:\.\d+)?(?:\s?(?:million|billion|trillion))?",
-        target_table="financial_changes (shape); no hosted target yet",
+        target_table="dollar amounts (the financial_changes amount shape)",
         target_key_shape="the amount as printed, punctuation removed",
         rejects=("$ per", "USD 400"),
     ),
@@ -1059,7 +1061,7 @@ CITATION_RULES: tuple[CitationRule, ...] = (
         name="fiscal_year",
         version="001",
         pattern=r"\b(?:FY|fiscal year)\s?\d{4}(?:[-–]\d{2,4})?\b",
-        target_table="no hosted target yet",
+        target_table="fiscal years",
         target_key_shape="the fiscal year as printed",
         rejects=("FY of", "fiscal years"),
     ),
