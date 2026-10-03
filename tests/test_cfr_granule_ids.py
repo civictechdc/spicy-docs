@@ -93,7 +93,7 @@ def test_one_cfr_key_spelling() -> None:
     ["40 CFR 60.5 and 40 CFR part 63", "under 46 CFR 1.01-15", "7 CFR parts 210 and 220", "41 CFR 60-1.4"],
 )
 def test_the_cfr_section_citation_rule_writes_the_cfr_key_spelling(text: str) -> None:
-    """The rule builds its target key inline; every key it writes is ``cfr_key`` of the grammar's own endpoint."""
+    """Every key the rule writes is ``cfr_key`` of the grammar's own endpoint, the spelling a CFR table joins on."""
     keys = [key for _, _, key, _ in _cfr_section_hits(text)]
     expected = [
         cfr_key(endpoint.cfr_title, endpoint.cfr_part, endpoint.cfr_section)

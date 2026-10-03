@@ -708,14 +708,9 @@ def _cfr_section_hits(text: str) -> Iterator[GrammarHit]:
         for endpoint in endpoints:
             if endpoint.cfr_part is None:
                 continue
-            section = f".{endpoint.cfr_section}" if endpoint.cfr_section else ""
             plausible = endpoint.title_is_possible and endpoint.part_is_plausible is not False
-            yield (
-                occurrence.start,
-                occurrence.end,
-                f"{endpoint.cfr_title}-{endpoint.cfr_part}{section}",
-                trusted and plausible,
-            )
+            key = citation_grammar.cfr_key(endpoint.cfr_title, endpoint.cfr_part, endpoint.cfr_section)
+            yield occurrence.start, occurrence.end, key, trusted and plausible
 
 
 def _public_law_hits(text: str) -> Iterator[GrammarHit]:
