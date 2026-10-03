@@ -36,7 +36,7 @@ and immutable input pins are recorded in the SpicyRegs research path below.
 | Source facts | Published representation |
 | --- | --- |
 | Named members and literal state/district/party | Member rows with source notes; no official identities added |
-| Bare scores, `NA`, `N/A`, and `100^` | Literal ratings; no invented percent unit. The source caret routes that historical rating to a House-period metric and retains the caret and legend meaning. |
+| Bare scores, `NA`, `N/A`, and `100^` | Standalone `NA` normalizes to `N/A` in native rating columns; both remain nonnumeric. Other values retain their spelling, with no invented percent unit. The source caret routes that historical rating to a House-period metric and retains the caret and legend meaning. |
 | Lettered items, exact citations and requested actions | Separate chamber/item keys; explicit source targets and citation occurrences |
 | Displayed result glyphs | Member/item results with no inferred weights, participation, official action or reproduced score |
 | Legends and delegate scoring statement | Source methodology rows |
@@ -132,8 +132,10 @@ Glyph output is an explicit transcription of the visible symbol: `●`, `○`,
 `⊗`, `P`, or the printed `N/A`. It is not an inferred official action. The
 source `^` legend identifies a House score even when the member's current row
 appears in the Senate section. Table shaping preserves that historical chamber
-context. The printed `NA` rating on physical page 20 also remains distinct from
-`N/A`. No percentages or scores are calculated.
+context. The printed `NA` rating on physical page 20 remains unchanged in the
+retained observation and becomes `N/A` in the native rating column. Parser
+version `hrc-118-qualified-gemini/2` records this normalization. No percentages
+or scores are calculated.
 
 The existing Gemini backend retains the schema, prompt, generation settings,
 original request and response, rendered image, and validated outcome. The HRC

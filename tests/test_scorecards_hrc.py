@@ -170,7 +170,7 @@ def test_complete_source_mapping_preserves_literals_and_vacancy_disposition(fixt
     }
     assert not any(r["member_name"] == "Vacant" for r in tables["scorecard_members"])
     by_value = {r["value_text"]: r for r in tables["scorecard_member_ratings"]}
-    assert by_value["NA"]["value_number"] is None
+    assert "NA" not in by_value
     assert by_value["N/A"]["value_number"] is None
     assert by_value["100^"]["value_number"] is None
     assert by_value["100^"]["metric_id"] == "House:117th%20SCORE"
@@ -185,6 +185,14 @@ def test_complete_source_mapping_preserves_literals_and_vacancy_disposition(fixt
     assert "non-member disposition" in result.completeness_rule
     assert len(public) == len(private) == 1
     assert private[0][1] == body and public[0].body != body
+    assert json.loads(private[0][1])["members"][100]["record"]["ratings"][2]["value_text"] == "NA"
+    normalized = next(
+        row
+        for row in tables["scorecard_member_ratings"]
+        if row["publisher_member_key"] == tables["scorecard_members"][100]["publisher_member_key"]
+        and row["metric_id"] == "House:116th%20SCORE"
+    )
+    assert normalized["value_text"] == "N/A" and normalized["value_number"] is None
     assert json.loads(private[0][1])["vacant_seats"][0]["record"]["item_results"][0]["result_text"] is None
     rendered = json.dumps(tables)
     assert "PRIVATE NARRATIVE" not in rendered and "private/unchanged.json" not in rendered

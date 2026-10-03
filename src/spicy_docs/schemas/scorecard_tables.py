@@ -94,7 +94,7 @@ _DESCRIPTIONS = {
     "updated_at_text": "Source-stated updated at, preserved as text; NULL when unstated.",
     "value_number": "Optional exact decimal text read from an unambiguous numerical value; never a grade conversion.",
     "value_status_text": "Source-stated value status, preserved as text; NULL when unstated.",
-    "value_text": "The publisher-reported rating exactly as displayed, including units, suffixes and exclusions.",
+    "value_text": "The publisher-reported rating, including units, suffixes and exclusions; reader-documented text normalization retains the original in source evidence.",
     "value_unit_text": "Source-stated value unit, preserved as text; NULL when unstated.",
     "weight_number": "Optional exact decimal text for a source-stated weight; no inferred normalization.",
     "weight_text": "Source-stated weight, preserved as text; NULL when unstated.",

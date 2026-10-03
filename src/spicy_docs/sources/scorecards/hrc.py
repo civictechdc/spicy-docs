@@ -29,7 +29,7 @@ from spicy_docs.sources.scorecards.common import (
 )
 from spicy_docs.sources.scorecards.hrc_outcomes import HOUSE_ITEMS, RATING_PERIODS, SENATE_ITEMS, validate_outcome
 
-parser_version = "hrc-118-qualified-gemini/1"
+parser_version = "hrc-118-qualified-gemini/2"
 INDEX = "https://www.hrc.org/resources/congressional-scorecard"
 PDF = "https://hrc-prod-requests.s3-us-west-2.amazonaws.com/files/documents/118th-Congressional-Scorecard-HRC-2024-Final.pdf"
 HOSTS = ("www.hrc.org", "hrc-prod-requests.s3-us-west-2.amazonaws.com")
@@ -296,7 +296,9 @@ def acquire_scorecard(
                 path("members", index, f"/ratings/{number}"),
                 publisher_member_key=member_key,
                 metric_id=key("House" if historical_house else chamber, rating["period_text"]),
-                value_text=value,
+                # Normalize the publisher's missing-value spelling in native
+                # columns; the pinned observation retains the original NA.
+                value_text="N/A" if value == "NA" else value,
                 value_number=decimal_text(value),
                 notes_text=legends[("Senate", "^")] if historical_house else None,
             )
@@ -313,9 +315,10 @@ def acquire_scorecard(
     # Counts below are independently inspected source rows, never publisher-declared totals.
     return bundle.finish(
         "Exact qualified final-118 PDF and reviewed observation pins; complete physical-page scopes 3–26; "
-        "100 Senate and 440 House named members, three literal period scores each, 15 Senate and 41 House "
+        "100 Senate and 440 House named members, three period scores each, 15 Senate and 41 House "
         "item results per member; all 56 items, 31 endnotes and chamber legends retained. One NJ9 vacancy "
         "with three N/A ratings, 41 blank cells and note11 retained privately as a non-member disposition; "
         "excluded from member tables. Full item narratives and source-only notes remain in pinned observations. "
+        "Standalone NA ratings normalize to N/A in native columns; original spelling remains in pinned observations. "
         "Cover/introduction/back-cover narrative outside typed scorecard scope remains in original PDF."
     )
