@@ -158,11 +158,13 @@ REGULATIONS_GOV_COMMENT_PUBLIC_TABLE: Final = PublicTableProfile(
     project_source_record=COMMENT.extract,
 )
 
+#: Schema 1.1 and projection 1.2 (2026-10-03): the columns gained the Register's regulations.gov link, ``action``,
+#: its correction links and ``significant``; the identity and every earlier column are unchanged.
 FEDERAL_REGISTER_PUBLIC_TABLE: Final = PublicTableProfile(
     table_name="federal_register",
-    schema_id="urn:spicy-regs:schema:public-federal-register:1.0",
+    schema_id="urn:spicy-regs:schema:public-federal-register:1.1",
     projection_id="urn:spicy-regs:projection:federal-register-public-table",
-    projection_version="1.1",
+    projection_version="1.2",
     source_system_id=FEDERAL_REGISTER_SOURCE_SYSTEM_ID,
     source_schema_name=FEDERAL_REGISTER_SCHEMA_NAME,
     columns=FEDERAL_REGISTER_COLUMNS,

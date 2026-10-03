@@ -94,12 +94,15 @@ therefore uses `(document_number, publication_date)`; conflicting observations
 of the same pair refuse publication. Policy `1.1` introduced that identity;
 policy `1.2` added the limits of stable observed crawls without changing fields.
 
-Current policy `1.3` adds publisher-stated `full_text_xml_url`, a `body-xml`
-rendition and explicit field/rendition rules. Source schema `1.1` admits the
-nullable field; the generic release schema remains `2.0`. Requests and replay
-require all 23 selected fields and the exact canonical URL. Source record
-identity and public Parquet columns remain unchanged. The proposed
-`correction_of` field was deferred and never accepted.
+Policy `1.3` added publisher-stated `full_text_xml_url`, a `body-xml`
+rendition and explicit field/rendition rules, with source schema `1.1`. Current
+policy `1.4` (2026-10-03) requests five more fields, `action`, `correction_of`,
+`corrections`, `regulations_dot_gov_info` and `significant`, with source schema
+`1.2`; the generic release schema remains `2.0`. Requests and replay require all
+28 selected fields and the exact canonical URL. Source record identity is
+unchanged; the public table gains columns ([below](#round-6-register-fields)).
+Every other field the API documents is excluded by name with its reason
+(`native.EXCLUDED_DOCUMENT_FIELDS`).
 
 Historical rationale: SD-24 / DocSpec decision 0003,
 `docs/decisions/0003-federal-register-record-identity.md` in that repository.
@@ -4936,3 +4939,29 @@ lose `reconciliation` (108th 22, 109th 8, 110th 6, 111th 12, 112th 10, 113th 4, 
 `other_money` (appropriations referral and a money word); 3 gain it (115-hr-1, the Tax Cuts and Jobs
 Act; 115-hr-1436; 115-s-554), which the referral-gated rule missed; 3 keep it under the new rule name
 (119-hr-1, 114-hr-3762, 115-s-1). All 846 appropriations-titled money measures keep their kind and rule.
+
+<a id="round-6-register-fields"></a>
+
+**The Register's regulations.gov link, action line, correction links and significance are requested**
+(round 6, M2 and the owner's field-breadth call, 2026-10-03). The reader requested a closed list of 23
+fields and never asked for `regulations_dot_gov_info`, the Register's own statement of the
+regulations.gov docket and document it matched a document to, with regulations.gov's comment count as
+of its last check: 2026-12696 prints docket FNS-2026-0595, which regulations.gov does not hold, and the
+Register states FNA-2026-0034 (41 comments). Policy `1.4` and source schema `1.2` add it with `action`,
+`correction_of`, `corrections` and `significant`: the request changes, so the sealed records carry
+fields schema `1.1` never admitted. `regulations_dot_gov_info` is a closed object (each key and type the
+API was seen to state in the 1998-2026 samples; an unknown key at any depth refuses the record). Its
+shapes, all real (`tests/fixtures/federal_register_documents/`): `{}` (never checked), the check instant
+alone (checked, nothing found), a document and count but no docket, a docket but no document, and the
+whole object. The public projection (schema `public-federal-register:1.1`, projection `1.2`) keeps it
+verbatim as `regulations_dot_gov_info_json` (`{}` where the Register states nothing, NULL where a row was
+read before the field was requested) and types `regulations_dot_gov_docket_id`, `_document_id`,
+`_comments_count` and `_checked_at` from it alone: a docket is never read off a document id's prefix
+(FERC-2026-5579-0001 states no docket). `action` closes the limit the `document_type` and `subtype`
+columns stated, that a correction, delay or confirmation is typed `Rule` like its rule; `correction_of`
+and `corrections` link only the Register's own editorial corrections (`C1-2012-1234` corrects
+2012-1234), not an agency's correction rule (2026-19946, "Final rule; correction.", links nothing).
+`effective_on` gains its caveat: the API states it on some proposed rules and notices, so a date does not
+show that anything took effect. A test holds requested plus excluded fields to the `DocumentField` list
+of the API's retained OpenAPI document, which was unchanged on 2026-10-03.
+

@@ -15,20 +15,24 @@ from spicy_docs.sources.federal_register.native import (
 
 QUERY_SCOPE = {"publishedFrom": "2026-08-25", "publishedThrough": "2026-08-25"}
 EXPECTED_WINDOW = (date(2026, 8, 25), date(2026, 8, 25))
-# Independent exact bytes preserve all 23 current fields, their order and encoding.
+# Independent exact bytes preserve all 28 current fields, their order and encoding.
 CURRENT_REQUEST = (
     "https://www.federalregister.gov/api/v1/documents.json?per_page=1000&order=newest"
     "&conditions%5Bpublication_date%5D%5Bgte%5D=2026-08-25"
     "&conditions%5Bpublication_date%5D%5Blte%5D=2026-08-25"
-    "&fields%5B%5D=abstract&fields%5B%5D=agencies&fields%5B%5D=agency_names"
+    "&fields%5B%5D=abstract&fields%5B%5D=action&fields%5B%5D=agencies&fields%5B%5D=agency_names"
     "&fields%5B%5D=body_html_url&fields%5B%5D=cfr_references&fields%5B%5D=comments_close_on"
+    "&fields%5B%5D=correction_of&fields%5B%5D=corrections"
     "&fields%5B%5D=docket_ids&fields%5B%5D=document_number&fields%5B%5D=effective_on"
     "&fields%5B%5D=end_page&fields%5B%5D=executive_order_number&fields%5B%5D=full_text_xml_url"
     "&fields%5B%5D=html_url"
     "&fields%5B%5D=pdf_url&fields%5B%5D=publication_date&fields%5B%5D=regulation_id_numbers"
+    "&fields%5B%5D=regulations_dot_gov_info&fields%5B%5D=significant"
     "&fields%5B%5D=signing_date&fields%5B%5D=start_page&fields%5B%5D=subtype"
     "&fields%5B%5D=title&fields%5B%5D=topics&fields%5B%5D=type&fields%5B%5D=volume"
 )
+#: Requested from policy 1.4 (schema 1.2) on; a request without them is the 1.3 field set.
+FIELDS_ADDED_IN_1_4 = ("action", "correction_of", "corrections", "regulations_dot_gov_info", "significant")
 
 
 def _request(pairs: list[tuple[str, str]]) -> str:
@@ -58,7 +62,7 @@ def test_changed_document_field_set_is_refused(change: str) -> None:
     if change == "missing":
         pairs.remove(("fields[]", "topics"))
     elif change == "previous-field-set":
-        pairs.remove(("fields[]", "full_text_xml_url"))
+        pairs = [pair for pair in pairs if pair[1] not in FIELDS_ADDED_IN_1_4]
     else:
         pairs.append(("fields[]", "some_future_field"))
     with pytest.raises(FederalRegisterSourceError, match="field set differs from current fields"):

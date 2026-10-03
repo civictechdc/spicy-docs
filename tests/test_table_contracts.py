@@ -1290,7 +1290,20 @@ def _federal_register_cases() -> list[ShapedCase]:
     record = json.loads(line)["record"]
     row = project_federal_register_document(record)
     row["rin"] = (record.get("regulation_id_numbers") or [None])[0]
-    return [_case("federal_register", row, ("2023-15200", "2023-07-18"))]
+    # A record read under source schema 1.2, with the Register's regulations.gov link and its correction list.
+    body = (FIXTURES / "federal_register_documents" / "fr-shapes-2026-10-03.json").read_bytes()
+    linked = next(item for item in json.loads(body)["results"] if item["document_number"] == "2026-12696")
+    linked_row = {**project_federal_register_document(linked), "rin": linked["regulation_id_numbers"][0]}
+    return [
+        _case("federal_register", row, ("2023-15200", "2023-07-18")),
+        _case(
+            "federal_register",
+            linked_row,
+            ("2026-12696", "2026-06-24"),
+            regulations_dot_gov_info_json=linked["regulations_dot_gov_info"],
+            corrections_json=[],
+        ),
+    ]
 
 
 def _regulations_attribute_cases() -> list[ShapedCase]:
