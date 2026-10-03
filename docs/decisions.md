@@ -4608,3 +4608,15 @@ spicy-regs wrote by hand as `/1`. Replayed over the 47 topic-bearing pages retai
 topic, title, date and PDF reads as before; the five read their titles, dates and PDFs. A release
 published under schema 1.0 and policy 1.1 names that rule, not this one.
 
+## The CFR id grammar ships with its builder
+
+2026-10-03, round 5's DRY review (`phase2-dry.md` X3): spicy-docs built annual CFR package ids and granule
+tokens and exported no way to read them back, so spicy-regs parsed them with ten patterns of its own, and the
+`cfr_section` key was spelled in two places. The patterns move here unchanged in meaning:
+`AnnualCfrSelection.from_package_id` beside `package_id`, `split_annual_cfr_granule_id`, `compound_part`
+(on the same part unit `_PART_NUMBER` is built from) and `citation_grammar.cfr_key`. Every builder now has its
+inverse with a round-trip test, and a test holds the `cfr_section` rule's inline key to `cfr_key` until
+that rule calls it. Equivalence was measured against spicy-regs' own code (cf1863f) over all 322,378 live
+`cfr_sections` rows (generation `eab08a3f…`): every compared field equal, Title 41's compound parts too
+(1,287 rows compounded by both). spicy-regs deletes its patterns at adoption.
+

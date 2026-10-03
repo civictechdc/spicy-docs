@@ -492,6 +492,7 @@ tests/test_cfr_acquisition.py	CFR source requests preserve exact responses, boun
 tests/test_cfr_agencies.py	Source values survive without census, identifier or legal policy.	test
 tests/test_cfr_capture_example.py	The runnable capture example retains exact bytes and truthful failure evidence.	test
 tests/test_cfr_edition.py	Publisher flags classify editions; body dates cannot establish cover-only status.	test
+tests/test_cfr_granule_ids.py	GovInfo's annual CFR package and granule ids read back by the grammar that builds them, and one CFR key spelling.	test
 tests/test_cfr_section_ancestry.py	Annual CFR sections take their part from the enclosing PART heading, never the number or granule id.	test
 tests/test_cfr_sources.py	CFR request locators and response checks retain source dates and refuse false identity.	test
 tests/test_cfr_subject_index.py	CFR subject-index HTML: literal source markup, anomalies and original-byte positions.	test
