@@ -27,6 +27,8 @@ ADAPTER_PUBLISHERS = {
         "ntu_historical": "ntu",
         "planned_parenthood_current": "planned_parenthood",
         "niac_action_historical": "niac_action",
+        "sba_profiles": "sba",
+        "ila_catalogue": "ila",
         "new_american_roster": "new_american",
     }.get(name, name)
     for name in (
@@ -87,6 +89,8 @@ ADAPTER_PUBLISHERS = {
         "niac_action",
         "niac_action_historical",
         "nam",
+        "sba_profiles",
+        "ila_catalogue",
     )
 }
 ADAPTERS = tuple(ADAPTER_PUBLISHERS)

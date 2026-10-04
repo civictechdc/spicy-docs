@@ -1,0 +1,35 @@
+{
+  "success": true,
+  "data": {
+    "message": "Retrieved successfully",
+    "house": {
+      "_id": "000000000000000000000004",
+      "name": "Rep. Past  Member",
+      "party": "democrat",
+      "status": "inactive",
+      "repId": "400013",
+      "district": "VT-AL"
+    },
+    "currentTerm": null,
+    "pastTerms": [
+      {
+        "_id": "000000000000000000000306",
+        "termId": {
+          "_id": "000000000000000000000101",
+          "name": "2019-2020",
+          "startYear": 2019,
+          "endYear": 2020,
+          "congresses": [
+            116
+          ]
+        },
+        "summary": "<p>Member-specific summary and exclusion note.</p>",
+        "rating": "-",
+        "votesScore": [],
+        "activitiesScore": []
+      }
+    ],
+    "dataSource": "current",
+    "hasHistoricalData": false
+  }
+}

@@ -1,0 +1,26 @@
+[
+  {
+    "chamber": "senate",
+    "url": "https://sbaprolife.org/senator/ann-example/",
+    "slug": "ann-example",
+    "member_id": "000000000000000000000001"
+  },
+  {
+    "chamber": "senate",
+    "url": "https://sbaprolife.org/senator/former-example/",
+    "slug": "former-example",
+    "member_id": "000000000000000000000002"
+  },
+  {
+    "chamber": "house",
+    "url": "https://sbaprolife.org/representative/house-member/",
+    "slug": "house-member",
+    "member_id": "000000000000000000000003"
+  },
+  {
+    "chamber": "house",
+    "url": "https://sbaprolife.org/representative/past-member/",
+    "slug": "past-member",
+    "member_id": "000000000000000000000004"
+  }
+]

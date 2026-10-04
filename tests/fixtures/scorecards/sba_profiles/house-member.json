@@ -1,0 +1,91 @@
+{
+  "success": true,
+  "data": {
+    "message": "Retrieved successfully",
+    "house": {
+      "_id": "000000000000000000000003",
+      "name": "Rep. House  Member",
+      "party": "republican",
+      "status": "active",
+      "repId": "400013",
+      "district": "OK-04"
+    },
+    "currentTerm": {
+      "_id": "000000000000000000000304",
+      "termId": {
+        "_id": "000000000000000000000102",
+        "name": "2025-2026",
+        "startYear": 2025,
+        "endYear": 2026,
+        "congresses": [
+          119
+        ]
+      },
+      "summary": "<p>Member-specific summary and exclusion note.</p>",
+      "rating": "A+",
+      "votesScore": [
+        {
+          "score": "other",
+          "voteId": {
+            "_id": "000000000000000000000205",
+            "title": "Sign the discharge petition for H.R.1",
+            "shortDesc": "<p>Literal short description.</p>",
+            "longDesc": "<p>Full source detail with <strong>publisher attribution</strong>.</p>",
+            "rollCall": "https://clerk.house.gov/DischargePetition/2025111210",
+            "readMore": null,
+            "date": "2025-01-22T00:00:00.000Z",
+            "sbaPosition": "No"
+          }
+        },
+        {
+          "score": "yea",
+          "voteId": {
+            "_id": "000000000000000000000206",
+            "title": "H.R.1 final passage",
+            "shortDesc": "<p>Literal short description.</p>",
+            "longDesc": "<p>Full source detail with <strong>publisher attribution</strong>.</p>",
+            "rollCall": "https://clerk.house.gov/evs/2025/roll027.xml",
+            "readMore": null,
+            "date": "2025-01-22T00:00:00.000Z",
+            "sbaPosition": "Yes"
+          }
+        }
+      ],
+      "activitiesScore": [
+        {
+          "score": "",
+          "activityId": {
+            "_id": "000000000000000000000203",
+            "title": "Cosign letter on H.R.1",
+            "shortDesc": "<p>Literal short description.</p>",
+            "longDesc": "<p>Full source detail with <strong>publisher attribution</strong>.</p>",
+            "rollCall": null,
+            "readMore": null,
+            "date": "2025-01-22T00:00:00.000Z",
+            "sbaPosition": null
+          }
+        }
+      ]
+    },
+    "pastTerms": [
+      {
+        "_id": "000000000000000000000305",
+        "termId": {
+          "_id": "000000000000000000000101",
+          "name": "2019-2020",
+          "startYear": 2019,
+          "endYear": 2020,
+          "congresses": [
+            116
+          ]
+        },
+        "summary": "<p>Member-specific summary and exclusion note.</p>",
+        "rating": "B",
+        "votesScore": [],
+        "activitiesScore": []
+      }
+    ],
+    "dataSource": "current",
+    "hasHistoricalData": false
+  }
+}

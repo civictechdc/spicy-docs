@@ -1,0 +1,51 @@
+{
+  "success": true,
+  "data": {
+    "message": "Retrieved successfully",
+    "senator": {
+      "_id": "000000000000000000000002",
+      "name": "Sen. Former  Example",
+      "party": "independent",
+      "status": "inactive",
+      "senatorId": "400013",
+      "state": "Maine"
+    },
+    "currentTerm": null,
+    "pastTerms": [
+      {
+        "_id": "000000000000000000000303",
+        "termId": {
+          "_id": "000000000000000000000101",
+          "name": "2019-2020",
+          "startYear": 2019,
+          "endYear": 2020,
+          "congresses": [
+            116
+          ]
+        },
+        "summary": "<p>Member-specific summary and exclusion note.</p>",
+        "rating": "NA",
+        "votesScore": [
+          {
+            "score": "missed",
+            "voteId": {
+              "_id": "000000000000000000000204",
+              "title": "Previous vote on H.R.1",
+              "shortDesc": "<p>Literal short description.</p>",
+              "longDesc": "<p>Full source detail with <strong>publisher attribution</strong>.</p>",
+              "rollCall": "https://www.senate.gov/legislative/LIS/roll_call_votes/vote1161/vote_116_1_00007.htm",
+              "readMore": null,
+              "date": "2025-01-22T00:00:00.000Z",
+              "sbaPosition": "Yes"
+            }
+          }
+        ],
+        "activitiesScore": [],
+        "currentTerm": false,
+        "pastVotesScore": []
+      }
+    ],
+    "dataSource": "current",
+    "hasHistoricalData": false
+  }
+}
