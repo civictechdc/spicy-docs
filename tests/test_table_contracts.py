@@ -1035,7 +1035,9 @@ def _law_uslm():
 
 def _laws_cases() -> list[ShapedCase]:
     """The A8 tables: the laws list, the OLRC per-Congress rows, one act's Table III."""
-    from spicy_docs.schemas.law_tables import shape_law, shape_law_code_section, shape_table3_record
+    from spicy_docs.schemas.law_tables import shape_law, shape_law_code_section, shape_law_section, shape_table3_record
+    from spicy_docs.sources.govinfo.law_text import read_law_sections
+    from spicy_docs.sources.govinfo.uslm import PublicLawSelection, public_law_xml_locator
     from spicy_docs.sources.uscode import parse_table3_page
     from spicy_docs.sources.uscode.classification import parse_classification_table
 
@@ -1055,6 +1057,16 @@ def _laws_cases() -> list[ShapedCase]:
             ("119", "public", "1"),
         )
     ]
+    selection = PublicLawSelection(119, "public", 1)
+    document = read_law_sections(_LAW_USLM_BYTES, selection=selection, final_url=public_law_xml_locator(selection))
+    for seq, section in enumerate(document.sections):
+        cases.append(
+            _case(
+                "law_sections",
+                shape_law_section(section, document=document, observed_at=observed),
+                ("119-public-1", str(seq)),
+            )
+        )
     table = parse_classification_table(
         (FIXTURES / "uscode/classification-tbl119pl_2nd-head.htm").read_bytes(), congress=119, session=2
     )
@@ -1496,6 +1508,63 @@ def _scorecard_cases() -> list[ShapedCase]:
     ]
 
 
+def _gao_decision_cases() -> list[ShapedCase]:
+    """B-424129.2 from the retained August 2026 listing page 3, with the outcome its sentence reads as."""
+    from spicy_docs.interpretation.gao_decisions import decision_outcome
+    from spicy_docs.schemas.gao_decision_tables import shape_gao_decision
+    from spicy_docs.sources.gao.month_in_review import GaoListingScope, collect_listing, parse_listing_page
+
+    body = (FIXTURES / "listings" / "gao-month-in-review" / "2026-08-page-3.html").read_bytes()
+    page = parse_listing_page(body, scope=GaoListingScope(2026, 8), page_index=3)
+    _, decisions, _ = collect_listing([page])
+    decision = next(item for item in decisions if item.product_number == "B-424129.2")
+    row = shape_gao_decision(decision, outcome=decision_outcome(decision.status))
+    assert (row["decision_status"], row["outcome"]) == ("We deny the protest.", "denied")
+    return [
+        _case(
+            "gao_decisions",
+            row,
+            ("B-424129.2", "https://www.gao.gov/products/b-424129.2"),
+            b_numbers_json=["B-424129.2"],
+            topics_json=list(decision.topics),
+        )
+    ]
+
+
+def _fec_candidate_history_cases() -> list[ShapedCase]:
+    """The retained cn26 sample's first candidate, read and projected; its identity written here."""
+    from rulespec_artifacts import LocalBlobSource
+
+    from spicy_docs.schemas.fec_candidate_history import project_candidate_master_row
+    from spicy_docs.sources.fec.candidate_master import HEADER_URL, candidate_master_url, iter_candidate_master_rows
+
+    folder = FIXTURES / "fec" / "candidate_master"
+    root = Path(tempfile.mkdtemp())
+
+    def retained(name: str, url: str, representation: str) -> dict:
+        raw = (folder / name).read_bytes()
+        digest = hashlib.sha256(raw).hexdigest()
+        (root / "sha256").mkdir(exist_ok=True)
+        (root / "sha256" / digest).write_bytes(raw)
+        return {
+            "requestUrl": url,
+            "observedAt": "2026-09-29T01:00:00+00:00",
+            "responseSha256": f"sha256:{digest}",
+            "byteSize": len(raw),
+            "representation": representation,
+        }
+
+    rows = list(
+        iter_candidate_master_rows(
+            capture=retained("cn26.zip", candidate_master_url(2026), "zip"),
+            header_capture=retained("cn_header_file.csv", HEADER_URL, "opaque"),
+            blob_source=LocalBlobSource(root),
+            cycle=2026,
+        )
+    )
+    return [_case("fec_candidate_history", project_candidate_master_row(rows[0]), ("H0AL01055", "2026"))]
+
+
 def all_cases() -> list[ShapedCase]:
     cases = (
         _source_occurrence_cases()
@@ -1521,6 +1590,8 @@ def all_cases() -> list[ShapedCase]:
         + _fec_committee_history_cases()
         + _native_reference_cases()
         + _gao_recommendation_cases()
+        + _gao_decision_cases()
+        + _fec_candidate_history_cases()
         + _scorecard_cases()
     )
     if engine_available():
@@ -1624,6 +1695,7 @@ def test_a_single_column_identity_declares_value_1_and_a_composite_declares_none
         "federal_register": FEDERAL_REGISTER_RECORD_KEY,
         "bill_sections": AT_JOINED_KEY,
         "fec_committee_history": AT_JOINED_KEY,
+        "fec_candidate_history": AT_JOINED_KEY,
         "native_legal_references": AT_JOINED_KEY,
     }
     expected = VALUE_KEY if len(contract.identity) == 1 else declared.get(contract.name)
@@ -1852,6 +1924,15 @@ def test_every_contract_has_its_row_on_the_tables_page() -> None:
 #: which code fills it before its prose can be checked at all.
 SOURCE = Path(__file__).parent.parent / "src" / "spicy_docs"
 FILLED_BY: dict[str, tuple[str, ...]] = {
+    "law_sections": ("schemas/law_tables.py", "sources/govinfo/law_text.py"),
+    "fec_candidate_history": ("schemas/fec_candidate_history.py", "sources/fec/candidate_master.py"),
+    "gao_decisions": (
+        "schemas/gao_decision_tables.py",
+        "sources/gao/month_in_review.py",
+        "sources/gao/decision_pages.py",
+        "interpretation/gao_decisions.py",
+        "interpretation/gao_decision_outcomes.json",
+    ),
     **{name: ("schemas/scorecard_tables.py", "sources/scorecards/common.py") for name in SCORECARD_TABLES},
     "bill_cosponsors": ("schemas/bill_tables.py", "sources/congress/bill_status.py"),
     "member_party_affiliations": ("schemas/legislator_tables.py", "sources/legislators.py"),
@@ -2147,6 +2228,7 @@ def test_a_typed_column_takes_only_its_own_python_value() -> None:
         "tags": ["x", "y"],
     }
     assert contract.checked(good) is good
+    assert contract.checked(good | {"tags": ["x", None, "x"]})["tags"] == ["x", None, "x"]
     nulls = dict.fromkeys(good)
     assert contract.checked(nulls) is nulls  # NULL is a value of every type; identity is key()'s check
     assert [contract.column_type(c) for c in columns] == list(COLUMN_TYPES[:1] + COLUMN_TYPES)
@@ -2164,7 +2246,6 @@ def test_a_typed_column_takes_only_its_own_python_value() -> None:
         ("moment", datetime(2026, 9, 26, tzinfo=timezone(timedelta(hours=-4)))),
         ("moment", "2026-09-26T00:00:00Z"),
         ("tags", ("x",)),
-        ("tags", ["x", None]),
     )
     for column, wrong in wrongs:
         with pytest.raises(TableContractError, match=f"column {column!r} is"):

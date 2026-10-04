@@ -118,8 +118,8 @@ def query_scope(
 
 
 def decimal_strings(value: Any) -> Any:
-    """Rewrite Decimal values as exact strings, recursively; other values pass through."""
-    if isinstance(value, Decimal):
+    """Preserve decimals and integers outside artifact JSON's safe range as exact strings."""
+    if isinstance(value, Decimal) or (type(value) is int and abs(value) > 2**53 - 1):
         return str(value)
     if isinstance(value, dict):
         return {key: decimal_strings(item) for key, item in value.items()}

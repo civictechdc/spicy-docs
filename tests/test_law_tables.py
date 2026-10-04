@@ -17,13 +17,16 @@ import pytest
 
 from spicy_docs.schemas.law_tables import (
     LAW_CODE_SECTIONS,
+    LAWS,
     STAT_CITE,
     TABLE3_RECORDS,
+    USC_PLACES,
     USLM_OUTCOMES,
     law_id,
     shape_law,
     shape_law_code_section,
     shape_table3_record,
+    usc_section_place,
 )
 from spicy_docs.schemas.tables import (
     DASH_SPELLINGS,
@@ -78,6 +81,30 @@ def test_the_statutes_at_large_citation_comes_from_the_uslm_meta_only_through_a_
     assert row["uslm_title"].startswith("Public Law 119–1:")
     assert row["uslm_processed_date"] == "2026-09-09"
     assert row["uslm_sha256"] == USLM_SHA256 and row["uslm_outcome"] == "captured"
+
+
+def test_the_last_statutes_page_is_the_last_page_marker_in_the_cited_volume():
+    """A pinpoint citation (140 Stat. 746) falls inside a law only if the law's last page is known; the PLAW states
+    every page it is printed on as ``<page identifier="/us/stat/140/746">``. P.L. 119-1 runs 139 Stat. 3-5."""
+    assert captured_row()["statutes_at_large_last_page"] == "5"
+    selection = PublicLawSelection(119, "public", 77)
+    uslm = validate_public_law_xml(
+        (FIXTURES / "uslm/plaw-119publ77.xml").read_bytes(),
+        selection=selection,
+        final_url=public_law_xml_locator(selection),
+    )
+    record = {"congress": 119}  # the list record's bill fields are not what this test reads
+    row = shape_law(record, {"number": "119-77", "type": "Public Law"}, uslm=uslm, uslm_outcome="captured")
+    assert (row["statutes_at_large_page"], row["statutes_at_large_last_page"]) == ("745", "746")
+    assert LAWS.columns[-1] == "statutes_at_large_last_page"
+
+
+def test_a_law_with_no_citation_or_no_marker_in_its_volume_has_no_last_page():
+    """A private law states no Statutes citation; a marker in another volume never ends a law."""
+    assert shape_law(LAW_RECORD, LAW_RECORD["laws"][0])["statutes_at_large_last_page"] is None
+    elsewhere = replace(USLM, page_identifiers=("/us/stat/140/9",))
+    row = shape_law(LAW_RECORD, LAW_RECORD["laws"][0], uslm=elsewhere, uslm_outcome="captured")
+    assert (row["statutes_at_large_cite"], row["statutes_at_large_last_page"]) == ("139 Stat. 3", None)
 
 
 def test_a_uslm_meta_for_another_law_never_fills_a_row():
@@ -187,6 +214,83 @@ def test_table3_records_rows_from_the_table_iii_page():
     assert row["status"] is None
 
 
+def test_both_classification_tables_key_the_bare_section_and_state_its_place():
+    """Table III prints the place inside the section (``1 nt``); the per-Congress table prints the bare section and
+    leads column 3 with it (``nt new``). Both rows key the bare section and name the place, so the two tables meet
+    on (title, key, place) instead of a note line meeting the section's own line."""
+    page = parse_table3_page((FIXTURES / "uscode/table3-111_226-head.htm").read_bytes(), key="111-226")
+    note = shape_table3_record(page.records[0], page=page, seq=0, observed_at=OBSERVED_AT)
+    assert (note["usc_section"], note["usc_section_key"], note["usc_place"]) == ("1 nt", "1", "note")
+    table = parse_classification_table(
+        (FIXTURES / "uscode/classification-tbl119pl_2nd-head.htm").read_bytes(), congress=119, session=2
+    )
+    line = shape_law_code_section(table.records[0], table=table, observed_at=OBSERVED_AT)
+    assert (line["usc_section"], line["action"], line["usc_section_key"], line["usc_place"]) == (
+        "5301",
+        "nt new",
+        "5301",
+        "note",
+    )
+    amended = shape_law_code_section(table.records[1], table=table, observed_at=OBSERVED_AT)
+    assert (amended["action"], amended["usc_place"]) == (None, "section")
+
+
+#: Every way the two tables print a place, from the published 119th-Congress rows (Table III: ``X nt`` 807,
+#: ``prec. X`` 210, ``nt. prec. X`` 100, ``X nts`` 4 of 2,983; laws generation c1ed486d, 2026-10-03) and from the
+#: whole Table III bulk file at 119-73 (the rarer spellings older acts print).
+TABLE3_PRINTED = [
+    ("668dd nt", ("668dd", "note")),
+    ("11 nts", ("11", "note")),
+    ("prec. 1071", ("1071", "preceding")),
+    ("nt. prec. 791", ("791", "note_preceding")),
+    ("4980D", ("4980d", "section")),
+    ("1396r–8", ("1396r-8", "section")),
+    ("1471h  nt", ("1471h", "note")),
+    ("prec.7101", ("7101", "preceding")),
+    ("nt prec. 3", ("3", "note_preceding")),
+    ("nts. prec. 1", ("1", "note_preceding")),
+    ("3901 nt prec.", ("3901", "note_preceding")),
+    ("3481 prec.", ("3481", "preceding")),
+    ("prec. 381 nt", ("381", "note_preceding")),
+]
+
+
+@pytest.mark.parametrize(("printed", "expected"), TABLE3_PRINTED, ids=[p for p, _ in TABLE3_PRINTED])
+def test_a_table_iii_section_gives_its_bare_key_and_its_place(printed, expected):
+    assert usc_section_place(printed) == expected
+
+
+@pytest.mark.parametrize(
+    ("action", "place"),
+    [
+        (None, "section"),
+        ("new", "section"),
+        ("repealed", "section"),
+        ("tr fr 14/548", "section"),
+        ("nt", "note"),
+        ("nt new", "note"),
+        ("nt [tbl]", "note"),
+        ("nts ed chg", "note"),
+        ("prec", "preceding"),
+        ("prec new", "preceding"),
+        ("nt prec new", "note_preceding"),
+        ("nts prec ed chg", "note_preceding"),
+    ],
+)
+def test_a_per_congress_line_reads_its_place_from_the_head_of_column_3(action, place):
+    assert usc_section_place("1181", action) == ("1181", place)
+    assert place in USC_PLACES
+
+
+@pytest.mark.parametrize(
+    "printed", [None, "13, 13a", "153, 153 nt", "137 to 137-2", "ch. 12A", "see 4881", "2254 Rules"]
+)
+def test_a_value_naming_no_single_section_has_no_key_and_no_place(printed):
+    """Older acts' Table III records print lists, ranges and chapters (12,094 of 317,590 bulk records at 119-73);
+    none names one section, so neither column is filled rather than keying the printed text."""
+    assert usc_section_place(printed) == (None, None)
+
+
 def test_the_section_key_folds_case_and_dashes_and_leaves_a_plain_number_alone():
     """``usc_section_key`` lower-cases a printed capital and folds a Unicode dash; a plain number is unchanged."""
     table = parse_classification_table(
@@ -263,14 +367,14 @@ PUBLISHED_TABLE3_RECORDS = (
 )
 
 
-def test_the_section_key_is_appended_last_so_published_files_still_merge():
-    """Both tables keep their published columns and identity, with ``usc_section_key`` appended after them.
+def test_the_section_key_and_place_are_appended_last_so_published_files_still_merge():
+    """Both tables keep their published columns and identity, with ``usc_section_key`` and ``usc_place`` after them.
 
     The host NULL-fills a column a prior Parquet file lacks, so appending is a backfill; moving a published column
     or the identity would not be.
     """
-    assert LAW_CODE_SECTIONS.columns == (*PUBLISHED_LAW_CODE_SECTIONS, "usc_section_key")
-    assert TABLE3_RECORDS.columns == (*PUBLISHED_TABLE3_RECORDS, "usc_section_key")
+    assert LAW_CODE_SECTIONS.columns == (*PUBLISHED_LAW_CODE_SECTIONS, "usc_section_key", "usc_place")
+    assert TABLE3_RECORDS.columns == (*PUBLISHED_TABLE3_RECORDS, "usc_section_key", "usc_place")
     assert LAW_CODE_SECTIONS.identity == ("congress", "session", "seq")
     assert TABLE3_RECORDS.identity == ("act_key", "seq")
 

@@ -56,11 +56,13 @@ from spicy_docs.schemas.document_citation_tables import (
     DOCUMENT_CITATIONS,
     HOUSE_ACTIVITY_REPORTS,
 )
+from spicy_docs.schemas.fec_candidate_history import FEC_CANDIDATE_HISTORY
 from spicy_docs.schemas.fec_committee_history import FEC_COMMITTEE_HISTORY
 from spicy_docs.schemas.federal_register import FEDERAL_REGISTER
+from spicy_docs.schemas.gao_decision_tables import GAO_DECISIONS
 from spicy_docs.schemas.gao_recommendation_tables import GAO_RECOMMENDATIONS
 from spicy_docs.schemas.hearing_bill_link_tables import HEARING_BILL_LINKS
-from spicy_docs.schemas.law_tables import LAW_CODE_SECTIONS, LAWS, TABLE3_RECORDS
+from spicy_docs.schemas.law_tables import LAW_CODE_SECTIONS, LAW_SECTIONS, LAWS, TABLE3_RECORDS
 from spicy_docs.schemas.legislator_tables import MEMBER_PARTY_AFFILIATIONS, MEMBER_TERMS, MEMBERS
 from spicy_docs.schemas.native_reference_rows import NATIVE_LEGAL_REFERENCE_READS, NATIVE_LEGAL_REFERENCES
 from spicy_docs.schemas.regulations import (
@@ -119,6 +121,7 @@ _REGISTERED: tuple[TableContract, ...] = (
     NOMINATIONS,
     # --- A8 laws and A9 rosters (law_tables, roster_tables) ---
     LAWS,
+    LAW_SECTIONS,
     LAW_CODE_SECTIONS,
     TABLE3_RECORDS,
     COMMITTEES,
@@ -152,11 +155,13 @@ _REGISTERED: tuple[TableContract, ...] = (
     FEDERAL_REGISTER,
     # The FEC committee master, one row per committee per cycle, from the bulk files.
     FEC_COMMITTEE_HISTORY,
+    FEC_CANDIDATE_HISTORY,
     # Literal U.S. Code and eCFR reference observations, and each complete read of an input that produced them.
     NATIVE_LEGAL_REFERENCES,
     NATIVE_LEGAL_REFERENCE_READS,
     # GAO's open recommendations, one row per recommendation per agency, kept once they close.
     GAO_RECOMMENDATIONS,
+    GAO_DECISIONS,
 )
 
 if len({contract.name for contract in _REGISTERED}) != len(_REGISTERED):
@@ -217,6 +222,7 @@ __all__ = [
     "HOUSE_COMMUNICATIONS",
     "LAWS",
     "LAW_CODE_SECTIONS",
+    "LAW_SECTIONS",
     "MEMBERS",
     "MEMBER_PARTY_AFFILIATIONS",
     "MEMBER_TERMS",

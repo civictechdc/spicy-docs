@@ -2,13 +2,19 @@
 
 from __future__ import annotations
 
-import re
 from dataclasses import dataclass
-from datetime import UTC, datetime
 from html.parser import HTMLParser
 from io import BytesIO
 from urllib.parse import urljoin, urlsplit
 from zipfile import ZipFile
+
+from spicy_docs.sources.gao.native import PUBLICATION_BLOCK_ID, parse_gao_product_page_response, publication_date
+
+#: The rule a host records beside what this module read: the page heading, the publication block's date
+#: (:func:`spicy_docs.sources.gao.native.publication_date`) and the Full Report link.  ``/2`` (2026-10-03) reads the
+#: unlabeled block date GAO's Bid Protest Annual Reports print and a page that states no topic; every value read
+#: under ``/1`` reads the same.
+PRODUCT_PAGE_METADATA_RULE = "gao-qualified-page-heading-publication-block/2"
 
 #: The label the product page gives its report PDF inside the full-reports group. All 47 product pages retained on
 #: 2026-08-22 (``_salvage-2026-08-28/spicysearch-output/gao-native-import-2026-08-22/pages/``) and the retained
@@ -59,7 +65,7 @@ class _PageMetadata(HTMLParser):
         if tag == "h1":
             self.in_title = True
             self.titles.append([])
-        if tag == "section" and attributes.get("id") == "block--post-title-info":
+        if tag == "section" and attributes.get("id") == PUBLICATION_BLOCK_ID:
             self.in_dates = True
         if tag == "section" and "full-reports-group" in classes:
             self.in_reports = True
@@ -92,7 +98,6 @@ class _PageMetadata(HTMLParser):
 def product_page_metadata(raw: bytes, product_id: str) -> GaoTargetMetadata:
     """Replay the provider-qualified product page, retaining its exact title and explicit date only."""
     from spicy_docs.sources.gao.files import REPORT_FILE_ROOT
-    from spicy_docs.sources.gao.native import parse_gao_product_page_response
 
     if len(raw) > 10 * 1024 * 1024:
         raise ValueError("GAO retained page ZIP exceeds its byte bound")
@@ -106,12 +111,7 @@ def product_page_metadata(raw: bytes, product_id: str) -> GaoTargetMetadata:
     fields.close()
     if len(fields.titles) != 1 or not (title := " ".join("".join(fields.titles[0]).split())):
         raise ValueError("GAO product page must state exactly one nonempty heading")
-    # The explicit Published label avoids dates belonging to linked videos or
-    # Publicly Released. Month-only text never supplies a day.
-    dates = re.findall(r"(?<!\w)Published: ([A-Z][a-z]{2} [0-9]{1,2}, [0-9]{4})\.", "".join(fields.dates))
-    if len(set(dates)) > 1:
-        raise ValueError("GAO product page states conflicting publication dates")
-    day = datetime.strptime(dates[0], "%b %d, %Y").replace(tzinfo=UTC).date().isoformat() if dates else None
+    day = publication_date("".join(fields.dates), product_id)
     product_url = parsed["results"][0]["canonicalUrl"]
     paths = {
         _asset_path(product_url, href)

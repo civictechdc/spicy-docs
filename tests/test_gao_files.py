@@ -77,7 +77,7 @@ def test_locators_keep_the_publisher_spelling_each_host_requires():
     assert gao_report_index_locator(PRODUCT) == INDEX_URL
 
 
-@pytest.mark.parametrize("product_id", ["GAO-26-107693", "gao-26-107693/", "", "gao_26_107693", "a" * 200])
+@pytest.mark.parametrize("product_id", ["GAO-26-107693", "gao-26-107693/", "", "gao_26_107693", "a" * 257])
 def test_report_files_are_selected_by_the_product_id_grammar(product_id):
     """Report files are selected only by a valid product ID."""
     with pytest.raises(GaoReportFileSourceError, match="product ID"):

@@ -1,0 +1,142 @@
+{
+ "source": "GAO's Month in Review and Annual Index, the retained walk of 2026-09-28 (~/Work/corpora/gao-listing-walk-2026-09-28/, receipts.jsonl sha256:4de2e534739f0264b698820efa72a9e3ed4364181d89fb512dac5822fce0d02f), re-read with sources.gao.month_in_review.read_listing_run: every decision labelled Bid Protest Decision released 2025-10-01 to 2026-09-30, its outcome sentence and how many decisions state it.",
+ "decisions": 264,
+ "statuses": [
+  [
+   "We deny the protest.",
+   152
+  ],
+  [
+   "We dismiss the protest.",
+   22
+  ],
+  [
+   "We deny the protest in part and dismiss it in part.",
+   21
+  ],
+  [
+   "We sustain the protest.",
+   10
+  ],
+  [
+   "We deny the request for reconsideration.",
+   8
+  ],
+  [
+   "We dismiss the request for reconsideration.",
+   6
+  ],
+  [
+   "We deny the protests.",
+   5
+  ],
+  [
+   "We dismiss the protest in part and deny it in part.",
+   5
+  ],
+  [
+   "We deny the protest in part and dismiss the protest in part.",
+   3
+  ],
+  [
+   "We deny the request.",
+   3
+  ],
+  [
+   "We sustain the protest in part and deny it in part.",
+   3
+  ],
+  [
+   "The protest is denied.",
+   2
+  ],
+  [
+   "We dismiss the protest because we do not review matters of contract administration.",
+   2
+  ],
+  [
+   "We grant the request in part and deny it in part.",
+   2
+  ],
+  [
+   "For the reasons discussed below, we dismiss the protests.",
+   1
+  ],
+  [
+   "We agree that modification of our remedy is appropriate here, and, therefore, grant the requests.",
+   1
+  ],
+  [
+   "We deny and dismiss the requests.",
+   1
+  ],
+  [
+   "We deny the protest and dismiss it in part.",
+   1
+  ],
+  [
+   "We deny the protest in part, and dismiss it in part.",
+   1
+  ],
+  [
+   "We deny the requests.",
+   1
+  ],
+  [
+   "We dismiss the protest as untimely.",
+   1
+  ],
+  [
+   "We dismiss the protest because it fails to state legally or factually sufficient bases of protest.",
+   1
+  ],
+  [
+   "We dismiss the protest because it raises a matter of contract administration that we do not consider as part of our bid protest function.",
+   1
+  ],
+  [
+   "We dismiss the protest because it, in effect, challenges the Small Business Administration's (SBA) determination of the protester's size status, which is outside of our bid protest jurisdiction.",
+   1
+  ],
+  [
+   "We dismiss the protest because the protester is not an interested party to challenge the award of the contract.",
+   1
+  ],
+  [
+   "We dismiss the protest because, as filed with our Office, it does not establish a valid basis for challenging the agency's action.",
+   1
+  ],
+  [
+   "We dismiss the protest in part and deny the protest in part.",
+   1
+  ],
+  [
+   "We dismiss the protests.",
+   1
+  ],
+  [
+   "We dismiss the request as untimely filed.",
+   1
+  ],
+  [
+   "We dismiss the request for reconsideration because it raises arguments the protester could have raised, but did not, during the original protest.",
+   1
+  ],
+  [
+   "We dismiss the request in part and deny it in part.",
+   1
+  ],
+  [
+   "We dismiss the request.",
+   1
+  ],
+  [
+   "We sustain the protest in part and deny the protest in part.",
+   1
+  ],
+  [
+   "We sustain the protests.",
+   1
+  ]
+ ]
+}

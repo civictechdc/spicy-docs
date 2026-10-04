@@ -14,18 +14,17 @@ import json
 import re
 from collections.abc import Callable, Iterable, Mapping
 from dataclasses import dataclass, field
-from datetime import date, datetime, timedelta
 from types import MappingProxyType
 from typing import overload
 
 #: One published row of an untyped contract: the contract's columns, each already a string or NULL.
 type Row = dict[str, str | None]
 
-#: The column types a contract can declare, spelled as DocSpec's table profiles spell them, so an admitted footer is
-#: checked against a contract with no mapping table in between. VARCHAR is the default and is never spelled in a
+#: Primitive type names and the legacy string-list spelling. The stdlib native_types grammar also accepts
+#: recursively nested lists/structures and exact DECIMAL types. VARCHAR is the default and is never spelled in a
 #: contract's ``types``, so an untyped contract is exactly what it was before types existed. Each type admits one Python
-#: value in :meth:`TableContract.checked`, and ``None`` is NULL for every type. A list is a list of strings only: JSON
-#: text stays VARCHAR under a ``*_json`` name.
+#: value in :meth:`TableContract.checked`, and ``None`` is NULL for every type. Native lists and structures preserve
+#: order, repetitions and null members. Decimal values never pass through binary floats.
 VARCHAR = "VARCHAR"
 BOOLEAN = "BOOLEAN"
 INTEGER = "INTEGER"
@@ -37,32 +36,11 @@ TIMESTAMPTZ = "TIMESTAMPTZ"
 VARCHAR_LIST = "VARCHAR[]"
 COLUMN_TYPES = (VARCHAR, BOOLEAN, INTEGER, BIGINT, DOUBLE, DATE, TIMESTAMP, TIMESTAMPTZ, VARCHAR_LIST)
 
-_INTEGER_BITS = {INTEGER: 32, BIGINT: 64}
-
 
 def _is_value_of(column_type: str, value: object) -> bool:
-    """Whether ``value`` is a non-NULL value of ``column_type``.
+    from .native_types import is_value_of
 
-    INTEGER and BIGINT take an int (never a bool) within 32 or 64 signed bits; DOUBLE a float; DATE a date that is not
-    a datetime; TIMESTAMP a naive datetime; TIMESTAMPTZ a datetime at offset zero (published as microseconds UTC);
-    ``VARCHAR[]`` a list of str.
-    """
-    if column_type == VARCHAR:
-        return isinstance(value, str)
-    if column_type == BOOLEAN:
-        return isinstance(value, bool)
-    if column_type in _INTEGER_BITS:
-        bound = 1 << (_INTEGER_BITS[column_type] - 1)
-        return isinstance(value, int) and not isinstance(value, bool) and -bound <= value < bound
-    if column_type == DOUBLE:
-        return isinstance(value, float)
-    if column_type == DATE:
-        return isinstance(value, date) and not isinstance(value, datetime)
-    if column_type == TIMESTAMP:
-        return isinstance(value, datetime) and value.tzinfo is None
-    if column_type == TIMESTAMPTZ:
-        return isinstance(value, datetime) and value.utcoffset() == timedelta(0)
-    return isinstance(value, list) and all(isinstance(item, str) for item in value)
+    return is_value_of(column_type, value)
 
 
 #: The separator a joined column uses.  ASCII unit separator, not a comma: a
@@ -310,7 +288,15 @@ class TableContract:
         for column, column_type in self.types.items():
             if column not in seen:
                 raise TableContractError(f"{self.name}: typed column {column!r} is not a column")
-            if column_type not in COLUMN_TYPES or column_type == VARCHAR:
+            from .native_types import parse_type
+
+            try:
+                parse_type(column_type)
+            except (ValueError, TypeError) as exc:
+                raise TableContractError(
+                    f"{self.name}: type must be one of the native table types, not {column_type!r}"
+                ) from exc
+            if column_type == VARCHAR:
                 raise TableContractError(
                     f"{self.name}: column {column!r} type must be one of {COLUMN_TYPES[1:]}, not {column_type!r}"
                 )
