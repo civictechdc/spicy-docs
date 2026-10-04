@@ -75,6 +75,8 @@ docs/sources/scorecards-aauw.md	AAUW Action Fund	doc
 docs/sources/scorecards-acec.md	ACEC congressional scorecards	doc
 docs/sources/scorecards-aclu.md	ACLU congressional scorecards	doc
 docs/sources/scorecards-ada.md	Americans for Democratic Action	doc
+docs/sources/scorecards-afge-pdf.md	AFGE annual congressional voting records	doc
+docs/sources/scorecards-afge.md	AFGE federal voting records	doc
 docs/sources/scorecards-afscme.md	AFSCME legislative scorecard reader	doc
 docs/sources/scorecards-american-energy-alliance.md	American Energy Alliance scorecard	doc
 docs/sources/scorecards-api-readers.md	AFP and IJM public scorecard readers	doc
@@ -118,6 +120,7 @@ docs/sources/scorecards-nrf.md	National Retail Federation federal scorecard	doc
 docs/sources/scorecards-ntu-historical.md	NTU historical HTML renditions	doc
 docs/sources/scorecards-ntu.md	National Taxpayers Union scorecards	doc
 docs/sources/scorecards-numbersusa.md	NumbersUSA congressional gradecards	doc
+docs/sources/scorecards-peace-action.md	Peace Action native scorecards	doc
 docs/sources/scorecards-planned-parenthood-current.md	Planned Parenthood current cumulative profile rendition	doc
 docs/sources/scorecards-planned-parenthood.md	Planned Parenthood Action Fund congressional scorecards	doc
 docs/sources/scorecards-sba-profiles.md	SBA's native profile term catalog	doc
@@ -456,6 +459,8 @@ src/spicy_docs/sources/scorecards/aauw.py	AAUW Action Fund's complete 118th voti
 src/spicy_docs/sources/scorecards/acec.py	ACEC's complete source-defined 116th Congress four-document scorecard.	src
 src/spicy_docs/sources/scorecards/aclu.py	ACLU's original federal scorecard HTML bootstrap and publisher display rules.	src
 src/spicy_docs/sources/scorecards/ada.py	Americans for Democratic Action's complete source-defined 2023 voting record.	src
+src/spicy_docs/sources/scorecards/afge.py	AFGE's original 2025 HTML explanations and complete reviewed PDF score grids.	src
+src/spicy_docs/sources/scorecards/afge_pdf.py	Named AFGE annual PDFs, from reviewed complete native and semantic facts.	src
 src/spicy_docs/sources/scorecards/afl_cio.py	AFL-CIO's official 2025 workbooks and publisher item pages.	src
 src/spicy_docs/sources/scorecards/afp.py	Americans for Prosperity's current federal scorecard; original public API literals.	src
 src/spicy_docs/sources/scorecards/afscme.py	AFSCME's original app data, read as literals without executing JavaScript.	src
@@ -510,6 +515,7 @@ src/spicy_docs/sources/scorecards/ntu.py	NTU's qualified 2025 federal PDF, publi
 src/spicy_docs/sources/scorecards/ntu_historical.py	NTU's original historical HTML ratings and separately published weighted vote lists.	src
 src/spicy_docs/sources/scorecards/numbersusa.py	NumbersUSA's original JSON gradecards, with nested category and action observations.	src
 src/spicy_docs/sources/scorecards/pdf_observations.py	Consume retained Docling page observations; never select or implement an OCR engine.	src
+src/spicy_docs/sources/scorecards/peace_action.py	Peace Action's native WordPress score fields and complete annual vote records.	src
 src/spicy_docs/sources/scorecards/planned_parenthood.py	PPFA's publisher-linked VoterVoice federal edition and scoring arrays.	src
 src/spicy_docs/sources/scorecards/planned_parenthood_current.py	PPFA current-office cumulative percentages and their native profile history.	src
 src/spicy_docs/sources/scorecards/qualified_observations.py	Private retention of reviewed PDF facts, independent of their semantic schema.	src
@@ -797,6 +803,8 @@ tests/test_scorecards_acec.py	Mixed native actions, repeated surname occurrences
 tests/test_scorecards_aclu.py	Synthetic source fixtures exercise ACLU fidelity, completeness and refusal boundaries.	test
 tests/test_scorecards_ada.py	Literal blank/zero-score rows, exact rolls and source nomination references.	test
 tests/test_scorecards_adapters.py	Synthetic publisher layouts prove refusal and identity behavior, not live coverage.	test
+tests/test_scorecards_afge.py	AFGE source contexts, compound actions and complete-rendition refusal.	test
+tests/test_scorecards_afge_pdf.py	Annual AFGE literal scores, native conflicts and complete-source refusals.	test
 tests/test_scorecards_afp.py	Synthetic plugin responses; live publisher bodies remain in the private corpus.	test
 tests/test_scorecards_afscme.py	Synthetic literal app fixtures and source snapshot refusal checks.	test
 tests/test_scorecards_ajp_action.py	Workbook source fidelity, full populations and refusal tests using synthetic cells.	test
@@ -847,6 +855,7 @@ tests/test_scorecards_ntu.py	Synthetic original-source tables; publisher bytes a
 tests/test_scorecards_ntu_historical.py	Named native HTML scopes, literal exclusions and count conflicts; source drift refuses updates.	test
 tests/test_scorecards_numbersusa.py	Synthetic original-API shapes; complete live captures stay in the private corpus.	test
 tests/test_scorecards_pdf.py	Synthetic structured PDF observations: completeness, provenance and refusal boundaries.	test
+tests/test_scorecards_peace_action.py	Peace Action's native arrays, query cohorts and contradictory membership.	test
 tests/test_scorecards_planned_parenthood.py	Synthetic publisher shapes prove distinct Congress ratings and action archives.	test
 tests/test_scorecards_planned_parenthood_current.py	Current profile scope retains native office percentages, nulls and source grids.	test
 tests/test_scorecards_qualified_observations.py	Reviewed PDF facts require exact input pins and private retention.	test
