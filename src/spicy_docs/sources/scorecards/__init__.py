@@ -112,6 +112,7 @@ ADAPTER_PUBLISHERS = {
         "radical_middle",
         "national_farmers_union",
         "sace_action",
+        "reproductive_freedom",
     )
 }
 ADAPTERS = tuple(ADAPTER_PUBLISHERS)

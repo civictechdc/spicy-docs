@@ -31,6 +31,7 @@ from spicy_docs.sources.scorecards import ADAPTER_PUBLISHERS, get_adapter
         ("radical_middle", "radical_middle"),
         ("national_farmers_union", "national_farmers_union"),
         ("sace_action", "sace_action"),
+        ("reproductive_freedom", "reproductive_freedom"),
     ],
 )
 def test_named_rendition_selects_its_reader_without_creating_another_publisher(adapter, publisher):

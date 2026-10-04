@@ -1,0 +1,347 @@
+{
+  "format_version": "rffa-qualified-original-pdf/1",
+  "edition_key": "2025",
+  "source": {
+    "url": "https://reproductivefreedomforall.org/synthetic.pdf",
+    "sha256": "6a94657fc10de8ee12d3f3a7b73cd4a9c2ad2587235ce24d26fbbd1f4356eed7",
+    "page_count": 1
+  },
+  "front": {
+    "record": {
+      "title_text": "2025 CONGRESSIONAL RECORD ON REPRODUCTIVE FREEDOM",
+      "publisher_name_text": "REPRODUCTIVE FREEDOM FOR ALL",
+      "year_text": "2025",
+      "congress_text": "119TH CONGRESS",
+      "session_text": "1ST SESSION",
+      "legend": {
+        "+": "vote for reproductive freedom",
+        "-": "vote against reproductive freedom",
+        "P": "present",
+        "A": "absent",
+        "I": "ineligible",
+        "L": "leader changed vote to reserve the right to file a motion to reconsider",
+        "n/a": "total score not applicable",
+        "dec": "deceased prior to last scored vote",
+        "res": "resigned prior to last scored vote"
+      },
+      "party_legend": [
+        {
+          "party_text": "DEMOCRATS",
+          "presentation_text": "All capitals"
+        },
+        {
+          "party_text": "Republicans",
+          "presentation_text": "Initial capitals"
+        },
+        {
+          "party_text": "Independents",
+          "presentation_text": "Italics"
+        }
+      ],
+      "score_methodology_text": "Total score may reflect past vote or confirmed position on issue."
+    },
+    "evidence": {
+      "physical_pages": [
+        1
+      ],
+      "outcome_file": "synthetic-outcome.json",
+      "outcome_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "schema_version": "rffa-pdf-semantic-facts/1"
+    }
+  },
+  "members": [
+    {
+      "record": {
+        "chamber_text": "House",
+        "state_text": "EXAMPLE STATE",
+        "district_text": "1",
+        "member_name_text": "EXAMPLE ALPHA",
+        "party_text": "DEMOCRATS",
+        "value_text": "100",
+        "item_results": [
+          {
+            "item_number_text": "1",
+            "result_text": "+"
+          },
+          {
+            "item_number_text": "2",
+            "result_text": "+"
+          }
+        ]
+      },
+      "evidence": {
+        "physical_pages": [
+          1
+        ],
+        "outcome_file": "synthetic-outcome.json",
+        "outcome_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "schema_version": "rffa-pdf-semantic-facts/1"
+      },
+      "corrective_evidence": [],
+      "native_name_fonts": [
+        "OriginalFont"
+      ],
+      "party_style_observation": null,
+      "source_designation_text": null
+    },
+    {
+      "record": {
+        "chamber_text": "House",
+        "state_text": "EXAMPLE STATE",
+        "district_text": "2",
+        "member_name_text": "VACANT",
+        "party_text": null,
+        "value_text": null,
+        "item_results": [
+          {
+            "item_number_text": "1",
+            "result_text": null
+          },
+          {
+            "item_number_text": "2",
+            "result_text": null
+          }
+        ]
+      },
+      "evidence": {
+        "physical_pages": [
+          1
+        ],
+        "outcome_file": "synthetic-outcome.json",
+        "outcome_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "schema_version": "rffa-pdf-semantic-facts/1"
+      },
+      "corrective_evidence": [],
+      "native_name_fonts": [
+        "OriginalFont"
+      ],
+      "party_style_observation": null,
+      "source_designation_text": "VACANT"
+    },
+    {
+      "record": {
+        "chamber_text": "House",
+        "state_text": "EXAMPLE STATE",
+        "district_text": "AL",
+        "member_name_text": "JO McCASE",
+        "party_text": null,
+        "value_text": "75",
+        "item_results": [
+          {
+            "item_number_text": "1",
+            "result_text": "+"
+          },
+          {
+            "item_number_text": "2",
+            "result_text": "A"
+          }
+        ]
+      },
+      "evidence": {
+        "physical_pages": [
+          1
+        ],
+        "outcome_file": "synthetic-outcome.json",
+        "outcome_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "schema_version": "rffa-pdf-semantic-facts/1"
+      },
+      "corrective_evidence": [],
+      "native_name_fonts": [
+        "OriginalFont"
+      ],
+      "party_style_observation": {
+        "observed_model_party_text": "DEMOCRATS",
+        "source_name_fonts": [
+          "OriginalFont"
+        ],
+        "source_name_text": "JO McCASE",
+        "disposition": "ambiguous source presentation"
+      },
+      "source_designation_text": null
+    },
+    {
+      "record": {
+        "chamber_text": "Senate",
+        "state_text": "OTHER STATE",
+        "district_text": null,
+        "member_name_text": "Example Beta",
+        "party_text": "Republicans",
+        "value_text": "0",
+        "item_results": [
+          {
+            "item_number_text": "1",
+            "result_text": "-"
+          },
+          {
+            "item_number_text": "2",
+            "result_text": "P"
+          },
+          {
+            "item_number_text": "3",
+            "result_text": "L"
+          }
+        ]
+      },
+      "evidence": {
+        "physical_pages": [
+          1
+        ],
+        "outcome_file": "synthetic-outcome.json",
+        "outcome_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "schema_version": "rffa-pdf-semantic-facts/1"
+      },
+      "corrective_evidence": [],
+      "native_name_fonts": [
+        "OriginalFont"
+      ],
+      "party_style_observation": null,
+      "source_designation_text": null
+    }
+  ],
+  "items": [
+    {
+      "record": {
+        "chamber_text": "House",
+        "item_number_text": "1",
+        "title_text": "Fictional source item 1",
+        "date_text": "1/22/25",
+        "publisher_position_text": "A vote for reproductive freedom (+) was against confirmation (1/22/25).",
+        "action_label_text": "Vote to confirm",
+        "bill_citations": [
+          "H.R.1.",
+          "H.R. 1"
+        ],
+        "amendment_citations": [],
+        "source_native_text": "Synthetic private paragraph",
+        "source_model_item": {}
+      },
+      "evidence": {
+        "physical_pages": [
+          1
+        ],
+        "outcome_file": "synthetic-outcome.json",
+        "outcome_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "schema_version": "rffa-pdf-semantic-facts/1"
+      }
+    },
+    {
+      "record": {
+        "chamber_text": "House",
+        "item_number_text": "2",
+        "title_text": "Fictional source item 2",
+        "date_text": "1/22/25",
+        "publisher_position_text": "A vote for reproductive freedom (+) was against confirmation (1/22/25).",
+        "action_label_text": "Vote to confirm",
+        "bill_citations": [
+          "H.R.1.",
+          "H.R. 1"
+        ],
+        "amendment_citations": [],
+        "source_native_text": "Synthetic private paragraph",
+        "source_model_item": {}
+      },
+      "evidence": {
+        "physical_pages": [
+          1
+        ],
+        "outcome_file": "synthetic-outcome.json",
+        "outcome_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "schema_version": "rffa-pdf-semantic-facts/1"
+      }
+    },
+    {
+      "record": {
+        "chamber_text": "Senate",
+        "item_number_text": "1",
+        "title_text": "Fictional source item 1",
+        "date_text": "1/22/25",
+        "publisher_position_text": "A vote for reproductive freedom (+) was against confirmation (1/22/25).",
+        "action_label_text": "Vote to confirm",
+        "bill_citations": [],
+        "amendment_citations": [],
+        "source_native_text": "Synthetic private paragraph",
+        "source_model_item": {}
+      },
+      "evidence": {
+        "physical_pages": [
+          1
+        ],
+        "outcome_file": "synthetic-outcome.json",
+        "outcome_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "schema_version": "rffa-pdf-semantic-facts/1"
+      }
+    },
+    {
+      "record": {
+        "chamber_text": "Senate",
+        "item_number_text": "2",
+        "title_text": "Fictional source item 2",
+        "date_text": "1/22/25",
+        "publisher_position_text": "A vote for reproductive freedom (+) was against confirmation (1/22/25).",
+        "action_label_text": "Vote to confirm",
+        "bill_citations": [],
+        "amendment_citations": [],
+        "source_native_text": "Synthetic private paragraph",
+        "source_model_item": {}
+      },
+      "evidence": {
+        "physical_pages": [
+          1
+        ],
+        "outcome_file": "synthetic-outcome.json",
+        "outcome_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "schema_version": "rffa-pdf-semantic-facts/1"
+      }
+    },
+    {
+      "record": {
+        "chamber_text": "Senate",
+        "item_number_text": "3",
+        "title_text": "Fictional source item 3",
+        "date_text": "1/22/25",
+        "publisher_position_text": "A vote for reproductive freedom (+) was against confirmation (1/22/25).",
+        "action_label_text": "Vote to confirm",
+        "bill_citations": [],
+        "amendment_citations": [],
+        "source_native_text": "Synthetic private paragraph",
+        "source_model_item": {}
+      },
+      "evidence": {
+        "physical_pages": [
+          1
+        ],
+        "outcome_file": "synthetic-outcome.json",
+        "outcome_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "schema_version": "rffa-pdf-semantic-facts/1"
+      }
+    }
+  ],
+  "member_counts": {
+    "House": 3,
+    "Senate": 1
+  },
+  "members_by_page": {
+    "1": 4
+  },
+  "glyph_counts": {
+    "+": 3,
+    "A": 1,
+    "-": 1,
+    "P": 1,
+    "L": 1,
+    "source-blank": 2
+  },
+  "item_ids": {
+    "House": [
+      "1",
+      "2"
+    ],
+    "Senate": [
+      "1",
+      "2",
+      "3"
+    ]
+  },
+  "source_layers_observations": [],
+  "uncertainties": []
+}

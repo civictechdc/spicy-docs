@@ -48,6 +48,11 @@ The selected readers are implemented for the explicit scopes below. Broader
 archives and newly discovered publishers are outside these implementations.
 Their presence in the source census does not establish reader support.
 
+The [Reproductive Freedom for All reader](scorecards-reproductive-freedom.md)
+accepts the reviewed 2024 and 2025 annual originals through the shared PDF
+validation and private observation retention. Earlier archive editions remain
+separate qualification work.
+
 | Adapter | Explicit source layout | Completeness witness and remaining limits |
 | --- | --- | --- |
 | `lcv` | 2025 HTML and CSV | Both chamber catalogs match between HTML and CSV; every listed item HTML and CSV has identical source member URLs and literal result codes. CSV score strings remain authoritative (`0`, `na`, or blank); HTML `0%` and `N/A` are corroboration. The item CSV's `Year` remains literal in `item_date_text`; its `Congress` label supplies chamber, not Congress number. Annual/lifetime calculation paragraphs retain partial methodology scope. |
