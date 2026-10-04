@@ -18,6 +18,7 @@ from spicy_docs.sources.scorecards import ADAPTER_PUBLISHERS, get_adapter
         ("nam", "nam"),
         ("sba_profiles", "sba"),
         ("ila_catalogue", "ila"),
+        ("awi", "animal_welfare_institute"),
     ],
 )
 def test_named_rendition_selects_its_reader_without_creating_another_publisher(adapter, publisher):

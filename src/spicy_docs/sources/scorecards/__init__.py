@@ -29,6 +29,7 @@ ADAPTER_PUBLISHERS = {
         "niac_action_historical": "niac_action",
         "sba_profiles": "sba",
         "ila_catalogue": "ila",
+        "awi": "animal_welfare_institute",
         "new_american_roster": "new_american",
     }.get(name, name)
     for name in (
@@ -91,6 +92,7 @@ ADAPTER_PUBLISHERS = {
         "nam",
         "sba_profiles",
         "ila_catalogue",
+        "awi",
     )
 }
 ADAPTERS = tuple(ADAPTER_PUBLISHERS)
