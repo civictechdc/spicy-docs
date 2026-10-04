@@ -71,6 +71,7 @@ ADAPTER_PUBLISHERS = {
         "us_chamber_archive",
         "us_chamber_2019",
         "network",
+        "nrf",
     )
 }
 ADAPTERS = tuple(ADAPTER_PUBLISHERS)
