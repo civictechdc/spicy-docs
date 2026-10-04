@@ -9,7 +9,7 @@ from io import BytesIO
 from pathlib import Path
 from urllib.parse import parse_qs, urlsplit
 from uuid import uuid4
-from zipfile import ZipFile
+from zipfile import ZipFile, ZipInfo
 
 import pytest
 
@@ -68,13 +68,15 @@ def workbook(changes=None):
     }
     cells.update(changes or {})
     buffer = BytesIO()
+    # ZipInfo's fixed 1980 timestamp keeps every build byte-identical; a bare
+    # name stamps the clock, and the reader's reread compares bytes.
     with ZipFile(buffer, "w") as archive:
         archive.writestr(
-            "xl/workbook.xml",
+            ZipInfo("xl/workbook.xml"),
             '<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets><sheet name="Sheet1" sheetId="1" r:id="r1"/></sheets></workbook>',
         )
         archive.writestr(
-            "xl/_rels/workbook.xml.rels",
+            ZipInfo("xl/_rels/workbook.xml.rels"),
             '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="r1" Target="worksheets/sheet1.xml"/></Relationships>',
         )
         source = "".join(
@@ -83,7 +85,7 @@ def workbook(changes=None):
             if value is not None
         )
         archive.writestr(
-            "xl/worksheets/sheet1.xml",
+            ZipInfo("xl/worksheets/sheet1.xml"),
             '<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetData><row r="1">'
             + source
             + '</row><row r="1000"><c r="A1000"/></row></sheetData></worksheet>',
