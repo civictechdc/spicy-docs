@@ -188,6 +188,19 @@ def test_a_teaser_gao_did_not_shape_as_a_product_teaser_refuses(old, new, messag
         page(0, body=PAGES[0].replace(old, new, 1))
 
 
+def test_gaos_newer_theme_prints_the_pages_own_node_as_an_article_which_is_no_teaser():
+    """By 2026-10-04 GAO printed the node wrapping the view as an ``article`` (a ``div`` on 2026-09-29)."""
+    body = (FIXTURES / "page-0-2026-10-04.html").read_bytes()
+    own = b'<article class="node node--type-page node--view-mode-full">'
+    assert own in body and own not in PAGES[0]
+    listed = parse_major_rule_page(body, page_index=0)
+    assert listed.last_page_index is None
+    assert [entry.product_number for entry in listed.entries][:2] == ["B-338762", "B-338659"]
+    stray = body.replace(own, b'<article class="node node--type-product node--view-mode-full">', 1)
+    with pytest.raises(GaoListingSourceError, match="outside the listing's view"):
+        parse_major_rule_page(stray, page_index=0)
+
+
 def test_a_pager_past_the_bound_refuses():
     """A "Load More" whose next page lies past ``max_last_page_index`` is refused rather than walked."""
     with pytest.raises(GaoListingSourceError, match="runs past page index 1"):

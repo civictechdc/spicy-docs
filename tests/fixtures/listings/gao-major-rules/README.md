@@ -1,6 +1,6 @@
 # GAO Congressional Review Act "Reports on Major Rules" fixtures
 
-Captured 2026-09-29 through Zyte (`httpResponseBody`, the publisher's own bytes)
+Captured 2026-09-29 (one page on 2026-10-04) through Zyte (`httpResponseBody`, the publisher's own bytes)
 because `www.gao.gov` refuses plain clients. These U.S. government pages are
 public domain. Every file is the complete, unchanged response body, so the
 parser meets the whole page, including the navigation, the search form and the
@@ -16,6 +16,7 @@ establish coverage or continuing live availability.
 | `page-363.html` | [/legal/congressional-review-act/reports-on-major-rules?page=%2C363](https://www.gao.gov/legal/congressional-review-act/reports-on-major-rules?page=%2C363) | 2026-09-29T03:17:06Z | 85,549 | `c96e9a05d4fbea2b88622bc45f811609e5450e600867b2e2b3cb91cc0d981f5d` | `cfdb666e26e45e4c1217759ed53ac9e4` |
 | `page-364.html` | [/legal/congressional-review-act/reports-on-major-rules?page=%2C364](https://www.gao.gov/legal/congressional-review-act/reports-on-major-rules?page=%2C364) | 2026-09-29T03:16:46Z | 83,932 | `c331193447f1a6766c6414323e548a35c68d56ef7abffca84ab4573f78b08f51` | `aa86326f6180cc67598462fc7ccd0f14` |
 | `page-440.html` | [/legal/congressional-review-act/reports-on-major-rules?page=%2C440](https://www.gao.gov/legal/congressional-review-act/reports-on-major-rules?page=%2C440) | 2026-09-29T03:15:07Z | 77,804 | `1d58f182a882c5594dfcca7fb8a14df5b3f82728911657c7ab396c4077656124` | `9c3b6e78a2296b06acb2c277cb1d0e5d` |
+| `page-0-2026-10-04.html` | [/legal/congressional-review-act/reports-on-major-rules](https://www.gao.gov/legal/congressional-review-act/reports-on-major-rules) | 2026-10-04T20:03:06Z | 85,518 | `1be1e9226facc0eda7ffc096a7c2a5f1cba6c4207ae23ffc0f916764ccec29bf` | `e10c712f4070436220939454a9b694b8` |
 
 `page-0.html` and `page-1.html` are the listing's first two pages: six
 B-numbered reports each, a "Load More" link to the next page, and on page 1
@@ -27,6 +28,10 @@ GAO-01- reports (November 2000), B-286338 (a 2000 legal opinion), audit-review
 letters numbered AIMD- and GGD-, and OGC-99-12, the one 1998 major-rule report
 the listing holds; `page-364.html` has five teasers and no "Load More".
 `page-440.html` is a page past the end: status 200, no view at all.
+`page-0-2026-10-04.html` is page 0 again, from the walk of 2026-10-04: GAO's
+theme now prints the node wrapping the view as an `article`, where 2026-09-29
+printed a `div`; the reader's first version refused it as a teaser outside the
+view (the walk's first receipt, `walk-2026-10-04/receipts.jsonl`).
 
 The walk tests serve pages 362-364 as a whole three-page listing, pages 0-2.
 Only what names the page index changes: the search form's `action` and the

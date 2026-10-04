@@ -8,9 +8,9 @@ More" link on every page but the last, no total and no last-page link. A page pa
 at all, so only a page with teasers and no "Load More" ends the listing. Each teaser states the product link, the
 title (GAO's heading, ``Agency: Rule``), the product number and GAO's issue date ("Published"); nothing else.
 
-It is the one GAO listing that reaches back before 2009: GAO-numbered reports from October 2000 on (``GAO-01-...R``),
+It is the one GAO listing that reaches back before 2009: GAO-numbered reports from November 2000 on (``GAO-01-...R``),
 and of the OGC-numbered ones before that only OGC-99-12. Its tail also lists GAO products that are not major-rule
-reports, and one legal opinion, so the number decides what a listed page is (:data:`KINDS`). A report the Month in
+reports, and two legal opinions, so the number decides what a listed page is (:data:`KINDS`). A report the Month in
 Review lists too is one product, its row first: :func:`merge_with_month_in_review` states the precedence.
 
 ``www.gao.gov`` refuses plain clients, so pages come through Zyte, walked by ``listing.py``: one worker, one request
@@ -47,30 +47,34 @@ from spicy_docs.sources.gao.listing import (
     write_items,
 )
 from spicy_docs.sources.gao.month_in_review import MAJOR_RULE_REPORT, GaoListedProduct
-from spicy_docs.sources.gao.native import GaoProductSourceError, gao_product_url
+from spicy_docs.sources.gao.native import GaoProductSourceError, gao_product_id
 
 LISTING_URL: Final = "https://www.gao.gov/legal/congressional-review-act/reports-on-major-rules"
 _PATH: Final = "/legal/congressional-review-act/reports-on-major-rules"
 #: The walk's receipt key for the one scope this listing has.
 SCOPE_KEY: Final = "reports-on-major-rules"
-#: The last page was index 364 on 2026-09-29 (2,189 teasers); a deeper pager is refused rather than walked.
+#: The last page was index 364 on 2026-09-29 and 2026-10-04 (2,189 teasers); a deeper pager is refused, not walked.
 DEFAULT_MAX_LAST_PAGE_INDEX: Final = 999
 _TITLE: Final = "Reports on Major Rules | U.S. GAO"
 _LABEL: Final = "GAO major-rule listing page"
 #: The listing's own view; its search form's ``action`` echoes the query the page answered.
 _VIEW_CLASS: Final = "view--products--block-17"
 _FORM_ID: Final = "major-rules-search-auto-form"
+#: The page's own node, which wraps the view. GAO's theme printed it as a ``div`` on 2026-09-29 and as an ``article``
+#: by 2026-10-03 (the decision pages captured that day, and this listing on 2026-10-04); as an ``article`` it is the
+#: page, not a teaser, and any other ``article`` outside the view still refuses.
+_PAGE_NODE: Final = frozenset({"node--type-page", "node--view-mode-full"})
 _FIELD_CLASSES: Final = {
     "field--name-field-product-number": "number",
     "field--name-field-issue-date": "published",
 }
 #: A listed page's kind, from its number: the listing names no label, and its tail holds GAO products that are not
 #: major-rule reports, so the number decides, as in the Month in Review.
-#: ``report``: a number GAO gave major-rule reports, ``GAO-`` (October 2000 to February 2017) or ``OGC-``, the
-#: General Counsel's, whose office writes them (before October 2000). A product, on this listing's word.
+#: ``report``: a number GAO gave major-rule reports, ``GAO-`` (November 2000 to February 2017) or ``OGC-``, the
+#: General Counsel's, whose office writes them (before then). A product, on this listing's word.
 REPORT: Final = "report"
 #: ``b-numbered``: a major-rule report from April 2017 by the Month in Review's label, which decides, or a legal
-#: decision (B-286338, a 2000 opinion on whether a charter initiative is a rule). Not a product on this listing's word.
+#: decision (B-286338 and B-287557, 2000-2001 opinions on whether an action is a rule). Not a product on this listing's word.
 B_NUMBERED: Final = "b-numbered"
 #: ``other``: another division's number (``AIMD-``, ``GGD-``) or none, a GAO product this listing shows that is no
 #: major-rule report (reviews of federally chartered corporations' audits, a report about major rules). Kept apart.
@@ -184,6 +188,8 @@ class _MajorRuleHtml(HTMLParser):
             self._teaser_start(tag, attributes, classes)
         elif tag == "article":
             if not self._view_divs:
+                if _PAGE_NODE <= classes:
+                    return
                 raise GaoListingSourceError(f"{_LABEL} lists a teaser outside the listing's view")
             if not {"node--type-product", "node--view-mode-teaser-title"} <= classes:
                 raise GaoListingSourceError(f"{_LABEL} lists a teaser that is not a product")
@@ -261,7 +267,7 @@ def _entry(position: int, teaser: dict) -> GaoMajorRuleEntry:
     link = links[0]
     slug = unquote(link.removeprefix("/products/"))
     try:
-        gao_product_url(slug)
+        gao_product_id(slug)
     except GaoProductSourceError as error:
         raise GaoListingSourceError(f"{_LABEL} teaser {position} names no product id") from error
     number = listing_text(fields.get("number"), "number", label=_LABEL) or None
