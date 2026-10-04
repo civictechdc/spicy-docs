@@ -120,6 +120,7 @@ docs/sources/scorecards-nrf.md	National Retail Federation federal scorecard	doc
 docs/sources/scorecards-ntu-historical.md	NTU historical HTML renditions	doc
 docs/sources/scorecards-ntu.md	National Taxpayers Union scorecards	doc
 docs/sources/scorecards-numbersusa.md	NumbersUSA congressional gradecards	doc
+docs/sources/scorecards-peace-action-2010.md	Peace Action joint 2010 voting record	doc
 docs/sources/scorecards-peace-action.md	Peace Action native scorecards	doc
 docs/sources/scorecards-planned-parenthood-current.md	Planned Parenthood current cumulative profile rendition	doc
 docs/sources/scorecards-planned-parenthood.md	Planned Parenthood Action Fund congressional scorecards	doc
@@ -516,6 +517,7 @@ src/spicy_docs/sources/scorecards/ntu_historical.py	NTU's original historical HT
 src/spicy_docs/sources/scorecards/numbersusa.py	NumbersUSA's original JSON gradecards, with nested category and action observations.	src
 src/spicy_docs/sources/scorecards/pdf_observations.py	Consume retained Docling page observations; never select or implement an OCR engine.	src
 src/spicy_docs/sources/scorecards/peace_action.py	Peace Action's native WordPress score fields and complete annual vote records.	src
+src/spicy_docs/sources/scorecards/peace_action_2010.py	Peace Action and Peace Action West's original joint 2010 voting-record PDF.	src
 src/spicy_docs/sources/scorecards/planned_parenthood.py	PPFA's publisher-linked VoterVoice federal edition and scoring arrays.	src
 src/spicy_docs/sources/scorecards/planned_parenthood_current.py	PPFA current-office cumulative percentages and their native profile history.	src
 src/spicy_docs/sources/scorecards/qualified_observations.py	Private retention of reviewed PDF facts, independent of their semantic schema.	src
@@ -856,6 +858,7 @@ tests/test_scorecards_ntu_historical.py	Named native HTML scopes, literal exclus
 tests/test_scorecards_numbersusa.py	Synthetic original-API shapes; complete live captures stay in the private corpus.	test
 tests/test_scorecards_pdf.py	Synthetic structured PDF observations: completeness, provenance and refusal boundaries.	test
 tests/test_scorecards_peace_action.py	Peace Action's native arrays, query cohorts and contradictory membership.	test
+tests/test_scorecards_peace_action_2010.py	Joint publisher symbols, exclusion statuses, literal citations and source pins.	test
 tests/test_scorecards_planned_parenthood.py	Synthetic publisher shapes prove distinct Congress ratings and action archives.	test
 tests/test_scorecards_planned_parenthood_current.py	Current profile scope retains native office percentages, nulls and source grids.	test
 tests/test_scorecards_qualified_observations.py	Reviewed PDF facts require exact input pins and private retention.	test
