@@ -91,21 +91,28 @@ docs/sources/scorecards-first-focus.md	First Focus Campaign for Children federal
 docs/sources/scorecards-foreign-policy-america.md	Foreign Policy for America	doc
 docs/sources/scorecards-frc-action-pdf.md	FRC Action named PDF scorecards	doc
 docs/sources/scorecards-frc-action.md	FRC Action congressional scorecards	doc
+docs/sources/scorecards-goa.md	Gun Owners of America federal scorecards	doc
 docs/sources/scorecards-govtrack-discovery.md	GovTrack scorecard publisher discovery	doc
 docs/sources/scorecards-hrc.md	HRC congressional scorecard	doc
 docs/sources/scorecards-humane.md	Humane World Action Fund scorecard	doc
 docs/sources/scorecards-leadership-conference.md	The Leadership Conference on Civil and Human Rights	doc
 docs/sources/scorecards-naacp.md	NAACP	doc
+docs/sources/scorecards-national-farmers-union.md	National Farmers Union scorecard discovery	doc
 docs/sources/scorecards-national-parks-action-api-details.md	National Parks Action Fund native API details	doc
 docs/sources/scorecards-national-parks-action-api.md	National Parks Action Fund native API catalogue	doc
 docs/sources/scorecards-national-parks-action-pdf-2020.md	National Parks Action Fund 2020 PDF	doc
 docs/sources/scorecards-national-parks-action.md	National Parks Action Fund scorecards	doc
+docs/sources/scorecards-network.md	NETWORK congressional voting records	doc
+docs/sources/scorecards-new-american-roster.md	Freedom Index: original congressional roster scores	doc
 docs/sources/scorecards-new-american.md	The New American: original Freedom Index application	doc
 docs/sources/scorecards-nfib-pdf.md	NFIB named federal PDF editions	doc
 docs/sources/scorecards-nfib.md	NFIB federal scorecards	doc
 docs/sources/scorecards-norml.md	NORML federal incumbent scorecard	doc
+docs/sources/scorecards-nrf.md	National Retail Federation federal scorecard	doc
 docs/sources/scorecards-ntu.md	National Taxpayers Union scorecards	doc
 docs/sources/scorecards-numbersusa.md	NumbersUSA congressional gradecards	doc
+docs/sources/scorecards-planned-parenthood.md	Planned Parenthood Action Fund congressional scorecards	doc
+docs/sources/scorecards-us-chamber-2019.md	U.S. Chamber archived composite scorecard	doc
 docs/sources/scorecards-us-chamber-archive.md	U.S. Chamber archived native scorecards	doc
 docs/sources/scorecards-us-chamber.md	U.S. Chamber of Commerce	doc
 docs/sources/scorecards.md	Congressional scorecard readers	doc
@@ -458,6 +465,7 @@ src/spicy_docs/sources/scorecards/first_focus.py	First Focus's published federal
 src/spicy_docs/sources/scorecards/foreign_policy_america.py	Foreign Policy for America's issue-based 118th scorecard, including composites.	src
 src/spicy_docs/sources/scorecards/frc_action.py	FRC Action's publisher-linked public Quorum grids and literal vote narratives.	src
 src/spicy_docs/sources/scorecards/frc_action_pdf.py	FRC Action named congressional PDFs, from reviewed semantic source facts.	src
+src/spicy_docs/sources/scorecards/goa.py	GOA's publisher-linked VoterVoice federal edition and scoring arrays.	src
 src/spicy_docs/sources/scorecards/govtrack_discovery.py	Read pinned GovTrack publisher metadata as discovery leads, never ratings.	src
 src/spicy_docs/sources/scorecards/heritage_action.py	Heritage Action's current public scorecard API and complete displayed member catalog.	src
 src/spicy_docs/sources/scorecards/hrc.py	HRC's qualified final 118th Congress PDF, replayed from reviewed source facts.	src
@@ -472,19 +480,24 @@ src/spicy_docs/sources/scorecards/national_parks_action_api.py	Publisher-native 
 src/spicy_docs/sources/scorecards/national_parks_action_api_details.py	Complete publisher-native Parks API detail arrays, including sponsorship and neutral actions.	src
 src/spicy_docs/sources/scorecards/national_parks_action_pdf_2020.py	Original Parks 2020 historical PDF, including distinct eligibility colors and doubled votes.	src
 src/spicy_docs/sources/scorecards/nea.py	NEA's published 119th Congress (2025) grades and disclosed scored-vote list.	src
+src/spicy_docs/sources/scorecards/network.py	NETWORK's original 2025 voting-record PDF and reviewed semantic source facts.	src
 src/spicy_docs/sources/scorecards/new_american.py	The New American's original Freedom Index report pages and embedded native vote JSON.	src
 src/spicy_docs/sources/scorecards/new_american_roster.py	Native Freedom Index congressional roster, cumulative and session scores, and issue JSON.	src
 src/spicy_docs/sources/scorecards/nfib.py	NFIB's original publisher-linked live federal Quorum JSON and CSV scorecards.	src
 src/spicy_docs/sources/scorecards/nfib_pdf.py	NFIB's named federal PDF editions, from reviewed original semantic facts.	src
 src/spicy_docs/sources/scorecards/norml.py	NORML's original continuing federal-incumbent grades and disclosed supporting actions.	src
+src/spicy_docs/sources/scorecards/nrf.py	NRF's publisher-listed federal HTML grids; no aggregate rating is invented.	src
 src/spicy_docs/sources/scorecards/ntu.py	NTU's qualified 2025 federal PDF, publisher catalog and weighted roll calls.	src
 src/spicy_docs/sources/scorecards/numbersusa.py	NumbersUSA's original JSON gradecards, with nested category and action observations.	src
 src/spicy_docs/sources/scorecards/pdf_observations.py	Consume retained Docling page observations; never select or implement an OCR engine.	src
+src/spicy_docs/sources/scorecards/planned_parenthood.py	PPFA's publisher-linked VoterVoice federal edition and scoring arrays.	src
 src/spicy_docs/sources/scorecards/qualified_observations.py	Private retention of reviewed PDF facts, independent of their semantic schema.	src
 src/spicy_docs/sources/scorecards/quorum_public.py	Bounded public Quorum sheet inputs; publisher meaning remains in explicit readers.	src
 src/spicy_docs/sources/scorecards/rds_bt50.py	Mechanics of the public rds-bt50-scorecard plugin observed on IJM and AFP.	src
 src/spicy_docs/sources/scorecards/us_chamber.py	Original Chamber scorecard availability probe; absence never means an empty edition.	src
+src/spicy_docs/sources/scorecards/us_chamber_2019.py	Chamber's archived original 2019-named composite scorecard and literal component inputs.	src
 src/spicy_docs/sources/scorecards/us_chamber_archive.py	Chamber's complete 2018 publisher JSON, retained through an explicit archive rendition.	src
+src/spicy_docs/sources/scorecards/votervoice_public.py	Bounded primitives of the publisher-linked public VoterVoice scorecard app.	src
 src/spicy_docs/sources/scorecards/workbooks.py	Bounded workbook syntax and literal cells; publisher readers choose their meaning.	src
 src/spicy_docs/sources/sec_comments/__init__.py	SEC rulemaking public comments from sec.gov's own comment pages: index, listings, files, reader.	src
 src/spicy_docs/sources/sec_comments/acquisition.py	Keyless, paced capture of SEC comment pages and files under the publisher's fair-access policy.	src
@@ -778,6 +791,7 @@ tests/test_scorecards_first_focus.py	Synthetic tier renditions exercise literal 
 tests/test_scorecards_foreign_policy_america.py	Complete issue groups, independent historical scores, and source exclusions.	test
 tests/test_scorecards_frc_action_pdf.py	Synthetic named editions exercise fidelity, source boundaries and complete grids.	test
 tests/test_scorecards_frc_ffrf.py	Synthetic publisher grids check attribution, incomplete reads and native scoring shapes.	test
+tests/test_scorecards_goa.py	Synthetic native API shapes exercise GOA scope, completeness and header bounds.	test
 tests/test_scorecards_govtrack_discovery.py	Synthetic mixed-format discovery inputs cannot leak secondary rating rows.	test
 tests/test_scorecards_hrc.py	Synthetic HRC facts test admission; production source bytes remain private.	test
 tests/test_scorecards_hrc_outcomes.py	HRC source facts are keyed records; image geometry stays in private evidence.	test
@@ -789,19 +803,24 @@ tests/test_scorecards_national_parks_action.py	Historical PDF roster, independen
 tests/test_scorecards_national_parks_action_api.py	Native API periods and numbers, current directory identity and scoped catalogue completeness.	test
 tests/test_scorecards_national_parks_action_api_details.py	Native detail arrays retain sponsorship, placeholder dates and neutral actions without score inference.	test
 tests/test_scorecards_national_parks_action_pdf_2020.py	Historical source roster, distinct eligibility colors, source double weights and original nominations.	test
+tests/test_scorecards_network.py	Complete PDF shape, literal conflicts, original symbols and refusal boundaries.	test
 tests/test_scorecards_new_american.py	Source report boundaries, independent native views, source conflicts and stable identities.	test
 tests/test_scorecards_new_american_roster.py	Native Congress filters, declared completeness, unknown labels and source score periods.	test
 tests/test_scorecards_nfib.py	Synthetic public sheets verify NFIB's source-specific semantics and refusals.	test
 tests/test_scorecards_nfib_pdf.py	Synthetic PDF facts exercise source periods, literal glyphs and snapshot refusal.	test
 tests/test_scorecards_norml.py	Synthetic current-guide fixtures verify source boundaries and refusal semantics.	test
+tests/test_scorecards_nrf.py	Complete native NRF grids, literal source shapes, and refusal boundaries.	test
 tests/test_scorecards_ntu.py	Synthetic original-source tables; publisher bytes and model responses stay private.	test
 tests/test_scorecards_numbersusa.py	Synthetic original-API shapes; complete live captures stay in the private corpus.	test
 tests/test_scorecards_pdf.py	Synthetic structured PDF observations: completeness, provenance and refusal boundaries.	test
+tests/test_scorecards_planned_parenthood.py	Synthetic publisher shapes prove distinct Congress ratings and action archives.	test
 tests/test_scorecards_qualified_observations.py	Reviewed PDF facts require exact input pins and private retention.	test
 tests/test_scorecards_quorum_public.py	Synthetic native JSON/CSV witnesses exercise complete public-sheet admission.	test
 tests/test_scorecards_source_layouts.py	Synthetic publisher-shaped fixtures for LCV and AFL; no retained publisher bodies.	test
 tests/test_scorecards_us_chamber.py	Explicit publisher unavailability and restored-source drift always preserve prior rows.	test
+tests/test_scorecards_us_chamber_2019.py	Original composite weights, source participation gaps, contradictory symbols and complete scope.	test
 tests/test_scorecards_us_chamber_archive.py	Archival source authority, complete native grids, and literal Chamber observations.	test
+tests/test_scorecards_votervoice_public.py	Anonymous app headers stay private and confined to reviewed native GET routes.	test
 tests/test_scorecards_workbooks.py	OOXML syntax must preserve displayed text and reject ambiguous references.	test
 tests/test_sec_comments.py	SEC comment pages keep the publisher's spellings, prove their identity from their own statements, and never read an…	test
 tests/test_sec_comments_join.py	The SEC comments join connects rulemakings, retained mirror SEC documents, and comment files.	test
