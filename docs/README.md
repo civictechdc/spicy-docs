@@ -49,6 +49,8 @@
 - [Congressional scorecards](sources/scorecards.md): publisher-specific readers, source completeness and PDF qualification limits.
 - [AFP and IJM scorecard APIs](sources/scorecards-api-readers.md): literal measurements, publisher-specific scopes and live qualification limits.
 - [HRC congressional scorecard](sources/scorecards-hrc.md): pinned reviewed PDF observations, source-faithful reader and semantic Gemini outcomes.
+- [ACLU congressional scorecards](sources/scorecards-aclu.md): original HTML bootstrap data, publisher percentage display and disclosed member actions.
+- [First Focus Campaign for Children](sources/scorecards-first-focus.md): complete named tier cohorts, scoring entries and reviewed PDF methodology.
 - [NumbersUSA gradecards](sources/scorecards-numbersusa.md): original Congress, category and member-action JSON.
 - [National Taxpayers Union](sources/scorecards-ntu.md): complete source catalog, PDF grades and workbook vote weights.
 - [Club for Growth Foundation](sources/scorecards-club-for-growth.md): complete HTML ratings/actions and reviewed PDF weights.
@@ -64,6 +66,8 @@
 - [ACEC congressional scorecards](sources/scorecards-acec.md): reviewed chamber ratings and scoring narratives from original PDFs.
 - [National Parks Action Fund scorecards](sources/scorecards-national-parks-action.md): historical PDF ratings and source color-legend actions.
 - [National Parks API catalogue](sources/scorecards-national-parks-action-api.md): native period scores, current directory context and bill catalogues.
+- [National Parks API details](sources/scorecards-national-parks-action-api-details.md): complete native vote and sponsorship arrays, including neutral actions.
+- [National Parks historical PDF](sources/scorecards-national-parks-action-pdf-2020.md): reviewed 2020 chamber ratings, doubled votes and literal eligibility categories.
 - [NAACP congressional report card](sources/scorecards-naacp.md): complete named ratings-and-items rendition; action-grid qualification remains pending.
 - [U.S. Chamber availability](sources/scorecards-us-chamber.md): explicit original-rendition refusal and historical discovery boundary.
 - [CPAC legacy scorecards](sources/scorecards-cpac.md) and [current scorecards](sources/scorecards-cpac-current.md): distinct GraphQL and Wix source renditions.
