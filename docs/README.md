@@ -24,7 +24,7 @@
 
 - [Federal Register](sources/federal-register.md) · [GovInfo bodies](sources/federal-register-body-sources.md) · [reference data](sources/federal-register-reference.md) · [topics](sources/federal-register-topics.md)
 - [Regulations.gov](sources/regulations-gov.md)
-- [GAO pages](sources/gao.md)
+- [GAO pages](sources/gao.md): exact product pages and their one topic; a decision's caption; a product's recommendation and matter counts, page count and subject terms.
 - [GAO open recommendations](sources/gao-recommendations.md): the recommendations database's CSV export of every open recommendation, keyed on the number GAO states, the directors' phones never read.
 - [Congressional bills](sources/congress-bills.md)
 - [Bill stages](sources/bill-stage.md): source-backed passage, veto and enactment interpretation with retained action evidence.

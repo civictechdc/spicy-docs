@@ -30,7 +30,7 @@ uv run --frozen pytest -q tests/releases/test_acquisition.py
 | --- | --- |
 | Federal Register | `releases/test_acquisition.py`, `test_federal_register_request_window.py` |
 | Regulations.gov | `regulations_gov/` |
-| GAO | `test_gao_product_pages_source_native.py`, `test_gao_source_native_cli.py`, `test_gao_month_in_review.py`, `test_gao_major_rule_reports.py` |
+| GAO | `test_gao_product_pages_source_native.py`, `test_gao_source_native_cli.py`, `test_gao_month_in_review.py`, `test_gao_major_rule_reports.py`, `test_gao_product_details.py` |
 | Public comments | `test_spicy_regs_public_tables_source_native.py` |
 | Public tables | `test_public_table.py`, `test_federal_register_public_table.py` |
 | Raw readers | `test_mirrulations_reader.py`, `test_courtlistener_bulk.py`, `test_courtlistener_listing.py` |

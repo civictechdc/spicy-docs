@@ -3,6 +3,8 @@
 Capture exact HTML for named product IDs, preserving each page's one literal
 publisher topic and capture metadata. This release covers those products,
 not the GAO catalog or linked report files. It emits no attachment renditions.
+Readers over a page's HTML state more: a decision's caption, and a product's
+recommendation and matter counts, page count and subject terms.
 
 ## Scope and evidence
 
@@ -50,6 +52,45 @@ report, a decision posted only as a PDF). It refuses a caption that does not
 read, and a File list lacking a number the listing named (`listed`), with the
 reason on the error. Over the 2026-10-03 capture of every decision page, see
 [decisions](../decisions.md#round-6-gao-cut-lists) for what it reads and refuses.
+
+## Read a product page's counts, page count and subject terms
+
+`gao_reports` takes recommendation and matter counts, a page count and subject
+terms from the CetiAlphaFive/gao R package for the reports it lists (commit
+6f61230); a report issued after that copy needs its own page read.
+`product_details.read_product_details(body, product_id=...)` reads them from a
+product page's HTML (a fresh capture, or `product.html` from this release's
+evidence ZIP), after checking the page's canonical link is the product's:
+
+| Field | Where the page states it | None or 0 when |
+| --- | --- | --- |
+| `recommendation_count` | rows of the "Recommendations for Executive Action" view (`view--recommendations--block-1`) | 0: the page prints no such view |
+| `matters_for_congress_count` | rows of the "Matter for Congressional Consideration" view (`block-3`), a `visually-hidden` row counted too | 0: no such view |
+| `agencies_affected` | the distinct "Agency Affected" cells of the recommendations, in page order | None: no recommendation |
+| `page_count` | the `(N pages)` of the file labelled `Full Report` in the full-reports group, never another file's | None: no Full Report file, or it states no count |
+| `topics`, `subject_terms` | the Topics block (`block-views-blockproducts-block-8`): each row's topic link and its subject-term `<span>`s, as GAO spells them, in page order | None: no Topics block |
+
+The R package's requester type, committees and members are **not fields of
+the page**: it read them from the report PDF. A summary's prose sometimes
+names a requesting committee and more often says only "GAO was asked", and no
+page names the package's requesting members, so this reader states none. Every table is whole
+on the page (gao-04-49 lists 239 recommendations), so a view whose table is
+paged refuses, as do a view this reader does not know, a view whose heading or
+columns changed, a block printed twice, two different Full Report page counts
+and a count that does not read; each refusal names its check on `reason`. Hosts
+record `PRODUCT_PAGE_DETAILS_RULE` (`gao-product-page-details/1`) beside the
+values they fill.
+
+`GaoProductPageAcquirer(budget=..., transport=...)` captures one product page
+per `acquire_details(product_id)` through the Zyte transport its caller
+injects, and reads it; 404/410 raise `GaoProductPageUnavailableError`. The
+spacing defaults to `robots.txt`'s 420-second crawl delay
+(`GaoProductPageBudget`); a host states a shorter one as its run decision, and
+the transport's `ZyteBudget` bounds the run's spend. Replayed over 23 pages
+captured on 2026-10-04 and the 14 of 2026-09-29, every page reads, and against
+the R package's rows ([decisions](../decisions.md#a-gao-product-page-states-its-counts-page-count-and-subject-terms-but-not-its-requesters))
+every count and agency set agrees; the page count and subject terms differ only
+where the package states none or GAO has since retagged the product.
 
 ## Read a topic and its evidence
 
@@ -139,12 +180,13 @@ pages link numbered asset paths (`/assets/890/882727.pdf`) instead.
 
 Owners: [`native.py`](../../src/spicy_docs/sources/gao/native.py) for capture/parsing,
 [`profile.py`](../../src/spicy_docs/sources/gao/profile.py) for composition,
-and [`zyte.py`](../../src/spicy_docs/sources/zyte.py) for transport, with
+[`product_details.py`](../../src/spicy_docs/sources/gao/product_details.py) for a page's counts, page count and
+subject terms, and [`zyte.py`](../../src/spicy_docs/sources/zyte.py) for transport, with
 [`transport/zyte.py`](../../src/spicy_docs/transport/zyte.py) wrapping the same
 adapter for any acquirer that takes an injected `httpx` transport.
 
 ```sh
-uv run --frozen pytest -q tests/test_gao_product_pages_source_native.py tests/test_gao_source_native_cli.py tests/test_gao_refused_responses.py tests/test_zyte_transport.py
+uv run --frozen pytest -q tests/test_gao_product_pages_source_native.py tests/test_gao_source_native_cli.py tests/test_gao_refused_responses.py tests/test_gao_product_details.py tests/test_zyte_transport.py
 uv run --frozen python examples/offline_release.py
 ```
 

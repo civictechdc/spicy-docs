@@ -5294,3 +5294,46 @@ reports, 956 B-numbered, 12 other.
 4. **Walk spacing** was the fourth question; the owner's standing rulings for
    GAO's pages answered it, and the walk ran at a run-flag spacing. The library
    default stays at the crawl delay.
+
+## A GAO product page states its counts, page count and subject terms, but not its requesters
+
+2026-10-04, for the next release. On 2026-09-29 the owner gave `gao_reports` the CetiAlphaFive/gao R package's
+columns (requester type, committees and members; recommendation and matter counts; page count; subject terms),
+filled only where empty, and asked for a daily product-page reader through Zyte to fill them for reports issued
+after the package's copy (commit 6f61230, about 30 a week). `sources/gao/product_details.py` is that reader:
+`read_product_details` over a page's HTML and `GaoProductPageAcquirer`, one Zyte request per product. Its rule is
+`PRODUCT_PAGE_DETAILS_RULE = gao-product-page-details/1`.
+
+**What a page states.** Read from GAO's own markup, not from prose: a recommendations view's table rows
+(block 1, "Recommendations for Executive Action"; block 3, "Matter for Congressional Consideration"), the
+`(N pages)` of the full-reports file labelled `Full Report` and the Topics block's topic links and subject-term
+spans. A page without a view makes no recommendation of that kind, so its count is 0, the package's own value
+for none; a list the page does not state is None, never empty. Prose is no witness: gao-20-381's summary says GAO
+recommends where its page lists no recommendation (the package also counts 0), and testimonies cite recommendations
+made elsewhere. A page's other files differ from its report's length (gao-16-75sp-0: Accessible PDF 114 pages,
+Full Report 92), so the count binds to the label.
+
+**What it does not state: the requesters.** No page states a requester type, committee or member as a field;
+the package read them from each report's PDF front matter. Of the package's requester values on the pages compared
+(3 committees, 2 members), one committee appears only in summary prose (gao-26-108653: "The Chair and Ranking Member
+of the Senate Committee on Rules and Administration requested"); gao-10-126 says only "GAO was asked", and neither
+member is named. FINDINGS.md of 2026-09-29 said no committee appears at all; that was wrong, and is corrected there.
+Prose is no field, so the reader states none, and for reports issued after the copy those three columns stay NULL.
+Getting them is the open owner call on a PDF front-matter reader (`corpora/gao-product-pages-2026-09-29/FINDINGS.md`).
+
+**Measured** (receipt `corpora/gao-product-pages-2026-10-04/`: `probe.py`, `receipts.jsonl`, `pages/`,
+`measure.py`, `measure.jsonl`). 23 product pages captured 2026-10-04 (the 14 of 2026-09-29 again, the package's
+largest recommendation and matter counts, a page it gives no page count, its last product and five issued after
+its copy) and the 14 of 2026-09-29: every page reads, and both captures read identically, the parts read
+byte-identical across GAO's theme change between them (node wrappers became `article`). Against the package's
+16 rows: recommendation counts, matter counts and agency sets agree on all 16, gao-04-49's 239 recommendations
+and ggd-91-26's 35 matters included, so a table is whole on the page; a paged view refuses rather than undercount.
+The page count agrees on 14; gao-20-381's page states 65 where the package states none, and rced-96-156 (1996)
+links no file while the package states 60. The topic agrees on 15 (gao-26-107711: page Energy, package Tax Policy
+and Administration), the subject-term sets on 12; the four that differ are 2026 products where 1 to 4 terms
+changed on each side, GAO's current tagging against the package's earlier read.
+
+**What a host must decide.** The page is the better route for these columns, and GAO's tagging moves, so a host
+that keeps the package's fill-only precedence for them will never correct a page-read value it held first. A
+brand-new product's tables were present on its release day in every page read (gao-26-107729, released
+2026-10-01, lists its 4 recommendations), but nothing measured shows they never arrive later.
