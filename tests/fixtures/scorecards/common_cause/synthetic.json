@@ -1,0 +1,187 @@
+{
+  "schema_version": "common-cause-qualified-native-pdf/1",
+  "edition_key": "2016-original",
+  "source": {
+    "requested_url": "https://www.commoncause.org/example-scorecard.pdf",
+    "original_publisher_url": "https://www.commoncause.org/example-scorecard.pdf",
+    "sha256": "0c5782c8994b637d392de7760e3fef45fef0bc0d4764e1b6c92faa2916219278",
+    "page_count": 5,
+    "archive_timestamp": null
+  },
+  "front": {
+    "publisher_name_text": "Common Cause",
+    "title_text": "2016 DEMOCRACY SCORECARD",
+    "year_text": "2016",
+    "congress_text": "114",
+    "congress_statement_text": "114th Congress",
+    "metric_label_text": "OVERALL",
+    "cutoff_date_text": "July 31, 2016",
+    "methodology_text": "Fictional complete methodology; fractions are copied from the publisher.",
+    "methodology_pages": [
+      2
+    ],
+    "legend": {
+      "✔": "pro-democracy reform position",
+      "✘": "anti-democracy reform position",
+      "DNV": "Did Not Vote"
+    },
+    "footnotes": [
+      {
+        "physical_page": 3,
+        "marker_text": "*",
+        "text": "Fictional printed score footnote."
+      }
+    ]
+  },
+  "source_observations": {
+    "printed_cohort_scope": "Fictional named cohort",
+    "application_custody_text": null,
+    "edition_rendition_text": "2016-original"
+  },
+  "items": [
+    {
+      "chamber_text": "House",
+      "item_number_text": "1",
+      "title_text": "HR 1 or HR 2: Alternative source bills",
+      "native_header_text": "HR 1 or HR 2: Alternative source bills",
+      "physical_page": 3,
+      "group_text": "BILLS TO COSPONSOR",
+      "item_kind_text": "BILLS TO COSPONSOR",
+      "references": [
+        {
+          "kind": "bill",
+          "citation_text": "HR 1"
+        },
+        {
+          "kind": "bill",
+          "citation_text": "HR 2"
+        }
+      ]
+    },
+    {
+      "chamber_text": "House",
+      "item_number_text": "2",
+      "title_text": "Repeated source bill S 1",
+      "native_header_text": "Repeated source bill S 1",
+      "physical_page": 3,
+      "group_text": "BILLS WITH VOTES",
+      "item_kind_text": "BILLS WITH VOTES",
+      "references": [
+        {
+          "kind": "bill",
+          "citation_text": "S 1"
+        }
+      ]
+    },
+    {
+      "chamber_text": "Senate",
+      "item_number_text": "1",
+      "title_text": "Repeated source bill S 1",
+      "native_header_text": "Repeated source bill S 1",
+      "physical_page": 4,
+      "group_text": "BILLS WITH VOTES",
+      "item_kind_text": "BILLS WITH VOTES",
+      "references": [
+        {
+          "kind": "bill",
+          "citation_text": "S 1"
+        }
+      ]
+    },
+    {
+      "chamber_text": "Senate",
+      "item_number_text": "2",
+      "title_text": "Repeated source bill S 1",
+      "native_header_text": "Repeated source bill S 1",
+      "physical_page": 4,
+      "group_text": "BILLS WITH VOTES",
+      "item_kind_text": "BILLS WITH VOTES",
+      "references": [
+        {
+          "kind": "bill",
+          "citation_text": "S 1"
+        }
+      ]
+    },
+    {
+      "chamber_text": "Senate",
+      "item_number_text": "3",
+      "title_text": "Repeated source bill S 1",
+      "native_header_text": "Repeated source bill S 1",
+      "physical_page": 4,
+      "group_text": "BILLS WITH VOTES",
+      "item_kind_text": "BILLS WITH VOTES",
+      "references": [
+        {
+          "kind": "bill",
+          "citation_text": "S 1"
+        }
+      ]
+    }
+  ],
+  "members": [
+    {
+      "chamber": "House",
+      "physical_page": 3,
+      "page_ordinal": 0,
+      "member_name_text": "Example One",
+      "state_text": "EX",
+      "district_text": "01",
+      "location_text": "EX--01",
+      "party_text": "D",
+      "overall_value_text": "1/2",
+      "item_results": [
+        "✔",
+        "T"
+      ],
+      "unmapped_cells": [
+        {
+          "item_number_text": "2",
+          "native_text_code": "T",
+          "rendered_observation_text": "uninterpreted printed source shape",
+          "meaning_text": null
+        }
+      ]
+    },
+    {
+      "chamber": "House",
+      "physical_page": 3,
+      "page_ordinal": 1,
+      "member_name_text": "Example Two",
+      "state_text": "CNMI",
+      "district_text": null,
+      "location_text": "CNMI",
+      "party_text": "L",
+      "overall_value_text": "1/2*",
+      "item_results": [
+        "N/A",
+        "✖/A"
+      ],
+      "unmapped_cells": [
+        {
+          "item_number_text": "2",
+          "native_text_code": "✖/A",
+          "rendered_observation_text": "uninterpreted printed source shape",
+          "meaning_text": null
+        }
+      ]
+    },
+    {
+      "chamber": "Senate",
+      "physical_page": 4,
+      "page_ordinal": 0,
+      "member_name_text": "Example Three",
+      "state_text": "EX",
+      "district_text": null,
+      "location_text": "EX",
+      "party_text": "I",
+      "overall_value_text": "1/3",
+      "item_results": [
+        "DNV",
+        "present",
+        "✘"
+      ],
+      "unmapped_cells": []
+    }
+  ]
+}
