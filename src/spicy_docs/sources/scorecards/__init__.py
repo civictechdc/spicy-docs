@@ -29,6 +29,7 @@ ADAPTER_PUBLISHERS = {
         "niac_action_historical": "niac_action",
         "sba_profiles": "sba",
         "ila_catalogue": "ila",
+        "ila_details": "ila",
         "awi": "animal_welfare_institute",
         "new_american_roster": "new_american",
     }.get(name, name)
@@ -92,6 +93,7 @@ ADAPTER_PUBLISHERS = {
         "nam",
         "sba_profiles",
         "ila_catalogue",
+        "ila_details",
         "awi",
     )
 }

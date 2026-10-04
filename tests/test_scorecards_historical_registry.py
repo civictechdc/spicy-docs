@@ -18,6 +18,7 @@ from spicy_docs.sources.scorecards import ADAPTER_PUBLISHERS, get_adapter
         ("nam", "nam"),
         ("sba_profiles", "sba"),
         ("ila_catalogue", "ila"),
+        ("ila_details", "ila"),
         ("awi", "animal_welfare_institute"),
     ],
 )

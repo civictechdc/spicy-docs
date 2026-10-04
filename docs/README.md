@@ -86,6 +86,7 @@
 - [NAM Voting Record](sources/scorecards-nam.md): named original PDFs with literal scores, awards, complete action grids and procedural footnotes.
 - [SBA profile terms](sources/scorecards-sba-profiles.md): complete current and former profile term ratings, vote and activity observations.
 - [ILA API catalogs](sources/scorecards-ila.md): native annual/lifetime measurements and weighted item catalogs.
+- [ILA member details](sources/scorecards-ila-details.md): complete native score forms, categories, grades and member point cells.
 - [AWI Compassion Index](sources/scorecards-awi.md): complete original Congress/chamber rating tables with literal member contexts.
 - [National Farmers Union recovery](sources/scorecards-national-farmers-union.md): original historical leads and the remaining acquisition boundary.
 - [CPAC legacy scorecards](sources/scorecards-cpac.md) and [current scorecards](sources/scorecards-cpac-current.md): distinct GraphQL and Wix source renditions.
