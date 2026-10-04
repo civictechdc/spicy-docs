@@ -17,6 +17,7 @@ ADAPTER_PUBLISHERS = {
         "cpac_pdf_2023": "cpac",
         "nfib_pdf": "nfib",
         "frc_action_pdf": "frc_action",
+        "food_policy_action_lifetime": "food_policy_action",
         "national_parks_action_api": "national_parks_action",
         "national_parks_action_api_details": "national_parks_action",
         "national_parks_action_pdf_2020": "national_parks_action",
@@ -122,6 +123,7 @@ ADAPTER_PUBLISHERS = {
         "bread_world",
         "nasw",
         "defenders_action",
+        "food_policy_action_lifetime",
     )
 }
 ADAPTERS = tuple(ADAPTER_PUBLISHERS)
