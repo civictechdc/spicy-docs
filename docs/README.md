@@ -49,6 +49,7 @@
 - [Congressional scorecards](sources/scorecards.md): publisher-specific readers, source completeness and PDF qualification limits.
 - [Common Cause Democracy Scorecards](sources/scorecards-common-cause.md): original and revised PDFs, complete native criteria and explicit archive custody.
 - [Bread for the World](sources/scorecards-bread-world.md): reviewed partial-Congress PDF scores, item descriptions and literal member-result glyphs.
+- [Defenders Action Fund](sources/scorecards-defenders-action.md): original conservation report cards, complete native grids and literal source exceptions.
 - [AFP and IJM scorecard APIs](sources/scorecards-api-readers.md): literal measurements, publisher-specific scopes and live qualification limits.
 - [HRC congressional scorecard](sources/scorecards-hrc.md): pinned reviewed PDF observations, source-faithful reader and semantic Gemini outcomes.
 - [ACLU congressional scorecards](sources/scorecards-aclu.md): original HTML bootstrap data, publisher percentage display and disclosed member actions.

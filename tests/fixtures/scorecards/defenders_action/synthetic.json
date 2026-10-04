@@ -1,0 +1,39 @@
+{
+  "format_version": "defenders-action-qualified-native-pdf/1",
+  "edition_key": "2005-2006",
+  "combined_source_facts_sha256": "d807e6cebe5b90ef0051bed8bdb7c322b4579c618363eac0b3a5cb8f235cb7ad",
+  "source_url": "https://defenders.org/sites/default/files/publications/2006reportcard.pdf",
+  "source_sha256": "patched-by-test",
+  "source_page_count": 6,
+  "page_members": {"4": 1, "5": 2},
+  "methodology": {
+    "introduction_text": "Fictional original introduction: two House and two Senate criteria.",
+    "introduction_page": 2,
+    "legend": [
+      {"code_text": "+", "meaning_text": "Fictional Voted For Conservation"},
+      {"code_text": "-", "meaning_text": "Fictional Voted Against Conservation"},
+      {"code_text": "P", "meaning_text": "Fictional Voted Present"},
+      {"code_text": "S", "meaning_text": "Fictional Speaker Did Not Vote"},
+      {"code_text": "NV", "meaning_text": "Fictional Did Not Vote"},
+      {"code_text": "NA", "meaning_text": "Fictional Not In Office"},
+      {"code_text": "100%", "meaning_text": "Fictional Always Voted Pro-Conservation"},
+      {"code_text": "0%", "meaning_text": "Fictional Never Voted Pro-Conservation"}
+    ],
+    "legend_page": 3,
+    "incomplete_note_text": "Fictional source note: scores missing more than 25% are incomplete.",
+    "incomplete_note_page": 4,
+    "native_metric_label": "SCORE",
+    "declared_key_votes": {"House": 2, "Senate": 2}
+  },
+  "items": [
+    {"chamber_text": "Senate", "physical_page": 3, "ordinal": 1, "title_text": "Fictional first vote ", "native_paragraph_text": "A fictional source vote. (November 3. 2099, Roll Call No. 303)", "bill_citations": [], "roll_number_text": "303", "item_date_text": "November 3. 2099"},
+    {"chamber_text": "Senate", "physical_page": 3, "ordinal": 2, "title_text": "Fictional second vote", "native_paragraph_text": "A fictional undated source vote.", "bill_citations": [], "roll_number_text": null, "item_date_text": null},
+    {"chamber_text": "House", "physical_page": 3, "ordinal": 1, "title_text": "Fictional amendment to a bill", "native_paragraph_text": "A fictional first action on H.R. 9901. (May 18, 2099, Roll Call No.168)", "bill_citations": ["H.R. 9901"], "roll_number_text": "168", "item_date_text": "May 18, 2099"},
+    {"chamber_text": "House", "physical_page": 3, "ordinal": 2, "title_text": "Fictional passage of a bill", "native_paragraph_text": "A fictional second action on H.R. 9901.", "bill_citations": ["H.R. 9901"], "roll_number_text": null, "item_date_text": null}
+  ],
+  "members": [
+    {"physical_page": 4, "row_ordinal": 1, "chamber_text": "Senate", "source_line_index": 8, "raw_name_line": "Jon L.. Example (R)", "record": {"member_name_text": "Jon L.. Example", "party_text": "R", "state_text": "FICTIONAL STATE", "district_text": null, "value_text": "19%", "item_results": ["+", "-"]}},
+    {"physical_page": 5, "row_ordinal": 1, "chamber_text": "House", "source_line_index": 8, "raw_name_line": "Fictional At-Large (D)", "record": {"member_name_text": "Fictional At-Large", "party_text": "D", "state_text": "FICTIONAL STATE", "district_text": null, "value_text": "NA", "item_results": ["NA", "?"]}},
+    {"physical_page": 5, "row_ordinal": 2, "chamber_text": "House", "source_line_index": 16, "raw_name_line": "Case Sample (I)", "record": {"member_name_text": "Case Sample", "party_text": "I", "state_text": "FICTIONAL STATE", "district_text": "2", "value_text": "Incomplete", "item_results": ["NV", null]}}
+  ]
+}
