@@ -6,7 +6,7 @@ from uuid import uuid4
 import pytest
 
 from spicy_docs.sources.scorecards.common import ScorecardSourceError, SourceDocument
-from spicy_docs.sources.scorecards.qualified_observations import retain_qualified
+from spicy_docs.sources.scorecards.qualified_observations import require_reviewed_pdf, retain_qualified
 from spicy_docs.transport.captured import CapturedBodyResponse
 
 PDF = b"%PDF-1.7 synthetic source %%EOF"
@@ -69,3 +69,53 @@ def test_private_callback_error_text_is_suppressed():
         retain(callback)
     assert "credential" not in str(error.value)
     assert error.value.__suppress_context__
+
+
+def reviewed_document(body=PDF, url="https://example.org/report.pdf"):
+    return SourceDocument(
+        "reviewed-capture", CapturedBodyResponse(url, url, 200, "application/pdf", "2026-10-04T00:00:00Z", body)
+    )
+
+
+def test_reviewed_pdf_reuses_exact_final_url_cached_capture_digest_and_pdf_guard():
+    source = reviewed_document()
+    require_reviewed_pdf(
+        source, source_url=source.url, source_sha256=sha256(PDF).hexdigest(), message="publisher refusal"
+    )
+    assert source.response.sha256 == "sha256:" + sha256(PDF).hexdigest()
+
+
+@pytest.mark.parametrize(
+    "body,url,pin",
+    [
+        (PDF, "https://example.org/other.pdf", sha256(PDF).hexdigest()),
+        (PDF, "https://example.org/report.pdf", "0" * 64),
+        (b"<html>credential-shaped challenge</html>", "https://example.org/report.pdf", None),
+        (b"%PDF-1.7 missing trailer", "https://example.org/report.pdf", None),
+    ],
+)
+def test_reviewed_pdf_guard_preserves_publisher_refusal_and_hides_provider_details(body, url, pin):
+    with pytest.raises(ScorecardSourceError) as error:
+        require_reviewed_pdf(
+            reviewed_document(body, url),
+            source_url="https://example.org/report.pdf",
+            source_sha256=pin or sha256(body).hexdigest(),
+            message="publisher refusal",
+        )
+    assert str(error.value) == "publisher refusal"
+
+
+def test_reviewed_pdf_preserves_an_explicit_larger_trailer_window():
+    body = b"%PDF-1.7\n%%EOF\n" + b"x" * 1500
+    source = reviewed_document(body)
+    with pytest.raises(ScorecardSourceError, match="publisher refusal"):
+        require_reviewed_pdf(
+            source, source_url=source.url, source_sha256=sha256(body).hexdigest(), message="publisher refusal"
+        )
+    require_reviewed_pdf(
+        source,
+        source_url=source.url,
+        source_sha256=sha256(body).hexdigest(),
+        message="publisher refusal",
+        trailer_window=4096,
+    )

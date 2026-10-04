@@ -98,6 +98,7 @@
 - [Lugar Center and McCourt Bipartisan Index](sources/scorecards-lugar-mccourt.md): original annual, congressional and lifetime HTML rankings with alternate views and methodology retained.
 - [Radical Middle congressional reports](sources/scorecards-radical-middle.md): complete online leader ratings, issue-area narratives and a separate expert nomination poll.
 - [National Farmers Union scorecard](sources/scorecards-national-farmers-union.md): archived original state tables, literal ratings, native actions and unresolved malformed cells.
+- [SACE Action Fund scorecards](sources/scorecards-sace-action.md): original regional federal ratings, native vote grids, member exclusions and source scoring rules.
 - [CPAC legacy scorecards](sources/scorecards-cpac.md) and [current scorecards](sources/scorecards-cpac-current.md): distinct GraphQL and Wix source renditions.
 - [CPAC congressional PDF](sources/scorecards-cpac-pdf-2023.md): complete reviewed 2023 ratings and member results.
 - [C4IP scorecards](sources/scorecards-c4ip.md): current public JSON and the historical report's reviewed semantic observations.

@@ -1,0 +1,343 @@
+{
+  "format_version": "sace-action-qualified-pdf/1",
+  "edition_key": "2012",
+  "source": {
+    "url": "https://www.cleanenergyactionfund.org/wp-content/uploads/2013/08/SACEAF2012scorecardfinal.pdf",
+    "sha256": "2c8ce88d2fa2102b3751cf74d7a4d5c1c58efcfb0beac4df12b546c7d9abc789",
+    "page_count": 11
+  },
+  "front": {
+    "record": {
+      "title_text": "2012 Clean Energy & Climate Action Scorecard",
+      "publisher_name_text": "Southern Alliance for Clean Energy Action Fund",
+      "period_text": "2012",
+      "congress_text": "112th Congress",
+      "session_text": "second session",
+      "methodology_text": "Synthetic source scoring methodology only.",
+      "legend": {
+        "✓": "support",
+        "✗": "opposition",
+        "no vote": "no recorded vote due to an absence",
+        "----": "the vote occurred before or after a member’s tenure"
+      },
+      "region_states": [
+        "Florida",
+        "Georgia",
+        "North Carolina",
+        "South Carolina",
+        "Tennessee"
+      ]
+    },
+    "evidence": {
+      "physical_pages": [
+        1
+      ],
+      "outcome_file": "synthetic-outcome.json",
+      "outcome_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+      "schema_version": "sace-action-pdf-facts/2"
+    }
+  },
+  "members": [
+    {
+      "record": {
+        "chamber_text": "House",
+        "state_text": "Florida",
+        "district_text": "FL01",
+        "party_text": "R",
+        "member_name_text": "Case-Split",
+        "value_text": "75%*",
+        "item_results": [
+          {
+            "item_id_text": "1",
+            "source_column_number_text": "1",
+            "source_column_label_text": "Vote #1: Climate Change Education Program defunding",
+            "result_text": "✓"
+          },
+          {
+            "item_id_text": "2",
+            "source_column_number_text": "2",
+            "source_column_label_text": "Vote #2: Office of EE & RE defunding",
+            "result_text": "no vote*"
+          }
+        ],
+        "original_encoded_cells": []
+      },
+      "evidence": {
+        "physical_pages": [
+          1
+        ],
+        "outcome_file": "synthetic-outcome.json",
+        "outcome_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+        "schema_version": "sace-action-pdf-facts/2"
+      },
+      "name_correction_evidence": null
+    },
+    {
+      "record": {
+        "chamber_text": "House",
+        "state_text": "Florida",
+        "district_text": "FL02",
+        "party_text": null,
+        "member_name_text": "Vacant",
+        "value_text": null,
+        "item_results": [
+          {
+            "item_id_text": "1",
+            "source_column_number_text": "1",
+            "source_column_label_text": "Vote #1: Climate Change Education Program defunding",
+            "result_text": null
+          },
+          {
+            "item_id_text": "2",
+            "source_column_number_text": "2",
+            "source_column_label_text": "Vote #2: Office of EE & RE defunding",
+            "result_text": null
+          }
+        ],
+        "original_encoded_cells": []
+      },
+      "evidence": {
+        "physical_pages": [
+          1
+        ],
+        "outcome_file": "synthetic-outcome.json",
+        "outcome_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+        "schema_version": "sace-action-pdf-facts/2"
+      },
+      "name_correction_evidence": null
+    },
+    {
+      "record": {
+        "chamber_text": "Senate",
+        "state_text": "Florida",
+        "district_text": null,
+        "party_text": "D",
+        "member_name_text": "Taylor",
+        "value_text": "NA",
+        "item_results": [
+          {
+            "item_id_text": "1",
+            "source_column_number_text": "1",
+            "source_column_label_text": "Vote #1: Repeal of Big Oil Tax Subsidies",
+            "result_text": "✗"
+          },
+          {
+            "item_id_text": "2",
+            "source_column_number_text": "2",
+            "source_column_label_text": "Vote #2: Renewable Energy incentives",
+            "result_text": "✗"
+          }
+        ],
+        "original_encoded_cells": []
+      },
+      "evidence": {
+        "physical_pages": [
+          1
+        ],
+        "outcome_file": "synthetic-outcome.json",
+        "outcome_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+        "schema_version": "sace-action-pdf-facts/2"
+      },
+      "name_correction_evidence": null
+    }
+  ],
+  "items": [
+    {
+      "record": {
+        "chamber_text": "House",
+        "item_id_text": "1",
+        "publisher_item_id_text": "1",
+        "source_item_label_text": "Vote #1",
+        "title_text": "Vote #1: Climate Change Education Program defunding",
+        "source_column_label_text": "Vote #1: Climate Change Education Program defunding",
+        "source_column_number_text": "1",
+        "date_text": null,
+        "roll_number_text": "77",
+        "publisher_position_text": "YES was the synthetic preferred vote.",
+        "citations": [
+          {
+            "kind": "bill",
+            "citation_text": "H.R. 99",
+            "source_offset": 0
+          }
+        ],
+        "roll_references": [
+          {
+            "chamber_text": "House",
+            "roll_number_text": "77",
+            "citation_text": "House Roll Call vote #77"
+          }
+        ],
+        "source_weighting_phrase": null,
+        "source_native_text": "Synthetic scoring explanation only."
+      },
+      "evidence": {
+        "physical_pages": [
+          1
+        ],
+        "outcome_file": "synthetic-outcome.json",
+        "outcome_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+        "schema_version": "sace-action-pdf-facts/2"
+      }
+    },
+    {
+      "record": {
+        "chamber_text": "House",
+        "item_id_text": "2",
+        "publisher_item_id_text": "2",
+        "source_item_label_text": "Vote #2",
+        "title_text": "Vote #2: Office of EE & RE defunding",
+        "source_column_label_text": "Vote #2: Office of EE & RE defunding",
+        "source_column_number_text": "2",
+        "date_text": null,
+        "roll_number_text": "78",
+        "publisher_position_text": "YES was the synthetic preferred vote.",
+        "citations": [
+          {
+            "kind": "bill",
+            "citation_text": "H.R. 99",
+            "source_offset": 0
+          }
+        ],
+        "roll_references": [
+          {
+            "chamber_text": "House",
+            "roll_number_text": "78",
+            "citation_text": "House Roll Call vote #78"
+          }
+        ],
+        "source_weighting_phrase": null,
+        "source_native_text": "Synthetic scoring explanation only."
+      },
+      "evidence": {
+        "physical_pages": [
+          1
+        ],
+        "outcome_file": "synthetic-outcome.json",
+        "outcome_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+        "schema_version": "sace-action-pdf-facts/2"
+      }
+    },
+    {
+      "record": {
+        "chamber_text": "Senate",
+        "item_id_text": "1",
+        "publisher_item_id_text": "1",
+        "source_item_label_text": "Vote #1",
+        "title_text": "Vote #1: Repeal of Big Oil Tax Subsidies",
+        "source_column_label_text": "Vote #1: Repeal of Big Oil Tax Subsidies",
+        "source_column_number_text": "1",
+        "date_text": null,
+        "roll_number_text": "77",
+        "publisher_position_text": "YES was the synthetic preferred vote.",
+        "citations": [
+          {
+            "kind": "bill",
+            "citation_text": "H.R. 99",
+            "source_offset": 0
+          }
+        ],
+        "roll_references": [
+          {
+            "chamber_text": "Senate",
+            "roll_number_text": "77",
+            "citation_text": "Senate Roll Call vote #77"
+          }
+        ],
+        "source_weighting_phrase": null,
+        "source_native_text": "Synthetic scoring explanation only."
+      },
+      "evidence": {
+        "physical_pages": [
+          1
+        ],
+        "outcome_file": "synthetic-outcome.json",
+        "outcome_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+        "schema_version": "sace-action-pdf-facts/2"
+      }
+    },
+    {
+      "record": {
+        "chamber_text": "Senate",
+        "item_id_text": "2",
+        "publisher_item_id_text": "2",
+        "source_item_label_text": "Vote #2",
+        "title_text": "Vote #2: Renewable Energy incentives",
+        "source_column_label_text": "Vote #2: Renewable Energy incentives",
+        "source_column_number_text": "2",
+        "date_text": null,
+        "roll_number_text": "78",
+        "publisher_position_text": "YES was the synthetic preferred vote.",
+        "citations": [
+          {
+            "kind": "bill",
+            "citation_text": "H.R. 99",
+            "source_offset": 0
+          }
+        ],
+        "roll_references": [
+          {
+            "chamber_text": "Senate",
+            "roll_number_text": "78",
+            "citation_text": "Senate Roll Call vote #78"
+          }
+        ],
+        "source_weighting_phrase": null,
+        "source_native_text": "Synthetic scoring explanation only."
+      },
+      "evidence": {
+        "physical_pages": [
+          1
+        ],
+        "outcome_file": "synthetic-outcome.json",
+        "outcome_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+        "schema_version": "sace-action-pdf-facts/2"
+      }
+    }
+  ],
+  "footnotes": [
+    {
+      "physical_page": 1,
+      "text": "* Synthetic source identifies an extra-credit cosponsorship observation for Case-Split."
+    }
+  ],
+  "member_counts": {
+    "House": 2,
+    "Senate": 1
+  },
+  "members_by_page": {
+    "1": 3
+  },
+  "item_ids": {
+    "House": [
+      "1",
+      "2"
+    ],
+    "Senate": [
+      "1",
+      "2"
+    ]
+  },
+  "glyph_counts": {
+    "✓": 1,
+    "no vote*": 1,
+    "source-blank": 2,
+    "✗": 2
+  },
+  "source_headers": {
+    "House": [
+      "Vote #1: Climate Change Education Program defunding",
+      "Vote #2: Office of EE & RE defunding"
+    ],
+    "Senate": [
+      "Vote #1: Repeal of Big Oil Tax Subsidies",
+      "Vote #2: Renewable Energy incentives"
+    ]
+  },
+  "scored_votes_by_chamber": {
+    "House": 2,
+    "Senate": 2
+  },
+  "resolved_model_clarifications": [],
+  "uncertainties": []
+}

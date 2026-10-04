@@ -9,9 +9,37 @@ from collections.abc import Callable, Mapping
 from hashlib import sha256
 from uuid import UUID
 
+from spicy_docs.reading.pdf_bytes import TRAILER_WINDOW, check_pdf_bytes
 from spicy_docs.sources.scorecards.common import ScorecardSourceError, SourceDocument
+from spicy_docs.transport.source_acquirer import check_final_url
 
 RetainObservations = Callable[..., Mapping[str, object]]
+
+
+def require_reviewed_pdf(
+    document: SourceDocument,
+    *,
+    source_url: str,
+    source_sha256: str,
+    message: str,
+    trailer_window: int = TRAILER_WINDOW,
+) -> None:
+    """Require exact reviewed bytes and final URL, preserving the reader's refusal.
+
+    Existing source and PDF guards establish acquisition facts. Publisher
+    readers still own their edition, source window and semantic completeness.
+    No extraction, capture, reread or retention happens here.
+    """
+    check_final_url(document.url, source_url, error_type=ScorecardSourceError, message=message)
+    if document.response.sha256 != "sha256:" + source_sha256:
+        raise ScorecardSourceError(message)
+    try:
+        check_pdf_bytes(
+            document.body, error_type=ScorecardSourceError, label="Reviewed source", trailer_window=trailer_window
+        )
+    except ScorecardSourceError:
+        # Keep every source wrapper's established, credential-free refusal.
+        raise ScorecardSourceError(message) from None
 
 
 def retain_qualified(
@@ -34,7 +62,7 @@ def retain_qualified(
         receipt = callback(document, body, stage=stage)
         value = receipt.get("observation_id")
         identifier = UUID(value) if isinstance(value, str) else None
-        if identifier is None or str(identifier) != value or identifier.version != 4:
+        if not isinstance(value, str) or identifier is None or str(identifier) != value or identifier.version != 4:
             raise ValueError
     except Exception:  # noqa: BLE001 - private callbacks must not echo bytes, paths or credentials
         raise ScorecardSourceError("Qualified semantic observations were not retained privately") from None

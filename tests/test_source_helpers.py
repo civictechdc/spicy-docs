@@ -64,3 +64,18 @@ def test_only_a_keyless_acquirer_keeps_a_dropped_body():
             retain_dropped_body=True,
         )
     assert not calls
+
+
+def test_explicit_pdf_trailer_window_preserves_route_bounds_without_changing_default():
+    body = b"%PDF-1.7\n%%EOF\n" + b"x" * 1500
+    with pytest.raises(RouteError, match="trailer"):
+        check_pdf_bytes(body, error_type=RouteError, label="doc")
+    assert check_pdf_bytes(body, error_type=RouteError, label="doc", trailer_window=4096) == "1.7"
+    with pytest.raises(RouteError, match="trailer"):
+        check_pdf_bytes(body + b"x" * 4096, error_type=RouteError, label="doc", trailer_window=4096)
+
+
+@pytest.mark.parametrize("window", [0, -1, True, 1.0, "1024", None])
+def test_invalid_pdf_trailer_window_refuses(window):
+    with pytest.raises(ValueError, match="trailer_window must be a positive integer"):
+        check_pdf_bytes(b"%PDF-1.7\n%%EOF\n", error_type=RouteError, label="doc", trailer_window=window)

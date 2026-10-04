@@ -24,18 +24,23 @@ _XREF_OBJECT = re.compile(rb"[0-9]+\s+[0-9]+\s+obj\s*<<")
 _XREF_HEADER_WINDOW = 2048
 
 
-def check_pdf_bytes(body: bytes, *, error_type: type[ValueError], label: str) -> str:
+def check_pdf_bytes(
+    body: bytes, *, error_type: type[ValueError], label: str, trailer_window: int = TRAILER_WINDOW
+) -> str:
     """Refuse empty bytes, a non-``%PDF-`` start, or a missing trailer; return the stated version.
 
-    The ``%%EOF`` check covers the last 1024 bytes, which a publisher-omitted
-    Content-Length cannot prove.
+    The default ``%%EOF`` check covers the last 1024 bytes, which a
+    publisher-omitted Content-Length cannot prove. A caller can preserve an
+    explicitly reviewed route's different trailer window.
     """
+    if type(trailer_window) is not int or trailer_window <= 0:
+        raise ValueError("trailer_window must be a positive integer")
     if not isinstance(body, (bytes, bytearray)) or not body:
         raise error_type(f"{label} response is empty; a nonempty PDF was requested")
     header = _PDF_HEADER.match(body)
     if header is None:
         raise error_type(f"{label} does not begin with the %PDF- magic")
-    if b"%%EOF" not in bytes(body[-TRAILER_WINDOW:]):
+    if b"%%EOF" not in bytes(body[-trailer_window:]):
         raise error_type(f"{label} does not end with a PDF trailer; the capture is incomplete")
     return header[1].decode("ascii")
 
