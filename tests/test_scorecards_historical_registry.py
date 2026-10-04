@@ -24,6 +24,7 @@ from spicy_docs.sources.scorecards import ADAPTER_PUBLISHERS, get_adapter
         ("afge", "afge"),
         ("afge_pdf", "afge"),
         ("afge_recent_pdf", "afge"),
+        ("afge_noted_pdf", "afge"),
         ("peace_action", "peace_action"),
         ("peace_action_2010", "peace_action"),
         ("boilermakers", "boilermakers"),

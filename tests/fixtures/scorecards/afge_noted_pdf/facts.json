@@ -1,0 +1,415 @@
+{
+  "format_version": "afge-qualified-noted-pdf/1",
+  "edition_key": "2023",
+  "source_sha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+  "physical_page_count": 9,
+  "member_counts": {
+    "House": 3,
+    "Senate": 2
+  },
+  "topic_counts": {
+    "House": 2,
+    "Senate": 1
+  },
+  "note_counts": {
+    "House": 1,
+    "Senate": 1
+  },
+  "action_column_counts": {
+    "House": 3,
+    "Senate": 1
+  },
+  "member_page_counts": {
+    "House": {
+      "6": 2,
+      "7": 1
+    },
+    "Senate": {
+      "8": 2
+    }
+  },
+  "column_titles": {
+    "House": [
+      "Alpha (11)",
+      "Beta (12)",
+      "Gamma (13)"
+    ],
+    "Senate": [
+      "Kalpana Kotagal EEOC Confirmation (184)"
+    ]
+  },
+  "front": {
+    "record": {
+      "title_text": "2023 VOTING RECORD",
+      "year_text": "2023",
+      "congress_text": "118th Congress",
+      "session_text": "first session",
+      "period_statements": [
+        "The synthetic source covers 2023 first session of the 118th Congress."
+      ],
+      "score_label_text": "AFGE Score %",
+      "score_unit_text": "%",
+      "source_methodology_statements": [
+        "Individual exceptions are in End Notes."
+      ],
+      "legend": [
+        {
+          "token_text": "R",
+          "meaning_text": "Voted With AFGE"
+        },
+        {
+          "token_text": "W",
+          "meaning_text": "Voted Against AFGE"
+        },
+        {
+          "token_text": "?",
+          "meaning_text": "Did Not Vote"
+        },
+        {
+          "token_text": "I",
+          "meaning_text": "Not In Office or Not Eligible to Vote"
+        }
+      ]
+    },
+    "evidence": {
+      "physical_pages": [
+        1
+      ],
+      "schema_version": "afge-noted-pdf-native-reviewed-facts/1",
+      "json_pointer": "/",
+      "outcome_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "observation_sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+    }
+  },
+  "topics": [
+    {
+      "chamber": "House",
+      "source_topic_ordinal": 1,
+      "record": {
+        "item_number_text": "1.",
+        "title_text": "Grouped source topic",
+        "source_narrative_text": "Grouped source topic H.R. 1. Alpha action January 1, 2023 Roll Call Vote #11. H.R. 2. Beta action January 1, 2023 Roll Call Vote #12.",
+        "actions": [
+          {
+            "title_text": "Alpha action",
+            "preferred_vote_text": "No",
+            "date_text": "January 1, 2023",
+            "roll_number_text": "#11",
+            "bill_citations": [],
+            "amendment_citations": [],
+            "nomination_citations": [],
+            "uncertainties": []
+          },
+          {
+            "title_text": "Beta action",
+            "preferred_vote_text": "Yes",
+            "date_text": "January 1, 2023",
+            "roll_number_text": "#12",
+            "bill_citations": [],
+            "amendment_citations": [],
+            "nomination_citations": [],
+            "uncertainties": []
+          }
+        ],
+        "member_names_with_explicit_rules": []
+      },
+      "evidence": {
+        "physical_pages": [
+          3
+        ],
+        "schema_version": "afge-noted-pdf-native-reviewed-facts/1",
+        "json_pointer": "/",
+        "outcome_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "observation_sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+      }
+    },
+    {
+      "chamber": "House",
+      "source_topic_ordinal": 2,
+      "record": {
+        "item_number_text": "1.",
+        "title_text": "Restarted number",
+        "source_narrative_text": "Restarted number Gamma action January 1, 2023 Roll Call Vote #13. Ungridded action January 1, 2023 Roll Call Vote #14.",
+        "actions": [
+          {
+            "title_text": "Gamma action",
+            "preferred_vote_text": "No",
+            "date_text": "January 1, 2023",
+            "roll_number_text": "#13",
+            "bill_citations": [],
+            "amendment_citations": [],
+            "nomination_citations": [],
+            "uncertainties": []
+          },
+          {
+            "title_text": "Ungridded action",
+            "preferred_vote_text": "No",
+            "date_text": "January 1, 2023",
+            "roll_number_text": "#14",
+            "bill_citations": [],
+            "amendment_citations": [],
+            "nomination_citations": [],
+            "uncertainties": []
+          }
+        ],
+        "member_names_with_explicit_rules": []
+      },
+      "evidence": {
+        "physical_pages": [
+          4
+        ],
+        "schema_version": "afge-noted-pdf-native-reviewed-facts/1",
+        "json_pointer": "/",
+        "outcome_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "observation_sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+      }
+    },
+    {
+      "chamber": "Senate",
+      "source_topic_ordinal": 1,
+      "record": {
+        "item_number_text": "1.",
+        "title_text": "Nomination source topic",
+        "source_narrative_text": "Nomination source topic Nomination of Kalpana Kotagal to be a Member of the Equal Employment Opportunity Commission January 1, 2023.",
+        "actions": [
+          {
+            "title_text": "Nomination of Kalpana Kotagal to be a Member of the Equal Employment Opportunity Commission",
+            "preferred_vote_text": "Yes",
+            "date_text": "January 1, 2023",
+            "roll_number_text": null,
+            "bill_citations": [],
+            "amendment_citations": [],
+            "nomination_citations": [],
+            "uncertainties": []
+          }
+        ],
+        "member_names_with_explicit_rules": []
+      },
+      "evidence": {
+        "physical_pages": [
+          5
+        ],
+        "schema_version": "afge-noted-pdf-native-reviewed-facts/1",
+        "json_pointer": "/",
+        "outcome_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "observation_sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+      }
+    }
+  ],
+  "participations": [
+    {
+      "chamber": "House",
+      "column_ordinal": 1,
+      "column_title_text": "Alpha (11)",
+      "roll_number_text": "11",
+      "source_topic_ordinal": 1,
+      "action_index": 0,
+      "publisher_position_text": "No",
+      "date_text": "January 1, 2023",
+      "match_rule": "synthetic exact source bridge"
+    },
+    {
+      "chamber": "House",
+      "column_ordinal": 2,
+      "column_title_text": "Beta (12)",
+      "roll_number_text": "12",
+      "source_topic_ordinal": 1,
+      "action_index": 1,
+      "publisher_position_text": "Yes",
+      "date_text": "January 1, 2023",
+      "match_rule": "synthetic exact source bridge"
+    },
+    {
+      "chamber": "House",
+      "column_ordinal": 3,
+      "column_title_text": "Gamma (13)",
+      "roll_number_text": "13",
+      "source_topic_ordinal": 2,
+      "action_index": 0,
+      "publisher_position_text": "No",
+      "date_text": "January 1, 2023",
+      "match_rule": "synthetic exact source bridge"
+    },
+    {
+      "chamber": "Senate",
+      "column_ordinal": 1,
+      "column_title_text": "Kalpana Kotagal EEOC Confirmation (184)",
+      "roll_number_text": "184",
+      "source_topic_ordinal": 1,
+      "action_index": 0,
+      "publisher_position_text": "Yes",
+      "date_text": "January 1, 2023",
+      "match_rule": "synthetic exact source bridge"
+    }
+  ],
+  "members": [
+    {
+      "chamber": "House",
+      "record": {
+        "state_text": "AA",
+        "district_text": "AL",
+        "member_name_text": "José Minor",
+        "party_text": "D",
+        "score_text": "94",
+        "end_notes_text": "2",
+        "item_results": {
+          "1": "R",
+          "2": "I",
+          "3": ""
+        }
+      },
+      "evidence": {
+        "physical_pages": [
+          6
+        ],
+        "schema_version": "afge-noted-pdf-native-reviewed-facts/1",
+        "json_pointer": "/members/0",
+        "outcome_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "observation_sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "native_text_sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+        "state_heading_physical_page": 6
+      }
+    },
+    {
+      "chamber": "House",
+      "record": {
+        "state_text": "BB",
+        "district_text": "1",
+        "member_name_text": "Literal Name",
+        "party_text": "R",
+        "score_text": "0",
+        "end_notes_text": null,
+        "item_results": {
+          "1": "W",
+          "2": "?",
+          "3": "R"
+        }
+      },
+      "evidence": {
+        "physical_pages": [
+          6
+        ],
+        "schema_version": "afge-noted-pdf-native-reviewed-facts/1",
+        "json_pointer": "/members/1",
+        "outcome_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "observation_sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "native_text_sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+        "state_heading_physical_page": 6
+      }
+    },
+    {
+      "chamber": "House",
+      "record": {
+        "state_text": "AA",
+        "district_text": "AL",
+        "member_name_text": "José Minor",
+        "party_text": "D",
+        "score_text": "94",
+        "end_notes_text": null,
+        "item_results": {
+          "1": "R",
+          "2": "R",
+          "3": "R"
+        }
+      },
+      "evidence": {
+        "physical_pages": [
+          7
+        ],
+        "schema_version": "afge-noted-pdf-native-reviewed-facts/1",
+        "json_pointer": "/members/0",
+        "outcome_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "observation_sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "native_text_sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+        "state_heading_physical_page": 7
+      }
+    },
+    {
+      "chamber": "Senate",
+      "record": {
+        "state_text": "CC",
+        "district_text": null,
+        "member_name_text": "Senator Name",
+        "party_text": "R",
+        "score_text": "100",
+        "end_notes_text": null,
+        "item_results": {
+          "1": "W"
+        }
+      },
+      "evidence": {
+        "physical_pages": [
+          8
+        ],
+        "schema_version": "afge-noted-pdf-native-reviewed-facts/1",
+        "json_pointer": "/members/0",
+        "outcome_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "observation_sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "native_text_sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+        "state_heading_physical_page": 8
+      }
+    },
+    {
+      "chamber": "Senate",
+      "record": {
+        "state_text": "DD",
+        "district_text": null,
+        "member_name_text": "Printed Party",
+        "party_text": "E",
+        "score_text": "50",
+        "end_notes_text": "13",
+        "item_results": {
+          "1": "R"
+        }
+      },
+      "evidence": {
+        "physical_pages": [
+          8
+        ],
+        "schema_version": "afge-noted-pdf-native-reviewed-facts/1",
+        "json_pointer": "/members/1",
+        "outcome_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "observation_sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "native_text_sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+        "state_heading_physical_page": 8
+      }
+    }
+  ],
+  "end_notes": [
+    {
+      "chamber": "House",
+      "source_ordinal": 1,
+      "record": {
+        "note_number_text": "2.",
+        "note_text": "Representative Typho was absent but submitted a statement."
+      },
+      "evidence": {
+        "physical_pages": [
+          9
+        ],
+        "schema_version": "afge-noted-pdf-native-reviewed-facts/1",
+        "json_pointer": "/",
+        "outcome_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "observation_sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+      }
+    },
+    {
+      "chamber": "Senate",
+      "source_ordinal": 1,
+      "record": {
+        "note_number_text": "13.",
+        "note_text": "The majority leader voted No for a parliamentary purpose and is credited with a correct vote."
+      },
+      "evidence": {
+        "physical_pages": [
+          9
+        ],
+        "schema_version": "afge-noted-pdf-native-reviewed-facts/1",
+        "json_pointer": "/",
+        "outcome_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "observation_sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+      }
+    }
+  ],
+  "source_observations": []
+}

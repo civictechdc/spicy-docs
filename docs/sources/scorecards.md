@@ -53,6 +53,10 @@ accepts the reviewed 2024 and 2025 annual originals through the shared PDF
 validation and private observation retention. Earlier archive editions remain
 separate qualification work.
 
+The [AFGE reader with member notes](scorecards-afge-noted-pdf.md) accepts the
+reviewed 2022 and 2023 originals. It retains grouped actions, member-specific
+notes and conflicting source citations through the same shared PDF checks.
+
 | Adapter | Explicit source layout | Completeness witness and remaining limits |
 | --- | --- | --- |
 | `lcv` | 2025 HTML and CSV | Both chamber catalogs match between HTML and CSV; every listed item HTML and CSV has identical source member URLs and literal result codes. CSV score strings remain authoritative (`0`, `na`, or blank); HTML `0%` and `N/A` are corroboration. The item CSV's `Year` remains literal in `item_date_text`; its `Congress` label supplies chamber, not Congress number. Annual/lifetime calculation paragraphs retain partial methodology scope. |
