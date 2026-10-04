@@ -22,6 +22,10 @@ ADAPTER_PUBLISHERS = {
         "national_parks_action_pdf_2020": "national_parks_action",
         "us_chamber_archive": "us_chamber",
         "us_chamber_2019": "us_chamber",
+        "us_chamber_html": "us_chamber",
+        "us_chamber_legacy_html": "us_chamber",
+        "ntu_historical": "ntu",
+        "planned_parenthood_current": "planned_parenthood",
         "new_american_roster": "new_american",
     }.get(name, name)
     for name in (
@@ -47,6 +51,7 @@ ADAPTER_PUBLISHERS = {
         "leadership_conference",
         "american_energy_alliance",
         "ntu",
+        "ntu_historical",
         "club_for_growth",
         "foreign_policy_america",
         "ada",
@@ -70,10 +75,13 @@ ADAPTER_PUBLISHERS = {
         "new_american_roster",
         "us_chamber_archive",
         "us_chamber_2019",
+        "us_chamber_html",
+        "us_chamber_legacy_html",
         "network",
         "nrf",
         "goa",
         "planned_parenthood",
+        "planned_parenthood_current",
     )
 }
 ADAPTERS = tuple(ADAPTER_PUBLISHERS)

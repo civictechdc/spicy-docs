@@ -1,0 +1,504 @@
+{
+  "governments": [
+    {
+      "name": "Federal",
+      "uri": "./USA"
+    },
+    {
+      "name": "California",
+      "uri": "./USA/CA"
+    }
+  ],
+  "editions": [
+    {
+      "id": "4473-1848",
+      "name": "2025-2026 Regular Session (119th)",
+      "criteria": [
+        {
+          "id": "M-4473-1",
+          "billNumber": "H.Amdt. 255",
+          "name": "H.R. 1 On Passage (Roll No. 3) (7/1/2025)"
+        },
+        {
+          "id": "S-4473-2",
+          "billNumber": "H.R. 2",
+          "name": "H.R. 2 Sponsorship (1/3/2025)"
+        },
+        {
+          "id": "C-4473-3",
+          "name": "Extra credit on cosponsorship"
+        },
+        {
+          "id": "M-4473-4",
+          "name": "Unconfigured original item",
+          "billNumber": "S.Con.Res. 33"
+        }
+      ]
+    }
+  ],
+  "scorings": [
+    {
+      "official": {
+        "id": 1,
+        "politicianId": 101,
+        "displayName": "Alpha",
+        "givenNames": "Alpha",
+        "surname": "Member",
+        "suffix": null,
+        "office": {
+          "constituency": "XX-001",
+          "electedBody": "US House",
+          "electoralDistrict": "001",
+          "state": "XX"
+        },
+        "party": "R"
+      },
+      "factors": [
+        {
+          "criterionId": "M-4473-1",
+          "effect": 1,
+          "position": 1,
+          "positionType": "Roll Call Votes"
+        },
+        {
+          "criterionId": "S-4473-2",
+          "effect": 1,
+          "position": 2,
+          "positionType": "Sponsorship"
+        },
+        {
+          "criterionId": "C-4473-3",
+          "effect": 1,
+          "position": null,
+          "positionType": "Custom Action"
+        }
+      ],
+      "score": 100
+    },
+    {
+      "official": {
+        "id": 2,
+        "politicianId": 102,
+        "displayName": "Beta",
+        "givenNames": "Beta",
+        "surname": "Member",
+        "suffix": null,
+        "office": {
+          "constituency": "XX-001",
+          "electedBody": "US House",
+          "electoralDistrict": "001",
+          "state": "XX"
+        },
+        "party": null
+      },
+      "factors": [
+        {
+          "criterionId": "M-4473-1",
+          "effect": -1,
+          "position": -1,
+          "positionType": "Roll Call Votes"
+        },
+        {
+          "criterionId": "S-4473-2",
+          "effect": 0,
+          "position": 0,
+          "positionType": "Sponsorship"
+        },
+        {
+          "criterionId": "C-4473-3",
+          "effect": 0,
+          "position": null,
+          "positionType": "Custom Action"
+        }
+      ]
+    },
+    {
+      "official": {
+        "id": 3,
+        "politicianId": 103,
+        "displayName": "Gamma",
+        "givenNames": "Gamma",
+        "surname": "Member",
+        "suffix": null,
+        "office": {
+          "constituency": "XX",
+          "electedBody": "US Senate",
+          "electoralDistrict": "",
+          "state": "XX"
+        },
+        "party": "R"
+      },
+      "factors": [
+        {
+          "criterionId": "M-4473-1",
+          "effect": 1,
+          "position": 1,
+          "positionType": "Roll Call Votes"
+        },
+        {
+          "criterionId": "S-4473-2",
+          "effect": 0,
+          "position": 0,
+          "positionType": "Sponsorship"
+        },
+        {
+          "criterionId": "C-4473-3",
+          "effect": 0,
+          "position": null,
+          "positionType": "Custom Action"
+        }
+      ],
+      "score": 0
+    }
+  ],
+  "details": {
+    "M-4473-1": {
+      "displayName": "H.R. 1 On Passage (Roll No. 3) (7/1/2025)",
+      "explanationHtml": null,
+      "legislativeMotion": {
+        "associationStance": {
+          "associationName": "Planned Parenthood Action Fund.",
+          "supportsMotion": true
+        },
+        "externalUrls": [
+          "http://clerk.house.gov/evs/2025/roll003.xml"
+        ],
+        "legislativeProposal": {
+          "externalUrls": [
+            "https://www.congress.gov/bill/119th-congress/house-bill/1"
+          ],
+          "isNomination": false
+        },
+        "passed": false
+      },
+      "outcome": null,
+      "positionType": "Roll Call Votes",
+      "positions": [
+        {
+          "description": "For",
+          "officials": [
+            {
+              "occupancyId": 1,
+              "displayName": "Alpha"
+            },
+            {
+              "occupancyId": 3,
+              "displayName": "Gamma"
+            }
+          ]
+        },
+        {
+          "description": "Against",
+          "officials": [
+            {
+              "occupancyId": 2,
+              "displayName": "Beta"
+            }
+          ]
+        }
+      ]
+    },
+    "S-4473-2": {
+      "displayName": "H.R. 2 Sponsorship (1/3/2025)",
+      "explanationHtml": null,
+      "legislativeMotion": {
+        "associationStance": {
+          "associationName": "Planned Parenthood Action Fund.",
+          "supportsMotion": true
+        },
+        "externalUrls": [],
+        "legislativeProposal": {
+          "externalUrls": [
+            "https://www.congress.gov/bill/119th-congress/house-bill/1"
+          ],
+          "isNomination": false
+        },
+        "passed": false
+      },
+      "outcome": null,
+      "positionType": "Sponsorship",
+      "positions": [
+        {
+          "description": "Co-sponsors",
+          "officials": [
+            {
+              "occupancyId": 1,
+              "displayName": "Alpha"
+            }
+          ]
+        },
+        {
+          "description": "Non-sponsors",
+          "officials": [
+            {
+              "occupancyId": 2,
+              "displayName": "Beta"
+            },
+            {
+              "occupancyId": 3,
+              "displayName": "Gamma"
+            }
+          ]
+        }
+      ]
+    },
+    "C-4473-3": {
+      "displayName": "Extra credit on cosponsorship",
+      "explanationHtml": "<p>A vote AGAINST the amendment was a vote in support of sexual and reproductive health.</p><p><a href=\"https://www.senate.gov/legislative/vote.htm\">Original result</a></p>",
+      "legislativeMotion": null,
+      "outcome": null,
+      "positionType": "Custom Action",
+      "positions": [
+        {
+          "description": "Against",
+          "officials": [
+            {
+              "occupancyId": 1,
+              "displayName": "Alpha"
+            }
+          ]
+        },
+        {
+          "description": "No Position",
+          "officials": [
+            {
+              "occupancyId": 2,
+              "displayName": "Beta"
+            },
+            {
+              "occupancyId": 3,
+              "displayName": "Gamma"
+            }
+          ]
+        }
+      ]
+    },
+    "M-4473-4": {
+      "displayName": "Unconfigured original item",
+      "explanationHtml": null,
+      "legislativeMotion": {
+        "associationStance": {
+          "associationName": "Planned Parenthood Action Fund.",
+          "supportsMotion": null
+        },
+        "externalUrls": [],
+        "legislativeProposal": {
+          "externalUrls": [],
+          "isNomination": false
+        },
+        "passed": true
+      },
+      "outcome": null,
+      "positionType": "Roll Call Votes",
+      "positions": []
+    }
+  },
+  "inactive_editions": [
+    {
+      "id": "4473-307",
+      "name": "115th Congress (2017-2018)",
+      "criteria": [
+        {
+          "id": "M-4473-7657",
+          "name": "Original historical vote"
+        }
+      ]
+    },
+    {
+      "id": "4473-269",
+      "name": "114th Congress (2015-2016)",
+      "criteria": []
+    }
+  ],
+  "roster": [
+    {
+      "id": 1,
+      "politicianId": 101,
+      "displayName": "Alpha",
+      "givenNames": "Alpha",
+      "surname": "Member",
+      "suffix": null,
+      "office": {
+        "constituency": "XX-001",
+        "electedBody": "US House",
+        "electoralDistrict": "001",
+        "state": "XX"
+      },
+      "party": "R"
+    },
+    {
+      "id": 2,
+      "politicianId": 102,
+      "displayName": "Beta",
+      "givenNames": "Beta",
+      "surname": "Member",
+      "suffix": null,
+      "office": {
+        "constituency": "XX-001",
+        "electedBody": "US House",
+        "electoralDistrict": "001",
+        "state": "XX"
+      },
+      "party": null
+    },
+    {
+      "id": 3,
+      "politicianId": 103,
+      "displayName": "Gamma",
+      "givenNames": "Gamma",
+      "surname": "Member",
+      "suffix": null,
+      "office": {
+        "constituency": "XX",
+        "electedBody": "US Senate",
+        "electoralDistrict": "",
+        "state": "XX"
+      },
+      "party": "R"
+    },
+    {
+      "id": 999,
+      "politicianId": 999,
+      "office": {
+        "electedBody": "President"
+      }
+    }
+  ],
+  "profiles": {
+    "101": {
+      "id": 101,
+      "profile": {
+        "personName": {
+          "givenNames": "Alpha",
+          "surname": "Member"
+        },
+        "displayName": "Alpha"
+      },
+      "score": 99,
+      "offices": [
+        {
+          "id": 1,
+          "isCurrent": true,
+          "displayName": "Alpha",
+          "score": 35,
+          "title": "Native title",
+          "scorecards": [
+            {
+              "cardName": "2025-2026 Regular Session (119th)",
+              "scores": [
+                {
+                  "criterionId": "M-4473-1",
+                  "displayName": "Native profile M-4473-1",
+                  "positionType": "Roll Call Votes",
+                  "position": 1,
+                  "symbol": "Y",
+                  "score": 1,
+                  "notes": null,
+                  "voteOutcome": "Passed"
+                },
+                {
+                  "criterionId": "S-4473-2",
+                  "displayName": "Native profile S-4473-2",
+                  "positionType": "Sponsorship",
+                  "position": 2,
+                  "symbol": "Y",
+                  "score": 1,
+                  "notes": null,
+                  "voteOutcome": "Passed"
+                },
+                {
+                  "criterionId": "C-4473-3",
+                  "displayName": "Native profile C-4473-3",
+                  "positionType": "Custom Action",
+                  "position": null,
+                  "symbol": "Y",
+                  "score": 1,
+                  "notes": null,
+                  "voteOutcome": "Passed"
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "scorecards": [
+        {
+          "cardName": "2025-2026 Regular Session (119th)",
+          "scores": [
+            {
+              "criterionId": "M-4473-1",
+              "displayName": "Native profile M-4473-1",
+              "positionType": "Roll Call Votes",
+              "position": 1,
+              "symbol": "Y",
+              "score": 1,
+              "notes": null,
+              "voteOutcome": "Passed"
+            },
+            {
+              "criterionId": "S-4473-2",
+              "displayName": "Native profile S-4473-2",
+              "positionType": "Sponsorship",
+              "position": 2,
+              "symbol": "Y",
+              "score": 1,
+              "notes": null,
+              "voteOutcome": "Passed"
+            },
+            {
+              "criterionId": "C-4473-3",
+              "displayName": "Native profile C-4473-3",
+              "positionType": "Custom Action",
+              "position": null,
+              "symbol": "Y",
+              "score": 1,
+              "notes": null,
+              "voteOutcome": "Passed"
+            }
+          ]
+        }
+      ],
+      "sendMessageUrl": null,
+      "userCanMessage": null
+    },
+    "102": {
+      "id": 102,
+      "profile": {
+        "personName": {
+          "givenNames": "Beta",
+          "surname": "Member"
+        },
+        "displayName": "Beta"
+      },
+      "score": null,
+      "offices": [],
+      "scorecards": [],
+      "sendMessageUrl": null,
+      "userCanMessage": null
+    },
+    "103": {
+      "id": 103,
+      "profile": {
+        "personName": {
+          "givenNames": "Gamma",
+          "surname": "Member"
+        },
+        "displayName": "Gamma"
+      },
+      "score": null,
+      "offices": [
+        {
+          "id": 3,
+          "isCurrent": true,
+          "displayName": "Gamma",
+          "score": null,
+          "title": "Native title",
+          "scorecards": []
+        }
+      ],
+      "scorecards": [],
+      "sendMessageUrl": null,
+      "userCanMessage": null
+    }
+  }
+}

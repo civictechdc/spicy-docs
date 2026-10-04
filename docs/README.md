@@ -56,6 +56,7 @@
 - [The New American member rosters](sources/scorecards-new-american-roster.md): original issue grades and scores in independently complete chamber lists.
 - [NumbersUSA gradecards](sources/scorecards-numbersusa.md): original Congress, category and member-action JSON.
 - [National Taxpayers Union](sources/scorecards-ntu.md): complete source catalog, PDF grades and workbook vote weights.
+- [NTU historical HTML](sources/scorecards-ntu-historical.md): literal annual scores, grades, weighted vote lists and source count conflicts.
 - [Club for Growth Foundation](sources/scorecards-club-for-growth.md): complete HTML ratings/actions and reviewed PDF weights.
 - [Foreign Policy for America](sources/scorecards-foreign-policy-america.md): reviewed ratings, member exclusions and composite bill actions.
 - [Americans for Democratic Action](sources/scorecards-ada.md): reviewed member scores, every printed action cell and procedural references.
@@ -75,7 +76,9 @@
 - [U.S. Chamber availability](sources/scorecards-us-chamber.md): explicit original-rendition refusal and historical discovery boundary.
 - [U.S. Chamber archived native scorecards](sources/scorecards-us-chamber-archive.md): original JSON ratings, member contexts and action grids with archival custody.
 - [U.S. Chamber composite scorecards](sources/scorecards-us-chamber-2019.md): archived annual and lifetime measurements, component weights and leadership actions.
+- [U.S. Chamber archived HTML](sources/scorecards-us-chamber-html.md) and [legacy HTML](sources/scorecards-us-chamber-legacy-html.md): named chamber grids, source legends and historical format changes.
 - [Gun Owners of America](sources/scorecards-goa.md) and [Planned Parenthood Action Fund](sources/scorecards-planned-parenthood.md): publisher-linked VoterVoice JSON editions and literal member actions.
+- [Planned Parenthood current profiles](sources/scorecards-planned-parenthood-current.md): current-office cumulative scores and disclosed action history.
 - [National Retail Federation](sources/scorecards-nrf.md): complete original chamber grids, cosponsorship and letter actions.
 - [NETWORK](sources/scorecards-network.md): reviewed PDF member scores, voting cells and source discrepancies.
 - [National Farmers Union recovery](sources/scorecards-national-farmers-union.md): original historical leads and the remaining acquisition boundary.
