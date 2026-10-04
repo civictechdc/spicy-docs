@@ -1,0 +1,12 @@
+{
+  "catalog": [
+    {"name": "Example Member", "slug": "example member", "chamber": "House", "state": "AL", "state_name": "Alabama", "year": "2025", "score": "94%", "party": "(R)"},
+    {"name": "Former Person", "slug": "former-person", "chamber": "Senate", "state": "AZ", "state_name": "Arizona", "year": "2024", "score": "0%", "party": "(D)"},
+    {"name": "Other Example", "slug": "other-example", "chamber": "House", "state": "AK", "state_name": "Alaska", "year": "2025", "score": "N/A", "party": "(I)"},
+    {"name": "Older Person", "slug": "older-person", "chamber": "House", "state": "CA", "state_name": "California", "year": "2023", "score": "72%", "party": "(D)"}
+  ],
+  "members": [
+    {"chamber": "House", "record": {"name_text": "Member", "state_text": "Alabama", "score_text": "94%", "grade_text": "A", "annotation_text": "*"}, "evidence": {"physical_page": 9, "json_pointer": "/members/0", "schema_version": "ntu-2025-source-facts/1", "outcome_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", "observation_sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"}},
+    {"chamber": "Senate", "record": {"name_text": "Example", "state_text": "Alaska", "score_text": "N/A", "grade_text": "N/A", "annotation_text": null}, "evidence": {"physical_page": 5, "json_pointer": "/members/0", "schema_version": "ntu-2025-source-facts/1", "outcome_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", "observation_sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"}}
+  ]
+}

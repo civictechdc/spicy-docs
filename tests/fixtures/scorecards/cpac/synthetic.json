@@ -1,0 +1,208 @@
+{
+  "years": {
+    "years": [
+      {
+        "year": 2022
+      },
+      {
+        "year": 2021
+      }
+    ]
+  },
+  "counts": {
+    "annual": {
+      "aggregate": {
+        "count": 2
+      }
+    },
+    "lifetime": {
+      "aggregate": {
+        "count": 2
+      }
+    },
+    "items": {
+      "aggregate": {
+        "count": 2
+      }
+    },
+    "votes": {
+      "aggregate": {
+        "count": 2
+      }
+    },
+    "annual_members": [
+      {
+        "peopleId": "X000001"
+      },
+      {
+        "peopleId": "X000002"
+      }
+    ],
+    "lifetime_members": [
+      {
+        "peopleId": "X000001"
+      },
+      {
+        "peopleId": "X000002"
+      }
+    ]
+  },
+  "members": {
+    "members": [
+      {
+        "id": "X000001",
+        "name": "Synthetic House Member",
+        "party": "R",
+        "role": "Rep",
+        "district": "03",
+        "state": "US",
+        "from": "US",
+        "opensecretsId": "N00000001",
+        "votesmartId": 123,
+        "history": [
+          {
+            "year": 2022,
+            "chamber": "house",
+            "district": "03",
+            "party": "R",
+            "state": "US",
+            "from": "XY"
+          }
+        ],
+        "acuRatings": [
+          {
+            "year": 2022,
+            "rating": 72.125,
+            "state": "US",
+            "body": "H",
+            "total": 1,
+            "votes": 1,
+            "acuVotes": 1
+          }
+        ],
+        "acuLifetimeRatings": [
+          {
+            "year": 2022,
+            "rating": "83.2500",
+            "state": "US",
+            "body": "H",
+            "totalVotes": 10,
+            "acuVotes": 9
+          }
+        ]
+      },
+      {
+        "id": "X000002",
+        "name": "Synthetic Senate Member",
+        "party": "D",
+        "role": "Sen",
+        "district": "",
+        "state": "US",
+        "from": "US",
+        "opensecretsId": "",
+        "votesmartId": 0,
+        "history": [
+          {
+            "year": 2022,
+            "chamber": "senate",
+            "district": "",
+            "party": "D",
+            "state": "US",
+            "from": "XY"
+          }
+        ],
+        "acuRatings": [
+          {
+            "year": 2022,
+            "rating": 0,
+            "state": "US",
+            "body": "S",
+            "total": 1,
+            "votes": 0,
+            "acuVotes": 0
+          }
+        ],
+        "acuLifetimeRatings": [
+          {
+            "year": 2022,
+            "rating": null,
+            "state": "US",
+            "body": "S",
+            "totalVotes": null,
+            "acuVotes": null
+          }
+        ]
+      }
+    ]
+  },
+  "items": {
+    "items": [
+      {
+        "id": "US-House-HR7-RollCall17",
+        "title": "Synthetic House Action",
+        "description": "Source description.",
+        "acuSummary": null,
+        "summary": "Source summary.",
+        "year": 2022,
+        "state": "US",
+        "body": "H",
+        "type": null,
+        "acuVote": -1,
+        "weight": -2,
+        "sessionId": null,
+        "rollCallNumber": null,
+        "billNumber": "HR 7",
+        "amendment": null,
+        "amendmentNumber": "Rol Call 17",
+        "statusDate": "2022-01-01",
+        "url": null
+      },
+      {
+        "id": "US-Senate-HR7",
+        "title": "Synthetic Senate Action",
+        "description": "Source description.",
+        "acuSummary": null,
+        "summary": "Source summary.",
+        "year": 2022,
+        "state": "US",
+        "body": "S",
+        "type": null,
+        "acuVote": 1,
+        "weight": 1,
+        "sessionId": null,
+        "rollCallNumber": null,
+        "billNumber": "HR 7",
+        "amendment": null,
+        "amendmentNumber": "",
+        "statusDate": "2022-01-01",
+        "url": null
+      }
+    ]
+  },
+  "votes": {
+    "votes": [
+      {
+        "articleId": "US-House-HR7-RollCall17",
+        "peopleId": "X000001",
+        "date": "2022-01-01",
+        "points": -2,
+        "rating": 1,
+        "value": -1,
+        "vote": "Nay",
+        "withAcu": true,
+        "year": 2022
+      },
+      {
+        "articleId": "US-Senate-HR7",
+        "peopleId": "X000002",
+        "date": "2022-01-01",
+        "points": 0,
+        "rating": 0,
+        "value": 0,
+        "vote": "NV",
+        "withAcu": null,
+        "year": 2022
+      }
+    ]
+  }
+}

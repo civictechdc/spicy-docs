@@ -73,18 +73,65 @@ class ScorecardContext:
     max_requests: int = 2000
     pdf_extractor: Any = None
     retain_extraction: Callable[..., Mapping[str, object]] | None = None
+    fetch_request: Callable[..., CapturedBodyResponse] | None = None
     _requests: int = field(default=0, init=False)
     _capture_ids: set[str] = field(default_factory=set, init=False, repr=False)
 
     def read(self, url: str, *, stage: str, hosts: tuple[str, ...]) -> SourceDocument:
+        return self.read_request(url, method="GET", content=None, stage=stage, hosts=hosts)
+
+    def read_request(
+        self,
+        url: str,
+        *,
+        method: str,
+        content: bytes | None,
+        stage: str,
+        hosts: tuple[str, ...],
+        allow_http: bool = False,
+        request_headers: Mapping[str, str] | None = None,
+    ) -> SourceDocument:
+        """Capture a publisher-selected request, including read-only GraphQL POSTs.
+
+        The publisher reader owns query meaning. A POST uses an injected request
+        callback, preserves its exact body, and consumes the same budget as GET.
+        ``allow_http`` is only for a reader's explicitly observed public endpoint.
+        Source-selected headers use the same request callback. Their values stay
+        outside the public capture; normal browser bootstrap credentials belong
+        only to the configured publisher endpoint.
+        """
         if self.evidence_policy not in {"full", "hash_only", "metadata_only"}:
             raise ScorecardSourceError("Unknown public evidence policy")
-        validate_url(url, hosts)
+        if method not in {"GET", "POST"} or (content is not None) != (method == "POST"):
+            raise ScorecardSourceError("Scorecard request must be GET without a body or POST with a body")
+        if content is not None and (not isinstance(content, bytes) or not content or len(content) > self.max_bytes):
+            raise ScorecardSourceError("Scorecard request body is empty or exceeds the byte bound")
+        if request_headers is not None and (
+            not isinstance(request_headers, Mapping)
+            or any(
+                not isinstance(name, str)
+                or not re.fullmatch(r"[!#$%&'*+.^_`|~0-9A-Za-z-]+", name)
+                or not isinstance(value, str)
+                or not value
+                or "\r" in value
+                or "\n" in value
+                for name, value in request_headers.items()
+            )
+        ):
+            raise ScorecardSourceError("Scorecard request headers must contain valid single-line text")
+        validate_url(url, hosts, allow_http=allow_http)
         if self.max_bytes <= 0 or self._requests >= self.max_requests:
             raise ScorecardSourceError("Scorecard acquisition budget exhausted")
         self._requests += 1
         try:
-            response = self.fetch(url)
+            if method == "GET" and not request_headers:
+                response = self.fetch(url)
+            else:
+                request = self.fetch_request or getattr(self.fetch, "request", None)
+                if request is None:
+                    raise ScorecardSourceError("Publisher headers or POST require an injected request capture")
+                options = {"request_headers": dict(request_headers)} if request_headers else {}
+                response = request(url, method=method, content=content, **options)
         except CredentialRefusedError:
             raise
         except Exception as error:
@@ -95,7 +142,9 @@ class ScorecardContext:
         if not isinstance(capture_id, str) or not capture_id or capture_id in self._capture_ids:
             raise ScorecardSourceError("Evidence callback must issue a unique opaque capture_id per observation")
         self._capture_ids.add(capture_id)
-        validate_url(response.resolved_url, hosts)
+        validate_url(response.resolved_url, hosts, allow_http=allow_http)
+        if response.requested_url != url or response.method != method or response.request_body != content:
+            raise ScorecardSourceError("Scorecard capture does not match the selected request")
         if response.status_code != 200:
             raise ScorecardSourceError(f"Scorecard source answered HTTP {response.status_code} at {stage}")
         if not response.body or len(response.body) > self.max_bytes:
@@ -103,9 +152,16 @@ class ScorecardContext:
         return SourceDocument(capture_id, response)
 
 
-def validate_url(url: str, hosts: tuple[str, ...]) -> None:
+def validate_url(url: str, hosts: tuple[str, ...], *, allow_http: bool = False) -> None:
     parsed = urlsplit(url)
-    if parsed.scheme != "https" or parsed.hostname not in hosts or parsed.username or parsed.password or parsed.port:
+    schemes = {"https", "http"} if allow_http else {"https"}
+    if (
+        parsed.scheme not in schemes
+        or parsed.hostname not in hosts
+        or parsed.username
+        or parsed.password
+        or parsed.port
+    ):
         raise ScorecardSourceError("Scorecard URL is outside the selected public publisher")
 
 

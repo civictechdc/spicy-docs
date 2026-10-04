@@ -1,0 +1,15 @@
+{
+  "year": 2025,
+  "token": "synthetic-public-visitor-token",
+  "members": [
+    {"_id":"person-a","peopleState":"Congress","currentRatingYear":2025,"ratingsMyCpacId":"X000001","myCPACId":"SpeakerExample","name":"Alex Example","title1":"US Representative from Maine","currentRating":"72.1250","lifetimeRating":"81.0"},
+    {"_id":"person-b","peopleState":"Congress","currentRatingYear":2025,"ratingsMyCpacId":"X000002","myCPACId":"X000002","name":"Jordan Example","title1":"US Senator for Maine","currentRating":0,"lifetimeRating":null},
+    {"_id":"person-c","peopleState":"Congress","currentRatingYear":2025,"ratingsMyCpacId":"X000003","myCPACId":"X000003","name":"Taylor Example","title1":"US Delegate from Guam"},
+    {"_id":"person-old","peopleState":"Congress","currentRatingYear":2024,"ratingsMyCpacId":"X000004","myCPACId":"X000004","name":"Former Example","title1":"US Representative from Maine","currentRating":15,"lifetimeRating":19}
+  ],
+  "items": [
+    {"_id":"item-a","billState":"Congress","billYear":2025,"billSubTitle":"2025 - US House of Representatives","billNumber":"H.R. 7; Roll Call 17","billId":"ush2025rc17","billName":"First action","conservativePosition":"S"},
+    {"_id":"item-b","billState":"Congress","billYear":2025,"billSubTitle":"2025 - US House of Representatives","billNumber":"H.R. 7; Roll Call 18","billId":"ush2025rc18","billName":"Second action","conservativePosition":"O"},
+    {"_id":"item-old","billState":"Congress","billYear":2024,"billSubTitle":"2024 - US Senate","billNumber":"S. 6; Roll Call 5","billId":"uss2024rc5","billName":"Older action","conservativePosition":"S"}
+  ]
+}

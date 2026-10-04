@@ -522,6 +522,82 @@ def test_crosspublisher_final_url_refuses_and_budget_bounds_reads():
     assert len(captures) == 1
 
 
+def test_graphql_post_preserves_request_bytes_and_shares_get_budget():
+    body = b'{"query":"{ ratings { member_id score } }"}'
+    calls = []
+
+    def request(url, *, method, content):
+        calls.append((url, method, content))
+        return response(b'{"data":{"ratings":[]}}', method=method, request_body=content)
+
+    ctx, captures = context(fetch_request=request, max_requests=2)
+    ctx.read(URL, stage="listing", hosts=HOSTS)
+    result = ctx.read_request(URL, method="POST", content=body, stage="ratings", hosts=HOSTS)
+    assert calls == [(URL, "POST", body)]
+    assert captures[-1][0].request_body == body
+    assert result.response.method == "POST"
+    with pytest.raises(ScorecardSourceError, match="budget"):
+        ctx.read(URL, stage="repeat", hosts=HOSTS)
+
+
+@pytest.mark.parametrize(
+    "change", [{"method": "GET"}, {"request_body": b"different"}, {"requested_url": URL + "/other"}]
+)
+def test_request_capture_mismatch_retains_failure_evidence(change):
+    body = b'{"query":"{ ratings { score } }"}'
+    ctx, captures = context(
+        fetch_request=lambda url, **kw: replace(response(method="POST", request_body=body), **change)
+    )
+    with pytest.raises(ScorecardSourceError, match="selected request"):
+        ctx.read_request(URL, method="POST", content=body, stage="ratings", hosts=HOSTS)
+    assert len(captures) == 1
+
+
+def test_http_requires_explicit_publisher_request_opt_in():
+    url = "http://publisher.example/graphql"
+    body = b'{"query":"{ ratings { score } }"}'
+    calls = []
+
+    def request(target, *, method, content):
+        calls.append(target)
+        return response(requested_url=target, resolved_url=target, method=method, request_body=content)
+
+    ctx, _ = context(fetch_request=request)
+    with pytest.raises(ScorecardSourceError):
+        ctx.read_request(url, method="POST", content=body, stage="ratings", hosts=HOSTS)
+    assert calls == []
+    ctx.read_request(url, method="POST", content=body, stage="ratings", hosts=HOSTS, allow_http=True)
+    assert calls == [url]
+
+
+def test_normal_app_headers_use_request_capture_without_entering_evidence():
+    calls = []
+
+    def request(url, *, method, content, request_headers):
+        calls.append((method, content, request_headers))
+        return response()
+
+    ctx, captures = context(fetch_request=request)
+    ctx.read_request(
+        URL,
+        method="GET",
+        content=None,
+        request_headers={"X-API-Key": "synthetic-app-key"},
+        stage="ratings",
+        hosts=HOSTS,
+    )
+    assert calls == [("GET", None, {"X-API-Key": "synthetic-app-key"})]
+    assert "synthetic-app-key" not in repr(captures)
+
+
+@pytest.mark.parametrize("headers", [{"Invalid Name": "value"}, {"X-Key": "x\ny"}, {"X-Key": 1}])
+def test_invalid_app_headers_refuse_before_acquisition(headers):
+    ctx, captures = context()
+    with pytest.raises(ScorecardSourceError, match="single-line"):
+        ctx.read_request(URL, method="GET", content=None, request_headers=headers, stage="ratings", hosts=HOSTS)
+    assert captures == []
+
+
 @pytest.mark.parametrize("receipt", [{}, {"capture_id": ""}, {"capture_id": 12}])
 def test_evidence_callback_must_issue_nonempty_opaque_identity(receipt):
     ctx, _ = context(capture=lambda value, *, stage: receipt)

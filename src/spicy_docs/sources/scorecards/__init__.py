@@ -10,7 +10,37 @@ from spicy_docs.sources.scorecards.common import (
     validate_scorecard_bundle,
 )
 
-ADAPTERS = ("lcv", "afl_cio", "heritage_action", "humane_world_action", "nea", "c4ip", "afp", "ijm", "hrc")
+ADAPTER_PUBLISHERS = {
+    name: {"c4ip_api": "c4ip", "cpac_current": "cpac"}.get(name, name)
+    for name in (
+        "lcv",
+        "afl_cio",
+        "heritage_action",
+        "humane_world_action",
+        "nea",
+        "c4ip",
+        "c4ip_api",
+        "afp",
+        "ijm",
+        "hrc",
+        "end_citizens_united",
+        "ajp_action",
+        "numbersusa",
+        "cpac",
+        "cpac_current",
+        "afscme",
+        "aauw",
+        "ara",
+        "leadership_conference",
+        "american_energy_alliance",
+        "ntu",
+        "club_for_growth",
+        "foreign_policy_america",
+        "ada",
+        "norml",
+    )
+}
+ADAPTERS = tuple(ADAPTER_PUBLISHERS)
 
 
 def get_adapter(name: str):
@@ -22,6 +52,7 @@ def get_adapter(name: str):
 
 __all__ = [
     "ADAPTERS",
+    "ADAPTER_PUBLISHERS",
     "ScorecardAcquisition",
     "ScorecardContext",
     "ScorecardEdition",

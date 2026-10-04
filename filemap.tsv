@@ -71,9 +71,25 @@ docs/sources/public-comments.md	Captured public comments	doc
 docs/sources/raw-readers.md	Raw readers and projections	doc
 docs/sources/regulations-gov-api.md	Regulations.gov through the official API	doc
 docs/sources/regulations-gov.md	Regulations.gov through Mirrulations	doc
+docs/sources/scorecards-aauw.md	AAUW Action Fund	doc
+docs/sources/scorecards-ada.md	Americans for Democratic Action	doc
+docs/sources/scorecards-afscme.md	AFSCME legislative scorecard reader	doc
+docs/sources/scorecards-american-energy-alliance.md	American Energy Alliance scorecard	doc
 docs/sources/scorecards-api-readers.md	AFP and IJM public scorecard readers	doc
+docs/sources/scorecards-ara.md	Alliance for Retired Americans	doc
+docs/sources/scorecards-c4ip.md	C4IP scorecard readers	doc
+docs/sources/scorecards-club-for-growth.md	Club for Growth Foundation	doc
+docs/sources/scorecards-cpac-current.md	CPAC current congressional ratings	doc
+docs/sources/scorecards-cpac.md	CPAC legacy congressional scorecards	doc
+docs/sources/scorecards-foreign-policy-america.md	Foreign Policy for America	doc
 docs/sources/scorecards-govtrack-discovery.md	GovTrack scorecard publisher discovery	doc
 docs/sources/scorecards-hrc.md	HRC congressional scorecard	doc
+docs/sources/scorecards-humane.md	Humane World Action Fund scorecard	doc
+docs/sources/scorecards-leadership-conference.md	The Leadership Conference on Civil and Human Rights	doc
+docs/sources/scorecards-norml.md	NORML federal incumbent scorecard	doc
+docs/sources/scorecards-ntu.md	National Taxpayers Union scorecards	doc
+docs/sources/scorecards-numbersusa.md	NumbersUSA congressional gradecards	doc
+docs/sources/scorecards-us-chamber.md	U.S. Chamber of Commerce	doc
 docs/sources/scorecards.md	Congressional scorecard readers	doc
 docs/sources/sec-comments.md	Capture SEC rulemaking comments	doc
 docs/sources/senate-secretary-report.md	Report of the Secretary of the Senate	doc
@@ -87,6 +103,7 @@ docs/sources/usitc-edis.md	USITC EDIS: investigation dockets, documents and atta
 docs/sources/uslm-laws.md	Capture public laws and statute compilations	doc
 docs/superpowers/specs/2026-08-25-source-native-release-spec.md	SpicyDocs source-native release 2.0	doc
 docs/tables.md	Table contracts	doc
+ecfs_counts.json		config
 examples/__init__.py	Runnable examples checked alongside the package.	src
 examples/cfr_capture.py	Retain one explicit CFR/eCFR source response and its acquisition evidence.	src
 examples/fec_financial_history.py	Capture selected financial CSV histories through the existing FEC reader.	src
@@ -399,10 +416,22 @@ src/spicy_docs/sources/regulations_gov/validation.py	Validate exact Regulations.
 src/spicy_docs/sources/sam.py	SAM.gov entity registrations, page by page with exact evidence.	src
 src/spicy_docs/sources/sam_extract.py	SAM.gov bulk entity extracts: trigger, poll, defensive parse.	src
 src/spicy_docs/sources/scorecards/__init__.py	Publisher-specific third-party congressional scorecard readers.	src
+src/spicy_docs/sources/scorecards/aauw.py	AAUW Action Fund's complete 118th voting record, including prior-Congress scores.	src
+src/spicy_docs/sources/scorecards/ada.py	Americans for Democratic Action's complete source-defined 2023 voting record.	src
 src/spicy_docs/sources/scorecards/afl_cio.py	AFL-CIO's official 2025 workbooks and publisher item pages.	src
 src/spicy_docs/sources/scorecards/afp.py	Americans for Prosperity's current federal scorecard; original public API literals.	src
+src/spicy_docs/sources/scorecards/afscme.py	AFSCME's original app data, read as literals without executing JavaScript.	src
+src/spicy_docs/sources/scorecards/ajp_action.py	AJP Action's original 2026 workbook, including each published worksheet metric.	src
+src/spicy_docs/sources/scorecards/american_energy_alliance.py	AEA's publisher-selected DataTables API: complete Congress members and actions.	src
+src/spicy_docs/sources/scorecards/ara.py	Alliance for Retired Americans' complete 2025 congressional voting record.	src
 src/spicy_docs/sources/scorecards/c4ip.py	C4IP's complete first-edition official report PDF and its disclosed grades/methods.	src
+src/spicy_docs/sources/scorecards/c4ip_api.py	C4IP's current interactive scorecard and complete original public JSON catalogs.	src
+src/spicy_docs/sources/scorecards/club_for_growth.py	Complete original Club for Growth HTML ratings; PDF item details are separate.	src
 src/spicy_docs/sources/scorecards/common.py	Shared mechanics for explicit scorecard readers; publisher meaning stays in each adapter.	src
+src/spicy_docs/sources/scorecards/cpac.py	CPAC's publisher-linked legacy GraphQL congressional scorecards.	src
+src/spicy_docs/sources/scorecards/cpac_current.py	CPAC's public Wix CMS congressional ratings and scoring-item catalogs.	src
+src/spicy_docs/sources/scorecards/end_citizens_united.py	End Citizens United's complete 2026 federal HTML grade lists.	src
+src/spicy_docs/sources/scorecards/foreign_policy_america.py	Foreign Policy for America's issue-based 118th scorecard, including composites.	src
 src/spicy_docs/sources/scorecards/govtrack_discovery.py	Read pinned GovTrack publisher metadata as discovery leads, never ratings.	src
 src/spicy_docs/sources/scorecards/heritage_action.py	Heritage Action's current public scorecard API and complete displayed member catalog.	src
 src/spicy_docs/sources/scorecards/hrc.py	HRC's qualified final 118th Congress PDF, replayed from reviewed source facts.	src
@@ -410,9 +439,16 @@ src/spicy_docs/sources/scorecards/hrc_outcomes.py	Source-fact outcomes for HRC's
 src/spicy_docs/sources/scorecards/humane.py	Humane World Action Fund's complete final 2025 PDF, both chamber charts.	src
 src/spicy_docs/sources/scorecards/ijm.py	IJM current federal scorecard API reader with source-stated grade configuration.	src
 src/spicy_docs/sources/scorecards/lcv.py	LCV's 2025 CSV exports, corroborated against complete HTML tables and every vote detail.	src
+src/spicy_docs/sources/scorecards/leadership_conference.py	Leadership Conference's published 118th scores and scored-vote descriptions.	src
 src/spicy_docs/sources/scorecards/nea.py	NEA's published 119th Congress (2025) grades and disclosed scored-vote list.	src
+src/spicy_docs/sources/scorecards/norml.py	NORML's original continuing federal-incumbent grades and disclosed supporting actions.	src
+src/spicy_docs/sources/scorecards/ntu.py	NTU's qualified 2025 federal PDF, publisher catalog and weighted roll calls.	src
+src/spicy_docs/sources/scorecards/numbersusa.py	NumbersUSA's original JSON gradecards, with nested category and action observations.	src
 src/spicy_docs/sources/scorecards/pdf_observations.py	Consume retained Docling page observations; never select or implement an OCR engine.	src
+src/spicy_docs/sources/scorecards/qualified_observations.py	Private retention of reviewed PDF facts, independent of their semantic schema.	src
 src/spicy_docs/sources/scorecards/rds_bt50.py	Mechanics of the public rds-bt50-scorecard plugin observed on IJM and AFP.	src
+src/spicy_docs/sources/scorecards/us_chamber.py	Original Chamber scorecard availability probe; absence never means an empty edition.	src
+src/spicy_docs/sources/scorecards/workbooks.py	Bounded workbook syntax and literal cells; publisher readers choose their meaning.	src
 src/spicy_docs/sources/sec_comments/__init__.py	SEC rulemaking public comments from sec.gov's own comment pages: index, listings, files, reader.	src
 src/spicy_docs/sources/sec_comments/acquisition.py	Keyless, paced capture of SEC comment pages and files under the publisher's fair-access policy.	src
 src/spicy_docs/sources/sec_comments/join.py	The SEC comments join: rulemakings, retained regulations.gov SEC documents, and SEC comment files.	src
@@ -681,15 +717,36 @@ tests/test_retained_refusals.py	Retained refusals keep response evidence safe an
 tests/test_sam_and_usaspending.py	SAM.gov and USAspending list routes: placeholder credentials dropped, POST pages recorded.	test
 tests/test_sam_extract.py	Hermetic tests for the SAM.gov bulk-extract path (no network).	test
 tests/test_scaling.py	The scaling helper itself: a linear reader passes, a quadratic one fails, a runaway one is stopped after two overruns…	test
+tests/test_scorecards_aauw.py	AAUW's reviewed report requires complete member pages and source scoring shapes.	test
+tests/test_scorecards_ada.py	Literal blank/zero-score rows, exact rolls and source nomination references.	test
 tests/test_scorecards_adapters.py	Synthetic publisher layouts prove refusal and identity behavior, not live coverage.	test
 tests/test_scorecards_afp.py	Synthetic plugin responses; live publisher bodies remain in the private corpus.	test
+tests/test_scorecards_afscme.py	Synthetic literal app fixtures and source snapshot refusal checks.	test
+tests/test_scorecards_ajp_action.py	Workbook source fidelity, full populations and refusal tests using synthetic cells.	test
+tests/test_scorecards_american_energy_alliance.py	Publisher-selected POST pagination, literal observations and refusal behavior.	test
+tests/test_scorecards_ara.py	ARA preserves surname identities, source legends, and exact amendment occurrences.	test
+tests/test_scorecards_c4ip_api.py	Complete declared C4IP API scopes, source literals and refusal behavior.	test
+tests/test_scorecards_c4ip_semantic.py	Pinned semantic replay refuses changed source facts and incomplete editions.	test
+tests/test_scorecards_club_for_growth.py	Original HTML roster/profile fixtures, distinct actions and qualified weights.	test
 tests/test_scorecards_common.py	Synthetic checks of frozen scorecard rows and refusal boundaries; no publisher bytes.	test
+tests/test_scorecards_cpac.py	Synthetic anonymous GraphQL responses; publisher bytes remain private.	test
+tests/test_scorecards_cpac_current.py	Synthetic public CMS responses; publisher bytes and visitor tokens stay private.	test
+tests/test_scorecards_end_citizens_united.py	Synthetic source-shape and completeness checks for ECU's original HTML lists.	test
+tests/test_scorecards_foreign_policy_america.py	Complete issue groups, independent historical scores, and source exclusions.	test
 tests/test_scorecards_govtrack_discovery.py	Synthetic mixed-format discovery inputs cannot leak secondary rating rows.	test
 tests/test_scorecards_hrc.py	Synthetic HRC facts test admission; production source bytes remain private.	test
 tests/test_scorecards_hrc_outcomes.py	HRC source facts are keyed records; image geometry stays in private evidence.	test
+tests/test_scorecards_humane_semantic.py	Semantic extraction keeps every source member/action and refuses incomplete facts.	test
 tests/test_scorecards_ijm.py	IJM synthetic current-edition parsing, explicitly separate from live qualification.	test
+tests/test_scorecards_leadership_conference.py	Published scores and roll descriptions do not imply a public member-vote ledger.	test
+tests/test_scorecards_norml.py	Synthetic current-guide fixtures verify source boundaries and refusal semantics.	test
+tests/test_scorecards_ntu.py	Synthetic original-source tables; publisher bytes and model responses stay private.	test
+tests/test_scorecards_numbersusa.py	Synthetic original-API shapes; complete live captures stay in the private corpus.	test
 tests/test_scorecards_pdf.py	Synthetic structured PDF observations: completeness, provenance and refusal boundaries.	test
+tests/test_scorecards_qualified_observations.py	Reviewed PDF facts require exact input pins and private retention.	test
 tests/test_scorecards_source_layouts.py	Synthetic publisher-shaped fixtures for LCV and AFL; no retained publisher bodies.	test
+tests/test_scorecards_us_chamber.py	Explicit publisher unavailability and restored-source drift always preserve prior rows.	test
+tests/test_scorecards_workbooks.py	OOXML syntax must preserve displayed text and reject ambiguous references.	test
 tests/test_sec_comments.py	SEC comment pages keep the publisher's spellings, prove their identity from their own statements, and never read an…	test
 tests/test_sec_comments_join.py	The SEC comments join connects rulemakings, retained mirror SEC documents, and comment files.	test
 tests/test_sec_comments_join_coverage_tool.py	SEC coverage receipts count actual mirror documents and retain the Federal Register chain independently.	test

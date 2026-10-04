@@ -49,6 +49,18 @@
 - [Congressional scorecards](sources/scorecards.md): publisher-specific readers, source completeness and PDF qualification limits.
 - [AFP and IJM scorecard APIs](sources/scorecards-api-readers.md): literal measurements, publisher-specific scopes and live qualification limits.
 - [HRC congressional scorecard](sources/scorecards-hrc.md): pinned reviewed PDF observations, source-faithful reader and semantic Gemini outcomes.
+- [NumbersUSA gradecards](sources/scorecards-numbersusa.md): original Congress, category and member-action JSON.
+- [National Taxpayers Union](sources/scorecards-ntu.md): complete source catalog, PDF grades and workbook vote weights.
+- [Club for Growth Foundation](sources/scorecards-club-for-growth.md): complete HTML ratings/actions and reviewed PDF weights.
+- [Foreign Policy for America](sources/scorecards-foreign-policy-america.md): reviewed ratings, member exclusions and composite bill actions.
+- [Americans for Democratic Action](sources/scorecards-ada.md): reviewed member scores, every printed action cell and procedural references.
+- [NORML federal incumbent grades](sources/scorecards-norml.md): complete publisher-linked guides, literal grades and disclosed supporting actions.
+- [U.S. Chamber availability](sources/scorecards-us-chamber.md): explicit original-rendition refusal and historical discovery boundary.
+- [CPAC legacy scorecards](sources/scorecards-cpac.md) and [current scorecards](sources/scorecards-cpac-current.md): distinct GraphQL and Wix source renditions.
+- [C4IP scorecards](sources/scorecards-c4ip.md): current public JSON and the historical report's reviewed semantic observations.
+- [AFSCME scorecards](sources/scorecards-afscme.md): complete embedded member arrays and scoring definitions.
+- [American Energy Alliance scorecards](sources/scorecards-american-energy-alliance.md): original DataTables JSON, member actions and component weights.
+- [AAUW voting records](sources/scorecards-aauw.md), [Alliance for Retired Americans](sources/scorecards-ara.md), [Leadership Conference](sources/scorecards-leadership-conference.md) and [Humane World Action Fund](sources/scorecards-humane.md): complete edition scopes over privately retained PDF observations.
 - [GovTrack scorecard discovery](sources/scorecards-govtrack-discovery.md): pinned repository metadata and original-publisher leads, without rating imports.
 - [Appropriations press releases](sources/press-releases.md): the House and Senate Appropriations Committees' RSS feeds at their two live URLs, every channel and item field kept, identity proved from the channel body.
 - [Roll-call votes](sources/congress-votes.md): House Clerk and Senate LIS vote XML by locator, identity proved against the file, tallies and every member's vote with bioguide ids through the legislators crosswalk.
