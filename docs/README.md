@@ -46,6 +46,7 @@
 - [Congress bulk bill text](sources/congress-bulk-bills.md): one BILLS folder per Congress, session and bill type from the 113th on, its listing read first and its zip once for the printings a caller keeps.
 - [GovInfo package bodies](sources/govinfo-bodies.md): a report, hearing, Record, document or directory body by package id, identity proved from the summary and MODS before any body byte.
 - [Legislators crosswalk](sources/legislators.md): the community legislators JSON as the bioguide, LIS and FEC identifier crosswalk, pinned by capture.
+- [IAVA Action Fund 2008 report](sources/scorecards-iava.md): original grade and point metrics, exact publisher index links, cosponsorship bonuses and native status glyphs.
 - [Congressional scorecards](sources/scorecards.md): publisher-specific readers, source completeness and PDF qualification limits.
 - [Common Cause Democracy Scorecards](sources/scorecards-common-cause.md): original and revised PDFs, complete native criteria and explicit archive custody.
 - [Bread for the World](sources/scorecards-bread-world.md): reviewed partial-Congress PDF scores, item descriptions and literal member-result glyphs.

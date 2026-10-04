@@ -108,6 +108,7 @@ docs/sources/scorecards-goa.md	Gun Owners of America federal scorecards	doc
 docs/sources/scorecards-govtrack-discovery.md	GovTrack scorecard publisher discovery	doc
 docs/sources/scorecards-hrc.md	HRC congressional scorecard	doc
 docs/sources/scorecards-humane.md	Humane World Action Fund scorecard	doc
+docs/sources/scorecards-iava.md	IAVA Action Fund's 2008 report	doc
 docs/sources/scorecards-ila-details.md	ILA native member details	doc
 docs/sources/scorecards-ila.md	Institute for Legislative Analysis scorecards	doc
 docs/sources/scorecards-leadership-conference.md	The Leadership Conference on Civil and Human Rights	doc
@@ -527,6 +528,7 @@ src/spicy_docs/sources/scorecards/heritage_action.py	Heritage Action's current p
 src/spicy_docs/sources/scorecards/hrc.py	HRC's qualified final 118th Congress PDF, replayed from reviewed source facts.	src
 src/spicy_docs/sources/scorecards/hrc_outcomes.py	Source-fact outcomes for HRC's final 118th Congress scorecard.	src
 src/spicy_docs/sources/scorecards/humane.py	Humane World Action Fund's complete final 2025 PDF, both chamber charts.	src
+src/spicy_docs/sources/scorecards/iava.py	IAVA Action Fund's original 2008 report, including grade and point distinctions.	src
 src/spicy_docs/sources/scorecards/ijm.py	IJM current federal scorecard API reader with source-stated grade configuration.	src
 src/spicy_docs/sources/scorecards/ila_catalogue.py	ILA's complete original federal JSON leaderboard and weighted item catalogues.	src
 src/spicy_docs/sources/scorecards/ila_details.py	ILA's complete native federal member details, distinct score forms and point cells.	src
@@ -901,6 +903,7 @@ tests/test_scorecards_historical_registry.py	Historical renditions keep their pu
 tests/test_scorecards_hrc.py	Synthetic HRC facts test admission; production source bytes remain private.	test
 tests/test_scorecards_hrc_outcomes.py	HRC source facts are keyed records; image geometry stays in private evidence.	test
 tests/test_scorecards_humane_semantic.py	Semantic extraction keeps every source member/action and refuses incomplete facts.	test
+tests/test_scorecards_iava.py	IAVA's grade/point/status distinctions and complete source admission.	test
 tests/test_scorecards_ijm.py	IJM synthetic current-edition parsing, explicitly separate from live qualification.	test
 tests/test_scorecards_ila_catalogue.py	Native ILA periods, signed weights, threshold flags and stable complete arrays.	test
 tests/test_scorecards_ila_details.py	Native ILA detail forms, every point cell, complete enumeration and drift refusals.	test
