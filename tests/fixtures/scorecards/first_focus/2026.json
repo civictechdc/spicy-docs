@@ -1,0 +1,203 @@
+{
+  "format_version": "first-focus-qualified-pdf/1",
+  "edition_key": "2026",
+  "source_sha256": "9dbbab6845d83eb0c385046e270bc56c8617aa36f06e21ef26cffa08b5e92ab4",
+  "physical_page_count": 47,
+  "member_counts": {
+    "House": 1,
+    "Senate": 1
+  },
+  "tier_counts": {
+    "CHAMPIONS": 1,
+    "DEFENDERS": 1
+  },
+  "item_counts": {
+    "Key Vote": 1,
+    "Key Bill": 3
+  },
+  "item_page_counts": {
+    "9": 1,
+    "15": 3
+  },
+  "front": {
+    "record": {
+      "title_text": "CHAMPIONS AND DEFENDERS OF CHILDREN LEGISLATIVE SCORECARD",
+      "edition_label_text": "119TH CONGRESS - FULL SESSION",
+      "period_text": "January 3, 2025 to September 8th, 2026",
+      "congress_text": "119th Congress",
+      "methodology_texts": [],
+      "cohort_description_text": "Synthetic named cohort",
+      "numeric_scores_disclosed": false,
+      "all_member_ratings_disclosed": false,
+      "member_item_grid_disclosed": false,
+      "uncertainties": [],
+      "source_methodology_text": "Synthetic publisher: introducing, sponsorship, cosponsorship and votes receive points; political courage bonuses and other activity also count. Numeric weights and individual scores are not disclosed.",
+      "cohort_text": "CHAMPIONS AND DEFENDERS OF CHILDREN"
+    },
+    "evidence": {
+      "physical_pages": [
+        5
+      ],
+      "json_pointer": "/synthetic",
+      "schema_version": "first-focus-front-facts/2",
+      "outcome_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "observation_sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+    }
+  },
+  "members": [
+    {
+      "record": {
+        "publisher_label_text": "Rep. Avery, Q. [D-MD]",
+        "member_name_text": "Avery, Q.",
+        "chamber_text": "House",
+        "party_text": "D",
+        "state_text": "MD",
+        "district_text": "At Large",
+        "tier_text": "CHAMPIONS"
+      },
+      "evidence": {
+        "physical_pages": [
+          2
+        ],
+        "json_pointer": "/synthetic",
+        "schema_version": "first-focus-members-facts/2",
+        "outcome_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "observation_sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+      }
+    },
+    {
+      "record": {
+        "publisher_label_text": "Sen. Blake, R. [D-MD]",
+        "member_name_text": "Blake, R.",
+        "chamber_text": "Senate",
+        "party_text": "D",
+        "state_text": "MD",
+        "district_text": null,
+        "tier_text": "DEFENDERS"
+      },
+      "evidence": {
+        "physical_pages": [
+          3
+        ],
+        "json_pointer": "/synthetic",
+        "schema_version": "first-focus-members-facts/2",
+        "outcome_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "observation_sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+      }
+    }
+  ],
+  "items": [
+    {
+      "source_ordinal_on_page": 0,
+      "record": {
+        "item_kind_text": "Key Vote",
+        "chamber_text": "Senate",
+        "session_text": "2",
+        "title_text": "Synthetic vote on HB1 and unnumbered amendment",
+        "description_text": "Literal synthetic explanation.",
+        "bill_citations": [
+          "HB1"
+        ],
+        "amendment_citations": [],
+        "roll_number_text": "42",
+        "publisher_position_text": "MIXED",
+        "publisher_position_detail_text": "FFCC Position: MIXED (Passed by a vote of 51-49)",
+        "lead_sponsors_text": null,
+        "source_shape_notes": []
+      },
+      "evidence": {
+        "physical_pages": [
+          9
+        ],
+        "json_pointer": "/synthetic",
+        "schema_version": "first-focus-items-facts/2",
+        "outcome_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "observation_sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+      }
+    },
+    {
+      "source_ordinal_on_page": 0,
+      "record": {
+        "item_kind_text": "Key Bill",
+        "chamber_text": "House",
+        "session_text": null,
+        "title_text": "H.R.E.S. 81, Synthetic bill",
+        "description_text": null,
+        "bill_citations": [
+          "H.R.E.S. 81"
+        ],
+        "amendment_citations": [],
+        "roll_number_text": null,
+        "publisher_position_text": "SUPPORT",
+        "publisher_position_detail_text": "FFCC Position: SUPPORT",
+        "lead_sponsors_text": "Lead Sponsors: Rep. Q. Avery [D-MD]",
+        "source_shape_notes": []
+      },
+      "evidence": {
+        "physical_pages": [
+          15
+        ],
+        "json_pointer": "/synthetic",
+        "schema_version": "first-focus-items-facts/2",
+        "outcome_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "observation_sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+      }
+    },
+    {
+      "source_ordinal_on_page": 1,
+      "record": {
+        "item_kind_text": "Key Bill",
+        "chamber_text": "House",
+        "session_text": null,
+        "title_text": "H.R.E.S. 81, Synthetic bill",
+        "description_text": null,
+        "bill_citations": [
+          "H.R.E.S. 81"
+        ],
+        "amendment_citations": [],
+        "roll_number_text": null,
+        "publisher_position_text": "SUPPORT",
+        "publisher_position_detail_text": "FFCC Position: SUPPORT",
+        "lead_sponsors_text": "Lead Sponsors: Rep. Q. Avery [D-MD]",
+        "source_shape_notes": []
+      },
+      "evidence": {
+        "physical_pages": [
+          15
+        ],
+        "json_pointer": "/synthetic",
+        "schema_version": "first-focus-items-facts/2",
+        "outcome_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "observation_sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+      }
+    },
+    {
+      "source_ordinal_on_page": 2,
+      "record": {
+        "item_kind_text": "Key Bill",
+        "chamber_text": "House",
+        "session_text": null,
+        "title_text": null,
+        "description_text": null,
+        "bill_citations": [],
+        "amendment_citations": [],
+        "roll_number_text": null,
+        "publisher_position_text": "SUPPORT",
+        "publisher_position_detail_text": "FFCC Position: SUPPORT",
+        "lead_sponsors_text": "Lead Sponsors: Rep. Q. Avery [D-MD]",
+        "source_shape_notes": [
+          "Original source prints position/sponsors without a title/citation."
+        ]
+      },
+      "evidence": {
+        "physical_pages": [
+          15
+        ],
+        "json_pointer": "/synthetic",
+        "schema_version": "first-focus-items-facts/2",
+        "outcome_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "observation_sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+      }
+    }
+  ]
+}

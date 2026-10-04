@@ -18,6 +18,8 @@ ADAPTER_PUBLISHERS = {
         "nfib_pdf": "nfib",
         "frc_action_pdf": "frc_action",
         "national_parks_action_api": "national_parks_action",
+        "national_parks_action_api_details": "national_parks_action",
+        "national_parks_action_pdf_2020": "national_parks_action",
     }.get(name, name)
     for name in (
         "lcv",
@@ -56,6 +58,10 @@ ADAPTER_PUBLISHERS = {
         "acec",
         "national_parks_action",
         "national_parks_action_api",
+        "national_parks_action_api_details",
+        "national_parks_action_pdf_2020",
+        "aclu",
+        "first_focus",
     )
 }
 ADAPTERS = tuple(ADAPTER_PUBLISHERS)
