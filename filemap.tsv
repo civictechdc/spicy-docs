@@ -97,6 +97,7 @@ docs/sources/scorecards-hrc.md	HRC congressional scorecard	doc
 docs/sources/scorecards-humane.md	Humane World Action Fund scorecard	doc
 docs/sources/scorecards-leadership-conference.md	The Leadership Conference on Civil and Human Rights	doc
 docs/sources/scorecards-naacp.md	NAACP	doc
+docs/sources/scorecards-nam.md	National Association of Manufacturers Voting Record	doc
 docs/sources/scorecards-national-farmers-union.md	National Farmers Union scorecard discovery	doc
 docs/sources/scorecards-national-parks-action-api-details.md	National Parks Action Fund native API details	doc
 docs/sources/scorecards-national-parks-action-api.md	National Parks Action Fund native API catalogue	doc
@@ -481,6 +482,7 @@ src/spicy_docs/sources/scorecards/ijm.py	IJM current federal scorecard API reade
 src/spicy_docs/sources/scorecards/lcv.py	LCV's 2025 CSV exports, corroborated against complete HTML tables and every vote detail.	src
 src/spicy_docs/sources/scorecards/leadership_conference.py	Leadership Conference's published 118th scores and scored-vote descriptions.	src
 src/spicy_docs/sources/scorecards/naacp.py	NAACP's qualified 115th final ratings/items rendition; action grid remains pending.	src
+src/spicy_docs/sources/scorecards/nam.py	NAM's complete named Voting Record PDFs, from reviewed original source facts.	src
 src/spicy_docs/sources/scorecards/national_parks_action.py	National Parks Action Fund's complete historical 2024 PDF scorecard rendition.	src
 src/spicy_docs/sources/scorecards/national_parks_action_api.py	Publisher-native Parks API periods, current directory context and exact action occurrences.	src
 src/spicy_docs/sources/scorecards/national_parks_action_api_details.py	Complete publisher-native Parks API detail arrays, including sponsorship and neutral actions.	src
@@ -813,6 +815,7 @@ tests/test_scorecards_humane_semantic.py	Semantic extraction keeps every source 
 tests/test_scorecards_ijm.py	IJM synthetic current-edition parsing, explicitly separate from live qualification.	test
 tests/test_scorecards_leadership_conference.py	Published scores and roll descriptions do not imply a public member-vote ledger.	test
 tests/test_scorecards_naacp.py	Named rendition completeness, independent grades and scanned-source limitations.	test
+tests/test_scorecards_nam.py	Synthetic NAM facts prove literal source scope, footnotes and full-snapshot refusal.	test
 tests/test_scorecards_national_parks_action.py	Historical PDF roster, independent percent/grade and literal publisher color semantics.	test
 tests/test_scorecards_national_parks_action_api.py	Native API periods and numbers, current directory identity and scoped catalogue completeness.	test
 tests/test_scorecards_national_parks_action_api_details.py	Native detail arrays retain sponsorship, placeholder dates and neutral actions without score inference.	test
