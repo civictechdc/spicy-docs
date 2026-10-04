@@ -121,6 +121,7 @@ ADAPTER_PUBLISHERS = {
         "common_cause",
         "bread_world",
         "nasw",
+        "defenders_action",
     )
 }
 ADAPTERS = tuple(ADAPTER_PUBLISHERS)
