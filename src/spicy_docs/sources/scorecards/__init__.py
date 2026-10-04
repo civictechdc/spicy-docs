@@ -21,6 +21,7 @@ ADAPTER_PUBLISHERS = {
         "national_parks_action_api_details": "national_parks_action",
         "national_parks_action_pdf_2020": "national_parks_action",
         "us_chamber_archive": "us_chamber",
+        "us_chamber_2019": "us_chamber",
         "new_american_roster": "new_american",
     }.get(name, name)
     for name in (
@@ -68,6 +69,7 @@ ADAPTER_PUBLISHERS = {
         "new_american",
         "new_american_roster",
         "us_chamber_archive",
+        "us_chamber_2019",
     )
 }
 ADAPTERS = tuple(ADAPTER_PUBLISHERS)
