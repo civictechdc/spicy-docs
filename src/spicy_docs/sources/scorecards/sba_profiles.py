@@ -17,7 +17,7 @@ from spicy_docs.sources.scorecards.common import (
     soup,
 )
 
-parser_version = "sba-complete-native-profile-catalog/1"
+parser_version = "sba-complete-native-profile-catalog/2"
 API = catalog.ORIGIN + "/wp-admin/admin-ajax.php"
 HEADERS = {"Content-Type": "application/x-www-form-urlencoded"}
 ASSETS = {
@@ -355,6 +355,7 @@ def _legislative_fields(item, path, chamber):
 
 def acquire_scorecard(selected: ScorecardEdition, context: ScorecardContext):
     _require(selected == edition(), "selection is outside the reviewed continuing catalog")
+    requests_started = context._requests
     index = context.read(catalog.INDEX, stage="sba-profiles:catalog", hosts=catalog.HOSTS)
     members = catalog._page(index)
     _require(
@@ -665,7 +666,7 @@ def acquire_scorecard(selected: ScorecardEdition, context: ScorecardContext):
             "observed_chamber_term_metrics": len(periods_seen),
             "observed_publisher_items": len(items_seen),
             "observed_member_item_results": len(bundle.tables["scorecard_member_item_results"]),
-            "acquisition_request_count": context._requests,
+            "acquisition_request_count": context._requests - requests_started,
             "request_bound_rule": "At most1000 original catalog members; one profile GET plus one JSON POST plus one exact POST reread for each, and5 catalog/renderer captures. Caller recommended3200 requests.",
         },
     )

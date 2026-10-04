@@ -25,6 +25,7 @@ def acquire(
     asset_changed=False,
     status=200,
     budget=100,
+    preceding_reads=0,
 ):
     members = json.loads((FIXTURE / "members.json").read_text())
     pages = {m["url"]: (FIXTURE / (m["slug"] + ".html")).read_bytes() for m in members}
@@ -88,8 +89,18 @@ def acquire(
         captures.append((response, stage))
         return {"capture_id": "sba-profile-test-" + str(len(captures))}
 
-    result = reader.acquire_scorecard(reader.edition(), ScorecardContext(Fetch(), capture, max_requests=budget))
+    context = ScorecardContext(Fetch(), capture, max_requests=budget)
+    for _ in range(preceding_reads):
+        context.read(reader.catalog.INDEX, stage="preceding-scope", hosts=reader.catalog.HOSTS)
+    result = reader.acquire_scorecard(reader.edition(), context)
     return result.tables, captures
+
+
+def test_acquisition_count_excludes_prior_scopes_in_shared_context(monkeypatch):
+    tables, captures = acquire(monkeypatch, preceding_reads=3)
+    declared = json.loads(tables["scorecard_snapshots"][0]["source_declared_counts_json"])
+    assert len(captures) == 20
+    assert declared["acquisition_request_count"] == 17
 
 
 def test_complete_current_former_term_metrics_and_literal_json_results(monkeypatch):
