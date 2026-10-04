@@ -96,6 +96,7 @@ docs/sources/scorecards-goa.md	Gun Owners of America federal scorecards	doc
 docs/sources/scorecards-govtrack-discovery.md	GovTrack scorecard publisher discovery	doc
 docs/sources/scorecards-hrc.md	HRC congressional scorecard	doc
 docs/sources/scorecards-humane.md	Humane World Action Fund scorecard	doc
+docs/sources/scorecards-ila-details.md	ILA native member details	doc
 docs/sources/scorecards-ila.md	Institute for Legislative Analysis scorecards	doc
 docs/sources/scorecards-leadership-conference.md	The Leadership Conference on Civil and Human Rights	doc
 docs/sources/scorecards-naacp.md	NAACP	doc
@@ -484,6 +485,7 @@ src/spicy_docs/sources/scorecards/hrc_outcomes.py	Source-fact outcomes for HRC's
 src/spicy_docs/sources/scorecards/humane.py	Humane World Action Fund's complete final 2025 PDF, both chamber charts.	src
 src/spicy_docs/sources/scorecards/ijm.py	IJM current federal scorecard API reader with source-stated grade configuration.	src
 src/spicy_docs/sources/scorecards/ila_catalogue.py	ILA's complete original federal JSON leaderboard and weighted item catalogues.	src
+src/spicy_docs/sources/scorecards/ila_details.py	ILA's complete native federal member details, distinct score forms and point cells.	src
 src/spicy_docs/sources/scorecards/lcv.py	LCV's 2025 CSV exports, corroborated against complete HTML tables and every vote detail.	src
 src/spicy_docs/sources/scorecards/leadership_conference.py	Leadership Conference's published 118th scores and scored-vote descriptions.	src
 src/spicy_docs/sources/scorecards/naacp.py	NAACP's qualified 115th final ratings/items rendition; action grid remains pending.	src
@@ -821,6 +823,7 @@ tests/test_scorecards_hrc_outcomes.py	HRC source facts are keyed records; image 
 tests/test_scorecards_humane_semantic.py	Semantic extraction keeps every source member/action and refuses incomplete facts.	test
 tests/test_scorecards_ijm.py	IJM synthetic current-edition parsing, explicitly separate from live qualification.	test
 tests/test_scorecards_ila_catalogue.py	Native ILA periods, signed weights, threshold flags and stable complete arrays.	test
+tests/test_scorecards_ila_details.py	Native ILA detail forms, every point cell, complete enumeration and drift refusals.	test
 tests/test_scorecards_leadership_conference.py	Published scores and roll descriptions do not imply a public member-vote ledger.	test
 tests/test_scorecards_naacp.py	Named rendition completeness, independent grades and scanned-source limitations.	test
 tests/test_scorecards_nam.py	Synthetic NAM facts prove literal source scope, footnotes and full-snapshot refusal.	test
