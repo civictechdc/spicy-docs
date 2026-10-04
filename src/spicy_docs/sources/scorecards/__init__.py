@@ -108,6 +108,8 @@ ADAPTER_PUBLISHERS = {
         "peace_action",
         "peace_action_2010",
         "boilermakers",
+        "lugar_mccourt",
+        "radical_middle",
     )
 }
 ADAPTERS = tuple(ADAPTER_PUBLISHERS)

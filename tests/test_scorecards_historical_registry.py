@@ -27,6 +27,8 @@ from spicy_docs.sources.scorecards import ADAPTER_PUBLISHERS, get_adapter
         ("peace_action", "peace_action"),
         ("peace_action_2010", "peace_action"),
         ("boilermakers", "boilermakers"),
+        ("lugar_mccourt", "lugar_mccourt"),
+        ("radical_middle", "radical_middle"),
     ],
 )
 def test_named_rendition_selects_its_reader_without_creating_another_publisher(adapter, publisher):

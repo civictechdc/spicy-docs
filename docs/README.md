@@ -95,6 +95,8 @@
 - [Peace Action native scorecards](sources/scorecards-peace-action.md): stored source metrics, complete annual vote records and distinct reported query cohorts.
 - [Peace Action joint 2010 record](sources/scorecards-peace-action-2010.md): complete original member percentages, scored items and literal result symbols.
 - [Boilermakers Reporter scorecards](sources/scorecards-boilermakers.md): named original annual and lifetime scores, complete action grids and publisher corrections.
+- [Lugar Center and McCourt Bipartisan Index](sources/scorecards-lugar-mccourt.md): original annual, congressional and lifetime HTML rankings with alternate views and methodology retained.
+- [Radical Middle congressional reports](sources/scorecards-radical-middle.md): complete online leader ratings, issue-area narratives and a separate expert nomination poll.
 - [National Farmers Union recovery](sources/scorecards-national-farmers-union.md): original historical leads and the remaining acquisition boundary.
 - [CPAC legacy scorecards](sources/scorecards-cpac.md) and [current scorecards](sources/scorecards-cpac-current.md): distinct GraphQL and Wix source renditions.
 - [CPAC congressional PDF](sources/scorecards-cpac-pdf-2023.md): complete reviewed 2023 ratings and member results.
