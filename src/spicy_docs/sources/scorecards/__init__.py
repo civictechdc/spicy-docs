@@ -86,6 +86,7 @@ ADAPTER_PUBLISHERS = {
         "sba",
         "niac_action",
         "niac_action_historical",
+        "nam",
     )
 }
 ADAPTERS = tuple(ADAPTER_PUBLISHERS)

@@ -1,0 +1,424 @@
+{
+  "format_version": "nam-qualified-original-pdf/1",
+  "edition_key": "113-2014",
+  "source_sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+  "physical_page_count": 30,
+  "member_counts": {
+    "House": 3,
+    "Senate": 1
+  },
+  "item_counts": {
+    "House": 7,
+    "Senate": 2
+  },
+  "member_page_counts": {
+    "8": 3,
+    "26": 1
+  },
+  "front": {
+    "record": {
+      "title_text": "THE NAM VOTING RECORD",
+      "edition_label_text": "113TH CONGRESS",
+      "period_text": "113th Congress (2013–2014)",
+      "publication_text": "October 2014",
+      "methodology_text": "Synthetic publisher methodology: selected floor votes, award marker, procedural footnote.",
+      "publisher_positions": {
+        "House": [
+          "Y",
+          "N",
+          "Y",
+          "Y",
+          "N",
+          "Y",
+          "N"
+        ],
+        "Senate": [
+          "N",
+          "Y"
+        ]
+      },
+      "page_footnotes": {
+        "26": "**Synthetic procedural opposition although the cast vote agreed."
+      },
+      "legends": {
+        "House": {
+          "Y": "Synthetic source meaning for Y",
+          "N": "Synthetic source meaning for N",
+          "+": "Synthetic source meaning for +",
+          "-": "Synthetic source meaning for -",
+          "?": "Synthetic source meaning for ?",
+          "x": "Synthetic source meaning for x",
+          "P": "Synthetic source meaning for P",
+          "•": "Synthetic source meaning for •",
+          "S": "Synthetic source meaning for S"
+        },
+        "Senate": {
+          "Y": "Synthetic source meaning for Y",
+          "N": "Synthetic source meaning for N",
+          "+": "Synthetic source meaning for +",
+          "-": "Synthetic source meaning for -",
+          "?": "Synthetic source meaning for ?",
+          "x": "Synthetic source meaning for x",
+          "P": "Synthetic source meaning for P",
+          "•": "Synthetic source meaning for •"
+        }
+      }
+    },
+    "evidence": {
+      "physical_pages": [
+        29
+      ],
+      "json_pointer": "/",
+      "schema_version": "nam-original-native-front/1",
+      "outcome_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "observation_sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+    }
+  },
+  "members": [
+    {
+      "chamber": "House",
+      "record": {
+        "member_name_text": "Sample, Avery",
+        "state_text": "Alabama",
+        "district_text": "AL",
+        "party_text": "R",
+        "name_annotation_text": null,
+        "value_text": "96%",
+        "award_marker_text": "•",
+        "item_results": {
+          "1": "+",
+          "2": "-",
+          "3": "?",
+          "4": "x",
+          "5": "P",
+          "6": "S",
+          "7": "+"
+        }
+      },
+      "evidence": {
+        "physical_pages": [
+          8
+        ],
+        "json_pointer": "/members/0",
+        "schema_version": "nam-113-source-members/1",
+        "outcome_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "observation_sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+      }
+    },
+    {
+      "chamber": "House",
+      "record": {
+        "member_name_text": "Example, Casey",
+        "state_text": "Alabama",
+        "district_text": "2",
+        "party_text": "D",
+        "name_annotation_text": null,
+        "value_text": "0%",
+        "award_marker_text": null,
+        "item_results": {
+          "1": "-",
+          "2": "-",
+          "3": "-",
+          "4": "-",
+          "5": "-",
+          "6": "-",
+          "7": "-"
+        }
+      },
+      "evidence": {
+        "physical_pages": [
+          8
+        ],
+        "json_pointer": "/members/1",
+        "schema_version": "nam-113-source-members/1",
+        "outcome_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "observation_sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+      }
+    },
+    {
+      "chamber": "House",
+      "record": {
+        "member_name_text": "Vacant",
+        "state_text": "New Jersey",
+        "district_text": "1",
+        "party_text": null,
+        "name_annotation_text": null,
+        "value_text": null,
+        "award_marker_text": null,
+        "item_results": {
+          "1": null,
+          "2": null,
+          "3": null,
+          "4": null,
+          "5": null,
+          "6": null,
+          "7": null
+        }
+      },
+      "evidence": {
+        "physical_pages": [
+          8
+        ],
+        "json_pointer": "/members/2",
+        "schema_version": "nam-113-source-members/1",
+        "outcome_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "observation_sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+      }
+    },
+    {
+      "chamber": "Senate",
+      "record": {
+        "member_name_text": "Sample, Morgan",
+        "state_text": "Nevada",
+        "district_text": null,
+        "party_text": "D",
+        "name_annotation_text": "**",
+        "value_text": "22%",
+        "award_marker_text": null,
+        "item_results": {
+          "1": "**",
+          "2": "+"
+        }
+      },
+      "evidence": {
+        "physical_pages": [
+          26
+        ],
+        "json_pointer": "/members/3",
+        "schema_version": "nam-113-source-members/1",
+        "outcome_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "observation_sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+      }
+    }
+  ],
+  "items": [
+    {
+      "chamber": "House",
+      "record": {
+        "item_number_text": "1",
+        "title_text": "Synthetic item 1.",
+        "description_text": "Complete synthetic source paragraph.",
+        "date_text": "April 18, 2013",
+        "roll_number_text": "101",
+        "publisher_position_text": "Yes.",
+        "bill_citations": [
+          "H.R. 123"
+        ],
+        "amendment_citations": [],
+        "public_law_citations": [
+          "P.L. 113-121"
+        ],
+        "source_paragraph_text": "Synthetic complete paragraph and literal NAM position Yes."
+      },
+      "evidence": {
+        "physical_pages": [
+          5
+        ],
+        "json_pointer": "/items/0",
+        "schema_version": "nam-113-source-items/1",
+        "outcome_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "observation_sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+      }
+    },
+    {
+      "chamber": "House",
+      "record": {
+        "item_number_text": "2",
+        "title_text": "Synthetic item 2.",
+        "description_text": "Complete synthetic source paragraph.",
+        "date_text": "April 18, 2013",
+        "roll_number_text": "102",
+        "publisher_position_text": "No.",
+        "bill_citations": [],
+        "amendment_citations": [
+          "H.Amdt. 456"
+        ],
+        "public_law_citations": [],
+        "source_paragraph_text": "Synthetic complete paragraph and literal NAM position No."
+      },
+      "evidence": {
+        "physical_pages": [
+          5
+        ],
+        "json_pointer": "/items/1",
+        "schema_version": "nam-113-source-items/1",
+        "outcome_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "observation_sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+      }
+    },
+    {
+      "chamber": "House",
+      "record": {
+        "item_number_text": "3",
+        "title_text": "Synthetic item 3.",
+        "description_text": "Complete synthetic source paragraph.",
+        "date_text": "April 18, 2013",
+        "roll_number_text": "103",
+        "publisher_position_text": "Yes.",
+        "bill_citations": [],
+        "amendment_citations": [],
+        "public_law_citations": [],
+        "source_paragraph_text": "Synthetic complete paragraph and literal NAM position Yes."
+      },
+      "evidence": {
+        "physical_pages": [
+          5
+        ],
+        "json_pointer": "/items/2",
+        "schema_version": "nam-113-source-items/1",
+        "outcome_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "observation_sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+      }
+    },
+    {
+      "chamber": "House",
+      "record": {
+        "item_number_text": "4",
+        "title_text": "Synthetic item 4.",
+        "description_text": "Complete synthetic source paragraph.",
+        "date_text": "April 18, 2013",
+        "roll_number_text": "104",
+        "publisher_position_text": "Yes.",
+        "bill_citations": [],
+        "amendment_citations": [],
+        "public_law_citations": [],
+        "source_paragraph_text": "Synthetic complete paragraph and literal NAM position Yes."
+      },
+      "evidence": {
+        "physical_pages": [
+          5
+        ],
+        "json_pointer": "/items/3",
+        "schema_version": "nam-113-source-items/1",
+        "outcome_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "observation_sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+      }
+    },
+    {
+      "chamber": "House",
+      "record": {
+        "item_number_text": "5",
+        "title_text": "Synthetic item 5.",
+        "description_text": "Complete synthetic source paragraph.",
+        "date_text": "April 18, 2013",
+        "roll_number_text": "105",
+        "publisher_position_text": "No.",
+        "bill_citations": [],
+        "amendment_citations": [],
+        "public_law_citations": [],
+        "source_paragraph_text": "Synthetic complete paragraph and literal NAM position No."
+      },
+      "evidence": {
+        "physical_pages": [
+          5
+        ],
+        "json_pointer": "/items/4",
+        "schema_version": "nam-113-source-items/1",
+        "outcome_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "observation_sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+      }
+    },
+    {
+      "chamber": "House",
+      "record": {
+        "item_number_text": "6",
+        "title_text": "Synthetic item 6.",
+        "description_text": "Complete synthetic source paragraph.",
+        "date_text": "April 18, 2013",
+        "roll_number_text": "106",
+        "publisher_position_text": "Yes.",
+        "bill_citations": [],
+        "amendment_citations": [],
+        "public_law_citations": [],
+        "source_paragraph_text": "Synthetic complete paragraph and literal NAM position Yes."
+      },
+      "evidence": {
+        "physical_pages": [
+          5
+        ],
+        "json_pointer": "/items/5",
+        "schema_version": "nam-113-source-items/1",
+        "outcome_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "observation_sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+      }
+    },
+    {
+      "chamber": "House",
+      "record": {
+        "item_number_text": "7",
+        "title_text": "Synthetic item 7.",
+        "description_text": "Complete synthetic source paragraph.",
+        "date_text": "April 18, 2013",
+        "roll_number_text": "107",
+        "publisher_position_text": "No.",
+        "bill_citations": [],
+        "amendment_citations": [],
+        "public_law_citations": [],
+        "source_paragraph_text": "Synthetic complete paragraph and literal NAM position No."
+      },
+      "evidence": {
+        "physical_pages": [
+          5
+        ],
+        "json_pointer": "/items/6",
+        "schema_version": "nam-113-source-items/1",
+        "outcome_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "observation_sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+      }
+    },
+    {
+      "chamber": "Senate",
+      "record": {
+        "item_number_text": "1",
+        "title_text": "Synthetic item 1.",
+        "description_text": "Complete synthetic source paragraph.",
+        "date_text": "April 18, 2013",
+        "roll_number_text": "101",
+        "publisher_position_text": "No.",
+        "bill_citations": [
+          "H.R. 123"
+        ],
+        "amendment_citations": [],
+        "public_law_citations": [
+          "P.L. 113-121"
+        ],
+        "source_paragraph_text": "Synthetic complete paragraph and literal NAM position No."
+      },
+      "evidence": {
+        "physical_pages": [
+          23
+        ],
+        "json_pointer": "/items/0",
+        "schema_version": "nam-113-source-items/1",
+        "outcome_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "observation_sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+      }
+    },
+    {
+      "chamber": "Senate",
+      "record": {
+        "item_number_text": "2",
+        "title_text": "Synthetic item 2.",
+        "description_text": "Complete synthetic source paragraph.",
+        "date_text": "April 18, 2013",
+        "roll_number_text": "102",
+        "publisher_position_text": "Yes.",
+        "bill_citations": [],
+        "amendment_citations": [
+          "H.Amdt. 456"
+        ],
+        "public_law_citations": [],
+        "source_paragraph_text": "Synthetic complete paragraph and literal NAM position Yes."
+      },
+      "evidence": {
+        "physical_pages": [
+          23
+        ],
+        "json_pointer": "/items/1",
+        "schema_version": "nam-113-source-items/1",
+        "outcome_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "observation_sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+      }
+    }
+  ]
+}

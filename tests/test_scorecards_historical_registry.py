@@ -15,6 +15,7 @@ from spicy_docs.sources.scorecards import ADAPTER_PUBLISHERS, get_adapter
         ("sba", "sba"),
         ("niac_action", "niac_action"),
         ("niac_action_historical", "niac_action"),
+        ("nam", "nam"),
     ],
 )
 def test_named_rendition_selects_its_reader_without_creating_another_publisher(adapter, publisher):

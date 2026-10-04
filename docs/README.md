@@ -83,6 +83,7 @@
 - [NETWORK](sources/scorecards-network.md): reviewed PDF member scores, voting cells and source discrepancies.
 - [SBA Pro-Life America](sources/scorecards-sba.md): complete native current and former member grades, with separate profile API data.
 - [NIAC Action](sources/scorecards-niac-action.md): original current CSV metrics and point/flag cells, plus historical published-sheet grades and action glyphs.
+- [NAM Voting Record](sources/scorecards-nam.md): named original PDFs with literal scores, awards, complete action grids and procedural footnotes.
 - [National Farmers Union recovery](sources/scorecards-national-farmers-union.md): original historical leads and the remaining acquisition boundary.
 - [CPAC legacy scorecards](sources/scorecards-cpac.md) and [current scorecards](sources/scorecards-cpac-current.md): distinct GraphQL and Wix source renditions.
 - [CPAC congressional PDF](sources/scorecards-cpac-pdf-2023.md): complete reviewed 2023 ratings and member results.
