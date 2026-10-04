@@ -1,0 +1,19 @@
+{
+  "house": [
+    {"1":"+","2":"s","first_name":"Synthetic","last_name":"Speaker","party":"R","state":"WI","district":1,"annual":"S","cumulative":"","id":"S000001","chamber":"house"},
+    {"1":"-","2":"?","first_name":"Synthetic","last_name":"First","party":"D","state":"CA","district":35,"annual":"50%","cumulative":"61%","id":"T000469","chamber":"house"},
+    {"1":"","2":"","first_name":"Synthetic","last_name":"Second","party":"D","state":"NY","district":20,"annual":"n/a","cumulative":"0%","id":"T000469","chamber":"house"}
+  ],
+  "senate": [
+    {"1":"+","2":"p","3":"-","first_name":"Synthetic","last_name":"Senator","party":"I","state":"VT","annual":"50%","cumulative":"72%","id":"S000002","chamber":"senate"}
+  ],
+  "bills/house": [
+    {"roll":11,"action":"Passage","number":"S. 140","title":"Synthetic passage","link":"http://clerk.house.gov/evs/2018/roll011.xml","letter_link":"https://www.uschamber.com/letter/synthetic-one","summary":"The U.S. Chamber strongly supports S. 140."},
+    {"roll":18,"action":"Passage","number":"H. R. 4318","title":"Synthetic second passage","link":"http://clerk.house.gov/evs/2018/roll018.xml","letter_link":"https://www.uschamber.com/letter/synthetic-two","summary":"The U.S. Chamber urges your support for H.R. 4318."}
+  ],
+  "bills/senate": [
+    {"roll":210,"action":"Passage","number":"H.R. 6","title":"Synthetic bill passage","link":"https://www.senate.gov/legislative/LIS/roll_call_lists/roll_call_vote_cfm.cfm?congress=115&session=2&vote=00210","letter_link":"https://www.uschamber.com/letter/synthetic-three","summary":"The U.S. Chamber of Commerce supports H.R. 6."},
+    {"roll":221,"action":"Agreed To","number":"H.R. 6","title":"Synthetic conference report","link":"https://www.senate.gov/legislative/LIS/roll_call_lists/roll_call_vote_cfm.cfm?congress=115&session=2&vote=00221","letter_link":"https://www.uschamber.com/letter/synthetic-four","summary":"The Chamber is committed to identifying solutions."},
+    {"roll":223,"action":"Confirmed","number":"P.N. 2259","title":"Synthetic nomination","link":"https://www.senate.gov/legislative/LIS/roll_call_lists/roll_call_vote_cfm.cfm?congress=115&session=2&vote=00223","letter_link":"https://www.uschamber.com/letter/synthetic-five","summary":"The U.S. Chamber of Commerce supports the nomination."}
+  ]
+}

@@ -51,6 +51,8 @@
 - [HRC congressional scorecard](sources/scorecards-hrc.md): pinned reviewed PDF observations, source-faithful reader and semantic Gemini outcomes.
 - [ACLU congressional scorecards](sources/scorecards-aclu.md): original HTML bootstrap data, publisher percentage display and disclosed member actions.
 - [First Focus Campaign for Children](sources/scorecards-first-focus.md): complete named tier cohorts, scoring entries and reviewed PDF methodology.
+- [Children's Defense Fund Action](sources/scorecards-childrens-defense.md): source-counted historical member profiles, literal leadership grades and repeated legislative actions.
+- [The New American Freedom Index](sources/scorecards-new-american.md): separate report series, complete native member views and embedded vote JSON.
 - [NumbersUSA gradecards](sources/scorecards-numbersusa.md): original Congress, category and member-action JSON.
 - [National Taxpayers Union](sources/scorecards-ntu.md): complete source catalog, PDF grades and workbook vote weights.
 - [Club for Growth Foundation](sources/scorecards-club-for-growth.md): complete HTML ratings/actions and reviewed PDF weights.
@@ -70,6 +72,7 @@
 - [National Parks historical PDF](sources/scorecards-national-parks-action-pdf-2020.md): reviewed 2020 chamber ratings, doubled votes and literal eligibility categories.
 - [NAACP congressional report card](sources/scorecards-naacp.md): complete named ratings-and-items rendition; action-grid qualification remains pending.
 - [U.S. Chamber availability](sources/scorecards-us-chamber.md): explicit original-rendition refusal and historical discovery boundary.
+- [U.S. Chamber archived native scorecards](sources/scorecards-us-chamber-archive.md): original JSON ratings, member contexts and action grids with archival custody.
 - [CPAC legacy scorecards](sources/scorecards-cpac.md) and [current scorecards](sources/scorecards-cpac-current.md): distinct GraphQL and Wix source renditions.
 - [CPAC congressional PDF](sources/scorecards-cpac-pdf-2023.md): complete reviewed 2023 ratings and member results.
 - [C4IP scorecards](sources/scorecards-c4ip.md): current public JSON and the historical report's reviewed semantic observations.

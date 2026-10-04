@@ -1,0 +1,34 @@
+[
+  {
+    "post": "1",
+    "slug": "avery-maryland-a000001-117",
+    "label": "Rep. Q. Avery",
+    "name": "Q. Avery",
+    "chamber": "House",
+    "state": "Maryland",
+    "party": "Democrat",
+    "district": "12",
+    "grade": "A"
+  },
+  {
+    "post": "2",
+    "slug": "blake-kentucky-b000001-117",
+    "label": "Sen. R. Blake",
+    "name": "R. Blake",
+    "chamber": "Senate",
+    "state": "Kentucky",
+    "party": "Republican",
+    "grade": "L"
+  },
+  {
+    "post": "3",
+    "slug": "casey-wyoming-c000001-117",
+    "label": "Rep. S. Casey",
+    "name": "S. Casey",
+    "chamber": "House",
+    "state": "Wyoming",
+    "party": "Republican",
+    "district": "At-Large",
+    "grade": "F"
+  }
+]
