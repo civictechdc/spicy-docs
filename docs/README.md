@@ -59,6 +59,7 @@
 - [NFIB congressional PDFs](sources/scorecards-nfib-pdf.md): reviewed named reports, historical scores and disclosed member actions.
 - [Arts Action Fund federal scorecards](sources/scorecards-arts-action.md): reviewed PDF ratings, legislative indicators and member action cells.
 - [FRC Action federal scorecards](sources/scorecards-frc-action.md): original public Quorum sheets and publisher narrative items.
+- [FRC Action congressional PDFs](sources/scorecards-frc-action-pdf.md): reviewed historical chamber scores, exclusions and complete action grids.
 - [FFRF Action Fund federal scorecards](sources/scorecards-ffrf-action.md): original public Quorum scores, member actions and adjustments.
 - [ACEC congressional scorecards](sources/scorecards-acec.md): reviewed chamber ratings and scoring narratives from original PDFs.
 - [National Parks Action Fund scorecards](sources/scorecards-national-parks-action.md): historical PDF ratings and source color-legend actions.

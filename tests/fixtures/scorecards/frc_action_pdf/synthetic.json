@@ -1,0 +1,323 @@
+{
+  "format_version": "frc-action-qualified-pdf-edition/1",
+  "edition_id": "119-1-2025",
+  "source_sha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+  "physical_page_count": 24,
+  "member_counts": {
+    "House": 3,
+    "Senate": 1
+  },
+  "item_counts": {
+    "House": 2,
+    "Senate": 1
+  },
+  "member_page_counts": {
+    "6": 3,
+    "19": 1
+  },
+  "source_text_exceptions": [],
+  "front": [
+    {
+      "chamber": "House",
+      "record": {
+        "title_text": "VOTE SCORECARD",
+        "year_text": "2025",
+        "congress_text": "119th",
+        "session_text": "First Session",
+        "period_statements": [
+          "These recorded votes span the 2025 calendar year."
+        ],
+        "chamber_selection_statements": [
+          "Source-selected actions."
+        ],
+        "score_label_text": "Score",
+        "score_unit_text": null,
+        "score_formula_text": null,
+        "result_definitions": [
+          {
+            "result_text": "+",
+            "meaning_text": "Vote consistent with FRC Action’s position"
+          },
+          {
+            "result_text": "-",
+            "meaning_text": "Vote inconsistent with FRC Action’s position"
+          },
+          {
+            "result_text": "NV",
+            "meaning_text": "Not voting"
+          },
+          {
+            "result_text": "N/A",
+            "meaning_text": "Did not cast any votes FRC Action scored"
+          }
+        ],
+        "member_annotation_definitions": [
+          {
+            "annotation_text": "*",
+            "meaning_text": "Left office before session ended"
+          },
+          {
+            "annotation_text": "**",
+            "meaning_text": "Filled vacant seat mid-session"
+          }
+        ],
+        "scoring_rules": [
+          "Source-selected actions."
+        ],
+        "uncertainties": [],
+        "source_legend_text": "(+) Vote consistent; (-) Vote inconsistent; (NV) Not voting"
+      },
+      "evidence": {
+        "physical_page": 1,
+        "schema_version": "frc-pdf-edition-facts/1",
+        "outcome_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "observation_sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "json_pointer": "/"
+      }
+    },
+    {
+      "chamber": "Senate",
+      "record": {
+        "title_text": "VOTE SCORECARD",
+        "year_text": "2025",
+        "congress_text": "119th",
+        "session_text": "First Session",
+        "period_statements": [
+          "These recorded votes span the 2025 calendar year."
+        ],
+        "chamber_selection_statements": [
+          "Source-selected actions."
+        ],
+        "score_label_text": "Score",
+        "score_unit_text": null,
+        "score_formula_text": null,
+        "result_definitions": [
+          {
+            "result_text": "+",
+            "meaning_text": "Vote consistent with FRC Action’s position"
+          },
+          {
+            "result_text": "-",
+            "meaning_text": "Vote inconsistent with FRC Action’s position"
+          },
+          {
+            "result_text": "NV",
+            "meaning_text": "Not voting"
+          },
+          {
+            "result_text": "N/A",
+            "meaning_text": "Did not cast any votes FRC Action scored"
+          }
+        ],
+        "member_annotation_definitions": [
+          {
+            "annotation_text": "*",
+            "meaning_text": "Left office before session ended"
+          },
+          {
+            "annotation_text": "**",
+            "meaning_text": "Filled vacant seat mid-session"
+          }
+        ],
+        "scoring_rules": [
+          "Source-selected actions."
+        ],
+        "uncertainties": [],
+        "source_legend_text": "(+) Vote consistent; (-) Vote inconsistent; (NV) Not voting"
+      },
+      "evidence": {
+        "physical_page": 1,
+        "schema_version": "frc-pdf-edition-facts/1",
+        "outcome_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "observation_sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "json_pointer": "/"
+      }
+    }
+  ],
+  "items": [
+    {
+      "chamber": "House",
+      "record": {
+        "item_number_text": "1.",
+        "reviewed_item_number": "1",
+        "title_text": "Synthetic source action 1",
+        "description_text": "Synthetic source-only narrative.",
+        "action_kind_text": "Bill",
+        "item_date_text": "1/1/2025",
+        "roll_number_text": "Roll Call No. 31",
+        "bill_citations": [
+          "H.R. 1"
+        ],
+        "amendment_citations": [],
+        "publisher_position_text": "FRC Action supported this Bill.",
+        "source_action_summary_text": "(Passed on 1/1/2025, Roll Call No. 31)",
+        "weight_text": null,
+        "member_specific_rules": [],
+        "source_native_text": "H.R. 1; H.Amdt. 99; Amendment No. 4; Roll Call No. 31",
+        "source_native_page_sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
+      },
+      "evidence": {
+        "physical_page": 4,
+        "schema_version": "frc-pdf-item-facts/1",
+        "outcome_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "observation_sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "json_pointer": "/items/0"
+      }
+    },
+    {
+      "chamber": "House",
+      "record": {
+        "item_number_text": "2.",
+        "reviewed_item_number": "2",
+        "title_text": "Synthetic source action 2",
+        "description_text": "Synthetic source-only narrative.",
+        "action_kind_text": "cosponsorship",
+        "item_date_text": "1/1/2025",
+        "roll_number_text": null,
+        "bill_citations": [
+          "H.Res. 22"
+        ],
+        "amendment_citations": [],
+        "publisher_position_text": "FRC Action opposed cosponsorship of this Resolution.",
+        "source_action_summary_text": "(Introduced on 1/1/2025)",
+        "weight_text": null,
+        "member_specific_rules": [],
+        "source_native_text": "H.Res. 22, cosponsorship of H.Res. 22",
+        "source_native_page_sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
+      },
+      "evidence": {
+        "physical_page": 4,
+        "schema_version": "frc-pdf-item-facts/1",
+        "outcome_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "observation_sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "json_pointer": "/items/1"
+      }
+    },
+    {
+      "chamber": "Senate",
+      "record": {
+        "item_number_text": "1.",
+        "reviewed_item_number": "1",
+        "title_text": "Synthetic source action 1",
+        "description_text": "Synthetic source-only narrative.",
+        "action_kind_text": "Bill",
+        "item_date_text": "1/1/2025",
+        "roll_number_text": "Roll Call No. 31",
+        "bill_citations": [
+          "H.R. 1"
+        ],
+        "amendment_citations": [],
+        "publisher_position_text": "FRC Action supported this Bill.",
+        "source_action_summary_text": "(Passed on 1/1/2025, Roll Call No. 31)",
+        "weight_text": null,
+        "member_specific_rules": [],
+        "source_native_text": "H.R. 1; H.Amdt. 99; Amendment No. 4; Roll Call No. 31",
+        "source_native_page_sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
+      },
+      "evidence": {
+        "physical_page": 4,
+        "schema_version": "frc-pdf-item-facts/1",
+        "outcome_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "observation_sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "json_pointer": "/items/0"
+      }
+    }
+  ],
+  "members": [
+    {
+      "chamber": "House",
+      "record": {
+        "display_name_text": "Rep. Named Source Member (R)",
+        "member_name_text": "Named Source Member",
+        "state_heading_text": "Alabama",
+        "state_text": "Alabama",
+        "party_text": "R",
+        "district_text": null,
+        "annotation_text": null,
+        "score_text": "94",
+        "item_results": {
+          "1": "+",
+          "2": "-"
+        }
+      },
+      "evidence": {
+        "physical_page": 6,
+        "schema_version": "frc-pdf-member-facts/1",
+        "outcome_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "observation_sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "json_pointer": "/members/0"
+      }
+    },
+    {
+      "chamber": "House",
+      "record": {
+        "display_name_text": "Rep. Former Source Member (R)*",
+        "member_name_text": "Former Source Member",
+        "state_heading_text": "Alabama",
+        "state_text": "Alabama",
+        "party_text": "R",
+        "district_text": null,
+        "annotation_text": "*",
+        "score_text": "NA",
+        "item_results": {
+          "1": "NV",
+          "2": ""
+        }
+      },
+      "evidence": {
+        "physical_page": 6,
+        "schema_version": "frc-pdf-member-facts/1",
+        "outcome_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "observation_sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "json_pointer": "/members/0"
+      }
+    },
+    {
+      "chamber": "House",
+      "record": {
+        "display_name_text": "Rep. New Source Member (R)**",
+        "member_name_text": "New Source Member",
+        "state_heading_text": "Alabama",
+        "state_text": "Alabama",
+        "party_text": "R",
+        "district_text": null,
+        "annotation_text": "**",
+        "score_text": "N/A",
+        "item_results": {
+          "1": "",
+          "2": ""
+        }
+      },
+      "evidence": {
+        "physical_page": 6,
+        "schema_version": "frc-pdf-member-facts/1",
+        "outcome_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "observation_sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "json_pointer": "/members/0"
+      }
+    },
+    {
+      "chamber": "Senate",
+      "record": {
+        "display_name_text": "Rep. Senate Source Member (R)",
+        "member_name_text": "Senate Source Member",
+        "state_heading_text": "Alabama",
+        "state_text": "Alabama",
+        "party_text": "R",
+        "district_text": null,
+        "annotation_text": null,
+        "score_text": "0",
+        "item_results": {
+          "1": "-"
+        }
+      },
+      "evidence": {
+        "physical_page": 19,
+        "schema_version": "frc-pdf-member-facts/1",
+        "outcome_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "observation_sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "json_pointer": "/members/0"
+      }
+    }
+  ]
+}

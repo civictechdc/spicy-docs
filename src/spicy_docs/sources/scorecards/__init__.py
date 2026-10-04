@@ -16,6 +16,7 @@ ADAPTER_PUBLISHERS = {
         "cpac_current": "cpac",
         "cpac_pdf_2023": "cpac",
         "nfib_pdf": "nfib",
+        "frc_action_pdf": "frc_action",
         "national_parks_action_api": "national_parks_action",
     }.get(name, name)
     for name in (
@@ -50,6 +51,7 @@ ADAPTER_PUBLISHERS = {
         "nfib_pdf",
         "arts_action",
         "frc_action",
+        "frc_action_pdf",
         "ffrf_action",
         "acec",
         "national_parks_action",
