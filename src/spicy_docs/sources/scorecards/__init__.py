@@ -125,6 +125,7 @@ ADAPTER_PUBLISHERS = {
         "defenders_action",
         "food_policy_action_lifetime",
         "few",
+        "iava",
     )
 }
 ADAPTERS = tuple(ADAPTER_PUBLISHERS)
