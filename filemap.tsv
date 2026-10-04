@@ -107,6 +107,7 @@ docs/sources/scorecards-new-american-roster.md	Freedom Index: original congressi
 docs/sources/scorecards-new-american.md	The New American: original Freedom Index application	doc
 docs/sources/scorecards-nfib-pdf.md	NFIB named federal PDF editions	doc
 docs/sources/scorecards-nfib.md	NFIB federal scorecards	doc
+docs/sources/scorecards-niac-action.md	NIAC Action congressional scorecards	doc
 docs/sources/scorecards-norml.md	NORML federal incumbent scorecard	doc
 docs/sources/scorecards-nrf.md	National Retail Federation federal scorecard	doc
 docs/sources/scorecards-ntu-historical.md	NTU historical HTML renditions	doc
@@ -114,6 +115,7 @@ docs/sources/scorecards-ntu.md	National Taxpayers Union scorecards	doc
 docs/sources/scorecards-numbersusa.md	NumbersUSA congressional gradecards	doc
 docs/sources/scorecards-planned-parenthood-current.md	Planned Parenthood current cumulative profile rendition	doc
 docs/sources/scorecards-planned-parenthood.md	Planned Parenthood Action Fund congressional scorecards	doc
+docs/sources/scorecards-sba.md	SBA native grade catalog	doc
 docs/sources/scorecards-us-chamber-2019.md	U.S. Chamber archived composite scorecard	doc
 docs/sources/scorecards-us-chamber-archive.md	U.S. Chamber archived native scorecards	doc
 docs/sources/scorecards-us-chamber-html.md	Chamber historical HTML grids	doc
@@ -489,6 +491,8 @@ src/spicy_docs/sources/scorecards/new_american.py	The New American's original Fr
 src/spicy_docs/sources/scorecards/new_american_roster.py	Native Freedom Index congressional roster, cumulative and session scores, and issue JSON.	src
 src/spicy_docs/sources/scorecards/nfib.py	NFIB's original publisher-linked live federal Quorum JSON and CSV scorecards.	src
 src/spicy_docs/sources/scorecards/nfib_pdf.py	NFIB's named federal PDF editions, from reviewed original semantic facts.	src
+src/spicy_docs/sources/scorecards/niac_action.py	NIAC Action's original current score CSVs and their native item metadata.	src
+src/spicy_docs/sources/scorecards/niac_action_historical.py	NIAC's publisher-selected 117th Congress sheet, including native action glyphs.	src
 src/spicy_docs/sources/scorecards/norml.py	NORML's original continuing federal-incumbent grades and disclosed supporting actions.	src
 src/spicy_docs/sources/scorecards/nrf.py	NRF's publisher-listed federal HTML grids; no aggregate rating is invented.	src
 src/spicy_docs/sources/scorecards/ntu.py	NTU's qualified 2025 federal PDF, publisher catalog and weighted roll calls.	src
@@ -500,6 +504,7 @@ src/spicy_docs/sources/scorecards/planned_parenthood_current.py	PPFA current-off
 src/spicy_docs/sources/scorecards/qualified_observations.py	Private retention of reviewed PDF facts, independent of their semantic schema.	src
 src/spicy_docs/sources/scorecards/quorum_public.py	Bounded public Quorum sheet inputs; publisher meaning remains in explicit readers.	src
 src/spicy_docs/sources/scorecards/rds_bt50.py	Mechanics of the public rds-bt50-scorecard plugin observed on IJM and AFP.	src
+src/spicy_docs/sources/scorecards/sba.py	SBA's complete native grade catalog; profile JSON is a separate rendition.	src
 src/spicy_docs/sources/scorecards/us_chamber.py	Original Chamber scorecard availability probe; absence never means an empty edition.	src
 src/spicy_docs/sources/scorecards/us_chamber_2019.py	Chamber's archived original 2019-named composite scorecard and literal component inputs.	src
 src/spicy_docs/sources/scorecards/us_chamber_archive.py	Chamber's complete 2018 publisher JSON, retained through an explicit archive rendition.	src
@@ -817,6 +822,8 @@ tests/test_scorecards_new_american.py	Source report boundaries, independent nati
 tests/test_scorecards_new_american_roster.py	Native Congress filters, declared completeness, unknown labels and source score periods.	test
 tests/test_scorecards_nfib.py	Synthetic public sheets verify NFIB's source-specific semantics and refusals.	test
 tests/test_scorecards_nfib_pdf.py	Synthetic PDF facts exercise source periods, literal glyphs and snapshot refusal.	test
+tests/test_scorecards_niac_action.py	Native score decimals, composite item flags, bounded CSV closure and source drift.	test
+tests/test_scorecards_niac_action_historical.py	Complete published grids, literal vacancy rows, historical glyphs and source refusals.	test
 tests/test_scorecards_norml.py	Synthetic current-guide fixtures verify source boundaries and refusal semantics.	test
 tests/test_scorecards_nrf.py	Complete native NRF grids, literal source shapes, and refusal boundaries.	test
 tests/test_scorecards_ntu.py	Synthetic original-source tables; publisher bytes and model responses stay private.	test
@@ -827,6 +834,7 @@ tests/test_scorecards_planned_parenthood.py	Synthetic publisher shapes prove dis
 tests/test_scorecards_planned_parenthood_current.py	Current profile scope retains native office percentages, nulls and source grids.	test
 tests/test_scorecards_qualified_observations.py	Reviewed PDF facts require exact input pins and private retention.	test
 tests/test_scorecards_quorum_public.py	Synthetic native JSON/CSV witnesses exercise complete public-sheet admission.	test
+tests/test_scorecards_sba.py	Literal complete SBA grade catalog, distinct from profile API term/item data.	test
 tests/test_scorecards_source_layouts.py	Synthetic publisher-shaped fixtures for LCV and AFL; no retained publisher bodies.	test
 tests/test_scorecards_us_chamber.py	Explicit publisher unavailability and restored-source drift always preserve prior rows.	test
 tests/test_scorecards_us_chamber_2019.py	Original composite weights, source participation gaps, contradictory symbols and complete scope.	test
