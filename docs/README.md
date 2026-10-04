@@ -101,6 +101,8 @@
 - [National Farmers Union scorecard](sources/scorecards-national-farmers-union.md): archived original state tables, literal ratings, native actions and unresolved malformed cells.
 - [SACE Action Fund scorecards](sources/scorecards-sace-action.md): original regional federal ratings, native vote grids, member exclusions and source scoring rules.
 - [Reproductive Freedom for All](sources/scorecards-reproductive-freedom.md): reviewed annual originals, native member results, vacancies and party presentation.
+- [FreedomWorks annual print tables](sources/scorecards-freedomworks.md): archived 2005-2020 key votes, weights, member exclusions and literal glyphs.
+- [FreedomWorks WordPress tables](sources/scorecards-freedomworks-wordpress.md): archived House and Senate member tables, both scores, tooltips and mixed periods.
 - [CPAC legacy scorecards](sources/scorecards-cpac.md) and [current scorecards](sources/scorecards-cpac-current.md): distinct GraphQL and Wix source renditions.
 - [CPAC congressional PDF](sources/scorecards-cpac-pdf-2023.md): complete reviewed 2023 ratings and member results.
 - [C4IP scorecards](sources/scorecards-c4ip.md): current public JSON and the historical report's reviewed semantic observations.

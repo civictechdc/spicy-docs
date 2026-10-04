@@ -53,6 +53,13 @@ accepts the reviewed 2024 and 2025 annual originals through the shared PDF
 validation and private observation retention. Earlier archive editions remain
 separate qualification work.
 
+FreedomWorks has two readers under one publisher. The
+[archived print reader](scorecards-freedomworks.md) accepts the reviewed 2005-2020
+House and Senate annual print tables; the
+[WordPress reader](scorecards-freedomworks-wordpress.md) accepts the complete
+archived House and Senate member tables with their score tooltips. Neither page
+designates a primary score, so both leave `is_primary` NULL.
+
 The [AFGE reader with member notes](scorecards-afge-noted-pdf.md) accepts the
 reviewed 2022 and 2023 originals. It retains grouped actions, member-specific
 notes and conflicting source citations through the same shared PDF checks.

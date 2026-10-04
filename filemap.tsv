@@ -98,6 +98,8 @@ docs/sources/scorecards-first-focus.md	First Focus Campaign for Children federal
 docs/sources/scorecards-foreign-policy-america.md	Foreign Policy for America	doc
 docs/sources/scorecards-frc-action-pdf.md	FRC Action named PDF scorecards	doc
 docs/sources/scorecards-frc-action.md	FRC Action congressional scorecards	doc
+docs/sources/scorecards-freedomworks-wordpress.md	FreedomWorks WordPress member tables	doc
+docs/sources/scorecards-freedomworks.md	FreedomWorks archived congressional scorecards	doc
 docs/sources/scorecards-goa.md	Gun Owners of America federal scorecards	doc
 docs/sources/scorecards-govtrack-discovery.md	GovTrack scorecard publisher discovery	doc
 docs/sources/scorecards-hrc.md	HRC congressional scorecard	doc
@@ -502,6 +504,8 @@ src/spicy_docs/sources/scorecards/first_focus.py	First Focus's published federal
 src/spicy_docs/sources/scorecards/foreign_policy_america.py	Foreign Policy for America's issue-based 118th scorecard, including composites.	src
 src/spicy_docs/sources/scorecards/frc_action.py	FRC Action's publisher-linked public Quorum grids and literal vote narratives.	src
 src/spicy_docs/sources/scorecards/frc_action_pdf.py	FRC Action named congressional PDFs, from reviewed semantic source facts.	src
+src/spicy_docs/sources/scorecards/freedomworks.py	FreedomWorks' original archived annual print tables, including non-roll-call key votes.	src
+src/spicy_docs/sources/scorecards/freedomworks_wordpress.py	The separate FreedomWorks WordPress House and Senate tables, retaining mixed native periods.	src
 src/spicy_docs/sources/scorecards/goa.py	GOA's publisher-linked VoterVoice federal edition and scoring arrays.	src
 src/spicy_docs/sources/scorecards/govtrack_discovery.py	Read pinned GovTrack publisher metadata as discovery leads, never ratings.	src
 src/spicy_docs/sources/scorecards/heritage_action.py	Heritage Action's current public scorecard API and complete displayed member catalog.	src
@@ -865,6 +869,8 @@ tests/test_scorecards_first_focus.py	Synthetic tier renditions exercise literal 
 tests/test_scorecards_foreign_policy_america.py	Complete issue groups, independent historical scores, and source exclusions.	test
 tests/test_scorecards_frc_action_pdf.py	Synthetic named editions exercise fidelity, source boundaries and complete grids.	test
 tests/test_scorecards_frc_ffrf.py	Synthetic publisher grids check attribution, incomplete reads and native scoring shapes.	test
+tests/test_scorecards_freedomworks.py	Synthetic print editions exercise weights, exclusions, glyphs, citations and refusals.	test
+tests/test_scorecards_freedomworks_wordpress.py	Synthetic House and Senate tables exercise both scores, tooltips, citations and refusals.	test
 tests/test_scorecards_goa.py	Synthetic native API shapes exercise GOA scope, completeness and header bounds.	test
 tests/test_scorecards_govtrack_discovery.py	Synthetic mixed-format discovery inputs cannot leak secondary rating rows.	test
 tests/test_scorecards_historical_registry.py	Historical renditions keep their publisher identity through adapter selection.	test
