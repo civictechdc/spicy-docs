@@ -105,6 +105,7 @@ ADAPTER_PUBLISHERS = {
         "afge_pdf",
         "peace_action",
         "peace_action_2010",
+        "boilermakers",
     )
 }
 ADAPTERS = tuple(ADAPTER_PUBLISHERS)

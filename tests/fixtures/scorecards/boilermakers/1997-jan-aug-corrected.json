@@ -1,0 +1,316 @@
+{
+  "format_version": "boilermakers-qualified-pdf/1",
+  "edition_key": "1997-jan-aug-corrected",
+  "sources": {
+    "v37n2": {
+      "url": "https://boilermakers.org/sites/default/files/reporter/V37N2_0.pdf",
+      "sha256": "9559b155a96fe243bbcc203c476dbcbb854aad80f936698baf08a2f9363b8e0f",
+      "page_count": 16,
+      "publication_period": "March - April 1998"
+    },
+    "v37n3": {
+      "url": "https://boilermakers.org/sites/default/files/reporter/V37N3_0.pdf",
+      "sha256": "09d38b5eaa2bd8d8585430862ca27c5f7b6d2c90aea81218b59cf3c9e29d7753",
+      "page_count": 24,
+      "publication_period": "May - June 1998"
+    }
+  },
+  "member_counts": {
+    "House": 3,
+    "Senate": 1
+  },
+  "item_counts": {
+    "House": 2,
+    "Senate": 2
+  },
+  "member_page_counts": {
+    "v37n2:9": 2,
+    "v37n2:7": 1,
+    "v37n3:8": 1
+  },
+  "source_roster_gaps": [
+    "Main source omits New York district 4 and North Carolina district 3; the following issue supplies these two rows.",
+    "Maryland district 4 and Missouri district 7 are absent from the printed tables and the observed correction; no row is invented."
+  ],
+  "front": {
+    "record": {
+      "period_text": "Jan - Aug 1997",
+      "house_annual_label_text": "\u201897%",
+      "senate_annual_label_text": "\u201897%",
+      "lifetime_label_text": "Life%",
+      "party_legend_text": "Synthetic regular / italic / bold / small-cap party legend",
+      "house_result_legend": [
+        {
+          "symbol_text": "A",
+          "meaning_text": "Absent"
+        },
+        {
+          "symbol_text": "R",
+          "meaning_text": "Right"
+        },
+        {
+          "symbol_text": "W",
+          "meaning_text": "Wrong"
+        }
+      ],
+      "senate_result_legend": [
+        {
+          "symbol_text": "A",
+          "meaning_text": "Absent"
+        },
+        {
+          "symbol_text": "R",
+          "meaning_text": "Right"
+        },
+        {
+          "symbol_text": "W",
+          "meaning_text": "Wrong"
+        }
+      ],
+      "methodology_text": "Synthetic selected votes and printed metrics; formula undisclosed.",
+      "source_scope_notes": "Synthetic complete printed cohort; no official roster claim.",
+      "correction_context_text": "Synthetic publisher correction supplies Jones."
+    },
+    "evidence": {
+      "source_issue": "v37n2",
+      "physical_pages": [
+        9
+      ],
+      "json_pointer": "/members/0",
+      "schema_version": "boilermakers-pdf-members/1",
+      "outcome_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "observation_sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+    }
+  },
+  "items": [
+    {
+      "chamber": "House",
+      "record": {
+        "item_number_text": "1",
+        "title_text": "Synthetic House action 1",
+        "description_text": "Synthetic publisher original item description.",
+        "date_text": "Nov. 4th",
+        "bill_citations": [
+          "H.R. 10"
+        ],
+        "amendment_citations": [],
+        "roll_number_text": null,
+        "publisher_position_text": "A no vote was correct.",
+        "position_basis_text": "explicit",
+        "action_text": "motion to table the amendment"
+      },
+      "evidence": {
+        "source_issue": "v37n2",
+        "physical_pages": [
+          9
+        ],
+        "json_pointer": "/members/0",
+        "schema_version": "boilermakers-pdf-items/1",
+        "outcome_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "observation_sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+      }
+    },
+    {
+      "chamber": "House",
+      "record": {
+        "item_number_text": "2",
+        "title_text": "Synthetic House action 2",
+        "description_text": "Synthetic publisher original item description.",
+        "date_text": "Nov. 4th",
+        "bill_citations": [
+          "H.R. 10"
+        ],
+        "amendment_citations": [],
+        "roll_number_text": null,
+        "publisher_position_text": "A no vote was correct.",
+        "position_basis_text": "explicit",
+        "action_text": "motion to table the amendment"
+      },
+      "evidence": {
+        "source_issue": "v37n2",
+        "physical_pages": [
+          9
+        ],
+        "json_pointer": "/members/0",
+        "schema_version": "boilermakers-pdf-items/1",
+        "outcome_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "observation_sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+      }
+    },
+    {
+      "chamber": "Senate",
+      "record": {
+        "item_number_text": "1",
+        "title_text": "Synthetic Senate action 1",
+        "description_text": "Synthetic publisher original item description.",
+        "date_text": "Nov. 4th",
+        "bill_citations": [
+          "H.R. 10"
+        ],
+        "amendment_citations": [],
+        "roll_number_text": null,
+        "publisher_position_text": "A no vote was correct.",
+        "position_basis_text": "explicit",
+        "action_text": "motion to table the amendment"
+      },
+      "evidence": {
+        "source_issue": "v37n2",
+        "physical_pages": [
+          7
+        ],
+        "json_pointer": "/members/0",
+        "schema_version": "boilermakers-pdf-items/1",
+        "outcome_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "observation_sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+      }
+    },
+    {
+      "chamber": "Senate",
+      "record": {
+        "item_number_text": "2",
+        "title_text": "Synthetic Senate action 2",
+        "description_text": "Synthetic publisher original item description.",
+        "date_text": "Nov. 4th",
+        "bill_citations": [
+          "H.R. 10"
+        ],
+        "amendment_citations": [
+          "No. 2202"
+        ],
+        "roll_number_text": null,
+        "publisher_position_text": "A no vote was correct.",
+        "position_basis_text": "explicit",
+        "action_text": "motion to table the amendment"
+      },
+      "evidence": {
+        "source_issue": "v37n2",
+        "physical_pages": [
+          7
+        ],
+        "json_pointer": "/members/0",
+        "schema_version": "boilermakers-pdf-items/1",
+        "outcome_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "observation_sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+      }
+    }
+  ],
+  "members": [
+    {
+      "chamber": "House",
+      "record": {
+        "member_name_text": "Avery, Q.",
+        "state_text": "Synthetic State",
+        "district_text": "42th",
+        "annual_value_text": "94%",
+        "lifetime_value_text": "72%",
+        "item_results": {
+          "1": "R",
+          "2": "S"
+        },
+        "party_text": null,
+        "native_name_font": "Synthetic-Regular",
+        "native_name_compact": "Avery,Q.",
+        "party_basis_text": "Synthetic source legend",
+        "source_member_context_text": null
+      },
+      "evidence": {
+        "source_issue": "v37n2",
+        "physical_pages": [
+          9
+        ],
+        "json_pointer": "/members/0",
+        "schema_version": "boilermakers-pdf-members/1",
+        "outcome_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "observation_sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+      }
+    },
+    {
+      "chamber": "House",
+      "record": {
+        "member_name_text": "Vacant",
+        "state_text": "Synthetic State",
+        "district_text": "AL",
+        "annual_value_text": "\u2014",
+        "lifetime_value_text": "\u2014",
+        "item_results": {
+          "1": "V",
+          "2": "V"
+        },
+        "party_text": null,
+        "native_name_font": "Synthetic-Regular",
+        "native_name_compact": "Vacant",
+        "party_basis_text": "Synthetic source legend",
+        "source_member_context_text": null
+      },
+      "evidence": {
+        "source_issue": "v37n2",
+        "physical_pages": [
+          9
+        ],
+        "json_pointer": "/members/0",
+        "schema_version": "boilermakers-pdf-members/1",
+        "outcome_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "observation_sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+      }
+    },
+    {
+      "chamber": "Senate",
+      "record": {
+        "member_name_text": "Sample",
+        "state_text": "Synthetic State",
+        "district_text": null,
+        "annual_value_text": "100%",
+        "lifetime_value_text": "88%",
+        "item_results": {
+          "1": "R",
+          "2": "A"
+        },
+        "party_text": "D",
+        "native_name_font": "Synthetic-Regular",
+        "native_name_compact": "Sample",
+        "party_basis_text": "Synthetic source legend",
+        "source_member_context_text": null
+      },
+      "evidence": {
+        "source_issue": "v37n2",
+        "physical_pages": [
+          7
+        ],
+        "json_pointer": "/members/0",
+        "schema_version": "boilermakers-pdf-members/1",
+        "outcome_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "observation_sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+      }
+    },
+    {
+      "chamber": "House",
+      "record": {
+        "member_name_text": "Jones",
+        "state_text": "Synthetic State",
+        "district_text": "3rd",
+        "annual_value_text": "20%",
+        "lifetime_value_text": "19%",
+        "item_results": {
+          "1": "R",
+          "2": "W"
+        },
+        "party_text": "R",
+        "native_name_font": "Synthetic-Regular",
+        "native_name_compact": "Jones",
+        "party_basis_text": "Synthetic source legend",
+        "source_member_context_text": null
+      },
+      "evidence": {
+        "source_issue": "v37n3",
+        "physical_pages": [
+          8
+        ],
+        "json_pointer": "/members/0",
+        "schema_version": "boilermakers-pdf-members/1",
+        "outcome_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "observation_sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+      }
+    }
+  ],
+  "uncertainties": []
+}
