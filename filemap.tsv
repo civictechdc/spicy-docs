@@ -80,6 +80,7 @@ docs/sources/scorecards-american-energy-alliance.md	American Energy Alliance sco
 docs/sources/scorecards-api-readers.md	AFP and IJM public scorecard readers	doc
 docs/sources/scorecards-ara.md	Alliance for Retired Americans	doc
 docs/sources/scorecards-arts-action.md	Arts Action Fund federal report cards	doc
+docs/sources/scorecards-awi-profiles.md	AWI member-profile scorecards	doc
 docs/sources/scorecards-awi.md	Animal Welfare Institute Compassion Index	doc
 docs/sources/scorecards-c4ip.md	C4IP scorecard readers	doc
 docs/sources/scorecards-childrens-defense.md	Children’s Defense Fund Action legislative report card	doc
@@ -463,6 +464,7 @@ src/spicy_docs/sources/scorecards/american_energy_alliance.py	AEA's publisher-se
 src/spicy_docs/sources/scorecards/ara.py	Alliance for Retired Americans' complete 2025 congressional voting record.	src
 src/spicy_docs/sources/scorecards/arts_action.py	Arts Action Fund's 2026 federal PDF, from reviewed semantic source facts.	src
 src/spicy_docs/sources/scorecards/awi.py	AWI's complete publisher-defined Congressional Compassion Index rating tables.	src
+src/spicy_docs/sources/scorecards/awi_profile.py	AWI current member profiles, their disclosed actions and current-cohort rating history.	src
 src/spicy_docs/sources/scorecards/c4ip.py	C4IP's complete first-edition official report PDF and its disclosed grades/methods.	src
 src/spicy_docs/sources/scorecards/c4ip_api.py	C4IP's current interactive scorecard and complete original public JSON catalogs.	src
 src/spicy_docs/sources/scorecards/childrens_defense.py	CDF Action's explicit 117th-Congress profiles, directory and disclosed bills.	src
@@ -802,6 +804,7 @@ tests/test_scorecards_american_energy_alliance.py	Publisher-selected POST pagina
 tests/test_scorecards_ara.py	ARA preserves surname identities, source legends, and exact amendment occurrences.	test
 tests/test_scorecards_arts_action.py	Synthetic reviewed facts keep pictogram tiers and non-roll-call indicators intact.	test
 tests/test_scorecards_awi.py	AWI aggregate HTML tests exercise original scopes and whole-snapshot refusal.	test
+tests/test_scorecards_awi_profile.py	Explicit AWI profile scopes preserve actions, native blanks, and literal source name conflicts.	test
 tests/test_scorecards_c4ip_api.py	Complete declared C4IP API scopes, source literals and refusal behavior.	test
 tests/test_scorecards_c4ip_semantic.py	Pinned semantic replay refuses changed source facts and incomplete editions.	test
 tests/test_scorecards_childrens_defense.py	Synthetic source HTML covers complete scope, misleading IDs and repeated actions.	test
