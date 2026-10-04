@@ -1,0 +1,262 @@
+{
+  "slugs": {
+    "Senate": "SyntheticSenateSheet",
+    "House": "SyntheticHouseSheet"
+  },
+  "index": "<html><p>See the current 119th Congress scorecard.</p><p>Legislators who score 70 percent or more earn Guardian of Small Business Award.</p><a href=\"https://www.nfib.com/candidate-scorecard/\">Scorecard</a></html>",
+  "wrapper": "<html><div id=\"senate-list\"><iframe src=\"https://www.quorum.us/spreadsheet/external/SyntheticSenateSheet/\"></iframe></div><div id=\"house-list\"><iframe src=\"https://www.quorum.us/spreadsheet/external/SyntheticHouseSheet/\"></iframe></div></html>",
+  "Senate": {
+    "json": {
+      "id": 1,
+      "is_public": true,
+      "public_password": null,
+      "archived": false,
+      "can_fit_in_memory": true,
+      "data_type": "person",
+      "public_slug": "SyntheticSenateSheet",
+      "row_count": 2,
+      "name": "How Congress Voted (Senate)",
+      "rows": {},
+      "columns": [
+        {
+          "id": 11,
+          "order": 0,
+          "name": "Score",
+          "column_type": "percentage_of_columns",
+          "should_hide_column_on_public": false,
+          "archived": false,
+          "source_columns": [],
+          "data": {},
+          "first_column": "/api/column/12/",
+          "second_column": "/api/column/14/"
+        },
+        {
+          "id": 12,
+          "order": 1,
+          "name": "Votes With",
+          "column_type": "votes_with_organization",
+          "should_hide_column_on_public": true,
+          "archived": false,
+          "source_columns": [],
+          "data": {
+            "1": 1,
+            "2": 0
+          }
+        },
+        {
+          "id": 13,
+          "order": 2,
+          "name": "Votes Against",
+          "column_type": "votes_against_organization",
+          "should_hide_column_on_public": true,
+          "archived": false,
+          "source_columns": [],
+          "data": {
+            "1": 0,
+            "2": 0
+          }
+        },
+        {
+          "id": 14,
+          "order": 3,
+          "name": "Total Votes",
+          "column_type": "sum_of_columns",
+          "should_hide_column_on_public": true,
+          "archived": false,
+          "source_columns": [
+            "/api/column/12/",
+            "/api/column/13/"
+          ],
+          "data": {}
+        },
+        {
+          "id": 15,
+          "order": 4,
+          "name": "Title",
+          "column_type": "field",
+          "should_hide_column_on_public": true,
+          "archived": false,
+          "source_columns": [],
+          "data": {
+            "1": "US Senate",
+            "2": "US Senate"
+          },
+          "field": "title"
+        },
+        {
+          "id": 16,
+          "order": 5,
+          "name": "H.R. 1 Example source action",
+          "column_type": "stance_record",
+          "should_hide_column_on_public": false,
+          "archived": false,
+          "source_columns": [],
+          "data": {
+            "1": 1,
+            "2": null
+          },
+          "vote_id": 999
+        }
+      ],
+      "row_data": [
+        {
+          "id": 1,
+          "firstname": "Synthetic",
+          "lastname": "Member",
+          "name": "Sen. Synthetic Member (D-MD)"
+        },
+        {
+          "id": 2,
+          "firstname": "Another",
+          "lastname": "Member",
+          "name": "Sen. Another Member (R-AK)"
+        }
+      ],
+      "updated": "2026-10-04T00:00:00Z"
+    },
+    "csv": [
+      [
+        "How Congress Voted (Senate)",
+        "Score",
+        "H.R. 1 Example source action"
+      ],
+      [
+        "Sen. Synthetic Member (D-MD)",
+        "100.0",
+        "Support"
+      ],
+      [
+        "Sen. Another Member (R-AK)",
+        "",
+        ""
+      ]
+    ]
+  },
+  "House": {
+    "json": {
+      "id": 3,
+      "is_public": true,
+      "public_password": null,
+      "archived": false,
+      "can_fit_in_memory": true,
+      "data_type": "person",
+      "public_slug": "SyntheticHouseSheet",
+      "row_count": 2,
+      "name": "How Congress Voted (House)",
+      "rows": {},
+      "columns": [
+        {
+          "id": 11,
+          "order": 0,
+          "name": "Score",
+          "column_type": "percentage_of_columns",
+          "should_hide_column_on_public": false,
+          "archived": false,
+          "source_columns": [],
+          "data": {},
+          "first_column": "/api/column/12/",
+          "second_column": "/api/column/14/"
+        },
+        {
+          "id": 12,
+          "order": 1,
+          "name": "Votes With",
+          "column_type": "votes_with_organization",
+          "should_hide_column_on_public": true,
+          "archived": false,
+          "source_columns": [],
+          "data": {
+            "3": 1,
+            "4": 0
+          }
+        },
+        {
+          "id": 13,
+          "order": 2,
+          "name": "Votes Against",
+          "column_type": "votes_against_organization",
+          "should_hide_column_on_public": true,
+          "archived": false,
+          "source_columns": [],
+          "data": {
+            "3": 0,
+            "4": 0
+          }
+        },
+        {
+          "id": 14,
+          "order": 3,
+          "name": "Total Votes",
+          "column_type": "sum_of_columns",
+          "should_hide_column_on_public": true,
+          "archived": false,
+          "source_columns": [
+            "/api/column/12/",
+            "/api/column/13/"
+          ],
+          "data": {}
+        },
+        {
+          "id": 15,
+          "order": 4,
+          "name": "Title",
+          "column_type": "field",
+          "should_hide_column_on_public": true,
+          "archived": false,
+          "source_columns": [],
+          "data": {
+            "3": "US House",
+            "4": "US House"
+          },
+          "field": "title"
+        },
+        {
+          "id": 16,
+          "order": 5,
+          "name": "H.R. 1 Example source action",
+          "column_type": "stance_record",
+          "should_hide_column_on_public": false,
+          "archived": false,
+          "source_columns": [],
+          "data": {
+            "3": 1,
+            "4": 8
+          },
+          "vote_id": 999
+        }
+      ],
+      "row_data": [
+        {
+          "id": 3,
+          "firstname": "Synthetic",
+          "lastname": "Member",
+          "name": "Rep. Synthetic Member (D-MD-4)"
+        },
+        {
+          "id": 4,
+          "firstname": "Another",
+          "lastname": "Member",
+          "name": "Rep. Another Member (R-AS-AL)"
+        }
+      ],
+      "updated": "2026-10-04T00:00:00Z"
+    },
+    "csv": [
+      [
+        "How Congress Voted (House)",
+        "Score",
+        "H.R. 1 Example source action"
+      ],
+      [
+        "Rep. Synthetic Member (D-MD-4)",
+        "100.0",
+        "Support"
+      ],
+      [
+        "Rep. Another Member (R-AS-AL)",
+        "",
+        "Delegate"
+      ]
+    ]
+  }
+}

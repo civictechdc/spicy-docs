@@ -55,8 +55,16 @@
 - [Foreign Policy for America](sources/scorecards-foreign-policy-america.md): reviewed ratings, member exclusions and composite bill actions.
 - [Americans for Democratic Action](sources/scorecards-ada.md): reviewed member scores, every printed action cell and procedural references.
 - [NORML federal incumbent grades](sources/scorecards-norml.md): complete publisher-linked guides, literal grades and disclosed supporting actions.
+- [NFIB federal scorecards](sources/scorecards-nfib.md): original public Quorum sheets, displayed CSV scores and source action cells.
+- [Arts Action Fund federal scorecards](sources/scorecards-arts-action.md): reviewed PDF ratings, legislative indicators and member action cells.
+- [FRC Action federal scorecards](sources/scorecards-frc-action.md): original public Quorum sheets and publisher narrative items.
+- [FFRF Action Fund federal scorecards](sources/scorecards-ffrf-action.md): original public Quorum scores, member actions and adjustments.
+- [ACEC congressional scorecards](sources/scorecards-acec.md): reviewed chamber ratings and scoring narratives from original PDFs.
+- [National Parks Action Fund scorecards](sources/scorecards-national-parks-action.md): historical PDF ratings and source color-legend actions.
+- [NAACP congressional report card](sources/scorecards-naacp.md): complete named ratings-and-items rendition; action-grid qualification remains pending.
 - [U.S. Chamber availability](sources/scorecards-us-chamber.md): explicit original-rendition refusal and historical discovery boundary.
 - [CPAC legacy scorecards](sources/scorecards-cpac.md) and [current scorecards](sources/scorecards-cpac-current.md): distinct GraphQL and Wix source renditions.
+- [CPAC congressional PDF](sources/scorecards-cpac-pdf-2023.md): complete reviewed 2023 ratings and member results.
 - [C4IP scorecards](sources/scorecards-c4ip.md): current public JSON and the historical report's reviewed semantic observations.
 - [AFSCME scorecards](sources/scorecards-afscme.md): complete embedded member arrays and scoring definitions.
 - [American Energy Alliance scorecards](sources/scorecards-american-energy-alliance.md): original DataTables JSON, member actions and component weights.

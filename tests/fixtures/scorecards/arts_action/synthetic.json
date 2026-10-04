@@ -1,0 +1,221 @@
+{
+  "format_version": "arts-action-qualified-pdf-2026/1",
+  "source_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+  "physical_page_count": 25,
+  "member_counts": {
+    "House": 3,
+    "Senate": 1
+  },
+  "item_counts": {
+    "House": 1,
+    "Senate": 1
+  },
+  "member_page_counts": {
+    "5": 3,
+    "21": 1
+  },
+  "source_declared_positive_ratings": {
+    "House": 1,
+    "Senate": 1
+  },
+  "result_definitions": [
+    {
+      "result_text": "✓",
+      "meaning_text": "Pro-arts position"
+    },
+    {
+      "result_text": "x",
+      "meaning_text": "Opposing or No action taken"
+    },
+    {
+      "result_text": "Ø",
+      "meaning_text": "Not Voting"
+    },
+    {
+      "result_text": "o",
+      "meaning_text": "Not in office yet, or abstained due to leadership or Appropriations Committee position"
+    }
+  ],
+  "items": [
+    {
+      "chamber": "House",
+      "record": {
+        "item_number_text": "1",
+        "title_text": "Synthetic legislative action",
+        "description_text": "Synthetic action description.",
+        "date_text": "As of 9/15/26",
+        "result_text": "Example source count",
+        "pro_arts_position_text": "Nay",
+        "bill_citation_text": "H.R. 1",
+        "roll_number_text": "570",
+        "congress_text": "118"
+      },
+      "evidence": {
+        "physical_page": 2,
+        "json_pointer": "/",
+        "schema_version": "arts-2026-indicator-facts/1",
+        "outcome_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+        "observation_sha256": "1111111111111111111111111111111111111111111111111111111111111111"
+      }
+    },
+    {
+      "chamber": "Senate",
+      "record": {
+        "item_number_text": "1",
+        "title_text": "Synthetic legislative action",
+        "description_text": "Synthetic action description.",
+        "date_text": "As of 9/15/26",
+        "result_text": "Example source count",
+        "pro_arts_position_text": "Yes",
+        "bill_citation_text": "S. 1",
+        "roll_number_text": null,
+        "congress_text": null
+      },
+      "evidence": {
+        "physical_page": 19,
+        "json_pointer": "/",
+        "schema_version": "arts-2026-indicator-facts/1",
+        "outcome_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+        "observation_sha256": "1111111111111111111111111111111111111111111111111111111111111111"
+      }
+    }
+  ],
+  "members": [
+    {
+      "chamber": "House",
+      "record": {
+        "member_name_text": "Synthetic Double",
+        "party_text": "D",
+        "state_text": "EXAMPLE",
+        "district_text": "1",
+        "notes_text": "Synthetic note",
+        "appropriations_member": true,
+        "published_rating": "double thumbs up",
+        "item_results": {
+          "1": "✓"
+        }
+      },
+      "evidence": {
+        "physical_page": 5,
+        "json_pointer": "/",
+        "schema_version": "arts-2026-member-facts/1",
+        "outcome_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+        "observation_sha256": "1111111111111111111111111111111111111111111111111111111111111111"
+      }
+    },
+    {
+      "chamber": "House",
+      "record": {
+        "member_name_text": "Synthetic Unrated",
+        "party_text": "D",
+        "state_text": "EXAMPLE",
+        "district_text": "2",
+        "notes_text": null,
+        "appropriations_member": false,
+        "published_rating": "N/A",
+        "item_results": {
+          "1": "o"
+        }
+      },
+      "evidence": {
+        "physical_page": 5,
+        "json_pointer": "/",
+        "schema_version": "arts-2026-member-facts/1",
+        "outcome_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+        "observation_sha256": "1111111111111111111111111111111111111111111111111111111111111111"
+      }
+    },
+    {
+      "chamber": "House",
+      "record": {
+        "member_name_text": "Synthetic Blank",
+        "party_text": "D",
+        "state_text": "EXAMPLE",
+        "district_text": "3",
+        "notes_text": null,
+        "appropriations_member": false,
+        "published_rating": null,
+        "item_results": {
+          "1": "Ø"
+        }
+      },
+      "evidence": {
+        "physical_page": 5,
+        "json_pointer": "/",
+        "schema_version": "arts-2026-member-facts/1",
+        "outcome_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+        "observation_sha256": "1111111111111111111111111111111111111111111111111111111111111111"
+      }
+    },
+    {
+      "chamber": "Senate",
+      "record": {
+        "member_name_text": "Synthetic Single",
+        "party_text": "D",
+        "state_text": "EXAMPLE",
+        "district_text": null,
+        "notes_text": null,
+        "appropriations_member": false,
+        "published_rating": "single thumbs up",
+        "item_results": {
+          "1": "x"
+        }
+      },
+      "evidence": {
+        "physical_page": 21,
+        "json_pointer": "/",
+        "schema_version": "arts-2026-member-facts/1",
+        "outcome_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+        "observation_sha256": "1111111111111111111111111111111111111111111111111111111111111111"
+      }
+    }
+  ],
+  "leadership": [
+    {
+      "chamber": "House",
+      "record": {
+        "scoring_rule_text": [
+          "Synthetic freshman scoring rule."
+        ],
+        "leadership_designations": [
+          {
+            "designation_text": "Synthetic leadership designation",
+            "members_text": [
+              "Synthetic Member (D-EX)"
+            ]
+          }
+        ],
+        "uncertainties": []
+      },
+      "evidence": {
+        "physical_page": 4,
+        "json_pointer": "/",
+        "schema_version": "arts-2026-leadership-facts/1",
+        "outcome_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+        "observation_sha256": "1111111111111111111111111111111111111111111111111111111111111111"
+      }
+    },
+    {
+      "chamber": "Senate",
+      "record": {
+        "scoring_rule_text": [],
+        "leadership_designations": [
+          {
+            "designation_text": "Synthetic leadership designation",
+            "members_text": [
+              "Synthetic Member (D-EX)"
+            ]
+          }
+        ],
+        "uncertainties": []
+      },
+      "evidence": {
+        "physical_page": 20,
+        "json_pointer": "/",
+        "schema_version": "arts-2026-leadership-facts/1",
+        "outcome_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+        "observation_sha256": "1111111111111111111111111111111111111111111111111111111111111111"
+      }
+    }
+  ]
+}

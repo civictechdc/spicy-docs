@@ -1,0 +1,219 @@
+{
+  "format_version": "cpac-qualified-pdf-2023/1",
+  "source_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+  "physical_page_count": 74,
+  "front": {
+    "record": {
+      "title_text": "Ratings of Congress",
+      "year_text": "2023",
+      "edition_label_text": "53rd EDITION",
+      "congress_text": "118TH CONGRESS",
+      "session_text": "FIRST SESSION",
+      "metric_labels": [
+        "2023%",
+        "2022%",
+        "Life time%"
+      ],
+      "result_definitions": [
+        {
+          "result_text": "(+)",
+          "meaning_text": "Member voted with the conservative position"
+        },
+        {
+          "result_text": "(-)",
+          "meaning_text": "Member voted liberal"
+        },
+        {
+          "result_text": "(x)",
+          "meaning_text": "Member was absent for the vote"
+        }
+      ],
+      "no_rating_label_text": "(N/a)",
+      "no_rating_meaning_text": "Example source eligibility rule",
+      "selection_heading_text": "SELECTING THE VOTES",
+      "item_weight_formula_text": null,
+      "uncertainties": []
+    },
+    "evidence": {
+      "physical_page": 1,
+      "json_pointer": "/",
+      "schema_version": "cpac-2023-edition-facts/1",
+      "outcome_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "observation_sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+    },
+    "field_pages": {
+      "edition": 1,
+      "selection": 3,
+      "metrics": 8,
+      "legend": 8
+    }
+  },
+  "members": [
+    {
+      "chamber": "Senate",
+      "record": {
+        "member_name_text": "Example Senator",
+        "party_text": "R",
+        "state_text": "EXAMPLE STATE",
+        "district_text": null,
+        "ratings": {
+          "2023": "94%",
+          "2022": "80%",
+          "lifetime": "83%"
+        },
+        "item_results": {
+          "17": "+"
+        }
+      },
+      "evidence": {
+        "physical_page": 8,
+        "json_pointer": "/members/0",
+        "schema_version": "cpac-2023-member-facts/1",
+        "outcome_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "observation_sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+      },
+      "corroboration_evidence": {
+        "physical_page": 8,
+        "json_pointer": "/members/0",
+        "schema_version": "cpac-2023-member-facts/1",
+        "outcome_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "observation_sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+      },
+      "result_evidence": [
+        {
+          "physical_page": 8,
+          "json_pointer": "/members/0",
+          "schema_version": "cpac-2023-result-subsets/1",
+          "outcome_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "observation_sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "roll_numbers": [
+            "17"
+          ]
+        }
+      ]
+    },
+    {
+      "chamber": "House",
+      "record": {
+        "member_name_text": "Example Representative",
+        "party_text": "D",
+        "state_text": "EXAMPLE STATE",
+        "district_text": null,
+        "ratings": {
+          "2023": "N/A",
+          "2022": "80%",
+          "lifetime": "83%"
+        },
+        "item_results": {
+          "17": "x"
+        }
+      },
+      "evidence": {
+        "physical_page": 23,
+        "json_pointer": "/members/0",
+        "schema_version": "cpac-2023-member-facts/1",
+        "outcome_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "observation_sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+      },
+      "corroboration_evidence": {
+        "physical_page": 23,
+        "json_pointer": "/members/0",
+        "schema_version": "cpac-2023-member-facts/1",
+        "outcome_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "observation_sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+      },
+      "result_evidence": [
+        {
+          "physical_page": 23,
+          "json_pointer": "/members/0",
+          "schema_version": "cpac-2023-result-subsets/1",
+          "outcome_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "observation_sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "roll_numbers": [
+            "17"
+          ]
+        }
+      ]
+    }
+  ],
+  "items": [
+    {
+      "chamber": "Senate",
+      "record": {
+        "chamber_text": "U.S. Senate",
+        "roll_number_text": "17",
+        "roll_citation_text": "(Roll Call 17)",
+        "title_text": "Example publisher action",
+        "bill_citations": [
+          "H.R. 918"
+        ],
+        "amendment_citations": [],
+        "publisher_position_text": "opposed this bill",
+        "item_date_text": "January 3, 2023"
+      },
+      "evidence": {
+        "physical_page": 13,
+        "json_pointer": "/items/0",
+        "schema_version": "cpac-2023-item-facts/1",
+        "outcome_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "observation_sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+      }
+    },
+    {
+      "chamber": "House",
+      "record": {
+        "chamber_text": "U.S. House",
+        "roll_number_text": "17",
+        "roll_citation_text": "(Roll Call 17)",
+        "title_text": "Example publisher action",
+        "bill_citations": [
+          "H.R. 918"
+        ],
+        "amendment_citations": [
+          "Example Amd."
+        ],
+        "publisher_position_text": "supported this amendment",
+        "item_date_text": null
+      },
+      "evidence": {
+        "physical_page": 55,
+        "json_pointer": "/items/0",
+        "schema_version": "cpac-2023-item-facts/1",
+        "outcome_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "observation_sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+      }
+    }
+  ],
+  "member_counts": {
+    "Senate": 1,
+    "House": 1
+  },
+  "item_counts": {
+    "Senate": 1,
+    "House": 1
+  },
+  "member_page_counts": {
+    "8": 1,
+    "23": 1
+  },
+  "result_counts": {
+    "+": 1,
+    "x": 1
+  },
+  "review": {
+    "source_absent_item_dates": [
+      {
+        "physical_page": 55,
+        "chamber": "House",
+        "roll": "17"
+      }
+    ],
+    "publisher_citation_findings": [
+      {
+        "physical_page": 55,
+        "roll": "17",
+        "finding": "Example source conflict"
+      }
+    ]
+  }
+}
