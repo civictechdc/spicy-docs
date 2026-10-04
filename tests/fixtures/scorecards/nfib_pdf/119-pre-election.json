@@ -1,0 +1,304 @@
+{
+  "format_version": "nfib-qualified-pdf/1",
+  "edition_key": "119-pre-election",
+  "source_sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+  "physical_page_count": 40,
+  "member_counts": {
+    "House": 3,
+    "Senate": 1
+  },
+  "item_counts": {
+    "House": 2,
+    "Senate": 1
+  },
+  "member_page_counts": {
+    "8": 3,
+    "30": 1
+  },
+  "front": {
+    "record": {
+      "title_text": "HOW CONGRESS VOTED",
+      "edition_label_text": "119TH PRE-ELECTION REPORT",
+      "period_text": "January 3, 2025, to August 30, 2026",
+      "congress_text": "119th Congress",
+      "current_metric_label": "119th Pre-Election %",
+      "prior_metric_label": "118th %",
+      "report_methodology_text": [
+        "Synthetic member scoring description."
+      ],
+      "source_front_text": "Synthetic source front matter.",
+      "house_legend": [
+        {
+          "symbol_text": "Y",
+          "meaning_text": "Voted for"
+        },
+        {
+          "symbol_text": "N",
+          "meaning_text": "Voted against"
+        },
+        {
+          "symbol_text": "?",
+          "meaning_text": "Did not vote"
+        },
+        {
+          "symbol_text": "S",
+          "meaning_text": "Speaker did not vote"
+        },
+        {
+          "symbol_text": "I",
+          "meaning_text": "Unable to vote"
+        },
+        {
+          "symbol_text": "N/A",
+          "meaning_text": "No source prior score"
+        },
+        {
+          "symbol_text": "*",
+          "meaning_text": "Partial term"
+        },
+        {
+          "symbol_text": "**",
+          "meaning_text": "Prior partial term"
+        },
+        {
+          "symbol_text": "#",
+          "meaning_text": "Prior House score"
+        },
+        {
+          "symbol_text": "AL",
+          "meaning_text": "At Large"
+        }
+      ],
+      "senate_legend": [
+        {
+          "symbol_text": "Y",
+          "meaning_text": "Voted for"
+        },
+        {
+          "symbol_text": "N",
+          "meaning_text": "Voted against"
+        },
+        {
+          "symbol_text": "?",
+          "meaning_text": "Did not vote"
+        },
+        {
+          "symbol_text": "I",
+          "meaning_text": "Unable to vote"
+        },
+        {
+          "symbol_text": "N/A",
+          "meaning_text": "No source prior score"
+        },
+        {
+          "symbol_text": "*",
+          "meaning_text": "Partial term"
+        },
+        {
+          "symbol_text": "**",
+          "meaning_text": "Prior partial term"
+        },
+        {
+          "symbol_text": "#",
+          "meaning_text": "Prior House score"
+        }
+      ],
+      "house_item_target_codes": [],
+      "senate_item_target_codes": [],
+      "uncertainties": []
+    },
+    "evidence": {
+      "physical_pages": [
+        1,
+        2,
+        3,
+        8,
+        30
+      ],
+      "json_pointer": "/",
+      "schema_version": "nfib-pdf-front-facts/1",
+      "outcome_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "observation_sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+    }
+  },
+  "items": [
+    {
+      "chamber": "House",
+      "record": {
+        "item_number_text": "01",
+        "title_text": "Synthetic Key Vote 01",
+        "description_text": "Synthetic description.",
+        "position_text": "NFIB supported synthetic action.",
+        "research_basis_text": "Synthetic survey text.",
+        "bill_citations": [
+          "H.R. 123"
+        ],
+        "amendment_citations": [],
+        "nomination_text": null,
+        "date_text": null,
+        "roll_number_text": null
+      },
+      "evidence": {
+        "physical_pages": [
+          4
+        ],
+        "json_pointer": "/",
+        "schema_version": "nfib-pdf-item-facts/1",
+        "outcome_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "observation_sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+      }
+    },
+    {
+      "chamber": "House",
+      "record": {
+        "item_number_text": "02",
+        "title_text": "Synthetic Key Vote 02",
+        "description_text": "Synthetic description.",
+        "position_text": "NFIB supported synthetic action.",
+        "research_basis_text": "Synthetic survey text.",
+        "bill_citations": [
+          "H.R. 123"
+        ],
+        "amendment_citations": [
+          "S.Amdt. 456"
+        ],
+        "nomination_text": null,
+        "date_text": null,
+        "roll_number_text": null
+      },
+      "evidence": {
+        "physical_pages": [
+          4
+        ],
+        "json_pointer": "/",
+        "schema_version": "nfib-pdf-item-facts/1",
+        "outcome_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "observation_sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+      }
+    },
+    {
+      "chamber": "Senate",
+      "record": {
+        "item_number_text": "01",
+        "title_text": "Synthetic Key Vote 01",
+        "description_text": "Synthetic description.",
+        "position_text": "NFIB supported synthetic action.",
+        "research_basis_text": "Synthetic survey text.",
+        "bill_citations": [
+          "H.R. 123"
+        ],
+        "amendment_citations": [],
+        "nomination_text": null,
+        "date_text": null,
+        "roll_number_text": null
+      },
+      "evidence": {
+        "physical_pages": [
+          26
+        ],
+        "json_pointer": "/",
+        "schema_version": "nfib-pdf-item-facts/1",
+        "outcome_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "observation_sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+      }
+    }
+  ],
+  "members": [
+    {
+      "chamber": "House",
+      "record": {
+        "member_name_text": "Avery, Q.",
+        "member_footnotes_text": "*",
+        "state_text": "ALABAMA",
+        "district_text": "AL",
+        "publisher_row_text": "AL",
+        "current_value_text": "-",
+        "prior_value_text": "12#",
+        "guardian_award": false,
+        "nfib_member": true,
+        "item_results": null
+      },
+      "evidence": {
+        "physical_pages": [
+          8
+        ],
+        "json_pointer": "/",
+        "schema_version": "nfib-pdf-member-facts/1",
+        "outcome_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "observation_sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+      }
+    },
+    {
+      "chamber": "House",
+      "record": {
+        "member_name_text": "Booth",
+        "member_footnotes_text": null,
+        "state_text": "ALABAMA",
+        "district_text": "2",
+        "publisher_row_text": "2",
+        "current_value_text": "100",
+        "prior_value_text": "N/A",
+        "guardian_award": false,
+        "nfib_member": false,
+        "item_results": null
+      },
+      "evidence": {
+        "physical_pages": [
+          8
+        ],
+        "json_pointer": "/",
+        "schema_version": "nfib-pdf-member-facts/1",
+        "outcome_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "observation_sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+      }
+    },
+    {
+      "chamber": "House",
+      "record": {
+        "member_name_text": "Cruz",
+        "member_footnotes_text": null,
+        "state_text": "ALABAMA",
+        "district_text": "2",
+        "publisher_row_text": "2",
+        "current_value_text": "N/A",
+        "prior_value_text": "0",
+        "guardian_award": false,
+        "nfib_member": false,
+        "item_results": null
+      },
+      "evidence": {
+        "physical_pages": [
+          8
+        ],
+        "json_pointer": "/",
+        "schema_version": "nfib-pdf-member-facts/1",
+        "outcome_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "observation_sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+      }
+    },
+    {
+      "chamber": "Senate",
+      "record": {
+        "member_name_text": "Delta",
+        "member_footnotes_text": null,
+        "state_text": "ALABAMA",
+        "district_text": null,
+        "publisher_row_text": "1",
+        "current_value_text": "75",
+        "prior_value_text": "88#",
+        "guardian_award": false,
+        "nfib_member": false,
+        "item_results": null
+      },
+      "evidence": {
+        "physical_pages": [
+          30
+        ],
+        "json_pointer": "/",
+        "schema_version": "nfib-pdf-member-facts/1",
+        "outcome_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "observation_sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+      }
+    }
+  ]
+}

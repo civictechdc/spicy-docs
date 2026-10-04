@@ -11,7 +11,13 @@ from spicy_docs.sources.scorecards.common import (
 )
 
 ADAPTER_PUBLISHERS = {
-    name: {"c4ip_api": "c4ip", "cpac_current": "cpac", "cpac_pdf_2023": "cpac"}.get(name, name)
+    name: {
+        "c4ip_api": "c4ip",
+        "cpac_current": "cpac",
+        "cpac_pdf_2023": "cpac",
+        "nfib_pdf": "nfib",
+        "national_parks_action_api": "national_parks_action",
+    }.get(name, name)
     for name in (
         "lcv",
         "afl_cio",
@@ -41,11 +47,13 @@ ADAPTER_PUBLISHERS = {
         "norml",
         "naacp",
         "nfib",
+        "nfib_pdf",
         "arts_action",
         "frc_action",
         "ffrf_action",
         "acec",
         "national_parks_action",
+        "national_parks_action_api",
     )
 }
 ADAPTERS = tuple(ADAPTER_PUBLISHERS)
