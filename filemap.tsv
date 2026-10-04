@@ -95,6 +95,7 @@ docs/sources/scorecards-goa.md	Gun Owners of America federal scorecards	doc
 docs/sources/scorecards-govtrack-discovery.md	GovTrack scorecard publisher discovery	doc
 docs/sources/scorecards-hrc.md	HRC congressional scorecard	doc
 docs/sources/scorecards-humane.md	Humane World Action Fund scorecard	doc
+docs/sources/scorecards-ila.md	Institute for Legislative Analysis scorecards	doc
 docs/sources/scorecards-leadership-conference.md	The Leadership Conference on Civil and Human Rights	doc
 docs/sources/scorecards-naacp.md	NAACP	doc
 docs/sources/scorecards-nam.md	National Association of Manufacturers Voting Record	doc
@@ -116,6 +117,7 @@ docs/sources/scorecards-ntu.md	National Taxpayers Union scorecards	doc
 docs/sources/scorecards-numbersusa.md	NumbersUSA congressional gradecards	doc
 docs/sources/scorecards-planned-parenthood-current.md	Planned Parenthood current cumulative profile rendition	doc
 docs/sources/scorecards-planned-parenthood.md	Planned Parenthood Action Fund congressional scorecards	doc
+docs/sources/scorecards-sba-profiles.md	SBA's native profile term catalog	doc
 docs/sources/scorecards-sba.md	SBA native grade catalog	doc
 docs/sources/scorecards-us-chamber-2019.md	U.S. Chamber archived composite scorecard	doc
 docs/sources/scorecards-us-chamber-archive.md	U.S. Chamber archived native scorecards	doc
@@ -479,6 +481,7 @@ src/spicy_docs/sources/scorecards/hrc.py	HRC's qualified final 118th Congress PD
 src/spicy_docs/sources/scorecards/hrc_outcomes.py	Source-fact outcomes for HRC's final 118th Congress scorecard.	src
 src/spicy_docs/sources/scorecards/humane.py	Humane World Action Fund's complete final 2025 PDF, both chamber charts.	src
 src/spicy_docs/sources/scorecards/ijm.py	IJM current federal scorecard API reader with source-stated grade configuration.	src
+src/spicy_docs/sources/scorecards/ila_catalogue.py	ILA's complete original federal JSON leaderboard and weighted item catalogues.	src
 src/spicy_docs/sources/scorecards/lcv.py	LCV's 2025 CSV exports, corroborated against complete HTML tables and every vote detail.	src
 src/spicy_docs/sources/scorecards/leadership_conference.py	Leadership Conference's published 118th scores and scored-vote descriptions.	src
 src/spicy_docs/sources/scorecards/naacp.py	NAACP's qualified 115th final ratings/items rendition; action grid remains pending.	src
@@ -507,6 +510,7 @@ src/spicy_docs/sources/scorecards/qualified_observations.py	Private retention of
 src/spicy_docs/sources/scorecards/quorum_public.py	Bounded public Quorum sheet inputs; publisher meaning remains in explicit readers.	src
 src/spicy_docs/sources/scorecards/rds_bt50.py	Mechanics of the public rds-bt50-scorecard plugin observed on IJM and AFP.	src
 src/spicy_docs/sources/scorecards/sba.py	SBA's complete native grade catalog; profile JSON is a separate rendition.	src
+src/spicy_docs/sources/scorecards/sba_profiles.py	SBA's complete continuing profile catalog and literal native term ledgers.	src
 src/spicy_docs/sources/scorecards/us_chamber.py	Original Chamber scorecard availability probe; absence never means an empty edition.	src
 src/spicy_docs/sources/scorecards/us_chamber_2019.py	Chamber's archived original 2019-named composite scorecard and literal component inputs.	src
 src/spicy_docs/sources/scorecards/us_chamber_archive.py	Chamber's complete 2018 publisher JSON, retained through an explicit archive rendition.	src
@@ -813,6 +817,7 @@ tests/test_scorecards_hrc.py	Synthetic HRC facts test admission; production sour
 tests/test_scorecards_hrc_outcomes.py	HRC source facts are keyed records; image geometry stays in private evidence.	test
 tests/test_scorecards_humane_semantic.py	Semantic extraction keeps every source member/action and refuses incomplete facts.	test
 tests/test_scorecards_ijm.py	IJM synthetic current-edition parsing, explicitly separate from live qualification.	test
+tests/test_scorecards_ila_catalogue.py	Native ILA periods, signed weights, threshold flags and stable complete arrays.	test
 tests/test_scorecards_leadership_conference.py	Published scores and roll descriptions do not imply a public member-vote ledger.	test
 tests/test_scorecards_naacp.py	Named rendition completeness, independent grades and scanned-source limitations.	test
 tests/test_scorecards_nam.py	Synthetic NAM facts prove literal source scope, footnotes and full-snapshot refusal.	test
@@ -838,6 +843,7 @@ tests/test_scorecards_planned_parenthood_current.py	Current profile scope retain
 tests/test_scorecards_qualified_observations.py	Reviewed PDF facts require exact input pins and private retention.	test
 tests/test_scorecards_quorum_public.py	Synthetic native JSON/CSV witnesses exercise complete public-sheet admission.	test
 tests/test_scorecards_sba.py	Literal complete SBA grade catalog, distinct from profile API term/item data.	test
+tests/test_scorecards_sba_profiles.py	Complete SBA profile queries, term periods, exclusions and literal ledgers.	test
 tests/test_scorecards_source_layouts.py	Synthetic publisher-shaped fixtures for LCV and AFL; no retained publisher bodies.	test
 tests/test_scorecards_us_chamber.py	Explicit publisher unavailability and restored-source drift always preserve prior rows.	test
 tests/test_scorecards_us_chamber_2019.py	Original composite weights, source participation gaps, contradictory symbols and complete scope.	test
