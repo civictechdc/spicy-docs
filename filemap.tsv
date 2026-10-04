@@ -104,6 +104,7 @@ docs/sources/scorecards-humane.md	Humane World Action Fund scorecard	doc
 docs/sources/scorecards-ila-details.md	ILA native member details	doc
 docs/sources/scorecards-ila.md	Institute for Legislative Analysis scorecards	doc
 docs/sources/scorecards-leadership-conference.md	The Leadership Conference on Civil and Human Rights	doc
+docs/sources/scorecards-lugar-mccourt.md	Lugar Center and Georgetown McCourt Bipartisan Index	doc
 docs/sources/scorecards-naacp.md	NAACP	doc
 docs/sources/scorecards-nam.md	National Association of Manufacturers Voting Record	doc
 docs/sources/scorecards-national-farmers-union.md	National Farmers Union scorecard discovery	doc
@@ -126,6 +127,7 @@ docs/sources/scorecards-peace-action-2010.md	Peace Action joint 2010 voting reco
 docs/sources/scorecards-peace-action.md	Peace Action native scorecards	doc
 docs/sources/scorecards-planned-parenthood-current.md	Planned Parenthood current cumulative profile rendition	doc
 docs/sources/scorecards-planned-parenthood.md	Planned Parenthood Action Fund congressional scorecards	doc
+docs/sources/scorecards-radical-middle.md	Radical Middle online congressional reports	doc
 docs/sources/scorecards-sba-profiles.md	SBA's native profile term catalog	doc
 docs/sources/scorecards-sba.md	SBA native grade catalog	doc
 docs/sources/scorecards-us-chamber-2019.md	U.S. Chamber archived composite scorecard	doc
@@ -500,6 +502,7 @@ src/spicy_docs/sources/scorecards/ila_catalogue.py	ILA's complete original feder
 src/spicy_docs/sources/scorecards/ila_details.py	ILA's complete native federal member details, distinct score forms and point cells.	src
 src/spicy_docs/sources/scorecards/lcv.py	LCV's 2025 CSV exports, corroborated against complete HTML tables and every vote detail.	src
 src/spicy_docs/sources/scorecards/leadership_conference.py	Leadership Conference's published 118th scores and scored-vote descriptions.	src
+src/spicy_docs/sources/scorecards/lugar_mccourt.py	Lugar Center/McCourt's original embedded HTML Bipartisan Index rankings.	src
 src/spicy_docs/sources/scorecards/naacp.py	NAACP's qualified 115th final ratings/items rendition; action grid remains pending.	src
 src/spicy_docs/sources/scorecards/nam.py	NAM's complete named Voting Record PDFs, from reviewed original source facts.	src
 src/spicy_docs/sources/scorecards/national_parks_action.py	National Parks Action Fund's complete historical 2024 PDF scorecard rendition.	src
@@ -526,6 +529,7 @@ src/spicy_docs/sources/scorecards/planned_parenthood.py	PPFA's publisher-linked 
 src/spicy_docs/sources/scorecards/planned_parenthood_current.py	PPFA current-office cumulative percentages and their native profile history.	src
 src/spicy_docs/sources/scorecards/qualified_observations.py	Private retention of reviewed PDF facts, independent of their semantic schema.	src
 src/spicy_docs/sources/scorecards/quorum_public.py	Bounded public Quorum sheet inputs; publisher meaning remains in explicit readers.	src
+src/spicy_docs/sources/scorecards/radical_middle.py	Radical Middle's complete online leader reports, separate from unavailable printed grids.	src
 src/spicy_docs/sources/scorecards/rds_bt50.py	Mechanics of the public rds-bt50-scorecard plugin observed on IJM and AFP.	src
 src/spicy_docs/sources/scorecards/sba.py	SBA's complete native grade catalog; profile JSON is a separate rendition.	src
 src/spicy_docs/sources/scorecards/sba_profiles.py	SBA's complete continuing profile catalog and literal native term ledgers.	src
@@ -844,6 +848,7 @@ tests/test_scorecards_ijm.py	IJM synthetic current-edition parsing, explicitly s
 tests/test_scorecards_ila_catalogue.py	Native ILA periods, signed weights, threshold flags and stable complete arrays.	test
 tests/test_scorecards_ila_details.py	Native ILA detail forms, every point cell, complete enumeration and drift refusals.	test
 tests/test_scorecards_leadership_conference.py	Published scores and roll descriptions do not imply a public member-vote ledger.	test
+tests/test_scorecards_lugar_mccourt.py	Bounded synthetic native tables; original publisher bytes stay private.	test
 tests/test_scorecards_naacp.py	Named rendition completeness, independent grades and scanned-source limitations.	test
 tests/test_scorecards_nam.py	Synthetic NAM facts prove literal source scope, footnotes and full-snapshot refusal.	test
 tests/test_scorecards_national_parks_action.py	Historical PDF roster, independent percent/grade and literal publisher color semantics.	test
@@ -869,6 +874,7 @@ tests/test_scorecards_planned_parenthood.py	Synthetic publisher shapes prove dis
 tests/test_scorecards_planned_parenthood_current.py	Current profile scope retains native office percentages, nulls and source grids.	test
 tests/test_scorecards_qualified_observations.py	Reviewed PDF facts require exact input pins and private retention.	test
 tests/test_scorecards_quorum_public.py	Synthetic native JSON/CSV witnesses exercise complete public-sheet admission.	test
+tests/test_scorecards_radical_middle.py	Synthetic legacy HTML checks; no publisher bytes or printed-grid reconstruction.	test
 tests/test_scorecards_sba.py	Literal complete SBA grade catalog, distinct from profile API term/item data.	test
 tests/test_scorecards_sba_profiles.py	Complete SBA profile queries, term periods, exclusions and literal ledgers.	test
 tests/test_scorecards_source_layouts.py	Synthetic publisher-shaped fixtures for LCV and AFL; no retained publisher bodies.	test
