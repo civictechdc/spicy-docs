@@ -91,6 +91,7 @@
 - [AWI member profiles](sources/scorecards-awi-profiles.md): disclosed current-member actions and historical percentages displayed for that cohort.
 - [AFGE voting tracker](sources/scorecards-afge.md): native item explanations and reviewed House and Senate member grids.
 - [AFGE annual voting records](sources/scorecards-afge-pdf.md): named original editions with native scores, source legends and complete action grids.
+- [AFGE recent annual voting records](sources/scorecards-afge-recent-pdf.md): grouped vote topics, distinct scoring columns and original annual and congressional period statements.
 - [Peace Action native scorecards](sources/scorecards-peace-action.md): stored source metrics, complete annual vote records and distinct reported query cohorts.
 - [Peace Action joint 2010 record](sources/scorecards-peace-action-2010.md): complete original member percentages, scored items and literal result symbols.
 - [Boilermakers Reporter scorecards](sources/scorecards-boilermakers.md): named original annual and lifetime scores, complete action grids and publisher corrections.

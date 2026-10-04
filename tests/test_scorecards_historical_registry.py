@@ -23,6 +23,7 @@ from spicy_docs.sources.scorecards import ADAPTER_PUBLISHERS, get_adapter
         ("awi_profile", "animal_welfare_institute"),
         ("afge", "afge"),
         ("afge_pdf", "afge"),
+        ("afge_recent_pdf", "afge"),
         ("peace_action", "peace_action"),
         ("peace_action_2010", "peace_action"),
         ("boilermakers", "boilermakers"),

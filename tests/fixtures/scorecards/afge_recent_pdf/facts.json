@@ -1,0 +1,548 @@
+{
+  "format_version": "afge-qualified-recent-pdf/1",
+  "edition_key": "2024",
+  "source_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+  "physical_page_count": 6,
+  "member_counts": {
+    "House": 3,
+    "Senate": 2
+  },
+  "item_counts": {
+    "House": 3,
+    "Senate": 2
+  },
+  "action_column_counts": {
+    "House": 3,
+    "Senate": 4
+  },
+  "member_page_counts": {
+    "House": {
+      "2": 2,
+      "3": 1
+    },
+    "Senate": {
+      "5": 2
+    }
+  },
+  "column_titles": {
+    "House": [
+      "First Funding (11)",
+      "Second Funding (12)",
+      "Bill Passage (14)"
+    ],
+    "Senate": [
+      "First Nomination (21)",
+      "Second Nomination (22)",
+      "Third Nomination (23)",
+      "Supplemental Appropriations (55)"
+    ]
+  },
+  "front": {
+    "record": {
+      "title_text": "2024 VOTING RECORD",
+      "year_text": "2024",
+      "congress_text": "118th Congress",
+      "session_text": "second session",
+      "period_statements": [
+        "Voting in 2024 during the second session of the 118th Congress.",
+        "During the 118th Congress that ended on January 3, 2025, AFGE asked members to cosponsor priority bills."
+      ],
+      "score_label_text": "AFGE Score (%)",
+      "score_unit_text": "%",
+      "source_methodology_statements": [
+        "Votes supply the score."
+      ],
+      "senate_methodology_statements": [
+        "Senate scoring includes confirmation votes."
+      ],
+      "legend": [
+        {
+          "token_text": "R",
+          "meaning_text": "Voted With AFGE"
+        },
+        {
+          "token_text": "W",
+          "meaning_text": "Voted Against AFGE"
+        },
+        {
+          "token_text": "?",
+          "meaning_text": "Did Not Vote"
+        },
+        {
+          "token_text": "I",
+          "meaning_text": "Not In Office or Not Eligible to Vote"
+        }
+      ],
+      "annotation_statements": [
+        "Bold/Asterisk denote cosponsorship of all or nearly all priority legislation."
+      ],
+      "priority_legislation": [
+        {
+          "chamber_text": "House",
+          "source_number_text": "1.",
+          "title_text": "Priority bill",
+          "bill_citation_text": "H.R. 999"
+        }
+      ]
+    },
+    "evidence": {
+      "physical_pages": [
+        1
+      ],
+      "schema_version": "afge-recent-pdf-front-facts/1",
+      "json_pointer": "/",
+      "outcome_sha256": "1111111111111111111111111111111111111111111111111111111111111111",
+      "observation_sha256": "2222222222222222222222222222222222222222222222222222222222222222",
+      "native_text_sha256": "3333333333333333333333333333333333333333333333333333333333333333",
+      "state_heading_physical_page": 1
+    }
+  },
+  "items": [
+    {
+      "chamber": "House",
+      "record": {
+        "item_number_text": "1.",
+        "title_text": "Source topic 1",
+        "source_narrative_text": "Source topic 1\nAction on H.R. 2146 Roll Call #11 on May 23, 2024. A Yes vote counts Right.\nAction on H.R. 2146 Roll Call #12 on May 23, 2024. A No vote counts Right.",
+        "actions": [
+          {
+            "title_text": "Action on H.R. 2146 Roll Call #11",
+            "preferred_vote_text": "Yes",
+            "date_text": "May 23, 2024",
+            "roll_number_text": "11",
+            "bill_citations": [
+              "H.R. 2146"
+            ],
+            "amendment_citations": [],
+            "nomination_citations": [],
+            "uncertainties": []
+          },
+          {
+            "title_text": "Action on H.R. 2146 Roll Call #12",
+            "preferred_vote_text": "No",
+            "date_text": "May 23, 2024",
+            "roll_number_text": "12",
+            "bill_citations": [
+              "H.R. 2146"
+            ],
+            "amendment_citations": [],
+            "nomination_citations": [],
+            "uncertainties": []
+          }
+        ],
+        "member_names_with_explicit_rules": [],
+        "model_uncertainties": []
+      },
+      "evidence": {
+        "physical_pages": [
+          1
+        ],
+        "schema_version": "afge-recent-pdf-grouped-item-facts/1",
+        "json_pointer": "/",
+        "outcome_sha256": "1111111111111111111111111111111111111111111111111111111111111111",
+        "observation_sha256": "2222222222222222222222222222222222222222222222222222222222222222",
+        "native_text_sha256": "3333333333333333333333333333333333333333333333333333333333333333",
+        "state_heading_physical_page": 1
+      }
+    },
+    {
+      "chamber": "House",
+      "record": {
+        "item_number_text": "2.",
+        "title_text": "Source topic 2",
+        "source_narrative_text": "Source topic 2\nAction on H.R. 13 Roll Call #13 on May 23, 2024. A Yes vote counts Right.",
+        "actions": [
+          {
+            "title_text": "Action on H.R. 13 Roll Call #13",
+            "preferred_vote_text": "Yes",
+            "date_text": "May 23, 2024",
+            "roll_number_text": "13",
+            "bill_citations": [
+              "H.R. 13"
+            ],
+            "amendment_citations": [],
+            "nomination_citations": [],
+            "uncertainties": []
+          }
+        ],
+        "member_names_with_explicit_rules": [],
+        "model_uncertainties": []
+      },
+      "evidence": {
+        "physical_pages": [
+          1
+        ],
+        "schema_version": "afge-recent-pdf-grouped-item-facts/1",
+        "json_pointer": "/",
+        "outcome_sha256": "1111111111111111111111111111111111111111111111111111111111111111",
+        "observation_sha256": "2222222222222222222222222222222222222222222222222222222222222222",
+        "native_text_sha256": "3333333333333333333333333333333333333333333333333333333333333333",
+        "state_heading_physical_page": 1
+      }
+    },
+    {
+      "chamber": "House",
+      "record": {
+        "item_number_text": "3.",
+        "title_text": "Source topic 3",
+        "source_narrative_text": "Source topic 3\nAction on H.R. 14 Roll Call #14 on May 23, 2024. A Yea vote counts Right.",
+        "actions": [
+          {
+            "title_text": "Action on H.R. 14 Roll Call #14",
+            "preferred_vote_text": "Yea",
+            "date_text": "May 23, 2024",
+            "roll_number_text": "14",
+            "bill_citations": [
+              "H.R. 14"
+            ],
+            "amendment_citations": [],
+            "nomination_citations": [],
+            "uncertainties": []
+          }
+        ],
+        "member_names_with_explicit_rules": [],
+        "model_uncertainties": []
+      },
+      "evidence": {
+        "physical_pages": [
+          1
+        ],
+        "schema_version": "afge-recent-pdf-grouped-item-facts/1",
+        "json_pointer": "/",
+        "outcome_sha256": "1111111111111111111111111111111111111111111111111111111111111111",
+        "observation_sha256": "2222222222222222222222222222222222222222222222222222222222222222",
+        "native_text_sha256": "3333333333333333333333333333333333333333333333333333333333333333",
+        "state_heading_physical_page": 1
+      }
+    },
+    {
+      "chamber": "Senate",
+      "record": {
+        "item_number_text": "1.",
+        "title_text": "Source topic 1",
+        "source_narrative_text": "Source topic 1\nAction on PN11 Roll Call #21 on May 23, 2024. A Yes vote counts Right.\nAction on PN12 Roll Call #22 on May 23, 2024. A Yes vote counts Right.\nAction on PN13 Roll Call #23 on May 23, 2024. A Yes vote counts Right.",
+        "actions": [
+          {
+            "title_text": "Action on PN11 Roll Call #21",
+            "preferred_vote_text": "Yes",
+            "date_text": "May 23, 2024",
+            "roll_number_text": "21",
+            "bill_citations": [],
+            "amendment_citations": [],
+            "nomination_citations": [
+              "PN11"
+            ],
+            "uncertainties": []
+          },
+          {
+            "title_text": "Action on PN12 Roll Call #22",
+            "preferred_vote_text": "Yes",
+            "date_text": "May 23, 2024",
+            "roll_number_text": "22",
+            "bill_citations": [],
+            "amendment_citations": [],
+            "nomination_citations": [
+              "PN12"
+            ],
+            "uncertainties": []
+          },
+          {
+            "title_text": "Action on PN13 Roll Call #23",
+            "preferred_vote_text": "Yes",
+            "date_text": "May 23, 2024",
+            "roll_number_text": "23",
+            "bill_citations": [],
+            "amendment_citations": [],
+            "nomination_citations": [
+              "PN13"
+            ],
+            "uncertainties": []
+          }
+        ],
+        "member_names_with_explicit_rules": [],
+        "model_uncertainties": []
+      },
+      "evidence": {
+        "physical_pages": [
+          4
+        ],
+        "schema_version": "afge-recent-pdf-grouped-item-facts/1",
+        "json_pointer": "/",
+        "outcome_sha256": "1111111111111111111111111111111111111111111111111111111111111111",
+        "observation_sha256": "2222222222222222222222222222222222222222222222222222222222222222",
+        "native_text_sha256": "3333333333333333333333333333333333333333333333333333333333333333",
+        "state_heading_physical_page": 4
+      }
+    },
+    {
+      "chamber": "Senate",
+      "record": {
+        "item_number_text": "2.",
+        "title_text": "Source topic 2",
+        "source_narrative_text": "Source topic 2\nAction on S. 4361 emergency supplemental appropriations on May 23, 2024. A Yes vote counts Right.",
+        "actions": [
+          {
+            "title_text": "Action on S. 4361 emergency supplemental appropriations",
+            "preferred_vote_text": "Yes",
+            "date_text": "May 23, 2024",
+            "roll_number_text": null,
+            "bill_citations": [
+              "S. 4361"
+            ],
+            "amendment_citations": [],
+            "nomination_citations": [],
+            "uncertainties": []
+          }
+        ],
+        "member_names_with_explicit_rules": [],
+        "model_uncertainties": []
+      },
+      "evidence": {
+        "physical_pages": [
+          4
+        ],
+        "schema_version": "afge-recent-pdf-grouped-item-facts/1",
+        "json_pointer": "/",
+        "outcome_sha256": "1111111111111111111111111111111111111111111111111111111111111111",
+        "observation_sha256": "2222222222222222222222222222222222222222222222222222222222222222",
+        "native_text_sha256": "3333333333333333333333333333333333333333333333333333333333333333",
+        "state_heading_physical_page": 4
+      }
+    }
+  ],
+  "participations": [
+    {
+      "chamber": "House",
+      "column_ordinal": 1,
+      "column_title_text": "First Funding (11)",
+      "roll_number_text": "11",
+      "item_number_text": "1.",
+      "action_index": 0,
+      "publisher_position_text": "Yes",
+      "date_text": "May 23, 2024",
+      "match_rule": "Source reviewed grid mapping."
+    },
+    {
+      "chamber": "House",
+      "column_ordinal": 2,
+      "column_title_text": "Second Funding (12)",
+      "roll_number_text": "12",
+      "item_number_text": "1.",
+      "action_index": 1,
+      "publisher_position_text": "No",
+      "date_text": "May 23, 2024",
+      "match_rule": "Source reviewed grid mapping."
+    },
+    {
+      "chamber": "House",
+      "column_ordinal": 3,
+      "column_title_text": "Bill Passage (14)",
+      "roll_number_text": "14",
+      "item_number_text": "3.",
+      "action_index": 0,
+      "publisher_position_text": "Yea",
+      "date_text": "May 23, 2024",
+      "match_rule": "Source reviewed grid mapping."
+    },
+    {
+      "chamber": "Senate",
+      "column_ordinal": 1,
+      "column_title_text": "First Nomination (21)",
+      "roll_number_text": "21",
+      "item_number_text": "1.",
+      "action_index": 0,
+      "publisher_position_text": "Yes",
+      "date_text": "May 23, 2024",
+      "match_rule": "Source reviewed grid mapping."
+    },
+    {
+      "chamber": "Senate",
+      "column_ordinal": 2,
+      "column_title_text": "Second Nomination (22)",
+      "roll_number_text": "22",
+      "item_number_text": "1.",
+      "action_index": 1,
+      "publisher_position_text": "Yes",
+      "date_text": "May 23, 2024",
+      "match_rule": "Source reviewed grid mapping."
+    },
+    {
+      "chamber": "Senate",
+      "column_ordinal": 3,
+      "column_title_text": "Third Nomination (23)",
+      "roll_number_text": "23",
+      "item_number_text": "1.",
+      "action_index": 2,
+      "publisher_position_text": "Yes",
+      "date_text": "May 23, 2024",
+      "match_rule": "Source reviewed grid mapping."
+    },
+    {
+      "chamber": "Senate",
+      "column_ordinal": 4,
+      "column_title_text": "Supplemental Appropriations (55)",
+      "roll_number_text": "55",
+      "item_number_text": "2.",
+      "action_index": 0,
+      "publisher_position_text": "Yes",
+      "date_text": "May 23, 2024",
+      "match_rule": "Source reviewed grid mapping."
+    }
+  ],
+  "members": [
+    {
+      "chamber": "House",
+      "record": {
+        "state_text": "Alaska",
+        "district_text": "AL",
+        "member_name_text": "Avery Example",
+        "source_display_name_text": "Avery Example (R)",
+        "party_text": "R",
+        "score_text": "29%",
+        "annotation_text": null,
+        "name_is_bold": false,
+        "item_results": {
+          "1": "(W)",
+          "2": "?",
+          "3": "I"
+        }
+      },
+      "evidence": {
+        "physical_pages": [
+          2
+        ],
+        "schema_version": "afge-recent-pdf-member-facts/1",
+        "json_pointer": "/members/0",
+        "outcome_sha256": "1111111111111111111111111111111111111111111111111111111111111111",
+        "observation_sha256": "2222222222222222222222222222222222222222222222222222222222222222",
+        "native_text_sha256": "3333333333333333333333333333333333333333333333333333333333333333",
+        "state_heading_physical_page": 2
+      }
+    },
+    {
+      "chamber": "House",
+      "record": {
+        "state_text": "RI",
+        "district_text": null,
+        "member_name_text": "Cécile Example",
+        "source_display_name_text": "Cécile Example (D)",
+        "party_text": "D",
+        "score_text": "33%",
+        "annotation_text": null,
+        "name_is_bold": false,
+        "item_results": {
+          "1": "?",
+          "2": "?",
+          "3": "?"
+        }
+      },
+      "evidence": {
+        "physical_pages": [
+          2
+        ],
+        "schema_version": "afge-recent-pdf-member-facts/1",
+        "json_pointer": "/members/1",
+        "outcome_sha256": "1111111111111111111111111111111111111111111111111111111111111111",
+        "observation_sha256": "2222222222222222222222222222222222222222222222222222222222222222",
+        "native_text_sha256": "3333333333333333333333333333333333333333333333333333333333333333",
+        "state_heading_physical_page": 2
+      }
+    },
+    {
+      "chamber": "House",
+      "record": {
+        "state_text": "Alaska",
+        "district_text": "AL",
+        "member_name_text": "Avery Example",
+        "source_display_name_text": "Avery Example (R)*",
+        "party_text": "R",
+        "score_text": "29%",
+        "annotation_text": "*",
+        "name_is_bold": true,
+        "item_results": {
+          "1": "R",
+          "2": "?",
+          "3": "I"
+        }
+      },
+      "evidence": {
+        "physical_pages": [
+          3
+        ],
+        "schema_version": "afge-recent-pdf-member-facts/1",
+        "json_pointer": "/members/0",
+        "outcome_sha256": "1111111111111111111111111111111111111111111111111111111111111111",
+        "observation_sha256": "2222222222222222222222222222222222222222222222222222222222222222",
+        "native_text_sha256": "3333333333333333333333333333333333333333333333333333333333333333",
+        "state_heading_physical_page": 3
+      }
+    },
+    {
+      "chamber": "Senate",
+      "record": {
+        "state_text": "Maine",
+        "district_text": null,
+        "member_name_text": "Morgan Example",
+        "source_display_name_text": "Morgan Example (I)",
+        "party_text": "I",
+        "score_text": "50%",
+        "annotation_text": null,
+        "name_is_bold": false,
+        "item_results": {
+          "1": "R",
+          "2": "W",
+          "3": "?",
+          "4": "I"
+        }
+      },
+      "evidence": {
+        "physical_pages": [
+          5
+        ],
+        "schema_version": "afge-recent-pdf-member-facts/1",
+        "json_pointer": "/members/0",
+        "outcome_sha256": "1111111111111111111111111111111111111111111111111111111111111111",
+        "observation_sha256": "2222222222222222222222222222222222222222222222222222222222222222",
+        "native_text_sha256": "3333333333333333333333333333333333333333333333333333333333333333",
+        "state_heading_physical_page": 5
+      }
+    },
+    {
+      "chamber": "Senate",
+      "record": {
+        "state_text": "Maine",
+        "district_text": null,
+        "member_name_text": "Sam Example",
+        "source_display_name_text": "Sam Example (D)",
+        "party_text": "D",
+        "score_text": "100%",
+        "annotation_text": null,
+        "name_is_bold": false,
+        "item_results": {
+          "1": "R",
+          "2": "R",
+          "3": "R",
+          "4": "R"
+        }
+      },
+      "evidence": {
+        "physical_pages": [
+          5
+        ],
+        "schema_version": "afge-recent-pdf-member-facts/1",
+        "json_pointer": "/members/1",
+        "outcome_sha256": "1111111111111111111111111111111111111111111111111111111111111111",
+        "observation_sha256": "2222222222222222222222222222222222222222222222222222222222222222",
+        "native_text_sha256": "3333333333333333333333333333333333333333333333333333333333333333",
+        "state_heading_physical_page": 5
+      }
+    }
+  ],
+  "native_model_differences": [],
+  "source_observations": [
+    {
+      "kind": "source_item_participation",
+      "description": "Source topic2 roll13 is absent from grid."
+    }
+  ]
+}
