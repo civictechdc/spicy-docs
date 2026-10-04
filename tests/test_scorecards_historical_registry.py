@@ -12,6 +12,9 @@ from spicy_docs.sources.scorecards import ADAPTER_PUBLISHERS, get_adapter
         ("planned_parenthood_current", "planned_parenthood"),
         ("us_chamber_html", "us_chamber"),
         ("us_chamber_legacy_html", "us_chamber"),
+        ("sba", "sba"),
+        ("niac_action", "niac_action"),
+        ("niac_action_historical", "niac_action"),
     ],
 )
 def test_named_rendition_selects_its_reader_without_creating_another_publisher(adapter, publisher):

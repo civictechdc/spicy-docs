@@ -26,6 +26,7 @@ ADAPTER_PUBLISHERS = {
         "us_chamber_legacy_html": "us_chamber",
         "ntu_historical": "ntu",
         "planned_parenthood_current": "planned_parenthood",
+        "niac_action_historical": "niac_action",
         "new_american_roster": "new_american",
     }.get(name, name)
     for name in (
@@ -82,6 +83,9 @@ ADAPTER_PUBLISHERS = {
         "goa",
         "planned_parenthood",
         "planned_parenthood_current",
+        "sba",
+        "niac_action",
+        "niac_action_historical",
     )
 }
 ADAPTERS = tuple(ADAPTER_PUBLISHERS)
