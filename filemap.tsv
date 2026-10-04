@@ -136,6 +136,7 @@ docs/sources/scorecards-peace-action-2010.md	Peace Action joint 2010 voting reco
 docs/sources/scorecards-peace-action.md	Peace Action native scorecards	doc
 docs/sources/scorecards-planned-parenthood-current.md	Planned Parenthood current cumulative profile rendition	doc
 docs/sources/scorecards-planned-parenthood.md	Planned Parenthood Action Fund congressional scorecards	doc
+docs/sources/scorecards-public-citizen.md	Public Citizen archived congressional vote charts	doc
 docs/sources/scorecards-radical-middle.md	Radical Middle online congressional reports	doc
 docs/sources/scorecards-reproductive-freedom.md	Reproductive Freedom for All annual scorecards	doc
 docs/sources/scorecards-sace-action.md	SACE Action Fund regional scorecards	doc
@@ -561,6 +562,7 @@ src/spicy_docs/sources/scorecards/peace_action.py	Peace Action's native WordPres
 src/spicy_docs/sources/scorecards/peace_action_2010.py	Peace Action and Peace Action West's original joint 2010 voting-record PDF.	src
 src/spicy_docs/sources/scorecards/planned_parenthood.py	PPFA's publisher-linked VoterVoice federal edition and scoring arrays.	src
 src/spicy_docs/sources/scorecards/planned_parenthood_current.py	PPFA current-office cumulative percentages and their native profile history.	src
+src/spicy_docs/sources/scorecards/public_citizen.py	Named Public Citizen archived HTML renditions, including conflicting native periods.	src
 src/spicy_docs/sources/scorecards/qualified_observations.py	Private retention of reviewed PDF facts, independent of their semantic schema.	src
 src/spicy_docs/sources/scorecards/quorum_public.py	Bounded public Quorum sheet inputs; publisher meaning remains in explicit readers.	src
 src/spicy_docs/sources/scorecards/radical_middle.py	Radical Middle's complete online leader reports, separate from unavailable printed grids.	src
@@ -934,6 +936,7 @@ tests/test_scorecards_peace_action.py	Peace Action's native arrays, query cohort
 tests/test_scorecards_peace_action_2010.py	Joint publisher symbols, exclusion statuses, literal citations and source pins.	test
 tests/test_scorecards_planned_parenthood.py	Synthetic publisher shapes prove distinct Congress ratings and action archives.	test
 tests/test_scorecards_planned_parenthood_current.py	Current profile scope retains native office percentages, nulls and source grids.	test
+tests/test_scorecards_public_citizen.py	Bounded synthetic original shapes; real full-grid qualification stays private.	test
 tests/test_scorecards_qualified_observations.py	Reviewed PDF facts require exact input pins and private retention.	test
 tests/test_scorecards_quorum_public.py	Synthetic native JSON/CSV witnesses exercise complete public-sheet admission.	test
 tests/test_scorecards_radical_middle.py	Synthetic legacy HTML checks; no publisher bytes or printed-grid reconstruction.	test
