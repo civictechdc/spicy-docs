@@ -82,6 +82,7 @@
 - [U.S. Chamber archived HTML](sources/scorecards-us-chamber-html.md) and [legacy HTML](sources/scorecards-us-chamber-legacy-html.md): named chamber grids, source legends and historical format changes.
 - [Gun Owners of America](sources/scorecards-goa.md) and [Planned Parenthood Action Fund](sources/scorecards-planned-parenthood.md): publisher-linked VoterVoice JSON editions and literal member actions.
 - [National Association of Social Workers](sources/scorecards-nasw.md): national federal JSON editions, literal scores and complete criterion objects.
+- [Food Policy Action lifetime PDF](sources/scorecards-food-policy-action-lifetime.md): literal lifetime ratings, an unnamed score row and source district values.
 - [Planned Parenthood current profiles](sources/scorecards-planned-parenthood-current.md): current-office cumulative scores and disclosed action history.
 - [National Retail Federation](sources/scorecards-nrf.md): complete original chamber grids, cosponsorship and letter actions.
 - [NETWORK](sources/scorecards-network.md): reviewed PDF member scores, voting cells and source discrepancies.

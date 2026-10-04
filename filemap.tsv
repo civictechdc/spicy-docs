@@ -98,6 +98,7 @@ docs/sources/scorecards-cpac.md	CPAC legacy congressional scorecards	doc
 docs/sources/scorecards-defenders-action.md	Defenders of Wildlife Action Fund	doc
 docs/sources/scorecards-ffrf-action.md	FFRF Action Fund congressional scorecards	doc
 docs/sources/scorecards-first-focus.md	First Focus Campaign for Children federal scorecards	doc
+docs/sources/scorecards-food-policy-action-lifetime.md	Food Policy Action lifetime PDF	doc
 docs/sources/scorecards-foreign-policy-america.md	Foreign Policy for America	doc
 docs/sources/scorecards-frc-action-pdf.md	FRC Action named PDF scorecards	doc
 docs/sources/scorecards-frc-action.md	FRC Action congressional scorecards	doc
@@ -512,6 +513,7 @@ src/spicy_docs/sources/scorecards/defenders_action.py	Defenders Action Fund's na
 src/spicy_docs/sources/scorecards/end_citizens_united.py	End Citizens United's complete 2026 federal HTML grade lists.	src
 src/spicy_docs/sources/scorecards/ffrf_action.py	FFRF Action Fund's native public Quorum scores, item cells and chamber methods.	src
 src/spicy_docs/sources/scorecards/first_focus.py	First Focus's published federal tier cohorts and disclosed scoring entries.	src
+src/spicy_docs/sources/scorecards/food_policy_action_lifetime.py	Food Policy Action's named original lifetime PDF, with no inferred year.	src
 src/spicy_docs/sources/scorecards/foreign_policy_america.py	Foreign Policy for America's issue-based 118th scorecard, including composites.	src
 src/spicy_docs/sources/scorecards/frc_action.py	FRC Action's publisher-linked public Quorum grids and literal vote narratives.	src
 src/spicy_docs/sources/scorecards/frc_action_pdf.py	FRC Action named congressional PDFs, from reviewed semantic source facts.	src
@@ -884,6 +886,7 @@ tests/test_scorecards_cpac_pdf_2023.py	Synthetic immutable PDF facts; original p
 tests/test_scorecards_defenders_action.py	Fictional Defenders facts exercise native values and whole-snapshot refusals.	test
 tests/test_scorecards_end_citizens_united.py	Synthetic source-shape and completeness checks for ECU's original HTML lists.	test
 tests/test_scorecards_first_focus.py	Synthetic tier renditions exercise literal source shapes and complete-scope refusal.	test
+tests/test_scorecards_food_policy_action_lifetime.py	Lifetime-only source, unnamed rating row, native Senate zeros and refusal boundaries.	test
 tests/test_scorecards_foreign_policy_america.py	Complete issue groups, independent historical scores, and source exclusions.	test
 tests/test_scorecards_frc_action_pdf.py	Synthetic named editions exercise fidelity, source boundaries and complete grids.	test
 tests/test_scorecards_frc_ffrf.py	Synthetic publisher grids check attribution, incomplete reads and native scoring shapes.	test
