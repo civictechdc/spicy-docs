@@ -1,0 +1,205 @@
+{
+  "format_version": "afge-qualified-current-pdf/1",
+  "edition_key": "2025",
+  "source_sha256": {
+    "house": "b9c0812036cd10be3740573c1e0279c39996f88415cc566c47b7a68505e3326b",
+    "senate": "e90bd87bf46f637bac7eef85fb8d4812b8436db6cffcd75735634fd5dcc9c4bc"
+  },
+  "physical_page_counts": {
+    "House": 2,
+    "Senate": 2
+  },
+  "member_counts": {
+    "House": 3,
+    "Senate": 2
+  },
+  "item_column_counts": {
+    "House": 6,
+    "Senate": 5
+  },
+  "member_page_counts": {
+    "House": {
+      "1": 2,
+      "2": 1
+    },
+    "Senate": {
+      "1": 1,
+      "2": 1
+    }
+  },
+  "column_titles": {
+    "House": [
+      "Reconciliation (50)",
+      "March 2025 Government Funding (70)",
+      "Cuts to Federal Benefits (145)",
+      "Norcross Collective Bargaining (319)",
+      "H.R. 2550 Discharge Petition (331)",
+      "H.R. 2550 Final Passage (332)"
+    ],
+    "Senate": [
+      "Vought OMB Confirmation (37)",
+      "March 2025 Cloture on Funding (128)",
+      "Alsobrooks Collective Bargaining (175)",
+      "Full Year Appropriations March 2025",
+      "Shutdown Fairness Act (609)"
+    ]
+  },
+  "members": [
+    {
+      "chamber": "House",
+      "record": {
+        "state_text": "State Source",
+        "district_text": "01",
+        "member_name_text": "Avery Example",
+        "party_text": "R",
+        "score_text": "40%",
+        "notes_text": "Source individual absence note.",
+        "item_results": {
+          "1": "*",
+          "2": "W",
+          "3": "W",
+          "4": "W",
+          "5": "W",
+          "6": "W"
+        }
+      },
+      "evidence": {
+        "physical_pages": [
+          1
+        ],
+        "schema_version": "afge-current-pdf-member-facts/1",
+        "json_pointer": "/members/0",
+        "outcome_sha256": "38e51ee5f2564ebfda663e2354cd401a05b337f6c124f7b3a52826ebb5536d65",
+        "observation_sha256": "da02255af572036ab5f0a202b60bdfa9d75ddc2d8e7b09883bc1057b95fadb9a",
+        "native_text_sha256": "8675d21d1a44ee9b292c6d28d703a3512b580ee770a87bac974652c615b775cb"
+      }
+    },
+    {
+      "chamber": "House",
+      "record": {
+        "state_text": "Alabama",
+        "district_text": "2",
+        "member_name_text": "Bryn Example",
+        "party_text": "D",
+        "score_text": "0%",
+        "notes_text": null,
+        "item_results": {
+          "1": "",
+          "2": "R",
+          "3": "R",
+          "4": "R",
+          "5": "R",
+          "6": "R"
+        }
+      },
+      "evidence": {
+        "physical_pages": [
+          1
+        ],
+        "schema_version": "afge-current-pdf-member-facts/1",
+        "json_pointer": "/members/1",
+        "outcome_sha256": "38e51ee5f2564ebfda663e2354cd401a05b337f6c124f7b3a52826ebb5536d65",
+        "observation_sha256": "da02255af572036ab5f0a202b60bdfa9d75ddc2d8e7b09883bc1057b95fadb9a",
+        "native_text_sha256": "8675d21d1a44ee9b292c6d28d703a3512b580ee770a87bac974652c615b775cb"
+      }
+    },
+    {
+      "chamber": "House",
+      "record": {
+        "state_text": "State Source",
+        "district_text": "01",
+        "member_name_text": "Avery Example",
+        "party_text": "R",
+        "score_text": "40%",
+        "notes_text": "Source individual absence note.",
+        "item_results": {
+          "1": "*",
+          "2": "W",
+          "3": "W",
+          "4": "W",
+          "5": "W",
+          "6": "W"
+        }
+      },
+      "evidence": {
+        "physical_pages": [
+          2
+        ],
+        "schema_version": "afge-current-pdf-member-facts/1",
+        "json_pointer": "/members/0",
+        "outcome_sha256": "38e51ee5f2564ebfda663e2354cd401a05b337f6c124f7b3a52826ebb5536d65",
+        "observation_sha256": "da02255af572036ab5f0a202b60bdfa9d75ddc2d8e7b09883bc1057b95fadb9a",
+        "native_text_sha256": "8675d21d1a44ee9b292c6d28d703a3512b580ee770a87bac974652c615b775cb"
+      }
+    },
+    {
+      "chamber": "Senate",
+      "record": {
+        "state_text": "New Hamshire",
+        "district_text": null,
+        "member_name_text": "Cécile Example",
+        "party_text": "E",
+        "score_text": "40%",
+        "notes_text": null,
+        "item_results": {
+          "1": "W",
+          "2": "W",
+          "3": "R",
+          "4": "W",
+          "5": "R"
+        }
+      },
+      "evidence": {
+        "physical_pages": [
+          1
+        ],
+        "schema_version": "afge-current-pdf-member-facts/1",
+        "json_pointer": "/members/0",
+        "outcome_sha256": "769738e2cd1e3095fbf2d6ae7a5470685849b1cb2d3bfdf480f9f0903fea21cd",
+        "observation_sha256": "778d00d914ec74695bdea12c67d1ad24fff871c122232908e97a6dbc670e9ef6",
+        "native_text_sha256": "7b5b6f8c5cb18b379a4683a88220fcdb8bb46b9e05db768a6948a4b92fce2e5d"
+      }
+    },
+    {
+      "chamber": "Senate",
+      "record": {
+        "state_text": "New Hamshire",
+        "district_text": null,
+        "member_name_text": "Drew Example",
+        "party_text": "R",
+        "score_text": "20%",
+        "notes_text": null,
+        "item_results": {
+          "1": "W",
+          "2": "W",
+          "3": "W",
+          "4": "W",
+          "5": "R"
+        }
+      },
+      "evidence": {
+        "physical_pages": [
+          2
+        ],
+        "schema_version": "afge-current-pdf-member-facts/1",
+        "json_pointer": "/members/0",
+        "outcome_sha256": "769738e2cd1e3095fbf2d6ae7a5470685849b1cb2d3bfdf480f9f0903fea21cd",
+        "observation_sha256": "778d00d914ec74695bdea12c67d1ad24fff871c122232908e97a6dbc670e9ef6",
+        "native_text_sha256": "7b5b6f8c5cb18b379a4683a88220fcdb8bb46b9e05db768a6948a4b92fce2e5d"
+      }
+    }
+  ],
+  "reviewed_source_observations": [
+    {
+      "chamber": "House",
+      "physical_pages": [
+        1,
+        2
+      ],
+      "kind": "duplicate_printed_member_context",
+      "literal_text": "Avery Example",
+      "context": "Synthetic source repeats same name in two page contexts."
+    }
+  ],
+  "model_corrections": []
+}
