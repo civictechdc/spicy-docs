@@ -15,9 +15,9 @@ from spicy_docs.sources.scorecards.qualified_observations import (
     retain_qualified,
 )
 
-parser_version = "few-qualified-117-session-pdfs/1"
+parser_version = "few-qualified-117-session-pdfs/2"
 INDEX = "https://www.few.org/legislative/"
-QUALIFIED_SHA256 = "01e8e1fbd5a6211ade81529378af1e541f47ac2ada44ad16b6e0d2ea7526d2bd"
+QUALIFIED_SHA256 = "2778461a8240815b6d0354f1bb1a888b664d1b0a4b021aa115de07c82b3887db"
 ORIGINALS = {
     "117-first": "https://www.few.org/wp-content/uploads/2022/03/FEW-Legislative-Score-Card-117th-First-Session-2022.pdf",
     "117-second": "https://www.few.org/wp-content/uploads/2023/03/FEWs-Voting-Record-Scorecard-for-the-117th-Congress-Second-Session.pdf",
@@ -97,6 +97,10 @@ CONTEXT_COUNTS = {
     "117-first": {"honorable-mentions": 153, "farewells": 45},
     "117-second": {"honorable-mentions": 155, "farewells": 76},
 }
+CONTEXT_PAGES = {
+    "117-first": {"honorable-mentions": [4, 5, 6], "farewells": [35, 36, 37]},
+    "117-second": {"honorable-mentions": [5, 6], "farewells": [33, 34, 35]},
+}
 GRID_HEADERS = {
     "117-first": {"House": ("H.R.2119", "H.R.1065", "H.R.5", "H.J.R.17", "H.R.7"), "Senate": ("S.J.Res.13",)},
     "117-second": {
@@ -154,7 +158,7 @@ def _facts(body, edition):
         name = edition.edition_id
         facts = data["editions"][name]
         if (
-            data["format_version"] != "few-117-qualified-source-facts/1"
+            data["format_version"] != "few-117-qualified-source-facts/2"
             or facts["source_sha256"] != SOURCE_PINS[name]
             or facts["page_count"] != PAGE_COUNTS[name]
         ):
@@ -188,11 +192,24 @@ def _facts(body, edition):
             raise ValueError
         contexts = dict.fromkeys(CONTEXT_COUNTS[name], 0)
         for entry in facts["context"]:
-            scope = entry["evidence"]["scope"]
+            evidence = entry["evidence"]
+            scope = evidence["scope"]
             if (
                 scope not in contexts
                 or not entry["record"]["source_literal_text"]
-                or entry["evidence"]["source_ordinal"] != contexts[scope]
+                or evidence["source_ordinal"] != contexts[scope]
+                or evidence["source_label"] != "pdf-content"
+                or evidence["offset_basis"] != "unicode_characters_in_original_defaultreader_native_span_text"
+                or not evidence["native_spans"]
+                or evidence["physical_pages"]
+                != sorted({locator["physical_page"] for locator in evidence["native_spans"]})
+                or any(page not in CONTEXT_PAGES[name][scope] for page in evidence["physical_pages"])
+                or any(
+                    set(locator) != {"physical_page", "native_block", "native_line", "native_span", "start", "end"}
+                    or any(type(value) is not int or value < 0 for value in locator.values())
+                    or locator["end"] <= locator["start"]
+                    for locator in evidence["native_spans"]
+                )
             ):
                 raise ValueError
             contexts[scope] += 1
@@ -207,6 +224,20 @@ def _facts(body, edition):
             for row in facts["methodology"]
         ):
             raise ValueError
+        for scope in CONTEXT_COUNTS[name]:
+            methods = [row for row in facts["methodology"] if row["record"]["scope_text"] == scope]
+            if len(methods) != 1:
+                raise ValueError
+            method = methods[0]
+            disclosure = json.loads(method["record"]["methodology_text"])
+            if (
+                disclosure["context_entries"]
+                != [entry for entry in facts["context"] if entry["evidence"]["scope"] == scope]
+                or method["evidence"]["physical_pages"] != CONTEXT_PAGES[name][scope]
+                or "physical_page" in method["evidence"]
+                or not isinstance(disclosure["context_statements"], list)
+            ):
+                raise ValueError
         for chamber in ("House", "Senate", None):
             entries = [entry for entry in facts["items"] if entry["chamber"] == chamber]
             expected = len(GRID_HEADERS[name][chamber]) if chamber else (5 if name == "117-first" else 3)
@@ -410,10 +441,16 @@ def acquire_scorecard(edition, context, *, qualified_observations=None, retain_o
     )
     bundle.tables["scorecard_publishers"][0]["scorecard_index_url"] = INDEX
     for i, entry in enumerate(facts["methodology"]):
+        pages = entry["evidence"].get("physical_pages")
+        method_path = (
+            f"pdf:pages={','.join(str(page) for page in pages)};observation={observation};/methodology/{i}"
+            if pages
+            else path(entry["evidence"]["physical_page"], f"/methodology/{i}")
+        )
         bundle.add(
             "scorecard_methodologies",
             source,
-            path(entry["evidence"]["physical_page"], f"/methodology/{i}"),
+            method_path,
             methodology_id=f"native-method-{i}",
             methodology_text=entry["record"]["methodology_text"],
             methodology_url=ORIGINALS[name],

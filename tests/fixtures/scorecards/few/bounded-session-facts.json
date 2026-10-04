@@ -1,5 +1,5 @@
 {
-  "format_version": "few-117-qualified-source-facts/1",
+  "format_version": "few-117-qualified-source-facts/2",
   "editions": {
     "117-first": {
       "source_sha256": "synthetic",
@@ -152,11 +152,11 @@
         {
           "chamber": "House",
           "record": {
-            "title_text": "[1] H.R.2119: Family Violence Prevention and Services Improvement Act of 2021",
+            "title_text": "Synthetic House item 1",
             "source_citations_text": [
               "H.R.2119"
             ],
-            "description_text": "[1] H.R.2119: Family Violence Prevention and Services Improvement Act of 2021\nPassed 228 - 200 (Dem: 219; Rep: 9) - (Dem: 0; Rep: 200; Ind: 0) (PRES: 0; NV: 3)",
+            "description_text": "Synthetic H.R.2119 item. Preferred YES.",
             "publisher_position_text": "YES",
             "item_date_text": "October 26, 2021",
             "roll_number_text": null,
@@ -164,9 +164,9 @@
             "notes_text": "",
             "native_source_lines": [
               {
-                "text": "[1] H.R.2119: Family Violence Prevention and Services Improvement Act of 2021",
+                "text": "Synthetic H.R.2119 item. Preferred YES.",
                 "physical_page": 7,
-                "native_line": 5
+                "native_line": 0
               }
             ],
             "ordinal": 1,
@@ -185,11 +185,11 @@
         {
           "chamber": "House",
           "record": {
-            "title_text": "[2] H.R.1065: Pregnant Workers Fairness Act",
+            "title_text": "Synthetic House item 2",
             "source_citations_text": [
               "H.R.1065"
             ],
-            "description_text": "[2] H.R.1065: Pregnant Workers Fairness Act\nPassed 315 - 101 (Dem: 216; Rep: 99) - (Dem: 0; Rep: 101; Ind: 0) (PRES: 0; NV: 14)",
+            "description_text": "Synthetic H.R.1065 item. Preferred YES.",
             "publisher_position_text": "YES",
             "item_date_text": "May 14, 2021",
             "roll_number_text": null,
@@ -197,9 +197,9 @@
             "notes_text": "",
             "native_source_lines": [
               {
-                "text": "[2] H.R.1065: Pregnant Workers Fairness Act",
+                "text": "Synthetic H.R.1065 item. Preferred YES.",
                 "physical_page": 7,
-                "native_line": 17
+                "native_line": 0
               }
             ],
             "ordinal": 2,
@@ -218,11 +218,11 @@
         {
           "chamber": "House",
           "record": {
-            "title_text": "[3] H.R.5: Equality Act",
+            "title_text": "Synthetic House item 3",
             "source_citations_text": [
               "H.R.5"
             ],
-            "description_text": "[3] H.R.5: Equality Act\nPassed 224 - 206 (Dem: 221; Rep: 3) - (Dem: 0; Rep: 206; Ind: 0) (PRES: 0; NV: 2)",
+            "description_text": "Synthetic H.R.5 item. Preferred YES.",
             "publisher_position_text": "YES",
             "item_date_text": "February 25, 2021",
             "roll_number_text": null,
@@ -230,9 +230,9 @@
             "notes_text": "",
             "native_source_lines": [
               {
-                "text": "[3] H.R.5: Equality Act",
+                "text": "Synthetic H.R.5 item. Preferred YES.",
                 "physical_page": 7,
-                "native_line": 30
+                "native_line": 0
               }
             ],
             "ordinal": 3,
@@ -251,11 +251,11 @@
         {
           "chamber": "House",
           "record": {
-            "title_text": "[4] H.J.Res.17: Removing the deadline for the ratification of the Equal Rights Amendment",
+            "title_text": "Synthetic House item 4",
             "source_citations_text": [
               "H.J.Res.17"
             ],
-            "description_text": "[4] H.J.Res.17: Removing the deadline for the ratification of the Equal Rights Amendment\nPassed 222 - 204 (Dem: 218; Rep: 4) - (Dem: 0; Rep: 204; Ind: 0) (PRES: 0; NV: 4)",
+            "description_text": "Synthetic H.J.R.17 item. Preferred YES.",
             "publisher_position_text": "YES",
             "item_date_text": "March 17, 2021",
             "roll_number_text": null,
@@ -263,9 +263,9 @@
             "notes_text": "",
             "native_source_lines": [
               {
-                "text": "[4] H.J.Res.17: Removing the deadline for the ratification of the Equal Rights",
+                "text": "Synthetic H.J.R.17 item. Preferred YES.",
                 "physical_page": 8,
-                "native_line": 3
+                "native_line": 0
               }
             ],
             "ordinal": 4,
@@ -284,11 +284,11 @@
         {
           "chamber": "House",
           "record": {
-            "title_text": "[5] H.R.7: Paycheck Fairness Act",
+            "title_text": "Synthetic House item 5",
             "source_citations_text": [
               "H.R.7"
             ],
-            "description_text": "[5] H.R.7: Paycheck Fairness Act\nPassed 217 - 210 (Dem: 216; Rep: 1) - (Dem: 0; Rep: 210; Ind: 0) (PRES: 0; NV: 2)",
+            "description_text": "Synthetic H.R.7 item. Preferred YES.",
             "publisher_position_text": "YES",
             "item_date_text": "April 15, 2021",
             "roll_number_text": null,
@@ -296,9 +296,9 @@
             "notes_text": "",
             "native_source_lines": [
               {
-                "text": "[5] H.R.7: Paycheck Fairness Act",
+                "text": "Synthetic H.R.7 item. Preferred YES.",
                 "physical_page": 8,
-                "native_line": 17
+                "native_line": 0
               }
             ],
             "ordinal": 5,
@@ -317,11 +317,11 @@
         {
           "chamber": "Senate",
           "record": {
-            "title_text": "[1] S.J.Res.13 A joint resolution providing for congressional disapproval under chapter 8 of title 5, United States Code, of the rule submitted by the Equal Employment Opportunity Commission relating to \"Update of Commission's Conciliation Procedures\"",
+            "title_text": "Synthetic Senate item 1",
             "source_citations_text": [
               "S.J.Res.13"
             ],
-            "description_text": "[1] S.J.Res.13 A joint resolution providing for congressional disapproval under chapter 8 of title 5, United States Code, of the rule submitted by the Equal Employment Opportunity Commission relating to \"Update of Commission's Conciliation Procedures\"\nPassed 228 - 200 (Dem: 48; Rep: 0; Ind: 2) - (Dem: 0; Rep: 48; Ind: 0) (PRES: 0; NV: 2)",
+            "description_text": "Synthetic S.J.Res.13 item. Preferred YES. Source tally: Passed 228 - 200.",
             "publisher_position_text": "YES",
             "item_date_text": "June 30, 2021",
             "roll_number_text": null,
@@ -329,9 +329,9 @@
             "notes_text": "",
             "native_source_lines": [
               {
-                "text": "[1] S.J.Res.13 A joint resolution providing for congressional disapproval under chapter 8 of",
+                "text": "Synthetic S.J.Res.13 item. Preferred YES. Source tally: Passed 228 - 200.",
                 "physical_page": 40,
-                "native_line": 5
+                "native_line": 0
               }
             ],
             "ordinal": 1,
@@ -350,11 +350,11 @@
         {
           "chamber": null,
           "record": {
-            "title_text": "Gender Equality. Introduced by, Sen. Mazie Horono - The Patsy T. Mink and Louise M. Slaughter Gender Equity in Education Act of 2021 [S.2186]",
+            "title_text": "Synthetic supplemental item 1",
             "source_citations_text": [
               "S.2186"
             ],
-            "description_text": "Gender Equality. Introduced by, Sen. Mazie Horono - The Patsy T. Mink and Louise M. Slaughter Gender Equity in Education Act of 2021 [S.2186]\n",
+            "description_text": "Synthetic supplemental H.R.1 and S.1.",
             "publisher_position_text": "Yes",
             "item_date_text": null,
             "roll_number_text": null,
@@ -362,9 +362,9 @@
             "notes_text": "",
             "native_source_lines": [
               {
-                "text": "Gender Equality. Introduced by, Sen. Mazie Horono - The Patsy T. Mink and Louise M.",
+                "text": "Synthetic supplemental H.R.1 and S.1.",
                 "physical_page": 38,
-                "native_line": 6
+                "native_line": 0
               }
             ],
             "ordinal": 1,
@@ -383,11 +383,11 @@
         {
           "chamber": null,
           "record": {
-            "title_text": "Family Member Care. Introduced by, Rep. Robert Scott/Sen. Patty Murray [H.R.2817/S.1360]",
+            "title_text": "Synthetic supplemental item 2",
             "source_citations_text": [
               "H.R.2817/S.1360"
             ],
-            "description_text": "Family Member Care. Introduced by, Rep. Robert Scott/Sen. Patty Murray [H.R.2817/S.1360]\n",
+            "description_text": "Synthetic supplemental H.R. 2.",
             "publisher_position_text": "Yes",
             "item_date_text": null,
             "roll_number_text": null,
@@ -395,9 +395,9 @@
             "notes_text": "",
             "native_source_lines": [
               {
-                "text": "Family Member Care. Introduced by, Rep. Robert Scott/Sen. Patty Murray",
+                "text": "Synthetic supplemental H.R. 2.",
                 "physical_page": 38,
-                "native_line": 16
+                "native_line": 0
               }
             ],
             "ordinal": 2,
@@ -416,11 +416,11 @@
         {
           "chamber": null,
           "record": {
-            "title_text": "Family Member Care. Introduced by Sen. Robert Casey/Rep. Lucy McBath [S.1275/H.R.2119]",
+            "title_text": "Synthetic supplemental item 3",
             "source_citations_text": [
               "S.1275/H.R.2119"
             ],
-            "description_text": "Family Member Care. Introduced by Sen. Robert Casey/Rep. Lucy McBath [S.1275/H.R.2119]\nPassed/agreed to in House: On passage Passed by the Yeas and Nays: 228 - 200 (Roll no. 336)\nRoll no. 336",
+            "description_text": "Synthetic No Roll Calls Recorded heading; H.R. 4350 and House Roll no. 336.",
             "publisher_position_text": "Yes",
             "item_date_text": null,
             "roll_number_text": "336",
@@ -428,9 +428,9 @@
             "notes_text": "",
             "native_source_lines": [
               {
-                "text": "Family Member Care. Introduced by Sen. Robert Casey/Rep. Lucy McBath",
+                "text": "Synthetic No Roll Calls Recorded heading; H.R. 4350 and House Roll no. 336.",
                 "physical_page": 38,
-                "native_line": 27
+                "native_line": 0
               }
             ],
             "ordinal": 3,
@@ -449,11 +449,11 @@
         {
           "chamber": null,
           "record": {
-            "title_text": "Employment Benefits. Introduced by Rep. Rose DeLauro/Sen. Kristen Gillibrand - The Family and Medical Insurance Leave Act [H.R.804/S.248]",
+            "title_text": "Synthetic supplemental item 4",
             "source_citations_text": [
               "H.R.804/S.248"
             ],
-            "description_text": "Employment Benefits. Introduced by Rep. Rose DeLauro/Sen. Kristen Gillibrand - The Family and Medical Insurance Leave Act [H.R.804/S.248]\n",
+            "description_text": "Synthetic supplemental S.3.",
             "publisher_position_text": "Yes",
             "item_date_text": null,
             "roll_number_text": null,
@@ -461,9 +461,9 @@
             "notes_text": "",
             "native_source_lines": [
               {
-                "text": "Employment Benefits. Introduced by Rep. Rose DeLauro/Sen. Kristen Gillibrand - The",
+                "text": "Synthetic supplemental S.3.",
                 "physical_page": 38,
-                "native_line": 37
+                "native_line": 0
               }
             ],
             "ordinal": 4,
@@ -482,11 +482,11 @@
         {
           "chamber": null,
           "record": {
-            "title_text": "Employment Benefits. Introduced by Rep. Joe Courtney - Protecting America’s Workers Act [H.R.2876]",
+            "title_text": "Synthetic supplemental item 5",
             "source_citations_text": [
               "H.R.2876"
             ],
-            "description_text": "Employment Benefits. Introduced by Rep. Joe Courtney - Protecting America’s Workers Act [H.R.2876]\n",
+            "description_text": "Synthetic supplemental H.R.4.",
             "publisher_position_text": "Yes",
             "item_date_text": null,
             "roll_number_text": null,
@@ -494,9 +494,9 @@
             "notes_text": "",
             "native_source_lines": [
               {
-                "text": "Employment Benefits. Introduced by Rep. Joe Courtney - Protecting America’s Workers Act",
+                "text": "Synthetic supplemental H.R.4.",
                 "physical_page": 39,
-                "native_line": 10
+                "native_line": 0
               }
             ],
             "ordinal": 5,
@@ -516,31 +516,6 @@
       "context": [
         {
           "record": {
-            "group_title_text": "Co-Chairs",
-            "role_text": "Co-Chair",
-            "chamber_text": "House of Representatives",
-            "member_name_text": "Madeleine Dean",
-            "party_text": "D",
-            "state_text": "PA",
-            "district_text": null,
-            "served_since_text": null,
-            "related_person_text": null,
-            "event_text": null,
-            "source_literal_text": "The Hon. Madeleine Dean (D-PA)"
-          },
-          "evidence": {
-            "source_label": "pdf-content",
-            "physical_pages": [
-              4,
-              5,
-              6
-            ],
-            "source_ordinal": 0,
-            "scope": "honorable-mentions"
-          }
-        },
-        {
-          "record": {
             "group_title_text": "Retired/Retiring or Seeking Other Office*",
             "role_text": null,
             "chamber_text": "House of Representatives",
@@ -556,19 +531,254 @@
           "evidence": {
             "source_label": "pdf-content",
             "physical_pages": [
-              35,
-              36,
-              37
+              35
             ],
             "source_ordinal": 0,
-            "scope": "farewells"
+            "scope": "farewells",
+            "native_spans": [
+              {
+                "physical_page": 35,
+                "native_block": 12,
+                "native_line": 0,
+                "native_span": 0,
+                "start": 0,
+                "end": 17
+              },
+              {
+                "physical_page": 35,
+                "native_block": 12,
+                "native_line": 0,
+                "native_span": 1,
+                "start": 0,
+                "end": 18
+              },
+              {
+                "physical_page": 35,
+                "native_block": 12,
+                "native_line": 0,
+                "native_span": 2,
+                "start": 0,
+                "end": 1
+              },
+              {
+                "physical_page": 35,
+                "native_block": 12,
+                "native_line": 5,
+                "native_span": 0,
+                "start": 0,
+                "end": 4
+              }
+            ],
+            "offset_basis": "unicode_characters_in_original_defaultreader_native_span_text"
+          }
+        },
+        {
+          "record": {
+            "group_title_text": "Resigned/Died*",
+            "role_text": "Departed Member",
+            "chamber_text": "House of Representatives",
+            "member_name_text": "Letlow, Luke",
+            "party_text": "R",
+            "state_text": "LA",
+            "district_text": null,
+            "served_since_text": null,
+            "related_person_text": "Letlow, Julia (R), LA",
+            "event_text": "March 20, 2021",
+            "source_literal_text": "Letlow, Luke (R), LA* March 20, 2021 Letlow, Julia (R), LA"
+          },
+          "evidence": {
+            "source_label": "pdf-content",
+            "physical_pages": [
+              36
+            ],
+            "source_ordinal": 1,
+            "scope": "farewells",
+            "native_spans": [
+              {
+                "physical_page": 36,
+                "native_block": 12,
+                "native_line": 0,
+                "native_span": 0,
+                "start": 0,
+                "end": 21
+              },
+              {
+                "physical_page": 36,
+                "native_block": 12,
+                "native_line": 1,
+                "native_span": 0,
+                "start": 0,
+                "end": 14
+              },
+              {
+                "physical_page": 36,
+                "native_block": 12,
+                "native_line": 2,
+                "native_span": 0,
+                "start": 0,
+                "end": 21
+              }
+            ],
+            "offset_basis": "unicode_characters_in_original_defaultreader_native_span_text"
+          }
+        },
+        {
+          "record": {
+            "group_title_text": "Resigned/Died*",
+            "role_text": "Successor",
+            "chamber_text": "House of Representatives",
+            "member_name_text": "Letlow, Julia",
+            "party_text": "R",
+            "state_text": "LA",
+            "district_text": null,
+            "served_since_text": null,
+            "related_person_text": "Letlow, Luke (R), LA*",
+            "event_text": "March 20, 2021",
+            "source_literal_text": "Letlow, Luke (R), LA* March 20, 2021 Letlow, Julia (R), LA"
+          },
+          "evidence": {
+            "source_label": "pdf-content",
+            "physical_pages": [
+              36
+            ],
+            "source_ordinal": 2,
+            "scope": "farewells",
+            "native_spans": [
+              {
+                "physical_page": 36,
+                "native_block": 12,
+                "native_line": 0,
+                "native_span": 0,
+                "start": 0,
+                "end": 21
+              },
+              {
+                "physical_page": 36,
+                "native_block": 12,
+                "native_line": 1,
+                "native_span": 0,
+                "start": 0,
+                "end": 14
+              },
+              {
+                "physical_page": 36,
+                "native_block": 12,
+                "native_line": 2,
+                "native_span": 0,
+                "start": 0,
+                "end": 21
+              }
+            ],
+            "offset_basis": "unicode_characters_in_original_defaultreader_native_span_text"
+          }
+        },
+        {
+          "record": {
+            "group_title_text": "Co-Chairs",
+            "role_text": "Co-Chair",
+            "chamber_text": "House of Representatives",
+            "member_name_text": "Madeleine Dean",
+            "party_text": "D",
+            "state_text": "PA",
+            "district_text": null,
+            "served_since_text": null,
+            "related_person_text": null,
+            "event_text": null,
+            "source_literal_text": "The Hon. Madeleine Dean (D-PA)"
+          },
+          "evidence": {
+            "source_label": "pdf-content",
+            "physical_pages": [
+              4
+            ],
+            "source_ordinal": 0,
+            "scope": "honorable-mentions",
+            "native_spans": [
+              {
+                "physical_page": 4,
+                "native_block": 7,
+                "native_line": 2,
+                "native_span": 0,
+                "start": 0,
+                "end": 30
+              }
+            ],
+            "offset_basis": "unicode_characters_in_original_defaultreader_native_span_text"
+          }
+        },
+        {
+          "record": {
+            "group_title_text": "House Members",
+            "role_text": null,
+            "chamber_text": "House",
+            "member_name_text": "Kathy Castor",
+            "party_text": "D",
+            "state_text": "FL",
+            "district_text": null,
+            "served_since_text": null,
+            "related_person_text": null,
+            "event_text": null,
+            "source_literal_text": "Kathy Castor · D · FL"
+          },
+          "evidence": {
+            "source_label": "pdf-content",
+            "physical_pages": [
+              5
+            ],
+            "source_ordinal": 1,
+            "scope": "honorable-mentions",
+            "native_spans": [
+              {
+                "physical_page": 5,
+                "native_block": 2,
+                "native_line": 0,
+                "native_span": 0,
+                "start": 0,
+                "end": 21
+              }
+            ],
+            "offset_basis": "unicode_characters_in_original_defaultreader_native_span_text"
+          }
+        },
+        {
+          "record": {
+            "group_title_text": "House Members",
+            "role_text": null,
+            "chamber_text": "House",
+            "member_name_text": "Jennifer Wexton",
+            "party_text": "D",
+            "state_text": "VA",
+            "district_text": null,
+            "served_since_text": null,
+            "related_person_text": null,
+            "event_text": null,
+            "source_literal_text": "Jennifer Wexton · D · VA"
+          },
+          "evidence": {
+            "source_label": "pdf-content",
+            "physical_pages": [
+              6
+            ],
+            "source_ordinal": 2,
+            "scope": "honorable-mentions",
+            "native_spans": [
+              {
+                "physical_page": 6,
+                "native_block": 2,
+                "native_line": 0,
+                "native_span": 0,
+                "start": 0,
+                "end": 24
+              }
+            ],
+            "offset_basis": "unicode_characters_in_original_defaultreader_native_span_text"
           }
         }
       ],
       "methodology": [
         {
           "record": {
-            "methodology_text": "Five (5) Votes Scored - Each vote counts as 20% of the total score. A member will only receive 100% if completely aligned with FEW's position on each vote. A non-voting member (NV) receives a 0 score for each bill FEW supports.",
+            "methodology_text": "Synthetic five scored items; printed weight 20%. Blank spaces = Absent Member.",
             "scope_text": "House"
           },
           "evidence": {
@@ -578,7 +788,7 @@
         },
         {
           "record": {
-            "methodology_text": "This Federally Employed Women (FEW) Scorecard Report contains the five recorded votes that were acted upon by the United States House of Representatives and one recorded vote in the United States Senate. Based on these votes, FEW rates each lawmaker based on their actual recorded vote on bills that are identified within our three-tier Legislative Agenda. Scores are based on legislation that will either impact federally employed women, the federal workforce, or issues that align with a FEW’s position. We also highlighted Members of Congress who received hearings in committees or votes in the House of Representatives on legislation that aligns with our goals.",
+            "methodology_text": "Synthetic publisher disclaimer or edition statement.",
             "scope_text": "Publisher qualification"
           },
           "evidence": {
@@ -588,7 +798,7 @@
         },
         {
           "record": {
-            "methodology_text": "Note: This Report is based on current legislation sent before Congress during this period in time. This list does not include all the legislators who have been and continue to support the issues that are important to FEW.",
+            "methodology_text": "Synthetic publisher disclaimer or edition statement.",
             "scope_text": "Publisher qualification"
           },
           "evidence": {
@@ -598,7 +808,7 @@
         },
         {
           "record": {
-            "methodology_text": "While this voting record is an important tool for your use in monitoring the actions of Congress, it should not be used as the sole reflection of a legislator’s record. Therefore, this Report is neither an endorsement nor a condemnation of any Member of Congress’s support.",
+            "methodology_text": "Synthetic publisher disclaimer or edition statement.",
             "scope_text": "Publisher qualification"
           },
           "evidence": {
@@ -608,7 +818,7 @@
         },
         {
           "record": {
-            "methodology_text": "One (1) Vote Scored - Each vote counts as 100% of the total score. A member will only receive 100% if completely aligned with FEW's position on each vote. A non-voting member (NV) receives a 0% score for each bill FEW supports.",
+            "methodology_text": "Synthetic Senate printed item weight 100%.",
             "scope_text": "Senate"
           },
           "evidence": {
@@ -618,12 +828,30 @@
         },
         {
           "record": {
-            "methodology_text": "Honorable mentions are source recognition, without a numeric bonus.",
+            "methodology_text": "{\"context_entries\": [{\"record\": {\"group_title_text\": \"Co-Chairs\", \"role_text\": \"Co-Chair\", \"chamber_text\": \"House of Representatives\", \"member_name_text\": \"Madeleine Dean\", \"party_text\": \"D\", \"state_text\": \"PA\", \"district_text\": null, \"served_since_text\": null, \"related_person_text\": null, \"event_text\": null, \"source_literal_text\": \"The Hon. Madeleine Dean (D-PA)\"}, \"evidence\": {\"source_label\": \"pdf-content\", \"physical_pages\": [4], \"source_ordinal\": 0, \"scope\": \"honorable-mentions\", \"native_spans\": [{\"physical_page\": 4, \"native_block\": 7, \"native_line\": 2, \"native_span\": 0, \"start\": 0, \"end\": 30}], \"offset_basis\": \"unicode_characters_in_original_defaultreader_native_span_text\"}}, {\"record\": {\"group_title_text\": \"House Members\", \"role_text\": null, \"chamber_text\": \"House\", \"member_name_text\": \"Kathy Castor\", \"party_text\": \"D\", \"state_text\": \"FL\", \"district_text\": null, \"served_since_text\": null, \"related_person_text\": null, \"event_text\": null, \"source_literal_text\": \"Kathy Castor · D · FL\"}, \"evidence\": {\"source_label\": \"pdf-content\", \"physical_pages\": [5], \"source_ordinal\": 1, \"scope\": \"honorable-mentions\", \"native_spans\": [{\"physical_page\": 5, \"native_block\": 2, \"native_line\": 0, \"native_span\": 0, \"start\": 0, \"end\": 21}], \"offset_basis\": \"unicode_characters_in_original_defaultreader_native_span_text\"}}, {\"record\": {\"group_title_text\": \"House Members\", \"role_text\": null, \"chamber_text\": \"House\", \"member_name_text\": \"Jennifer Wexton\", \"party_text\": \"D\", \"state_text\": \"VA\", \"district_text\": null, \"served_since_text\": null, \"related_person_text\": null, \"event_text\": null, \"source_literal_text\": \"Jennifer Wexton · D · VA\"}, \"evidence\": {\"source_label\": \"pdf-content\", \"physical_pages\": [6], \"source_ordinal\": 2, \"scope\": \"honorable-mentions\", \"native_spans\": [{\"physical_page\": 6, \"native_block\": 2, \"native_line\": 0, \"native_span\": 0, \"start\": 0, \"end\": 24}], \"offset_basis\": \"unicode_characters_in_original_defaultreader_native_span_text\"}}], \"context_statements\": [\"Synthetic recognition or departure context; no numeric bonus.\"]}",
             "scope_text": "honorable-mentions"
           },
           "evidence": {
             "source_label": "pdf-content",
-            "physical_page": 4
+            "physical_pages": [
+              4,
+              5,
+              6
+            ]
+          }
+        },
+        {
+          "record": {
+            "methodology_text": "{\"context_entries\": [{\"record\": {\"group_title_text\": \"Retired/Retiring or Seeking Other Office*\", \"role_text\": null, \"chamber_text\": \"House of Representatives\", \"member_name_text\": \"Kevin Brady\", \"party_text\": \"R\", \"state_text\": \"Texas\", \"district_text\": \"District 08\", \"served_since_text\": \"1997\", \"related_person_text\": null, \"event_text\": null, \"source_literal_text\": \"Kevin Brady (R) (Texas, District 08) 1997\"}, \"evidence\": {\"source_label\": \"pdf-content\", \"physical_pages\": [35], \"source_ordinal\": 0, \"scope\": \"farewells\", \"native_spans\": [{\"physical_page\": 35, \"native_block\": 12, \"native_line\": 0, \"native_span\": 0, \"start\": 0, \"end\": 17}, {\"physical_page\": 35, \"native_block\": 12, \"native_line\": 0, \"native_span\": 1, \"start\": 0, \"end\": 18}, {\"physical_page\": 35, \"native_block\": 12, \"native_line\": 0, \"native_span\": 2, \"start\": 0, \"end\": 1}, {\"physical_page\": 35, \"native_block\": 12, \"native_line\": 5, \"native_span\": 0, \"start\": 0, \"end\": 4}], \"offset_basis\": \"unicode_characters_in_original_defaultreader_native_span_text\"}}, {\"record\": {\"group_title_text\": \"Resigned/Died*\", \"role_text\": \"Departed Member\", \"chamber_text\": \"House of Representatives\", \"member_name_text\": \"Letlow, Luke\", \"party_text\": \"R\", \"state_text\": \"LA\", \"district_text\": null, \"served_since_text\": null, \"related_person_text\": \"Letlow, Julia (R), LA\", \"event_text\": \"March 20, 2021\", \"source_literal_text\": \"Letlow, Luke (R), LA* March 20, 2021 Letlow, Julia (R), LA\"}, \"evidence\": {\"source_label\": \"pdf-content\", \"physical_pages\": [36], \"source_ordinal\": 1, \"scope\": \"farewells\", \"native_spans\": [{\"physical_page\": 36, \"native_block\": 12, \"native_line\": 0, \"native_span\": 0, \"start\": 0, \"end\": 21}, {\"physical_page\": 36, \"native_block\": 12, \"native_line\": 1, \"native_span\": 0, \"start\": 0, \"end\": 14}, {\"physical_page\": 36, \"native_block\": 12, \"native_line\": 2, \"native_span\": 0, \"start\": 0, \"end\": 21}], \"offset_basis\": \"unicode_characters_in_original_defaultreader_native_span_text\"}}, {\"record\": {\"group_title_text\": \"Resigned/Died*\", \"role_text\": \"Successor\", \"chamber_text\": \"House of Representatives\", \"member_name_text\": \"Letlow, Julia\", \"party_text\": \"R\", \"state_text\": \"LA\", \"district_text\": null, \"served_since_text\": null, \"related_person_text\": \"Letlow, Luke (R), LA*\", \"event_text\": \"March 20, 2021\", \"source_literal_text\": \"Letlow, Luke (R), LA* March 20, 2021 Letlow, Julia (R), LA\"}, \"evidence\": {\"source_label\": \"pdf-content\", \"physical_pages\": [36], \"source_ordinal\": 2, \"scope\": \"farewells\", \"native_spans\": [{\"physical_page\": 36, \"native_block\": 12, \"native_line\": 0, \"native_span\": 0, \"start\": 0, \"end\": 21}, {\"physical_page\": 36, \"native_block\": 12, \"native_line\": 1, \"native_span\": 0, \"start\": 0, \"end\": 14}, {\"physical_page\": 36, \"native_block\": 12, \"native_line\": 2, \"native_span\": 0, \"start\": 0, \"end\": 21}], \"offset_basis\": \"unicode_characters_in_original_defaultreader_native_span_text\"}}], \"context_statements\": [\"Synthetic recognition or departure context; no numeric bonus.\"]}",
+            "scope_text": "farewells"
+          },
+          "evidence": {
+            "source_label": "pdf-content",
+            "physical_pages": [
+              35,
+              36,
+              37
+            ]
           }
         }
       ],
@@ -636,16 +864,10 @@
           "The 117th Congress convened in Washington, D.C. beginning January 3, 2021, and ended on January 3, 2022"
         ],
         "methodology_statements": [
-          "This Federally Employed Women (FEW) Scorecard Report contains the five recorded votes that were acted upon by the United States House of Representatives and one recorded vote in the United States Senate. Based on these votes, FEW rates each lawmaker based on their actual recorded vote on bills that are identified within our three-tier Legislative Agenda. Scores are based on legislation that will either impact federally employed women, the federal workforce, or issues that align with a FEW’s position. We also highlighted Members of Congress who received hearings in committees or votes in the House of Representatives on legislation that aligns with our goals.",
-          "Note: This Report is based on current legislation sent before Congress during this period in time. This list does not include all the legislators who have been and continue to support the issues that are important to FEW.",
-          "While this voting record is an important tool for your use in monitoring the actions of Congress, it should not be used as the sole reflection of a legislator’s record. Therefore, this Report is neither an endorsement nor a condemnation of any Member of Congress’s support."
+          "Synthetic source statement."
         ],
         "context_statements": [
-          "We are thrilled to present this report of the 117th United States Congress voting record. The 117th Congress convened in Washington, D.C. beginning January 3, 2021, and ended on January 3, 2022, representing the conclusion of the presidency of Donald J. Trump and the beginning of the Presidency of Joseph R. Biden Jr. Three new Senators were sworn into Congress on or before January 20, 2021, and all 435 seats of the House of Representatives were filled at the conclusion of the election in November 2020.",
-          "There are no words that can express how thankful we are to the Members of Congress that voted for the FEW initiatives in our agenda. We are appreciative of their support and we are even more thankful to our members for their dedication and advocacy engagement. This helps us win.",
-          "I hope that everyone reading this Report knows how important your awareness of decisions being made and brought before Congress are to you. That is why FEW provides this Report for your use in examining the past voting records of your Congressional Member of Congress and to inquire about the details behind their vote. This is another tool for you to use to speak with your legislator about their voting record. Let your representative know that you agree or disagree with the decisions regarding their votes and co-sponsorships of legislation that affect your employment, your health, and overall wellness. (To find your legislators, simply, visit the national website https://www.few.org/cqengage/ page, then type in your zip code under the Elected Officials link.)",
-          "I am very proud of the advocacy work of FEW members to move our Legislative Agenda forward. Although we are in unusual times with COVID-19 still looming, FEW has not stopped using our voice to support you. This term brought forth a major achievement from our Legislative Agenda with the passage of the 2021 National Defense Authorization Act (NDAA ) enacted on January 1, 2021, which extended provisions of the Federal Employee Paid Leave Act (FEPLA). The 2021 NDAA helped us gain up to 12 weeks of paid leave and it expands paid parental leave coverage to several previously excluded federal workers and it applies to any birth, adoption, or foster placement occurring on or after October 1, 2020. As I conclude my term in office, I want us to remember that FEW is here as a premiere resource to provide information to help you make educated decisions and your membership helps strengthen FEW’s footprint to make a bigger impact in supporting legislation that supports us.",
-          "The only way we can continue to soar to new heights is if we reach higher through our legislative program and achieve our strategic goal. As you will see in this Report, your participation has been priceless in strengthening our voice. What I know is true is that we are a purpose-driven organization full of compassionate members who are willing to help FEW get things done in monitoring and engaging in legislation for the benefit of women and federal workers. It has been a great privilege to serve during this extraordinary time and I thank you for allowing me to represent you."
+          "Synthetic source statement."
         ]
       }
     },
@@ -829,12 +1051,12 @@
         {
           "chamber": "House",
           "record": {
-            "title_text": "H.R.3110 - Providing Urgent Maternal Protections for Nursing Mothers (PUMP) Act",
+            "title_text": "Synthetic House item 1",
             "source_citations_text": [
               "H.R.3110",
               "Consolidated Appropriations Act, 2023"
             ],
-            "description_text": "H.R.3110 - Providing Urgent Maternal Protections for Nursing Mothers (PUMP) Act\nPassed House (10/22/2021)\nYea: 276\nNay: 149\nPresent: 0\nNot Voting: 6",
+            "description_text": "Synthetic H.R.3110 narrative.",
             "publisher_position_text": "Yea",
             "item_date_text": "10/22/2021",
             "roll_number_text": null,
@@ -842,9 +1064,9 @@
             "notes_text": "",
             "native_source_lines": [
               {
-                "text": "H.R.3110 - Providing Urgent Maternal Protections for Nursing Mothers (PUMP) Act",
+                "text": "Synthetic H.R.3110 narrative.",
                 "physical_page": 7,
-                "native_line": 3
+                "native_line": 0
               }
             ],
             "ordinal": 1,
@@ -863,13 +1085,13 @@
         {
           "chamber": "House",
           "record": {
-            "title_text": "H.R.2617 - Pregnant Workers Fairness Act (PWFA)",
+            "title_text": "Synthetic House item 2",
             "source_citations_text": [
               "H.R.2617",
               "Consolidated Appropriations Act, 2023",
               "Division II of the Consolidated Appropriations Act, 2023"
             ],
-            "description_text": "H.R.2617 - Pregnant Workers Fairness Act (PWFA)\nSigned by President, Became Law (12/29/2022)\nYea: 225\nNay: 201\nPresent: 1\nNot Voting: 4",
+            "description_text": "Synthetic H.R.2617 narrative.",
             "publisher_position_text": "Yea",
             "item_date_text": "12/29/2022",
             "roll_number_text": null,
@@ -877,9 +1099,9 @@
             "notes_text": "",
             "native_source_lines": [
               {
-                "text": "H.R.2617 - Pregnant Workers Fairness Act (PWFA)",
+                "text": "Synthetic H.R.2617 narrative.",
                 "physical_page": 7,
-                "native_line": 21
+                "native_line": 0
               }
             ],
             "ordinal": 2,
@@ -898,11 +1120,11 @@
         {
           "chamber": "House",
           "record": {
-            "title_text": "S.4524 - Speak Out Act",
+            "title_text": "Synthetic House item 3",
             "source_citations_text": [
               "S.4524"
             ],
-            "description_text": "S.4524 - Speak Out Act\nSigned by President, Became Law (12/07/2022)\nYea: 315\nNay: 109\nPresent: 0\nNot Voting: 8",
+            "description_text": "Synthetic S.4524 narrative.",
             "publisher_position_text": "Yea",
             "item_date_text": "12/07/2022",
             "roll_number_text": null,
@@ -910,9 +1132,9 @@
             "notes_text": "",
             "native_source_lines": [
               {
-                "text": "S.4524 - Speak Out Act",
+                "text": "Synthetic S.4524 narrative.",
                 "physical_page": 8,
-                "native_line": 6
+                "native_line": 0
               }
             ],
             "ordinal": 3,
@@ -931,11 +1153,11 @@
         {
           "chamber": "House",
           "record": {
-            "title_text": "H.R.2116 - Creating a Respectful and Open World for Natural Hair Act of 2022",
+            "title_text": "Synthetic House item 4",
             "source_citations_text": [
               "H.R.2116"
             ],
-            "description_text": "H.R.2116 - Creating a Respectful and Open World for Natural Hair Act of 2022\nPassed House (03/18/2022)\nYea: 235\nNay: 189\nPresent: 0\nNot Voting: 8",
+            "description_text": "Synthetic H.R.2116 narrative.",
             "publisher_position_text": "In Favor",
             "item_date_text": "03/18/2022",
             "roll_number_text": null,
@@ -943,9 +1165,9 @@
             "notes_text": "",
             "native_source_lines": [
               {
-                "text": "H.R.2116 - Creating a Respectful and Open World for Natural Hair Act of 2022",
+                "text": "Synthetic H.R.2116 narrative.",
                 "physical_page": 8,
-                "native_line": 19
+                "native_line": 0
               }
             ],
             "ordinal": 4,
@@ -964,13 +1186,13 @@
         {
           "chamber": "House",
           "record": {
-            "title_text": "H.R.2471 - Violence Against Women Reauthorization Act of 2022*",
+            "title_text": "Synthetic House item 5",
             "source_citations_text": [
               "H.R.2471",
               "HR 2771",
               "*Consolidated Appropriations Act, 2022"
             ],
-            "description_text": "H.R.2471 - Violence Against Women Reauthorization Act of 2022*\nSigned by President, Became Law (03/15/2022)\nYea: 249\nNay: 180\nPresent: 0\nNot Voting: 4",
+            "description_text": "Synthetic H.R.2471 narrative conflicts with HR 2771 grid header.",
             "publisher_position_text": "In Favor",
             "item_date_text": "03/15/2022",
             "roll_number_text": null,
@@ -978,9 +1200,9 @@
             "notes_text": "*Consolidated Appropriations Act, 2022",
             "native_source_lines": [
               {
-                "text": "H.R.2471 - Violence Against Women Reauthorization Act of 2022*",
+                "text": "Synthetic H.R.2471 narrative conflicts with HR 2771 grid header.",
                 "physical_page": 8,
-                "native_line": 35
+                "native_line": 0
               }
             ],
             "ordinal": 5,
@@ -999,11 +1221,11 @@
         {
           "chamber": "Senate",
           "record": {
-            "title_text": "H.R.2617 - Consolidated Appropriations Act, 2023 - Pregnant Workers Fairness Act",
+            "title_text": "Synthetic Senate item 1",
             "source_citations_text": [
               "H.R.2617"
             ],
-            "description_text": "H.R.2617 - Consolidated Appropriations Act, 2023 - Pregnant Workers Fairness Act\nSigned by President, Became Law (12/29/2022) Yea: 68 Nay: 29 Not Voting: 3",
+            "description_text": "Synthetic H.R.2617 narrative.",
             "publisher_position_text": "Federally Employed Women In Favor",
             "item_date_text": "12/29/2022",
             "roll_number_text": null,
@@ -1011,9 +1233,9 @@
             "notes_text": "",
             "native_source_lines": [
               {
-                "text": "H.R.2617 - Consolidated Appropriations Act, 2023 - Pregnant Workers Fairness Act",
+                "text": "Synthetic H.R.2617 narrative.",
                 "physical_page": 26,
-                "native_line": 4
+                "native_line": 0
               }
             ],
             "ordinal": 1,
@@ -1032,11 +1254,11 @@
         {
           "chamber": "Senate",
           "record": {
-            "title_text": "S.4524 - Speak Out Act",
+            "title_text": "Synthetic Senate item 2",
             "source_citations_text": [
               "S.4524"
             ],
-            "description_text": "S.4524 - Speak Out Act\nSigned by President, Became Law (12/07/2022) Yea: Unanimous",
+            "description_text": "Synthetic S.4524 narrative.",
             "publisher_position_text": "Federally Employed Women In Favor",
             "item_date_text": "12/07/2022",
             "roll_number_text": null,
@@ -1044,9 +1266,9 @@
             "notes_text": "",
             "native_source_lines": [
               {
-                "text": "S.4524 - Speak Out Act",
+                "text": "Synthetic S.4524 narrative.",
                 "physical_page": 26,
-                "native_line": 30
+                "native_line": 0
               }
             ],
             "ordinal": 2,
@@ -1065,11 +1287,11 @@
         {
           "chamber": "Senate",
           "record": {
-            "title_text": "H.R.2471 - Consolidated Appropriations Act, 2022 - Violence Against Women Reauthorization Act of 2022",
+            "title_text": "Synthetic Senate item 3",
             "source_citations_text": [
               "H.R.2471"
             ],
-            "description_text": "H.R.2471 - Consolidated Appropriations Act, 2022 - Violence Against Women Reauthorization Act of 2022\nSigned by President, Became Law (05/15/2022) Yea: 68 Nay: 31 Not Voting: 1",
+            "description_text": "Synthetic H.R.2471 narrative.",
             "publisher_position_text": "Federally Employed Women In Favor",
             "item_date_text": "05/15/2022",
             "roll_number_text": null,
@@ -1077,9 +1299,9 @@
             "notes_text": "",
             "native_source_lines": [
               {
-                "text": "H.R.2471 - Consolidated Appropriations Act, 2022 - Violence Against Women",
+                "text": "Synthetic H.R.2471 narrative.",
                 "physical_page": 27,
-                "native_line": 2
+                "native_line": 0
               }
             ],
             "ordinal": 3,
@@ -1098,9 +1320,9 @@
         {
           "chamber": null,
           "record": {
-            "title_text": "Federal Workforce Protections. Introduced by, Rep. Gerald Connolly",
+            "title_text": "Synthetic supplemental item 1",
             "source_citations_text": [],
-            "description_text": "Federal Workforce Protections. Introduced by, Rep. Gerald Connolly\nPassed by the Yeas and Nays: 225 - 204",
+            "description_text": "Synthetic supplemental H.R.7.",
             "publisher_position_text": null,
             "item_date_text": null,
             "roll_number_text": null,
@@ -1108,9 +1330,9 @@
             "notes_text": "",
             "native_source_lines": [
               {
-                "text": "Federal Workforce Protections. Introduced by, Rep. Gerald Connolly",
+                "text": "Synthetic supplemental H.R.7.",
                 "physical_page": 36,
-                "native_line": 4
+                "native_line": 0
               }
             ],
             "ordinal": 1,
@@ -1129,12 +1351,12 @@
         {
           "chamber": null,
           "record": {
-            "title_text": "Equal Rights Amendment. Introduced by, Rep. Jackie Spier",
+            "title_text": "Synthetic supplemental item 2",
             "source_citations_text": [
               "H.J Res. 17",
               "House Joint Resolution 208"
             ],
-            "description_text": "Equal Rights Amendment. Introduced by, Rep. Jackie Spier\nPassed by the Yeas and Nays 222-204",
+            "description_text": "Synthetic supplemental H.R.8.",
             "publisher_position_text": null,
             "item_date_text": null,
             "roll_number_text": null,
@@ -1142,9 +1364,9 @@
             "notes_text": "",
             "native_source_lines": [
               {
-                "text": "Equal Rights Amendment. Introduced by, Rep. Jackie Spier",
+                "text": "Synthetic supplemental H.R.8.",
                 "physical_page": 36,
-                "native_line": 18
+                "native_line": 0
               }
             ],
             "ordinal": 2,
@@ -1163,11 +1385,11 @@
         {
           "chamber": null,
           "record": {
-            "title_text": "Employment Benefits. Introduced by Rep. Rosa DeLauro",
+            "title_text": "Synthetic supplemental item 3",
             "source_citations_text": [
               "H.R. 7"
             ],
-            "description_text": "Employment Benefits. Introduced by Rep. Rosa DeLauro\nPassed by the Yeas and Nays: 217 - 210",
+            "description_text": "Synthetic House Joint Resolution 208 of the 92nd Congress.",
             "publisher_position_text": null,
             "item_date_text": null,
             "roll_number_text": null,
@@ -1175,9 +1397,9 @@
             "notes_text": "",
             "native_source_lines": [
               {
-                "text": "Employment Benefits. Introduced by Rep. Rosa DeLauro",
+                "text": "Synthetic House Joint Resolution 208 of the 92nd Congress.",
                 "physical_page": 36,
-                "native_line": 27
+                "native_line": 0
               }
             ],
             "ordinal": 3,
@@ -1197,30 +1419,6 @@
       "context": [
         {
           "record": {
-            "group_title_text": "Co-Chairs",
-            "role_text": "Co-Chair",
-            "chamber_text": null,
-            "member_name_text": "Madeleine Dean",
-            "party_text": "D",
-            "state_text": "PA",
-            "district_text": null,
-            "served_since_text": null,
-            "related_person_text": null,
-            "event_text": null,
-            "source_literal_text": "Madeleine Dean (D-PA)"
-          },
-          "evidence": {
-            "source_label": "pdf-content",
-            "physical_pages": [
-              5,
-              6
-            ],
-            "source_ordinal": 0,
-            "scope": "honorable-mentions"
-          }
-        },
-        {
-          "record": {
             "group_title_text": "Incumbents Retiring from Public Office",
             "role_text": null,
             "chamber_text": "House of Representatives",
@@ -1236,19 +1434,196 @@
           "evidence": {
             "source_label": "pdf-content",
             "physical_pages": [
-              33,
-              34,
-              35
+              33
             ],
             "source_ordinal": 0,
-            "scope": "farewells"
+            "scope": "farewells",
+            "native_spans": [
+              {
+                "physical_page": 33,
+                "native_block": 7,
+                "native_line": 0,
+                "native_span": 0,
+                "start": 0,
+                "end": 29
+              },
+              {
+                "physical_page": 33,
+                "native_block": 7,
+                "native_line": 1,
+                "native_span": 0,
+                "start": 0,
+                "end": 4
+              }
+            ],
+            "offset_basis": "unicode_characters_in_original_defaultreader_native_span_text"
+          }
+        },
+        {
+          "record": {
+            "group_title_text": "Incumbents Seeking Other Offices - Ran for Senate",
+            "role_text": null,
+            "chamber_text": "House of Representatives",
+            "member_name_text": "Brooks, Mo",
+            "party_text": "R",
+            "state_text": "AL",
+            "district_text": "5",
+            "served_since_text": "2011",
+            "related_person_text": null,
+            "event_text": "Ran for Senate",
+            "source_literal_text": "Brooks, Mo (R) AL-5 2011"
+          },
+          "evidence": {
+            "source_label": "pdf-content",
+            "physical_pages": [
+              34
+            ],
+            "source_ordinal": 1,
+            "scope": "farewells",
+            "native_spans": [
+              {
+                "physical_page": 34,
+                "native_block": 3,
+                "native_line": 0,
+                "native_span": 0,
+                "start": 0,
+                "end": 19
+              },
+              {
+                "physical_page": 34,
+                "native_block": 3,
+                "native_line": 1,
+                "native_span": 0,
+                "start": 0,
+                "end": 4
+              }
+            ],
+            "offset_basis": "unicode_characters_in_original_defaultreader_native_span_text"
+          }
+        },
+        {
+          "record": {
+            "group_title_text": "Incumbents Retiring from Public Office",
+            "role_text": null,
+            "chamber_text": "Senate",
+            "member_name_text": "Brooks, Mo",
+            "party_text": "R",
+            "state_text": "AL",
+            "district_text": "5",
+            "served_since_text": "2011",
+            "related_person_text": null,
+            "event_text": "Retiring from Public Office",
+            "source_literal_text": "Brooks, Mo (R) AL-5 2011"
+          },
+          "evidence": {
+            "source_label": "pdf-content",
+            "physical_pages": [
+              35
+            ],
+            "source_ordinal": 2,
+            "scope": "farewells",
+            "native_spans": [
+              {
+                "physical_page": 35,
+                "native_block": 6,
+                "native_line": 2,
+                "native_span": 0,
+                "start": 0,
+                "end": 19
+              },
+              {
+                "physical_page": 35,
+                "native_block": 6,
+                "native_line": 3,
+                "native_span": 0,
+                "start": 0,
+                "end": 4
+              }
+            ],
+            "offset_basis": "unicode_characters_in_original_defaultreader_native_span_text"
+          }
+        },
+        {
+          "record": {
+            "group_title_text": "Co-Chairs",
+            "role_text": "Co-Chair",
+            "chamber_text": null,
+            "member_name_text": "Madeleine Dean",
+            "party_text": "D",
+            "state_text": "PA",
+            "district_text": null,
+            "served_since_text": null,
+            "related_person_text": null,
+            "event_text": null,
+            "source_literal_text": "Madeleine Dean (D-PA)"
+          },
+          "evidence": {
+            "source_label": "pdf-content",
+            "physical_pages": [
+              5
+            ],
+            "source_ordinal": 0,
+            "scope": "honorable-mentions",
+            "native_spans": [
+              {
+                "physical_page": 5,
+                "native_block": 7,
+                "native_line": 2,
+                "native_span": 0,
+                "start": 0,
+                "end": 21
+              }
+            ],
+            "offset_basis": "unicode_characters_in_original_defaultreader_native_span_text"
+          }
+        },
+        {
+          "record": {
+            "group_title_text": "House Members",
+            "role_text": null,
+            "chamber_text": "House",
+            "member_name_text": "Aumua Amata Coleman Radewagen",
+            "party_text": "R",
+            "state_text": "AS",
+            "district_text": null,
+            "served_since_text": null,
+            "related_person_text": null,
+            "event_text": null,
+            "source_literal_text": "Aumua Amata Coleman\nRadewagen · R · AS"
+          },
+          "evidence": {
+            "source_label": "pdf-content",
+            "physical_pages": [
+              6
+            ],
+            "source_ordinal": 1,
+            "scope": "honorable-mentions",
+            "native_spans": [
+              {
+                "physical_page": 6,
+                "native_block": 2,
+                "native_line": 0,
+                "native_span": 0,
+                "start": 0,
+                "end": 19
+              },
+              {
+                "physical_page": 6,
+                "native_block": 2,
+                "native_line": 1,
+                "native_span": 0,
+                "start": 0,
+                "end": 18
+              }
+            ],
+            "offset_basis": "unicode_characters_in_original_defaultreader_native_span_text"
           }
         }
       ],
       "methodology": [
         {
           "record": {
-            "methodology_text": "Five (5) Bills Scored - Each vote aligned in favor with FEW is rewarded 20% of the total score",
+            "methodology_text": "Synthetic five scored items; printed weight 20%. Blank spaces = Absent Member.",
             "scope_text": "House"
           },
           "evidence": {
@@ -1258,7 +1633,7 @@
         },
         {
           "record": {
-            "methodology_text": "Three (3) Bills Scored - Each vote aligned in favor with FEW is rewarded 33% of the total score",
+            "methodology_text": "Synthetic Senate printed item weight 33%.",
             "scope_text": "Senate"
           },
           "evidence": {
@@ -1268,7 +1643,7 @@
         },
         {
           "record": {
-            "methodology_text": "While this voting record is an important tool in monitoring the actions of Congress, it is important to recognize that it is not the sole reflection of a legislator’s record. Furthermore, it is neither an endorsement nor a condemnation of any Member of Congress.",
+            "methodology_text": "Synthetic publisher disclaimer or edition statement.",
             "scope_text": "Publisher qualification"
           },
           "evidence": {
@@ -1278,7 +1653,7 @@
         },
         {
           "record": {
-            "methodology_text": "Note: Blank spaces = Absent Member",
+            "methodology_text": "Synthetic five scored items; printed weight 20%. Blank spaces = Absent Member.",
             "scope_text": "House"
           },
           "evidence": {
@@ -1288,12 +1663,29 @@
         },
         {
           "record": {
-            "methodology_text": "Honorable mentions are source recognition, without a numeric bonus.",
+            "methodology_text": "{\"context_entries\": [{\"record\": {\"group_title_text\": \"Co-Chairs\", \"role_text\": \"Co-Chair\", \"chamber_text\": null, \"member_name_text\": \"Madeleine Dean\", \"party_text\": \"D\", \"state_text\": \"PA\", \"district_text\": null, \"served_since_text\": null, \"related_person_text\": null, \"event_text\": null, \"source_literal_text\": \"Madeleine Dean (D-PA)\"}, \"evidence\": {\"source_label\": \"pdf-content\", \"physical_pages\": [5], \"source_ordinal\": 0, \"scope\": \"honorable-mentions\", \"native_spans\": [{\"physical_page\": 5, \"native_block\": 7, \"native_line\": 2, \"native_span\": 0, \"start\": 0, \"end\": 21}], \"offset_basis\": \"unicode_characters_in_original_defaultreader_native_span_text\"}}, {\"record\": {\"group_title_text\": \"House Members\", \"role_text\": null, \"chamber_text\": \"House\", \"member_name_text\": \"Aumua Amata Coleman Radewagen\", \"party_text\": \"R\", \"state_text\": \"AS\", \"district_text\": null, \"served_since_text\": null, \"related_person_text\": null, \"event_text\": null, \"source_literal_text\": \"Aumua Amata Coleman\\nRadewagen · R · AS\"}, \"evidence\": {\"source_label\": \"pdf-content\", \"physical_pages\": [6], \"source_ordinal\": 1, \"scope\": \"honorable-mentions\", \"native_spans\": [{\"physical_page\": 6, \"native_block\": 2, \"native_line\": 0, \"native_span\": 0, \"start\": 0, \"end\": 19}, {\"physical_page\": 6, \"native_block\": 2, \"native_line\": 1, \"native_span\": 0, \"start\": 0, \"end\": 18}], \"offset_basis\": \"unicode_characters_in_original_defaultreader_native_span_text\"}}], \"context_statements\": [\"Synthetic recognition or departure context; no numeric bonus.\"]}",
             "scope_text": "honorable-mentions"
           },
           "evidence": {
             "source_label": "pdf-content",
-            "physical_page": 5
+            "physical_pages": [
+              5,
+              6
+            ]
+          }
+        },
+        {
+          "record": {
+            "methodology_text": "{\"context_entries\": [{\"record\": {\"group_title_text\": \"Incumbents Retiring from Public Office\", \"role_text\": null, \"chamber_text\": \"House of Representatives\", \"member_name_text\": \"Bernice Johnson, Eddie\", \"party_text\": \"D\", \"state_text\": \"TX\", \"district_text\": null, \"served_since_text\": \"1993\", \"related_person_text\": null, \"event_text\": \"Retiring from Public Office\", \"source_literal_text\": \"Bernice Johnson, Eddie (D) TX 1993\"}, \"evidence\": {\"source_label\": \"pdf-content\", \"physical_pages\": [33], \"source_ordinal\": 0, \"scope\": \"farewells\", \"native_spans\": [{\"physical_page\": 33, \"native_block\": 7, \"native_line\": 0, \"native_span\": 0, \"start\": 0, \"end\": 29}, {\"physical_page\": 33, \"native_block\": 7, \"native_line\": 1, \"native_span\": 0, \"start\": 0, \"end\": 4}], \"offset_basis\": \"unicode_characters_in_original_defaultreader_native_span_text\"}}, {\"record\": {\"group_title_text\": \"Incumbents Seeking Other Offices - Ran for Senate\", \"role_text\": null, \"chamber_text\": \"House of Representatives\", \"member_name_text\": \"Brooks, Mo\", \"party_text\": \"R\", \"state_text\": \"AL\", \"district_text\": \"5\", \"served_since_text\": \"2011\", \"related_person_text\": null, \"event_text\": \"Ran for Senate\", \"source_literal_text\": \"Brooks, Mo (R) AL-5 2011\"}, \"evidence\": {\"source_label\": \"pdf-content\", \"physical_pages\": [34], \"source_ordinal\": 1, \"scope\": \"farewells\", \"native_spans\": [{\"physical_page\": 34, \"native_block\": 3, \"native_line\": 0, \"native_span\": 0, \"start\": 0, \"end\": 19}, {\"physical_page\": 34, \"native_block\": 3, \"native_line\": 1, \"native_span\": 0, \"start\": 0, \"end\": 4}], \"offset_basis\": \"unicode_characters_in_original_defaultreader_native_span_text\"}}, {\"record\": {\"group_title_text\": \"Incumbents Retiring from Public Office\", \"role_text\": null, \"chamber_text\": \"Senate\", \"member_name_text\": \"Brooks, Mo\", \"party_text\": \"R\", \"state_text\": \"AL\", \"district_text\": \"5\", \"served_since_text\": \"2011\", \"related_person_text\": null, \"event_text\": \"Retiring from Public Office\", \"source_literal_text\": \"Brooks, Mo (R) AL-5 2011\"}, \"evidence\": {\"source_label\": \"pdf-content\", \"physical_pages\": [35], \"source_ordinal\": 2, \"scope\": \"farewells\", \"native_spans\": [{\"physical_page\": 35, \"native_block\": 6, \"native_line\": 2, \"native_span\": 0, \"start\": 0, \"end\": 19}, {\"physical_page\": 35, \"native_block\": 6, \"native_line\": 3, \"native_span\": 0, \"start\": 0, \"end\": 4}], \"offset_basis\": \"unicode_characters_in_original_defaultreader_native_span_text\"}}], \"context_statements\": [\"Synthetic recognition or departure context; no numeric bonus.\"]}",
+            "scope_text": "farewells"
+          },
+          "evidence": {
+            "source_label": "pdf-content",
+            "physical_pages": [
+              33,
+              34,
+              35
+            ]
           }
         }
       ],
@@ -1302,14 +1694,13 @@
         "publication_date_text": "December 2022",
         "period_statements": [
           "117th Congress – Second Session",
-          "The One Hundred Seventeenth United States Second Congressional Session convened in Washington, D.C., on January 3, 2021, during the final weeks of Donald Trump's presidency and the first two years of Joe Biden's presidency. The Second Session will end on January 3, 2023."
+          "Synthetic second session convened January 3, 2021 through January 3, 2023."
         ],
         "methodology_statements": [
-          "While this voting record is an important tool in monitoring the actions of Congress, it is important to recognize that it is not the sole reflection of a legislator’s record. Furthermore, it is neither an endorsement nor a condemnation of any Member of Congress."
+          "Synthetic source statement."
         ],
         "context_statements": [
-          "FEW is a private, non-profit organization founded in 1968 shortly after the issue of Executive Order 11375, which added sex-discrimination to the list of prohibited discrimination within the Federal Government. The early organizers of FEW marked the important milestone by ensuring there would always be an organization dedicated to promoting equality for women and addressing concerns of women in the Federal workforce.",
-          "As a private organization, FEW works as an advocacy group working to improve the status of women employed by the Federal government. FEW has a National governing board, a regional governing board and local chapters all around the world. FEW strives to end sex and gender discrimination, to encourage diversity for inclusion and equity in the workplace, and for the advancement and professional growth of women in federal service."
+          "Synthetic source statement."
         ]
       }
     }

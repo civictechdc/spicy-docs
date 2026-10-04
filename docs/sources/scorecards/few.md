@@ -21,7 +21,7 @@ Gemini 3.8 Flash medium outcomes, prompts/settings/images/model responses,
 DefaultReader/Docling/OvisOCR2 corroboration, explicit correction reasons, direct
 source comparisons and ordered fresh-observation replay. See
 `source-reconciliation.json`, `context-native-reconciliation.json` and the named
-session `qualified-replay-v4/integration-entry.json` files for measured bounds and
+session `qualified-replay-v5/integration-entry.json` files for measured bounds and
 source/reference pins. Full captures and model outputs remain private; the reader
 defaults to the shared `hash_only` evidence policy.
 
@@ -46,7 +46,12 @@ House items, first-session Senate `100%`, and second-session Senate `33%`.
 Published Senate `67%` scores are retained without reconstructing the formula or
 replacing the printed weight with a fraction. Honorable mentions, Women's Caucus
 roles and Farewells remain source context in methodology data. They do not create
-bonus metrics or inferred member exclusions.
+bonus metrics or inferred member exclusions. Each context record retains its own
+physical page, source ordinal and exact original native block/line/span character
+offsets in the grouped methodology JSON. The group locator names all contributing
+pages. Two names in one departure row may share its source coordinates; repeated
+names printed elsewhere retain separate coordinates. These source coordinates
+remain stable when private observation IDs change.
 
 Scored item IDs follow the publisher grid's column ordinals. Second-session
 Senate narrative order differs from grid order; the reviewed mapping retains

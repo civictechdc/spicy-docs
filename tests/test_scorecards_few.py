@@ -140,6 +140,57 @@ def test_stable_native_keys_and_fresh_private_observations(monkeypatch):
     ]
 
 
+@pytest.mark.parametrize("edition", [0, 1])
+def test_each_context_record_keeps_exact_coordinates_and_group_pages(monkeypatch, edition):
+    instance, selected, context, *_ = harness(monkeypatch, edition=edition)
+    tables = instance.acquire_scorecard(selected, context).tables
+    source = json.loads(instance.qualified_observations)["editions"][selected.edition_id]
+    for scope, pages in reader.CONTEXT_PAGES[selected.edition_id].items():
+        method = next(row for row in tables["scorecard_methodologies"] if row["disclosure_status"] == scope)
+        assert f"pdf:pages={','.join(str(page) for page in pages)};" in method["source_path"]
+        entries = json.loads(method["methodology_text"])["context_entries"]
+        assert entries == [entry for entry in source["context"] if entry["evidence"]["scope"] == scope]
+        for entry in entries:
+            evidence = entry["evidence"]
+            assert evidence["physical_pages"] == sorted({span["physical_page"] for span in evidence["native_spans"]})
+            assert evidence["offset_basis"] == "unicode_characters_in_original_defaultreader_native_span_text"
+            assert all(span["end"] > span["start"] for span in evidence["native_spans"])
+    honors = next(row for row in tables["scorecard_methodologies"] if row["disclosure_status"] == "honorable-mentions")
+    assert (
+        len(
+            {
+                span["physical_page"]
+                for entry in json.loads(honors["methodology_text"])["context_entries"]
+                for span in entry["evidence"]["native_spans"]
+            }
+        )
+        > 1
+    )
+
+
+def test_repeated_names_and_shared_departure_rows_keep_source_occurrences(monkeypatch):
+    instance, edition, context, *_ = harness(monkeypatch)
+    tables = instance.acquire_scorecard(edition, context).tables
+    method = next(row for row in tables["scorecard_methodologies"] if row["disclosure_status"] == "farewells")
+    repeated = [
+        row
+        for row in json.loads(method["methodology_text"])["context_entries"]
+        if row["record"]["member_name_text"] == "Brooks, Mo"
+    ]
+    assert [row["evidence"]["physical_pages"] for row in repeated] == [[34], [35]]
+    assert [row["record"]["chamber_text"] for row in repeated] == ["House of Representatives", "Senate"]
+    instance, edition, context, *_ = harness(monkeypatch, edition=0)
+    tables = instance.acquire_scorecard(edition, context).tables
+    method = next(row for row in tables["scorecard_methodologies"] if row["disclosure_status"] == "farewells")
+    pair = [
+        row
+        for row in json.loads(method["methodology_text"])["context_entries"]
+        if row["record"]["member_name_text"] in {"Letlow, Luke", "Letlow, Julia"}
+    ]
+    assert len(pair) == 2 and {row["record"]["role_text"] for row in pair} == {"Departed Member", "Successor"}
+    assert pair[0]["evidence"]["native_spans"] == pair[1]["evidence"]["native_spans"]
+
+
 @pytest.mark.parametrize(
     "mutation",
     [
@@ -152,6 +203,15 @@ def test_stable_native_keys_and_fresh_private_observations(monkeypatch):
         lambda data: data["context"].pop(),
         lambda data: data["methodology"].pop(),
         lambda data: data["members"][0]["evidence"].update({"physical_page": 36}),
+        lambda data: data["context"][0]["evidence"].pop("native_spans"),
+        lambda data: data["context"][0]["evidence"]["native_spans"][0].update({"end": 0}),
+        lambda data: data["context"][0]["evidence"].update({"physical_pages": [1]}),
+        lambda data: next(row for row in data["methodology"] if row["record"]["scope_text"] == "honorable-mentions")[
+            "evidence"
+        ].update({"physical_page": 5}),
+        lambda data: next(row for row in data["methodology"] if row["record"]["scope_text"] == "farewells")[
+            "record"
+        ].update({"methodology_text": '{"context_entries": [], "context_statements": []}'}),
     ],
 )
 def test_incomplete_or_layout_drift_facts_refuse(monkeypatch, mutation):
