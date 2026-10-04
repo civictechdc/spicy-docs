@@ -90,6 +90,8 @@
 - [AWI Compassion Index](sources/scorecards-awi.md): complete original Congress/chamber rating tables with literal member contexts.
 - [AWI member profiles](sources/scorecards-awi-profiles.md): disclosed current-member actions and historical percentages displayed for that cohort.
 - [AFGE voting tracker](sources/scorecards-afge.md): native item explanations and reviewed House and Senate member grids.
+- [AFGE annual voting records](sources/scorecards-afge-pdf.md): named original editions with native scores, source legends and complete action grids.
+- [Peace Action native scorecards](sources/scorecards-peace-action.md): stored source metrics, complete annual vote records and distinct reported query cohorts.
 - [National Farmers Union recovery](sources/scorecards-national-farmers-union.md): original historical leads and the remaining acquisition boundary.
 - [CPAC legacy scorecards](sources/scorecards-cpac.md) and [current scorecards](sources/scorecards-cpac-current.md): distinct GraphQL and Wix source renditions.
 - [CPAC congressional PDF](sources/scorecards-cpac-pdf-2023.md): complete reviewed 2023 ratings and member results.

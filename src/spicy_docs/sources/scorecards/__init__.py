@@ -33,6 +33,8 @@ ADAPTER_PUBLISHERS = {
         "awi": "animal_welfare_institute",
         "awi_profile": "animal_welfare_institute",
         "afge": "afge",
+        "afge_pdf": "afge",
+        "peace_action": "peace_action",
         "new_american_roster": "new_american",
     }.get(name, name)
     for name in (
@@ -99,6 +101,8 @@ ADAPTER_PUBLISHERS = {
         "awi",
         "awi_profile",
         "afge",
+        "afge_pdf",
+        "peace_action",
     )
 }
 ADAPTERS = tuple(ADAPTER_PUBLISHERS)

@@ -1,0 +1,376 @@
+{
+  "format_version": "afge-qualified-annual-pdf/1",
+  "edition_key": "2015",
+  "source_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+  "physical_page_count": 6,
+  "member_counts": {
+    "House": 3,
+    "Senate": 2
+  },
+  "item_counts": {
+    "House": 3,
+    "Senate": 2
+  },
+  "member_page_counts": {
+    "House": {
+      "2": 2,
+      "3": 1
+    },
+    "Senate": {
+      "5": 2
+    }
+  },
+  "column_titles": {
+    "House": [
+      "Alias1",
+      "Alias2",
+      "Alias3"
+    ],
+    "Senate": [
+      "Alias1",
+      "Alias2"
+    ]
+  },
+  "front": {
+    "record": {
+      "title_text": "2015 VOTING RECORD",
+      "year_text": "2015",
+      "congress_text": "114th Congress",
+      "session_text": "first session",
+      "period_statements": [
+        "2015 during the first session of the 114th Congress."
+      ],
+      "score_label_text": "AFGE Score (%)",
+      "score_unit_text": "%",
+      "source_methodology_statements": [
+        "This is neither an endorsement nor a condemnation."
+      ],
+      "source_intro_text": "2015 during the first session of the 114th Congress. This is neither an endorsement nor a condemnation.",
+      "legend": [
+        {
+          "token_text": "R",
+          "meaning_text": "Voted With AFGE"
+        },
+        {
+          "token_text": "W",
+          "meaning_text": "Voted Against AFGE"
+        },
+        {
+          "token_text": "?",
+          "meaning_text": "Did Not Vote"
+        },
+        {
+          "token_text": "I",
+          "meaning_text": "Not In Office"
+        }
+      ],
+      "uncertainties": [],
+      "member_annotation_definitions": [
+        {
+          "annotation_text": "1",
+          "meaning_text": "Member assumed office during the year.",
+          "physical_pages": [
+            3
+          ]
+        }
+      ]
+    },
+    "evidence": {
+      "physical_pages": [
+        1
+      ],
+      "schema_version": "afge-annual-pdf-front-facts/1",
+      "json_pointer": "/",
+      "outcome_sha256": "1111111111111111111111111111111111111111111111111111111111111111",
+      "observation_sha256": "2222222222222222222222222222222222222222222222222222222222222222",
+      "native_text_sha256": "3333333333333333333333333333333333333333333333333333333333333333",
+      "state_heading_physical_page": 1
+    }
+  },
+  "items": [
+    {
+      "chamber": "House",
+      "record": {
+        "item_number_text": "1.",
+        "title_text": "H.R. 2146: Source action. Roll Call #43.",
+        "source_narrative_text": "H.R. 2146: Source action. Roll Call #43.\nMay 12, 2015. H.R. 2146, H.R. 4126. A “Yes” vote counted as “Right”.",
+        "date_text": "May 12, 2015",
+        "preferred_vote_text": "Yes",
+        "publisher_position_sentence_text": "A “Yes” vote counted as “Right”.",
+        "roll_number_text": "43",
+        "bill_citations": [
+          "H.R. 2146",
+          "H.R. 4126"
+        ],
+        "amendment_citations": [],
+        "member_names_with_explicit_rules": [],
+        "model_uncertainties": []
+      },
+      "evidence": {
+        "physical_pages": [
+          1
+        ],
+        "schema_version": "afge-annual-pdf-item-data-facts/2",
+        "json_pointer": "/items/0",
+        "outcome_sha256": "1111111111111111111111111111111111111111111111111111111111111111",
+        "observation_sha256": "2222222222222222222222222222222222222222222222222222222222222222",
+        "native_text_sha256": "3333333333333333333333333333333333333333333333333333333333333333",
+        "state_heading_physical_page": 1
+      }
+    },
+    {
+      "chamber": "House",
+      "record": {
+        "item_number_text": "2.",
+        "title_text": "H.R. 2146: Source action. Roll Call #44.",
+        "source_narrative_text": "H.R. 2146: Source action. Roll Call #44.\nMay 12, 2015. H.R. 2146. A “Yes” vote counted as “Right”.",
+        "date_text": "May 12, 2015",
+        "preferred_vote_text": "Yes",
+        "publisher_position_sentence_text": "A “Yes” vote counted as “Right”.",
+        "roll_number_text": "44",
+        "bill_citations": [
+          "H.R. 2146"
+        ],
+        "amendment_citations": [],
+        "member_names_with_explicit_rules": [],
+        "model_uncertainties": []
+      },
+      "evidence": {
+        "physical_pages": [
+          1
+        ],
+        "schema_version": "afge-annual-pdf-item-data-facts/2",
+        "json_pointer": "/items/1",
+        "outcome_sha256": "1111111111111111111111111111111111111111111111111111111111111111",
+        "observation_sha256": "2222222222222222222222222222222222222222222222222222222222222222",
+        "native_text_sha256": "3333333333333333333333333333333333333333333333333333333333333333",
+        "state_heading_physical_page": 1
+      }
+    },
+    {
+      "chamber": "House",
+      "record": {
+        "item_number_text": "3.",
+        "title_text": "H. Amdt. 12: Source action. Roll Call #45.",
+        "source_narrative_text": "H. Amdt. 12: Source action. Roll Call #45.\nMay 12, 2015. H. Amdt. 12. A “Yes” vote counted as “Right”.",
+        "date_text": "May 12, 2015",
+        "preferred_vote_text": "Yes",
+        "publisher_position_sentence_text": "A “Yes” vote counted as “Right”.",
+        "roll_number_text": "45",
+        "bill_citations": [],
+        "amendment_citations": [
+          "H. Amdt. 12"
+        ],
+        "member_names_with_explicit_rules": [],
+        "model_uncertainties": []
+      },
+      "evidence": {
+        "physical_pages": [
+          1
+        ],
+        "schema_version": "afge-annual-pdf-item-data-facts/2",
+        "json_pointer": "/items/2",
+        "outcome_sha256": "1111111111111111111111111111111111111111111111111111111111111111",
+        "observation_sha256": "2222222222222222222222222222222222222222222222222222222222222222",
+        "native_text_sha256": "3333333333333333333333333333333333333333333333333333333333333333",
+        "state_heading_physical_page": 1
+      }
+    },
+    {
+      "chamber": "Senate",
+      "record": {
+        "item_number_text": "1.",
+        "title_text": "S.Con.Res.665: Source action. Roll Call #108.",
+        "source_narrative_text": "S.Con.Res.665: Source action. Roll Call #108.\nMay 12, 2015. S.Con.Res.665, S.Con.Res. 11. A “Yes” vote counted as “Right”.",
+        "date_text": "May 12, 2015",
+        "preferred_vote_text": "Yes",
+        "publisher_position_sentence_text": "A “Yes” vote counted as “Right”.",
+        "roll_number_text": "108",
+        "bill_citations": [
+          "S.Con.Res.665",
+          "S.Con.Res. 11"
+        ],
+        "amendment_citations": [],
+        "member_names_with_explicit_rules": [],
+        "model_uncertainties": []
+      },
+      "evidence": {
+        "physical_pages": [
+          4
+        ],
+        "schema_version": "afge-annual-pdf-item-data-facts/2",
+        "json_pointer": "/items/0",
+        "outcome_sha256": "1111111111111111111111111111111111111111111111111111111111111111",
+        "observation_sha256": "2222222222222222222222222222222222222222222222222222222222222222",
+        "native_text_sha256": "3333333333333333333333333333333333333333333333333333333333333333",
+        "state_heading_physical_page": 4
+      }
+    },
+    {
+      "chamber": "Senate",
+      "record": {
+        "item_number_text": "2.",
+        "title_text": "S. 11: Source action. Roll Call #109.",
+        "source_narrative_text": "S. 11: Source action. Roll Call #109.\nMay 12, 2015. S. 11. A “Yes” vote counted as “Right”.",
+        "date_text": "May 12, 2015",
+        "preferred_vote_text": "Yes",
+        "publisher_position_sentence_text": "A “Yes” vote counted as “Right”.",
+        "roll_number_text": "109",
+        "bill_citations": [
+          "S. 11"
+        ],
+        "amendment_citations": [],
+        "member_names_with_explicit_rules": [],
+        "model_uncertainties": []
+      },
+      "evidence": {
+        "physical_pages": [
+          4
+        ],
+        "schema_version": "afge-annual-pdf-item-data-facts/2",
+        "json_pointer": "/items/1",
+        "outcome_sha256": "1111111111111111111111111111111111111111111111111111111111111111",
+        "observation_sha256": "2222222222222222222222222222222222222222222222222222222222222222",
+        "native_text_sha256": "3333333333333333333333333333333333333333333333333333333333333333",
+        "state_heading_physical_page": 4
+      }
+    }
+  ],
+  "members": [
+    {
+      "chamber": "House",
+      "record": {
+        "state_text": "Alaska",
+        "district_text": "AL",
+        "member_name_text": "Avery Example",
+        "party_text": "R",
+        "score_text": "29",
+        "end_notes_text": null,
+        "item_results": {
+          "1": "R",
+          "2": "?",
+          "3": "I"
+        }
+      },
+      "evidence": {
+        "physical_pages": [
+          2
+        ],
+        "schema_version": "afge-annual-pdf-member-facts/1",
+        "json_pointer": "/members/0",
+        "outcome_sha256": "1111111111111111111111111111111111111111111111111111111111111111",
+        "observation_sha256": "2222222222222222222222222222222222222222222222222222222222222222",
+        "native_text_sha256": "3333333333333333333333333333333333333333333333333333333333333333",
+        "state_heading_physical_page": 2
+      }
+    },
+    {
+      "chamber": "House",
+      "record": {
+        "state_text": "New York",
+        "district_text": "01",
+        "member_name_text": "Cécile Example",
+        "party_text": "D",
+        "score_text": "0",
+        "end_notes_text": "1",
+        "item_results": {
+          "1": "W",
+          "2": "I",
+          "3": "?"
+        }
+      },
+      "evidence": {
+        "physical_pages": [
+          2
+        ],
+        "schema_version": "afge-annual-pdf-member-facts/1",
+        "json_pointer": "/members/1",
+        "outcome_sha256": "1111111111111111111111111111111111111111111111111111111111111111",
+        "observation_sha256": "2222222222222222222222222222222222222222222222222222222222222222",
+        "native_text_sha256": "3333333333333333333333333333333333333333333333333333333333333333",
+        "state_heading_physical_page": 2
+      }
+    },
+    {
+      "chamber": "House",
+      "record": {
+        "state_text": "Alaska",
+        "district_text": "AL",
+        "member_name_text": "Avery Example",
+        "party_text": "R",
+        "score_text": "29",
+        "end_notes_text": null,
+        "item_results": {
+          "1": "R",
+          "2": "?",
+          "3": "I"
+        }
+      },
+      "evidence": {
+        "physical_pages": [
+          3
+        ],
+        "schema_version": "afge-annual-pdf-member-facts/1",
+        "json_pointer": "/members/0",
+        "outcome_sha256": "1111111111111111111111111111111111111111111111111111111111111111",
+        "observation_sha256": "2222222222222222222222222222222222222222222222222222222222222222",
+        "native_text_sha256": "3333333333333333333333333333333333333333333333333333333333333333",
+        "state_heading_physical_page": 3
+      }
+    },
+    {
+      "chamber": "Senate",
+      "record": {
+        "state_text": "Maine",
+        "district_text": null,
+        "member_name_text": "Morgan Example",
+        "party_text": "I",
+        "score_text": "50",
+        "end_notes_text": null,
+        "item_results": {
+          "1": "R",
+          "2": "W"
+        }
+      },
+      "evidence": {
+        "physical_pages": [
+          5
+        ],
+        "schema_version": "afge-annual-pdf-member-facts/1",
+        "json_pointer": "/members/0",
+        "outcome_sha256": "1111111111111111111111111111111111111111111111111111111111111111",
+        "observation_sha256": "2222222222222222222222222222222222222222222222222222222222222222",
+        "native_text_sha256": "3333333333333333333333333333333333333333333333333333333333333333",
+        "state_heading_physical_page": 5
+      }
+    },
+    {
+      "chamber": "Senate",
+      "record": {
+        "state_text": "Maine",
+        "district_text": null,
+        "member_name_text": "Sam Example",
+        "party_text": "D",
+        "score_text": "100",
+        "end_notes_text": null,
+        "item_results": {
+          "1": "?",
+          "2": "I"
+        }
+      },
+      "evidence": {
+        "physical_pages": [
+          5
+        ],
+        "schema_version": "afge-annual-pdf-member-facts/1",
+        "json_pointer": "/members/1",
+        "outcome_sha256": "1111111111111111111111111111111111111111111111111111111111111111",
+        "observation_sha256": "2222222222222222222222222222222222222222222222222222222222222222",
+        "native_text_sha256": "3333333333333333333333333333333333333333333333333333333333333333",
+        "state_heading_physical_page": 5
+      }
+    }
+  ],
+  "member_cell_corrections": [],
+  "citation_corrections": []
+}
