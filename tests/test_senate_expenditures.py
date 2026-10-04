@@ -14,6 +14,7 @@ from pathlib import Path
 
 import pytest
 
+from spicy_docs.extraction.model import TableObservation
 from spicy_docs.schemas import TABLE_CONTRACTS
 from spicy_docs.schemas.senate_expenditure_tables import (
     SENATE_EXPENDITURE_RULE_VERSION,
@@ -528,3 +529,21 @@ def test_a_heading_directly_above_the_funding_year_states_no_office() -> None:
 def test_the_wrapped_office_fix_moves_the_rule_version() -> None:
     """A merge prefers the larger version, so held rows read under 001 are replaced by the re-read."""
     assert SENATE_EXPENDITURE_RULE_VERSION == "002"
+
+
+def test_shared_table_without_geometry_retains_null_bbox_and_cell_values() -> None:
+    table = TableObservation(1, None, 1, 2, (("A17", "1,500.00"),), ((None, None),))
+    rows = shape_senate_expenditure_rows(
+        table,
+        "",
+        package_id="GPO-CDOC-119sdoc3",
+        file_name="report.pdf",
+        table_ordinal=0,
+        page_count=1,
+        pages_read=1,
+        body_rendition="pdf",
+        body_derivation="ocr-observations",
+    )
+    assert len(rows) == 1
+    assert rows[0]["cells_json"] == '["A17","1,500.00"]'
+    assert all(rows[0][key] is None for key in ("bbox_x0", "bbox_y0", "bbox_x1", "bbox_y1"))

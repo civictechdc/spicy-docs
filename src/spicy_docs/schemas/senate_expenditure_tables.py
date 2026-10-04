@@ -246,7 +246,11 @@ SENATE_EXPENDITURES = table_contract(
         "table_column_count": (
             "How many ruled columns it has.  Measured 7, 9 and 10 across the sample, one value per grid kind."
         ),
-        "bbox_x0": "Left edge of the table's bounding box, in normalized displayed-page coordinates from a top-left origin.",
+        "bbox_x0": (
+            "Left edge of the table's bounding box, in normalized displayed-page coordinates from a top-left origin.  "
+            "Null with the other three edges where the extraction states no table geometry, as Docling and OCR "
+            "table observations can."
+        ),
         "bbox_y0": "Top edge of that box, on the same scale.",
         "bbox_x1": "Right edge of that box, on the same scale.",
         "bbox_y1": "Bottom edge of that box, on the same scale.",
@@ -579,10 +583,10 @@ def shape_senate_expenditure_rows(
                 "amount_count": text(amount_count),
                 "table_row_count": text(table.row_count),
                 "table_column_count": text(table.column_count),
-                "bbox_x0": text(bbox.x0),
-                "bbox_y0": text(bbox.y0),
-                "bbox_x1": text(bbox.x1),
-                "bbox_y1": text(bbox.y1),
+                "bbox_x0": text(bbox.x0 if bbox is not None else None),
+                "bbox_y0": text(bbox.y0 if bbox is not None else None),
+                "bbox_x1": text(bbox.x1 if bbox is not None else None),
+                "bbox_y1": text(bbox.y1 if bbox is not None else None),
                 "page_count": text(page_count),
                 "pages_read": text(pages_read),
                 "pages_capped": flag(capped),
