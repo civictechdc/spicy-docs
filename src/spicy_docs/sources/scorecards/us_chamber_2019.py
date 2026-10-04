@@ -15,7 +15,7 @@ from spicy_docs.sources.scorecards.common import (
     soup,
 )
 
-parser_version = "us-chamber-2019-archived-composite-json/1"
+parser_version = "us-chamber-2019-archived-composite-json/2"
 ORIGIN = "https://www.uschamber.com"
 INDEX = ORIGIN + "/how-they-voted/2019"
 METHOD = ORIGIN + "/how-they-voted-methodology"
@@ -366,10 +366,7 @@ def acquire_scorecard(edition: ScorecardEdition, context: ScorecardContext):
             }
         ]
     )
-    bundle.tables["scorecard_publishers"][0]["source_url"] = INDEX
-    bundle.tables["scorecards"][0].update(
-        source_url=INDEX, methodology_url=METHOD, timespan_text=PERIOD, periods_json=periods
-    )
+    bundle.tables["scorecards"][0].update(methodology_url=METHOD, timespan_text=PERIOD, periods_json=periods)
     for name, document in documents.items():
         bundle.use(document, "native-" + name)
         bundle.use(repeats[name], "native-" + name, role="corroboration")
@@ -377,7 +374,6 @@ def acquire_scorecard(edition: ScorecardEdition, context: ScorecardContext):
         "scorecard_methodologies",
         documents["method"],
         ".field-name-body",
-        source_url=METHOD,
         methodology_id="published-method",
         methodology_text=method,
         methodology_url=METHOD,
@@ -387,7 +383,6 @@ def acquire_scorecard(edition: ScorecardEdition, context: ScorecardContext):
         "scorecard_methodologies",
         documents["renderer"],
         "script/display-rules-and-custody",
-        source_url=ORIGINALS["renderer"],
         methodology_id="native-display",
         methodology_text=json_column(
             {
@@ -407,7 +402,6 @@ def acquire_scorecard(edition: ScorecardEdition, context: ScorecardContext):
     for field, name in METRICS.items():
         bundle.metric(documents["renderer"], field, name, path="script/" + field, unit="%", primary=field == "annual")
         bundle.tables["scorecard_metrics"][-1].update(
-            source_url=ORIGINALS["renderer"],
             methodology_id="published-method",
             period_text="a Member’s entire tenure in Congress" if field == "cumulative" else PERIOD,
             periods_json="[]" if field == "cumulative" else periods,
@@ -420,7 +414,6 @@ def acquire_scorecard(edition: ScorecardEdition, context: ScorecardContext):
             "scorecard_metric_components",
             documents["method"],
             ".field-name-body/ANNUAL SCORE",
-            source_url=METHOD,
             parent_metric_id="annual",
             component_metric_id=field,
             weight_text=weight + "%",
@@ -465,7 +458,6 @@ def acquire_scorecard(edition: ScorecardEdition, context: ScorecardContext):
                 "scorecard_items",
                 item_document,
                 path,
-                source_url=ORIGINALS["bills/" + chamber],
                 item_id=item_id,
                 publisher_item_id=item["bill_id"],
                 item_kind_text=item["type"],
@@ -485,7 +477,6 @@ def acquire_scorecard(edition: ScorecardEdition, context: ScorecardContext):
                 "scorecard_methodologies",
                 item_document,
                 path,
-                source_url=ORIGINALS["bills/" + chamber],
                 methodology_id=methodology,
                 chamber_text=chamber,
                 methodology_text=json_column(item),
@@ -496,7 +487,6 @@ def acquire_scorecard(edition: ScorecardEdition, context: ScorecardContext):
                 "scorecard_metric_items",
                 item_document,
                 path,
-                source_url=ORIGINALS["bills/" + chamber],
                 metric_id=metric,
                 item_id=item_id,
                 participation_id="native-component",
@@ -513,7 +503,6 @@ def acquire_scorecard(edition: ScorecardEdition, context: ScorecardContext):
                 "scorecard_members",
                 member_document,
                 path,
-                source_url=ORIGINALS[chamber],
                 publisher_member_key=identity,
                 publisher_member_id=member["uniqueid"],
                 identifiers_json="[]",
@@ -531,7 +520,6 @@ def acquire_scorecard(edition: ScorecardEdition, context: ScorecardContext):
                     "scorecard_member_ratings",
                     member_document,
                     path + "/" + field,
-                    source_url=ORIGINALS[chamber],
                     metric_id=field,
                     publisher_member_key=identity,
                     value_text=value,
@@ -558,7 +546,6 @@ def acquire_scorecard(edition: ScorecardEdition, context: ScorecardContext):
                     "scorecard_member_item_results",
                     member_document,
                     path + "/" + column,
-                    source_url=ORIGINALS[chamber],
                     result_id="native-cell",
                     metric_id=metric,
                     item_id=item_id,
@@ -579,5 +566,4 @@ def acquire_scorecard(edition: ScorecardEdition, context: ScorecardContext):
             "explicit_source_population_count": None,
         },
     )
-    result.tables["scorecard_snapshots"][0]["source_url"] = INDEX
     return result

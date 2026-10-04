@@ -89,7 +89,11 @@ def test_complete_native_arrays_preserve_ratings_blanks_symbols_and_source_custo
     assert all(row["action_text"] is None and row["counts_toward_metric"] is None for row in cells)
     assert cells[0]["reason_text"] == '"Correct" vote'
     assert cells[4]["reason_text"].startswith("Empty native cell")
-    assert all(row["source_url"].startswith(reader.ORIGIN) for rows in tables.values() for row in rows)
+    assert all(
+        row["source_url"] == calls[int(row["capture_id"].removeprefix("synthetic-")) - 1]
+        for rows in tables.values()
+        for row in rows
+    )
     method = json.loads(tables["scorecard_methodologies"][0]["methodology_text"])
     assert method["source_custody"]["index"]["archive_url"] == reader.URLS["index"]
     assert method["source_custody"]["index"]["archive_timestamp"] == "20190703155934"

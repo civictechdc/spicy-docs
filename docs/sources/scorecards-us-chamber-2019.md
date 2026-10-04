@@ -52,8 +52,8 @@ retain the precise numeric roll and session. Titles, internal labels, complete
 descriptions and source letter links remain in item methodology observations.
 An asterisk in a title does not become an inferred item weight.
 
-`source_url` points to the original publisher route. Capture records and
-`native-display` retain the actual archive URL and archival timestamp. Public
+`source_url` identifies the actual captured archive response. Capture records and
+`native-display` retain the original publisher URL, archive URL and archival timestamp. Public
 evidence defaults to `hash_only`; the retained source bytes stay private.
 Current counterpart requests and their failures remain separate evidence.
 This archived rendition does not establish current 116th, 118th or 119th

@@ -53,6 +53,7 @@
 - [First Focus Campaign for Children](sources/scorecards-first-focus.md): complete named tier cohorts, scoring entries and reviewed PDF methodology.
 - [Children's Defense Fund Action](sources/scorecards-childrens-defense.md): source-counted historical member profiles, literal leadership grades and repeated legislative actions.
 - [The New American Freedom Index](sources/scorecards-new-american.md): separate report series, complete native member views and embedded vote JSON.
+- [The New American member rosters](sources/scorecards-new-american-roster.md): original issue grades and scores in independently complete chamber lists.
 - [NumbersUSA gradecards](sources/scorecards-numbersusa.md): original Congress, category and member-action JSON.
 - [National Taxpayers Union](sources/scorecards-ntu.md): complete source catalog, PDF grades and workbook vote weights.
 - [Club for Growth Foundation](sources/scorecards-club-for-growth.md): complete HTML ratings/actions and reviewed PDF weights.
@@ -73,6 +74,11 @@
 - [NAACP congressional report card](sources/scorecards-naacp.md): complete named ratings-and-items rendition; action-grid qualification remains pending.
 - [U.S. Chamber availability](sources/scorecards-us-chamber.md): explicit original-rendition refusal and historical discovery boundary.
 - [U.S. Chamber archived native scorecards](sources/scorecards-us-chamber-archive.md): original JSON ratings, member contexts and action grids with archival custody.
+- [U.S. Chamber composite scorecards](sources/scorecards-us-chamber-2019.md): archived annual and lifetime measurements, component weights and leadership actions.
+- [Gun Owners of America](sources/scorecards-goa.md) and [Planned Parenthood Action Fund](sources/scorecards-planned-parenthood.md): publisher-linked VoterVoice JSON editions and literal member actions.
+- [National Retail Federation](sources/scorecards-nrf.md): complete original chamber grids, cosponsorship and letter actions.
+- [NETWORK](sources/scorecards-network.md): reviewed PDF member scores, voting cells and source discrepancies.
+- [National Farmers Union recovery](sources/scorecards-national-farmers-union.md): original historical leads and the remaining acquisition boundary.
 - [CPAC legacy scorecards](sources/scorecards-cpac.md) and [current scorecards](sources/scorecards-cpac-current.md): distinct GraphQL and Wix source renditions.
 - [CPAC congressional PDF](sources/scorecards-cpac-pdf-2023.md): complete reviewed 2023 ratings and member results.
 - [C4IP scorecards](sources/scorecards-c4ip.md): current public JSON and the historical report's reviewed semantic observations.

@@ -86,7 +86,11 @@ def test_complete_composite_preserves_published_metrics_component_weights_and_re
     assert all(row["value_text"] == "43%" for row in annual)
     assert json.loads(annual[0]["notes_text"])["additional_credit_disclosure"] == reader.BONUS
     assert json.loads(annual[1]["notes_text"])["additional_credit_disclosure"] is None
-    assert all(row["source_url"].startswith(reader.ORIGIN) for rows in tables.values() for row in rows)
+    assert all(
+        row["source_url"] == calls[int(row["capture_id"].removeprefix("synthetic-")) - 1]
+        for rows in tables.values()
+        for row in rows
+    )
 
 
 def test_catalog_only_item_has_no_invented_results_and_leadership_has_no_invented_roll():

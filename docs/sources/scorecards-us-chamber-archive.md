@@ -13,8 +13,8 @@ same bytes and archive location before an update can replace this edition.
 The qualification receipt records measured source populations; the reader does
 not substitute an expected official roster size.
 
-`source_url` retains the original publisher URL. The capture and source-method
-observations retain the actual archive URL and archival timestamp. These are
+`source_url` identifies the actual captured archive response. Source-method
+observations retain the original publisher URL, archive URL and archival timestamp. These are
 archived original publisher facts, with separate custody evidence. An archive
 refusal, changed original locator, missing file or source-layout drift refuses
 the whole update. The source rights remain unverified; use `hash_only` public
