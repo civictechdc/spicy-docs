@@ -120,6 +120,7 @@ ADAPTER_PUBLISHERS = {
         "freedomworks_wordpress",
         "common_cause",
         "bread_world",
+        "nasw",
     )
 }
 ADAPTERS = tuple(ADAPTER_PUBLISHERS)
