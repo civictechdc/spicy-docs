@@ -92,6 +92,7 @@
 - [AFGE voting tracker](sources/scorecards-afge.md): native item explanations and reviewed House and Senate member grids.
 - [AFGE annual voting records](sources/scorecards-afge-pdf.md): named original editions with native scores, source legends and complete action grids.
 - [AFGE recent annual voting records](sources/scorecards-afge-recent-pdf.md): grouped vote topics, distinct scoring columns and original annual and congressional period statements.
+- [AFGE annual records with member notes](sources/scorecards-afge-noted-pdf.md): grouped actions, complete member grids, numbered notes and conflicting source citations.
 - [Peace Action native scorecards](sources/scorecards-peace-action.md): stored source metrics, complete annual vote records and distinct reported query cohorts.
 - [Peace Action joint 2010 record](sources/scorecards-peace-action-2010.md): complete original member percentages, scored items and literal result symbols.
 - [Boilermakers Reporter scorecards](sources/scorecards-boilermakers.md): named original annual and lifetime scores, complete action grids and publisher corrections.
@@ -99,6 +100,7 @@
 - [Radical Middle congressional reports](sources/scorecards-radical-middle.md): complete online leader ratings, issue-area narratives and a separate expert nomination poll.
 - [National Farmers Union scorecard](sources/scorecards-national-farmers-union.md): archived original state tables, literal ratings, native actions and unresolved malformed cells.
 - [SACE Action Fund scorecards](sources/scorecards-sace-action.md): original regional federal ratings, native vote grids, member exclusions and source scoring rules.
+- [Reproductive Freedom for All](sources/scorecards-reproductive-freedom.md): reviewed annual originals, native member results, vacancies and party presentation.
 - [CPAC legacy scorecards](sources/scorecards-cpac.md) and [current scorecards](sources/scorecards-cpac-current.md): distinct GraphQL and Wix source renditions.
 - [CPAC congressional PDF](sources/scorecards-cpac-pdf-2023.md): complete reviewed 2023 ratings and member results.
 - [C4IP scorecards](sources/scorecards-c4ip.md): current public JSON and the historical report's reviewed semantic observations.
