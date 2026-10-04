@@ -76,6 +76,7 @@ docs/sources/scorecards-acec.md	ACEC congressional scorecards	doc
 docs/sources/scorecards-aclu.md	ACLU congressional scorecards	doc
 docs/sources/scorecards-ada.md	Americans for Democratic Action	doc
 docs/sources/scorecards-afge-pdf.md	AFGE annual congressional voting records	doc
+docs/sources/scorecards-afge-recent-pdf.md	AFGE recent annual score grids	doc
 docs/sources/scorecards-afge.md	AFGE federal voting records	doc
 docs/sources/scorecards-afscme.md	AFSCME legislative scorecard reader	doc
 docs/sources/scorecards-american-energy-alliance.md	American Energy Alliance scorecard	doc
@@ -463,6 +464,7 @@ src/spicy_docs/sources/scorecards/aclu.py	ACLU's original federal scorecard HTML
 src/spicy_docs/sources/scorecards/ada.py	Americans for Democratic Action's complete source-defined 2023 voting record.	src
 src/spicy_docs/sources/scorecards/afge.py	AFGE's original 2025 HTML explanations and complete reviewed PDF score grids.	src
 src/spicy_docs/sources/scorecards/afge_pdf.py	Named AFGE annual PDFs, from reviewed complete native and semantic facts.	src
+src/spicy_docs/sources/scorecards/afge_recent_pdf.py	AFGE recent annual PDFs with grouped topics and distinct scoring columns.	src
 src/spicy_docs/sources/scorecards/afl_cio.py	AFL-CIO's official 2025 workbooks and publisher item pages.	src
 src/spicy_docs/sources/scorecards/afp.py	Americans for Prosperity's current federal scorecard; original public API literals.	src
 src/spicy_docs/sources/scorecards/afscme.py	AFSCME's original app data, read as literals without executing JavaScript.	src
@@ -809,6 +811,7 @@ tests/test_scorecards_ada.py	Literal blank/zero-score rows, exact rolls and sour
 tests/test_scorecards_adapters.py	Synthetic publisher layouts prove refusal and identity behavior, not live coverage.	test
 tests/test_scorecards_afge.py	AFGE source contexts, compound actions and complete-rendition refusal.	test
 tests/test_scorecards_afge_pdf.py	Annual AFGE literal scores, native conflicts and complete-source refusals.	test
+tests/test_scorecards_afge_recent_pdf.py	AFGE grouped topics, source period differences and refusal behavior.	test
 tests/test_scorecards_afp.py	Synthetic plugin responses; live publisher bodies remain in the private corpus.	test
 tests/test_scorecards_afscme.py	Synthetic literal app fixtures and source snapshot refusal checks.	test
 tests/test_scorecards_ajp_action.py	Workbook source fidelity, full populations and refusal tests using synthetic cells.	test
