@@ -44,12 +44,16 @@ request HTML explicitly. Plain-text helpers supply locators only.
 Stream admitted metadata with `SourceNativeReleaseReader` or export its public
 table. See [output choices](../source-workflows.md).
 
-Current policy `1.3` requests 23 fields and pins the rendition mappings. Source
-schema `1.1` adds optional, nullable `full_text_xml_url`. Admission and replay
-require these current versions and the canonical URL; earlier releases need
-an explicit fresh acquisition. `correction_of` was never added. The public
-Parquet table retains its existing columns and compound identity; the XML link
-is available in source records and rendition rows. Read the
+Current policy `1.4` requests 28 fields and pins the rendition mappings; every
+other field the API documents is excluded by name, with its reason, in
+`native.EXCLUDED_DOCUMENT_FIELDS`, and a test holds the two lists to the API's
+own `DocumentField` list. Source schema `1.2` admits `action`, `correction_of`,
+`corrections`, `significant` and `regulations_dot_gov_info`, the last as a closed
+object. Admission and replay require these current versions and the canonical
+URL; earlier releases need an explicit fresh acquisition. The public Parquet
+table keeps its compound identity and adds the Register's regulations.gov link
+(verbatim and typed), `action`, the correction links and `significant`; the XML
+link is available in source records and rendition rows. Read the
 [identity and field decision](../decisions.md#federal-register-identity-and-fields-version-separately)
 before changing either.
 

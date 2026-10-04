@@ -104,6 +104,25 @@ of a token is the one with the lowest (nested, revised, position), and
 carry a GovInfo `-id` suffix (`sec849-504-id915`); strip it to reach the same
 canonical copy.
 
+**Read a package or granule id back.** `AnnualCfrSelection.package_id` spells
+a volume's package id and `AnnualCfrSelection.from_package_id` reads it back
+(`None` for another package, such as `GPO-CFR-INDEX-2025`).
+`split_annual_cfr_granule_id(granule_id, package_id=...)` reads a granule id's
+tokens: edition year and title, the `part` token (letter suffixes kept:
+`part1203a`), the `sec` token as spelled and its scan key `section_token` (less
+GovInfo's `-idN`), the host section of an appendix or TOC token
+(`sec746-10-app1` attaches to `746-10` and spells part 746), and the part a
+part granule's own id names. None of them places a plain section: the scan
+does. `compound_part(chapter, heading)` reads a Title 41 part granule's
+compound part from its heading (`part60` and "2-AFFIRMATIVE ACTION PROGRAMS"
+are `60-2`; `COMPOUND_PART_TITLE`). `citation_grammar.cfr_key(title, part,
+section)` is the one key spelling (`40-60`, `40-60.1`) that the `cfr_section`
+citation rule writes and `cfr_sections.cfr_ref` joins on. These were spicy-regs'
+ten patterns until 2026-10-03; over all 322,378 live `cfr_sections` rows the
+moved grammar reproduces every edition year, title, part, section, `cfr_ref`,
+volume, scan key, host and part-granule token, and Title 41's compound parts
+(receipt `corpora/mcp-chaos-2026-10-02/round5/impl-E/cfr/`).
+
 `split_annual_cfr_section(number, part, subpart)` gives the `section` and, for
 one citable section, its printed `citation`: Title 43's subpart-numbered
 sections cite as printed while their part stays the heading's. Ranges,

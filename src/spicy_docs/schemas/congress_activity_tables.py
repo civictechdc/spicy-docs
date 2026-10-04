@@ -49,7 +49,10 @@ AMENDMENTS = table_contract(
         "latest_action_text": "Text of the publisher's latestAction entry on this amendment.",
         "sponsor_bioguide_id": "Bioguide id of the first sponsor the publisher lists.",
         "sponsor_full_name": "Full name of that sponsor, exactly as the publisher spells it.",
-        "sponsor_party": "The sponsor's party string in full, not a single letter.",
+        "sponsor_party": (
+            "The sponsor's party as the list route states it: a one-letter code (D, R, I); NULL for the House "
+            "amendments the Rules Committee sponsors, which name no party."
+        ),
         "amended_bill_id": "Natural key of the bill this amendment amends, where it amends a bill.",
         "amended_amendment_id": "Natural key of the amendment this amendment amends, where it amends one.",
         "url": "The publisher's own URL for this amendment.",
@@ -86,7 +89,11 @@ PRESS_RELEASES = table_contract(
         "description_text": "That description read as plain text, not a truncated excerpt.",
         "description_chars": "Character length of description_text.",
         "pub_date": "The item's pubDate exactly as the publisher spelled it, wrong zone abbreviation included.",
-        "pub_date_instant": "That pubDate parsed to an instant under RFC 822's fixed abbreviation table.",
+        "pub_date_instant": (
+            "That pubDate parsed to an instant under RFC 822's fixed abbreviation table.  A zone label is taken at "
+            "its word: the Senate feed stamps `EST` all year, so a summer release reads -05:00, an hour off its "
+            "clock time."
+        ),
         "author": "The item's author, which the Senate feed states as a shared mailbox.",
         "creator": "The item's dc:creator, which the House feed states as a named staffer.",
         "categories_json": "Every category the item lists, as a JSON array.",
@@ -95,7 +102,11 @@ PRESS_RELEASES = table_contract(
         "enclosure_type": "The enclosure media type, where the item states one.",
         "observed_at": "When the feed was captured; the merge prefers the larger value.",
         "bill_id": "The bill this release names, where a bill-number pattern matched.",
-        "match_rule": "Which release-matching rule fired, including unmatched.",
+        "match_rule": (
+            "Which release-matching rule fired: a rule's name where it found a bill, `unmatched` where the matching "
+            "pass ran and found none; NULL where no matching pass ran, which says nothing about whether the release "
+            "names a bill."
+        ),
         "matched_field": "Which field the mention was found in; the Senate feed can only ever match on title.",
         "matched_text": "The exact text that matched, so a false positive is readable from the row.",
     },
@@ -135,13 +146,21 @@ ROLL_CALL_VOTES = table_contract(
         "source_url": "The publisher's own URL for this roll call.",
         "question": "The question put to the chamber, as the publisher states it.",
         "result": "The stated result of the roll call.",
-        "yea": "Yea votes, from the Clerk's yea-total or the Senate's yeas.",
-        "nay": "Nay votes, from the Clerk's nay-total or the Senate's nays.",
-        "present": "Present votes, as each publisher counts them.",
-        "not_voting": "Members not voting: the Clerk's not-voting-total, or the Senate's absent, folded to one column.",
+        "yea": "Yea votes, from the Clerk's yea-total or the Senate's yeas; a blank Senate count reads 0 (see present).",
+        "nay": "Nay votes, from the Clerk's nay-total or the Senate's nays; a blank Senate count reads 0 (see present).",
+        "present": (
+            "Present votes, as each publisher counts them. A Senate count element the file leaves empty or omits "
+            "(`<present/>`) reads 0, which is what the Senate means by it: 119-senate-1-15 states 50 yeas, 50 nays "
+            "and empty present and absent, 100 positions."
+        ),
+        "not_voting": (
+            "Members not voting: the Clerk's not-voting-total, or the Senate's absent, folded to one column. A blank "
+            "Senate `<absent/>` reads 0, as for present."
+        ),
         "tallies_json": (
-            "Every count the publisher stated, under the publisher's own names, as a JSON object. "
-            "Candidate elections keep literal choice labels here and leave the four ordinary tally columns NULL."
+            "The overall totals the publisher stated, under the publisher's own names, as a JSON object; the "
+            "Clerk's totals by party are party_totals_json. Candidate elections keep literal choice labels here and "
+            "leave the four ordinary tally columns NULL."
         ),
         "member_vote_count": "How many member positions the file carried; the member_votes row count for this roll call.",
         "bill_id": (
@@ -189,6 +208,42 @@ ROLL_CALL_VOTES = table_contract(
             "Empty when a captured Clerk file states none; NULL on Senate rows, linkage-only rows and House rows "
             "captured before this column."
         ),
+        "vote_question_text": (
+            "The Senate's full question text as the file states it, the amendment and the measure named in words "
+            "(On the Amendment S.Amdt. 2360 to H.R. 1), so it names the amendment voted on even when the "
+            "amendment block is empty (119-2-180 and 119-2-182 name SA 5823 only here and in vote_title). Empty "
+            "when a captured Senate file states none; NULL on House rows, linkage-only rows and Senate rows "
+            "captured before this column."
+        ),
+        "vote_title": (
+            "The Senate's vote title as the file states it (`Amdt. No. 2360, as Amended`). Empty when a captured "
+            "Senate file states none; NULL on House rows, linkage-only rows and Senate rows captured before this "
+            "column."
+        ),
+        "majority_requirement": (
+            "The majority the Senate file states the question needed: `1/2`, `3/5` or `2/3`. Empty when a captured "
+            "Senate file states none; NULL on House rows, linkage-only rows and Senate rows captured before this "
+            "column."
+        ),
+        "modify_date": (
+            "The Senate file's own modify_date literal (`July 1, 2025,  12:57 PM`), when the publisher last changed "
+            "it; sorts as text. Empty when a captured Senate file states none; NULL on House rows, linkage-only "
+            "rows and Senate rows captured before this column."
+        ),
+        "tie_breaker_by_whom": (
+            "Who cast the tie-breaking vote, as the Senate's tie_breaker block names them "
+            "(`Vice President of the United States`): the reason a 50-50 roll call reads Agreed to. NULL when the "
+            "vote was not tied (the block is present and empty), on House rows, linkage-only rows and Senate rows "
+            "captured before this column."
+        ),
+        "tie_breaker_vote": ("The tie-breaking vote as cast (`Yea`); NULL wherever tie_breaker_by_whom is."),
+        "party_totals_json": (
+            "The Clerk's totals by party, as a JSON array in the file's order: each object the party as the Clerk "
+            "names it (Republican, Democratic, Independent; member_votes.party spells the same parties R, D and I) "
+            "and its yea-total, nay-total, present-total and not-voting-total. [] when a captured Clerk file states "
+            "none (a Speaker election). NULL on Senate rows, whose files state none; on linkage-only rows; and on "
+            "House rows captured before this column until they are read again."
+        ),
     },
 )
 
@@ -218,7 +273,11 @@ MEMBER_VOTES = table_contract(
             "the 105th's Capps and Bono (CA) and the 107th's Shuster (PA) show it as a gap inside the Congress), so "
             "the crosswalk adds vote_date, checked against each member's service dates."
         ),
-        "bioguide_id": "The voting member's bioguide id, where the publisher or the crosswalk supplies one.",
+        "bioguide_id": (
+            "The voting member's bioguide id: stated by the publisher on a House row (the Clerk's name-id, from "
+            "2003), and filled by the host's crosswalk at merge time on a Senate row, whose file states only lis_id "
+            "(members.lis_id resolves it); NULL where neither supplies one."
+        ),
         "lis_id": "The voting member's Senate LIS id, which only the Senate file carries.",
         "member_name": "The member's name exactly as the roll-call source spells it.",
         "party": "The member's party as the roll-call source states it.",
@@ -404,6 +463,14 @@ def shape_roll_call_vote(
     """
     tally_kind = getattr(vote, "tally_kind", None)
     counts = {} if tally_kind == "candidates" else folded_tally(tally)
+    publisher = getattr(vote, "publisher", None)
+    # Only a captured record of that chamber's file carries the chamber's own fields: a VoteKey (linkage-only row)
+    # and the other chamber's record both read None, which the contract documents as NULL.
+    clerk, senate = publisher == "clerk", publisher == "senate-lis"
+    tie_breaker = getattr(vote, "tie_breaker", None) if senate else None
+
+    def senate_field(name: str) -> str | None:
+        return (getattr(vote, name, None) or "") if senate else None
 
     def related_objects(plural: str, singular: str, fields: tuple[str, ...]) -> str | None:
         if not hasattr(vote, plural) and not hasattr(vote, singular):
@@ -461,9 +528,20 @@ def shape_roll_call_vote(
         "documents_json": documents_json,
         "amendments_json": amendments_json,
         "vote_day": getattr(vote, "day", None) if vote_date in (None, getattr(vote, "date", None)) else None,
-        "legis_num": (getattr(vote, "legis_num", None) or "") if getattr(vote, "publisher", None) == "clerk" else None,
+        "legis_num": (getattr(vote, "legis_num", None) or "") if clerk else None,
         "clerk_body_element": _clerk_body_element(vote),
-        "vote_desc": (getattr(vote, "vote_desc", None) or "") if getattr(vote, "publisher", None) == "clerk" else None,
+        "vote_desc": (getattr(vote, "vote_desc", None) or "") if clerk else None,
+        "vote_question_text": senate_field("vote_question_text"),
+        "vote_title": senate_field("vote_title"),
+        "majority_requirement": senate_field("majority_requirement"),
+        "modify_date": senate_field("modify_date"),
+        "tie_breaker_by_whom": text(None if tie_breaker is None else tie_breaker.by_whom),
+        "tie_breaker_vote": text(None if tie_breaker is None else tie_breaker.tie_breaker_vote),
+        "party_totals_json": (
+            json_column([{"party": total.party, **total.counts} for total in getattr(vote, "party_totals", ())])
+            if clerk
+            else None
+        ),
     }
 
 

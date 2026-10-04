@@ -13,12 +13,14 @@ called, so no member-level vote ever reached its database).
 from __future__ import annotations
 
 import hashlib
+import re
 from collections import Counter
 from pathlib import Path
 
 import httpx
 import pytest
 
+from spicy_docs.sources.congress import votes
 from spicy_docs.sources.congress.votes import (
     CLERK_URL_RE,
     CLERK_VACATED,
@@ -27,6 +29,7 @@ from spicy_docs.sources.congress.votes import (
     FIRST_NAME_ID_CONGRESS,
     MAX_VOTE_BYTES,
     SENATE_URL_RE,
+    ClerkRollNotServedError,
     ClerkVoteIndex,
     RollCallVote,
     SenateVoteMenu,
@@ -39,15 +42,12 @@ from spicy_docs.sources.congress.votes import (
     VoteRefusedError,
     VoteSourceError,
     VoteUnavailableError,
-    assemble_clerk_vote_index,
     clerk_url,
-    clerk_vote_index_url,
     locator_from_index_entry,
     locator_from_menu_entry,
     locator_from_recorded_vote_url,
     normalize_vote,
     parse_clerk_vote,
-    parse_clerk_vote_index,
     parse_senate_vote,
     parse_senate_vote_menu,
     senate_url,
@@ -61,8 +61,8 @@ FIXTURES = Path(__file__).parent / "fixtures" / "congress_votes"
 CLERK_FIXTURE = (FIXTURES / "clerk-roll240.xml").read_bytes()
 SENATE_FIXTURE = (FIXTURES / "senate-vote-119-1-00001.xml").read_bytes()
 SENATE_MENU_FIXTURE = (FIXTURES / "senate-vote-menu-119-1.xml").read_bytes()
-#: The Clerk's complete 116th-Congress, 2nd-session index: ``index.asp`` and the three pages it links.
-CLERK_INDEX_PAGES = {path.name: path.read_bytes() for path in sorted((FIXTURES / "clerk-index-2020").glob("*.asp"))}
+#: The Clerk's answer for a roll it does not serve, as captured for roll315.xml of 2026 (README provenance).
+CLERK_NOT_SERVED_FIXTURE = (FIXTURES / "clerk-2026-roll315-not-served.xml").read_bytes()
 
 LEGISLATORS_FIXTURE = Path(__file__).parent / "fixtures" / "legislators" / "legislators-current-excerpt.json"
 CURRENT_LEGISLATORS = parse_legislators(LEGISLATORS_FIXTURE.read_bytes(), max_bytes=DEFAULT_MAX_BYTES)
@@ -888,107 +888,58 @@ def test_locator_from_menu_entry_requires_the_right_types():
         locator_from_menu_entry(menu, "not-an-entry")  # type: ignore[arg-type]
 
 
-# --- the Clerk's EVS session index ------------------------------------------------------------------------
-
-CLERK_INDEX_ROW = (
-    '<TR><TD><A HREF="http://clerk.house.gov/cgi-bin/vote.asp?year=2020&rollnumber={roll}">{printed}</A></TD>'
-    "<TD>28-Dec</TD><TD>H R 6395</TD><TD>On Passage</TD><TD>P</TD><TD>An Act</TD></TR>"
-)
+# --- the Clerk's not-served envelope -----------------------------------------------------------------------
 
 
-def clerk_index_page(*rows: str, heading: str = "116<SUP>th</SUP> Congress - 2<SUP>nd</SUP> Session (2020)", links=()):
-    """A minimal EVS index page in the measured layout: one heading, a header row, the given rows and links."""
+def clerk_not_served(roll: int) -> bytes:
+    """The envelope the Clerk answers for an unserved roll file, naming the file requested (zero-padded to three)."""
+    return f'<xml>Error sanitizing file "roll{roll:03d}.xml". Please try again.</xml>'.encode()
+
+
+def clerk_roll(congress: int, session: int, roll: int) -> bytes:
+    """``CLERK_MINIMAL`` restated as the given roll of the given session, so a probe proves each identity it reads."""
+    ordinal = {1: "1st", 2: "2nd"}[session]
     return (
-        f"<HTML><BODY><H2>U.S. House of Representatives Roll Call Votes<BR>{heading}</H2>"
-        "<TABLE><TR><TH>Roll</TH><TH>Date</TH><TH>Issue</TH><TH>Question</TH><TH>Result</TH><TH>Title</TH></TR>"
-        + "".join(rows)
-        + "</TABLE>"
-        + "".join(f'<A HREF="{link}">Roll Calls</A>' for link in links)
-        + "</BODY></HTML>"
-    ).encode()
+        CLERK_MINIMAL.replace(b"<congress>119</congress>", f"<congress>{congress}</congress>".encode())
+        .replace(b"<session>1st</session>", f"<session>{ordinal}</session>".encode())
+        .replace(b"<rollcall-num>1</rollcall-num>", f"<rollcall-num>{roll}</rollcall-num>".encode())
+    )
 
 
-def _fixture_index_pages():
-    first = parse_clerk_vote_index(CLERK_INDEX_PAGES["index.asp"], congress=116, session=2)
-    return [first, *(parse_clerk_vote_index(CLERK_INDEX_PAGES[name], congress=116, session=2) for name in first.pages)]
+def test_the_captured_not_served_envelope_is_the_one_this_helper_builds():
+    """The fixture is the publisher's exact answer for roll315.xml of 2026; the helper reproduces it byte for byte."""
+    assert hashlib.sha256(CLERK_NOT_SERVED_FIXTURE).hexdigest().startswith("6ac9298d6cd017c7")
+    assert clerk_not_served(315) == CLERK_NOT_SERVED_FIXTURE
 
 
-def test_the_clerk_index_fixture_digests_match_the_readme():
-    """The four pages are the publisher's exact bytes (CRLF kept by .gitattributes), as the README records."""
-    digests = {name: hashlib.sha256(body).hexdigest()[:16] for name, body in CLERK_INDEX_PAGES.items()}
-    assert digests == {
-        "ROLL_000.asp": "ec0ee3c6164fbc42",
-        "ROLL_100.asp": "851c3d2a5068536d",
-        "ROLL_200.asp": "18b887e630f79d15",
-        "index.asp": "2a3e69d3ba53d0d4",
-    }
-
-
-def test_the_clerk_index_fixture_is_the_complete_second_session_of_the_116th():
-    """index.asp links three pages; together they list rolls 1..253, newest first, every cell as spelled."""
-    pages = _fixture_index_pages()
-    assert pages[0].pages == ("ROLL_200.asp", "ROLL_100.asp", "ROLL_000.asp")
-    assert [len(page.votes) for page in pages] == [5, 54, 100, 99]
-    index = assemble_clerk_vote_index(pages)
-    assert isinstance(index, ClerkVoteIndex)
-    assert (index.congress, index.session, index.year) == (116, 2, 2020)
-    assert [vote.roll_number for vote in index.votes] == list(range(253, 0, -1))
-    newest = index.votes[0]
-    assert (newest.vote_date, newest.issue, newest.result) == ("28-Dec", "H R 6395", "P")
-    assert newest.question == "On Passage, Objections of the President to the Contrary Notwithstanding"
-    assert newest.title == "William M. (Mac) Thornberry National Defense Authorization Act"
-    assert locator_from_index_entry(index, newest).url() == "https://clerk.house.gov/evs/2020/roll253.xml"
-
-
-def test_a_clerk_index_missing_a_page_is_refused_not_published_short():
-    """Without ROLL_100.asp the rolls stop being consecutive; the assembly refuses rather than drop them."""
-    pages = [page for page in _fixture_index_pages() if not any(100 <= v.roll_number < 200 for v in page.votes)]
-    with pytest.raises(VoteSourceError, match="without 100 of them \\(first 100\\)"):
-        assemble_clerk_vote_index(pages)
-
-
-def test_a_clerk_index_page_for_another_session_is_an_identity_refusal():
-    """The page's own heading is proven against the requested congress and session."""
-    with pytest.raises(VoteMenuIdentityError, match="Clerk EVS vote index fetched for congress=116 session=1"):
-        parse_clerk_vote_index(CLERK_INDEX_PAGES["index.asp"], congress=116, session=1)
+def test_the_not_served_envelope_is_read_by_content_as_an_unavailable_roll():
+    """The envelope for the requested roll is ``ClerkRollNotServedError``, an unavailable vote, never a malformed one."""
+    with pytest.raises(ClerkRollNotServedError) as raised:
+        parse_clerk_vote(CLERK_NOT_SERVED_FIXTURE, VoteLocator("house", 119, 2, 315))
+    assert isinstance(raised.value, VoteUnavailableError)
+    assert raised.value.statement == 'Error sanitizing file "roll315.xml". Please try again.'
+    assert raised.value.locator == VoteLocator("house", 119, 2, 315)
 
 
 @pytest.mark.parametrize(
-    "body,message",
+    "body",
     [
-        (clerk_index_page(), "lists no roll calls"),
-        (clerk_index_page(CLERK_INDEX_ROW.format(roll=1, printed=1), heading="Roll Call Votes"), "0 congress/session"),
-        (clerk_index_page(heading="116th Congress - 2nd Session (2021)", links=("ROLL_000.asp",)), "states the year"),
-        (clerk_index_page(CLERK_INDEX_ROW.format(roll=1, printed=1).replace("<TD>P</TD>", "")), "5 cells"),
-        (clerk_index_page(CLERK_INDEX_ROW.format(roll=1, printed=2)), "does not link its own"),
-        (
-            clerk_index_page(CLERK_INDEX_ROW.format(roll=1, printed=1).replace("year=2020", "year=2019")),
-            "does not link",
-        ),
-        (clerk_index_page(CLERK_INDEX_ROW.format(roll=1, printed=1).replace("28-Dec", "")), "states no date"),
+        b'\n  <xml>Error sanitizing file "roll315.xml".\n Please try again.</xml>\n',
+        b"<xml>The service is unavailable.</xml>",
+        b'<?xml version="1.0"?><xml/>',
     ],
 )
-def test_clerk_index_shape_refusals_name_the_failed_check(body, message):
-    """Each measured invariant refuses on its own: heading, year, six cells, own link, date, nonempty page."""
-    with pytest.raises(VoteSourceError, match=message):
-        parse_clerk_vote_index(body, congress=116, session=2)
+def test_an_xml_envelope_is_not_served_whatever_its_wording_or_length(body):
+    """Classified by its root, not its 65 bytes: a re-spaced or reworded ``<xml>`` envelope is still no roll file."""
+    with pytest.raises(ClerkRollNotServedError):
+        parse_clerk_vote(body, VoteLocator("house", 119, 2, 315))
 
 
-def test_a_minimal_clerk_index_page_parses_with_empty_cells_as_none():
-    """Measured empty cells (title, issue, question, result) read as None; the page's links are kept in order."""
-    row = CLERK_INDEX_ROW.format(roll=7, printed=7).replace("<TD>An Act</TD>", "<TD></TD>")
-    page = parse_clerk_vote_index(clerk_index_page(row, links=("ROLL_000.asp",)), congress=116, session=2)
-    assert page.pages == ("ROLL_000.asp",)
-    assert page.votes[0].roll_number == 7 and page.votes[0].title is None
-
-
-def test_clerk_vote_index_url_builds_only_the_index_and_its_page_names():
-    """The session's year comes from the fixed calendar; only index.asp and ROLL_<hundreds>.asp are built."""
-    assert clerk_vote_index_url(116, 2) == "https://clerk.house.gov/evs/2020/index.asp"
-    assert clerk_vote_index_url(110, 1, "ROLL_1100.asp") == "https://clerk.house.gov/evs/2007/ROLL_1100.asp"
-    for page in ("../index.asp", "ROLL_1.asp", "roll001.xml"):
-        with pytest.raises(VoteSourceError, match="not a Clerk EVS index page"):
-            clerk_vote_index_url(116, 2, page)
+def test_an_envelope_naming_another_roll_is_an_identity_refusal():
+    """The envelope names its file; one for roll 316 answering a request for 315 proves nothing about 315."""
+    with pytest.raises(VoteIdentityError, match="roll=315 states a different identity.*roll=316") as raised:
+        parse_clerk_vote(clerk_not_served(316), VoteLocator("house", 119, 2, 315))
+    assert not isinstance(raised.value, VoteUnavailableError)
 
 
 # --- acquisition, mocked ----------------------------------------------------------------------------------
@@ -1079,26 +1030,138 @@ def test_list_senate_votes_refusal_on_a_keyless_route_is_named_not_a_credential_
     assert raised.value.refused_response.response_bytes == body
 
 
-def test_list_house_votes_reads_the_index_and_every_page_it_links_keyless():
-    """Four keyless requests, index first then the linked pages in the publisher's order, one assembled index."""
-    names = ("index.asp", "ROLL_200.asp", "ROLL_100.asp", "ROLL_000.asp")
-    transport = Transport(*(response(CLERK_INDEX_PAGES[name], content_type="text/html") for name in names))
+XML = "application/xml; charset=UTF-8"
+
+
+class ClerkSession(httpx.MockTransport):
+    """The Clerk as answered on 2026-10-03: every EVS index page 404, a served roll its file, any other the envelope.
+
+    ``answers`` overrides one roll's response, for a 404 or an envelope naming another file.
+    """
+
+    def __init__(self, congress: int, session: int, served, answers=None):
+        self.congress, self.session, self.served = congress, session, set(served)
+        self.answers = dict(answers or {})
+        self.calls = []
+        super().__init__(self.handle)
+
+    def handle(self, request):
+        self.calls.append(request)
+        match = CLERK_URL_RE.fullmatch(str(request.url))
+        if match is None:
+            return response(b"<html>Page Not Found</html>", 404, content_type="text/html; charset=utf-8")
+        roll = int(match["roll"])
+        if roll in self.answers:
+            return self.answers[roll]
+        if roll in self.served:
+            return response(clerk_roll(self.congress, self.session, roll), content_type=XML)
+        return response(clerk_not_served(roll), content_type=XML)
+
+    def rolls(self):
+        return [int(CLERK_URL_RE.fullmatch(str(call.url))["roll"]) for call in self.calls]
+
+
+def listed(result):
+    return [entry.roll_number for entry in result.index.votes]
+
+
+def test_list_house_votes_needs_no_index_page():
+    """With every index page 404 (the Clerk since 2026-10-02), a session lists 1..N from its roll files alone."""
+    transport = ClerkSession(119, 2, served=range(1, 315))
     with VoteAcquirer(budget=BUDGET, transport=transport) as source:
-        result = source.list_house_votes(116, 2)
-    assert [str(call.url) for call in transport.calls] == [clerk_vote_index_url(116, 2, name) for name in names]
-    assert [capture.body for capture in result.captures] == [CLERK_INDEX_PAGES[name] for name in names]
-    assert result.request_count == 4 and result.budget == BUDGET
-    assert len(result.index.votes) == 253
+        result = source.list_house_votes(119, 2)
+    assert listed(result) == list(range(314, 0, -1))
+    assert isinstance(result.index, ClerkVoteIndex)
+    assert (result.index.congress, result.index.session, result.index.year) == (119, 2, 2026)
+    newest = locator_from_index_entry(result.index, result.index.votes[0])
+    assert newest.url() == "https://clerk.house.gov/evs/2026/roll314.xml"
+    assert transport.rolls() == list(range(1, 318)), "1..314 served, then the closing run of three"
+    assert result.request_count == len(result.captures) == 317
+    assert result.captures[-1].body == clerk_not_served(317)
     assert "x-api-key" not in transport.calls[0].headers
 
 
-def test_list_house_votes_identity_refusal_retains_the_fetched_bytes_as_evidence():
-    """A real index fetched for the wrong session refuses on its first page, with the bytes attached."""
-    transport = Transport(response(CLERK_INDEX_PAGES["index.asp"], content_type="text/html"))
-    with VoteAcquirer(budget=BUDGET, transport=transport) as source, pytest.raises(VoteSourceError) as raised:
-        source.list_house_votes(117, 2)
-    assert raised.value.capture.body == CLERK_INDEX_PAGES["index.asp"]
-    assert len(transport.calls) == 1
+def test_list_house_votes_starts_at_the_roll_the_caller_holds():
+    """A caller holding through roll 312 pays one re-read, the two new rolls and the closing run: six requests."""
+    transport = ClerkSession(119, 2, served=range(1, 315))
+    with VoteAcquirer(budget=BUDGET, transport=transport) as source:
+        result = source.list_house_votes(119, 2, start_roll=312)
+    assert transport.rolls() == [312, 313, 314, 315, 316, 317]
+    assert listed(result) == list(range(314, 0, -1))
+
+
+@pytest.mark.parametrize("unserved", [{200}, {200, 201}])
+def test_unserved_rolls_between_served_ones_never_truncate_the_session(unserved):
+    """One or two unserved rolls mid-session (late dissemination) stay listed; their own reads are retried later."""
+    transport = ClerkSession(119, 2, served=set(range(1, 315)) - unserved)
+    with VoteAcquirer(budget=BUDGET, transport=transport) as source:
+        result = source.list_house_votes(119, 2, start_roll=198)
+    assert listed(result) == list(range(314, 0, -1))
+
+
+def test_three_unserved_rolls_in_a_row_end_the_walk():
+    """The closing run is three: a gap that long reads as the session's end, and the next walk finds what follows."""
+    transport = ClerkSession(119, 2, served=set(range(1, 315)) - {200, 201, 202})
+    with VoteAcquirer(budget=BUDGET, transport=transport) as source:
+        result = source.list_house_votes(119, 2, start_roll=198)
+    assert transport.rolls() == [198, 199, 200, 201, 202]
+    assert listed(result)[0] == 199
+
+
+@pytest.mark.parametrize("start_roll", [1, 312])
+def test_a_session_serving_nothing_from_the_first_probe_refuses_rather_than_reading_empty(start_roll):
+    """Roll 1 unserved (a session not yet voting) or the caller's held roll unserved refuses after one request."""
+    transport = ClerkSession(119, 2, served=())
+    with VoteAcquirer(budget=BUDGET, transport=transport) as source, pytest.raises(ClerkRollNotServedError) as raised:
+        source.list_house_votes(119, 2, start_roll=start_roll)
+    assert transport.rolls() == [start_roll]
+    assert raised.value.capture.body == clerk_not_served(start_roll)
+
+
+@pytest.mark.parametrize(
+    "answer,error",
+    [
+        (response(b"gone", 404, content_type="text/html"), VoteUnavailableError),
+        (response(clerk_not_served(9), content_type=XML), VoteIdentityError),
+    ],
+)
+def test_any_other_failure_mid_walk_propagates(answer, error):
+    """A 404 or an envelope naming another file is not the session's end: the walk refuses on it."""
+    transport = ClerkSession(119, 2, served=range(1, 315), answers={5: answer})
+    with VoteAcquirer(budget=BUDGET, transport=transport) as source, pytest.raises(error) as raised:
+        source.list_house_votes(119, 2)
+    assert not isinstance(raised.value, ClerkRollNotServedError)
+    assert transport.rolls() == [1, 2, 3, 4, 5]
+
+
+def test_a_walk_past_the_session_cap_refuses(monkeypatch):
+    """The walk is bounded: a session still served past ``CLERK_SESSION_ROLL_CAP`` refuses instead of probing on."""
+    monkeypatch.setattr(votes, "CLERK_SESSION_ROLL_CAP", 5)
+    transport = ClerkSession(119, 2, served=range(1, 100))
+    with (
+        VoteAcquirer(budget=BUDGET, transport=transport) as source,
+        pytest.raises(VoteSourceError, match="past roll 5"),
+    ):
+        source.list_house_votes(119, 2)
+    assert transport.rolls() == [1, 2, 3, 4, 5]
+
+
+@pytest.mark.parametrize("start_roll", [0, -1, True, "1"])
+def test_start_roll_must_be_a_positive_roll_number(start_roll):
+    """``start_roll`` is a roll number; nothing is requested for anything else."""
+    transport = ClerkSession(119, 2, served=range(1, 315))
+    with VoteAcquirer(budget=BUDGET, transport=transport) as source, pytest.raises(ValueError):
+        source.list_house_votes(119, 2, start_roll=start_roll)  # type: ignore[arg-type]
+    assert transport.calls == []
+
+
+def test_acquire_on_the_not_served_envelope_retains_its_capture():
+    """The acquirer attaches the envelope's bytes as it does to every refusal, so a caller can journal the answer."""
+    transport = Transport(response(CLERK_NOT_SERVED_FIXTURE, content_type=XML))
+    with VoteAcquirer(budget=BUDGET, transport=transport) as source, pytest.raises(ClerkRollNotServedError) as raised:
+        source.acquire(VoteLocator("house", 119, 2, 315))
+    assert raised.value.capture.body == CLERK_NOT_SERVED_FIXTURE
+    assert raised.value.vote_acquisition["chamber"] == "house"
 
 
 @pytest.mark.parametrize(
@@ -1193,12 +1256,25 @@ def test_live_senate_vote_meets_the_2026_09_18_measured_floor():
 
 
 @pytest.mark.integration
-def test_live_clerk_vote_index_still_lists_the_closed_second_session_of_the_116th():
-    """The 116th Congress's 2nd session is closed: 253 rolls on 2026-09-26 (README provenance), and forever."""
+def test_live_closed_house_session_lists_its_253_rolls_from_the_roll_files():
+    """The 116th Congress's 2nd session is closed at 253 rolls (the retired index's count, 2026-09-26), forever."""
     budget = VoteBudget(2, DEFAULT_MAX_BYTES, 30, 1.0)
     with VoteAcquirer(budget=budget) as source:
-        result = source.list_house_votes(116, 2)
-    assert len(result.index.votes) == 253 and len(result.captures) == 4
+        result = source.list_house_votes(116, 2, start_roll=250)
+    assert listed(result) == list(range(253, 0, -1))
+    assert len(result.captures) == 7, "250-253 served, then 254-256 not served"
+
+
+@pytest.mark.integration
+def test_live_house_session_listing_matches_the_clerks_own_vote_list():
+    """The 119th's 1st session lists 362 rolls, and the Clerk's /Votes/MemberVotes page, another route, agrees."""
+    budget = VoteBudget(2, DEFAULT_MAX_BYTES, 30, 1.0)
+    with VoteAcquirer(budget=budget) as source:
+        result = source.list_house_votes(119, 1, start_roll=360)
+    page = httpx.get("https://clerk.house.gov/Votes/MemberVotes?CongressNum=119&Session=1st", timeout=30)
+    page.raise_for_status()
+    newest_on_page = max(int(roll) for roll in re.findall(r"/Votes/2025(\d{3,})", page.text))
+    assert listed(result)[0] == newest_on_page == 362
 
 
 @pytest.mark.integration
@@ -1212,3 +1288,12 @@ def test_live_senate_vote_menu_meets_the_2026_09_19_measured_floor():
     assert result.menu.votes[-1].vote_number == 1  # the oldest listed vote never changes
     assert result.capture.sha256.startswith("sha256:")
     assert result.request_count == 1
+
+
+def test_the_tally_columns_say_a_blank_senate_count_reads_zero():
+    """Round 5 (DRY B4): the `_optional_int` rule belongs in the contract text of the columns it fills."""
+    from spicy_docs.schemas.congress_activity_tables import ROLL_CALL_VOTES
+
+    for column in ("yea", "nay", "present", "not_voting"):
+        assert "reads 0" in ROLL_CALL_VOTES.descriptions[column], column
+    assert "`<present/>`" in ROLL_CALL_VOTES.descriptions["present"]

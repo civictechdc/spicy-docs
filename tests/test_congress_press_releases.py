@@ -445,3 +445,14 @@ def test_live_senate_feed_meets_the_2026_09_19_measured_floor():
     assert len(result.channel.releases) >= 1
     assert result.capture.sha256.startswith("sha256:")
     assert result.request_count == 1
+
+
+def test_match_rule_names_every_rule_literal_and_what_null_means() -> None:
+    """Round 5: NULL is "no matching pass ran", not "names no bill", which `unmatched` says."""
+    from spicy_docs.interpretation.release_matching import RELEASE_MATCH_RULES
+    from spicy_docs.schemas.congress_activity_tables import PRESS_RELEASES
+
+    prose = PRESS_RELEASES.descriptions["match_rule"]
+    assert "`unmatched`" in prose and "unmatched" in RELEASE_MATCH_RULES
+    assert "NULL where no matching pass ran" in prose
+    assert "`EST` all year" in PRESS_RELEASES.descriptions["pub_date_instant"]

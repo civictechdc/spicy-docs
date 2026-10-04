@@ -713,6 +713,31 @@ class PackageModsIdentity:
     #: (CHRG-117shrg56721 states eleven), and which bill was heard on which
     #: day is not stated, so none is paired with a bill.
     held_dates: tuple[str, ...] = ()
+    #: Every nonempty ``<eventId>`` the record states: the committee-meeting
+    #: event id Congress.gov's ``committee-meeting`` route keys on. Read from
+    #: the root's extension and then each constituent's (``_stated_records``),
+    #: in document order, repetitions kept: a hearing published as several
+    #: granules states its facts only in them, the transcript and each
+    #: addendum alike (CHRG-118shrg63051 states ``336227`` twice).
+    event_ids: tuple[str, ...] = ()
+    #: Every nonempty ``<witness>`` the record states, verbatim -- one string
+    #: per witness, name, position and organization as GPO wrote them (``Curtis
+    #: Legeyt, President and CEO, National Association of Broadcasters``; a
+    #: Senate record may state ``Abbate, Julie``) -- read the way ``event_ids``
+    #: is. Empty where the record states none: MODS has no element for "no
+    #: witnesses", so emptiness here is silence, never a stated empty list.
+    witnesses: tuple[str, ...] = ()
+    #: Every ``<congCommittee>``'s ``<subCommittee><name type="parsed">``,
+    #: read the way ``event_ids`` is: the subcommittee GPO says held the
+    #: hearing, which is what tells two same-day meetings of one committee
+    #: apart (CHRG-118hhrg63377's Communications and Technology, against the
+    #: Oversight and Investigations meeting both publishers pair it with).
+    subcommittees: tuple[str, ...] = ()
+    #: Every ``<congCommittee>``'s ``authorityId``, as stated, read the way
+    #: ``event_ids`` is: ``committees`` reads the root alone, and 15 of the
+    #: 185 retained CHRG MODS (2026-10-03) state their committee only in the
+    #: granules (CHRG-118shrg63051's ``ssju00``, once in each).
+    committee_codes: tuple[str, ...] = ()
     #: The part 1 (``CRPT-119hrpt811-pt1``) the root states in place of the
     #: package's own stem, or ``None``. A granule of this package, never a
     #: package id: ``offered_formats`` were proved at its stem, which is where
@@ -733,6 +758,20 @@ class PackageModsIdentity:
     def primary_bill(self) -> ModsBill | None:
         """The ``<bill>`` this document's root states it is chiefly about, or ``None``."""
         return _primary_bill(self.bills)
+
+    @property
+    def first_held_date(self) -> str | None:
+        """The first ``<heldDate>`` stated, the date of the package itself; ``held_date`` is the date of one event.
+
+        Two rules on one list, for two questions. ``held_date`` is NULL on a
+        compiled volume because a caller pairs it with each bill the volume
+        covers, and its first date was once published as the date of every one
+        (``_one_held_date``). A transcript row pairs it with nothing: it dates
+        the package, as GovInfo's own ``dateIssued`` does (equal to this on 185
+        of 185 retained CHRG MODS, 2026-10-03), and a compiled volume's row
+        then reads as when its series began, not as each session's date.
+        """
+        return next(iter(self.held_dates), None)
 
 
 def _mods_committees(root: ModsRecord) -> tuple[ModsCommittee, ...]:
@@ -861,9 +900,34 @@ def _mods_fiscal_year(root: ModsRecord) -> str | None:
     )
 
 
-def _mods_held_dates(root: ModsRecord) -> tuple[str, ...]:
-    """Every nonempty ``<heldDate>`` the root extension states, in document order, repetitions kept."""
-    return tuple(text for element in root.fields("extension", "heldDate") if (text := element.text.strip()))
+def _stated_records(parsed: GovInfoModsPackage) -> tuple[ModsRecord, ...]:
+    """The root and then each constituent, in document order: every record a package MODS states about itself.
+
+    A hearing published as one granule states its ``eventId`` and ``witness``
+    in the root's own extension; one published as a transcript and addenda
+    states them only in the constituents (11 of the 185 retained CHRG MODS,
+    2026-10-03, among them CHRG-118shrg63051), so reading the root alone would
+    publish the publisher's silence where it spoke.
+    """
+    return (parsed.package, *parsed.constituents)
+
+
+def _stated_texts(
+    records: tuple[ModsRecord, ...], *path: str, name_type: str | None = None, attribute: str | None = None
+) -> tuple[str, ...]:
+    """Every nonempty text at ``extension/<path>`` across ``records``, in document order, repetitions kept.
+
+    ``name_type`` keeps only elements whose ``type`` attribute is that value
+    (a ``<name type="parsed">``); ``attribute`` reads that attribute's value
+    in place of the element's text (a ``<congCommittee authorityId="...">``).
+    """
+    return tuple(
+        text
+        for record in records
+        for element in record.fields("extension", *path)
+        if (name_type is None or element.attribute("type") == name_type)
+        and (text := (element.text if attribute is None else element.attribute(attribute) or "").strip())
+    )
 
 
 def _one_held_date(dates: tuple[str, ...]) -> str | None:
@@ -1336,7 +1400,9 @@ def validate_package_mods(
     locators = {package_body_locator(identity, name, part_id=part_id): name for name in PACKAGE_BODY_FORMATS}
     offered, moved, other = _read_offered_renditions(root, locators, identity)
     bills = _mods_bills(root)
-    held_dates = _mods_held_dates(root)
+    # Root only: all 185 retained CHRG MODS state heldDate there and no constituent states one (2026-10-03).
+    held_dates = _stated_texts((root,), "heldDate")
+    records = _stated_records(parsed)
     root_part = ReportPart(
         identity, part_id or identity.package_id, _part_number(identity, part_id), offered, moved, other, bills
     )
@@ -1360,6 +1426,10 @@ def validate_package_mods(
         fiscal_year=_mods_fiscal_year(root),
         held_date=_one_held_date(held_dates),
         held_dates=held_dates,
+        event_ids=_stated_texts(records, "eventId"),
+        witnesses=_stated_texts(records, "witness"),
+        subcommittees=_stated_texts(records, "congCommittee", "subCommittee", "name", name_type="parsed"),
+        committee_codes=_stated_texts(records, "congCommittee", attribute="authorityId"),
         part_id=part_id,
         parts=_report_parts(parsed, identity, root_part),
     )

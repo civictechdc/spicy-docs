@@ -15,6 +15,7 @@ summarizer declined or the model's own reader refused each becomes a named
 from __future__ import annotations
 
 import hashlib
+from collections import Counter
 from collections.abc import Callable, Collection, Iterable, Iterator, Mapping, Sequence
 from dataclasses import dataclass, replace
 from datetime import UTC, datetime
@@ -50,6 +51,7 @@ from spicy_docs.schemas.bill_model_tables import (
 )
 from spicy_docs.schemas.bill_tables import (
     BILL_ACTIONS,
+    BILL_COMMITTEE_ACTIVITIES,
     BILL_COMMITTEES,
     BILL_COSPONSORS,
     BILL_PUBLISHER_SUMMARIES,
@@ -58,6 +60,7 @@ from spicy_docs.schemas.bill_tables import (
     shape_bill,
     shape_bill_action,
     shape_bill_committee,
+    shape_bill_committee_activity,
     shape_bill_cosponsor,
     shape_bill_publisher_summary,
 )
@@ -71,11 +74,13 @@ from spicy_docs.schemas.cost_estimate_tables import (
     BILLSTATUS_BULK,
     CBO_COST_ESTIMATES,
     CBO_FEED,
+    CBO_FEED_ITEMS,
     FOUND_BY_BILLSTATUS,
     PUBLICATION_ID_RULE,
     fold_cbo_cost_estimates,
     publication_id,
     shape_cbo_cost_estimate,
+    shape_cbo_feed_item,
 )
 from spicy_docs.schemas.tables import Row, TableContract, TableContractError, bill_id, joined
 from spicy_docs.sources.cbo import (
@@ -84,6 +89,7 @@ from spicy_docs.sources.cbo import (
     CboSourceError,
     LawBills,
     cbo_feed_bills,
+    cbo_per_congress_feed_locator,
     feed_item_pub_date,
     law_bill,
     title_citation,
@@ -255,9 +261,11 @@ class BillFamilyTables:
     bills: tuple[Row, ...] = ()
     bill_actions: tuple[Row, ...] = ()
     bill_committees: tuple[Row, ...] = ()
+    bill_committee_activities: tuple[Row, ...] = ()
     bill_publisher_summaries: tuple[Row, ...] = ()
     bill_cosponsors: tuple[Row, ...] = ()
     cbo_cost_estimates: tuple[Row, ...] = ()
+    cbo_feed_items: tuple[Row, ...] = ()
     bill_versions: tuple[Row, ...] = ()
     bill_sections: tuple[Row, ...] = ()
     section_diffs: tuple[Row, ...] = ()
@@ -539,7 +547,7 @@ def build_bill_family(
     )
 
     # 2. The three bill-level findings, each carrying its own provenance.
-    stage = bill_stage.infer_stage(status.actions, newest_first=True)
+    stage = bill_stage.infer_stage(status.actions, newest_first=True, bill_type=identity.bill_type)
     signing = bill_stage.signed_date(status)
     money = money_bills.classify_money_bill(
         title=status.title,
@@ -574,11 +582,14 @@ def build_bill_family(
                 action,
                 action_index=index,
                 is_latest=index == latest,
-                stage=bill_stage.infer_stage_from_action(action),
+                stage=bill_stage.infer_stage_from_action(action, bill_type=identity.bill_type),
             ),
         )
 
     committees: list[Row] = []
+    activities: list[Row] = []
+    # Exact repeats are counted, not dropped: the publisher lists some referrals twice at one instant.
+    repeats: Counter[tuple[str, str, str]] = Counter()
     for committee, parent in _walk_committees(status.committees):
         admit(
             BILL_COMMITTEES,
@@ -593,6 +604,23 @@ def build_bill_family(
                 referral_signal=_referral_signal(committee.system_code),
             ),
         )
+        for activity in committee.activities:
+            spelled = (committee.system_code or "", activity.name or "", activity.date or "")
+            repeats[spelled] += 1
+            admit(
+                BILL_COMMITTEE_ACTIVITIES,
+                activities,
+                (key, *spelled, str(repeats[spelled])),
+                partial(
+                    shape_bill_committee_activity,
+                    identity,
+                    committee,
+                    activity,
+                    occurrence=repeats[spelled],
+                    parent_system_code=parent,
+                    update_date=status.update_date,
+                ),
+            )
 
     publisher_summaries: list[Row] = []
     for summary in status.summaries:
@@ -648,6 +676,7 @@ def build_bill_family(
         bills=tuple(bills),
         bill_actions=tuple(actions),
         bill_committees=tuple(committees),
+        bill_committee_activities=tuple(activities),
         bill_publisher_summaries=tuple(publisher_summaries),
         bill_cosponsors=tuple(cosponsors),
         cbo_cost_estimates=tuple(estimates),
@@ -733,7 +762,7 @@ def build_cbo_feed_cost_estimates(
     report_citations: Mapping[BillIdentity, Sequence[str]] | None = None,
     law_bills: LawBills | None = None,
 ) -> BillFamilyTables:
-    """``cbo_cost_estimates`` rows for every bill one Congress's CBO feed names, and what it refused.
+    """``cbo_cost_estimates`` rows for every bill one Congress's CBO feed names, its ``cbo_feed_items``, and what it refused.
 
     The feed route, ``source`` ``cbo_feed``, for every Congress, through the
     same fold, refusals and shaper as :func:`build_bill_family`'s; a host
@@ -748,8 +777,10 @@ def build_cbo_feed_cost_estimates(
     whose ``Date`` names no instant, is a named refusal.  ``law_bills``, the
     host's map from a public law to its bill, lets a title leading with a law
     name that bill: in ``title_bill_id`` on every row, and as the bill of a
-    blank item titled only by the law (``found_by`` ``title_law``).  Linear in
-    the items.
+    blank item titled only by the law (``found_by`` ``title_law``).  Every
+    item with a dated instant is also one ``cbo_feed_items`` row, from the
+    same pass, so an item that names no bill is published rather than only
+    counted.  Linear in the items.
     """
     named = cbo_feed_bills(feed, congress, law_bills=law_bills)
     admit = _Admitter()
@@ -761,11 +792,23 @@ def build_cbo_feed_cost_estimates(
         )
     items = {item.publication_id: item for item in feed.items}
     dates: dict[str, str] = {}
+    feed_items: list[Row] = []
+    feed_url = cbo_per_congress_feed_locator(congress)
     for item in feed.items:
         try:
             dates[item.publication_id] = feed_item_pub_date(item)
         except CboSourceError as error:
             admit.refuse(CBO_COST_ESTIMATES.name, (str(congress), item.publication_id), f"cbo_feed_date: {error}")
+            admit.refuse(CBO_FEED_ITEMS.name, (item.publication_id,), f"cbo_feed_date: {error}")
+            continue
+        admit(
+            CBO_FEED_ITEMS,
+            feed_items,
+            (item.publication_id,),
+            partial(
+                shape_cbo_feed_item, item, congress=congress, pub_date=dates[item.publication_id], feed_url=feed_url
+            ),
+        )
     rows: list[Row] = []
     for bill in named.bills:
         ways = dict(zip(bill.publication_ids, bill.found_by, strict=True))
@@ -781,7 +824,9 @@ def build_cbo_feed_cost_estimates(
             law_bills=law_bills,
             found_by=[ways[item.publication_id] for _, _, item in dated],
         )
-    return BillFamilyTables(cbo_cost_estimates=tuple(rows), refusals=tuple(admit.refusals))
+    return BillFamilyTables(
+        cbo_cost_estimates=tuple(rows), cbo_feed_items=tuple(feed_items), refusals=tuple(admit.refusals)
+    )
 
 
 def build_bill_printings(

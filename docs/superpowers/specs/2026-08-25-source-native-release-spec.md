@@ -232,10 +232,10 @@ rule and a 2000-01-18 notice; both remain distinct records.
 
 Repeated observations of the same pair collapse only when their canonical record
 digests agree; differing digests refuse publication. Policies `1.1` (identity)
-and `1.2` (crawl limits) retained the same 22 `DOCUMENT_FIELDS`. Current policy
-`1.3` adds `full_text_xml_url` and pins all 23 fields and the rendition mappings;
-source schema `1.1` admits the optional, nullable XML locator.
-`correction_of` was deferred and never added. Requests and replay require the
+and `1.2` (crawl limits) retained the same 22 `DOCUMENT_FIELDS`. Policy
+`1.3` added `full_text_xml_url` and pinned all 23 fields and the rendition mappings,
+with source schema `1.1`; policy `1.4` and schema `1.2` (2026-10-03) add five more
+fields, `correction_of` among them. Requests and replay require the
 current field set and exact canonical URL, with no historical field-set map or
 separate field-policy selector. See the
 [identity decision](../../decisions.md#federal-register-identity-and-fields-version-separately)

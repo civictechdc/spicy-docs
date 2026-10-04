@@ -94,12 +94,15 @@ therefore uses `(document_number, publication_date)`; conflicting observations
 of the same pair refuse publication. Policy `1.1` introduced that identity;
 policy `1.2` added the limits of stable observed crawls without changing fields.
 
-Current policy `1.3` adds publisher-stated `full_text_xml_url`, a `body-xml`
-rendition and explicit field/rendition rules. Source schema `1.1` admits the
-nullable field; the generic release schema remains `2.0`. Requests and replay
-require all 23 selected fields and the exact canonical URL. Source record
-identity and public Parquet columns remain unchanged. The proposed
-`correction_of` field was deferred and never accepted.
+Policy `1.3` added publisher-stated `full_text_xml_url`, a `body-xml`
+rendition and explicit field/rendition rules, with source schema `1.1`. Current
+policy `1.4` (2026-10-03) requests five more fields, `action`, `correction_of`,
+`corrections`, `regulations_dot_gov_info` and `significant`, with source schema
+`1.2`; the generic release schema remains `2.0`. Requests and replay require all
+28 selected fields and the exact canonical URL. Source record identity is
+unchanged; the public table gains columns ([below](#round-6-register-fields)).
+Every other field the API documents is excluded by name with its reason
+(`native.EXCLUDED_DOCUMENT_FIELDS`).
 
 Historical rationale: SD-24 / DocSpec decision 0003,
 `docs/decisions/0003-federal-register-record-identity.md` in that repository.
@@ -2261,7 +2264,9 @@ a hyphen. `usc_section_key` is `normalize_section` exactly: it trims,
 lower-cases, and turns each of the same nine dash spellings into an ASCII
 hyphen. It does not strip subsection detail or zero pads, because neither
 table prints either. Table III's note and chapter spellings (`1 nt`,
-`ch. 12A`) stay in the key, lower-cased.
+`ch. 12A`) stayed in the key until 2026-10-03, when the note words moved to
+`usc_place` and a chapter, list or range stopped being keyed
+([below](#both-olrc-classification-tables-key-the-bare-section-and-state-its-place)).
 
 **A derived column instead of a fold at join time.** Every consumer was left
 to fold at join time, and that is how the miss went unnoticed. A printed column
@@ -4393,3 +4398,758 @@ an acquisition check. Applications own replacement of held false associations;
 this source correction does not rewrite published data or implement law-section
 parsing. See the [source guide](sources/congress-bill-versions.md#select-the-listed-resource)
 for the API and retained regression evidence.
+
+## Margin notes are print furniture, and the Senate's own vote fields reach the tables
+
+2026-10-03, from round 3 of the MCP persona tests (`corpora/mcp-chaos-2026-10-02/round3/`,
+`phase2-spicydocs.md` and `implementation-spicydocs.md`).
+
+**Law body text excluded page numbers and running heads but kept margin notes.**
+`sources.govinfo.law_text` registered USLM `sidenote` as a container and `amendingAction`
+as a container too, and derived "which elements break lines" as the union of every
+container and leaf. So every margin note (`42 USC 405 note.`, the approval date, a
+catchword such as `Contracts.`) was a body line with no issue, and every amending-action
+word sat on a line of its own (`is amended` / `by` / `striking`), against the reader's
+own docstring and the published column text. The schema types them the other way:
+`sidenote` is "a note that is to be rendered in the side margins of a page" and
+`amendingAction` is in the `inline` substitution group (uslm-2.0.17.xsd). The grammar
+now says so (`sidenote` is furniture, flagged `print_furniture_excluded:sidenote`;
+`amendingAction` is inline), block-ness is read from the grammar's roles instead of a
+second list, and the reader version moves to `law-sections-uslm-v2` so a host re-reads
+every held law. Measured over the 113 parsed laws of the 119th with the publisher's own
+elements counted by a separate XML walk: 7,068 body lines equal to a sidenote literal
+under v1, 30 under v2 (all `<label>` catchwords in the body of 119-60 and 119-38);
+12,037 lone action-word lines under v1, 0 under v2; 3,852 sections with the same
+`native_path` at the same `seq` under both. Whitespace stays the publisher's: a newline
+written inside a leaf is a line break, and nothing is collapsed or invented around
+excluded furniture (`tests/test_law_text.py` pins both).
+
+**`roll_call_votes` dropped six fields the Senate reader kept.** `parse_senate_vote`
+read `vote_question_text`, `vote_title`, `majority_requirement`, `modify_date` and the
+`tie_breaker` block; `shape_roll_call_vote` published none of them, so a 50-50 roll
+call read "Agreed to" with nothing to say why (119-1-371: the Vice President's Yea), and
+119-2-180 and 119-2-182 could not be seen to decide SA 5823, which only their title and
+question text name. The contract appends the six as Senate-only columns, additive and
+in the pattern `legis_num` set: `""` when a captured file states none, NULL on House
+rows, linkage-only rows and Senate rows captured before the columns; the two tie-breaker
+columns are also NULL when the vote was not tied. Fixture `senate-vote-119-1-00371.xml`.
+
+**An amendment vote's document is `S.Amdt.` with no number since the 115th.** The vote
+file reader fell back to the amendment block only when the document was empty; the
+Senate has typed it `S.Amdt.` with an empty number since mid-115th, so 609 published
+Senate amendment roll calls of the 115th-119th linked no bill while their
+`amendment_to_document_number` named one. `_senate_statement` now reads the unnumbered
+`S.Amdt.` as the empty document; a numbered `S.Amdt.` (the en bloc listing) stays
+`not_a_bill`. The host relinks held rows from their published columns without
+re-fetching a file, and should sample-check the new links against the publisher's
+amendment records before trusting the count.
+
+**Column prose corrected at the owner** (`columns_from: spicy_docs` tables read their
+sentences from these modules): `laws.latest_action_date` (not always the became-law
+action), `laws.uslm_observed_at` (when the locator was last read), `law_code_sections.action`
+(the OLRC legend transcribed from the retained `tbl119pl_2nd.htm`),
+`gao_recommendations.agency` and `.status_as_of`, `committee_meetings.witness_count`,
+`.witnesses_json` and `.bill_ids_json`, `federal_register.document_type`,
+`.regulation_id_numbers_json` and `.subtype`, `amendments.sponsor_party` (a letter),
+`member_votes.bioguide_id` (host crosswalk on Senate rows), `bill_versions.version_date`
+(`''` on enrolled rows), `senate_expenditures.file_name` (Part I and Part II),
+`congress_bills.stage`, `bill_actions.stage` (the literals, `law` not `enacted`) and
+`congress_bills.money_bill_kind` (recall unmeasured).
+
+## 0.54.0: the House lister walks roll files, stages are chamber-aware, and four dropped publisher facts reach the tables
+
+2026-10-03, from round 4 of the MCP persona tests (`corpora/mcp-chaos-2026-10-02/round4/`:
+`phase2-spicydocs.md`, the independent review `phase3-review.md`, the orchestrator's decisions
+in `operator-notes.md`, and the handoff `implementation-spicydocs.md`).
+
+**The House roll-call lister reads roll files, not the retired index.** The Clerk's EVS index
+pages (`evs/{year}/index.asp` and the `ROLL_*.asp` pages it linked) answer 404 for every
+year since 2026-10-02, and `list_house_votes` failed on its first request, so the scheduled
+votes run has failed since that day. The roll files still answer, and a roll the Clerk does
+not serve answers HTTP 200 with an `<xml>` envelope naming the file (`Error sanitizing file
+"roll315.xml". Please try again.`), which the reader used to refuse as a malformed file.
+`parse_clerk_vote` now reads any `<xml>` root as `ClerkRollNotServedError` (a
+`VoteUnavailableError`), by content and never by its 65-byte length, and an envelope naming
+another roll as an identity refusal. `list_house_votes(congress, session, *, start_roll=1)`
+keeps its return type and probes forward from the last roll the caller holds until three
+consecutive rolls are unserved, under a 2,048-roll cap; the first probe must be served, so
+an empty session refuses rather than reading as absent, and an unserved roll between served
+ones stays listed rather than truncating the session (the review's objection to a binary
+search). The HTML index reader, its fixtures and `clerk_vote_index_url` are deleted;
+`ClerkVoteIndexEntry` keeps only `roll_number`, the one field a probe can state.
+Congress.gov's `house-vote/{c}/{s}` lists every roll from the 115th with each roll's Clerk
+URL and an `updateDate` (314 for 119-2 and 253 for 116-2 on 2026-10-03, as the Clerk), but it
+is keyed and empty before the 115th; it is recorded as an alternative, not adopted.
+
+**Calendar and floor steps read `other_chamber` only in the other chamber.** The rule matched
+"placed on senate legislative calendar", "placed on the union calendar", "motion to proceed",
+"cloture", "held at the desk" and a bare "calendar" as substrings with no chamber, so a
+Senate bill reported and placed on the Senate's own calendar read `other_chamber`: 659 of the
+119th's 1,453 `other_chamber` bills, which a no-SQL persona caught on eight. The chamber of
+origin is now read inside the rule from the bill's type (`ORIGIN_CHAMBERS`), not passed by a
+caller as a second fact that could disagree with the first; each of those matchers names its
+chamber, or defers to the system that entered the action where its text names none ("Held at
+the desk." never does), and fires only where that chamber is known and is not the origin.
+Elsewhere it classifies nothing and the earlier rung stands; no rung is added (a calendared
+stage, for Rule XIV placements and discharged resolutions, is an owner decision). Receipt stays
+unscoped. `infer_stage` and `infer_stage_from_action` gain an optional `bill_type`; without it
+no scoped matcher fires, so a host that re-derives stages must pass it and each action's
+`source_system_name`. Published matcher spellings do not move: the new House-calendar matchers
+sit after the bare "calendar" that already caught them. Measured over the live bill family: 659
+movers in the 119th, 3,649 in the 113th-118th, 2,505 in the 108th-112th, none into
+`other_chamber`; a seeded 40 of the 119th's movers hold no other-chamber printing at GovInfo and
+all hold their own chamber's RS/RH/PCS/PCH printing. `bill_actions.stage` text now says what
+the data always held: `introduced` with a NULL rule where no rule classifies the action, not
+NULL.
+
+**`short_title` skips titles that name only portions of a bill.** It took the first `titles[]`
+entry whose type names a short title, and its docstring said that was the earliest printing's;
+the publisher lists titles newest stage first, and the first can be a title for a division of
+an omnibus: H.R. 6719 read "Stop Sextortion Act" (a "for portions of this bill" title as reported
+to the Senate) where its display title and its reported print say "James T. Woods Act", and H.R. 1
+read "FEHB Protection Act of 2025". The shaper now skips `PORTION_SHORT_TITLE_TYPES`, the
+publisher's exact title-type strings rather than a phrase match: three XML spellings observed in
+the 108th, 113th, 118th and 119th zips (one of them "Other Short Titles for portions of a bill")
+and the user guide's table 6, which current XML does not use. A measure with only portions titles
+reads NULL. 42 of the 119th's 19,531 short titles change (12 to NULL); 87, 87 and 43 of the
+108th's, 113th's and 118th's hr and s documents. Preferring the display title would move 79 more,
+all acronym-against-expansion within one title type, and was not taken.
+
+**Committee activities get their own table, `bill_committee_activities`.** BILLSTATUS lists
+under each committee what it did and when (Referred To, Markup By, Reported By, Discharged From,
+hearings), and the reader skipped the element on purpose, so "what did Senate Judiciary report
+this year" could only be answered by matching action prose. The reader now keeps each item, and
+the family walk shapes one row per item: identity `(bill_id, system_code, activity_name,
+activity_date, occurrence)`, not a position, so a publisher reordering its list re-keys nothing;
+`occurrence` counts exact repeats, because the publisher lists some referrals twice at one
+instant (S. 3062, S. 545). Names are kept as written, in both capitalisations the publisher
+uses; an undated item (every "Bills of Interest - Exchange of Letters") is keyed with an empty
+date, since a contract key refuses NULL. A table rather than a JSON column because the question
+is a filter on name and date. The grain states the limit: activities are a clean key for a
+committee's report but not a complete one -- S. 545's committee lists Markup By and no Reported
+By while its actions record the report -- so Senate Judiciary's 2026 reports are 20 bills by
+activity and 21 by action text. Over the 119th's 19,531 documents: 32,102 rows on 18,998 bills,
+no reader or family refusal.
+
+**`roll_call_votes` publishes the Clerk's totals by party.** The reader kept every
+`totals-by-party` row and the shaper published none, while `tallies_json` claimed "every count
+the publisher stated"; a roll-call specialist rebuilt the party splits from member rows. The
+contract appends `party_totals_json`: the Clerk's party rows in the file's order, each its party
+name as the Clerk writes it (`member_votes.party` spells the same parties R, D, I) and its four
+counts. `[]` when a captured Clerk file states none (a Speaker election), NULL in three named cases
+(Senate rows, whose files state none; linkage-only rows; House rows captured before the column,
+until re-read), and `tallies_json` now says it holds the overall totals. Tested against the
+file's own member rows aggregated by party, and roll 163 against the split the audit read at the
+Clerk.
+
+**Column prose corrected at the owner, round 4** (scout A's `phase2-dictionary.md`, verified
+against the code that fills each): `laws.latest_action_date` now ends with where the enactment
+date is when no PLAW was captured (`congress_bills.signed_date` through `bill_id`, NULL on a
+private law under rule `no_public_law`); `laws.uslm_observed_at` says it dates the read whose
+outcome the row states, which a later unrecorded failure leaves alone, and is NULL when the
+attempt got no response, not only when the host dropped its time; and the `bill_actions` grain
+says only the bill's own action list is read, so a roll call recorded under an amendment's
+actions (H.Res. 1175's rolls 122 and 123) has no row there.
+
+**Round 5: a passed bill's stage never moves back** (`corpora/mcp-chaos-2026-10-02/round5/`,
+`phase2-spicydocs.md` W5-3, the review `phase3-review.md`, and the handoff
+`implementation-spicydocs.md`). "Latest classified action wins" let a chamber-blind `committee`
+or `introduced` reading lower a passed bill: the other chamber's referral or report (H.R. 7257,
+S. 1377), a star print after both chambers agreed (H.Con.Res. 14), an introduction phrase on the
+passing action itself (S. 5600). And the substring "agreed to in senate" read a motion's result as
+the measure's passage (S.J.Res. 49, which failed; S. Res. 520, never agreed to) and "disagreed to
+in Senate" as passage too. Now a motion's or a point of order's result is not passage, "disagreed
+to in" a chamber reads `failed` (the Library of Congress codes it 18000 beside it), and once a
+chamber has passed the bill no introduction or committee step moves the stage back. The review
+asked for the publisher's codes rather than a heuristic: on a coded list only the Library of
+Congress's passage code (8000/17000) holds the stage, and a passage read from text holds it only on
+an uncoded list. Measured, the choice changes no bill of the live generation, because after the two
+guards the codes and the text agree on which bills passed; it stops a future text misreading from
+locking a stage. The review also asked what happens to a vacated passage: the Senate's "vitiated
+previous passage" (30 bills, 108th-119th) now undoes that chamber's earlier passage, so S. 94
+(116th) reads `committee`, not the passage it vitiated. Over the 108th-119th (`fd1bb730...`): 23
+stage moves in the 119th (equal to scout D's patch there; GPO's BILLS printings agree 24/24 with
+its movers), 323 in the 113th-118th and 1,005 in the 108th-112th, 3 matcher-only moves where a
+motion stopped being the passage read, and 524 action rows reclassified. The only `8000`/`17000`
+bills still reading `introduced`/`committee` are the 12 the Senate vitiated. The ladder still has
+no rung for passage in both chambers (51 bills of the 119th read `passed_chamber` after the second
+chamber passed them): an owner decision with the calendared rung.
+
+**`nominations.is_civilian` reads both keys the publisher states.** The list route states exactly
+one of `{"isCivilian": true}` and `{"isMilitary": true}` (938 and 1,349 of the 119th's 2,287
+published rows, 2026-10-03), and the shaper read only the first, so every military nomination
+published NULL, which `flag` documents as "not stated". It now reads `isMilitary` as the other
+key's answer: military rows read `false`. Two keys that contradict each other (both true, both
+false) are no answer and read NULL, as the review asked, rather than letting one key win; the
+published `nomination_type_json` keeps both, so a host counts them with `is_civilian IS NULL AND
+nomination_type_json IS NOT NULL` (0 today). The current Congress's list is walked whole each run
+and the merge prefers the new row, so the next scheduled run restates every row.
+
+**`congress_bills.fiscal_year` reads the long title's year, and the subcommittee the House's names**
+(round 5, B5-1). The two title spellings read "fiscal year 2027" and "Appropriations Act, 2027", so
+every House long title ("for the fiscal year ending September 30, 2027") and every continuing
+resolution with words before "Act" ("Continuing Appropriations and Extensions Act, 2027") read no
+year: H.R. 9010 published its subcommittee and no fiscal year. Two spellings follow the shipped
+ones, which keep their place, so every value read before stands. The subcommittee patterns also
+read the long titles ("military construction, the Department of Veterans Affairs"), "Commerce
+and Justice, Science", "Transportation, and Housing", and the House's National Security,
+Department of State name, under the existing statutory labels. Over the 1,407 money rows of the
+108th-119th (`fd1bb730...`): every published value reproduces, 141 NULL fiscal years gain one (17
+in the 119th, including H.R. 8469, 8595, 9010 and every recent continuing resolution), 10 NULL
+subcommittees are filled, and no kind changes. The short title is not read: the year closing it
+agrees with the title's on 530 of 533 rows, and the three it contradicts are reused vehicles whose
+short title names another act (117-hr-4373). Left as found: 107 House special rules ("Providing
+for consideration of ...") carry a money kind and now also the fiscal year of the bill they bring
+up, and `\bomnibus\b` claims "Omnibus Crime Control" and similar titles; both change
+`money_bill_kind`, so they are a separate precision change.
+
+**`senate_expenditures.office` reads a wrapped label whole; rule version 002** (round 5, B5-2).
+The office was the one line above `Funding Year`, and the print wraps a long label:
+`CHAIRMAN MAJORITY POLICY COMMITTEE` / `(D)` published as `(D)`, and the Majority and Minority
+Conference chairs of both parties as `COMMITTEE (D)` and `COMMITTEE (R)`, merging distinct
+offices. The office is now every line between the section heading and the `Funding Year` line
+(one line where no heading is above, NULL where the heading is directly above). Over the first 80
+pages of the eight files the host holds (`6ce66a59...`, 2026-10-03), the old rule reproduces 312 of
+312 published office pages, and the new one changes 36 of them (181 rows); every other label
+stands. A byte-identical replay of the old reader could not see this, which is why the ledger's
+replay passed. `SENATE_EXPENDITURE_RULE_VERSION` moves to `002`, so a merge prefers the re-read and
+the host re-reads all eight files in one run. Fixture: PDF pages 29 and 32 of
+`GPO-CDOC-119sdoc6-1.pdf`, cut from a copy byte-identical to the publisher's.
+
+**Citation rule labels name a namespace, not a host's holdings** (round 5, B5-4). Four
+`target_table` labels stated what a host holds: "gao products (not hosted; gao/files.py selection
+key)" went stale when spicy-regs added `gao_reports`, while all 337 published GAO rows kept saying
+"not hosted"; "courtlistener clusters (not hosted)", and "no hosted target yet" on `dollar_amount`
+and `fiscal_year`, make the same kind of claim. They now name the namespace only ("gao products
+(product id as GAO prints it)", "courtlistener clusters", "dollar amounts (the financial_changes
+amount shape)", "fiscal years"), and a property test refuses "hosted" in any label. The label is
+not in `CITATION_RULE_SET_VERSION` (still `5609cfaab8bb`, now tested with every label changed), so
+no held extraction reads as stale for it: stored rows take the new label when they are re-read for
+another reason. Making them relabel without a re-read means keeping labels once in a rule table
+joined by rule version, which is an owner item because `target_table` is a sealed column.
+
+**GAO's listing keeps a decision's outcome sentence** (round 5, scout C's T5-1). A Month in Review
+or Annual Index teaser carries four field classes, and the parser read three: the product number
+and the two dates. The fourth, `field--name-field-legal-prod-decision-status`, is GAO's sentence for
+a decision's outcome ("We deny the protest."), on 5,936 of the retained walk's 29,996 teasers
+(every FY2026 bid protest decision, 264 of 264). It is now `status` on `GaoListingEntry`,
+`GaoListedDecision`, `GaoListedOther` and `GaoListedProduct` (the one product stating it,
+GAO-20-220SP, keeps it rather than dropping it), word for word with HTML whitespace collapsed. It is
+part of what must agree wherever GAO lists a teaser twice, so two sentences for one decision refuse;
+the retained walk re-reads with no refusal. The sentence is the source fact; reading it into an
+outcome is `interpretation.gao_decisions`, below.
+
+**Contract prose bound to the code, round 5** (scout A's `phase2-dictionary.md`, D5-4 and D5-12).
+`document_citations.cite_kind` listed 9 of the 13 kinds the table stores; it now names all 13 and a
+test binds the sentence to `DOCUMENT_CITATION_KINDS` both ways. `evidence_page` (here and on
+`bill_committee_actions`) said "printed page" and is the page's place in the rendition's own
+sequence (`bisect` over the extracted pages): for a PDF the file position, not the folio, so
+BUDGET-2027-PER's PDF page 83, printed "Governmental Receipts 75", is 83. `target_resolved` now says
+it is a shape check, not an existence check. `press_releases.match_rule` says NULL means no
+matching pass ran, apart from `unmatched`; `pub_date_instant` says the Senate's year-round `EST` is
+taken at its word. The `hearing_transcripts.date_issued` override belongs to the parallel extras
+branch.
+
+**A list the publisher's detail does not state is NULL, not `[]`** (round 5, owner decision
+2026-10-03, asked in product terms after the review recommended it). The congress-index shapers
+read a Congress.gov detail's list as `[]` and its count as `0` whenever the detail omitted the key,
+and Congress.gov omits a list rather than sending it empty: every Senate and NoChamber
+`committee_meetings` row published `witnesses_json` `[]`, `witness_count` `0` (2,265 and 71 rows),
+which reads as "no witnesses" where the publisher stated no witness list (retained details
+338692, 338765 and 338774 have no `witnesses` key). `_listed` now returns NULL when the detail
+omits the key or states it null, and `[]` only for a stated empty list; a count follows its list;
+a row with no detail read keeps every list NULL as before. Columns: house_communications
+`committees_json`, `matching_requirements_json` and their counts; committee_meetings
+`committees_json`, `hearing_jackets_json`, `bill_ids_json` (`relatedItems.bills`),
+`witnesses_json`, `witness_documents_json`, `meeting_documents_json`, `videos_json`, their six
+counts, and `document_urls_json` (NULL only when neither document list is stated); record_issues
+`sections_json`, `entire_issue_json`, `section_count` and the derived `section_names`, `chambers`
+and `chambers_rule`; treaties `titles_json`, `countries_json`, `index_terms_json`,
+`related_docs_json`. That is 28 columns: 16 lists, 9 counts and 3 derived from sections. The
+earlier rule (the 2026-09-19 contract research, §"list-valued column") kept "not read" and
+"stated none" apart, and spicy-regs reads `committees_json`, `sections_json` and `titles_json IS
+NOT NULL` as "the detail was read": under this convention a read detail that omits that one key
+reads as unread and is re-fetched each run. Today 3 `committee_meetings` and 3
+`house_communications` rows hold `[]` there (omitted or stated empty, which the published row
+cannot say) and no `record_issues` or `treaties` row does, so the host should mark a read detail
+by its own read record before adopting this. Published rows restate on their next detail re-read.
+
+**`BillIdentity.from_bill_id` is the inverse of `bill_id`** (round 5, DRY B2). spicy-docs built the
+bill key and exported no way to read it back, so spicy-regs split it in four places, only one of
+which checked the parse rebuilt the key. The inverse now lives beside the identity it returns: it
+refuses, naming the key, anything not `{congress}-{type}-{number}` with a supported type and
+positive integers, and anything that does not rebuild to itself (`119-hr-01`). Over all 421,773
+published `congress_bills` ids it rebuilds 421,757 and refuses exactly the 16 historical ones of
+the 6th-42nd Congresses (`41-hr-742½`, `14-hr-LXXXV`, `17-cen_doc_h-3`), which no BILLSTATUS
+document addresses.
+
+**`gao_product_id` is public; its narrowness is recorded, not decided** (round 5, DRY B3). The
+product-id grammar was private, so spicy-regs copied it character for character and two
+spicy-docs modules validated by building a URL and discarding it. `gao_product_id(value)` returns
+the id or refuses, and `files.py` and the listing reader now call it. It is narrower than what GAO
+serves: 73 ids the GAO R package carries refuse (72 with a dot, `aimd-10.1.22`, `89545-o.m.`, and
+`14508,-14803`; gao_reports, 2026-10-03), so no host should route those ids through it. Whether
+the grammar admits them was then open; the next entry settles it.
+
+**Vote-count and citation-key prose follow the code** (round 5, DRY B4). The tally columns now say
+a blank Senate count element reads 0 (`votes.py` `_optional_int`; 119-senate-1-15 states 50, 50 and
+empty present and absent), a rule stated until now only in the host's table summary. The
+`statutes_at_large` key description claimed `laws.statutes_at_large_cite`'s spelling, which is
+`140 Stat. 846` on every held law; it now says the `{volume}-{page}` key is rebuilt from the print.
+`us_reports_cite` named `court_citations`, a host's table, and `cfr_section` said "(host-side)":
+both are namespaces now, and a test refuses a bare-table label that is not a spicy-docs contract
+and any label naming the host. `CITATION_RULE_SET_VERSION` stays `5609cfaab8bb`.
+
+**GAO's decision outcome is read here, and `gao_decisions` is a spicy-docs contract** (round 5, DRY
+X1, decided by the orchestrator: interpretation lives in spicy-docs, per the 2026-09-19 decision;
+the status commit's message saying normalising is the host's is superseded). `interpretation.
+gao_decisions` reads GAO's sentence through a closed table, `gao_decision_outcomes.json`: every one of
+the 326 sentence forms the retained walk states (5,935 of 6,616 decision rows) was drafted by round-5
+scout C's verb reading and reviewed by outcome, and the table holds 295 of them under six outcomes
+(`sustained`, `sustained_in_part`, `denied`, `dismissed`, `denied_in_part_dismissed_in_part`,
+`request`) and lists 31 that state no outcome of a decision (advisory opinions to a court,
+appropriations opinions, costs recommendations) as read as none. The review corrected scout C's
+draft on eleven forms, none from FY2026: three costs claims read `request`, not `denied`, and eight
+narratives (an advisory opinion opens "On July 19, we dismissed ...") are unmapped. A sentence the
+table lacks reads NULL and `unmapped_sentences` counts it for the host's journal; nothing is
+matched by pattern. `GAO_OUTCOME_RULE_VERSION` (`001`, rule `gao-decision-outcome/001`) moves with
+the table, whose digest a test pins, and each row names the table that read it (`outcome_rule`), so
+a host re-applies it to every held row with no re-read of the listing. `schemas.gao_decision_tables`
+puts the host's nine columns under contract, with `decision_date` renamed `released_date` (owner,
+2026-10-03: it is the release, B-424477 was decided 2026-08-07 and released 2026-08-28), and adds
+`decision_status`, `outcome` and `outcome_rule`; `GaoListedDecision` and `GaoListedOther` carry the
+first listing page that listed them, so the host stops re-walking every page. Proof: re-shaping the
+retained walk through the contract reproduces all 6,616 published rows (gao-reports `42d9c8a5...`)
+in all nine columns, none only live and none only re-shaped; the FY2026 bid-protest split is 11
+sustained, 4 sustained in part, 159 denied, 32 dismissed, 32 denied in part and dismissed in part, 26
+requests, as scout C measured; and the five decisions whose GAO docket pages scout C and the auditor
+read (B-424182.2 and .3, B-424321, B-424386, B-424249.2) agree with GAO's coarser docket Outcome.
+
+**The body-text derivation states its own version** (round 5, DRY X4). spicy-regs keyed the re-read
+of every held print on a digest of spicy-docs' `extraction/` and `reading/` directories, which ties it
+to this repository's layout and digests to the hash of nothing if a directory moves.
+`spicy_docs.extraction` now exports `BODY_TEXT_DERIVATION_VERSION` (`001`) and
+`derivation_code_digest()`, the `sha256:` of those two packages' code read through the installed
+package (refusing a package with no code). A test pins the two together, so a change to either
+package fails until its author moves the version (the derived text can change: hosts re-read) or
+re-pins the digest as output-neutral, in the same commit. A host keys on the version, which a
+comment or rename no longer moves. The same pattern still keys the bill-family, laws and
+committee-report re-reads on the whole package's code (`spicy_docs_code()` in spicy-regs).
+
+## Hearing transcripts carry what their MODS states
+
+Unreleased, 2026-10-03; the owner approved the contract addition (round 5 of the MCP persona tests,
+`corpora/mcp-chaos-2026-10-02/round5/`: scout D's `phase2-spicydocs.md`, `audit-marguerite.md`,
+`phase3-review.md`). `hearing_transcripts.event_id` came only from the Congress.gov hearing record's
+`associatedMeeting`, and witnesses only from Congress.gov's meeting record, which lists none for any
+Senate meeting; the package MODS the body acquirer already fetches states both, and the reader read
+neither. `PackageModsIdentity` gains `event_ids`, `witnesses` and `subcommittees`, read from the root
+and then each constituent, since a hearing published as granules states them only there.
+`hearing_transcripts` appends `witnesses_json`, `held_date` and `mods_event_id` after every existing
+column. `event_id` stays the Congress.gov statement and `mods_event_id` sits beside it with its own
+reference to `committee_meetings`, so a consumer can fall back without a publisher statement being
+overridden. **A witness list the MODS does not state is NULL, never `[]`** (owner decision 4: a
+publisher-absent list is NULL, a stated-empty one `[]`); MODS has no element for an empty list, so
+the column is never `[]`. `held_date` is the first `heldDate` (owner decision), where
+`hearing_bill_links.held_date` stays NULL on a compiled volume because no date pairs with a bill.
+`date_issued` keeps its position and states what it is for CHRG: the summary's `dateIssued`
+equals the MODS's first `heldDate` on 185 of 185. Re-measured with this reader over the 185
+retained MODS (receipt `round5/impl-E/hearings/`): 43 state an event id (22 where Congress.gov names
+none, 21 Senate; 21 of 21 agree where both state one, including 63377 → 116369, which both
+publishers misassign); 42 of those name a held meeting whose Eastern date is the held date; 150
+state witnesses, 63 of 85 Senate; the subcommittee check flags exactly 63377 → 116369. No
+subcommittee column was added: the reader exposes it, and the check belongs where the two tables
+meet.
+
+**The committee that held it** (round 6, 2026-10-03; `round6/audit-caetano.md` claim 14: a Ways and
+Means persona could not find his committee's transcripts, because no column named one). Every CHRG
+MODS states its committees as `congCommittee` with the system code as `authorityId` (`hswm00`), and
+`PackageModsIdentity.committees` read them from the root alone, for the citation and hearing-link
+tables. `committee_codes` reads them the way `event_ids` is read, root then granules, because 15 of
+the 185 retained records state the committee only in the granules; `hearing_transcripts` appends
+`committee_system_codes_json`, each code once in the order first stated and lower-cased the way
+`committees.system_code` keys it (CHRG-119hhrg61487 spells `HSAS00`). A MODS that names no committee
+publishes `[]`, not NULL: unlike a witness list, the committee is part of every full record, and
+the one of 185 that names none (CHRG-119hhrg64429) is a stub with an empty title. Over the 185
+records and the audit's four Ways and Means records the column equals a byte-level regex over the
+raw MODS on 189 of 189 (receipt `round6/impl-D3/hearing_committee_measure.out`): one code on 185,
+two on the 3 joint hearings, none on 1. `committees` keeps its root-only reading for the citation and
+House hearing-link tables; the 15 granule-only records are all Senate hearings.
+
+## CBO's feed items are a table
+
+Unreleased, 2026-10-03; the owner approved the table (round 5 decision 8; scout C's `lucia` section
+of `phase2-transforms.md`, `audit-lucia.md`). `cbo_cost_estimates` is one row per bill and
+publication, so a feed item that names no bill -- the House's weekly "Legislation considered under
+suspension" notices, reconciliation titles, a continuing appropriations act -- had no row, and the
+count `cbo_feed_bills` kept of them was dropped before any host saw it. `cbo_feed_items` is the
+feed itself: one row per item, keyed on `publication_id` (unique over the 15,156 items of the
+108th-119th feeds), with its Congress, `pub_date` in the estimate table's spelling, title, link,
+description, `Bill_Number` as stated (`""` for the empty element every blank item carries) and the
+feed it was read from. It is the whole feed rather than the bill-less items alone, so its meaning
+does not depend on this package's bill rules: a reader anti-joins `cbo_cost_estimates` on
+`publication_id` to find what has no estimate row. `build_cbo_feed_cost_estimates` shapes it in the
+same pass, from the parser that already reads the feed; an undated item is refused from both
+tables. Over the feeds of 2026-10-03 with no laws map: 15,156 rows, 361 without an estimate row
+(352 naming no bill, 9 refused by name), 53 in the 119th (48 suspension notices), 23 dated 2026
+(receipt `round5/impl-E/cbo/`). The `unnamed` journal count the round's scout proposed is not
+added: the rows replace it.
+
+## A GAO product page that states no topic is admitted with a null topic
+
+2026-10-03; the owner chose this over a hand-entered repair (round 5, `audit-petra.md`; receipt
+`round5/impl-E/gao/`). The product-page release refused a page with no topic field ("a missing topic is a
+refusal"), and `product_metadata` reads only a page the release admitted, so GAO's five Bid Protest
+Annual Reports for FY2021-FY2025 could reach no table: all five state no topic field at all, and print
+their date unlabeled in the publication block. The rule now separates two silences. A page with **no**
+topic field whose one publication block states one readable date is admitted with `publisherTopic` NULL,
+the publisher's own statement that it assigns none (raw schema `gao-product-page-raw` 1.1, acquisition
+policy 1.2); an empty or repeated topic field, or a topic-less page without such a date, still refuses,
+because then the silence may be a damaged page. `native.publication_date` is the one date rule, for the
+gate and for `product_metadata`: the labeled `Published: Mon D, YYYY.` as before, or else a block stating
+exactly its own product number and one bare date, and never a month without a day. spicy-docs now states
+the metadata rule, `PRODUCT_PAGE_METADATA_RULE = gao-qualified-page-heading-publication-block/2`, which
+spicy-regs wrote by hand as `/1`. Replayed over the 47 topic-bearing pages retained on 2026-08-22, every
+topic, title, date and PDF reads as before; the five read their titles, dates and PDFs. A release
+published under schema 1.0 and policy 1.1 names that rule, not this one.
+
+## The CFR id grammar ships with its builder
+
+2026-10-03, round 5's DRY review (`phase2-dry.md` X3): spicy-docs built annual CFR package ids and granule
+tokens and exported no way to read them back, so spicy-regs parsed them with ten patterns of its own, and the
+`cfr_section` key was spelled in two places. The patterns move here unchanged in meaning:
+`AnnualCfrSelection.from_package_id` beside `package_id`, `split_annual_cfr_granule_id`, `compound_part`
+(on the same part unit `_PART_NUMBER` is built from) and `citation_grammar.cfr_key`. Every builder now has its
+inverse with a round-trip test, and a test holds the `cfr_section` rule's inline key to `cfr_key` until
+that rule calls it. Equivalence was measured against spicy-regs' own code (cf1863f) over all 322,378 live
+`cfr_sections` rows (generation `eab08a3f…`): every compared field equal, Title 41's compound parts too
+(1,287 rows compounded by both). spicy-regs deletes its patterns at adoption.
+
+## A comment lists every attachment its record lists
+
+2026-10-03, the owner's rule that readers take the publisher's statement whole (round 5, `audit-oyelaran`).
+The comment extract kept only attachments with a `fileUrl` and wrote NULL when none remained, so a
+withheld attachment (`fileFormats` null, `restrictReasonType` Copyrighted) vanished: on
+EPA-HQ-OW-2022-0114, 58 entries on 16 records, and -1540, whose one attachment is copyrighted, read
+NULL as if it had none. `attachments_json` now keeps every entry in the record's order, `formats` NULL
+where no `fileFormats` is stated, `url` NULL where a rendition gives no `fileUrl`, and the restriction
+under the publisher's keys only where stated, so an unrestricted entry keeps its exact spelling: over the
+1,629 retained details of that docket, 405 records with attachments are byte-identical and exactly the 16
+change (receipt `round5/impl-E/comments-*.jsonl`). NULL is a record with no `included` set and `[]` a
+stated empty one, the convention the absent-list decision set. The public-comments reader lists a
+restricted entry with no rendition instead of diagnosing it malformed; no published row held one before,
+so no outcome under policy 1.2 moves. **Backfill:** the comment fill writes only cells the catalog holds as
+NULL, and its retained re-read parts carry the old extract's value, so a re-read under this wheel fills a
+record like -1540 (NULL today) and cannot correct the other 15, whose truncated lists are non-NULL; those
+need an overwrite rule the fill does not have, or a source `modify_date` change.
+
+
+**`detail_read` says whether a congress-index row's detail was read** (round 5, orchestrator
+decision on the read markers). Under the NULL-for-absent-lists convention a read detail that omits
+a list leaves that column NULL, so `committees_json`, `sections_json` and `titles_json` could no
+longer stand for "the detail was read", which spicy-regs keyed its re-read scheduling on (6 held
+rows would have been re-fetched every run). `house_communications`, `committee_meetings`,
+`record_issues` and `treaties` append `detail_read`: `true` where the Congress.gov detail route was
+read, `false` for a list-only row; a `congressional-record-granule` communication reads `false`,
+since no detail route serves it (and the list route never lists it, so no run schedules one).
+`nominations` is read from the list route only and has no such column. A host keys "the detail
+was read" on `detail_read = 'true'`; a held row published before the column carries NULL there
+until re-read, which a host reads by its old marker.
+
+**GAO outcome table 002: a sentence deciding the protest reads the protest's outcome** (round 5,
+orchestrator decision 4). Table 001 read every sentence naming a request as `request`, so "We deny
+the protest and the request for costs." counted as a request, not a denied protest. Under
+`gao-decision-outcome/002` `request` is a sentence that decides only a request (reconsideration,
+costs, reimbursement, an agency's request to dismiss); a sentence that also decides the protest
+reads the protest's outcome. Thirteen forms moved out of `request` on review, 14 decision rows: six
+to `denied`, three to `denied_in_part_dismissed_in_part`, three to `dismissed` (one, "We dismiss the
+protest, as we conclude it, in essence, is an untimely request for reconsideration", decides only
+the protest) and one to `sustained` ("We grant the request for reconsideration and sustain the
+protest."). Sentences that name the protest a request concerns ("… dismissing the requester's
+protest") still decide only the request. No FY2026 bid protest sentence decides both, so the FY2026
+split is unchanged (11/4/159/32/32/26); over the walk, `request` falls from 489 to 475 rows. The
+re-shaped walk still reproduces all 6,616 published rows in the nine columns.
+
+**A GAO product id is the id GAO serves, dots and commas included** (round 5, orchestrator decision
+5). The grammar admitted only hyphenated slugs and refused 73 ids GAO's own product URLs carry
+(`aimd-10.1.22`, `89545-o.m.`, `14508,-14803`); a reader takes the publisher's statement whole.
+`native.PRODUCT_ID_PATTERN` (`^[a-z0-9][a-z0-9.,-]*$`, still 128 characters at most, no slash) is
+now the one grammar for `gao_product_id` and for the sealed raw-page schema's `productId`, which
+moves to `gao-product-page-raw:1.2`; the acquisition policy document is unchanged. `gao_product_url`
+percent-encodes the id as GAO's links do, and the feed reader decodes its link before checking it.
+Measured over all 53,074 published `gao_reports` ids (2026-10-03): every one is admitted, and for
+every row stating a gao.gov product URL (the listing, the R package with its 73, the feed, the repair
+and upstream rows) the URL `gao_product_url` builds equals the stated one, `14508%2C-14803`
+included.
+
+**The derivation pin covers what `body_text` imports, not two whole packages** (round 5,
+orchestrator decision 6). Pinning all of `extraction/` and `reading/` meant an edit to any reader
+there (the RSS reader, a YAML loader) forced a re-pin of a version no host should move for it. The
+digest now covers `derivation_modules()`: `extraction.body_text` and its import closure inside those
+two packages, found from the import statements themselves, function-level ones included (`api` is
+reached only that way), so a new import widens it with no list to keep. Seven modules today: `api`,
+`body_text`, `gpo_normalize`, `model`, `pages`, `reading.markup` and `reading.xml`. Imports leaving the
+two packages (`transport` byte bounds and credential checks) are not followed, since they never
+change a text. `BODY_TEXT_DERIVATION_VERSION` stays `001`: the narrowing changes no derived text,
+only the digest that pins it (`sha256:91fa3ee5…`).
+
+**Two stage rungs: `calendared` and `passed_both`** (round 5, owner decision, 2026-10-03). The ladder
+had no place for a bill reported and waiting on its own chamber's calendar (it read `committee`, or
+`introduced` for a Rule XIV placement) or for a bill both chambers had passed (it read
+`passed_chamber` from the second chamber's passage). `calendared` sits between `committee` and
+`passed_chamber`: a placement on the Union, House or Senate Legislative Calendar in the bill's own
+chamber, the three matchers round 4 scoped to the other chamber, read with a new `own_chamber`
+scope. `passed_both` sits after `other_chamber` and before `conference`, `presented` and `law`: a
+bill's state, never one action's, once both chambers' passages stand (`8000` and `17000` on a coded
+list, text on an uncoded one; a vitiated passage does not count), read from the passage that
+completed it. The 119th moves 655 bills to `calendared` and 51 to `passed_both`; the 108th-118th
+6,111 and 701 (`docs/sources/bill-stage.md`). The vocabulary binding test now requires both
+literals in `congress_bills.stage`, and `bill_actions.stage` names `calendared` and says it never
+holds `passed_both`. `stage_progress` divides by eight steps instead of six, so any display of
+progress fractions moves; a consumer with a fixed stage allowlist must add both keys.
+
+**Money-bill precision: special rules and statutes named "Omnibus" are not money bills** (round 5,
+owner decision, 2026-10-03). Two title rules claimed measures that appropriate nothing. A House
+special rule names the money bill it brings up ("Providing for consideration of the bill (H.R. 7148)
+making further consolidated appropriations ..."), so 115 simple resolutions of the 108th-119th
+carried that bill's kind; `classify_money_bill` now returns no kind for an `hres` whose title is a
+special rule's (`SPECIAL_RULE_TITLE`: "Providing for (the|further) consideration|disposition of",
+"Waiving points of order against", "Relating to consideration of"). And `\bomnibus\b` claimed every
+title naming the Omnibus Crime Control and Safe Streets Act, the Omnibus Parks and Public Lands
+Management Act and the like; the omnibus rule now needs "appropriations" after "omnibus" in the same
+clause, beside the consolidated and further-continuing appropriations spellings it already read.
+Over the 1,408 published money rows (`fd1bb730...`): 193 lose a kind (115 special rules: 56
+continuing resolutions, 40 supplementals, 14 omnibus, 5 reconciliation; 78 omnibus statutes), 15 of
+them in the 119th; 1,202 keep every value; every one of the 847 appropriations-titled money measures
+that is not a special rule keeps its kind. Residual, not fixed here: 12 bills that amend the Omnibus
+Budget Reconciliation Act of 1985 or 1993 now fall to `reconciliation` (`budget reconciliation` in the
+statute's name), as wrong as `omnibus` was; and 20 other simple resolutions (sense of the House
+or Senate, House rules changes) still carry a kind. A simple resolution cannot appropriate, so excluding every
+`hres` and `sres` is the plainer rule, left for the owner.
+
+**A simple or concurrent resolution is never a money bill** (round 5, orchestrator decision on the
+money residuals). The special-rule title test left 20 simple resolutions with a kind (sense of the
+House or Senate, House rules changes naming an omnibus or a continuing resolution) and two
+concurrent ones. A simple resolution binds one chamber and a concurrent one is never presented;
+neither appropriates, and the vocabulary has no budget-resolution kind for the budget resolution.
+`NOT_MONEY_BILL_TYPES` (`hres`, `sres`, `hconres`, `sconres`) now return no kind whatever the title,
+which subsumes the special-rule title test (deleted). Over every 108th-119th bill (`fd1bb730...`):
+22 more lose a kind (108th 1, 109th 3, 110th 3, 113th 1, 114th 1, 115th 5, 116th 2, 117th 1, 118th 2,
+119th 3), and all 846 appropriations-titled money measures keep their kind and rule.
+
+**`reconciliation` only for a bill that is itself a reconciliation measure** (round 5, orchestrator
+decision). The title rule read "budget reconciliation" or "reconciliation act" anywhere, so a bill
+"to amend the Omnibus Budget Reconciliation Act of 1993", "to repeal the sunset of the Economic Growth
+and Tax Relief Reconciliation Act of 2001" or "to repeal ... the Health Care and Education
+Reconciliation Act of 2010" read as reconciliation, and a second rule read "reconciliation" anywhere in
+a title the Budget Committee was referred ("to prohibit changes to Medicare and Medicaid in
+reconciliation"). `title_reconciliation` now needs the bill's own title to state it: the instructions
+it carries out ("To provide for reconciliation pursuant to title II of H. Con. Res. 14.") or a title
+that is its own name ending "Reconciliation Act of YYYY" (not opening "to ..."/"a bill to ...", and
+not Iraq's "Political Reconciliation Act"); `budget_committee_reconciliation` is deleted, since the
+title test needs no referral. The short title was measured and adds one bill (109-s-1932, the Deficit
+Reduction Act of 2005, whose published short title is a portions title that 0.54.0's `short_title` now
+skips), so the classifier stays on the display title; that bill's reconciliation instructions are in
+its official title, which the classifier does not read. Over every 108th-119th bill (`fd1bb730...`): 72
+lose `reconciliation` (108th 22, 109th 8, 110th 6, 111th 12, 112th 10, 113th 4, 114th 4, 115th 3, 116th 1,
+117th 1, 119th 1), the 12 that amend the Omnibus Budget Reconciliation Acts among them; 3 fall to
+`other_money` (appropriations referral and a money word); 3 gain it (115-hr-1, the Tax Cuts and Jobs
+Act; 115-hr-1436; 115-s-554), which the referral-gated rule missed; 3 keep it under the new rule name
+(119-hr-1, 114-hr-3762, 115-s-1). All 846 appropriations-titled money measures keep their kind and rule.
+
+**A mention is not an event: stage rule F, with the publisher's codes read first** (round 6, orchestrator
+decision on scout D's measurement and the review). The `introduced` and `committee` matchers were bare
+substrings, so "a bill originally introduced by", a floor action citing the text "as reported", a special
+rule's report or description, a star print and the Library of Congress's "Resolving differences" category
+read as steps, and before passage the latest such reading won (196 audited bills of the 108th-119th). Where
+the action carries a code, the code now decides first: `introduced` and `committee` fire only on their own
+introduction, referral or report codes (`RUNG_CODES`), and a special rule's codes (`SPECIAL_RULE_CODES`:
+H1L210, H1L220, H12700) classify nothing; a referral is read from its text whatever the code, because the
+House records floor referrals under its narrative code H8D000. Uncoded text is anchored ("introduced" at the
+start, no "as reported", the special-rule and star-print openings skipped), "Resolving differences" is no
+conference matcher, and a conference request is read only where agreed to. One bounded state rule: before
+passage, only a referral of the bill lowers `calendared`. Two alternatives were measured and rejected: a
+general "no rung moves back before passage" hides real returns to committee (S. 1602, 119th; S. 1364,
+117th), and ranking one day's actions by rung misreads S. 1781 (108th), whose referral the publisher lists
+after the same day's placement. The ported BillTrax case that read "Resolving differences" as `conference`
+flips. Measurements and the second route: `docs/sources/bill-stage.md`.
+
+**A `cleared` stage** (round 6, owner decision, 2026-10-03, chosen over wording only). `passed_both` cannot
+say whether both chambers passed one text, and no publisher code says it (the Library of Congress's "Cleared
+for White House." stopped after the 111th Congress). `cleared` sits after `passed_both` and `conference` and
+before `presented`, and is read from the action that completes agreement: the second chamber passing the
+measure as it arrived (the Senate's "without amendment", the House's suspension motion with no "as
+amended"), a chamber agreeing to the other's amendment with none of its own, or both chambers agreeing to a
+conference report (21000/23000, read from the second). It needs both passages to stand, as `passed_both`
+does, and once read no lower rung moves the stage back. Wording that names no amendment either way (the
+House's "On passage Passed", 57 of 343 followed by an exchange) leaves the bill `passed_both`: that is most
+of the 246 of 4,333 presented, enacted or vetoed measures whose history did not read `cleared` first, and it
+leaves 132 Senate concurrent resolutions the House agreed to with no amendment named at `passed_both`
+although GPO printed them enrolled. It applies to concurrent resolutions too, which are complete there. The
+vocabulary gains a key: `stage_progress` divides by nine steps, a consumer with a fixed allowlist must add
+`cleared`, and three round-5 pins (H.R. 952, S. 2403, H.Con.Res. 11) and H.Con.Res. 14's move from
+`passed_both` or `conference` to `cleared`. `bill_actions.stage` reads `cleared` on an action whose own words
+complete agreement.
+
+**A private law's signing date** (round 6, orchestrator decision). `signed_date` read a date only for a
+public law, a gate ported from BillTrax with no reason given, so all 16 private laws of the 108th-119th were
+undated although each carries the coded became-law action (E40000, and the Library of Congress's 41000). The
+date now comes from that action for a private law too, under a new rule name,
+`private_law_and_became_law_action` (appended to `SIGNED_DATE_RULES`; no existing name changes);
+`public_law_number` stays NULL on a private law. The ported test that pinned the gate flips.
+
+**Contract text for the stage vocabulary** (round 6, written after the rules above so it is written once).
+`congress_bills.stage` says the stage is the latest observed step, not a final outcome; what
+`other_chamber`, `passed_both`, `cleared`, `conference` and `failed` mean; that a mention is not an event;
+and how a reserved bill number reads. `stage_rule` names every rule (`STAGE_RULE_NAMES`, bound by a test
+because the schema is a leaf that cannot import the rule table), `stage_action_index` and
+`bill_actions.action_index` say the list runs newest first, `signed_date`, `signed_date_rule` and
+`public_law_number` name the private-law case, and `bill_committee_activities.activity_date` says it is a
+UTC timestamp whose day can differ from `bill_actions.action_date`.
+
+## Both OLRC classification tables key the bare section and state its place
+
+Unreleased, 2026-10-03; round 6 of the MCP persona tests (`corpora/mcp-chaos-2026-10-02/round6/`:
+`audit-yevgenia.md` claim 17 and q13, scout D's `phase2-spicydocs.md` M7b, `phase3-review.md` ruling 5).
+The shared `usc_section_key` text promised one section key, but Table III prints a note or preceding
+place inside its section (`668dd nt`, `11 nts`, `prec. 1071`, `nt. prec. 791`) and the key kept those
+words, while `law_code_sections` prints the bare section and leads `action` with `nt`, `nts` or `prec`.
+On the published 119th-Congress rows (laws generation `c1ed486d`), 1,121 of 2,983 Table III keys
+carried the words; joining the two tables on the key, 558 per-Congress note or preceding lines met the
+bare section's record (the wrong row) and 564 met nothing. The ruling: this is a correction, not a
+product choice, so the key moves.
+
+`usc_section_place(usc_section, action)` in `schemas.law_tables` returns `(usc_section_key,
+usc_place)` for a row of either table: the place words are read off Table III's section, or off the
+head of column 3, and the one word left is folded by `tables.usc_section_key`. `usc_place` is
+`section`, `note`, `preceding` or `note_preceding` and is appended after the key on both tables. A
+transfer's `tr fr 14/548` is not read, because its section is the other end's. A value that names no
+single section (a list, a range, a chapter: 12,094 of the 317,590 records of the bulk file at 119-73,
+none of them a 119th-Congress record) keys nothing and has no place, rather than keying printed text
+that can meet no row. `usc_section` and `action` stay as printed. **Published key values move on
+1,121 Table III rows** (`668dd nt` becomes `668dd`, place `note`); no `law_code_sections` key moves.
+The function is exported so a host re-derives both columns of a held row from its stored
+`usc_section` and `action` without re-reading OLRC.
+
+Measured over the published rows by the audit's own SQL regex normalization (receipt
+`round6/impl-D3/measure_place.py`): the derived key and place agree on 2,983 of 2,983 Table III rows
+and the place on 3,665 of 3,665 per-Congress rows. Joined on `(usc_title, usc_section_key,
+usc_place)`, no line meets another place's record; per-Congress note or preceding lines with no
+match fall from 564 to 3, and Table III records with no line from 1,121 to 4. What remains is the
+residual the audit lists, where the two tables disagree as published (Table III follows a section
+through a later redesignation, merges subsections, or reads a repealed note as the section's repeal).
+
+
+## An FEC name field's placeholder for "none" is one predicate
+
+Unreleased, 2026-10-03; round 6 of the MCP persona tests (`round6/phase2-dictionary.md` L12,
+`phase2-transforms.md` M6, `phase3-review.md` item 10). Committees file a placeholder where they have no
+connected organization, and FEC's own committee master keeps it: on the published
+`fec_committee_history` (cycles 1980-2026), 59,050 of 148,235 stated `connected_organization_name`
+values are one of 19 spellings, `NONE` (55,824), `BLANK` (1,574, last in 2016), `N/A`, `None`, `-`,
+`"NONE"`, `.`, `none`, `$`, `NA`, `N A`, `/`, `(BLANK)`, `\`, `NONE `, `N/A-NONE`, a row of dots,
+`None.` and `0`. The column stays verbatim and its text says to read these as no connected
+organization. `schemas.fec_committee_history.is_placeholder_name` is the one rule: drop everything
+but letters and digits, fold the case, and a value is a placeholder when nothing is left or what is
+left is `NONE`, `NA`, `NANONE`, `BLANK` or `0`. Over every published value it flags exactly those 19
+spellings (receipt `round6/impl-D3/fec_connected_org_census.out`); `SAME`, `Y` and a one-off
+`N/A (NONCONNECTED)` are left as names. spicy-regs' two FEC mappers each compared a name with `NONE`
+alone (`fec_relationships`, and Form 1's affiliated committee in `fec_identity_observations`); they
+import this predicate when that family is next regenerated, because adopting it changes their output.
+
+## A law's last Statutes page is its last page marker
+
+Unreleased, 2026-10-03; round 6 of the MCP persona tests (`round6/audit-yevgenia.md` claim 12,
+`phase2-server.md` M8, `phase3-review.md`). A pinpoint citation such as 140 Stat. 74 names a page inside
+a law, and `laws` held only the first page, so a lookup could match a law's first page and nothing
+else. The PLAW USLM the laws reader already validates prints every page it spans as
+`<page identifier="/us/stat/140/745">`; `UslmScan` now keeps those identifiers in document order
+(`UslmMetadata.page_identifiers`) and `laws` appends `statutes_at_large_last_page`, the page of the last
+marker in the cited volume. A marker in another volume never ends a law, and a law with no citation
+(a private law) has none. Over the 102 public laws of GovInfo's 119th `PLAW-119-public.zip` pinned on
+2026-09-14 (receipt `round6/impl-D3/plaw_page_markers_census.out`, `measure_last_page.out`): every
+law's first marker is its cited page and its markers ascend; no two laws' ranges overlap, and the next
+law starts on the following page on 97 of 98 consecutive pairs. Checked against OLRC's classification
+pages for the 62 of those laws it classifies, no classified page falls outside the law's range; 140
+Stat. 74 lies inside 119-74 alone. `USLM_READER_VERSION` moves from `laws-uslm-v2` to `laws-uslm-v3`,
+because a row read under v2 lacks the column and the version is what a host compares to read again.
+
+<a id="round-6-register-fields"></a>
+
+**The Register's regulations.gov link, action line, correction links and significance are requested**
+(round 6, M2 and the owner's field-breadth call, 2026-10-03). The reader requested a closed list of 23
+fields and never asked for `regulations_dot_gov_info`, the Register's own statement of the
+regulations.gov docket and document it matched a document to, with regulations.gov's comment count as
+of its last check: 2026-12696 prints docket FNS-2026-0595, which regulations.gov does not hold, and the
+Register states FNA-2026-0034 (41 comments). Policy `1.4` and source schema `1.2` add it with `action`,
+`correction_of`, `corrections` and `significant`: the request changes, so the sealed records carry
+fields schema `1.1` never admitted. `regulations_dot_gov_info` is a closed object (each key and type the
+API was seen to state in the 1998-2026 samples; an unknown key at any depth refuses the record). Its
+shapes, all real (`tests/fixtures/federal_register_documents/`): `{}` (never checked), the check instant
+alone (checked, nothing found), a document and count but no docket, a docket but no document, and the
+whole object. The public projection (schema `public-federal-register:1.1`, projection `1.2`) keeps it
+verbatim as `regulations_dot_gov_info_json` (`{}` where the Register states nothing, NULL where a row was
+read before the field was requested) and types `regulations_dot_gov_docket_id`, `_document_id`,
+`_comments_count` and `_checked_at` from it alone: a docket is never read off a document id's prefix
+(FERC-2026-5579-0001 states no docket). `action` closes the limit the `document_type` and `subtype`
+columns stated, that a correction, delay or confirmation is typed `Rule` like its rule; `correction_of`
+and `corrections` link only the Register's own editorial corrections (`C1-2012-1234` corrects
+2012-1234), not an agency's correction rule (2026-19946, "Final rule; correction.", links nothing).
+`effective_on` gains its caveat: the API states it on some proposed rules and notices, so a date does not
+show that anything took effect. A test holds requested plus excluded fields to the `DocumentField` list
+of the API's retained OpenAPI document, which was unchanged on 2026-10-03.
+
+**A GAO product id runs to 256 characters** (round 6, L2). A decision's page id is its listed numbers
+lowercased, so it is as long as GAO's listing number field, up to 252 characters (the two CIO-SP4
+decisions of 2023, and B-412940 of 2016). The 128-character bound refused 12 of the 6,664 decision and
+other pages GAO's listing links (retained walk of 2026-09-28), so the product-page acquirer could not
+fetch the very pages that complete a cut list. `MAX_PRODUCT_ID_LENGTH` is 256 and the sealed raw-page
+schema's `productId.maxLength` with it, which moves `gao-product-page-raw` from 1.2 to 1.3: a record
+1.2 refuses is now admitted. The acquisition policy document does not name the bound and is unchanged.
+
+<a id="round-6-gao-cut-lists"></a>
+
+**GAO's cut decision lists are flagged, and the decision page completes them and dates them** (round 6,
+L2 and L3; owner decision 6, 2026-10-03). GAO's listing states a decision's numbers in a field it cuts:
+at 64 characters for decisions released 2009-2011 and 252 from 2012, sometimes ending the list
+`et al` itself. On the retained walk (1,212 pages, 7,544 distinct B-numbered fields) no field before
+2012 is longer than 64 and all four at 64 end cut; from 2012 three fields reach 252 and none lies
+between 203 and 252. The reader kept what parsed and said nothing, and kept `B-4010`, a fragment, as a
+number. `month_in_review.decision_numbers(number)` now returns `(numbers, cut)`: cut where the list ends
+`et al` or in a separator, holds a part that is no B-number (a bare `B`; `B-414056.`, cut before the
+suffix the page states as `.3`), or fills the field, whose last part is then kept only as a whole
+six-digit number. Eight of the walk's 6,602 decisions are cut: the four 64-character lists, the two
+CIO-SP4 lists, B-412940 (252 characters, ending on a whole number) and B-414056. `gao_decisions` gains
+`b_numbers_truncated`.
+
+`decision_pages.read_decision_caption` reads the decision page's caption: "File:" (every B-number) and
+"Date:" (the day GAO decided, a fact the listing never states), on a page whose canonical link is the
+product's. It reads the caption as GAO typed it (a list run on to the next line, hyphens typed as
+U+2011 or a space, no hyphen before six digits, a full stop or footnote mark between numbers, "July
+3,2018", "April 9. 2014", "Sept. 1, 2021"), returns None where the decision text has no caption, and
+refuses a caption that does not read or a File list lacking a number the listing kept. `shape_gao_decision`
+takes the caption: its File list replaces the listing's numbers, `b_numbers_truncated` is then `false`,
+and the new `decided_date` is its date. Over the orchestrator's 2026-10-03 capture of every decision page
+(6,614 of 6,616 held): 6,361 captions read (6,138 bid protests, 111 appropriations, 105 legal others, 7
+vacancies letters); 247 pages print no caption (138 appropriations decisions, 51 legal others including
+the docket-numbered boards, 29 vacancies letters, 19 bid protests posted without their text, 8
+Antideficiency Act reports, 2 "Legal"); 6 refuse, each a publisher typo (the listing's B-45368.3 and
+B-4184193, pages stating B-412893.9 and B-404946.4 for the listing's B-419893.9 and B-404964.4, a page's
+B0408232.4 and 420269.2). Seven of the eight cut lists complete: CIO-SP4 98 and 28 numbers where the
+listing kept 19 each, and every 64-character list one or two more (`B-4010` was B-401062.7 to .9); B-412940's
+page has no decision text, so its row stays truncated. A second route agrees: a plain regex count of each
+File line matches the reader on 6,360 of 6,361 pages (the other is the regex's case), and the date the
+page's own publication block prints equals the caption's on 6,321 (40 differ at the publisher). From
+decided to released: median 7 days, 90th percentile 38, 1,294 the same day, and 24 rows the listing
+dates before the caption does.
+
+
+**The unified source readers move body-text derivation to `002`.** The native ETL
+integration keeps the consumer's derivation exports alongside the qualified
+extraction API. Caller-selected regional extraction now preserves native column
+order when it inserts recognized regions, which can change the derived text.
+The import closure also includes Docling and its retained asset and Markdown
+readers. `tests/test_body_text_derivation.py` pins the combined implementation;
+`tests/extraction/test_observations.py` checks regional insertion order. The
+version moves so a host's derivation key reflects this change. The default
+body-text PDF path continues to select `NativeText` explicitly.

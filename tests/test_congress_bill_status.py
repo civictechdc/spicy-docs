@@ -557,3 +557,45 @@ def test_related_bills_relationship_details_keeps_every_item_as_canonical_json()
     assert related.relationship_details_json == (
         '[{"identifiedBy":"CRS","type":"Related bill"},{"identifiedBy":"Senate","type":"Related document"}]'
     )
+
+
+# Round 5 (DRY B2): the inverse of schemas.tables.bill_id, so a host parses a held key through the key's owner.
+@pytest.mark.parametrize(
+    ("key", "expected"),
+    [
+        ("119-hr-1", (119, "hr", 1)),
+        ("118-hres-5", (118, "hres", 5)),
+        ("111-hjres-64", (111, "hjres", 64)),
+        ("119-sconres-14", (119, "sconres", 14)),
+        ("108-s-1050", (108, "s", 1050)),
+    ],
+)
+def test_a_bill_id_parses_back_to_the_identity_that_built_it(key, expected):
+    from spicy_docs.schemas.tables import bill_id
+
+    identity = BillIdentity.from_bill_id(key)
+    assert (identity.congress, identity.bill_type, identity.number) == expected
+    assert bill_id(identity) == key
+
+
+@pytest.mark.parametrize(
+    "key",
+    [
+        # Three of the 16 historical congress_bills keys no BILLSTATUS document addresses (6th-42nd Congresses).
+        "41-hr-742½",
+        "14-hr-LXXXV",
+        "17-cen_doc_h-3",
+        # Keys that would parse but not rebuild, or name no supported type.
+        "119-hr-01",
+        "119-HR-1",
+        "0119-hr-1",
+        "119-hr-0",
+        "119-xx-1",
+        "119-hr",
+        "119-hr-1-2",
+        "",
+    ],
+)
+def test_a_key_that_is_not_a_bill_id_refuses_by_name(key):
+    with pytest.raises(BillSourceError, match="bill_id"):
+        BillIdentity.from_bill_id(key)

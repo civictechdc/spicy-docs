@@ -215,6 +215,9 @@ detail routes; its record states `associatedMeeting.eventId`, the key the
 data map's `hearing→meeting` edge resolved, and `formats[].url`, whose file
 stem is the CHRG package id. Measured once, `hearing/119/house/64431`
 (receipt `corpora/supply-2026-09-02/receipts/committee-meetings-edges-2026-09-19/`).
+`hearing_detail_event_id(records, congress=, jacket=)` reads that answer: one
+record whose jacket and Congress are the requested ones, else a refusal, and
+its `associatedMeeting.eventId`, `None` where it names no meeting.
 
 `committee-meeting` closes gap A7 (meetings, hearings and documents): its
 detail record carries `relatedItems.bills`, `hearingTranscript[].jacketNumber`,
@@ -516,6 +519,31 @@ are recorded in [decisions](../decisions.md#gaos-own-listing-the-robots-ruling-t
   the stated number token for token: `B-4241292` does not name
   `b-424129.2`. A decision is keyed on its page: 2019-2021 give one B-number
   two pages released months apart.
+- **Cut lists.** GAO's number field holds 64 characters for decisions
+  released 2009-2011 and 252 from 2012, and a long list is cut there, or ended
+  `et al` by GAO. `decision_numbers` returns the numbers and whether the list
+  is cut: it ends `et al` or in a separator, holds a part that is no B-number
+  (a bare `B`, `B-414056.` cut before its suffix), or fills the field, whose
+  last part is then kept only as a whole six-digit number (`B-4010` is
+  dropped). The retained walk of 2026-09-28 holds eight such lists among 6,602
+  decisions. The decision's page states the whole list in its caption's File
+  line, with the day GAO decided it
+  ([`decision_pages.py`](../../src/spicy_docs/sources/gao/decision_pages.py)):
+  the two CIO-SP4 pages (2023) list 98 and 28 numbers where the listing kept 19
+  each.
+- **The outcome sentence.** A decision's teaser states GAO's outcome as a
+  sentence (`field--name-field-legal-prod-decision-status`: "We deny the
+  protest.", "We deny the protest in part and dismiss it in part."), kept word
+  for word as `status` on the entry, the decision, and the rare product that
+  states one (GAO-20-220SP, an annual bid-protest report); only HTML
+  whitespace collapses, and a teaser with none reads None. A decision listed
+  twice with two sentences refuses like differing dates. It is the fourth and
+  last field class a teaser carries: the retained walk of 2026-09-28 (1,212
+  pages, 29,996 teasers) holds the number, both dates and this, on 5,936
+  teasers; every FY2026 bid protest decision states one (264 of 264).
+  `interpretation.gao_decisions` reads it into an outcome through a closed
+  table of GAO's exact sentences, and `schemas.gao_decision_tables` shapes the
+  `gao_decisions` row (`decision_status`, `outcome`, `outcome_rule`).
 
 ```sh
 export ZYTE_TOKEN

@@ -136,6 +136,7 @@ __all__ = [
     "TimetableFrCitation",
     "UscCitationOccurrence",
     "act_name_with_trailing_year",
+    "cfr_key",
     "damerau_levenshtein",
     "find_act_relative_citations",
     "find_act_relative_occurrences",
@@ -1987,6 +1988,17 @@ def states_nothing(text: object) -> bool:
 
 # --------------------------------------------------------------------------- #
 # Result types
+
+
+def cfr_key(title: object, part: object, section: object = None) -> str | None:
+    """The one spelling of a CFR key: ``40-60`` for a part, ``40-60.1`` for a section; ``None`` without both.
+
+    What the ``cfr_section`` citation rule writes as a target key and what a CFR section table's ``cfr_ref`` joins
+    on, so the two cannot drift apart. An empty section is no section.
+    """
+    if title is None or part is None:
+        return None
+    return f"{title}-{part}.{section}" if section else f"{title}-{part}"
 
 
 @dataclass(frozen=True)

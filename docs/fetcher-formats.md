@@ -55,11 +55,12 @@ null values remain distinct in records; both have null rendition locators.
 Field availability does not establish historical XML coverage.
 [Federal Register API](https://www.federalregister.gov/developers/documentation/api/v1).
 
-Source schema `1.1` and acquisition policy `1.3` qualify publication, the embedded
-schema and offline replay together. Admission requires the current versions.
-The generic release schema remains unchanged. Constructed body-fetch URLs never
-replace publisher-stated fields. Public Parquet columns remain unchanged;
-a body link alone does not prove a successful download.
+The source schema (`1.2` now; `1.1` added the XML link) and acquisition policy
+(`1.4`) qualify publication, the embedded schema and offline replay together.
+Admission requires the current versions. The generic release schema remains
+unchanged. Constructed body-fetch URLs never replace publisher-stated fields. The
+XML link adds no public Parquet column; a body link alone does not prove a
+successful download.
 
 ### 3. Keep CRS report versions
 

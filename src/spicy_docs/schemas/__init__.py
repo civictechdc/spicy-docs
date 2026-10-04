@@ -25,6 +25,7 @@ from spicy_docs.schemas.bill_model_tables import (
 )
 from spicy_docs.schemas.bill_tables import (
     BILL_ACTIONS,
+    BILL_COMMITTEE_ACTIVITIES,
     BILL_COMMITTEES,
     BILL_COSPONSORS,
     BILL_PUBLISHER_SUMMARIES,
@@ -51,7 +52,7 @@ from spicy_docs.schemas.congress_index_tables import (
     RECORD_ISSUES,
     TREATIES,
 )
-from spicy_docs.schemas.cost_estimate_tables import CBO_COST_ESTIMATES
+from spicy_docs.schemas.cost_estimate_tables import CBO_COST_ESTIMATES, CBO_FEED_ITEMS
 from spicy_docs.schemas.document_citation_tables import (
     DOCUMENT_CITATIONS,
     HOUSE_ACTIVITY_REPORTS,
@@ -89,11 +90,16 @@ _REGISTERED: tuple[TableContract, ...] = (
     CONGRESS_BILLS,
     BILL_ACTIONS,
     BILL_COMMITTEES,
+    # What each committee did and when, from the same document's committee list.
+    BILL_COMMITTEE_ACTIVITIES,
     BILL_COSPONSORS,
     BILL_PUBLISHER_SUMMARIES,
     # The fifth table the same BILLSTATUS document fills (B4): the CBO
     # cost-estimate index, keyless where CBO's own site is walled.
     CBO_COST_ESTIMATES,
+    # CBO's per-Congress feed itself, every item, read in the same pass as the
+    # feed's estimate rows: what names no bill has no estimate row to hold it.
+    CBO_FEED_ITEMS,
     BILL_VERSIONS,
     BILL_SECTIONS,
     SECTION_DIFFS,
@@ -189,6 +195,7 @@ __all__ = [
     "BILL_ACTIONS",
     "BILL_COMMITTEES",
     "BILL_COMMITTEE_ACTIONS",
+    "BILL_COMMITTEE_ACTIVITIES",
     "BILL_COSPONSORS",
     "BILL_PUBLISHER_SUMMARIES",
     "BILL_SECTIONS",
@@ -196,6 +203,7 @@ __all__ = [
     "BILL_VERSIONS",
     "BUDGET_VOLUMES",
     "CBO_COST_ESTIMATES",
+    "CBO_FEED_ITEMS",
     "COLUMN_TYPES",
     "COMMENT",
     "COMMENTS",
@@ -216,6 +224,7 @@ __all__ = [
     "FEC_COMMITTEE_HISTORY",
     "FEDERAL_REGISTER",
     "FINANCIAL_CHANGES",
+    "GAO_DECISIONS",
     "GAO_RECOMMENDATIONS",
     "HEARING_BILL_LINKS",
     "HEARING_TRANSCRIPTS",

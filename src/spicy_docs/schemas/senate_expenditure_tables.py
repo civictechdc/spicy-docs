@@ -31,7 +31,7 @@ from spicy_docs.schemas.tables import (
 #: This module's own rule version, the column a merge prefers the larger value
 #: of.  Zero-padded decimal because the column is compared as a string, the
 #: same spelling ``document_citations.rule_version`` uses.
-SENATE_EXPENDITURE_RULE_VERSION = "001"
+SENATE_EXPENDITURE_RULE_VERSION = "002"
 
 #: Every header label the print states, whitespace collapsed, exactly as
 #: measured.  A cell is a header label when it equals one of these or ends one
@@ -135,8 +135,9 @@ SENATE_EXPENDITURES = table_contract(
         ),
         "file_name": (
             "Which PDF of that package this page is in, `GPO-CDOC-119sdoc3-1.pdf`.  Part of the identity "
-            "because the package's `Full Report` and `Part I` files carry the same printed pages -- measured "
-            "byte-identical extracted text over the first 60 pages of GPO-CDOC-119sdoc3 -- and keying on the "
+            "because the package's two files, `Part I` (-1.pdf) and `Part II` (-2.pdf) as its MODS titles them, "
+            "open with the same printed pages -- measured byte-identical extracted text over the first 60 pages "
+            "of GPO-CDOC-119sdoc3 -- before Part II goes on to its own half of the B- statement, and keying on the "
             "package alone would collide them."
         ),
         "page": "The one-based PDF page the table was found on, as the extraction states it.",
@@ -181,9 +182,11 @@ SENATE_EXPENDITURES = table_contract(
             "block of text."
         ),
         "office": (
-            "The office or account the page names above its `Funding Year` line, `SENATOR TIM KAINE`.  NULL "
-            "on a continuation page, which the print leaves unlabelled; a consumer forward-fills in "
-            "`printed_page` order."
+            "The office or account the page names between its section heading and its `Funding Year` line, "
+            "`SENATOR TIM KAINE`; a label the print wraps over two lines is joined with one space "
+            "(`CHAIRMAN MAJORITY POLICY COMMITTEE (D)`, printed with `(D)` on its own line), so the Majority "
+            "and Minority Conference chairs are not both `COMMITTEE (D)`.  NULL on a continuation page, which the "
+            "print leaves unlabelled; a consumer forward-fills in `printed_page` order."
         ),
         "funding_year": (
             "The funding year the page's own `Funding Year` line states, and the **first** of them where it "
@@ -362,8 +365,8 @@ def page_context(page_text: str) -> PageContext:
     """One page's printed locator and office block, from the page text alone.
 
     The print states the office, the funding year and the appropriation title as a block ending just before the page
-    label, and states them on the first page of an office block only: find the ``Funding Year`` line, take the line
-    above as the office and the lines below up to the page label as the title.  A span (``Funding Year 2021-2023``)
+    label, and states them on the first page of an office block only: find the ``Funding Year`` line, take the lines
+    between the section heading and it as the office and the lines below up to the page label as the title.  A span (``Funding Year 2021-2023``)
     keeps both ends, with ``funding_year`` the first year either way and ``funding_year_end`` NULL unless the print
     states a second.
     """
@@ -379,7 +382,12 @@ def page_context(page_text: str) -> PageContext:
         if found is None:
             continue
         year, year_end = found.group(1), found.group(2)
-        office = lines[index - 1] if index else None
+        # A label too long for its line wraps (``CHAIRMAN MAJORITY POLICY COMMITTEE`` / ``(D)``): the office is every
+        # line between the section heading and this one, which is one line on 276 of the 312 office pages the host
+        # read from the eight files of the four reports it holds (CDOC-118sdoc13, -119sdoc3, -119sdoc5, -119sdoc6;
+        # 2026-10-03) and two on the other 36. With no heading above, the line above stands alone.
+        start = next((at + 1 for at in range(index - 1, -1, -1) if lines[at] in SECTION_HEADINGS), index - 1)
+        office = (" ".join(lines[start:index]) or None) if index else None
         tail = lines[index + 1 : -1] if printed_page is not None else lines[index + 1 :]
         title = " ".join(tail) or None
         break

@@ -411,7 +411,8 @@ def bill_id(identity: object) -> str:
 
     ``identity`` is any record carrying ``congress``, ``bill_type`` and
     ``number`` -- ``sources.congress.bill_status.BillIdentity`` is the one this
-    layer is given, read by attribute so this module stays a leaf.
+    layer is given, read by attribute so this module stays a leaf. Its inverse
+    is ``BillIdentity.from_bill_id``, which refuses a key that does not rebuild.
     """
     return natural_key(identity.congress, identity.bill_type, identity.number)
 

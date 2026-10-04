@@ -6,6 +6,7 @@ and the shaped rows the generic contract loop in ``tests/test_table_contracts.py
 
 from __future__ import annotations
 
+import hashlib
 import json
 from decimal import Decimal
 from functools import cache
@@ -487,3 +488,43 @@ def test_one_package_publishes_two_files_of_the_same_pages() -> None:
     row = dict(rows_for(SUMMARY_ONLY)[0])
     twin = dict(row, file_name="GPO-CDOC-119sdoc3.pdf")
     assert contract.key(row) != contract.key(twin)
+
+
+#: PDF pages 29 and 32 (printed B-13, B-16) of Part I of the report for October 1, 2025 - March 31, 2026: two office
+#: labels the print wraps over two lines (round 5, B5-2; provenance in the fixtures README).
+WRAPPED_OFFICES = "GPO-CDOC-119sdoc6-1.pages29-32.pdf"
+
+
+def test_a_wrapped_office_label_is_read_whole() -> None:
+    """The rule read only the line above ``Funding Year``, so the Majority and Minority Conference chairs were both
+    ``COMMITTEE (D)`` and the Majority Policy chair was ``(D)``."""
+    raw = (FIXTURES / WRAPPED_OFFICES).read_bytes()
+    assert hashlib.sha256(raw).hexdigest() == _SOURCES[WRAPPED_OFFICES]["sha256"]
+    contexts = {
+        context.printed_page: context
+        for context in (page_context(result.text) for result in pages_for(WRAPPED_OFFICES))
+    }
+    assert contexts["B-13"].office == "CHAIRMAN MAJORITY CONFERENCE COMMITTEE (D)"
+    assert contexts["B-16"].office == "CHAIRMAN MAJORITY POLICY COMMITTEE (D)"
+    for context in contexts.values():
+        assert context.funding_year == "2024"
+        assert context.section_heading == "DETAILED AND SUMMARY STATEMENT OF EXPENDITURES"
+
+
+def test_an_office_block_with_no_heading_reads_the_line_above_alone() -> None:
+    page = "COLUMN HEADS\nSENATOR TIM KAINE\nFunding Year          2025\nSENATORS' OFFICIAL PERSONNEL\nB-1101"
+    assert page_context(page).office == "SENATOR TIM KAINE"
+    # A page that is one line of office and nothing above it still states it.
+    assert page_context("SENATOR TIM KAINE\nFunding Year          2025\nB-1101").office == "SENATOR TIM KAINE"
+
+
+def test_a_heading_directly_above_the_funding_year_states_no_office() -> None:
+    page = "AMOUNT ($)\nDETAILED AND SUMMARY STATEMENT OF EXPENDITURES\nFunding Year          2025\nSALARIES\nB-7"
+    context = page_context(page)
+    assert context.office is None
+    assert context.funding_year == "2025"
+
+
+def test_the_wrapped_office_fix_moves_the_rule_version() -> None:
+    """A merge prefers the larger version, so held rows read under 001 are replaced by the re-read."""
+    assert SENATE_EXPENDITURE_RULE_VERSION == "002"

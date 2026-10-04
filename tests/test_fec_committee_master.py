@@ -10,7 +10,11 @@ from pathlib import Path
 import pytest
 from rulespec_artifacts import ArtifactVerificationError, LocalBlobSource
 
-from spicy_docs.schemas.fec_committee_history import FEC_COMMITTEE_HISTORY, project_committee_master_row
+from spicy_docs.schemas.fec_committee_history import (
+    FEC_COMMITTEE_HISTORY,
+    is_placeholder_name,
+    project_committee_master_row,
+)
 from spicy_docs.sources.fec.committee_master import (
     COMMITTEE_MASTER_FIELDS,
     HEADER_URL,
@@ -177,3 +181,47 @@ def test_every_header_field_lands_in_exactly_one_column():
     fields = {field: f"value of {field}" for field in COMMITTEE_MASTER_FIELDS}
     projected = project_committee_master_row({"cycle": 2024, "fields": fields})
     assert sorted(value for column, value in projected.items() if column != "cycle") == sorted(fields.values())
+
+
+#: Every spelling of "none" a committee filed as its connected organization, read from the published
+#: fec_committee_history (298,435 rows, cycles 1980-2026; ``4fac8b95...``, 2026-10-03), most frequent first.
+FILED_PLACEHOLDERS = [
+    "NONE",
+    "BLANK",
+    "N/A",
+    "None",
+    "-",
+    '"NONE"',
+    ".",
+    "none",
+    "$",
+    "NA",
+    "N A",
+    "/",
+    "(BLANK)",
+    "NONE ",
+    "\\",
+    "N/A-NONE",
+    "......................................",
+    "None.",
+    "0",
+]
+
+
+@pytest.mark.parametrize("value", FILED_PLACEHOLDERS)
+def test_a_filed_placeholder_reads_as_no_connected_organization(value):
+    assert is_placeholder_name(value)
+
+
+@pytest.mark.parametrize(
+    "value",
+    [None, "", "DSCC", "SAME", "Y", "NA PAC", "NONE OF THE ABOVE", "DAIMLERCHRYSLER RAIL SYSTEMS (N/A) INC"],
+)
+def test_a_name_or_a_blank_field_is_not_a_placeholder(value):
+    """A blank field is already NULL, so it is no placeholder; a short or odd name is still a name."""
+    assert not is_placeholder_name(value)
+
+
+def test_the_column_text_says_the_placeholders_are_kept_and_how_to_read_them():
+    text = FEC_COMMITTEE_HISTORY.descriptions["connected_organization_name"]
+    assert "kept verbatim" in text and "is_placeholder_name" in text

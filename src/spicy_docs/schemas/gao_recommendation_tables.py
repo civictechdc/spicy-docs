@@ -46,7 +46,10 @@ GAO_RECOMMENDATIONS = table_contract(
             "GAO writes them, so a comma can also be part of one name (as in a suffix); NULL where it names none."
         ),
         "agency": (
-            "The agency the recommendation is made to; a recommendation made to several agencies is one row for each."
+            "The agency the recommendation is made to, as GAO's addressee label spells it, with no parent "
+            "department (U.S. Coast Guard is not nested under DHS); a generic label (`Office of the Director`, "
+            "`Office of the Under Secretary`, `Other`) names different agencies on different publications, so read "
+            "publication_title beside it. A recommendation made to several agencies is one row for each."
         ),
         "recommendation": "The recommendation's text in full, the number GAO states at its end included.",
         "recommendation_kind": (
@@ -72,7 +75,8 @@ GAO_RECOMMENDATIONS = table_contract(
         ),
         "status_as_of": (
             "The export's own status-as-of stamp, verbatim, from the latest export that listed it; GAO labels it EST "
-            "year round, though it is Eastern local time."
+            "year round, though it is Eastern local time. Text in GAO's spelling (`Sep 30, 2026 at 1:18 PM EST`), "
+            "not sortable: last_seen carries the same stamp's date in ISO form, so order and filter by it."
         ),
     },
 )

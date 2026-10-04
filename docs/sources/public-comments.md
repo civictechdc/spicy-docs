@@ -53,6 +53,7 @@ parse derives attachment locators:
 | Condition | Result |
 | --- | --- |
 | Malformed attachment JSON, groups, or formats | Field diagnostic; unusable formats omitted from renditions, source text retained |
+| An attachment with `formats` null and a `restrictReasonType` (a Copyrighted one) | Listed, no rendition and no diagnostic: the publisher withheld the file |
 | Usable format | Locator, declared size when available, and media type supplied or inferred from format/URL; no invented content digest |
 | Partition corruption, changed columns, wrong cell types, or identity failure | Fatal refusal |
 

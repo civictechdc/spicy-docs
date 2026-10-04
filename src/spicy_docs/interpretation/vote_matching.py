@@ -54,10 +54,16 @@ VOTE_MATCH_RULES: tuple[str, ...] = (
 # 3354``, ``H RES 682``, ``S J RES 1`` ...), one of four procedural words, or
 # absent (Speaker elections). A Senate document is a bill (``H.R.``, ``S.Res.``
 # ...), a nomination (``PN``), a treaty (``Treaty Doc.``), an amendment listed
-# en bloc (``S.Amdt.``) or empty; an amendment vote leaves it empty and names
-# the amended measure in ``amendment_to_document_number`` (``H.R. 2555``).
+# en bloc (``S.Amdt.``) or empty; an amendment vote names the amended measure
+# in ``amendment_to_document_number`` (``H.R. 2555``) and leaves the document
+# empty through the 114th, or, from the 115th on, types it ``S.Amdt.`` with no
+# number (vote_119_1_00371: ``<document_type>S.Amdt.</document_type>
+# <document_number/>``). Measured 2026-10-02 over the published 115th-119th
+# Senate rows: 609 amendment roll calls carried that unnumbered document and
+# none a numbered one, so the unnumbered ``S.Amdt.`` is the empty document.
 _CLERK_PROCEDURAL = frozenset({"ADJOURN", "JOURNAL", "MOTION", "QUORUM"})
 _SENATE_NON_BILL_DOCUMENTS = frozenset({"PN", "Treaty Doc.", "S.Amdt."})
+_SENATE_AMENDMENT_DOCUMENT = "S.Amdt."
 _STATED_MEASURE = re.compile(r"(?P<type>[A-Za-z][A-Za-z. ]*?)\s*(?P<number>[1-9][0-9]*)")
 
 type VoteFileStatus = Literal["bill", "none", "not_a_bill", "several", "unrecognized"]
@@ -324,7 +330,9 @@ def _senate_statement(key: VoteKey, documents: list[Mapping[str, object]], amend
     other: list[str] = []
     for document in documents:
         kind, number = document.get("type"), document.get("number")
-        if not kind:
+        if not kind or (kind == _SENATE_AMENDMENT_DOCUMENT and not number):
+            # An empty document, or the unnumbered S.Amdt. the Senate types an amendment vote's document as from
+            # the 115th on: neither states a measure; the amendment block names the one amended.
             continue
         literal = f"{kind} {number or ''}".strip()
         if kind in _SENATE_NON_BILL_DOCUMENTS:
@@ -336,7 +344,7 @@ def _senate_statement(key: VoteKey, documents: list[Mapping[str, object]], amend
             return "unrecognized", literal, None
         bills.setdefault(bill, literal)
     if not bills and not other:
-        # An amendment vote's document is empty; the amendment names the measure it amends.
+        # An amendment vote's document states no measure; the amendment names the one it amends.
         for amendment in amendments:
             literal = amendment.get("to_document_number")
             if not literal:
@@ -361,8 +369,10 @@ def read_vote_file_statement(row: Mapping[str, object]) -> VoteFileStatement:
 
     House: the Clerk's ``legis_num``, a bill of the vote's own Congress. Senate:
     the one bill its ``documents_json`` names (the document's own Congress where
-    stated, else the vote's), or, when the documents name nothing, the one bill
-    its amendments amend. Reading the published columns rather than the file
+    stated, else the vote's), or, when the documents name nothing -- an empty
+    document, or the unnumbered ``S.Amdt.`` the Senate types an amendment
+    vote's document as from the 115th on -- the one bill its amendments amend.
+    Reading the published columns rather than the file
     lets a held row be relinked without fetching it again. The reference is
     ``VOTE_FILE_RULE`` with the row's own ``source_url`` and no action index.
     """

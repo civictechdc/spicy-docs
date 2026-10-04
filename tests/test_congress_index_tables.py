@@ -26,10 +26,12 @@ from spicy_docs.schemas.committee_report_tables import COMMITTEE_REPORTS, HEARIN
 from spicy_docs.schemas.congress_index_tables import (
     CHAMBERS_RULE,
     COMMUNICATION_SOURCE_ROUTES,
+    NOMINATIONS,
     PACKAGE_ID_RULE_RECORD,
     PACKAGE_ID_RULE_TREATY,
     shape_committee_meeting,
     shape_house_communication,
+    shape_nomination,
     shape_record_communication,
     shape_record_issue,
     shape_treaty,
@@ -282,12 +284,14 @@ def test_the_truth_fold_takes_the_publishers_two_spellings_and_refuses_a_third()
         shape_house_communication(detail, {**detail, "isRulemaking": "yes"})
 
 
-def test_a_list_only_row_leaves_the_details_columns_null_and_a_detail_states_none_as_empty() -> None:
-    """NULL is "not read"; ``[]`` and ``0`` are "the publisher stated none".
+def test_a_list_only_row_and_a_detail_omitting_a_list_both_leave_it_null() -> None:
+    """NULL is "not read" or "the publisher states no list"; ``[]`` and ``0`` only "it states an empty one".
 
     The publisher omits ``matchingRequirements`` from a communication that matches no
-    requirement (measured: 3 of 18 sampled carry no such key), so a detail without the key
-    is the stated-none case, and the record here is the captured detail with that key removed.
+    requirement (measured: 3 of 18 sampled carry no such key). Until round 5 that omission
+    read as stated-none (``[]``, ``0``); the owner's convention (2026-10-03) reads a list the
+    detail does not state as NULL, so the record here, the captured detail with that key
+    removed, now leaves the column NULL like an unread one.
     """
     rows = _listing("congress-house-communication-list.json")["houseCommunications"]
     detail = _listing("congress-house-communication-detail.json")["houseCommunication"]
@@ -298,10 +302,13 @@ def test_a_list_only_row_leaves_the_details_columns_null_and_a_detail_states_non
     assert unread["url"] == rows[1]["url"]
 
     none_stated = {key: value for key, value in detail.items() if key != "matchingRequirements"}
-    stated = shape_house_communication(rows[0], none_stated)
-    assert stated["matching_requirements_json"] == "[]"
-    assert stated["matching_requirement_count"] == "0"
-    assert stated["matching_requirement_number"] is None
+    omitted = shape_house_communication(rows[0], none_stated)
+    assert omitted["matching_requirements_json"] is None
+    assert omitted["matching_requirement_count"] is None
+    assert omitted["matching_requirement_number"] is None
+    assert omitted["committees_json"] is not None  # the detail was read; committees is stated
+    empty = shape_house_communication(rows[0], {**none_stated, "matchingRequirements": []})
+    assert (empty["matching_requirements_json"], empty["matching_requirement_count"]) == ("[]", "0")
 
 
 # ---------------------------------------------------------------------------
@@ -330,19 +337,30 @@ def test_hearing_to_meeting_and_back_on_the_captured_pair() -> None:
     assert row["meeting_document_count"] == "70"
     urls = read_json_column(row["document_urls_json"])
     assert len(urls) == 79 and urls[0].endswith("HHRG-119-GO00-Bio-TollgaardM-20260304.pdf")
-    assert row["bill_count"] == "0" and row["bill_ids_json"] == "[]"
+    # The detail states no relatedItems at all: no bill list, not an empty one.
+    assert "relatedItems" not in meeting
+    assert row["bill_count"] is None and row["bill_ids_json"] is None
 
     stems = {url.rsplit("/", 1)[-1].split(".")[0] for url in (entry["url"] for entry in hearing["formats"])}
     assert stems == {"CHRG-119hhrg64431"}
-    assert HEARING_TRANSCRIPTS.columns[19:] == ("event_id", "body_completeness", "text_derivation")
+    assert HEARING_TRANSCRIPTS.columns[19:] == (
+        "event_id",
+        "body_completeness",
+        "text_derivation",
+        "witnesses_json",
+        "held_date",
+        "mods_event_id",
+        "committee_system_codes_json",
+    )
     # Both tables are the same nineteen package columns plus their own
     # appendix: the hearing adds event_id, the report adds the CBO estimate
     # columns (B4), and only positions 3 and 4 are spelled differently. Both
-    # then append the body-completeness pair last.
+    # then append the body-completeness pair, after which the hearing appends
+    # what its MODS states about the hearing (2026-10-03).
     shared = [index for index in range(19) if index not in (3, 4)]
     assert [HEARING_TRANSCRIPTS.columns[i] for i in shared] == [COMMITTEE_REPORTS.columns[i] for i in shared]
-    assert HEARING_TRANSCRIPTS.columns[-2:] == COMMITTEE_REPORTS.columns[-2:]
-    assert len(HEARING_TRANSCRIPTS.columns) == 22
+    assert HEARING_TRANSCRIPTS.columns[20:22] == COMMITTEE_REPORTS.columns[-2:]
+    assert len(HEARING_TRANSCRIPTS.columns) == 26
 
 
 def test_meeting_to_bill_on_the_captured_markup() -> None:
@@ -356,7 +374,9 @@ def test_meeting_to_bill_on_the_captured_markup() -> None:
     assert all(NATURAL_KEY.fullmatch(bill) for bill in bills)
     assert bills[0] == "119-hr-1653"
     assert row["bill_count"] == "9" and row["meeting_type"] == "Markup"
-    assert row["hearing_jacket"] is None and row["hearing_jackets_json"] == "[]"
+    # The markup's detail states no hearingTranscript key: no jacket list, not an empty one.
+    assert "hearingTranscript" not in meeting
+    assert row["hearing_jacket"] is None and row["hearing_jackets_json"] is None and row["hearing_jacket_count"] is None
     assert row["url"] == listed["url"]
     assert TABLE_CONTRACTS["committee_meetings"].checked(row) is row
 
@@ -448,3 +468,144 @@ def test_the_registry_holds_the_five_index_tables() -> None:
     assert {"house_communications", "committee_meetings", "record_issues", "treaties", "nominations"} <= set(
         TABLE_CONTRACTS
     )
+
+
+# Round 5: the list route states exactly one of {"isCivilian": true} or {"isMilitary": true} (938 and 1,349 rows of
+# the 119th, 2026-10-03), so a military nomination's civilian answer is stated, as the other key. PN1 (119th) is the
+# first military row the published table holds, its fields as published.
+_PN1 = {
+    "citation": "PN1",
+    "congress": 119,
+    "number": 1,
+    "partNumber": "00",
+    "organization": "Air Force",
+    "receivedDate": "2025-01-08",
+    "nominationType": {"isMilitary": True},
+}
+
+
+@pytest.mark.parametrize(
+    ("kind", "expected"),
+    [
+        ({"isMilitary": True}, "false"),
+        ({"isCivilian": True}, "true"),
+        ({"isCivilian": True, "isMilitary": False}, "true"),
+        ({"isMilitary": False}, "true"),
+        ({}, None),
+        (None, None),
+        # Contradicting keys are no answer; nomination_type_json keeps both for a host to count.
+        ({"isCivilian": True, "isMilitary": True}, None),
+        ({"isCivilian": False, "isMilitary": False}, None),
+    ],
+)
+def test_is_civilian_reads_both_keys_the_publisher_states(kind, expected):
+    record = {**_PN1, "nominationType": kind}
+    row = shape_nomination(record)
+    assert row["is_civilian"] == expected
+    if kind is not None:
+        assert read_json_column(row["nomination_type_json"]) == kind
+
+
+def test_is_civilian_prose_names_both_keys_and_the_contradiction_count():
+    prose = NOMINATIONS.descriptions["is_civilian"]
+    assert "isMilitary" in prose and "isCivilian" in prose
+    assert "is_civilian IS NULL AND nomination_type_json IS NOT NULL" in prose
+
+
+# Round 5, the owner's convention (2026-10-03): a list the publisher's detail does not state is NULL, never ``[]``;
+# a stated empty list stays ``[]`` and ``0``; a row whose detail was not read keeps every list NULL, as before.
+_NOCHAMBER_338692 = _listing("congress-committee-meeting-detail-119-nochamber-338692.json")["committeeMeeting"]
+
+
+def test_a_meeting_detail_with_no_witnesses_key_states_no_witness_list():
+    """The retained NoChamber detail 338692 states committees and videos and omits every other list."""
+    assert "witnesses" not in _NOCHAMBER_338692
+    row = shape_committee_meeting(_NOCHAMBER_338692, _NOCHAMBER_338692)
+    for column in (
+        "witnesses_json",
+        "witness_count",
+        "witness_documents_json",
+        "witness_document_count",
+        "meeting_documents_json",
+        "meeting_document_count",
+        "hearing_jackets_json",
+        "hearing_jacket_count",
+        "bill_ids_json",
+        "bill_count",
+        "document_urls_json",
+    ):
+        assert row[column] is None, column
+    assert row["committee_count"] == "1" and read_json_column(row["committees_json"])[0]["systemCode"] == "jcse00"
+    assert len(read_json_column(row["videos_json"])) == 2
+    assert TABLE_CONTRACTS["committee_meetings"].checked(row) is row
+
+
+def test_a_stated_empty_list_stays_empty_and_an_unread_detail_stays_null():
+    stated_empty = {**_NOCHAMBER_338692, "witnesses": [], "witnessDocuments": [], "relatedItems": {"bills": []}}
+    row = shape_committee_meeting(stated_empty, stated_empty)
+    assert (row["witnesses_json"], row["witness_count"]) == ("[]", "0")
+    assert (row["bill_ids_json"], row["bill_count"]) == ("[]", "0")
+    # One stated list is enough to state the URLs it carries: none.
+    assert row["document_urls_json"] == "[]" and row["meeting_documents_json"] is None
+    unread = shape_committee_meeting(_NOCHAMBER_338692, None)
+    assert all(
+        unread[column] is None for column in ("committees_json", "witnesses_json", "videos_json", "document_urls_json")
+    )
+
+
+def test_a_record_issue_or_treaty_detail_omitting_a_list_leaves_it_null():
+    issue = _listing("congress-daily-congressional-record-detail.json")["issue"]
+    no_full_issue = {key: value for key, value in issue.items() if key != "fullIssue"}
+    row = shape_record_issue(issue, no_full_issue)
+    assert row["sections_json"] is None and row["section_count"] is None and row["chambers"] is None
+    assert row["entire_issue_json"] is None and row["section_names"] is None
+    treaty = _listing("congress-treaty-detail.json")["treaty"][0]
+    listed = _listing("congress-treaty-list.json")["treaties"][0]
+    bare = {key: value for key, value in treaty.items() if key not in ("indexTerms", "relatedDocs")}
+    shaped = shape_treaty(listed, bare)
+    assert shaped["index_terms_json"] is None and shaped["related_docs_json"] is None
+    assert shaped["titles_json"] is not None
+
+
+# Round 5 (orchestrator decision 1): with absent lists NULL, no list column can say a detail was read, so each table
+# whose shaper takes a detail states it in one column, which a host's "detail was read" test keys on.
+def test_detail_read_says_whether_the_detail_route_was_read_and_no_list_column_has_to():
+    meeting = shape_committee_meeting(_NOCHAMBER_338692, _NOCHAMBER_338692)
+    assert meeting["detail_read"] == "true" and meeting["witnesses_json"] is None
+    assert shape_committee_meeting(_NOCHAMBER_338692, None)["detail_read"] == "false"
+
+    rows = _listing("congress-house-communication-list.json")["houseCommunications"]
+    detail = _listing("congress-house-communication-detail.json")["houseCommunication"]
+    # A read detail that omits every list still reads as read.
+    bare = {key: value for key, value in detail.items() if key not in ("committees", "matchingRequirements")}
+    communication = shape_house_communication(rows[0], bare)
+    assert communication["committees_json"] is None and communication["detail_read"] == "true"
+    assert shape_house_communication(rows[1], None)["detail_read"] == "false"
+
+    issue = _listing("congress-daily-congressional-record-detail.json")["issue"]
+    assert shape_record_issue(issue, issue)["detail_read"] == "true"
+    assert shape_record_issue(issue, None)["detail_read"] == "false"
+    treaty = _listing("congress-treaty-detail.json")["treaty"][0]
+    listed = _listing("congress-treaty-list.json")["treaties"][0]
+    assert shape_treaty(listed, treaty)["detail_read"] == "true"
+    assert shape_treaty(listed, None)["detail_read"] == "false"
+
+
+def test_every_table_whose_shaper_takes_a_detail_states_detail_read_last():
+    from spicy_docs.schemas.congress_index_tables import (
+        COMMITTEE_MEETINGS,
+        HOUSE_COMMUNICATIONS,
+        RECORD_ISSUES,
+        TREATIES,
+    )
+
+    for contract in (HOUSE_COMMUNICATIONS, COMMITTEE_MEETINGS, RECORD_ISSUES, TREATIES):
+        assert contract.columns[-1] == "detail_read", contract.name
+    assert "detail_read" not in NOMINATIONS.columns  # list route only: there is no detail to read
+
+
+def test_a_record_granule_communication_states_no_detail_was_read():
+    """A reconstructed pre-114th communication has committees from the print and no Congress.gov detail."""
+    _, row = _reconstructed()
+    assert row["source_route"] == "congressional-record-granule"
+    assert row["committees_json"] is not None and row["detail_read"] == "false"

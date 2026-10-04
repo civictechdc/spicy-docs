@@ -23,7 +23,7 @@ import pytest
 
 from spicy_docs.extraction.body_text import rendition_text
 from spicy_docs.extraction.gpo_normalize import GpoPageCleanup, normalize_gpo_pages
-from spicy_docs.interpretation.bill_family import BillFamilyCapture
+from spicy_docs.interpretation.bill_family import BillFamilyCapture, build_cbo_feed_cost_estimates
 from spicy_docs.interpretation.cbo_estimates import read_cbo_estimate, recital_bill_id
 from spicy_docs.interpretation.communication_rin import rin_from_report_nature
 from spicy_docs.interpretation.release_matching import compile_bill_patterns, match_releases
@@ -78,6 +78,7 @@ from spicy_docs.schemas.tables import (
     value_key,
 )
 from spicy_docs.sources.agency_reports.report_blocks import parse_agency_blocks
+from spicy_docs.sources.cbo import parse_cbo_cost_estimates_feed
 from spicy_docs.sources.congress.bill_status import BillIdentity, parse_bill_status
 from spicy_docs.sources.congress.bill_tree import engine_available
 from spicy_docs.sources.congress.press_releases import PRESS_RELEASE_FEEDS, parse_press_release_feed
@@ -149,6 +150,23 @@ BILLSTATUS_FIXTURES: tuple[tuple[str, BillIdentity], ...] = (
 )
 
 
+def _activity_keys(key: str, committees: Any) -> list[tuple[str, ...]]:
+    """Each activity's expected identity, walked here apart from the shaper: committee then its subcommittees."""
+    keys: list[tuple[str, ...]] = []
+    seen: dict[tuple[str, str, str], int] = {}
+
+    def walk(items: Any) -> None:
+        for committee in items:
+            for activity in committee.activities:
+                spelled = (committee.system_code, activity.name or "", activity.date or "")
+                seen[spelled] = seen.get(spelled, 0) + 1
+                keys.append((key, *spelled, str(seen[spelled])))
+            walk(committee.subcommittees)
+
+    walk(committees)
+    return keys
+
+
 def _billstatus_only_cases() -> list[ShapedCase]:
     """Every BILLSTATUS table, over every captured status document."""
     cases: list[ShapedCase] = []
@@ -161,6 +179,8 @@ def _billstatus_only_cases() -> list[ShapedCase]:
             cases.append(_case("bill_actions", row, (key, str(index))))
         for row, committee in zip(tables.bill_committees, status.committees, strict=True):
             cases.append(_case("bill_committees", row, (key, committee.system_code)))
+        for row, expected in zip(tables.bill_committee_activities, _activity_keys(key, status.committees), strict=True):
+            cases.append(_case("bill_committee_activities", row, expected))
         for row, summary in zip(tables.bill_publisher_summaries, status.summaries, strict=True):
             cases.append(_case("bill_publisher_summaries", row, (key, summary.version_code, summary.action_date)))
     return cases
@@ -197,6 +217,15 @@ def _cost_estimate_cases() -> list[ShapedCase]:
                 )
             )
     return cases
+
+
+def _feed_item_cases() -> list[ShapedCase]:
+    """Every item of the retained 119th feed excerpt, a blank suspension notice among them
+    (``tests/fixtures/cbo/README.md``), through the same pass that shapes the feed's estimate rows."""
+    feed = parse_cbo_cost_estimates_feed((FIXTURES / "cbo" / "cbo-119congress-cost-estimates.xml").read_bytes())
+    tables = build_cbo_feed_cost_estimates(feed, 119)
+    assert tables.refusals == ()
+    return [_case("cbo_feed_items", row, (row["publication_id"],)) for row in tables.cbo_feed_items]
 
 
 def _family_cases() -> list[ShapedCase]:
@@ -1262,7 +1291,20 @@ def _federal_register_cases() -> list[ShapedCase]:
     record = json.loads(line)["record"]
     row = project_federal_register_document(record)
     row["rin"] = (record.get("regulation_id_numbers") or [None])[0]
-    return [_case("federal_register", row, ("2023-15200", "2023-07-18"))]
+    # A record read under source schema 1.2, with the Register's regulations.gov link and its correction list.
+    body = (FIXTURES / "federal_register_documents" / "fr-shapes-2026-10-03.json").read_bytes()
+    linked = next(item for item in json.loads(body)["results"] if item["document_number"] == "2026-12696")
+    linked_row = {**project_federal_register_document(linked), "rin": linked["regulation_id_numbers"][0]}
+    return [
+        _case("federal_register", row, ("2023-15200", "2023-07-18")),
+        _case(
+            "federal_register",
+            linked_row,
+            ("2026-12696", "2026-06-24"),
+            regulations_dot_gov_info_json=linked["regulations_dot_gov_info"],
+            corrections_json=[],
+        ),
+    ]
 
 
 def _regulations_attribute_cases() -> list[ShapedCase]:
@@ -1309,6 +1351,29 @@ def _gao_recommendation_cases() -> list[ShapedCase]:
     parts = ("number", "gao-26-108061", "recommendation", "4", "department of state")
     identity = "sha256:" + hashlib.sha256("\x1f".join(parts).encode()).hexdigest()
     return [_case("gao_recommendations", row, (identity,))]
+
+
+def _gao_decision_cases() -> list[ShapedCase]:
+    """B-424129.2 from the retained August 2026 listing page 3, with the outcome its sentence reads as."""
+    from spicy_docs.interpretation.gao_decisions import decision_outcome
+    from spicy_docs.schemas.gao_decision_tables import shape_gao_decision
+    from spicy_docs.sources.gao.month_in_review import GaoListingScope, collect_listing, parse_listing_page
+
+    body = (FIXTURES / "listings" / "gao-month-in-review" / "2026-08-page-3.html").read_bytes()
+    page = parse_listing_page(body, scope=GaoListingScope(2026, 8), page_index=3)
+    _, decisions, _ = collect_listing([page])
+    decision = next(item for item in decisions if item.product_number == "B-424129.2")
+    row = shape_gao_decision(decision, outcome=decision_outcome(decision.status))
+    assert (row["decision_status"], row["outcome"]) == ("We deny the protest.", "denied")
+    return [
+        _case(
+            "gao_decisions",
+            row,
+            ("B-424129.2", "https://www.gao.gov/products/b-424129.2"),
+            b_numbers_json=["B-424129.2"],
+            topics_json=list(decision.topics),
+        )
+    ]
 
 
 def _fec_committee_history_cases() -> list[ShapedCase]:
@@ -1508,29 +1573,6 @@ def _scorecard_cases() -> list[ShapedCase]:
     ]
 
 
-def _gao_decision_cases() -> list[ShapedCase]:
-    """B-424129.2 from the retained August 2026 listing page 3, with the outcome its sentence reads as."""
-    from spicy_docs.interpretation.gao_decisions import decision_outcome
-    from spicy_docs.schemas.gao_decision_tables import shape_gao_decision
-    from spicy_docs.sources.gao.month_in_review import GaoListingScope, collect_listing, parse_listing_page
-
-    body = (FIXTURES / "listings" / "gao-month-in-review" / "2026-08-page-3.html").read_bytes()
-    page = parse_listing_page(body, scope=GaoListingScope(2026, 8), page_index=3)
-    _, decisions, _ = collect_listing([page])
-    decision = next(item for item in decisions if item.product_number == "B-424129.2")
-    row = shape_gao_decision(decision, outcome=decision_outcome(decision.status))
-    assert (row["decision_status"], row["outcome"]) == ("We deny the protest.", "denied")
-    return [
-        _case(
-            "gao_decisions",
-            row,
-            ("B-424129.2", "https://www.gao.gov/products/b-424129.2"),
-            b_numbers_json=["B-424129.2"],
-            topics_json=list(decision.topics),
-        )
-    ]
-
-
 def _fec_candidate_history_cases() -> list[ShapedCase]:
     """The retained cn26 sample's first candidate, read and projected; its identity written here."""
     from rulespec_artifacts import LocalBlobSource
@@ -1581,6 +1623,7 @@ def all_cases() -> list[ShapedCase]:
         + _budget_volume_cases()
         # --- B4: the CBO cost-estimate index, off the same BILLSTATUS document. ---
         + _cost_estimate_cases()
+        + _feed_item_cases()
         # --- The build order's step 4: the Senate expenditure tables. ---
         + _senate_expenditure_cases()
         + _hearing_bill_link_cases()
@@ -1939,6 +1982,7 @@ FILLED_BY: dict[str, tuple[str, ...]] = {
     "congress_bills": ("schemas/bill_tables.py", "interpretation/bill_stage.py", "interpretation/money_bills.py"),
     "bill_actions": ("schemas/bill_tables.py", "interpretation/bill_stage.py"),
     "bill_committees": ("schemas/bill_tables.py", "interpretation/money_bills.py"),
+    "bill_committee_activities": ("schemas/bill_tables.py", "sources/congress/bill_status.py"),
     "bill_publisher_summaries": ("schemas/bill_tables.py",),
     "bill_versions": (
         "schemas/bill_version_tables.py",
@@ -2026,6 +2070,8 @@ FILLED_BY: dict[str, tuple[str, ...]] = {
         "sources/congress/bill_status.py",
         "sources/cbo.py",
     ),
+    # Round 5: the same feed, every item, shaped in the pass that reads the feed's estimate rows.
+    "cbo_feed_items": ("schemas/cost_estimate_tables.py", "sources/cbo.py", "interpretation/bill_family.py"),
     # The host shapes these through its copy of the extract here and fills its text columns itself; ``_evidence`` adds
     # the rows it published and removes the contracts' own sentences.
     "dockets": ("schemas/regulations.py",),
@@ -2155,6 +2201,53 @@ def test_the_publishers_titles_and_related_bills_reach_their_own_columns() -> No
     # The publisher's relationship details are nested, not a JSON document
     # quoted inside a JSON document.
     assert related[0]["relationship_details"] == [{"identifiedBy": "CRS", "type": "Related bill"}]
+
+
+BILL_STAGE_FIXTURES = FIXTURES / "bill_stage"
+
+
+def test_a_short_title_for_portions_of_the_bill_is_not_the_bills_short_title() -> None:
+    """H.R. 6719 lists first, newest stage first, a Senate-reported title for portions ("Stop Sextortion Act"); the
+    bill's own short title, which its display title and the reported print carry, is "James T. Woods Act"."""
+    identity = BillIdentity(119, "hr", 6719)
+    status = parse_bill_status((BILL_STAGE_FIXTURES / "BILLSTATUS-119hr6719.xml").read_bytes(), identity=identity)
+    assert status.titles[0].title_type == "Short Title(s) as Reported to Senate for portions of this bill"
+    row = family(BillFamilyCapture(status=status, observed_at=OBSERVED_AT), diff=False).bills[0]
+    display = next(entry.title for entry in status.titles if entry.title_type == "Display Title")
+    assert row["short_title"] == display == "James T. Woods Act"
+
+
+def test_a_measure_whose_short_titles_all_name_portions_has_no_short_title() -> None:
+    """Every spelling of a portions type is skipped, the oldest included; a whole-measure title after them is kept."""
+    from spicy_docs.schemas.bill_tables import _short_title
+
+    def title(text: str, kind: str) -> SimpleNamespace:
+        return SimpleNamespace(title=text, title_type=kind)
+
+    portions = [
+        title("Part One Act", "Short Title(s) as Introduced for portions of this bill"),
+        title("Part Two Act", "Short Titles as Passed Senate for portions of this bill"),
+        title("Part Three Act", "Other Short Titles for portions of a bill"),
+        title("To do several things.", "Official Title as Introduced"),
+    ]
+    assert _short_title(portions) is None
+    assert _short_title([*portions, title("Whole Act", "Short Title(s) as Introduced")]) == "Whole Act"
+
+
+def test_every_portions_title_type_the_users_guide_lists_is_skipped() -> None:
+    """The guide's table 6 is the publisher's own vocabulary; its spellings are not the XML's, so both are held."""
+    from spicy_docs.schemas.bill_tables import PORTION_SHORT_TITLE_TYPES
+
+    guide = (FIXTURES / "billstatus_codes" / "guide-2026-08-03.md").read_text()
+    table = guide[guide.index("# 6. Title Type Possible Values") :]
+    listed = {
+        cells[2].strip()
+        for line in table.splitlines()
+        if (cells := line.split("|")) and len(cells) > 3 and "portions" in cells[2]
+    }
+    assert len(listed) == 8
+    assert listed <= PORTION_SHORT_TITLE_TYPES
+    assert all("portions of" in kind for kind in PORTION_SHORT_TITLE_TYPES)
 
 
 def test_member_key_prefers_the_id_the_file_states_over_a_crosswalked_one() -> None:

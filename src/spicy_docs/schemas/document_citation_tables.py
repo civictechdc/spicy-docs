@@ -47,8 +47,9 @@ DOCUMENT_CITATIONS = table_contract(
         ),
         "document_kind": "Which family the citing document belongs to, so one table serves all of them.",
         "cite_kind": (
-            "What kind of thing is cited: `bill_number`, `public_law`, `usc_section`, `cfr_section`, "
-            "`federal_register_cite`, `gao_product_id`, `crs_report_id`, `case_docket_number` or `committee_name`."
+            "What kind of thing is cited, by the rule that read it: `bill_number`, `public_law`, "
+            "`statutes_at_large`, `usc_section`, `cfr_section`, `federal_register_cite`, `rin`, `gao_product_id`, "
+            "`crs_report_id`, `docket_number`, `case_docket_number`, `us_reports_cite` or `committee_name`."
         ),
         "target_key": (
             "The cited key in the hosted target's own spelling, which is part of this row's identity: "
@@ -64,18 +65,24 @@ DOCUMENT_CITATIONS = table_contract(
         ),
         "span_end": "Character offset just past the match, so `text[span_start:span_end]` is `matched_text`.",
         "evidence_page": (
-            "The printed page the match starts on, one-based, where the rendition states page boundaries; NULL "
-            "where it states none.  A match straddling a page break is attributed to the page it began on."
+            "The one-based page the match starts on, counted in the rendition's own page sequence (for a PDF, the "
+            "page's position in the file, not the folio printed on it: BUDGET-2027-PER's PDF page 83 prints "
+            '"Governmental Receipts 75"), where the rendition states page boundaries; NULL where it states '
+            "none.  A match straddling a page break is attributed to the page it began on."
         ),
         "matched_text": (
             "The exact characters the rule matched, so a false positive is readable from the row without the "
             "document in hand."
         ),
-        "target_table": "Which table or publisher addresses the target key, as the rule names it.",
+        "target_table": (
+            "The namespace the target key belongs to, as the rule names it (`congress_bills`, `gao products "
+            "(product id as GAO prints it)`): what the key identifies, not whether a host holds a table of it."
+        ),
         "target_resolved": (
             "Whether `target_key` is the hosted target's own spelling.  `false` means the rule found the cite "
             "but nothing settled the key: a bill with no stated Congress, or a committee name no supplied "
-            "roster reaches."
+            "roster reaches.  A shape check, not an existence check: a resolved key can name nothing the target "
+            "table holds; join the target table to learn whether it is held."
         ),
         "target_rule": (
             "How the key was reached. Bill routes distinguish inline_congress, congress_subheading, "

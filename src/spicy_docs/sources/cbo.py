@@ -37,7 +37,8 @@ The feed is also a row route, read for every Congress: the only one for the
 no BILLSTATUS record lists. ``cbo_feed_bills`` maps each item to the bill its
 ``Bill_Number`` (or, where that is empty, its title) names, and
 ``interpretation.bill_family.build_cbo_feed_cost_estimates`` shapes the rows,
-``source`` ``cbo_feed``, which a host merges with BILLSTATUS's. Congress.gov's
+``source`` ``cbo_feed``, which a host merges with BILLSTATUS's, and in the same
+pass every item as a ``cbo_feed_items`` row, a bill named or not. Congress.gov's
 bill record lists the same items, regrouped by the same ``Bill_Number``, so it
 is not a second route.
 

@@ -173,6 +173,7 @@ src/spicy_docs/cli/sources.py	One registration per source: scope, acquisition, p
 src/spicy_docs/extraction/__init__.py	Optional PDF/image extraction; importing this API loads no model or renderer.	src
 src/spicy_docs/extraction/api.py	Page streaming and composition, independent of recognition providers.	src
 src/spicy_docs/extraction/body_text.py	One text derivation per fetched rendition, so every caller reads one text.	src
+src/spicy_docs/extraction/derivation.py	The body-text derivation's own version: what a host keys a re-read of extracted text on.	src
 src/spicy_docs/extraction/docling.py	Thin lazy adapter for Docling's rendered-page pipeline and stated table cells.	src
 src/spicy_docs/extraction/docling_assets.py	Prepare pinned MLX snapshots without modifying the Hugging Face cache.	src
 src/spicy_docs/extraction/docling_markdown.py	Convert generated Markdown through GFM and Docling HTML without inferring table structure.	src
@@ -441,6 +442,7 @@ src/spicy_docs/sources/govinfo/error_page.py	The one GovInfo error page and its 
 src/spicy_docs/sources/govinfo/law_text.py	Read native sections from retained, identity-validated public/private-law USLM.	src
 src/spicy_docs/sources/govinfo/mods.py	Map MODS records without narrowing the publisher's vocabulary or date syntax.	src
 src/spicy_docs/sources/govinfo/premis.py	Literal GovInfo PREMIS 2 preservation metadata, including files without fixity.	src
+src/spicy_docs/sources/govinfo/senate_expenditure_reports.py	Which GovInfo CDOC package is the Secretary of the Senate's semiannual expenditure report.	src
 src/spicy_docs/sources/govinfo/uslm.py	Explicit GovInfo USLM sources: public and private laws (PLAW) and statute compilations (COMPS).	src
 src/spicy_docs/sources/govinfo/uslm_acquisition.py	Acquire explicit GovInfo USLM sources with exact bytes and bounded HTTP evidence.	src
 src/spicy_docs/sources/lda.py	Senate Lobbying Disclosure Act filings from lda.gov, page by page with exact evidence.	src
@@ -641,6 +643,7 @@ tests/test_bill_family.py	One bill through the family builder: the rows it produ
 tests/test_bill_html_xml_gap_tool.py	The HTML/XML gap tool: its rendered block, scoring rules and corpus selection.	test
 tests/test_billstatus_guide.py	Literal guide values and original byte positions precede code-set interpretation.	test
 tests/test_body_text.py	One text derivation per rendition, each on a real publisher response.	test
+tests/test_body_text_derivation.py	The body-text derivation version is pinned to the code it speaks for (round 5, DRY X4).	test
 tests/test_budget_volumes.py	The budget_volume contract, pinned on two of the eight retained volumes.	test
 tests/test_capture_access_refusals.py	A known access refusal stops immediately, including failed and oversize bodies.	test
 tests/test_capture_byte_bound.py	A body refused at the byte bound carries the Content-Length its response stated.	test
@@ -650,6 +653,7 @@ tests/test_cfr_acquisition.py	CFR source requests preserve exact responses, boun
 tests/test_cfr_agencies.py	Source values survive without census, identifier or legal policy.	test
 tests/test_cfr_capture_example.py	The runnable capture example retains exact bytes and truthful failure evidence.	test
 tests/test_cfr_edition.py	Publisher flags classify editions; body dates cannot establish cover-only status.	test
+tests/test_cfr_granule_ids.py	GovInfo's annual CFR package and granule ids read back by the grammar that builds them, and one CFR key spelling.	test
 tests/test_cfr_section_ancestry.py	Annual CFR sections take their part from the enclosing PART heading, never the number or granule id.	test
 tests/test_cfr_sources.py	CFR request locators and response checks retain source dates and refuse false identity.	test
 tests/test_cfr_subject_index.py	CFR subject-index HTML: literal source markup, anomalies and original-byte positions.	test
@@ -660,6 +664,7 @@ tests/test_citation_context_qualification.py	Retained historical context and exp
 tests/test_citation_grammar.py	The single citation grammar, and the two defects the port fixed.	test
 tests/test_citations.py	The citation rules and the two activity reports they are pinned on.	test
 tests/test_cli_list_pages.py	One command walks any registered list route: exact page blobs, receipt rows, and refusals that exit non-zero.	test
+tests/test_comment_attachments.py	Every attachment a comment's record lists reaches attachments_json, a restricted one with no file included.	test
 tests/test_comment_attributes.py	comment_attributes: document_attributes' rules applied to comments, less the owner's email, phone and fax ruling.	test
 tests/test_comment_reference_projection.py	Native parent-document evidence stays distinct from docket and object IDs.	test
 tests/test_comment_submitter_projection.py	The agency's submitter class and campaign count reach the comments table as stated.	test
@@ -679,6 +684,8 @@ tests/test_congress_listing.py	Congress.gov list routes name explicit queries an
 tests/test_congress_press_releases.py	Appropriations committee press releases: two RSS 2.0 feeds, read whole, with a content identity proof.	test
 tests/test_congress_vote_day.py	The vote day: each chamber's printed vote date read as an ISO day, and the ``roll_call_votes.vote_day`` it fills.	test
 tests/test_congress_vote_documents.py	Senate en-bloc votes preserve the complete ordered document list.	test
+tests/test_congress_vote_party_totals.py	The Clerk's totals by party reach ``roll_call_votes.party_totals_json`` as the file states them.	test
+tests/test_congress_vote_senate_fields.py	The Senate's own title, question, majority requirement, modify date and tie-breaker reach ``roll_call_votes``.	test
 tests/test_congress_votes.py	House Clerk and Senate LIS roll-call vote XML: shape, identity proof, crosswalk and mocked acquisition.	test
 tests/test_cost_estimate_tables.py	The CBO cost-estimate index: the element the reader now reads, the fold, and the two parse rules.	test
 tests/test_courtlistener_bulk.py	Hermetic tests for the CourtListener bulk-dump ingest (no network).	test
@@ -728,6 +735,7 @@ tests/test_federal_register_body_example.py	The offline example keeps exact XML 
 tests/test_federal_register_body_sources.py	Source-specific Federal Register body locator and identity rules.	test
 tests/test_federal_register_body_text.py	Publisher text keeps exact bytes and uses the same bounded capture as XML.	test
 tests/test_federal_register_body_xml.py	Authored XML fixtures isolate body identity checks from live availability.	test
+tests/test_federal_register_fields.py	The Register's regulations.gov link, action line, correction links and significance, read from real API records.	test
 tests/test_federal_register_public_table.py	Current Federal Register identity survives native-to-public publication.	test
 tests/test_federal_register_reference_data.py	Source rows remain literal while receivers decide whether to accept them.	test
 tests/test_federal_register_refused_responses.py	Pre-yield Federal Register failures retain the response that actually failed.	test
@@ -768,6 +776,8 @@ tests/test_govinfo_resolve_unmatched.py	The keyed diagnostic records evidence wi
 tests/test_govinfo_uslm.py	USLM requests and response checks prove native identity and keep publisher spellings.	test
 tests/test_hearing_bill_links.py	The two hearing-to-bill link rules, over the records the measurement retained.	test
 tests/test_hearing_dates_repair.py	Native date conservation and bounded historical package grammar.	test
+tests/test_hearing_detail_and_report_selection.py	Two publisher-record reads a host used to restate: a hearing's meeting event id, and the Senate's expenditure report.	test
+tests/test_hearing_transcripts.py	A hearing transcript row carries what the package's own MODS states: event id, held date, witnesses, committees.	test
 tests/test_identifier_shapes.py	Catalog identifier shapes, each rule pinned by the case that bought it.	test
 tests/test_image_header.py	Image-header parsing from the leading bytes: format and dimensions.	test
 tests/test_inspectors_general.py	Retained community IG metadata keeps source fields separate from archive paths.	test

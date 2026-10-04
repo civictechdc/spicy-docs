@@ -4,7 +4,7 @@ Reads the bill's title, its identity and which of the six appropriations,
 budget and armed-services committee system codes the publisher referred it to,
 and returns one ``MoneyBillFinding`` -- kind, appropriations subcommittee,
 fiscal year, the rule that fired and its reason codes -- with a ``kind`` of
-``None`` when no rule claims the bill. The ten rules are read in order, most
+``None`` when no rule claims the bill. The rules are read in order, most
 specific first, as the original read them, and the asymmetry that only the
 manual override and the regular-appropriations rule set a subcommittee is
 deliberate: a continuing resolution naming Defense is still a continuing
@@ -82,7 +82,9 @@ SUBCOMMITTEES: tuple[Subcommittee, ...] = (
         "Agriculture, Rural Development, FDA",
         re.compile(r"agriculture[,\s]+rural\s+development|agriculture\s+and\s+related", re.IGNORECASE),
     ),
-    Subcommittee("Commerce, Justice, Science", re.compile(r"commerce[,\s]+justice[,\s]+science", re.IGNORECASE)),
+    Subcommittee(
+        "Commerce, Justice, Science", re.compile(r"commerce[,\s]+(?:and\s+)?justice[,\s]+science", re.IGNORECASE)
+    ),
     Subcommittee(
         "Defense",
         re.compile(r"\bdepartment\s+of\s+defense\b|^defense\b|\bdefense\s+appropriations", re.IGNORECASE),
@@ -101,15 +103,30 @@ SUBCOMMITTEES: tuple[Subcommittee, ...] = (
     Subcommittee("Legislative Branch", re.compile(r"legislative\s+branch", re.IGNORECASE)),
     Subcommittee(
         "Military Construction, Veterans Affairs",
-        re.compile(r"military\s+construction[,\s]+(veterans|and\s+veterans)", re.IGNORECASE),
+        re.compile(r"military\s+construction[,\s]+(?:and\s+)?(?:the\s+department\s+of\s+)?veterans", re.IGNORECASE),
     ),
-    Subcommittee("State, Foreign Operations", re.compile(r"state[,\s]+foreign\s+operations", re.IGNORECASE)),
-    Subcommittee("Transportation, HUD", re.compile(r"transportation[,\s]+housing", re.IGNORECASE)),
+    # The House has named this subcommittee National Security, Department of State, and Related Programs since the
+    # 118th; the label stays the statutory vocabulary's.
+    Subcommittee(
+        "State, Foreign Operations",
+        re.compile(
+            r"state[,\s]+foreign\s+operations|national\s+security[,\s]+(?:the\s+)?department\s+of\s+state",
+            re.IGNORECASE,
+        ),
+    ),
+    Subcommittee("Transportation, HUD", re.compile(r"transportation[,\s]+(?:and\s+)?housing", re.IGNORECASE)),
 )
 
+#: The display title states the year as ``fiscal year 2027``, as an appropriations act's year, as the long title's
+#: ``for the fiscal year ending September 30, 2027``, or as an appropriations act's year with words between
+#: (``Continuing Appropriations and Extensions Act, 2027``); the first two keep their place, so every value read before
+#: stands. The short title is not read: a reused vehicle's names another act (117-hr-4373's ``... Appropriations Act,
+#: 2022`` beside the title ``... Extensions Act, 2023``).
 FISCAL_YEAR_PATTERNS: tuple[re.Pattern[str], ...] = (
     re.compile(r"fiscal\s+year\s+(\d{4})", re.IGNORECASE),
     re.compile(r"appropriations\s+act,?\s+(\d{4})", re.IGNORECASE),
+    re.compile(r"fiscal\s+year\s+ending\s+september\s+30,?\s+(\d{4})", re.IGNORECASE),
+    re.compile(r"appropriations\b[^.;()]*?\bacts?,?\s+(\d{4})\b", re.IGNORECASE),
 )
 
 
@@ -124,7 +141,7 @@ class MoneyBillRule:
     sets_subcommittee: bool = False
 
 
-# Rules 2 through 10; rule 1 is the manual override, which is a lookup rather
+# Every rule after the first; rule 1 is the manual override, which is a lookup rather
 # than a pattern and is applied before the table.
 MONEY_BILL_RULES: tuple[MoneyBillRule, ...] = (
     # Before every appropriations test: the NDAA authorizes, it does not appropriate.
@@ -139,21 +156,29 @@ MONEY_BILL_RULES: tuple[MoneyBillRule, ...] = (
     MoneyBillRule(
         "title_omnibus",
         "omnibus",
+        # "Omnibus" alone named the Omnibus Crime Control and Safe Streets Act, the Omnibus Parks and Public Lands
+        # Management Act and the like in about a hundred titles: an omnibus is an appropriations one here.
         re.compile(
-            r"(consolidated|further\s+consolidated|further\s+continuing)\s+appropriations|\bomnibus\b",
+            r"(consolidated|further\s+consolidated|further\s+continuing)\s+appropriations"
+            r"|\bomnibus\b[^.;()]*?\bappropriations?\b",
             re.IGNORECASE,
         ),
     ),
+    # A reconciliation measure states it in its own title: the instructions it carries out ("To provide for
+    # reconciliation pursuant to title II of H. Con. Res. 14."), or a title that is its own name ending "Reconciliation
+    # Act of YYYY" ("Health Care and Education Reconciliation Act of 2010"). A title that names another reconciliation
+    # act ("To amend the Omnibus Budget Reconciliation Act of 1993 ...", "... made by the Economic Growth and Tax
+    # Relief Reconciliation Act of 2001") amends or repeals one, and the Iraq "Political Reconciliation Act" is not
+    # budget reconciliation (owner decision, round 5). This replaced the rule `budget_committee_reconciliation`, which
+    # read "reconciliation" anywhere in a title the Budget Committee was referred.
     MoneyBillRule(
         "title_reconciliation",
         "reconciliation",
-        re.compile(r"budget\s+reconciliation|reconciliation\s+act", re.IGNORECASE),
-    ),
-    MoneyBillRule(
-        "budget_committee_reconciliation",
-        "reconciliation",
-        re.compile(r"reconciliation", re.IGNORECASE),
-        referral="budget",
+        re.compile(
+            r"\breconciliation\s+pursuant\s+to\b"
+            r"|^(?!(?:an?\s+(?:act|bill)\s+)?to\b)[^.;()]*(?<!political\s)\breconciliation\s+act\s+of\s+\d{4}\.?\s*$",
+            re.IGNORECASE,
+        ),
     ),
     MoneyBillRule(
         "approps_committee_plus_title",
@@ -174,6 +199,14 @@ MONEY_BILL_RULES: tuple[MoneyBillRule, ...] = (
         referral="appropriations",
     ),
 )
+
+#: Bill types that are never a money bill. A simple resolution (H. Res., S. Res.) binds one chamber and appropriates
+#: nothing: a House special rule names the money bill it brings up ("Providing for consideration of the bill (H.R.
+#: 7148) making further consolidated appropriations ..."), and a sense-of-the-chamber or rules-change resolution names a
+#: continuing resolution or an appropriation. A concurrent resolution is never presented and appropriates nothing
+#: either; the budget resolution is one, and the kind vocabulary has no budget-resolution kind (owner decision, round
+#: 5). 135 of the 108th-119th's money rows were these types (bill family fd1bb730..., 2026-10-03).
+NOT_MONEY_BILL_TYPES: frozenset[str] = frozenset({"hres", "sres", "hconres", "sconres"})
 
 # Force-classification for shell-and-strip vehicles, keyed
 # ``{congress}-{lowercase type}-{number}``. Empty until one is measured.
@@ -233,7 +266,7 @@ def classify_money_bill(
     number: int | str | None = None,
     referrals: Iterable[str] = (),
 ) -> MoneyBillFinding:
-    """Apply the ten rules in order and return the first that claims the bill.
+    """Apply the rules in order and return the first that claims the bill.
 
     ``referrals`` names the committee families the publisher referred this bill
     to, from ``REFERRAL_SIGNALS``. ``armed_services`` is accepted and carried
@@ -263,6 +296,9 @@ def classify_money_bill(
             number,
             text,
         )
+
+    if (bill_type or "").lower() in NOT_MONEY_BILL_TYPES:
+        return MoneyBillFinding(None, None, fiscal_year, None, (), congress, bill_type, number, text)
 
     for rule in MONEY_BILL_RULES:
         if rule.referral is not None and rule.referral not in signals:
@@ -298,6 +334,7 @@ __all__ = [
     "MONEY_BILL_KINDS",
     "MONEY_BILL_KIND_LABELS",
     "MONEY_BILL_RULES",
+    "NOT_MONEY_BILL_TYPES",
     "REFERRAL_SIGNALS",
     "SUBCOMMITTEES",
     "SUBCOMMITTEE_REASON_CODE",

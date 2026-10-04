@@ -17,6 +17,7 @@ from spicy_docs.reading.literal_dates import literal_date_status
 from spicy_docs.reading.xml import parse_xml, parse_xml_with_spans
 
 BILL_TYPES = frozenset({"hr", "s", "hjres", "sjres", "hconres", "sconres", "hres", "sres"})
+_BILL_ID = re.compile(r"([1-9][0-9]*)-(hconres|sconres|hjres|sjres|hres|sres|hr|s)-([1-9][0-9]*)")
 BILLSTATUS_BULKDATA = "https://www.govinfo.gov/bulkdata/BILLSTATUS"
 _PACKAGE = re.compile(r"BILLS-([1-9][0-9]*)(hconres|sconres|hjres|sjres|hres|sres|hr|s)([1-9][0-9]*)([a-z][a-z0-9]*)")
 _PACKAGE_URL = re.compile(
@@ -45,6 +46,24 @@ class BillIdentity:
             raise BillSourceError("bill number must be a positive integer")
         if not isinstance(self.bill_type, str) or self.bill_type not in BILL_TYPES:
             raise BillSourceError("bill_type must be a supported lowercase bill or resolution type")
+
+    @classmethod
+    def from_bill_id(cls, key: object) -> BillIdentity:
+        """The identity a ``bill_id`` names: the inverse of ``schemas.tables.bill_id``, so a host parses a held key
+        through the key's owner instead of splitting it again.
+
+        Refuses, naming the key, anything that is not ``{congress}-{type}-{number}`` with a supported type and
+        positive integers written without leading zeros, and anything that does not rebuild to exactly itself. The
+        published ``congress_bills`` holds 16 keys of the first kind, all from the 6th-42nd Congresses
+        (``41-hr-742½``, ``14-hr-LXXXV``, ``17-cen_doc_h-3``), which no BILLSTATUS document addresses.
+        """
+        match = _BILL_ID.fullmatch(key) if isinstance(key, str) else None
+        if match is None:
+            raise BillSourceError(f"{key!r} is not a bill_id ({{congress}}-{{type}}-{{number}}, a supported type)")
+        identity = cls(int(match[1]), match[2], int(match[3]))
+        if f"{identity.congress}-{identity.bill_type}-{identity.number}" != key:
+            raise BillSourceError(f"{key!r} is not a bill_id: it does not rebuild to itself")
+        return identity
 
 
 @dataclass(frozen=True, slots=True)
@@ -144,13 +163,24 @@ class CboCostEstimate:
 
 
 @dataclass(frozen=True, slots=True)
+class CommitteeActivity:
+    """One ``<activities>`` item of a committee: what it did (``Referred To``, ``Markup By``, ``Reported By``...)
+    and when, both as written; ``date`` is ``None`` where the item states none (``Bills of Interest - Exchange of
+    Letters``)."""
+
+    name: str | None
+    date: str | None
+
+
+@dataclass(frozen=True, slots=True)
 class BillCommittee:
     """One committee or subcommittee the measure reached.
 
     ``system_code`` is the publisher's own identifier (``hsap00``) and what a
     referral rule keys on; a committee's ``name`` is prose and is not.
-    ``chamber`` and ``type`` are absent on a subcommittee, and activities are
-    not read here; the caller retains the XML for fields outside this subset.
+    ``chamber`` and ``type`` are absent on a subcommittee. ``activities`` are
+    its own ``<activities>`` items in publisher order, an exact repeat kept as
+    a second item; the caller retains the XML for fields outside this subset.
     """
 
     system_code: str | None
@@ -158,6 +188,7 @@ class BillCommittee:
     chamber: str | None
     type: str | None
     subcommittees: tuple[BillCommittee, ...] = ()
+    activities: tuple[CommitteeActivity, ...] = ()
 
 
 @dataclass(frozen=True, slots=True)
@@ -579,6 +610,10 @@ def _committee(element: Element) -> BillCommittee:
         chamber=_text(element, "chamber"),
         type=_text(element, "type"),
         subcommittees=tuple(_committee(item) for item in _items(element, "subcommittees")),
+        activities=tuple(
+            CommitteeActivity(name=_text(item, "name"), date=_text(item, "date"))
+            for item in _items(element, "activities")
+        ),
     )
 
 
@@ -734,6 +769,7 @@ __all__ = [
     "BillTextVersion",
     "BillTitle",
     "CboCostEstimate",
+    "CommitteeActivity",
     "RecordedVote",
     "RelatedBill",
     "bill_package_id_from_url",

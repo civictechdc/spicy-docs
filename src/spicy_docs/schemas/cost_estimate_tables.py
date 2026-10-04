@@ -10,6 +10,10 @@ no count taken from this table is a CBO production rate -- and the sibling
 observations.  ``title_bill_id`` names the bill each estimate's own title leads with, which is how a wrong number shows.
 The letter's text is not here: it is reprinted in the bill's committee report, and its span lands on
 ``committee_reports`` keyed by package because the report states no publication id at all.
+
+``cbo_feed_items`` is the feed itself, one row per item whether or not it names a bill: the House's weekly
+suspension notices, reconciliation titles and the like name none, so no ``cbo_cost_estimates`` row can hold them, and
+the anti-join on ``publication_id`` is how a reader finds them.
 """
 
 from __future__ import annotations
@@ -19,6 +23,7 @@ from collections.abc import Iterable, Sequence
 from dataclasses import dataclass
 
 from spicy_docs.schemas.tables import (
+    VALUE_KEY,
     Reference,
     Row,
     TableContractError,
@@ -238,6 +243,68 @@ CBO_COST_ESTIMATES = table_contract(
 )
 
 
+CBO_FEED_ITEMS = table_contract(
+    "cbo_feed_items",
+    grain=(
+        "One row per item of CBO's keyless per-Congress cost-estimate feed, as CBO lists it, whether or not the item "
+        "names a bill."
+    ),
+    identity=("publication_id",),
+    version_column="pub_date",
+    key_spelling=VALUE_KEY,
+    columns={
+        "publication_id": (
+            "CBO's own publication number, the digits of the item's Link, and this row's identity: no publication "
+            "is listed twice across the 15,156 items of the 108th-119th feeds (2026-10-03).  "
+            "cbo_cost_estimates.publication_id joins here, and an item with no row there is one no estimate row "
+            "holds: one that names no bill (the House's weekly 'Legislation considered under suspension' notices, "
+            "reconciliation titles, a continuing appropriations act; 53 in the 119th feed on 2026-10-03), a title "
+            "led by a public law the host's laws table did not map, or a Bill_Number no rule maps, which the family "
+            "pass refuses by name."
+        ),
+        "congress": "The numbered Congress whose feed lists the item, which a bill it names belongs to.",
+        "pub_date": (
+            "The item's Date as the UTC instant cbo_cost_estimates.pub_date spells it, so the two compare as text; "
+            "the merge prefers the larger value.  An item whose Date names no instant is a named refusal, not a row "
+            "(none in the 108th-119th feeds, 2026-10-03)."
+        ),
+        "title": "The item's Title as CBO states it, which names the bill where it names one.",
+        "link": "The item's Link, the publication page on www.cbo.gov, exactly as stated; every measured one is walled.",
+        "description": (
+            "The item's Description as the feed parser trims it, which states the printing scored; NULL where the "
+            "element is empty, as cbo_cost_estimates.description is."
+        ),
+        "bill_number": (
+            "The item's Bill_Number exactly as CBO states it, `"
+            "` (the empty string) where the element is empty: the "
+            "feed's own statement that the item names no bill by number.  Every item of the 108th-119th feeds states "
+            "the element (2026-10-03).  Unparsed here; cbo_cost_estimates.bill_id is the bill a rule reads from it, "
+            "or from the title where it is empty."
+        ),
+        "feed_url": "The per-Congress feed the item was read from, the one keyless request a re-read repeats.",
+    },
+)
+
+
+def shape_cbo_feed_item(item: object, *, congress: int, pub_date: str, feed_url: str) -> Row:
+    """One ``cbo_feed_items`` row from one feed item, read by attribute (``sources.cbo.CboEstimateItem``).
+
+    ``pub_date`` is the item's ``Date`` as its UTC instant and ``feed_url`` its feed's locator, both passed in because
+    reading them is ``sources.cbo``'s and this module is a leaf ``sources.cbo`` itself imports.  The parser reads an
+    empty ``Bill_Number`` as ``None``; the row states it as ``""``, because every measured item states the element.
+    """
+    return {
+        "publication_id": text(item.publication_id),
+        "congress": text(congress),
+        "pub_date": text(pub_date),
+        "title": text(item.title),
+        "link": text(item.link),
+        "description": text(item.description),
+        "bill_number": item.bill_number or "",
+        "feed_url": text(feed_url),
+    }
+
+
 def publication_id(url: object) -> str | None:
     """CBO's publication number from a stated url, or ``None`` outside the measured shape.
 
@@ -422,6 +489,7 @@ __all__ = [
     "BILLSTATUS_BULK",
     "CBO_COST_ESTIMATES",
     "CBO_FEED",
+    "CBO_FEED_ITEMS",
     "ESTIMATE_SOURCES",
     "FOUND_BY",
     "FOUND_BY_BILLSTATUS",
@@ -439,4 +507,5 @@ __all__ = [
     "publication_id",
     "report_citation_parts",
     "shape_cbo_cost_estimate",
+    "shape_cbo_feed_item",
 ]

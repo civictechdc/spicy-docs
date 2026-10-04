@@ -90,7 +90,7 @@ BILL_COMMITTEE_ACTIONS = table_contract(
             "Both classes retain source evidence for verification; an acceptance threshold must be stated separately."
         ),
         "sealed_stage": (
-            "The rung of `interpretation.bill_stage`'s sealed seven-rung ladder this phrase resolves to, or "
+            "The rung of `interpretation.bill_stage`'s ladder this phrase resolves to, or "
             "NULL.  Derived by running the matched phrase through `infer_stage_from_text`, never asserted "
             "beside it.  NULL on 1,670 of 4,456 rows and that is a finding, not a gap: the print's register "
             "is not BILLSTATUS's.  `passed the House` is the sharpest case -- the sealed matcher is "
@@ -130,7 +130,8 @@ BILL_COMMITTEE_ACTIONS = table_contract(
             "consumer wanting certainty re-reads the sentence at `sentence_start`."
         ),
         "evidence_page": (
-            "The printed page the bill designator sits on, one-based, where the rendition states page "
+            "The one-based page the bill designator sits on, counted in the rendition's own page sequence (for a "
+            "PDF, the page's position in the file, not the folio printed on it), where the rendition states page "
             "boundaries; NULL where it states none."
         ),
         "rule_name": (

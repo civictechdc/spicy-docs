@@ -43,11 +43,13 @@ column are the contract's.
 | Table | Grain | Identity | Version column | Supplier |
 | --- | --- | --- | --- | --- |
 | `congress_bills` | One row per bill or resolution, as one BILLSTATUS document states it. | `bill_id` | `update_date` | `interpretation.bill_family` |
-| `bill_actions` | One row per action entry in a bill's BILLSTATUS document, in publisher order. | `bill_id`, `action_index` | `action_date` | `interpretation.bill_family` |
+| `bill_actions` | One row per entry of the bill's own action list (actions in its BILLSTATUS document), in publisher order; actions recorded under the bill's amendments (amendments/amendment/actions) are not rows, so a roll call on an amendment can have no action here. | `bill_id`, `action_index` | `action_date` | `interpretation.bill_family` |
 | `bill_committees` | One row per committee or subcommittee a bill reached, as its BILLSTATUS document names it. | `bill_id`, `system_code` | `snapshot_update_date` | `interpretation.bill_family` |
+| `bill_committee_activities` | One row per activity a BILLSTATUS document lists under one of the bill's committees or subcommittees: what the committee did and when. A clean key for a committee's work but not a complete one: 119-s-545's lists Markup By and no Reported By while its actions record the report, so a report can appear in bill_actions only. | `bill_id`, `system_code`, `activity_name`, `activity_date`, `occurrence` | `snapshot_update_date` | `interpretation.bill_family` |
 | `bill_publisher_summaries` | One row per CRS summary the publisher states on a bill, at the version and action it describes. | `bill_id`, `summary_version_code`, `action_date` | `update_date` | `interpretation.bill_family` |
 | `bill_cosponsors` | One cosponsor occurrence in one retained BILLSTATUS observation. | `bill_id`, `input_sha256`, `cosponsor_index` | none | `interpretation.bill_family` |
 | `cbo_cost_estimates` | One row per bill and CBO publication a source names as a cost estimate of it: the bill's own BILLSTATUS document or CBO's per-Congress feed, read for every Congress and merged, the bill's own record winning where both name one bill and publication. | `bill_id`, `publication_id` | `pub_date` | `interpretation.bill_family` |
+| `cbo_feed_items` | One row per item of CBO's keyless per-Congress cost-estimate feed, as CBO lists it, whether or not the item names a bill. | `publication_id` | `pub_date` | `interpretation.bill_family` |
 | `bill_versions` | One row per printing of a bill, per source that supplied it. | `bill_id`, `version_code`, `source` | `version_date` | `interpretation.bill_family` |
 | `bill_sections` | One row per content-bearing node of one bill version, in document order. | `bill_id`, `version_code`, `source`, `seq` | `version_date` | `interpretation.bill_family` |
 | `section_diffs` | One row per compared pair of consecutive printings of one bill. | `bill_id`, `from_version_code`, `from_source`, `to_version_code`, `to_source` | `to_version_date` | `interpretation.bill_family` |
@@ -162,9 +164,12 @@ pin that prefix by digest, so it is frozen on purpose and every new column is
 appended.
 
 `law_code_sections` and `table3_records` append `usc_section_key`: the
-printed `usc_section` lower-cased, with every dash spelling an ASCII hyphen
+bare section lower-cased, with every dash spelling an ASCII hyphen
 (`schemas.tables.usc_section_key`), the spelling RefSpec's section oracle keys
-on. Join on it, never on the printed column, and fold the other side the same
+on; and `usc_place` (`section`, `note`, `preceding`, `note_preceding`), the
+place Table III prints inside its section and the per-Congress table at the
+head of `action`. Both come from `schemas.law_tables.usc_section_place`. Join
+on them, never on the printed column, and fold the other side the same
 way. **The citation side is already folded by the same function:**
 `document_citations`' `usc_section` (rule 002) keys through the citation
 grammar, which folds each section through `usc_section_key`, so
@@ -180,7 +185,12 @@ captured again
 citation (a private law, whose own `citableAs` is kept), `captured_refused` a
 `200` body the reader refused (another law's file, or not native USLM), and
 `request_failed` a read that established nothing. `not_requested` means no
-request was made. `table3_records.act_section` is NULL when a meaningful source
+request was made. `laws` then appends `statutes_at_large_last_page`, the
+last `<page identifier="/us/stat/{volume}/{page}">` the PLAW states in its
+cited volume, so a pinpoint page can be matched to the law whose pages hold it;
+reading it moved `uslm_reader_version` to `laws-uslm-v3`
+([decision](decisions.md#a-laws-last-statutes-page-is-its-last-page-marker)).
+`table3_records.act_section` is NULL when a meaningful source
 row leaves its label blank; the `table3-native-rows-v2` reader keeps such rows
 instead of dropping them.
 
@@ -286,8 +296,8 @@ published:
 
 1. referral signals from the committee system codes;
 2. the stage, signing and money-bill findings;
-3. `congress_bills`, `bill_actions`, `bill_committees`, `bill_publisher_summaries`,
-   `bill_cosponsors` and `cbo_cost_estimates` off the same document;
+3. `congress_bills`, `bill_actions`, `bill_committees`, `bill_committee_activities`,
+   `bill_publisher_summaries`, `bill_cosponsors` and `cbo_cost_estimates` off the same document;
 4. `bill_versions`, with the version-kind finding;
 5. `bill_sections`, one row per flattened node;
 6. `section_diffs`, `section_diff_items`, `financial_changes`, over consecutive
@@ -343,8 +353,14 @@ A10). Each is one row per record of one Congress.gov route in
 list row, the only place the publisher states `url`, and the detail record,
 which carries everything else. A shaper reads the detail's fields over the
 list row's; a list-valued column comes from the detail alone and is NULL when
-no detail was read, `[]` when the detail was read and states none. Nothing is
-invented for either.
+no detail was read or the detail states no such list (Congress.gov omits a list
+rather than sending it empty: a Senate meeting has no `witnesses` key), `[]`
+only when the detail states an empty list, and its count follows it. Nothing is
+invented for either. Until round 5 an omitted list read `[]`, which said "the
+publisher stated none" where it had stated nothing (owner decision,
+2026-10-03); a NULL list no longer proves the detail was unread, so each of the
+four tables states it in `detail_read` (`true` where the detail route was read,
+`false` for a list-only row or a Record-granule communication).
 
 - **`house_communications`** is the regulatory bridge: every typed detail
   field, the referral's system code and date, `is_rulemaking` (the publisher's
@@ -425,6 +441,15 @@ invented for either.
   publisher's notice that the document is only in the PDF, `pdf_extracted` for
   text from a PDF, `not_flagged` otherwise; no value asserts completeness) and
   `text_derivation`, the named derivation behind `text_sha256`.
+  `hearing_transcripts` then appends what the package's own MODS states about
+  the hearing, read from the MODS the body acquirer already fetched:
+  `witnesses_json` (each `<witness>` verbatim; NULL, never `[]`, where it
+  states none), `held_date` (the first `<heldDate>`) and `mods_event_id` (the
+  `<eventId>`, a second reference to `committee_meetings` beside `event_id`,
+  which it never overrides), and then `committee_system_codes_json` (each
+  `congCommittee` `authorityId`, lower-cased, once, from the record and its
+  granules; `[]` where it names none)
+  ([decision](decisions.md#hearing-transcripts-carry-what-their-mods-states)).
 - **`record_issues`** is keyed `(volume, issue)` and doubles as the
   legislative-day calendar: `chambers` is derived from the detail's section
   names by the map's rule (`House Section`, `Senate Section`), and
@@ -1001,6 +1026,21 @@ is a new table rather than columns appended to `congress_bills`.
   shortfall is structural, since 155 of 395 scored Senate bills were reported
   without a written report. `WHERE report_citation_count = 0` selects bills for which this
   BILLSTATUS capture names no report; it does not prove no CRPT package exists.
+
+**`cbo_feed_items` is the feed itself.** The estimate table's grain is a bill
+and a publication, so an item that names no bill has no row there: the House's
+weekly "Legislation considered under suspension" notices, reconciliation
+titles, a continuing appropriations act. `build_cbo_feed_cost_estimates` now
+shapes every item in the same pass, keyed on `publication_id` (no publication
+is listed twice across the 15,156 items of the 108th-119th feeds), with the
+item's `Bill_Number` exactly as stated, `""` where the element is empty, and the
+feed it came from. A reader finds what has no estimate row by the anti-join on
+`publication_id`: 361 items over the 108th-119th (2026-10-03), 352 naming no
+bill and 9 the family pass refused by name; 53 of the 119th's, 48 of them
+suspension notices and 23 dated 2026
+([decision](decisions.md#cbos-feed-items-are-a-table)). The feed states which
+bills a suspension notice covers only in the walled document, so the row
+cannot say.
 
 **`committee_reports` carries the letter.** A report reprints the CBO letter
 verbatim when its cover carries the statutory recital, and thirteen appended

@@ -8,11 +8,13 @@ section, a page span with no statviewer link and a bare ``nt`` row. What the
 fixture run proves is the readers' refusals and the shape of one row; the
 whole-page facts (583 rows in both orders, same multiset, 38 stated laws) are
 receipted in that directory's ``parse_check.out``, which ran the same readers
-over both full pages.
+over both full pages. Two whole archived session tables (1st session as of
+2025-12-28, 2nd as of 2026-02-19) hold every row the page-column tests read.
 """
 
 from __future__ import annotations
 
+import re
 from pathlib import Path
 
 import httpx
@@ -145,6 +147,84 @@ def _first_data_line(body: bytes) -> bytes:
     lines = body[start : body.index(b"</pre>")].split(b"\n")
     header = next(i for i, line in enumerate(lines) if b"Title" in line and b"Stat." in line)
     return lines[header + 2]
+
+
+SESSION_1 = (FIXTURES / "classification-tbl119pl_1st-20251228.htm").read_bytes()
+SESSION_2 = (FIXTURES / "classification-tbl119pl_2nd-20260219.htm").read_bytes()
+#: The page column as the legend describes it: one page, or pages joined by a comma or a dash.
+PAGE_TOKEN = re.compile(r"\d+(?:[–-]\d+)?(?:, \d+(?:[–-]\d+)?)*")
+
+
+def test_an_act_section_reaching_past_the_header_label_stays_whole():
+    """OLRC prints the ``139 Stat.`` label at column 67 and every page at column 70 or later, so the page cell
+    starts where the row's own statviewer link does; slicing at the label cut these three 23-character sections.
+    The unlinked span row reads at the table's usual link column."""
+    table = parse_classification_table(SESSION_1, congress=119, session=1)
+    read = [
+        (row.law_number, row.usc_title, row.usc_section, row.act_section, row.statutes_at_large_page, row.link_page)
+        for row in (table.records[160], table.records[360], table.records[573])
+    ]
+    assert read == [
+        ("119-21", "14", "1181", '40001(a) "Subchapter V"', "127", "127"),
+        ("119-21", "26", "250", "70323(a)(3)(A)(i), (ii)", "205", "205"),
+        ("119-21", "26", "4471", '70604(a) "Subchapter C"', "285", "285"),
+    ]
+    span = next(r for r in table.records if r.act_section == "2207(a)-(e)")
+    assert (span.law_number, span.statutes_at_large_page, span.link_page) == ("119-4", "43, 44", None)
+
+
+@pytest.mark.parametrize(
+    ("body", "session"), [(SESSION_1, 1), (SESSION_2, 2)], ids=["1st-2025-12-28", "2nd-2026-02-19"]
+)
+def test_every_row_of_a_whole_archived_table_reads_a_page_and_a_whole_act_section(body, session):
+    """Over every row of a whole session table: the page cell is a page token, equals the link's page where the row
+    links one, and the act section closes every quote and parenthesis it opens."""
+    table = parse_classification_table(body, congress=119, session=session)
+    for row in table.records:
+        assert PAGE_TOKEN.fullmatch(row.statutes_at_large_page or ""), row
+        assert row.link_page in (None, row.statutes_at_large_page), row
+        act = row.act_section or ""
+        assert act.count('"') % 2 == 0 and act.count("(") == act.count(")"), row
+
+
+def test_a_section_that_touches_or_passes_its_page_link_is_cut_at_the_link():
+    """Pub. L. 119-60 §7201(c) prints 25-, 26- and 27-character sections, the first touching the page at column 70
+    and the others pushing it to 71 and 72. OLRC's site served maintenance pages and no archive holds that table,
+    so these lines are rebuilt from the published law_code_sections rows (laws generation c1ed486d, session 1,
+    seq 2541-2543) at the page's own column offsets; the link starts right after the closing quote, as the
+    published cut (``I"1677``) shows."""
+    link = '<a href="/statviewer.htm?volume=139&page=1677">1677</a>'
+    lines = [
+        f"14    {section:<13}prec new         119-60   {act}{link}".encode()
+        for section, act in (
+            ("301", '7201(c)(1) "Subchapter I"'),
+            ("302", '7201(c)(2) "Subchapter II"'),
+            ("331", '7201(c)(3) "Subchapter III"'),
+        )
+    ]
+    table = parse_classification_table(cut_pre_block(SESSION_1, *lines), congress=119, session=1)
+    assert [(r.usc_section, r.act_section, r.statutes_at_large_page) for r in table.records] == [
+        ("301", '7201(c)(1) "Subchapter I"', "1677"),
+        ("302", '7201(c)(2) "Subchapter II"', "1677"),
+        ("331", '7201(c)(3) "Subchapter III"', "1677"),
+    ]
+
+
+def test_a_table_with_no_links_keeps_the_header_column():
+    """With no statviewer link to say where pages start, the label's column stands; short sections read the same."""
+    linked = parse_classification_table(SESSION_2, congress=119, session=2)
+    bare = re.sub(rb'<a href="/statviewer\.htm\?[^"]*">([^<]*)</a>', rb"\1", SESSION_2)
+    unlinked = parse_classification_table(bare, congress=119, session=2)
+    assert all(row.link_page is None for row in unlinked.records)
+    assert [(r.act_section, r.statutes_at_large_page) for r in unlinked.records] == [
+        (r.act_section, r.statutes_at_large_page) for r in linked.records
+    ]
+
+
+def test_a_statviewer_link_left_of_the_act_section_column_is_refused():
+    line = b'42    5301         nt new           119-70 <a href="/statviewer.htm?volume=140&page=3">3</a>'
+    with pytest.raises(UsCodeSourceError, match="left of the act-section column"):
+        parse_classification_table(cut_pre_block(TABLE, line), congress=119, session=2)
 
 
 def test_a_row_named_for_another_congress_is_refused():

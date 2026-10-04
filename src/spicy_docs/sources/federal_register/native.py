@@ -13,6 +13,7 @@ from collections.abc import Callable, Generator, Iterator, Mapping
 from dataclasses import dataclass, field
 from datetime import date, timedelta
 from functools import cache
+from types import MappingProxyType
 from typing import Any, Final, cast
 from urllib.parse import parse_qs, urlencode, urlparse
 
@@ -31,8 +32,10 @@ MAX_PAGES_PER_TRAVERSAL: Final = 10_000
 FEDERAL_REGISTER_DOCUMENTS_URL: Final = f"{SOURCE_SYSTEM_ID}/documents.json"
 SCOPE_ID: Final = "federal-register-documents"
 SCHEMA_NAME: Final = "federal-register-document"
-SCHEMA_VERSION: Final = "1.1"
-SCHEMA_PATH: Final = "sources/federal-register-document-1.1.schema.json"
+#: 1.2 (2026-10-03): the request adds ``action``, ``correction_of``, ``corrections``, ``regulations_dot_gov_info`` and
+#: ``significant`` (:data:`DOCUMENT_FIELDS`), so the records a release seals carry five fields 1.1 never admitted.
+SCHEMA_VERSION: Final = "1.2"
+SCHEMA_PATH: Final = "sources/federal-register-document-1.2.schema.json"
 
 API_RESPONSE_FIELDS: Final = frozenset(
     {
@@ -47,11 +50,14 @@ API_RESPONSE_FIELDS: Final = frozenset(
 DOCUMENT_FIELDS: Final = frozenset(
     {
         "abstract",
+        "action",
         "agencies",
         "agency_names",
         "body_html_url",
         "cfr_references",
         "comments_close_on",
+        "correction_of",
+        "corrections",
         "docket_ids",
         "document_number",
         "effective_on",
@@ -62,13 +68,53 @@ DOCUMENT_FIELDS: Final = frozenset(
         "pdf_url",
         "publication_date",
         "regulation_id_numbers",
+        "regulations_dot_gov_info",
         "signing_date",
+        "significant",
         "start_page",
         "subtype",
         "title",
         "topics",
         "type",
         "volume",
+    }
+)
+#: Every other document field the API documents (``DocumentField`` in ``/api/v1/documentation.json``), and why it is
+#: not requested. Requested and excluded together are the documented list, which a test holds them to: a field the
+#: publisher adds is a decision here, not a silent drop (round 6, 2026-10-03).
+EXCLUDED_DOCUMENT_FIELDS: Final = MappingProxyType(
+    {
+        "amendatory_instructions": "The document's amendatory instructions, which its body states.",
+        "cfr_topics": "`topics` grouped by affected CFR part; `topics` and `cfr_references` are requested.",
+        "citation": "`volume` FR `start_page`, built from two requested fields.",
+        "comment_url": "A link to regulations.gov's comment form; `regulations_dot_gov_info` names the document.",
+        "dates": "The DATES caption as prose, which the body states.",
+        "disposition_notes": "A presidential document's disposition prose; not requested yet.",
+        "docket_id": "The first of `docket_ids`, which is requested whole.",
+        "dockets": (
+            "Regulations.gov's own docket and document records as the Register caches them (live counts, "
+            "update instants); the Regulations.gov readers read those from regulations.gov."
+        ),
+        "excerpts": "A search snippet the API builds, not a field of the document.",
+        "executive_order_notes": "Prose notes on an executive order's later history; not requested yet.",
+        "explanation": "Documented but absent from four documents read with every documented field (2026-10-03).",
+        "images": "Images inside the body; the body renditions carry them.",
+        "images_metadata": "Metadata of the images inside the body.",
+        "json_url": "This record's own API address, built from its number and date.",
+        "mods_url": "GovInfo's MODS address; the GovInfo readers resolve MODS themselves.",
+        "not_received_for_publication": "A presidential-document flag; not requested yet.",
+        "page_length": "The page count, from `start_page` and `end_page`.",
+        "page_views": "A live page-view counter, not a fact about the document.",
+        "president": "The president in office, which the Register derives from the document's dates.",
+        "presidential_document_number": "A presidential document's own number; not requested yet.",
+        "proclamation_number": "A proclamation's number; not requested yet.",
+        "public_inspection_pdf_url": "The pre-publication Public Inspection copy, not the published document.",
+        "raw_text_url": "A plain-text rendition; the HTML and XML bodies are requested.",
+        "regulation_id_number_info": "The Unified Agenda's record for each RIN, which the Unified Agenda reader reads.",
+        "regulations_dot_gov_url": "NULL on four documents read 2026-10-03; `regulations_dot_gov_info` states the link.",
+        "related_documents": "The Register's grouping of documents under one docket label; not requested yet.",
+        "toc_doc": "The table-of-contents line; `title` is requested.",
+        "toc_subject": "The table-of-contents subject heading.",
     }
 )
 _RIN: Final = re.compile(r"^[0-9]{4}-[A-Z][A-Z0-9]{3}$")
@@ -78,8 +124,10 @@ _CFR_REFERENCE_FIELDS: Final = frozenset({"chapter", "citation_url", "part", "ti
 _TEXT_FIELDS: Final = frozenset(
     {
         "abstract",
+        "action",
         "body_html_url",
         "comments_close_on",
+        "correction_of",
         "effective_on",
         "executive_order_number",
         "full_text_xml_url",
@@ -92,7 +140,30 @@ _TEXT_FIELDS: Final = frozenset(
     }
 )
 _INTEGER_FIELDS: Final = frozenset({"end_page", "start_page", "volume"})
-_TEXT_ARRAY_FIELDS: Final = frozenset({"agency_names", "docket_ids", "topics"})
+_TEXT_ARRAY_FIELDS: Final = frozenset({"agency_names", "corrections", "docket_ids", "topics"})
+#: ``regulations_dot_gov_info``: the Register's own statement of the regulations.gov docket and document it matched
+#: the document to, with regulations.gov's comment count as of the Register's last check. A closed object: each key the
+#: API was seen to state (all 2026-09 and sampled 1998-2024 windows, round 6 scout C) with its JSON type. It comes in
+#: several shapes -- ``{}`` (never checked), the check instant alone (checked, nothing found), a document and count but
+#: no docket, a docket but no document, and all of it -- so every key is optional and nullable.
+_REGULATIONS_DOT_GOV_TEXT: Final = frozenset(
+    {
+        "agency_id",
+        "checked_regulationsdotgov_at",
+        "comments_url",
+        "docket_id",
+        "document_id",
+        "regulation_id_number",
+        "title",
+    }
+)
+_REGULATIONS_DOT_GOV_INTEGER: Final = frozenset({"comments_count", "supporting_documents_count"})
+_REGULATIONS_DOT_GOV_OBJECTS: Final = MappingProxyType(
+    {"regulatory_plan": frozenset({"html_url", "title"}), "supporting_documents": frozenset({"document_id", "title"})}
+)
+REGULATIONS_DOT_GOV_INFO_FIELDS: Final = (
+    _REGULATIONS_DOT_GOV_TEXT | _REGULATIONS_DOT_GOV_INTEGER | frozenset(_REGULATIONS_DOT_GOV_OBJECTS)
+)
 _RENDITION_FIELDS: Final = (
     ("body-html", "body_html_url", "text/html"),
     ("body-xml", "full_text_xml_url", "application/xml"),
@@ -608,6 +679,40 @@ def parse_page_response(raw: bytes) -> Mapping[str, Any]:
     return normalized
 
 
+def _is_text(value: object) -> bool:
+    return value is None or isinstance(value, str)
+
+
+def _is_count(value: object) -> bool:
+    return value is None or (isinstance(value, int) and not isinstance(value, bool) and value >= 0)
+
+
+def _is_text_object(value: object, allowed: frozenset[str]) -> bool:
+    return isinstance(value, Mapping) and set(value) <= allowed and all(map(_is_text, value.values()))
+
+
+def _check_regulations_dot_gov_info(info: object) -> None:
+    """Refuse a ``regulations_dot_gov_info`` that is not the closed object the Register states, at any depth."""
+    if info is None:
+        return
+    if not isinstance(info, Mapping) or not set(info) <= REGULATIONS_DOT_GOV_INFO_FIELDS:
+        raise FederalRegisterSourceError("unclassified Federal Register regulations_dot_gov_info fields")
+    for name, value in info.items():
+        if name in _REGULATIONS_DOT_GOV_TEXT:
+            valid = _is_text(value)
+        elif name in _REGULATIONS_DOT_GOV_INTEGER:
+            valid = _is_count(value)
+        elif name == "supporting_documents":
+            allowed = _REGULATIONS_DOT_GOV_OBJECTS[name]
+            valid = value is None or (isinstance(value, list) and all(_is_text_object(item, allowed) for item in value))
+        else:
+            valid = value is None or _is_text_object(value, _REGULATIONS_DOT_GOV_OBJECTS[name])
+        if not valid:
+            raise FederalRegisterSourceError(
+                f"Federal Register regulations_dot_gov_info.{name} has an unsupported type"
+            )
+
+
 def classify_document(value: object) -> dict[str, Any]:
     """Return one faithful, closed source record and reject schema drift."""
 
@@ -645,6 +750,9 @@ def classify_document(value: object) -> dict[str, Any]:
             not isinstance(field_value, list) or any(not isinstance(item, str) for item in field_value)
         ):
             raise FederalRegisterSourceError(f"Federal Register {field_name} must be a text array or null")
+    significant = source.get("significant")
+    if significant is not None and not isinstance(significant, bool):
+        raise FederalRegisterSourceError("Federal Register significant must be true, false or null")
     for field_name, allowed_fields in (
         ("agencies", _AGENCY_FIELDS),
         ("cfr_references", _CFR_REFERENCE_FIELDS),
@@ -665,6 +773,7 @@ def classify_document(value: object) -> dict[str, Any]:
                     raise FederalRegisterSourceError(
                         f"Federal Register {field_name}.{nested_name} has an unsupported type"
                     )
+    _check_regulations_dot_gov_info(source.get("regulations_dot_gov_info"))
     record = dict(source)
     canonical_json_bytes(record)
     return record
@@ -768,13 +877,40 @@ _TEXT_ARRAY_SCHEMA: Final = {
     "items": {"type": "string"},
     "type": ["array", "null"],
 }
+_COUNT_SCHEMA: Final = {"minimum": 0, "type": ["integer", "null"]}
+
+
+def _text_object_schema(fields: frozenset[str]) -> dict[str, Any]:
+    return {
+        "additionalProperties": False,
+        "properties": {field: _NULLABLE_TEXT_SCHEMA for field in sorted(fields)},
+        "type": "object",
+    }
+
+
+_REGULATIONS_DOT_GOV_INFO_SCHEMA: Final = {
+    "additionalProperties": False,
+    "properties": {
+        **{field: _NULLABLE_TEXT_SCHEMA for field in sorted(_REGULATIONS_DOT_GOV_TEXT)},
+        **{field: _COUNT_SCHEMA for field in sorted(_REGULATIONS_DOT_GOV_INTEGER)},
+        "regulatory_plan": {
+            "anyOf": [{"type": "null"}, _text_object_schema(_REGULATIONS_DOT_GOV_OBJECTS["regulatory_plan"])]
+        },
+        "supporting_documents": {
+            "items": _text_object_schema(_REGULATIONS_DOT_GOV_OBJECTS["supporting_documents"]),
+            "type": ["array", "null"],
+        },
+    },
+    "type": ["object", "null"],
+}
 
 FEDERAL_REGISTER_DOCUMENT_SCHEMA: Final[dict[str, Any]] = {
-    "$id": "urn:spicy-regs:schema:federal-register-document:1.1",
+    "$id": "urn:spicy-regs:schema:federal-register-document:1.2",
     "$schema": "https://json-schema.org/draft/2020-12/schema",
     "additionalProperties": False,
     "properties": {
         "abstract": _NULLABLE_TEXT_SCHEMA,
+        "action": _NULLABLE_TEXT_SCHEMA,
         "agencies": {
             "items": {
                 "additionalProperties": False,
@@ -796,6 +932,8 @@ FEDERAL_REGISTER_DOCUMENT_SCHEMA: Final[dict[str, Any]] = {
             "type": ["array", "null"],
         },
         "comments_close_on": _NULLABLE_TEXT_SCHEMA,
+        "correction_of": _NULLABLE_TEXT_SCHEMA,
+        "corrections": _TEXT_ARRAY_SCHEMA,
         "docket_ids": _TEXT_ARRAY_SCHEMA,
         "document_number": {"minLength": 1, "type": "string"},
         "effective_on": _NULLABLE_TEXT_SCHEMA,
@@ -809,7 +947,9 @@ FEDERAL_REGISTER_DOCUMENT_SCHEMA: Final[dict[str, Any]] = {
         # exact JSON value and attach nonfatal field diagnostics instead of
         # silently dropping source evidence.
         "regulation_id_numbers": {},
+        "regulations_dot_gov_info": _REGULATIONS_DOT_GOV_INFO_SCHEMA,
         "signing_date": _NULLABLE_TEXT_SCHEMA,
+        "significant": {"type": ["boolean", "null"]},
         "start_page": {"type": ["integer", "null"]},
         "subtype": _NULLABLE_TEXT_SCHEMA,
         "title": _NULLABLE_TEXT_SCHEMA,
@@ -858,11 +998,13 @@ def source_record_digest(record: Mapping[str, Any]) -> str:
 __all__ = [
     "API_RESPONSE_FIELDS",
     "DOCUMENT_FIELDS",
+    "EXCLUDED_DOCUMENT_FIELDS",
     "FEDERAL_REGISTER_DOCUMENTS_URL",
     "FEDERAL_REGISTER_DOCUMENT_SCHEMA",
     "MAX_PAGES_PER_TRAVERSAL",
     "MAX_RESULTS_PER_PAGE",
     "MAX_WINDOW_DAYS",
+    "REGULATIONS_DOT_GOV_INFO_FIELDS",
     "RESULT_CAP",
     "SCHEMA_NAME",
     "SCHEMA_PATH",

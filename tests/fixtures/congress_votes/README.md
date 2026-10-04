@@ -49,6 +49,16 @@ wider vocabulary (`Aye`/`No`/`Present`, used on a plain RECORDED VOTE rather
 than a YEA-AND-NAY vote) is accepted by `normalize_vote` but not exercised by
 this fixture.
 
+`clerk-2026-roll163.xml` -- 119th Congress, 2nd session, roll 163
+(13-May-2026), the complete response of
+[`clerk.house.gov/evs/2026/roll163.xml`](https://clerk.house.gov/evs/2026/roll163.xml)
+captured keyless on October 3, 2026 at 07:36:31 UTC by the round-4 Emeka audit
+(`corpora/mcp-chaos-2026-10-02/round4/audit-emeka/clerk/`), 93,654 bytes,
+SHA-256 `6e34f65714a28f6f151729df85b500f7345a2cfe5f1e2318e07ce5d32bfc94d8`.
+A divided vote whose party totals (Republican 34/179/0/4, Democratic
+78/129/0/5, Independent 0/1/0/0) the audit read from this file and from the
+published member rows alike; `party_totals_json` is tested against both.
+
 `senate-vote-119-1-00001.xml` -- 119th Congress, 1st session, vote 1 ("On
 Cloture on the Motion to Proceed S. 5," January 9, 2025). Root
 `<roll_call_vote>`, no DOCTYPE. 99 `<member>` rows (84 Yea, 9 Nay, 0 Present,
@@ -84,26 +94,19 @@ isolated to exactly the field under test. The identity-proof tests reuse the
 real fixtures directly, parsed against a deliberately wrong `VoteLocator` or
 a deliberately wrong `(congress, session)` pair.
 
-## Clerk EVS session-index fixture
+## Clerk not-served envelope
 
-`clerk-index-2020/` holds the complete, unchanged House Clerk index for the
-116th Congress, 2nd session: `index.asp` and the three pages it links,
-captured keyless on September 26, 2026 at 12:32 UTC. The pages end lines in
-CRLF, as served; `.gitattributes` marks them `-text` so Git keeps the bytes.
-
-| Fixture | Publisher response | Bytes | SHA-256 |
-| --- | --- | --- | --- |
-| `index.asp` | [`clerk.house.gov/evs/2020/index.asp`](https://clerk.house.gov/evs/2020/index.asp) | 4,149 | `2a3e69d3ba53d0d40dc548d596f89e23cdeecd86e701d2c54b3be4b7006c88a8` |
-| `ROLL_200.asp` | [`clerk.house.gov/evs/2020/ROLL_200.asp`](https://clerk.house.gov/evs/2020/ROLL_200.asp) | 31,035 | `18b887e630f79d15588f847fdeebbd1195c4cb9c613163eff91de702b000c392` |
-| `ROLL_100.asp` | [`clerk.house.gov/evs/2020/ROLL_100.asp`](https://clerk.house.gov/evs/2020/ROLL_100.asp) | 57,640 | `851c3d2a5068536dde62a0a35444ae842097aaef73f8952870db84d1cdc415ad` |
-| `ROLL_000.asp` | [`clerk.house.gov/evs/2020/ROLL_000.asp`](https://clerk.house.gov/evs/2020/ROLL_000.asp) | 56,635 | `ec0ee3c6164fbc42a999d540d73a5d8f596f92d579eb0136a40212cac562f53f` |
-
-The session is closed, so the population is fixed: rolls 1..253, the newest
-the December 28, 2020 veto override on H.R. 6395. `index.asp` lists rolls
-253-249 and links the three pages; `ROLL_200.asp` lists 253-200,
-`ROLL_100.asp` 199-100 and `ROLL_000.asp` 99-1. Roll 1 is a quorum call
-(`QUORUM`, `Call of the House`) with an empty title cell. Dropping
-`ROLL_100.asp` leaves a gap the assembly refuses.
+`clerk-2026-roll315-not-served.xml` is the House Clerk's complete answer for a
+roll file it does not serve: [`clerk.house.gov/evs/2026/roll315.xml`](https://clerk.house.gov/evs/2026/roll315.xml),
+HTTP 200, `application/xml; charset=UTF-8`, captured keyless on October 3,
+2026 at 08:01:29 UTC, 65 bytes, SHA-256
+`6ac9298d6cd017c739f6eadd6251525dfc0b83d9e9888d07c21bf5f65dbadee2`. The
+session's last roll was 314; rolls 316, 318, 320, 330 and 999 of 2026 and
+roll 363 of 2025 answered the same envelope naming their own file (captures
+under `~/Work/spicy-stack/corpora/mcp-chaos-2026-10-02/round4/scoutD-receipts/clerk/`).
+The Clerk's EVS index pages this directory used to hold (`clerk-index-2020/`)
+answer 404 for every year since October 2, 2026; the lister that read them was
+removed (`docs/decisions.md`, 0.54.0).
 
 ## Rarer Senate spellings
 
@@ -122,6 +125,22 @@ Vote 117-1-59 is the verdict on H.Res. 24's article of impeachment: 57
 present. The survey that found them read 72 files: every 108th-118th Senate
 vote Voteview codes Present, plus the three impeachment verdicts (receipt
 `~/Work/corpora/fork-execution-2026-09-21/votes-backfill-2026-09-26/survey/vocab.json`).
+
+## A tied vote
+
+`senate-vote-119-1-00371.xml` is the complete, unchanged Senate LIS response
+for the 119th Congress, session 1, vote 371 (On the Amendment S.Amdt. 2360 to
+H.R. 1, July 1, 2025):
+[`vote1191/vote_119_1_00371.xml`](https://www.senate.gov/legislative/LIS/roll_call_votes/vote1191/vote_119_1_00371.xml),
+captured keyless on 2026-10-02 and retained in
+`corpora/mcp-chaos-2026-10-02/round3/audit-beatriz/publisher/`; 28,700 bytes,
+SHA-256 `3a43723c475e88a567204db7c25d35615c0be13f941a80b8473d8287ffcdd1a7`.
+50 Yea, 50 Nay, `Amendment Agreed to`, with `<tie_breaker><by_whom>Vice
+President of the United States</by_whom><tie_breaker_vote>Yea</tie_breaker_vote>`,
+`<majority_requirement>1/2</majority_requirement>` and a `<document>` typed
+`S.Amdt.` with no number beside an `<amendment>` naming `H.R. 1` -- the shape
+every Senate amendment roll call has had since the 115th, and the one
+`vote_matching` reads the amended bill from.
 
 ## Candidate election fixture
 

@@ -1,0 +1,428 @@
+{
+ "source": {
+  "url": "https://www.govinfo.gov/bulkdata/BILLSTATUS/119/hr/BILLSTATUS-119hr3944.xml",
+  "retrieved_at": "2026-10-03T18:28:02Z",
+  "bytes": 481533,
+  "sha256": "6dc0efbd098a978c0739ff086b8c66f1144516e6f070fec24455fc38974a9fce",
+  "transformation": "The document's <actions> as parse_bill_status reads them, in the publisher's (newest-first) order; every other element dropped for size."
+ },
+ "congress": 119,
+ "bill_type": "hr",
+ "number": 3944,
+ "actions": [
+  {
+   "action_date": "2025-09-18",
+   "action_code": null,
+   "action_type": "Floor",
+   "source_system_name": "Senate",
+   "text": "Message on House action received in Senate and at desk: House requests a conference."
+  },
+  {
+   "action_date": "2025-09-11",
+   "action_code": "H41800",
+   "action_type": "ResolvingDifferences",
+   "source_system_name": "House floor actions",
+   "text": "The Speaker appointed conferees: Cole, Aderholt, Carter of Texas, Harris of Maryland, Valadao, Newhouse, Moolenaar, Rutherford, Cline, Hinson, Letlow, Guest, Zinke, Bice, Scott Franklin of Florida, LaLota, Strong, Maloy, Moore of West Virginia, DeLauro, Hoyer, Kaptur, Bishop, Wasserman Schultz, Cuellar, Pingree, Quigley, Espaillat, Underwood, Levin, Escobar, and Perez."
+  },
+  {
+   "action_date": "2025-09-11",
+   "action_code": "H41931",
+   "action_type": "ResolvingDifferences",
+   "source_system_name": "House floor actions",
+   "text": "Motion to reconsider laid on the table Agreed to without objection."
+  },
+  {
+   "action_date": "2025-09-11",
+   "action_code": "H41610",
+   "action_type": "ResolvingDifferences",
+   "source_system_name": "House floor actions",
+   "text": "On motion that the House instruct conferees Failed by the Yeas and Nays: 211 - 213 (Roll no. 263). (consideration: CR H4249)"
+  },
+  {
+   "action_date": "2025-09-11",
+   "action_code": "19500",
+   "action_type": "NotUsed",
+   "source_system_name": "Library of Congress",
+   "text": "Resolving differences -- House actions: On motion that the House instruct conferees Failed by the Yeas and Nays: 211 - 213 (Roll no. 263). (consideration: CR H4249-4250: 2)"
+  },
+  {
+   "action_date": "2025-09-10",
+   "action_code": "H8D000",
+   "action_type": "Floor",
+   "source_system_name": "House floor actions",
+   "text": "POSTPONED PROCEEDINGS - At the conclusion of debate on the DeLauro motion to instruct conferees on H.R. 3944, the Chair put the question on motion to instruct conferees and by voice vote, announced the noes had prevailed. Ms. DeLauro demanded the yeas and nays and the Chair postponed further proceedings until a time to be announced."
+  },
+  {
+   "action_date": "2025-09-10",
+   "action_code": "H41400",
+   "action_type": "ResolvingDifferences",
+   "source_system_name": "House floor actions",
+   "text": "The previous question was ordered without objection."
+  },
+  {
+   "action_date": "2025-09-10",
+   "action_code": "H8D000",
+   "action_type": "Floor",
+   "source_system_name": "House floor actions",
+   "text": "DEBATE - The House proceeded with one hour of debate on the DeLauro motion to instruct conferees."
+  },
+  {
+   "action_date": "2025-09-10",
+   "action_code": "H40150",
+   "action_type": "ResolvingDifferences",
+   "source_system_name": "House floor actions",
+   "text": "Ms. DeLauro moved that the House instruct conferees."
+  },
+  {
+   "action_date": "2025-09-10",
+   "action_code": "H41610",
+   "action_type": "ResolvingDifferences",
+   "source_system_name": "House floor actions",
+   "text": "On motion that the House disagree to the Senate amendment, and request a conference Agreed to by voice vote."
+  },
+  {
+   "action_date": "2025-09-10",
+   "action_code": "19500",
+   "action_type": "NotUsed",
+   "source_system_name": "Library of Congress",
+   "text": "Resolving differences -- House actions: On motion that the House disagree to the Senate amendment, and request a conference Agreed to by voice vote."
+  },
+  {
+   "action_date": "2025-09-10",
+   "action_code": "H41400",
+   "action_type": "ResolvingDifferences",
+   "source_system_name": "House floor actions",
+   "text": "The previous question was ordered without objection."
+  },
+  {
+   "action_date": "2025-09-10",
+   "action_code": "H40150",
+   "action_type": "ResolvingDifferences",
+   "source_system_name": "House floor actions",
+   "text": "Mr. Cole moved that the House disagree to the Senate amendment, and request a conference."
+  },
+  {
+   "action_date": "2025-09-10",
+   "action_code": "H8D000",
+   "action_type": "Floor",
+   "source_system_name": "House floor actions",
+   "text": "Mr. Cole moved to take from the Speaker's table the bill H.R. 3944, with the Senate amendment thereto, disagree to the Senate amendment and request a conference."
+  },
+  {
+   "action_date": "2025-08-08",
+   "action_code": null,
+   "action_type": "Floor",
+   "source_system_name": "Senate",
+   "text": "Message on Senate action sent to the House."
+  },
+  {
+   "action_date": "2025-08-01",
+   "action_code": null,
+   "action_type": "Floor",
+   "source_system_name": "Senate",
+   "text": "Passed Senate under the order of 8/1/2025, having achieved 60 votes in the affirmative, with an amendment by Yea-Nay Vote. 87 - 9. Record Vote Number: 480."
+  },
+  {
+   "action_date": "2025-08-01",
+   "action_code": "17000",
+   "action_type": "Floor",
+   "source_system_name": "Library of Congress",
+   "text": "Passed/agreed to in Senate: Passed Senate under the order of 8/1/2025, having achieved 60 votes in the affirmative, with an amendment by Yea-Nay Vote. 87 - 9. Record Vote Number: 480."
+  },
+  {
+   "action_date": "2025-08-01",
+   "action_code": null,
+   "action_type": "Floor",
+   "source_system_name": "Senate",
+   "text": "The committee substitute withdrawn by Unanimous Consent."
+  },
+  {
+   "action_date": "2025-08-01",
+   "action_code": null,
+   "action_type": "Floor",
+   "source_system_name": "Senate",
+   "text": "Considered by Senate. (consideration: CR S5189-5200)"
+  },
+  {
+   "action_date": "2025-07-23",
+   "action_code": null,
+   "action_type": "Floor",
+   "source_system_name": "Senate",
+   "text": "Measure laid before Senate by motion. (consideration: CR S4588; text: CR S4588-4598)"
+  },
+  {
+   "action_date": "2025-07-23",
+   "action_code": null,
+   "action_type": "Floor",
+   "source_system_name": "Senate",
+   "text": "Motion to proceed to consideration of measure agreed to in Senate by Yea-Nay Vote. 90 - 8. Record Vote Number: 428."
+  },
+  {
+   "action_date": "2025-07-23",
+   "action_code": null,
+   "action_type": "Floor",
+   "source_system_name": "Senate",
+   "text": "Motion to proceed to measure considered in Senate. (CR S4577)"
+  },
+  {
+   "action_date": "2025-07-22",
+   "action_code": null,
+   "action_type": "Floor",
+   "source_system_name": "Senate",
+   "text": "Cloture on the motion to proceed to the measure invoked in Senate by Yea-Nay Vote. 91 - 7. Record Vote Number: 423. (CR S4520)"
+  },
+  {
+   "action_date": "2025-07-22",
+   "action_code": null,
+   "action_type": "Floor",
+   "source_system_name": "Senate",
+   "text": "Motion to proceed to measure considered in Senate. (CR S4515)"
+  },
+  {
+   "action_date": "2025-07-17",
+   "action_code": null,
+   "action_type": "Floor",
+   "source_system_name": "Senate",
+   "text": "Cloture motion on the motion to proceed to the measure presented in Senate. (CR S4449)"
+  },
+  {
+   "action_date": "2025-07-17",
+   "action_code": null,
+   "action_type": "Floor",
+   "source_system_name": "Senate",
+   "text": "Motion to proceed to consideration of measure made in Senate. (CR S4449)"
+  },
+  {
+   "action_date": "2025-07-17",
+   "action_code": null,
+   "action_type": "Calendars",
+   "source_system_name": "Senate",
+   "text": "Placed on Senate Legislative Calendar under General Orders. Calendar No. 121."
+  },
+  {
+   "action_date": "2025-07-17",
+   "action_code": null,
+   "action_type": "Committee",
+   "source_system_name": "Senate",
+   "text": "Committee on Appropriations. Reported by Senator Boozman with an amendment in the nature of a substitute. With written report No. 119-43."
+  },
+  {
+   "action_date": "2025-07-17",
+   "action_code": "14000",
+   "action_type": "Committee",
+   "source_system_name": "Library of Congress",
+   "text": "Committee on Appropriations. Reported by Senator Boozman with an amendment in the nature of a substitute. With written report No. 119-43."
+  },
+  {
+   "action_date": "2025-07-17",
+   "action_code": null,
+   "action_type": "Committee",
+   "source_system_name": "Senate",
+   "text": "Committee on Appropriations. Ordered to be reported with an amendment in the nature of a substitute favorably."
+  },
+  {
+   "action_date": "2025-06-30",
+   "action_code": null,
+   "action_type": "IntroReferral",
+   "source_system_name": "Senate",
+   "text": "Received in the Senate and Read twice and referred to the Committee on Appropriations."
+  },
+  {
+   "action_date": "2025-06-25",
+   "action_code": "H38310",
+   "action_type": "Floor",
+   "source_system_name": "House floor actions",
+   "text": "Motion to reconsider laid on the table Agreed to without objection."
+  },
+  {
+   "action_date": "2025-06-25",
+   "action_code": "H37100",
+   "action_type": "Floor",
+   "source_system_name": "House floor actions",
+   "text": "On passage Passed by the Yeas and Nays: 218 - 206 (Roll no. 182)."
+  },
+  {
+   "action_date": "2025-06-25",
+   "action_code": "8000",
+   "action_type": "Floor",
+   "source_system_name": "Library of Congress",
+   "text": "Passed/agreed to in House: On passage Passed by the Yeas and Nays: 218 - 206 (Roll no. 182)."
+  },
+  {
+   "action_date": "2025-06-25",
+   "action_code": "H36210",
+   "action_type": "Floor",
+   "source_system_name": "House floor actions",
+   "text": "On motion to recommit Failed by the Yeas and Nays: 208 - 216 (Roll no. 181)."
+  },
+  {
+   "action_date": "2025-06-25",
+   "action_code": "H8A000",
+   "action_type": "Floor",
+   "source_system_name": "House floor actions",
+   "text": "The previous question on the motion to recommit was ordered pursuant to clause 2(b) of rule XIX."
+  },
+  {
+   "action_date": "2025-06-25",
+   "action_code": "H36200",
+   "action_type": "Floor",
+   "source_system_name": "House floor actions",
+   "text": "Ms. Kaptur moved to recommit to the Committee on Appropriations. (CR H2958)"
+  },
+  {
+   "action_date": "2025-06-25",
+   "action_code": "H34400",
+   "action_type": "Floor",
+   "source_system_name": "House floor actions",
+   "text": "The House adopted the amendments en gros as agreed to by the Committee of the Whole House on the state of the Union."
+  },
+  {
+   "action_date": "2025-06-25",
+   "action_code": "H35000",
+   "action_type": "Floor",
+   "source_system_name": "House floor actions",
+   "text": "The previous question was ordered pursuant to the rule."
+  },
+  {
+   "action_date": "2025-06-25",
+   "action_code": "H32600",
+   "action_type": "Floor",
+   "source_system_name": "House floor actions",
+   "text": "The House rose from the Committee of the Whole House on the state of the Union to report H.R. 3944."
+  },
+  {
+   "action_date": "2025-06-25",
+   "action_code": "H32050",
+   "action_type": "Floor",
+   "source_system_name": "House floor actions",
+   "text": "The House resolved into Committee of the Whole House on the state of the Union for further consideration."
+  },
+  {
+   "action_date": "2025-06-25",
+   "action_code": "H30000",
+   "action_type": "Floor",
+   "source_system_name": "House floor actions",
+   "text": "Considered as unfinished business. (consideration: CR H2957)"
+  },
+  {
+   "action_date": "2025-06-25",
+   "action_code": "H32700",
+   "action_type": "Floor",
+   "source_system_name": "House floor actions",
+   "text": "Committee of the Whole House on the state of the Union rises leaving H.R. 3944 as unfinished business."
+  },
+  {
+   "action_date": "2025-06-25",
+   "action_code": "H32341",
+   "action_type": "Floor",
+   "source_system_name": "House floor actions",
+   "text": "On motion that the committee rise Agreed to by voice vote."
+  },
+  {
+   "action_date": "2025-06-25",
+   "action_code": "H32340",
+   "action_type": "Floor",
+   "source_system_name": "House floor actions",
+   "text": "Mr. Carter (TX) moved that the committee rise."
+  },
+  {
+   "action_date": "2025-06-25",
+   "action_code": "H8D000",
+   "action_type": "Floor",
+   "source_system_name": "House floor actions",
+   "text": "DEBATE - Pursuant to the provisions of H. Res. 530, the Committee of the Whole proceeded with 10 minutes of debate on the Joyce (OH) amendment No. 21."
+  },
+  {
+   "action_date": "2025-06-25",
+   "action_code": "H8D000",
+   "action_type": "Floor",
+   "source_system_name": "House floor actions",
+   "text": "DEBATE - Pursuant to the provisions of H. Res. 530, the Committee of the Whole proceeded with 10 minutes of debate on the Correa amendment No. 8."
+  },
+  {
+   "action_date": "2025-06-25",
+   "action_code": "H8D000",
+   "action_type": "Floor",
+   "source_system_name": "House floor actions",
+   "text": "POSTPONED PROCEEDINGS - At the conclusion of debate on the Carter (TX) amendment en bloc No. 2, the Chair put the question on agreeing to the amendment and by voice vote, announced that the ayes had prevailed. Ms. Wasserman Schultz demanded a recorded vote and the Chair postponed proceedings until a time to be announced."
+  },
+  {
+   "action_date": "2025-06-25",
+   "action_code": "H8D000",
+   "action_type": "Floor",
+   "source_system_name": "House floor actions",
+   "text": "DEBATE - Pursuant to the provisions of H. Res. 530, the Committee of the Whole proceeded with 20 minutes of debate on the Carter (TX) amendment en bloc No. 2."
+  },
+  {
+   "action_date": "2025-06-25",
+   "action_code": "H8D000",
+   "action_type": "Floor",
+   "source_system_name": "House floor actions",
+   "text": "DEBATE - Pursuant to the provisions of H. Res. 530, the Committee of the Whole proceeded with 20 minutes of debate on the Carter (TX) amendment en bloc No. 1."
+  },
+  {
+   "action_date": "2025-06-25",
+   "action_code": "H8D000",
+   "action_type": "Floor",
+   "source_system_name": "House floor actions",
+   "text": "GENERAL DEBATE - The Committee of the Whole proceeded with one hour of general debate on H.R. 3944."
+  },
+  {
+   "action_date": "2025-06-25",
+   "action_code": "H32400",
+   "action_type": "Floor",
+   "source_system_name": "House floor actions",
+   "text": "The Speaker designated the Honorable Barry Loudermilk to act as Chairman of the Committee."
+  },
+  {
+   "action_date": "2025-06-25",
+   "action_code": "H32020",
+   "action_type": "Floor",
+   "source_system_name": "House floor actions",
+   "text": "House resolved itself into the Committee of the Whole House on the state of the Union pursuant to H. Res. 530 and Rule XVIII."
+  },
+  {
+   "action_date": "2025-06-25",
+   "action_code": "H8D000",
+   "action_type": "Floor",
+   "source_system_name": "House floor actions",
+   "text": "Rule provides for consideration of H.R. 3944, H.R. 275, H.R. 875 and H. Res. 516. The resolution provides for consideration of H.R. 3944 under a structured rule and H.R. 275, H.R. 875, and H.Res. 516 under a closed rule, with one hour of general debate on each measure. The resolution provides for one motion to recommit on H.R. 3944, H.R. 275, and H.R. 875."
+  },
+  {
+   "action_date": "2025-06-25",
+   "action_code": "H30000",
+   "action_type": "Floor",
+   "source_system_name": "House floor actions",
+   "text": "Considered under the provisions of rule H. Res. 530. (consideration: CR H2937; text of amendment in the nature of a substitute: CR H2941-2951)"
+  },
+  {
+   "action_date": "2025-06-23",
+   "action_code": "H1L210",
+   "action_type": "Floor",
+   "source_system_name": "House floor actions",
+   "text": "Rules Committee Resolution H. Res. 530 Reported to House. Rule provides for consideration of H.R. 3944, H.R. 275, H.R. 875 and H. Res. 516. The resolution provides for consideration of H.R. 3944 under a structured rule and H.R. 275, H.R. 875, and H.Res. 516 under a closed rule, with one hour of general debate on each measure. The resolution provides for one motion to recommit on H.R. 3944, H.R. 275, and H.R. 875."
+  },
+  {
+   "action_date": "2025-06-12",
+   "action_code": "H12410",
+   "action_type": "Calendars",
+   "source_system_name": "House floor actions",
+   "text": "Placed on the Union Calendar, Calendar No. 128."
+  },
+  {
+   "action_date": "2025-06-12",
+   "action_code": "H12100",
+   "action_type": "Committee",
+   "source_system_name": "House floor actions",
+   "text": "The House Committee on Appropriations reported an original measure, H. Rept. 119-161, by Mr. Carter (TX)."
+  },
+  {
+   "action_date": "2025-06-12",
+   "action_code": "1010",
+   "action_type": "Committee",
+   "source_system_name": "Library of Congress",
+   "text": "The House Committee on Appropriations reported an original measure, H. Rept. 119-161, by Mr. Carter (TX)."
+  }
+ ],
+ "expected_stage": "conference"
+}

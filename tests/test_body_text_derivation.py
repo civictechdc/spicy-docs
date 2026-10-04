@@ -1,0 +1,79 @@
+"""The body-text derivation version is pinned to the code it speaks for (round 5, DRY X4)."""
+
+from __future__ import annotations
+
+import pytest
+
+from spicy_docs.extraction import BODY_TEXT_DERIVATION_VERSION, derivation, derivation_code_digest
+
+
+def test_the_version_is_pinned_to_the_code_it_names() -> None:
+    """A change to a module of the derivation fails here. If what a rendition derives to can change, move
+    ``BODY_TEXT_DERIVATION_VERSION`` (a host re-reads its held texts); if it cannot, re-pin the digest. Either way the
+    commit says which."""
+    assert (BODY_TEXT_DERIVATION_VERSION, derivation_code_digest()) == ("002", PINNED_DIGEST)
+
+
+def test_the_derivation_is_the_modules_body_text_imports_inside_extraction_and_reading() -> None:
+    """Narrowed in round 5 from the two whole packages: an unrelated reader (``reading.rss``) or this module never
+    re-pins it. ``api`` is reached only by a function-level import in ``body_text``, and ``reading.markup``'s import of
+    ``transport.source_acquirer`` (byte bounds) is not followed."""
+    assert derivation.derivation_modules() == (
+        "spicy_docs.extraction.api",
+        "spicy_docs.extraction.body_text",
+        "spicy_docs.extraction.docling",
+        "spicy_docs.extraction.docling_assets",
+        "spicy_docs.extraction.docling_markdown",
+        "spicy_docs.extraction.gpo_normalize",
+        "spicy_docs.extraction.model",
+        "spicy_docs.extraction.pages",
+        "spicy_docs.reading.markup",
+        "spicy_docs.reading.xml",
+    )
+
+
+def test_the_digest_moves_with_a_derivation_module_and_not_with_another(monkeypatch) -> None:
+    before = derivation_code_digest()
+    real = derivation._source
+
+    class Edited:
+        def __init__(self, source):
+            self.source, self.name = source, source.name
+
+        def read_bytes(self):
+            return self.source.read_bytes() + b"#"
+
+        def read_text(self, encoding="utf-8"):
+            return self.source.read_text(encoding=encoding)
+
+    def edited(target):
+        def source(name):
+            found = real(name)
+            return Edited(found) if found is not None and name == target else found
+
+        return source
+
+    monkeypatch.setattr(derivation, "_source", edited("spicy_docs.extraction.gpo_normalize"))
+    assert derivation_code_digest() != before
+    monkeypatch.setattr(derivation, "_source", edited("spicy_docs.reading.rss"))
+    assert derivation_code_digest() == before
+
+
+def test_a_new_import_widens_the_derivation_without_a_list_to_update(monkeypatch) -> None:
+    real = derivation._imported
+
+    def with_rss(module, source):
+        found = real(module, source)
+        return found | {"spicy_docs.reading.rss"} if module == derivation.DERIVATION_ROOT else found
+
+    monkeypatch.setattr(derivation, "_imported", with_rss)
+    assert "spicy_docs.reading.rss" in derivation.derivation_modules()
+
+
+def test_a_module_with_no_source_refuses_rather_than_digesting_nothing(monkeypatch) -> None:
+    monkeypatch.setattr(derivation, "_source", lambda module: None)
+    with pytest.raises(RuntimeError, match="has no source file"):
+        derivation_code_digest()
+
+
+PINNED_DIGEST = "sha256:239e046697f1b6f1583b080c2f7123783370c2e1c23f96a252bdcf159a61fe21"

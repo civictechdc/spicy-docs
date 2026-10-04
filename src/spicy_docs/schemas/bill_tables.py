@@ -23,6 +23,42 @@ from spicy_docs.schemas.tables import (
     text,
 )
 
+#: The publisher's title types for a short title that names only part of a measure, exactly as spelled: the XML's
+#: three spellings, observed in every type's 119th BILLSTATUS zip and the hr and s zips of the 108th, 113th and 118th
+#: (GovInfo bulk, 2026-10-03), then the BILLSTATUS user guide's table 6 (retained in
+#: ``tests/fixtures/billstatus_codes``), which current XML does not use. A short title of one of these covers a
+#: division or title of an omnibus (119-hr-1's "FEHB Protection Act of 2025"), not the measure.
+PORTION_SHORT_TITLE_TYPES = frozenset(
+    {
+        "Short Title(s) as Introduced for portions of this bill",
+        "Short Title(s) as Reported to House for portions of this bill",
+        "Short Title(s) as Reported to Senate for portions of this bill",
+        "Short Title(s) as Passed House for portions of this bill",
+        "Short Title(s) as Passed Senate for portions of this bill",
+        "Short Titles as Introduced for portions of this bill",
+        "Short Titles as Reported to House for portions of this bill",
+        "Short Titles as Reported to Senate for portions of this bill",
+        "Short Titles as Passed House for portions of this bill",
+        "Short Titles as Passed Senate for portions of this bill",
+        "Short Titles as Enacted for portions of this bill",
+        "Short Titles on Conference report for portions of this bill",
+        "Short Titles for portions of this bill from ENR (Enrolled) bill text",
+        "Short Titles for portions of this bill from PCS (Placed on Senate Calendar) bill text",
+        "Short Title(s) for portions of this bill from RFS (Referred to Senate) bill text",
+        "Short Title(s) from Engrossed Amendment House for portions of this bill",
+        "Short Title(s) from Engrossed Amendment Senate for portions of this bill",
+        "Other Short Titles for portions of a bill",
+        "Short Title as Introduced for portions of this bill",
+        "Short Title as Reported to House for portions of this bill",
+        "Short Title as Reported to Senate for portions of this bill",
+        "Short Title as Passed House for portions of this bill",
+        "Short Title as Passed Senate for portions of this bill",
+        "Short Title as Enacted for portions of this bill",
+        "Short Title on Conference report for portions of this bill",
+        "Short Titles on Other Versions for portions of this bill",
+    }
+)
+
 #: The rule name ``bill_committees.referral_signal`` is produced by.  The six
 #: system codes it reads live in ``interpretation.money_bills.COMMITTEE_CODES``
 #: and the lookup happens there; this table records which rule was applied.
@@ -77,39 +113,118 @@ CONGRESS_BILLS = table_contract(
             "How many text versions this BILLSTATUS document offers.  Not the bill_versions row count: "
             "a PDF twin and an upload are rows the publisher's own list does not name."
         ),
-        "public_law_number": "Public law number from the publisher's laws entry, when the measure was enacted.",
+        "public_law_number": (
+            "Public law number from the publisher's laws entry, when the measure became a public law; NULL on a "
+            "private law (law_type says which; its number is laws.law_number)."
+        ),
         "law_type": "The publisher's law type for the first laws entry (Public Law or Private Law).",
         "statutes_at_large_cite": (
-            "NULL here on purpose: the citation is published on laws.statutes_at_large_cite, read from the PLAW "
-            "USLM meta, and the host fills this column by joining laws on bill_id at merge time. The family "
-            "build sees one BILLSTATUS document and its printings; the PLAW is a different package the laws "
-            "rollup acquires once per law, so filling it here would fetch every PLAW twice or read another "
-            "table's output, which the one-pass rule forbids."
+            "NULL here on purpose: the citation is published on laws.statutes_at_large_cite, read from the PLAW USLM "
+            "meta, and the host fills this column by joining laws on bill_id at merge time. The family build sees one "
+            "BILLSTATUS document and its printings; the PLAW is a different package the laws rollup acquires once per "
+            "law, so filling it here would fetch every PLAW twice or read another table's output, which the one-pass "
+            "rule forbids."
         ),
-        "stage": "Interpreted legislative stage, including failed/vetoed outcomes; enacted law is terminal.",
-        "stage_rule": "Which stage rule fired, or NULL when no rule fired and the default stood.",
+        "stage": (
+            "The whole bill's interpreted legislative stage: the latest step its actions show under the current rule, "
+            "not a final outcome. On the ladder: `introduced`, `committee`, `calendared`, `passed_chamber`, "
+            "`other_chamber`, `passed_both`, `conference`, `cleared`, `presented` or `law` (the terminal rung; the "
+            "literal is `law`, never `enacted`); or an outcome with no rung, `failed` or `vetoed`. `introduced` is "
+            "also the default when no rule fires (see stage_rule); NULL where the bill's actions were not examined, "
+            "which is "
+            'not a statement about enactment. A number the House reserves for its leadership (title "Reserved for the '
+            'Speaker.") has no actions: it reads `introduced` with stage_rule NULL, or NULL where GovInfo holds no '
+            'document. A mention is not an event: taking over the sponsorship of a bill "originally introduced by" '
+            'another, a floor action citing the text "as introduced" or "as reported", a special rule\'s report or '
+            "description, and a star print classify nothing, and where the publisher's action code names a step, the "
+            "code is read before the text. `calendared` is a placement on the Union, House or Senate Legislative "
+            "Calendar in the bill's own chamber (a reported bill awaiting the floor, or one placed there unreported "
+            "under Senate Rule XIV or a discharge); a later report, order to report, subcommittee referral or floor "
+            "step leaves it `calendared`, and only a referral of the bill to a committee lowers it. `passed_chamber` "
+            "and `other_chamber` both mean the bill's own chamber has passed it; `other_chamber` adds that the other "
+            "chamber has received it or taken a calendar, desk or floor step on it. A calendar placement, the desk, a "
+            "motion to proceed or cloture reads `other_chamber` only where the chamber that took it (as the text names "
+            "it, else the system that entered it) is not the one the bill's type originates in; in its own chamber the "
+            "desk, a motion to proceed or cloture moves nothing. `passed_both` means both chambers have passed it (the "
+            "Library of Congress's 8000 and 17000 where the actions carry codes, else the text) but not, as far as the "
+            "wording shows, in one text: the second passage carried an amendment the other chamber has not "
+            'agreed to, or names none either way (the House\'s "On passage Passed"). It is read from the passage '
+            "that completed it. `conference` is a conference requested, held or reported; the Library of Congress's "
+            '"Resolving differences" exchange of amendments is not one. `cleared` means both chambers have agreed to '
+            'one text: the second chamber passed it as it arrived (the Senate "without amendment", or the House on a '
+            "motion to suspend the rules that names no amendment), a chamber agreed to the other's amendment with no "
+            "amendment of its own, or both agreed to a conference report; the Library of Congress's \"Cleared for "
+            "White "
+            'House." (109th-111th Congresses) reads it too. A bill or joint resolution is then ready for the '
+            "President; a concurrent resolution is complete. `failed` is the latest vote on passage failing in either "
+            "chamber, a failed two-thirds vote to suspend the rules included: the measure can still pass, and it reads "
+            "over an earlier passage by the other chamber until a later step. `vetoed` stands until a recorded "
+            "enactment; a failed override keeps it. The stage never moves back once a chamber has passed the bill: the "
+            "other chamber's referral or report, a star print or an introduction phrase does not lower it, and only a "
+            "passage the Senate states it vitiated is undone; where the actions carry publisher codes, the Library of "
+            "Congress's passage code (8000 House, 17000 Senate) is what holds it. Once `cleared`, no lower rung moves "
+            "it back. A motion's or a point of order's result (\"motion to proceed ... agreed to in Senate\") is not "
+            'the measure\'s passage, and "disagreed to in Senate" reads `failed`.'
+        ),
+        "stage_rule": (
+            "Which rule fired: a stage's own name where that rule read the action's text (`introduced`, `committee`, "
+            "`calendared`, `passed_chamber`, `other_chamber`, `conference`, `cleared`, `presented`, `law`), `cleared` "
+            "also for both chambers' agreement to a conference report, read from the second; `vetoed` for the "
+            "President's veto; `failed_passage` for a failed vote on passage, a failed veto override included (which "
+            "leaves the stage `vetoed`); `action_code` where the Library of Congress's passage or presentation code "
+            "decided it; `became_law_code` for the publisher's became-law code; `passed_both` for the passage that "
+            "left both chambers' passages standing. NULL when no rule fired and the default stood."
+        ),
         "stage_matcher": "The matched text pattern, publisher code or vote-result reading used by the named rule.",
-        "stage_action_index": "Position in the publisher's action list of the action the stage was read from.",
+        "stage_action_index": (
+            "Position in the publisher's action list of the action the stage was read from; the list runs newest "
+            "first, so 0 is the bill's latest action."
+        ),
         "stage_action_date": "Date of the action the stage was read from.",
         "stage_source_text": "The full action text the stage rule matched against, never shortened.",
-        "signed_date": "Interpreted signing date, from the coded became-law action.",
-        "signed_date_rule": "Which of the three signed-date rules produced that answer.",
+        "signed_date": (
+            "The date of the publisher's coded became-law action (36000, E40000 or the BecameLaw type) for a public or "
+            "a private law; NULL where the bill states no law, or states one with no coded action."
+        ),
+        "signed_date_rule": (
+            "Which signed-date rule produced that answer: `public_law_and_became_law_action`, "
+            "`private_law_and_became_law_action`, `public_law_without_became_law_action` (a public law with no coded "
+            "action, so no date) or `no_public_law` (no law entry, or a private law with no coded action)."
+        ),
         "signed_date_action_index": "Position of the became-law action the signing date was read from.",
         "signed_date_action_code": "The publisher's action code on that became-law action.",
-        "money_bill_kind": "Interpreted money-bill kind, or NULL when no rule claimed the measure.",
+        "money_bill_kind": (
+            "Interpreted money-bill kind, or NULL when no rule claimed the measure. A title heuristic with "
+            "unmeasured recall: an appropriations act whose title lacks the pattern, or an appropriations division "
+            "inside another bill, is NULL (money_bill_rule names the rule that fired). A simple or concurrent "
+            "resolution (H. Res., S. Res., H. Con. Res., S. Con. Res.) is never a money bill, though a House special "
+            "rule names the one it brings up, and `omnibus` is an appropriations omnibus only, not a statute named "
+            '"Omnibus" (the Omnibus Crime Control and Safe Streets Act).'
+        ),
         "money_bill_rule": "Which money-bill rule fired, or NULL alongside a NULL kind.",
         "money_bill_reason_codes": (
             "The rule's reason codes, unit-separator joined; BillTrax computed and then discarded these."
         ),
-        "fiscal_year": "Fiscal year detected in the title, spelled FY plus the year.",
-        "appropriations_subcommittee": "Which of the twelve appropriations subcommittees the title names.",
+        "fiscal_year": (
+            "Fiscal year the display title states, spelled FY plus the year: `fiscal year 2027`, the long title's "
+            "`for the fiscal year ending September 30, 2027`, or an appropriations act's closing year "
+            "(`... Appropriations Act, 2027`, `Continuing Appropriations and Extensions Act, 2027`). Never read from "
+            "short_title, which a reused vehicle takes from the act it replaced. NULL where the title states none."
+        ),
+        "appropriations_subcommittee": (
+            "Which of the twelve appropriations subcommittees the title names, under the statutory names: the "
+            "House's National Security, Department of State, and Related Programs reads `State, Foreign "
+            "Operations`. Read only where the regular-appropriations rule (or a manual override) classified the bill."
+        ),
         "referral_signals": (
             "The referral signals the money-bill classifier was given, sorted and unit-separator joined; "
             "this is the classifier's input, recorded so a classification can be re-derived."
         ),
         "short_title": (
-            "The publisher's short title, from the first titles[] entry whose titleType names a short title; "
-            "NULL where the measure states none, which is ordinary."
+            "The publisher's short title for the whole measure: the first titles[] entry whose titleType names a "
+            "short title, which is the newest stage's because the publisher lists titles newest stage first, "
+            "skipping the types that name only portions of the bill (an omnibus's divisions); NULL where the measure "
+            "states no short title for the whole of it, which is ordinary."
         ),
         "related_bills_json": (
             "Every relatedBills entry the publisher states, as a JSON array, with each one's relationship "
@@ -137,12 +252,19 @@ CONGRESS_BILLS = table_contract(
 BILL_ACTIONS = table_contract(
     "bill_actions",
     references=(Reference(("bill_id",), "congress_bills", ("bill_id",)),),
-    grain="One row per action entry in a bill's BILLSTATUS document, in publisher order.",
+    grain=(
+        "One row per entry of the bill's own action list (actions in its BILLSTATUS document), in publisher order; "
+        "actions recorded under the bill's amendments (amendments/amendment/actions) are not rows, so a roll call on "
+        "an amendment can have no action here."
+    ),
     identity=("bill_id", "action_index"),
     version_column="action_date",
     columns={
         "bill_id": "The bill this action belongs to.",
-        "action_index": "Zero-based position in the publisher's own action list; part of the identity.",
+        "action_index": (
+            "Zero-based position in the publisher's own action list, which runs newest first: 0 is the bill's latest "
+            "action. Part of the identity."
+        ),
         "action_date": "The publisher's actionDate for this action.",
         "action_time": "The publisher's actionTime, where the source system states one.",
         "action_text": "The action text exactly as written, whitespace included; NULL when the publisher stated none.",
@@ -152,8 +274,19 @@ BILL_ACTIONS = table_contract(
         "source_system_name": "Name of the system that reported the action.",
         "recorded_vote_count": "How many recordedVote entries this action carries.",
         "is_latest_action": ("True on the one actions[] entry the publisher's separate latestAction element names."),
-        "stage": "Stage this one action's qualified code and text classify as, including failed/vetoed outcomes.",
-        "stage_rule": "Which stage rule fired on this action, or NULL when none did.",
+        "stage": (
+            "The stage this one action's qualified code and text classify as, in the same vocabulary as "
+            "congress_bills.stage (`introduced`, `committee`, `calendared`, `passed_chamber`, `other_chamber`, "
+            "`conference`, `cleared`, `presented`, `law`, or the outcomes `failed` and `vetoed`; never `passed_both`, "
+            "which is a bill's state, not one action's); `introduced` with stage_rule NULL when no rule classifies the "
+            "action, as for the desk or a floor step in the bill's own chamber. An action reads `cleared` where its own "
+            "words complete agreement on one text; a chamber's agreement to a conference report reads `conference` "
+            "here, and the bill reads `cleared` from the second. One action's classification, not the bill's state."
+        ),
+        "stage_rule": (
+            "Which stage rule fired on this action (the names congress_bills.stage_rule lists, but never passed_both), "
+            "or NULL when none did."
+        ),
         "stage_matcher": "The matched text pattern, publisher code or vote-result reading used by the named rule.",
     },
 )
@@ -181,6 +314,44 @@ BILL_COMMITTEES = table_contract(
             "NULL outside them, supplied by the caller that owns the vocabulary."
         ),
         "referral_rule": "The rule applied to produce referral_signal; a system-code lookup, never a name match.",
+    },
+)
+
+BILL_COMMITTEE_ACTIVITIES = table_contract(
+    "bill_committee_activities",
+    references=(
+        Reference(("bill_id",), "congress_bills", ("bill_id",)),
+        Reference(("bill_id", "system_code"), "bill_committees", ("bill_id", "system_code")),
+    ),
+    grain=(
+        "One row per activity a BILLSTATUS document lists under one of the bill's committees or subcommittees: what "
+        "the committee did and when. A clean key for a committee's work but not a complete one: 119-s-545's lists "
+        "Markup By and no Reported By while its actions record the report, so a report can appear in bill_actions "
+        "only."
+    ),
+    identity=("bill_id", "system_code", "activity_name", "activity_date", "occurrence"),
+    version_column="snapshot_update_date",
+    columns={
+        "bill_id": "The bill whose committee this activity belongs to.",
+        "system_code": "The publisher's identifier of the committee or subcommittee that did it (ssju00).",
+        "activity_name": (
+            "The publisher's activity name exactly as written, in either capitalisation it uses (Reported By and "
+            "Reported by, Referred To and Referred to): Referred To, Markup By, Reported By, Discharged From, "
+            "Hearings By (full committee), Hearings By (subcommittee), Reported Original Measure, Bills of Interest - "
+            "Exchange of Letters, Unknown."
+        ),
+        "activity_date": (
+            "The publisher's timestamp for it, as written (2026-05-11T20:30:49Z), in UTC: an evening step can fall on "
+            "the next day here while bill_actions.action_date keeps the day the publisher states for the action "
+            "(119-hr-1703's discharge: 2026-10-01T03:17:50Z here, 2026-09-30 there). Empty where the item states none, "
+            "as every Bills of Interest - Exchange of Letters item does."
+        ),
+        "occurrence": (
+            "1 for an activity's first listing under this committee, 2 for an exact repeat (same name and "
+            "timestamp), and so on: the publisher lists some referrals twice (119-s-545)."
+        ),
+        "parent_system_code": "The parent committee's system code when the activity is a subcommittee's.",
+        "snapshot_update_date": "The parent document's updateDate, so a committee's activities are versioned with its bill.",
     },
 )
 
@@ -228,14 +399,20 @@ def latest_action_index(status: object) -> int | None:
 
 
 def _short_title(titles: object) -> str | None:
-    """The first ``titles[]`` entry whose ``title_type`` names a short title.
+    """The first ``titles[]`` short title for the whole measure, skipping ``PORTION_SHORT_TITLE_TYPES``.
 
-    The publisher versions a short title by chamber and text version, so the first entry is the earliest printing's;
-    ``None`` when the measure states no short title at all, which is ordinary for an official title.
+    The publisher versions a short title by chamber and text version and lists titles newest stage first (the
+    display title, then reported or passed, introduced last), so the first is the newest stage's. ``None`` when the
+    measure states no short title for the whole of it: ordinary for an official title, and the reading for the 12
+    bills of the 119th whose only short titles name portions (2026-10-03).
     """
     for entry in titles or ():
         title_type = entry.title_type
-        if isinstance(title_type, str) and "short title" in title_type.lower():
+        if (
+            isinstance(title_type, str)
+            and "short title" in title_type.lower()
+            and title_type not in PORTION_SHORT_TITLE_TYPES
+        ):
             return entry.title
     return None
 
@@ -393,6 +570,27 @@ def shape_bill_committee(
     }
 
 
+def shape_bill_committee_activity(
+    identity: object,
+    committee: object,
+    activity: object,
+    *,
+    occurrence: int,
+    parent_system_code: str | None,
+    update_date: str | None,
+) -> Row:
+    """One ``bill_committee_activities`` row: one activity item of a committee, counted among its exact repeats."""
+    return {
+        "bill_id": bill_id(identity),
+        "system_code": text(committee.system_code),
+        "activity_name": activity.name or "",
+        "activity_date": activity.date or "",
+        "occurrence": text(occurrence),
+        "parent_system_code": text(parent_system_code),
+        "snapshot_update_date": text(update_date),
+    }
+
+
 def shape_bill_publisher_summary(identity: object, summary: object) -> Row:
     """One ``bill_publisher_summaries`` row: the CRS summary the publisher states."""
     return {
@@ -409,6 +607,7 @@ def shape_bill_publisher_summary(identity: object, summary: object) -> Row:
 __all__ = [
     "BILL_ACTIONS",
     "BILL_COMMITTEES",
+    "BILL_COMMITTEE_ACTIVITIES",
     "BILL_PUBLISHER_SUMMARIES",
     "COMMITTEE_REFERRAL_RULE",
     "CONGRESS_BILLS",
@@ -416,6 +615,7 @@ __all__ = [
     "shape_bill",
     "shape_bill_action",
     "shape_bill_committee",
+    "shape_bill_committee_activity",
     "shape_bill_publisher_summary",
 ]
 

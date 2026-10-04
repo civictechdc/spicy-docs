@@ -32,5 +32,22 @@
   "url": "https://www.govinfo.gov/content/pkg/GPO-CDOC-119sdoc6/pdf/GPO-CDOC-119sdoc6-2.pdf",
   "tables": 12,
   "ruled_rows": 71
+ },
+ {
+  "fixture": "GPO-CDOC-119sdoc6-1.pages29-32.pdf",
+  "bytes": 81041,
+  "sha256": "44bd2c4b2de17ccefd32ab65b1b9ce949ab18546a0ee415a7fefa57649279260",
+  "source_file": "GPO-CDOC-119sdoc6-1.pdf",
+  "source_sha256": "65b5b563cf0cfaf6002eaaa66eff26e8fedd09e6c8e0a00f6e14544ea6691fd8",
+  "source_bytes": 5004566,
+  "source_page_count": 1259,
+  "pages": [
+   29,
+   32
+  ],
+  "package_id": "GPO-CDOC-119sdoc6",
+  "url": "https://www.govinfo.gov/content/pkg/GPO-CDOC-119sdoc6/pdf/GPO-CDOC-119sdoc6-1.pdf",
+  "tables": 2,
+  "ruled_rows": 10
  }
 ]

@@ -2,6 +2,7 @@
 
 from .api import DocumentExtractor, FullPage, NativeText, NativeWithRegions
 from .body_text import BodyText, BodyTextError, RenditionCleanup, body_text, rendition_text
+from .derivation import BODY_TEXT_DERIVATION_VERSION, derivation_code_digest
 from .docling import Docling, DoclingSettings, DoclingVlmSettings
 from .model import (
     Box,
@@ -24,6 +25,7 @@ from .model import (
 from .pages import DefaultReader
 
 __all__ = [
+    "BODY_TEXT_DERIVATION_VERSION",
     "BodyText",
     "BodyTextError",
     "Box",
@@ -52,5 +54,6 @@ __all__ = [
     "TableObservation",
     "TextBlock",
     "body_text",
+    "derivation_code_digest",
     "rendition_text",
 ]

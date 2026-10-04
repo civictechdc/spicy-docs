@@ -13,7 +13,7 @@ from __future__ import annotations
 import hashlib
 import json
 import re
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from pathlib import Path
 
 import pytest
@@ -227,6 +227,21 @@ def test_the_rule_set_version_is_pinned_to_these_rules() -> None:
     fail.
     """
     assert CITATION_RULE_SET_VERSION == "5609cfaab8bb"
+
+
+@pytest.mark.parametrize("rule", CITATION_RULES, ids=lambda rule: rule.name)
+def test_a_rule_label_names_a_namespace_not_what_a_host_holds(rule) -> None:
+    """``target_table`` is acquisition metadata: "gao products (not hosted ...)" went stale when the host added
+    gao_reports, and every stored row repeats the label (round 5, B5-4)."""
+    assert "hosted" not in rule.target_table.lower()
+
+
+def test_a_rule_label_is_not_part_of_the_rule_set_digest() -> None:
+    """Relabelling moves no rule's identity, so no held extraction reads as stale for it."""
+    from spicy_docs.interpretation.citations import _rule_set_version
+
+    relabelled = tuple(replace(rule, target_table=f"relabelled {rule.name}") for rule in CITATION_RULES)
+    assert _rule_set_version(relabelled) == CITATION_RULE_SET_VERSION == "5609cfaab8bb"
 
 
 def test_the_stored_kinds_are_every_rule_that_reaches_a_key() -> None:
@@ -1427,3 +1442,61 @@ def test_doubling_a_document_does_not_quadruple_the_reading_of_every_grammar_kin
         "parts 60 and 61; Docket No. EPA-HQ-OAR-2004-0015, RINs 2060-AU12 and 2060-AU13. "
     )
     assert_scales(lambda text: find_citations(text, kinds=GRAMMAR_KINDS), block * 300, block * 600, bound=3)
+
+
+# Round 5: contract prose bound to the code it describes (scout A's D5-4). The schemas module is a leaf and does not
+# import this one, so these tests bind the two, as the stage vocabulary's does.
+def test_the_cite_kind_description_names_every_stored_kind_and_no_other() -> None:
+    from spicy_docs.schemas.document_citation_tables import DOCUMENT_CITATIONS
+
+    prose = DOCUMENT_CITATIONS.descriptions["cite_kind"]
+    assert set(re.findall(r"`([a-z_]+)`", prose)) == set(DOCUMENT_CITATION_KINDS)
+
+
+def test_evidence_page_is_the_pages_place_in_the_file_not_its_printed_folio() -> None:
+    """BUDGET-2027-PER's PDF page 83 prints the folio "Governmental Receipts 75"; the row says 83."""
+    from spicy_docs.schemas.bill_action_tables import BILL_COMMITTEE_ACTIONS
+    from spicy_docs.schemas.document_citation_tables import DOCUMENT_CITATIONS
+
+    pages = [f"page {index}" for index in range(1, 83)]
+    pages.append("Governmental Receipts 75\nInflation Reduction Act (Public Law 117-169)")
+    findings = find_citations("\n".join(pages), pages=pages, kinds=("public_law",))
+    assert [finding.page for finding in findings] == [83]
+    for contract in (DOCUMENT_CITATIONS, BILL_COMMITTEE_ACTIONS):
+        assert "not the folio printed on it" in contract.descriptions["evidence_page"]
+
+
+def test_target_resolved_is_described_as_a_shape_check() -> None:
+    from spicy_docs.schemas.document_citation_tables import DOCUMENT_CITATIONS
+
+    assert "A shape check, not an existence check" in DOCUMENT_CITATIONS.descriptions["target_resolved"]
+
+
+def test_a_bare_table_label_names_a_spicy_docs_contract_and_no_label_names_the_host() -> None:
+    """Round 5 (DRY B4): ``court_citations`` is a host's table, not a namespace this module owns; "(host-side)" said
+    where a key is resolved. A label is a contract table spicy-docs defines, or a namespace phrase."""
+    from spicy_docs.schemas import TABLE_CONTRACTS
+
+    for rule in CITATION_RULES:
+        label = rule.target_table
+        assert "host" not in label.lower(), rule.name
+        if re.fullmatch(r"[a-z_]+", label):
+            assert label in TABLE_CONTRACTS, (rule.name, label)
+
+
+@pytest.mark.parametrize(
+    ("kind", "printed", "key"),
+    [
+        ("us_reports_cite", "Loper Bright, 603 U.S. 369 (2024)", "603-369"),
+        ("statutes_at_large", "140 Stat. 846", "140-846"),
+    ],
+)
+def test_the_key_shape_describes_the_key_the_rule_builds(kind, printed, key) -> None:
+    """The statutes key is rebuilt from the print: ``laws.statutes_at_large_cite`` spells the same cite ``140 Stat.
+    846``, which the description must not claim is the key's own spelling."""
+    findings = [finding for finding in find_citations(printed, kinds=(kind,)) if finding.kind == kind]
+    assert [finding.target_key for finding in findings] == [key]
+    shape = CITATION_RULES_BY_NAME[kind].target_key_shape
+    assert "{volume}-{page}" in shape and "court_citations" not in shape
+    if kind == "statutes_at_large":
+        assert "rebuilt from the print" in shape and "140 Stat. 846" in shape

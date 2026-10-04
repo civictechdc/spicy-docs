@@ -1190,7 +1190,8 @@ def test_a_money_bill_publishes_its_kind_beside_every_input_the_rule_read() -> N
     columns beside the referral signals, so a row can be re-derived from itself; the rule itself is covered in
     ``tests/test_interpretation_money_bills.py``.
     """
-    status = status_for("status-119hres10.xml", BillIdentity(119, "hres", 10))
+    # A bill, not a simple resolution: no H. Res. is a money bill (round 5).
+    status = status_for("status-119hr300.xml", BillIdentity(119, "hr", 300))
     appropriation = replace(
         status,
         title="Making appropriations for the Department of Defense for fiscal year 2027.",
@@ -1311,3 +1312,49 @@ def test_a_placeholder_between_two_bodies_still_stops_the_comparison_across_it()
     pairs = [(row["from_version_code"], row["to_version_code"]) for row in alone.section_diffs]
     assert ("introduced-in-house", "rfs") not in pairs
     assert pairs == [("rfs", "enrolled-bill"), ("enrolled-bill", "public-law")]
+
+
+# --- committee activities -----------------------------------------------------------------------------------
+
+BILL_STAGE = FIXTURES / "bill_stage"
+
+
+def _activity_rows(path: Path, identity: BillIdentity) -> tuple[Any, list[tuple[str | None, ...]]]:
+    status = parse_bill_status(path.read_bytes(), identity=identity)
+    rows = family(BillFamilyCapture(status=status, observed_at=OBSERVED_AT), diff=False).bill_committee_activities
+    columns = ("system_code", "activity_name", "activity_date", "occurrence", "parent_system_code")
+    return status, [tuple(row[column] for column in columns) for row in rows]
+
+
+def test_a_committees_activities_reach_their_own_table_in_publisher_order():
+    """S. 3062's Senate Judiciary report, markup and referral, with the referral the publisher lists twice."""
+    _, rows = _activity_rows(BILL_STAGE / "BILLSTATUS-119s3062.xml", BillIdentity(119, "s", 3062))
+    assert rows == [
+        ("ssju00", "Reported By", "2026-05-11T20:30:49Z", "1", None),
+        ("ssju00", "Markup By", "2026-04-30T14:15:02Z", "1", None),
+        ("ssju00", "Referred To", "2025-10-28T19:35:34Z", "1", None),
+        ("ssju00", "Referred To", "2025-10-28T19:35:34Z", "2", None),
+    ]
+
+
+def test_activities_are_a_clean_but_incomplete_key_for_a_report():
+    """S. 545's committee lists markup and no report, while its own actions record the report."""
+    status, rows = _activity_rows(BILL_STAGE / "BILLSTATUS-119s545.xml", BillIdentity(119, "s", 545))
+    assert [row[1] for row in rows] == ["Markup By", "Referred To", "Referred To"]
+    assert [row[3] for row in rows] == ["1", "1", "2"]
+    assert any((action.text or "").startswith("Committee on the Judiciary. Reported by") for action in status.actions)
+
+
+def test_a_subcommittees_activity_names_its_parent_and_keeps_the_publishers_capitals():
+    """H.R. 7643's subcommittee rows point at their full committee; "Reported by" stays lower-case as written."""
+    _, rows = _activity_rows(CAPTURED / "status-118hr7643.xml", BillIdentity(118, "hr", 7643))
+    assert ("hsvr10", "Reported by", "2024-04-17T19:45:55Z", "1", "hsvr00") in rows
+    assert ("hsvr00", "Reported By", "2024-08-27T15:59:42Z", "1", None) in rows
+    assert {row[4] for row in rows if row[0] in {"hsvr10", "hsvr03"}} == {"hsvr00"}
+
+
+def test_an_undated_activity_is_keyed_with_an_empty_date():
+    """The publisher states no date on an exchange of letters; the key spells that empty, never NULL."""
+    _, rows = _activity_rows(CAPTURED / "status-119hr983.xml", BillIdentity(119, "hr", 983))
+    letters = [row for row in rows if row[1] == "Bills of Interest - Exchange of Letters"]
+    assert [(row[0], row[2]) for row in letters] == [("hsvr00", ""), ("hsas00", "")]

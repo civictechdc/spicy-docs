@@ -15,6 +15,8 @@ MAX_CFR_BYTES = 256 * 1024 * 1024
 _PART = re.compile(r"[0-9]+(?:-[0-9]+)*")
 _SECTION = re.compile(r"[0-9][0-9A-Za-z()._-]*")
 _ANNUAL_SECTION = re.compile(CFR_SECTION_NUMBER)
+#: GovInfo's annual volume package id, the inverse of ``AnnualCfrSelection.package_id``.
+_ANNUAL_PACKAGE = re.compile(r"CFR-([0-9]{4})-title([0-9]+)-vol([0-9]+)")
 
 
 class CfrSourceError(ValueError):
@@ -91,6 +93,21 @@ class AnnualCfrSelection:
             _section(self.section)
             if _ANNUAL_SECTION.fullmatch(self.section) is None:
                 raise CfrSourceError("annual section locator spelling is unsupported")
+
+    @property
+    def package_id(self) -> str:
+        """GovInfo's package id for the volume: ``CFR-2025-title48-vol5``."""
+        return f"CFR-{self.year}-title{self.title}-vol{self.volume}"
+
+    @classmethod
+    def from_package_id(cls, package_id: object) -> AnnualCfrSelection | None:
+        """The volume a package id names, or ``None`` for any other package (``GPO-CFR-INDEX-2025``).
+
+        The inverse of :attr:`package_id`; a well-formed id naming an impossible volume (title 35) refuses as
+        construction does.
+        """
+        match = _ANNUAL_PACKAGE.fullmatch(package_id) if isinstance(package_id, str) else None
+        return None if match is None else cls(int(match[1]), int(match[2]), int(match[3]))
 
 
 @dataclass(frozen=True, slots=True)

@@ -40,10 +40,12 @@ _IMPLEMENTATION_ID = "pkg:pypi/spicy-regs@0.1.7?checksum=sha256:" + "a" * 64
 # topics-missing count below are unchanged from the prior pin, and all 93
 # records now carry a non-null full_text_xml_url with a matching non-null
 # body-xml rendition -- exactly the 93 extra renditions (279 -> 372) and the
-# one added field policy 1.3 introduced. Refresh this pin whenever
+# one added field policy 1.3 introduced. Policy 1.4 (2026-10-03) requests five
+# more fields; the live re-run that day moved only the digest: 93 records, the
+# same first and last ids, 84 without topics and 372 renditions. Refresh this pin whenever
 # DOCUMENT_FIELDS or _RENDITION_FIELDS change; investigate any other
 # difference before updating this expectation.
-_SOURCE_STATE_DIGEST = "sha256:59321d448bf52c5052a51036dff0a2fd81fde8466204b802029fd158b9104993"
+_SOURCE_STATE_DIGEST = "sha256:615297f0c5f1886e595b62f62d6155769deed805cb27296de388c4f0b5eada4d"
 # Non-network canary for the pin above. (FEDERAL_REGISTER_ACQUISITION_POLICY_VERSION,
 # DOCUMENT_FIELDS, _RENDITION_FIELDS) are exactly the inputs a live fetch's shape
 # depends on, and the September drift (see the comment above _SOURCE_STATE_DIGEST)
@@ -52,7 +54,7 @@ _SOURCE_STATE_DIGEST = "sha256:59321d448bf52c5052a51036dff0a2fd81fde8466204b8020
 # inputs changed: refresh _SOURCE_STATE_DIGEST -- and the record/rendition counts
 # asserted in the live test below -- by re-running the live test, in the SAME
 # change that updates this recorded value.
-_ACQUISITION_INPUTS_DIGEST = "sha256:f7530eea93698bef13948b22b7dd4b6b8d0dd5121b175e1b211faf33d9c99c94"
+_ACQUISITION_INPUTS_DIGEST = "sha256:49ee785f6c24a22721a6add43aaad06c122162ed71271895df5f9b3d01fa7cff"
 
 
 def _acquisition_inputs_digest() -> str:
