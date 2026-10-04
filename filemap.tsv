@@ -128,6 +128,7 @@ docs/sources/scorecards-peace-action.md	Peace Action native scorecards	doc
 docs/sources/scorecards-planned-parenthood-current.md	Planned Parenthood current cumulative profile rendition	doc
 docs/sources/scorecards-planned-parenthood.md	Planned Parenthood Action Fund congressional scorecards	doc
 docs/sources/scorecards-radical-middle.md	Radical Middle online congressional reports	doc
+docs/sources/scorecards-sace-action.md	SACE Action Fund regional scorecards	doc
 docs/sources/scorecards-sba-profiles.md	SBA's native profile term catalog	doc
 docs/sources/scorecards-sba.md	SBA native grade catalog	doc
 docs/sources/scorecards-us-chamber-2019.md	U.S. Chamber archived composite scorecard	doc
@@ -539,6 +540,7 @@ src/spicy_docs/sources/scorecards/qualified_observations.py	Private retention of
 src/spicy_docs/sources/scorecards/quorum_public.py	Bounded public Quorum sheet inputs; publisher meaning remains in explicit readers.	src
 src/spicy_docs/sources/scorecards/radical_middle.py	Radical Middle's complete online leader reports, separate from unavailable printed grids.	src
 src/spicy_docs/sources/scorecards/rds_bt50.py	Mechanics of the public rds-bt50-scorecard plugin observed on IJM and AFP.	src
+src/spicy_docs/sources/scorecards/sace_action.py	SACE Action Fund's original regional federal PDF scorecards.	src
 src/spicy_docs/sources/scorecards/sba.py	SBA's complete native grade catalog; profile JSON is a separate rendition.	src
 src/spicy_docs/sources/scorecards/sba_profiles.py	SBA's complete continuing profile catalog and literal native term ledgers.	src
 src/spicy_docs/sources/scorecards/us_chamber.py	Original Chamber scorecard availability probe; absence never means an empty edition.	src
@@ -896,6 +898,7 @@ tests/test_scorecards_planned_parenthood_current.py	Current profile scope retain
 tests/test_scorecards_qualified_observations.py	Reviewed PDF facts require exact input pins and private retention.	test
 tests/test_scorecards_quorum_public.py	Synthetic native JSON/CSV witnesses exercise complete public-sheet admission.	test
 tests/test_scorecards_radical_middle.py	Synthetic legacy HTML checks; no publisher bytes or printed-grid reconstruction.	test
+tests/test_scorecards_sace_action.py	Invented bounded facts test the source's grouping, native labels and refusal rules.	test
 tests/test_scorecards_sba.py	Literal complete SBA grade catalog, distinct from profile API term/item data.	test
 tests/test_scorecards_sba_profiles.py	Complete SBA profile queries, term periods, exclusions and literal ledgers.	test
 tests/test_scorecards_source_layouts.py	Synthetic publisher-shaped fixtures for LCV and AFL; no retained publisher bodies.	test
