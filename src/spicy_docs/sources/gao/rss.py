@@ -14,11 +14,10 @@ from collections.abc import Callable
 from dataclasses import dataclass
 from datetime import datetime
 from typing import TYPE_CHECKING
-from urllib.parse import urlsplit
 from xml.etree.ElementTree import Element
 
 from spicy_docs.reading.rss import DEFAULT_MAX_ITEMS, child_text, read_rss2_channel
-from spicy_docs.sources.gao.native import SOURCE_SYSTEM_ID, GaoProductSourceError, gao_product_url
+from spicy_docs.sources.gao.native import GaoProductSourceError, parse_gao_product_request
 from spicy_docs.transport.captured import CapturedBodyResponse
 from spicy_docs.transport.source_acquirer import (
     SourceAcquirer,
@@ -77,22 +76,10 @@ def _text(element: Element, tag: str) -> str | None:
 
 
 def _product_id_from_link(link: str) -> str:
-    parts = urlsplit(link)
-    prefix = urlsplit(SOURCE_SYSTEM_ID)
-    if (
-        parts.scheme != prefix.scheme
-        or parts.hostname != prefix.hostname
-        or not parts.path.startswith(prefix.path + "/")
-    ):
-        raise GaoFeedSourceError("GAO feed item link is not a product URL")
-    slug = parts.path.removeprefix(prefix.path + "/")
     try:
-        canonical = gao_product_url(slug)
+        return parse_gao_product_request(link).product_id
     except GaoProductSourceError as error:
-        raise GaoFeedSourceError("GAO feed item link does not name a product") from error
-    if link != canonical:
-        raise GaoFeedSourceError("GAO feed item link differs from the canonical product URL")
-    return slug
+        raise GaoFeedSourceError("GAO feed item link must name a canonical product URL") from error
 
 
 def parse_gao_reports_feed(body: bytes, *, max_bytes: int = DEFAULT_MAX_BYTES) -> GaoReportsFeed:

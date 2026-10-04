@@ -7,7 +7,12 @@ from zipfile import ZipFile
 import pytest
 
 from spicy_docs.sources.gao.files import gao_report_pdf_locator
-from spicy_docs.sources.gao.native import iter_gao_product_pages
+from spicy_docs.sources.gao.native import (
+    GaoProductSourceError,
+    gao_product_url,
+    iter_gao_product_pages,
+    parse_gao_product_page_response,
+)
 from spicy_docs.sources.gao.product_metadata import product_page_metadata
 from spicy_docs.sources.zyte import ZyteHttpResponse
 
@@ -121,3 +126,51 @@ def test_a_page_without_exactly_one_full_report_link_refuses(old, new):
     raw = changed_page(old, new)
     with pytest.raises(ValueError, match="exactly one Full Report"):
         product_page_metadata(raw, PRODUCT)
+
+
+#: GAO's FY2021 Bid Protest Annual Report page, exact bytes as Zyte returned them on 2026-10-03: no topic field, and a
+#: publication block stating ``GAO-22-900379`` then ``Nov 16, 2021`` with no label (README).
+ANNUAL = "gao-22-900379"
+ANNUAL_PAGE = Path(__file__).parent / "fixtures/gao_metadata/annual-report-gao-22-900379.html"
+
+
+def qualified(body: bytes, product: str = ANNUAL) -> bytes:
+    """The evidence ZIP the product-page release builds for ``body``, or its refusal."""
+    url = gao_product_url(product)
+    response = ZyteHttpResponse(url, url, 200, "text/html; charset=UTF-8", body)
+    return next(iter_gao_product_pages(lambda _: response, query_scope={"productIds": [product]})).response_bytes
+
+
+def test_a_page_that_states_no_topic_is_admitted_and_its_unlabeled_date_read():
+    """RED before rule 1.1: the release refused the page whole, so no title, date or PDF could be read from it."""
+    raw = qualified(ANNUAL_PAGE.read_bytes())
+    assert parse_gao_product_page_response(raw)["results"][0]["publisherTopic"] is None
+    metadata = product_page_metadata(raw, ANNUAL)
+    assert metadata.title == "GAO Bid Protest Annual Report to Congress for Fiscal Year 2021"
+    assert metadata.published_date == "2021-11-16"
+    # The page links ``/assets/./gao-22-900379.pdf``; the dot segment resolves to the product-id path.
+    assert metadata.pdf_url == "https://files.gao.gov/assets/gao-22-900379.pdf" == gao_report_pdf_locator(ANNUAL)
+
+
+def test_a_page_with_a_topic_is_read_as_before():
+    """The labeled date and the topic of a page that states one are unchanged by the topic-less rule."""
+    record = parse_gao_product_page_response(FIXTURE.read_bytes())["results"][0]
+    assert record["publisherTopic"]["slug"] and record["publisherTopic"]["href"].startswith("/topics/")
+    assert product_page_metadata(FIXTURE.read_bytes(), PRODUCT).published_date == "2017-02-15"
+
+
+@pytest.mark.parametrize(
+    ("old", "new", "refusal"),
+    [
+        (b"Nov 16, 2021", b"November 2021", "topic anchor"),  # month only: no day to read
+        (b"Nov 16, 2021", b"Nov 16, 2021 (Updated)", "topic anchor"),  # anything beside the one date
+        (b"<strong>GAO-22-900379</strong>", b"<strong>GAO-22-900380</strong>", "topic anchor"),  # another number
+        (b'id="block--post-title-info"', b'id="block--post-title"', "topic anchor"),  # no publication block
+        (b"Nov 16, 2021", b"Nov 31, 2021", "no calendar day"),  # the form, but no such day
+    ],
+)
+def test_a_page_with_neither_a_topic_nor_a_readable_date_is_still_refused(old, new, refusal):
+    body = ANNUAL_PAGE.read_bytes()
+    assert body.count(old) == 1
+    with pytest.raises(GaoProductSourceError, match=refusal):
+        qualified(body.replace(old, new))

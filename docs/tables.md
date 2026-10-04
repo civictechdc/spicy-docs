@@ -107,6 +107,7 @@ column are the contract's.
 | `native_legal_references` | One scanner observation in one pinned U.S. Code or eCFR XML input: a native href or source credit, or an AUTH or SOURCE note, with every target read from it nested rather than multiplied. | `scope_id`, `input_sha256`, `occurrence_index` | none | `schemas.native_reference_rows`, `interpretation.native_legal_references`, with the host's target lookup |
 | `native_legal_reference_reads` | One row per input scope: its latest complete read of the selected shapes, including a read that found none. | `scope_id` | none | `schemas.native_reference_rows` (`shape_native_reference_read`) |
 | `gao_recommendations` | One row per recommendation per agency that GAO's open-recommendations export has listed, with its status as last listed. | `recommendation_id` | `last_seen` | `schemas.gao_recommendation_tables` (`shape_gao_recommendation`) over `sources.gao.recommendations`; the host keeps a row once the export stops listing it |
+| `gao_decisions` | One row per legal decision page GAO's own Month in Review or Annual Index lists with a number: every B-numbered decision and every docket- or P-numbered other. Federal Agency Major Rule Reports, B-numbered from April 2017, are products, not rows here. | `decision_number`, `url` | none | `schemas.gao_decision_tables` (`shape_gao_decision`) over `sources.gao.month_in_review`, with the outcome from `interpretation.gao_decisions` and, where the decision's page was read, its caption from `sources.gao.decision_pages`; the host re-applies the outcome table to every held row |
 
 Every column carries its own sentence.
 
@@ -246,9 +247,6 @@ local copy bound to its object by recomputing the multipart ETag.
 
 | Table | Objects (SHA-256, Last-Modified) | Rows | NULL, empty or duplicate ids |
 | --- | --- | --- | --- |
-| `dockets` | `308b35c6…` 20:51Z, `07bf427e…` 19:54Z, `680b86ad…` 10:11Z | 279,380; 279,351; 279,336 | 0 |
-| `documents` | `d7487819…` 20:51Z, `ffa2da6c…` 19:54Z, `ff502e4b…` 10:11Z | 2,002,831; 2,002,688; 2,002,562 | 0 |
-| `comments` | `bf81f764…` 18:15Z, `b90e1105…` 10:11Z | 26,303,691; 26,303,691 | 0 |
 
 DuckDB 1.5.5 counted NULL and empty ids and grouped the id column
 (`GROUP BY id HAVING count(*) > 1`) under a 2 GB memory limit. On the 19:54 and

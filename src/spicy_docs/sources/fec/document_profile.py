@@ -117,9 +117,13 @@ def _api_records(raw, *, digest, url, mode):
     except ValueError as error:
         rows, shape_refusal = [], str(error)
     source = {"sha256": digest, "response_mode": mode}
-    # Preserve every top-level field in addition to row observations. This is a
-    # single captured response, so counts/next-page controls are observed values.
+    # The capture already retains the complete response. Emit each selected
+    # collection only through its individual records, so their combined size
+    # never becomes one unpageable duplicate observation.
+    record_fields = {pointer.split("/")[1].replace("~1", "/").replace("~0", "~") for pointer, _ in rows if pointer}
     for key, native in value.items():
+        if key in record_fields:
+            continue
         yield {
             "kind": "api-response-field",
             "source": source,
@@ -196,6 +200,7 @@ FEC_DOCUMENT_PROFILE = replace(
     name="Retained FEC document and API observations",
     source_system_id="urn:spicy-docs:source:fec-document-originals",
     acquisition_policy_id="urn:spicy-docs:acquisition:fec-document-observations",
+    acquisition_policy_version="1.1",
     acquisition_policy=lambda scope: {
         "initialQueryScope": _scope(scope),
         "maxPageBytes": MAX_PAGE_BYTES,
@@ -204,6 +209,7 @@ FEC_DOCUMENT_PROFILE = replace(
             "PDF embedded text, empty text and page decoding refusal remain distinct; visual and OCR completeness are unqualified.",
             "The exact backend version is selected for PDF text. Original decoding or byte-integrity failure refuses the selection.",
             "API decimal values remain exact decimal strings; bodies and attachment pointers preserve original JSON coordinates.",
+            "Selected API collections emit one observation per record; response controls stay separate and the capture retains the complete bytes.",
         ],
     },
     validate_query_scope=_scope,

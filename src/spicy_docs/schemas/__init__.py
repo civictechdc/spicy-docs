@@ -59,6 +59,7 @@ from spicy_docs.schemas.document_citation_tables import (
 from spicy_docs.schemas.fec_candidate_history import FEC_CANDIDATE_HISTORY
 from spicy_docs.schemas.fec_committee_history import FEC_COMMITTEE_HISTORY
 from spicy_docs.schemas.federal_register import FEDERAL_REGISTER
+from spicy_docs.schemas.gao_decision_tables import GAO_DECISIONS
 from spicy_docs.schemas.gao_recommendation_tables import GAO_RECOMMENDATIONS
 from spicy_docs.schemas.hearing_bill_link_tables import HEARING_BILL_LINKS
 from spicy_docs.schemas.law_tables import LAW_CODE_SECTIONS, LAW_SECTIONS, LAWS, TABLE3_RECORDS
@@ -161,6 +162,7 @@ _REGISTERED: tuple[TableContract, ...] = (
     NATIVE_LEGAL_REFERENCE_READS,
     # GAO's open recommendations, one row per recommendation per agency, kept once they close.
     GAO_RECOMMENDATIONS,
+    GAO_DECISIONS,
 )
 
 if len({contract.name for contract in _REGISTERED}) != len(_REGISTERED):

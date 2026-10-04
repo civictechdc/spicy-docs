@@ -53,7 +53,7 @@ def test_api_response_with_large_identifiers_passes_artifact_validation():
     assert pages[-1]["terminal"]
     records = [row["record"] for page in pages for row in page["results"]]
     fields = {row["field"]: row["value"] for row in records if row["kind"] == "api-response-field"}
-    assert fields["results"] == [{"link_id": "20260930000000000001", "is_individual": True, "amount": "1.2300"}]
+    assert "results" not in fields
     observation = next(row for row in records if row["kind"] == "api-record-observation")
-    assert observation["metadata"]["link_id"] == "20260930000000000001"
+    assert observation["metadata"] == {"link_id": "20260930000000000001", "is_individual": True, "amount": "1.2300"}
     assert observation["query_completeness"] == "not-asserted"

@@ -23,7 +23,7 @@ from typing import TYPE_CHECKING, Final
 from urllib.parse import urljoin, urlsplit
 
 from spicy_docs.reading.pdf_bytes import check_pdf_bytes
-from spicy_docs.sources.gao.native import GaoProductSourceError, gao_product_url
+from spicy_docs.sources.gao.native import GaoProductSourceError, gao_product_id, gao_product_url
 from spicy_docs.transport.captured import CapturedBodyResponse
 from spicy_docs.transport.source_acquirer import (
     SourceAcquirer,
@@ -66,10 +66,9 @@ class GaoReportFileUnavailableError(GaoReportFileSourceError):
 def _product_id(value: str) -> str:
     """Reuse the product-page id grammar; a report file is selected by product."""
     try:
-        gao_product_url(value)
+        return gao_product_id(value)
     except GaoProductSourceError as error:
         raise GaoReportFileSourceError("GAO report files are selected by a product ID") from error
-    return value
 
 
 def _rendition(value: str) -> str:

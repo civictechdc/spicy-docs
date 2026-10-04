@@ -111,8 +111,9 @@ def test_pdf_body_release_preserves_text_empty_page_and_original(tmp_path):
 def test_partial_api_response_keeps_literal_metadata_bodies_and_pagination():
     raw = b'{"results":[{"id":1,"body":"  literal body ","amount":1.2300,"pdf_url":"/a.pdf"}],"pagination":{"page":1,"pages":4,"count":4,"per_page":1}}'
     rows = _parse(raw, _scope(raw, "api-json"))
-    assert rows[0]["value"][0]["amount"] == "1.2300"
-    assert rows[1]["field"] == "pagination" and rows[1]["value"]["pages"] == 4
+    fields = {row["field"]: row["value"] for row in rows if row["kind"] == "api-response-field"}
+    assert "results" not in fields
+    assert fields["pagination"]["pages"] == 4
     assert rows[-1]["metadata"] == {"id": 1, "amount": "1.2300", "pdf_url": "/a.pdf"}
     assert rows[-1]["embedded_bodies"][0]["text"] == "  literal body "
     assert rows[-1]["assets"][0]["url"] == "https://www.fec.gov/a.pdf"

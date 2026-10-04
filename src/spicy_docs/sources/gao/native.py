@@ -3,7 +3,10 @@
 GAO product pages expose one publisher-assigned topic as a literal topic slug and label; turning
 that observation into a RefSpec concept or a search tag is not this product's job, so this module
 captures the exact HTML, proves its product identity, and preserves the one literal publisher field
-without importing either sibling product. GAO refuses its ordinary direct client, so the operator
+without importing either sibling product. A page that states no topic field at all is admitted with
+``publisherTopic`` NULL only where its publication block states one readable date
+(:func:`publication_date`): GAO's Bid Protest Annual Reports are such pages (5 of 5, 2026-10-03), and
+the date is what tells a real product page from a page that is missing its fields. GAO refuses its ordinary direct client, so the operator
 path uses the bounded Zyte adapter in :mod:`spicy_docs.sources.zyte`; credentials remain in the
 process environment and never enter a request key, record, evidence ZIP, error, or release.
 """
@@ -15,12 +18,13 @@ import json
 import re
 from collections.abc import Callable, Generator, Mapping, Sequence
 from dataclasses import dataclass, field
+from datetime import UTC, datetime
 from functools import cache
 from html.parser import HTMLParser
 from io import BytesIO
 from itertools import pairwise
 from typing import Any, Final, cast
-from urllib.parse import urlsplit
+from urllib.parse import quote, unquote, urlsplit
 from zipfile import ZIP_DEFLATED, BadZipFile, ZipFile
 
 from rulespec_artifacts import (
@@ -41,15 +45,22 @@ SOURCE_SYSTEM_ID: Final = "https://www.gao.gov/products"
 SOURCE_SYSTEM_VERSION: Final = "html-product-page-v1"
 SCOPE_ID: Final = "gao-product-pages"
 SCHEMA_NAME: Final = "gao-product-page-raw"
-SCHEMA_VERSION: Final = "1.0"
-SCHEMA_PATH: Final = "sources/gao-product-page-raw-1.0.schema.json"
-SOURCE_SCHEMA_KEY: Final = "schemas/gao-product-page-raw-1.0.schema.json"
+#: 1.1 (2026-10-03): ``publisherTopic`` is NULL on a page that states no topic field and one readable date.
+#: 1.2 (2026-10-03): ``productId`` admits the dots and commas of ids GAO serves (:data:`PRODUCT_ID_PATTERN`).
+#: 1.3 (2026-10-03, round 6): ``productId`` admits up to :data:`MAX_PRODUCT_ID_LENGTH` characters.
+SCHEMA_VERSION: Final = "1.3"
+SCHEMA_PATH: Final = "sources/gao-product-page-raw-1.3.schema.json"
+SOURCE_SCHEMA_KEY: Final = "schemas/gao-product-page-raw-1.3.schema.json"
 RECORD_STEM: Final = "gao-product-page"
 ACQUISITION_POLICY_ID: Final = "urn:spicy-docs:acquisition:gao-product-page-zyte-enumeration"
-ACQUISITION_POLICY_VERSION: Final = "1.1"
+#: 1.2 (2026-10-03): the admission rule ``publisherField`` names gained the topic-less, dated page.
+ACQUISITION_POLICY_VERSION: Final = "1.2"
 MAX_TRAVERSALS: Final = 1
 MAX_PRODUCT_IDS: Final = 1_000
-MAX_PRODUCT_ID_LENGTH: Final = 128
+#: A decision's page id is its listed numbers lowercased, so it runs as long as GAO's listing number field: up to 252
+#: characters (the CIO-SP4 decisions, 2023). 128, the bound until round 6, refused 12 of the 6,664 decision and other
+#: pages GAO's listing links (retained walk of 2026-09-28).
+MAX_PRODUCT_ID_LENGTH: Final = 256
 MAX_TOPIC_SLUG_LENGTH: Final = 128
 MAX_TOPIC_LABEL_LENGTH: Final = 512
 MAX_PAGE_BYTES: Final = 8 * 1024 * 1024
@@ -61,6 +72,11 @@ EVIDENCE_MEDIA_TYPE: Final = "application/zip"
 TRANSPORT_ID: Final = "zyte-raw-http-v1"
 
 _ASCII_SLUG: Final = re.compile(r"^[a-z0-9]+(?:-[a-z0-9]+)*$")
+#: A GAO product id as GAO's own product URLs spell it: lowercase ASCII letters and digits, then any of those, ``-``,
+#: ``.`` and ``,``. Older ids carry dots and a comma (``aimd-10.1.22``, ``89545-o.m.``, ``14508,-14803``: 73 of the
+#: GAO R package's ids, 2026-10-03); no slash or other character that could leave a URL path segment or a file name.
+PRODUCT_ID_PATTERN: Final = r"^[a-z0-9][a-z0-9.,-]*$"
+_PRODUCT_ID: Final = re.compile(PRODUCT_ID_PATTERN)
 _TOPIC_FIELD_CLASS: Final = "views-field-field-topic"
 _MANIFEST_FIELDS: Final = frozenset(
     {
@@ -92,6 +108,12 @@ _RECORD_FIELDS: Final = frozenset(
 )
 _TOPIC_FIELDS: Final = frozenset({"href", "label", "slug"})
 _HREF_ATTRIBUTE: Final = frozenset({"href"})
+#: The section a product page states its number and dates in, read by id.
+PUBLICATION_BLOCK_ID: Final = "block--post-title-info"
+_DAY: Final = r"[A-Z][a-z]{2} [0-9]{1,2}, [0-9]{4}"
+#: The labeled form: ``Published: Feb 15, 2017. Publicly Released: Feb 15, 2017.`` (all 47 pages retained on
+#: 2026-08-22). The label avoids dates belonging to linked videos or to the public release.
+_PUBLISHED: Final = re.compile(rf"(?<!\w)Published: ({_DAY})\.")
 
 
 class GaoProductSourceError(ValueError):
@@ -101,14 +123,21 @@ class GaoProductSourceError(ValueError):
 GaoProductFetch = Callable[[str], ZyteHttpResponse]
 
 
-def _product_id(value: object) -> str:
-    if not isinstance(value, str) or len(value) > MAX_PRODUCT_ID_LENGTH or _ASCII_SLUG.fullmatch(value) is None:
-        raise GaoProductSourceError("GAO product IDs must be bounded lowercase ASCII slugs")
+def gao_product_id(value: object) -> str:
+    """A GAO product id as GAO's product URL spells it (``gao-26-107693``, ``aimd-10.1.22``), or refuse.
+
+    The one grammar for a product id (:data:`PRODUCT_ID_PATTERN`); a caller validates through it rather than through a
+    URL it then discards. A reader takes the publisher's id whole: until round 5 the grammar admitted only hyphenated
+    slugs and refused 73 ids GAO itself serves.
+    """
+    if not isinstance(value, str) or len(value) > MAX_PRODUCT_ID_LENGTH or _PRODUCT_ID.fullmatch(value) is None:
+        raise GaoProductSourceError("GAO product IDs must be bounded lowercase ASCII ids of letters, digits, - . and ,")
     return value
 
 
 def gao_product_url(product_id: str) -> str:
-    return f"{SOURCE_SYSTEM_ID}/{_product_id(product_id)}"
+    """GAO's product page for an id, the id percent-encoded as GAO's own links encode it (``14508%2C-14803``)."""
+    return f"{SOURCE_SYSTEM_ID}/{quote(gao_product_id(product_id), safe='')}"
 
 
 def gao_product_query_scope(value: Mapping[str, Any]) -> dict[str, Any]:
@@ -119,7 +148,7 @@ def gao_product_query_scope(value: Mapping[str, Any]) -> dict[str, Any]:
     product_ids = value.get("productIds")
     if not isinstance(product_ids, list) or not product_ids or len(product_ids) > MAX_PRODUCT_IDS:
         raise GaoProductSourceError(f"GAO product IDs must contain between 1 and {MAX_PRODUCT_IDS} members")
-    typed = [_product_id(value) for value in product_ids]
+    typed = [gao_product_id(value) for value in product_ids]
     if any(left >= right for left, right in pairwise(typed)):
         raise GaoProductSourceError("GAO product IDs must be ASCII-sorted and distinct")
     return {"productIds": typed}
@@ -175,7 +204,7 @@ def parse_gao_product_request(value: str) -> GaoProductWindow:
         or parsed.password is not None
     ):
         raise GaoProductSourceError("GAO product request URL is invalid")
-    product_id = _product_id(path[2])
+    product_id = gao_product_id(unquote(path[2]))
     if gao_product_url(product_id) != value:
         raise GaoProductSourceError("GAO product request URL is not canonical")
     return GaoProductWindow(product_id=product_id)
@@ -242,17 +271,41 @@ def _decode_manifest(raw: bytes) -> Mapping[str, Any]:
     return value
 
 
+def publication_date(block_text: str, product_id: str) -> str | None:
+    """The day a product page's publication block states, as ``YYYY-MM-DD``, or ``None`` where it states no day.
+
+    Two forms, nothing else. The labeled ``Published: Feb 15, 2017.``, wherever it stands in the block; several
+    different ones refuse. Where there is none, a block stating exactly its own product number and one date, no
+    label and nothing more (``GAO-22-900379`` then ``Nov 16, 2021``): the form all five Bid Protest Annual Reports
+    FY2021-FY2025 print (2026-10-03). Month-only text (``February 2017``) never supplies a day, and a date that is no
+    calendar day refuses.
+    """
+    labeled = _PUBLISHED.findall(block_text)
+    if len(set(labeled)) > 1:
+        raise GaoProductSourceError("GAO product page states conflicting publication dates")
+    bare = re.fullmatch(rf"{re.escape(product_id.upper())} ({_DAY})", " ".join(block_text.split()))
+    stated = labeled[0] if labeled else bare[1] if bare else None
+    if stated is None:
+        return None
+    try:
+        return datetime.strptime(stated, "%b %d, %Y").replace(tzinfo=UTC).date().isoformat()
+    except ValueError as error:
+        raise GaoProductSourceError("GAO product page states a publication date that is no calendar day") from error
+
+
 class _GaoHtmlFields(HTMLParser):
-    """Read only source identity and the one publisher topic field."""
+    """Read only source identity, the one publisher topic field, and the publication block's text."""
 
     def __init__(self) -> None:
         super().__init__(convert_charrefs=True)
         self.canonical_urls: list[str] = []
         self.topic_field_count = 0
         self.topics: list[dict[str, str]] = []
+        self.publication_blocks: list[list[str]] = []
         self._div_depth = 0
         self._topic_field_depth: int | None = None
         self._active_topic: dict[str, Any] | None = None
+        self._in_publication_block = False
 
     @staticmethod
     def _attrs(
@@ -270,6 +323,9 @@ class _GaoHtmlFields(HTMLParser):
         return result
 
     def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
+        if tag == "section" and ("id", PUBLICATION_BLOCK_ID) in attrs:
+            self._in_publication_block = True
+            self.publication_blocks.append([])
         if tag == "link":
             rels = [value for name, value in attrs if name == "rel"]
             if any(isinstance(rel, str) and "canonical" in rel.casefold().split() for rel in rels):
@@ -310,6 +366,8 @@ class _GaoHtmlFields(HTMLParser):
             raise GaoProductSourceError("GAO publisher topic label contains nested markup")
 
     def handle_endtag(self, tag: str) -> None:
+        if tag == "section":
+            self._in_publication_block = False
         if tag == "a" and self._active_topic is not None:
             raw_label = "".join(cast(list[str], self._active_topic["label"]))
             label = raw_label.strip()
@@ -335,15 +393,21 @@ class _GaoHtmlFields(HTMLParser):
     def handle_data(self, data: str) -> None:
         if self._active_topic is not None:
             cast(list[str], self._active_topic["label"]).append(data)
+        if self._in_publication_block:
+            self.publication_blocks[-1].append(data)
 
 
-def _publisher_fields(body: bytes, *, expected_url: str) -> tuple[str, dict[str, str]]:
+def _publisher_fields(body: bytes, *, product_id: str) -> tuple[str, dict[str, str] | None]:
     """Extract fields in O(B) time and O(B + L) temporary space.
 
     ``B`` is capped at :data:`MAX_PAGE_BYTES`; ``L`` is the one literal topic
     label.  The full UTF-8 decode is intentional because HTML parsing is a
-    bounded per-page operation, never a whole-corpus accumulator.
+    bounded per-page operation, never a whole-corpus accumulator.  The topic is
+    ``None`` only where the page states no topic field at all and its one
+    publication block states a readable date; an empty or repeated field still
+    refuses, so the publisher's silence is never read off a damaged page.
     """
+    expected_url = gao_product_url(product_id)
 
     try:
         text = body.decode("utf-8", errors="strict")
@@ -361,8 +425,17 @@ def _publisher_fields(body: bytes, *, expected_url: str) -> tuple[str, dict[str,
         raise GaoProductSourceError("GAO publisher topic field is unterminated")
     if parser.canonical_urls != [expected_url]:
         raise GaoProductSourceError("GAO canonical URL differs from its requested product URL")
+    if (
+        parser.topic_field_count == 0
+        and len(parser.publication_blocks) == 1
+        and publication_date("".join(parser.publication_blocks[0]), product_id) is not None
+    ):
+        return parser.canonical_urls[0], None
     if parser.topic_field_count != 1 or len(parser.topics) != 1:
-        raise GaoProductSourceError("GAO page must contain exactly one publisher topic field with one topic anchor")
+        raise GaoProductSourceError(
+            "GAO page must contain exactly one publisher topic field with one topic anchor, "
+            "or no topic field and one readable publication date"
+        )
     return parser.canonical_urls[0], parser.topics[0]
 
 
@@ -400,7 +473,7 @@ def parse_gao_product_page_response(raw: bytes) -> Mapping[str, Any]:
         except (BadZipFile, OSError) as error:
             raise GaoProductSourceError("GAO evidence ZIP member is invalid") from error
     manifest = _decode_manifest(manifest_bytes)
-    product_id = _product_id(_manifest_value(manifest, "productId", str))
+    product_id = gao_product_id(_manifest_value(manifest, "productId", str))
     expected_url = gao_product_url(product_id)
     byte_length = _manifest_value(manifest, "byteLength", int)
     sha256 = _manifest_value(manifest, "sha256", str)
@@ -420,7 +493,7 @@ def parse_gao_product_page_response(raw: bytes) -> Mapping[str, Any]:
         or sha256 != "sha256:" + hashlib.sha256(body).hexdigest()
     ):
         raise GaoProductSourceError("GAO evidence metadata differs from its exact HTML")
-    canonical_url, topic = _publisher_fields(body, expected_url=expected_url)
+    canonical_url, topic = _publisher_fields(body, product_id=product_id)
     record = {
         "canonicalUrl": canonical_url,
         "contentType": content_type,
@@ -447,7 +520,7 @@ def classify_gao_product_page(value: object) -> dict[str, Any]:
     """Return one faithful, closed product-page record and reject schema drift."""
     if not isinstance(value, Mapping) or set(value) != _RECORD_FIELDS:
         raise GaoProductSourceError("GAO product-page record fields differ")
-    product_id = _product_id(value.get("productId"))
+    product_id = gao_product_id(value.get("productId"))
     expected_url = gao_product_url(product_id)
     for name in ("canonicalUrl", "requestedUrl", "resolvedUrl"):
         if value.get(name) != expected_url:
@@ -464,6 +537,9 @@ def classify_gao_product_page(value: object) -> dict[str, Any]:
     if not isinstance(digest, str) or re.fullmatch(r"sha256:[0-9a-f]{64}", digest) is None:
         raise GaoProductSourceError("GAO product-page digest is invalid")
     topic = value.get("publisherTopic")
+    if topic is None:
+        canonical_json_bytes(dict(value))
+        return dict(value)
     if not isinstance(topic, Mapping) or set(topic) != _TOPIC_FIELDS:
         raise GaoProductSourceError("GAO publisher topic fields differ")
     slug = topic.get("slug")
@@ -484,7 +560,7 @@ def classify_gao_product_page(value: object) -> dict[str, Any]:
 
 def source_record_id(record: Mapping[str, Any]) -> str:
     """The product ID is the source record identity."""
-    return _product_id(record.get("productId"))
+    return gao_product_id(record.get("productId"))
 
 
 def source_record(record: Mapping[str, Any], *, schema_digest: str) -> dict[str, Any]:
@@ -609,7 +685,10 @@ def gao_product_acquisition_policy(query_scope: Mapping[str, Any]) -> dict[str, 
         "maxTotalHtmlBytes": MAX_TOTAL_HTML_BYTES,
         "maxProductIds": MAX_PRODUCT_IDS,
         "maxTraversals": MAX_TRAVERSALS,
-        "publisherField": "exactly-one-/topics/<slug>-anchor-in-views-field-field-topic",
+        "publisherField": (
+            "exactly-one-/topics/<slug>-anchor-in-views-field-field-topic"
+            "-or-no-topic-field-and-one-readable-publication-date"
+        ),
         "strategy": "complete-explicit-product-id-enumeration",
         "transport": TRANSPORT_ID,
     }
@@ -689,7 +768,7 @@ def iter_gao_product_pages(
                 raise GaoProductSourceError("GAO acquisition exceeds its total HTML byte bound")
             # Refused target bytes travel with the error for diagnostic retention;
             # they never become a successful page or an admitted source record.
-            _publisher_fields(response.body, expected_url=url)
+            _publisher_fields(response.body, product_id=product_id)
             evidence_bytes = _evidence_zip(manifest, response.body)
         except GaoProductSourceError as error:
             attach_refused_response(error, _refused_gao_response(url, response, total_html_bytes=total_html_bytes))
@@ -707,7 +786,7 @@ def iter_gao_product_pages(
 
 
 GAO_PRODUCT_PAGE_SCHEMA: Final = {
-    "$id": "urn:spicy-docs:schema:gao-product-page-raw:1.0",
+    "$id": "urn:spicy-docs:schema:gao-product-page-raw:1.3",
     "$schema": "https://json-schema.org/draft/2020-12/schema",
     "additionalProperties": False,
     "properties": {
@@ -717,22 +796,27 @@ GAO_PRODUCT_PAGE_SCHEMA: Final = {
         "htmlSha256": {"pattern": "^sha256:[0-9a-f]{64}$", "type": "string"},
         "productId": {
             "maxLength": MAX_PRODUCT_ID_LENGTH,
-            "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+            "pattern": PRODUCT_ID_PATTERN,
             "type": "string",
         },
         "publisherTopic": {
-            "additionalProperties": False,
-            "properties": {
-                "href": {"pattern": "^/topics/[a-z0-9]+(?:-[a-z0-9]+)*$", "type": "string"},
-                "label": {"maxLength": MAX_TOPIC_LABEL_LENGTH, "minLength": 1, "type": "string"},
-                "slug": {
-                    "maxLength": MAX_TOPIC_SLUG_LENGTH,
-                    "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
-                    "type": "string",
+            "anyOf": [
+                {"type": "null"},
+                {
+                    "additionalProperties": False,
+                    "properties": {
+                        "href": {"pattern": "^/topics/[a-z0-9]+(?:-[a-z0-9]+)*$", "type": "string"},
+                        "label": {"maxLength": MAX_TOPIC_LABEL_LENGTH, "minLength": 1, "type": "string"},
+                        "slug": {
+                            "maxLength": MAX_TOPIC_SLUG_LENGTH,
+                            "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+                            "type": "string",
+                        },
+                    },
+                    "required": ["href", "label", "slug"],
+                    "type": "object",
                 },
-            },
-            "required": ["href", "label", "slug"],
-            "type": "object",
+            ]
         },
         "requestedUrl": {"format": "uri", "type": "string"},
         "resolvedUrl": {"format": "uri", "type": "string"},
@@ -775,6 +859,8 @@ __all__ = [
     "MAX_PRODUCT_IDS",
     "MAX_TOTAL_HTML_BYTES",
     "MAX_TRAVERSALS",
+    "PRODUCT_ID_PATTERN",
+    "PUBLICATION_BLOCK_ID",
     "RECORD_STEM",
     "SCOPE_ID",
     "SOURCE_SCHEMA_KEY",
@@ -787,6 +873,7 @@ __all__ = [
     "GaoProductTraversalCheck",
     "classify_gao_product_page",
     "gao_product_acquisition_policy",
+    "gao_product_id",
     "gao_product_next_page_url",
     "gao_product_query_scope",
     "gao_product_records_included",
@@ -794,6 +881,7 @@ __all__ = [
     "iter_gao_product_pages",
     "parse_gao_product_page_response",
     "parse_gao_product_request",
+    "publication_date",
     "rendition_rows",
     "source_record",
     "source_record_digest",

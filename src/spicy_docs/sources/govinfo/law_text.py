@@ -2,8 +2,14 @@
 
 This promotes the worked DocumentCapture USLM grammar and event tree. Rows own
 text below their section, excluding its number/heading, print furniture and
-nested sections. Nested quoted sections remain separately addressable source
-text; no amendment application or enrolled-bill equivalence is inferred.
+nested sections. Print furniture is what the Statutes at Large page carries
+beside the enacted words: page numbers, running heads and the margin notes
+(``sidenote``: ``42 USC 405 note.``, the approval date, a topical catchword
+such as ``Contracts.``), each excluded with a ``print_furniture_excluded``
+issue. ``amendingAction`` is inline markup around words of a sentence, as the
+USLM schema types it, and never breaks a line. Nested quoted sections remain
+separately addressable source text; no amendment application or enrolled-bill
+equivalence is inferred.
 """
 
 from __future__ import annotations
@@ -23,7 +29,10 @@ from spicy_docs.sources.govinfo.uslm import (
     validate_public_law_xml,
 )
 
-LAW_TEXT_READER_VERSION = "law-sections-uslm-v1"
+#: ``v2`` (2026-10-03): ``sidenote`` is furniture and ``amendingAction`` is inline. ``v1`` kept every margin
+#: note as body lines with no issue and put each amending-action word on its own line (measured on the 113
+#: parsed laws of the 119th: 7,068 margin-note lines and 12,037 lone action-word lines, both to 0 under v2).
+LAW_TEXT_READER_VERSION = "law-sections-uslm-v2"
 _XHTML_NAMESPACE = "http://www.w3.org/1999/xhtml"
 _XHTML_TABLE_BLOCKS = frozenset({"table", "thead", "tbody", "tfoot", "tr", "td", "th", "caption"})
 
@@ -52,9 +61,7 @@ USLM = Grammar(
         "subclause": "paragraph",
         "item": "paragraph",
         "quotedContent": "quote",
-        "amendingAction": "uslm-law:amendingAction",
         "note": "note",
-        "sidenote": "uslm-law:sidenote",
         "longTitle": "title",
         "toc": "uslm-law:toc",
         "legislativeHistory": "backMatter",
@@ -72,8 +79,12 @@ USLM = Grammar(
         "enactingFormula": "uslm-law:enactingFormula",
         "sourceCredit": "uslm-law:sourceCredit",
     },
-    furniture={"page": "pageNumber", "centerRunningHead": "runningHead"},
-    inline=frozenset({"ref", "inline", "quotedText", "date", "term", "b", "i", "span", "shortTitle", "def", "br"}),
+    # A sidenote is "a note that is to be rendered in the side margins of a page" (uslm-2.0.17.xsd), and an
+    # amendingAction "an atomic-level amendment instruction" in the schema's ``inline`` substitution group.
+    furniture={"page": "pageNumber", "centerRunningHead": "runningHead", "sidenote": "marginNote"},
+    inline=frozenset(
+        {"ref", "inline", "quotedText", "date", "term", "b", "i", "span", "shortTitle", "def", "br", "amendingAction"}
+    ),
 )
 
 
@@ -139,39 +150,20 @@ def _ancestor(elem: Elem) -> dict[str, str | None]:
     }
 
 
-# Structural blocks separate paragraphs; inline amendments and emphasis stay inside words.
-_BLOCKS = (
-    frozenset(
-        {
-            "section",
-            "subsection",
-            "paragraph",
-            "subparagraph",
-            "clause",
-            "subclause",
-            "item",
-            "content",
-            "chapeau",
-            "p",
-            "continuation",
-            "proviso",
-            "quotedContent",
-            "note",
-            "sidenote",
-            "table",
-            "tr",
-            "td",
-            "th",
-            "row",
-            "entry",
-            "br",
-            "num",
-            "heading",
-        }
-    )
-    | frozenset(USLM.containers)
-    | frozenset(USLM.leaves)
-)
+#: USLM layout elements the grammar gives no reading role, which still separate lines: table rows and cells, and
+#: the line break (``br`` is also inline, so it raises no unknown-element issue).
+_LAYOUT_BLOCKS = frozenset({"table", "tr", "td", "th", "row", "entry", "br"})
+
+
+def _breaks_lines(name: str) -> bool:
+    """Whether a USLM element separates lines of body text.
+
+    The grammar is the one declaration: every element with a reading role is a structural block except the
+    inline ones, which stay inside their sentence. Furniture never reaches this question; ``_body`` excludes it
+    first. Deriving block-ness from the role tables rather than from a second list is what keeps an inline element
+    from becoming a line break by being registered somewhere else.
+    """
+    return name in _LAYOUT_BLOCKS or (USLM.role(name) is not None and name not in USLM.inline)
 
 
 def _body(section: Elem) -> tuple[str, tuple[str, ...]]:
@@ -197,7 +189,7 @@ def _body(section: Elem) -> tuple[str, tuple[str, ...]]:
         if xhtml_table_block:
             issues.add("table_structure_rendered_as_text")
         block = elem is not section and (
-            (elem.namespace_uri == USLM_NAMESPACE and name in _BLOCKS) or xhtml_table_block
+            (elem.namespace_uri == USLM_NAMESPACE and _breaks_lines(name)) or xhtml_table_block
         )
         if block:
             pieces.append("\n")
@@ -228,9 +220,12 @@ def read_law_sections(
 
     ``native_path`` is an absolute namespace-qualified XPath 1.0 selector into
     these bytes. ``body`` separates source blocks with newlines and preserves
-    inline adjacency; it is not an exact-byte quote. Child sections own their
-    text once, and quoted ancestry is explicit. Missing/duplicate publisher
-    labels remain observations. No sections in a nonempty law body refuses.
+    inline adjacency; it is not an exact-byte quote. Whitespace is the
+    publisher's: a newline written inside a leaf (the Statutes at Large
+    wraps a sentence at a page turn) stays a line break, and excluded
+    furniture adds none. Child sections own their text once, and quoted
+    ancestry is explicit. Missing/duplicate publisher labels remain
+    observations. No sections in a nonempty law body refuses.
     """
     metadata = validate_public_law_xml(body, selection=selection, final_url=final_url, max_bytes=max_bytes)
     try:

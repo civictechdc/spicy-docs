@@ -171,6 +171,9 @@ class UslmMetadata:
     file_id: str | None = None
     short_title: str | None = None
     current_through_public_law: tuple[str, ...] = ()
+    #: Every ``<page identifier>`` a law states, in document order: the Statutes at Large page each printed page
+    #: is (``/us/stat/140/745``). Read for public and private laws; empty elsewhere.
+    page_identifiers: tuple[str, ...] = ()
 
 
 def _u(tag: str, namespace: str = USLM_NAMESPACE) -> str:
@@ -232,6 +235,7 @@ class UslmScan(IdentityXmlScan):
         self._meta = _u("meta", namespace)
         self.meta_path = (self.expected_root, self._meta)
         self._property = _u("property", namespace)
+        self._page = _u("page", namespace)
         self._body = frozenset(_u(name, namespace) for name in body_sections)
         self._referring = frozenset(_u(name, namespace) for name in referring_sections)
         self._sections = " or ".join(body_sections + referring_sections)
@@ -242,6 +246,7 @@ class UslmScan(IdentityXmlScan):
         self.schema_location: str | None = None
         self.identifier: str | None = None
         self.body_text = False
+        self.page_identifiers: list[str] = []
 
     def observe_start(self, tag: str, attributes: dict[str, str]) -> None:
         depth = len(self.stack)
@@ -261,6 +266,8 @@ class UslmScan(IdentityXmlScan):
             self.meta_count += 1
         elif depth == 3 and tag == self._property and self.stack[1][0] == self._meta:
             self.property_roles.append(attributes.get("role"))
+        elif tag == self._page and (identifier := attributes.get("identifier")):
+            self.page_identifiers.append(identifier)
 
     def observe_text(self, text: str) -> None:
         if self.body_text or not text.strip() or len(self.stack) < 2:
@@ -331,6 +338,7 @@ def validate_public_law_xml(
         ("congress:native", "kind:native", "number:native", "citation:native"),
         body_present=scan.body_text,
         public_private=kind,
+        page_identifiers=tuple(scan.page_identifiers),
     )
 
 

@@ -89,21 +89,21 @@ def test_minimal_feed_keeps_absent_fields_absent():
             "title and a link",
         ),
         (MINIMAL.replace(b"<title>A</title>", b"<title>A</title><title>B</title>"), "repeats title"),
-        (MINIMAL.replace(b"products/gao-26-107879</link>", b"reports/gao-26-107879</link>"), "not a product URL"),
+        (MINIMAL.replace(b"products/gao-26-107879</link>", b"reports/gao-26-107879</link>"), "canonical product URL"),
         (
             MINIMAL.replace(
                 b"https://www.gao.gov/products/gao-26-107879</link>",
                 b"http://www.gao.gov/products/gao-26-107879</link>",
             ),
-            "not a product URL",
+            "canonical product URL",
         ),
         (
             MINIMAL.replace(b"products/gao-26-107879</link>", b"products/GAO-26-107879</link>"),
-            "does not name a product",
+            "canonical product URL",
         ),
         (
             MINIMAL.replace(b"products/gao-26-107879</link>", b"products/gao-26-107879/</link>"),
-            "does not name a product",
+            "canonical product URL",
         ),
         (
             MINIMAL.replace(b"</item>", b"</item>" + MINIMAL[MINIMAL.index(b"<item>") : MINIMAL.index(b"</item>") + 7]),
