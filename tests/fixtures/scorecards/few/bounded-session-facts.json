@@ -1,0 +1,1317 @@
+{
+  "format_version": "few-117-qualified-source-facts/1",
+  "editions": {
+    "117-first": {
+      "source_sha256": "synthetic",
+      "page_count": 43,
+      "members": [
+        {
+          "chamber": "Senate",
+          "record": {
+            "member_name_text": "Richard Shelby",
+            "state_text": "Alabama",
+            "row_label_text": null,
+            "district_text": null,
+            "party_text": "R",
+            "term_ends_text": "2021",
+            "score_text": "0%",
+            "notes_text": "{\"native_row_label_text\": null, \"native_cell_texts\": [[\"Alabama \"], [\"Richard Shelby  \"], [\"R \"], [\"2021 \"], [\"N \"], [\"0% \"]], \"source_notes_text\": \"\"}",
+            "results": {
+              "1": "N"
+            }
+          },
+          "evidence": {
+            "physical_page": 41,
+            "source_ordinal": 0,
+            "source_label": "pdf-content"
+          }
+        },
+        {
+          "chamber": "Senate",
+          "record": {
+            "member_name_text": "Tommy Tuberville",
+            "state_text": "Alabama",
+            "row_label_text": null,
+            "district_text": null,
+            "party_text": "R",
+            "term_ends_text": "2027",
+            "score_text": "0%",
+            "notes_text": "{\"native_row_label_text\": null, \"native_cell_texts\": [[], [\"Tommy Tuberville \"], [\"R \"], [\"2027 \"], [\"N \"], [\"0% \"]], \"source_notes_text\": \"\"}",
+            "results": {
+              "1": "N"
+            }
+          },
+          "evidence": {
+            "physical_page": 41,
+            "source_ordinal": 1,
+            "source_label": "pdf-content"
+          }
+        },
+        {
+          "chamber": "House",
+          "record": {
+            "member_name_text": "Jerry Carl",
+            "state_text": "Alabama",
+            "row_label_text": "1st",
+            "district_text": "1st",
+            "party_text": "R",
+            "term_ends_text": null,
+            "score_text": "0%",
+            "notes_text": "{\"native_row_label_text\": \"1st\", \"native_cell_texts\": [[\"1st  \"], [\"Jerry Carl  \"], [\"R \"], [\"N \"], [\"N \"], [\"N \"], [\"N \"], [\"N \"], [\"0% \"]], \"source_notes_text\": \"\"}",
+            "results": {
+              "1": "N",
+              "2": "N",
+              "3": "N",
+              "4": "N",
+              "5": "N"
+            }
+          },
+          "evidence": {
+            "physical_page": 9,
+            "source_ordinal": 0,
+            "source_label": "pdf-content"
+          }
+        },
+        {
+          "chamber": "House",
+          "record": {
+            "member_name_text": "Lisa Blunt Rochester",
+            "state_text": "Delaware",
+            "row_label_text": "DE",
+            "district_text": "DE",
+            "party_text": "D",
+            "term_ends_text": null,
+            "score_text": "100%",
+            "notes_text": "{\"native_row_label_text\": \"DE\", \"native_cell_texts\": [[\"DE \"], [\"Lisa Blunt \", \"Rochester \"], [\"D \"], [\"Y \"], [\"Y \"], [\"Y \"], [\"Y \"], [\"Y \"], [\"100% \"]], \"source_notes_text\": \"\"}",
+            "results": {
+              "1": "Y",
+              "2": "Y",
+              "3": "Y",
+              "4": "Y",
+              "5": "Y"
+            }
+          },
+          "evidence": {
+            "physical_page": 13,
+            "source_ordinal": 0,
+            "source_label": "pdf-content"
+          }
+        },
+        {
+          "chamber": "House",
+          "record": {
+            "member_name_text": "Don Young",
+            "state_text": "Alaska",
+            "row_label_text": "AK",
+            "district_text": "AK",
+            "party_text": "R",
+            "term_ends_text": null,
+            "score_text": "20%",
+            "notes_text": "{\"native_row_label_text\": \"AK\", \"native_cell_texts\": [[\"AK \"], [\"Don Young \"], [\"R \"], [\"Y \"], [\"NV \"], [\"NV \"], [\"N \"], [\"N \"], [\"20% \"]], \"source_notes_text\": \"\"}",
+            "results": {
+              "1": "Y",
+              "2": "NV",
+              "3": "NV",
+              "4": "N",
+              "5": "N"
+            }
+          },
+          "evidence": {
+            "physical_page": 9,
+            "source_ordinal": 1,
+            "source_label": "pdf-content"
+          }
+        },
+        {
+          "chamber": "House",
+          "record": {
+            "member_name_text": "Nancy Pelosi",
+            "state_text": "California",
+            "row_label_text": "12th",
+            "district_text": "12th",
+            "party_text": "D",
+            "term_ends_text": null,
+            "score_text": "100%",
+            "notes_text": "{\"native_row_label_text\": \"12th\", \"native_cell_texts\": [[\"12th \"], [\"Nancy Pelosi \"], [\"D \"], [\"N/A \"], [\"N/A \"], [\"Y \"], [\"Y \"], [\"Y \"], [\"100% \"]], \"source_notes_text\": \"\"}",
+            "results": {
+              "1": "N/A",
+              "2": "N/A",
+              "3": "Y",
+              "4": "Y",
+              "5": "Y"
+            }
+          },
+          "evidence": {
+            "physical_page": 10,
+            "source_ordinal": 0,
+            "source_label": "pdf-content"
+          }
+        }
+      ],
+      "items": [
+        {
+          "chamber": "House",
+          "record": {
+            "title_text": "[1] H.R.2119: Family Violence Prevention and Services Improvement Act of 2021",
+            "source_citations_text": [
+              "H.R.2119"
+            ],
+            "description_text": "[1] H.R.2119: Family Violence Prevention and Services Improvement Act of 2021\nPassed 228 - 200 (Dem: 219; Rep: 9) - (Dem: 0; Rep: 200; Ind: 0) (PRES: 0; NV: 3)",
+            "publisher_position_text": "YES",
+            "item_date_text": "October 26, 2021",
+            "roll_number_text": null,
+            "outcome_text": "Passed 228 - 200 (Dem: 219; Rep: 9) - (Dem: 0; Rep: 200; Ind: 0) (PRES: 0; NV: 3)",
+            "notes_text": "",
+            "native_source_lines": [
+              {
+                "text": "[1] H.R.2119: Family Violence Prevention and Services Improvement Act of 2021",
+                "physical_page": 7,
+                "native_line": 5
+              }
+            ],
+            "ordinal": 1,
+            "is_scored": true,
+            "grid_header_text": "H.R.2119",
+            "grid_ordinal": 1,
+            "grid_position_text": null,
+            "weight_text": "20%"
+          },
+          "evidence": {
+            "source_label": "pdf-content",
+            "physical_page": 7,
+            "source_ordinal": 0
+          }
+        },
+        {
+          "chamber": "House",
+          "record": {
+            "title_text": "[2] H.R.1065: Pregnant Workers Fairness Act",
+            "source_citations_text": [
+              "H.R.1065"
+            ],
+            "description_text": "[2] H.R.1065: Pregnant Workers Fairness Act\nPassed 315 - 101 (Dem: 216; Rep: 99) - (Dem: 0; Rep: 101; Ind: 0) (PRES: 0; NV: 14)",
+            "publisher_position_text": "YES",
+            "item_date_text": "May 14, 2021",
+            "roll_number_text": null,
+            "outcome_text": "Passed 315 - 101 (Dem: 216; Rep: 99) - (Dem: 0; Rep: 101; Ind: 0) (PRES: 0; NV: 14)",
+            "notes_text": "",
+            "native_source_lines": [
+              {
+                "text": "[2] H.R.1065: Pregnant Workers Fairness Act",
+                "physical_page": 7,
+                "native_line": 17
+              }
+            ],
+            "ordinal": 2,
+            "is_scored": true,
+            "grid_header_text": "H.R.1065",
+            "grid_ordinal": 2,
+            "grid_position_text": null,
+            "weight_text": "20%"
+          },
+          "evidence": {
+            "source_label": "pdf-content",
+            "physical_page": 7,
+            "source_ordinal": 1
+          }
+        },
+        {
+          "chamber": "House",
+          "record": {
+            "title_text": "[3] H.R.5: Equality Act",
+            "source_citations_text": [
+              "H.R.5"
+            ],
+            "description_text": "[3] H.R.5: Equality Act\nPassed 224 - 206 (Dem: 221; Rep: 3) - (Dem: 0; Rep: 206; Ind: 0) (PRES: 0; NV: 2)",
+            "publisher_position_text": "YES",
+            "item_date_text": "February 25, 2021",
+            "roll_number_text": null,
+            "outcome_text": "Passed 224 - 206 (Dem: 221; Rep: 3) - (Dem: 0; Rep: 206; Ind: 0) (PRES: 0; NV: 2)",
+            "notes_text": "",
+            "native_source_lines": [
+              {
+                "text": "[3] H.R.5: Equality Act",
+                "physical_page": 7,
+                "native_line": 30
+              }
+            ],
+            "ordinal": 3,
+            "is_scored": true,
+            "grid_header_text": "H.R.5",
+            "grid_ordinal": 3,
+            "grid_position_text": null,
+            "weight_text": "20%"
+          },
+          "evidence": {
+            "source_label": "pdf-content",
+            "physical_page": 7,
+            "source_ordinal": 2
+          }
+        },
+        {
+          "chamber": "House",
+          "record": {
+            "title_text": "[4] H.J.Res.17: Removing the deadline for the ratification of the Equal Rights Amendment",
+            "source_citations_text": [
+              "H.J.Res.17"
+            ],
+            "description_text": "[4] H.J.Res.17: Removing the deadline for the ratification of the Equal Rights Amendment\nPassed 222 - 204 (Dem: 218; Rep: 4) - (Dem: 0; Rep: 204; Ind: 0) (PRES: 0; NV: 4)",
+            "publisher_position_text": "YES",
+            "item_date_text": "March 17, 2021",
+            "roll_number_text": null,
+            "outcome_text": "Passed 222 - 204 (Dem: 218; Rep: 4) - (Dem: 0; Rep: 204; Ind: 0) (PRES: 0; NV: 4)",
+            "notes_text": "",
+            "native_source_lines": [
+              {
+                "text": "[4] H.J.Res.17: Removing the deadline for the ratification of the Equal Rights",
+                "physical_page": 8,
+                "native_line": 3
+              }
+            ],
+            "ordinal": 4,
+            "is_scored": true,
+            "grid_header_text": "H.J.R.17",
+            "grid_ordinal": 4,
+            "grid_position_text": null,
+            "weight_text": "20%"
+          },
+          "evidence": {
+            "source_label": "pdf-content",
+            "physical_page": 8,
+            "source_ordinal": 3
+          }
+        },
+        {
+          "chamber": "House",
+          "record": {
+            "title_text": "[5] H.R.7: Paycheck Fairness Act",
+            "source_citations_text": [
+              "H.R.7"
+            ],
+            "description_text": "[5] H.R.7: Paycheck Fairness Act\nPassed 217 - 210 (Dem: 216; Rep: 1) - (Dem: 0; Rep: 210; Ind: 0) (PRES: 0; NV: 2)",
+            "publisher_position_text": "YES",
+            "item_date_text": "April 15, 2021",
+            "roll_number_text": null,
+            "outcome_text": "Passed 217 - 210 (Dem: 216; Rep: 1) - (Dem: 0; Rep: 210; Ind: 0) (PRES: 0; NV: 2)",
+            "notes_text": "",
+            "native_source_lines": [
+              {
+                "text": "[5] H.R.7: Paycheck Fairness Act",
+                "physical_page": 8,
+                "native_line": 17
+              }
+            ],
+            "ordinal": 5,
+            "is_scored": true,
+            "grid_header_text": "H.R.7",
+            "grid_ordinal": 5,
+            "grid_position_text": null,
+            "weight_text": "20%"
+          },
+          "evidence": {
+            "source_label": "pdf-content",
+            "physical_page": 8,
+            "source_ordinal": 4
+          }
+        },
+        {
+          "chamber": "Senate",
+          "record": {
+            "title_text": "[1] S.J.Res.13 A joint resolution providing for congressional disapproval under chapter 8 of title 5, United States Code, of the rule submitted by the Equal Employment Opportunity Commission relating to \"Update of Commission's Conciliation Procedures\"",
+            "source_citations_text": [
+              "S.J.Res.13"
+            ],
+            "description_text": "[1] S.J.Res.13 A joint resolution providing for congressional disapproval under chapter 8 of title 5, United States Code, of the rule submitted by the Equal Employment Opportunity Commission relating to \"Update of Commission's Conciliation Procedures\"\nPassed 228 - 200 (Dem: 48; Rep: 0; Ind: 2) - (Dem: 0; Rep: 48; Ind: 0) (PRES: 0; NV: 2)",
+            "publisher_position_text": "YES",
+            "item_date_text": "June 30, 2021",
+            "roll_number_text": null,
+            "outcome_text": "Passed 228 - 200 (Dem: 48; Rep: 0; Ind: 2) - (Dem: 0; Rep: 48; Ind: 0) (PRES: 0; NV: 2)",
+            "notes_text": "",
+            "native_source_lines": [
+              {
+                "text": "[1] S.J.Res.13 A joint resolution providing for congressional disapproval under chapter 8 of",
+                "physical_page": 40,
+                "native_line": 5
+              }
+            ],
+            "ordinal": 1,
+            "is_scored": true,
+            "grid_header_text": "S.J.Res.13",
+            "grid_ordinal": 1,
+            "grid_position_text": null,
+            "weight_text": "100%"
+          },
+          "evidence": {
+            "source_label": "pdf-content",
+            "physical_page": 40,
+            "source_ordinal": 0
+          }
+        },
+        {
+          "chamber": null,
+          "record": {
+            "title_text": "Gender Equality. Introduced by, Sen. Mazie Horono - The Patsy T. Mink and Louise M. Slaughter Gender Equity in Education Act of 2021 [S.2186]",
+            "source_citations_text": [
+              "S.2186"
+            ],
+            "description_text": "Gender Equality. Introduced by, Sen. Mazie Horono - The Patsy T. Mink and Louise M. Slaughter Gender Equity in Education Act of 2021 [S.2186]\n",
+            "publisher_position_text": "Yes",
+            "item_date_text": null,
+            "roll_number_text": null,
+            "outcome_text": null,
+            "notes_text": "",
+            "native_source_lines": [
+              {
+                "text": "Gender Equality. Introduced by, Sen. Mazie Horono - The Patsy T. Mink and Louise M.",
+                "physical_page": 38,
+                "native_line": 6
+              }
+            ],
+            "ordinal": 1,
+            "is_scored": false,
+            "grid_header_text": null,
+            "grid_ordinal": null,
+            "grid_position_text": null,
+            "weight_text": null
+          },
+          "evidence": {
+            "source_label": "pdf-content",
+            "physical_page": 38,
+            "source_ordinal": 0
+          }
+        },
+        {
+          "chamber": null,
+          "record": {
+            "title_text": "Family Member Care. Introduced by, Rep. Robert Scott/Sen. Patty Murray [H.R.2817/S.1360]",
+            "source_citations_text": [
+              "H.R.2817/S.1360"
+            ],
+            "description_text": "Family Member Care. Introduced by, Rep. Robert Scott/Sen. Patty Murray [H.R.2817/S.1360]\n",
+            "publisher_position_text": "Yes",
+            "item_date_text": null,
+            "roll_number_text": null,
+            "outcome_text": null,
+            "notes_text": "",
+            "native_source_lines": [
+              {
+                "text": "Family Member Care. Introduced by, Rep. Robert Scott/Sen. Patty Murray",
+                "physical_page": 38,
+                "native_line": 16
+              }
+            ],
+            "ordinal": 2,
+            "is_scored": false,
+            "grid_header_text": null,
+            "grid_ordinal": null,
+            "grid_position_text": null,
+            "weight_text": null
+          },
+          "evidence": {
+            "source_label": "pdf-content",
+            "physical_page": 38,
+            "source_ordinal": 1
+          }
+        },
+        {
+          "chamber": null,
+          "record": {
+            "title_text": "Family Member Care. Introduced by Sen. Robert Casey/Rep. Lucy McBath [S.1275/H.R.2119]",
+            "source_citations_text": [
+              "S.1275/H.R.2119"
+            ],
+            "description_text": "Family Member Care. Introduced by Sen. Robert Casey/Rep. Lucy McBath [S.1275/H.R.2119]\nPassed/agreed to in House: On passage Passed by the Yeas and Nays: 228 - 200 (Roll no. 336)\nRoll no. 336",
+            "publisher_position_text": "Yes",
+            "item_date_text": null,
+            "roll_number_text": "336",
+            "outcome_text": "Passed/agreed to in House: On passage Passed by the Yeas and Nays: 228 - 200 (Roll no. 336)",
+            "notes_text": "",
+            "native_source_lines": [
+              {
+                "text": "Family Member Care. Introduced by Sen. Robert Casey/Rep. Lucy McBath",
+                "physical_page": 38,
+                "native_line": 27
+              }
+            ],
+            "ordinal": 3,
+            "is_scored": false,
+            "grid_header_text": null,
+            "grid_ordinal": null,
+            "grid_position_text": null,
+            "weight_text": null
+          },
+          "evidence": {
+            "source_label": "pdf-content",
+            "physical_page": 38,
+            "source_ordinal": 2
+          }
+        },
+        {
+          "chamber": null,
+          "record": {
+            "title_text": "Employment Benefits. Introduced by Rep. Rose DeLauro/Sen. Kristen Gillibrand - The Family and Medical Insurance Leave Act [H.R.804/S.248]",
+            "source_citations_text": [
+              "H.R.804/S.248"
+            ],
+            "description_text": "Employment Benefits. Introduced by Rep. Rose DeLauro/Sen. Kristen Gillibrand - The Family and Medical Insurance Leave Act [H.R.804/S.248]\n",
+            "publisher_position_text": "Yes",
+            "item_date_text": null,
+            "roll_number_text": null,
+            "outcome_text": null,
+            "notes_text": "",
+            "native_source_lines": [
+              {
+                "text": "Employment Benefits. Introduced by Rep. Rose DeLauro/Sen. Kristen Gillibrand - The",
+                "physical_page": 38,
+                "native_line": 37
+              }
+            ],
+            "ordinal": 4,
+            "is_scored": false,
+            "grid_header_text": null,
+            "grid_ordinal": null,
+            "grid_position_text": null,
+            "weight_text": null
+          },
+          "evidence": {
+            "source_label": "pdf-content",
+            "physical_page": 38,
+            "source_ordinal": 3
+          }
+        },
+        {
+          "chamber": null,
+          "record": {
+            "title_text": "Employment Benefits. Introduced by Rep. Joe Courtney - Protecting America’s Workers Act [H.R.2876]",
+            "source_citations_text": [
+              "H.R.2876"
+            ],
+            "description_text": "Employment Benefits. Introduced by Rep. Joe Courtney - Protecting America’s Workers Act [H.R.2876]\n",
+            "publisher_position_text": "Yes",
+            "item_date_text": null,
+            "roll_number_text": null,
+            "outcome_text": null,
+            "notes_text": "",
+            "native_source_lines": [
+              {
+                "text": "Employment Benefits. Introduced by Rep. Joe Courtney - Protecting America’s Workers Act",
+                "physical_page": 39,
+                "native_line": 10
+              }
+            ],
+            "ordinal": 5,
+            "is_scored": false,
+            "grid_header_text": null,
+            "grid_ordinal": null,
+            "grid_position_text": null,
+            "weight_text": null
+          },
+          "evidence": {
+            "source_label": "pdf-content",
+            "physical_page": 39,
+            "source_ordinal": 4
+          }
+        }
+      ],
+      "context": [
+        {
+          "record": {
+            "group_title_text": "Co-Chairs",
+            "role_text": "Co-Chair",
+            "chamber_text": "House of Representatives",
+            "member_name_text": "Madeleine Dean",
+            "party_text": "D",
+            "state_text": "PA",
+            "district_text": null,
+            "served_since_text": null,
+            "related_person_text": null,
+            "event_text": null,
+            "source_literal_text": "The Hon. Madeleine Dean (D-PA)"
+          },
+          "evidence": {
+            "source_label": "pdf-content",
+            "physical_pages": [
+              4,
+              5,
+              6
+            ],
+            "source_ordinal": 0,
+            "scope": "honorable-mentions"
+          }
+        },
+        {
+          "record": {
+            "group_title_text": "Retired/Retiring or Seeking Other Office*",
+            "role_text": null,
+            "chamber_text": "House of Representatives",
+            "member_name_text": "Kevin Brady",
+            "party_text": "R",
+            "state_text": "Texas",
+            "district_text": "District 08",
+            "served_since_text": "1997",
+            "related_person_text": null,
+            "event_text": null,
+            "source_literal_text": "Kevin Brady (R) (Texas, District 08) 1997"
+          },
+          "evidence": {
+            "source_label": "pdf-content",
+            "physical_pages": [
+              35,
+              36,
+              37
+            ],
+            "source_ordinal": 0,
+            "scope": "farewells"
+          }
+        }
+      ],
+      "methodology": [
+        {
+          "record": {
+            "methodology_text": "Five (5) Votes Scored - Each vote counts as 20% of the total score. A member will only receive 100% if completely aligned with FEW's position on each vote. A non-voting member (NV) receives a 0 score for each bill FEW supports.",
+            "scope_text": "House"
+          },
+          "evidence": {
+            "source_label": "pdf-content",
+            "physical_page": 8
+          }
+        },
+        {
+          "record": {
+            "methodology_text": "This Federally Employed Women (FEW) Scorecard Report contains the five recorded votes that were acted upon by the United States House of Representatives and one recorded vote in the United States Senate. Based on these votes, FEW rates each lawmaker based on their actual recorded vote on bills that are identified within our three-tier Legislative Agenda. Scores are based on legislation that will either impact federally employed women, the federal workforce, or issues that align with a FEW’s position. We also highlighted Members of Congress who received hearings in committees or votes in the House of Representatives on legislation that aligns with our goals.",
+            "scope_text": "Publisher qualification"
+          },
+          "evidence": {
+            "source_label": "pdf-content",
+            "physical_page": 2
+          }
+        },
+        {
+          "record": {
+            "methodology_text": "Note: This Report is based on current legislation sent before Congress during this period in time. This list does not include all the legislators who have been and continue to support the issues that are important to FEW.",
+            "scope_text": "Publisher qualification"
+          },
+          "evidence": {
+            "source_label": "pdf-content",
+            "physical_page": 2
+          }
+        },
+        {
+          "record": {
+            "methodology_text": "While this voting record is an important tool for your use in monitoring the actions of Congress, it should not be used as the sole reflection of a legislator’s record. Therefore, this Report is neither an endorsement nor a condemnation of any Member of Congress’s support.",
+            "scope_text": "Publisher qualification"
+          },
+          "evidence": {
+            "source_label": "pdf-content",
+            "physical_page": 2
+          }
+        },
+        {
+          "record": {
+            "methodology_text": "One (1) Vote Scored - Each vote counts as 100% of the total score. A member will only receive 100% if completely aligned with FEW's position on each vote. A non-voting member (NV) receives a 0% score for each bill FEW supports.",
+            "scope_text": "Senate"
+          },
+          "evidence": {
+            "source_label": "pdf-content",
+            "physical_page": 41
+          }
+        },
+        {
+          "record": {
+            "methodology_text": "Honorable mentions are source recognition, without a numeric bonus.",
+            "scope_text": "honorable-mentions"
+          },
+          "evidence": {
+            "source_label": "pdf-content",
+            "physical_page": 4
+          }
+        }
+      ],
+      "metadata": {
+        "title_text": "FEW’s Voting Record Scorecard For the 117th Congress – First Session",
+        "publication_date_text": "February 2022",
+        "period_statements": [
+          "For the 117th Congress – First Session",
+          "Voting Record Scorecard for the 117th Congress — First Session",
+          "The 117th Congress convened in Washington, D.C. beginning January 3, 2021, and ended on January 3, 2022"
+        ],
+        "methodology_statements": [
+          "This Federally Employed Women (FEW) Scorecard Report contains the five recorded votes that were acted upon by the United States House of Representatives and one recorded vote in the United States Senate. Based on these votes, FEW rates each lawmaker based on their actual recorded vote on bills that are identified within our three-tier Legislative Agenda. Scores are based on legislation that will either impact federally employed women, the federal workforce, or issues that align with a FEW’s position. We also highlighted Members of Congress who received hearings in committees or votes in the House of Representatives on legislation that aligns with our goals.",
+          "Note: This Report is based on current legislation sent before Congress during this period in time. This list does not include all the legislators who have been and continue to support the issues that are important to FEW.",
+          "While this voting record is an important tool for your use in monitoring the actions of Congress, it should not be used as the sole reflection of a legislator’s record. Therefore, this Report is neither an endorsement nor a condemnation of any Member of Congress’s support."
+        ],
+        "context_statements": [
+          "We are thrilled to present this report of the 117th United States Congress voting record. The 117th Congress convened in Washington, D.C. beginning January 3, 2021, and ended on January 3, 2022, representing the conclusion of the presidency of Donald J. Trump and the beginning of the Presidency of Joseph R. Biden Jr. Three new Senators were sworn into Congress on or before January 20, 2021, and all 435 seats of the House of Representatives were filled at the conclusion of the election in November 2020.",
+          "There are no words that can express how thankful we are to the Members of Congress that voted for the FEW initiatives in our agenda. We are appreciative of their support and we are even more thankful to our members for their dedication and advocacy engagement. This helps us win.",
+          "I hope that everyone reading this Report knows how important your awareness of decisions being made and brought before Congress are to you. That is why FEW provides this Report for your use in examining the past voting records of your Congressional Member of Congress and to inquire about the details behind their vote. This is another tool for you to use to speak with your legislator about their voting record. Let your representative know that you agree or disagree with the decisions regarding their votes and co-sponsorships of legislation that affect your employment, your health, and overall wellness. (To find your legislators, simply, visit the national website https://www.few.org/cqengage/ page, then type in your zip code under the Elected Officials link.)",
+          "I am very proud of the advocacy work of FEW members to move our Legislative Agenda forward. Although we are in unusual times with COVID-19 still looming, FEW has not stopped using our voice to support you. This term brought forth a major achievement from our Legislative Agenda with the passage of the 2021 National Defense Authorization Act (NDAA ) enacted on January 1, 2021, which extended provisions of the Federal Employee Paid Leave Act (FEPLA). The 2021 NDAA helped us gain up to 12 weeks of paid leave and it expands paid parental leave coverage to several previously excluded federal workers and it applies to any birth, adoption, or foster placement occurring on or after October 1, 2020. As I conclude my term in office, I want us to remember that FEW is here as a premiere resource to provide information to help you make educated decisions and your membership helps strengthen FEW’s footprint to make a bigger impact in supporting legislation that supports us.",
+          "The only way we can continue to soar to new heights is if we reach higher through our legislative program and achieve our strategic goal. As you will see in this Report, your participation has been priceless in strengthening our voice. What I know is true is that we are a purpose-driven organization full of compassionate members who are willing to help FEW get things done in monitoring and engaging in legislation for the benefit of women and federal workers. It has been a great privilege to serve during this extraordinary time and I thank you for allowing me to represent you."
+        ]
+      }
+    },
+    "117-second": {
+      "source_sha256": "synthetic",
+      "page_count": 36,
+      "members": [
+        {
+          "chamber": "Senate",
+          "record": {
+            "member_name_text": "Shelby, Richard",
+            "state_text": "Alabama",
+            "row_label_text": "AL",
+            "district_text": null,
+            "party_text": "R",
+            "term_ends_text": null,
+            "score_text": "100%",
+            "notes_text": "{\"native_row_label_text\": \"AL\", \"native_cell_texts\": [[\"AL \"], [\"Shelby, Richard \"], [\"R \"], [\"Yea \"], [\"Yea \"], [\"Yea \"], [\"100% \"]], \"source_notes_text\": \"\"}",
+            "results": {
+              "1": "Yea",
+              "2": "Yea",
+              "3": "Yea"
+            }
+          },
+          "evidence": {
+            "physical_page": 27,
+            "source_ordinal": 0,
+            "source_label": "pdf-content"
+          }
+        },
+        {
+          "chamber": "Senate",
+          "record": {
+            "member_name_text": "Tuberville, Tommy",
+            "state_text": "Alabama",
+            "row_label_text": "AL",
+            "district_text": null,
+            "party_text": "R",
+            "term_ends_text": null,
+            "score_text": "67%",
+            "notes_text": "{\"native_row_label_text\": \"AL\", \"native_cell_texts\": [[\"AL \"], [\"Tuberville, Tommy \"], [\"R \"], [\"Yea \"], [\"Yea \"], [\"Nay \"], [\"67% \"]], \"source_notes_text\": \"\"}",
+            "results": {
+              "1": "Yea",
+              "2": "Yea",
+              "3": "Nay"
+            }
+          },
+          "evidence": {
+            "physical_page": 27,
+            "source_ordinal": 1,
+            "source_label": "pdf-content"
+          }
+        },
+        {
+          "chamber": "House",
+          "record": {
+            "member_name_text": "Carl, Jerry",
+            "state_text": "Alabama",
+            "row_label_text": "AL 1st",
+            "district_text": "1st",
+            "party_text": "R",
+            "term_ends_text": null,
+            "score_text": "20%",
+            "notes_text": "{\"native_row_label_text\": \"AL 1st\", \"native_cell_texts\": [[\"AL 1st \"], [\"Carl, Jerry \"], [\"R \"], [\"Nay \"], [\"Nay \"], [\"Nay \"], [\"Nay \"], [\"Yea \"], [\"20% \"]], \"source_notes_text\": \"\"}",
+            "results": {
+              "1": "Nay",
+              "2": "Nay",
+              "3": "Nay",
+              "4": "Nay",
+              "5": "Yea"
+            }
+          },
+          "evidence": {
+            "physical_page": 9,
+            "source_ordinal": 0,
+            "source_label": "pdf-content"
+          }
+        },
+        {
+          "chamber": "House",
+          "record": {
+            "member_name_text": "Crist, Charlie",
+            "state_text": "Florida",
+            "row_label_text": "FL 13th",
+            "district_text": "13th",
+            "party_text": "D",
+            "term_ends_text": null,
+            "score_text": "60%",
+            "notes_text": "{\"native_row_label_text\": \"FL 13th\", \"native_cell_texts\": [[\"FL 13th \"], [\"Crist, Charlie \"], [\"D \"], [\"Yea \"], [], [], [\"Yea \"], [\"Yea \"], [\"60% \"]], \"source_notes_text\": \"\"}",
+            "results": {
+              "1": "Yea",
+              "2": "",
+              "3": "",
+              "4": "Yea",
+              "5": "Yea"
+            }
+          },
+          "evidence": {
+            "physical_page": 13,
+            "source_ordinal": 0,
+            "source_label": "pdf-content"
+          }
+        },
+        {
+          "chamber": "House",
+          "record": {
+            "member_name_text": "Cherfilus-McCormick, Sheila",
+            "state_text": "Florida",
+            "row_label_text": "FL 20th",
+            "district_text": "20th",
+            "party_text": "D",
+            "term_ends_text": null,
+            "score_text": "80%",
+            "notes_text": "{\"native_row_label_text\": \"FL 20th\", \"native_cell_texts\": [[\"FL 20th \"], [\"Cherfilus-McCormick, \", \"Sheila \"], [\"D  \"], [], [\"Yea \"], [\"Yea \"], [\"Yea \"], [\"Yea \"], [\"80% \"]], \"source_notes_text\": \"\"}",
+            "results": {
+              "1": "",
+              "2": "Yea",
+              "3": "Yea",
+              "4": "Yea",
+              "5": "Yea"
+            }
+          },
+          "evidence": {
+            "physical_page": 13,
+            "source_ordinal": 1,
+            "source_label": "pdf-content"
+          }
+        },
+        {
+          "chamber": "House",
+          "record": {
+            "member_name_text": "Tlaib, Rashida",
+            "state_text": "Michigan",
+            "row_label_text": "MI 13th",
+            "district_text": "13th",
+            "party_text": "D",
+            "term_ends_text": null,
+            "score_text": "60%",
+            "notes_text": "{\"native_row_label_text\": \"MI 13th\", \"native_cell_texts\": [[\"MI 13th \"], [\"Tlaib, Rashida \"], [\"D \"], [\"Yea \"], [\"Present \"], [\"Yea \"], [\"Yea \"], [\"Present \"], [\"60% \"]], \"source_notes_text\": \"\"}",
+            "results": {
+              "1": "Yea",
+              "2": "Present",
+              "3": "Yea",
+              "4": "Yea",
+              "5": "Present"
+            }
+          },
+          "evidence": {
+            "physical_page": 17,
+            "source_ordinal": 0,
+            "source_label": "pdf-content"
+          }
+        },
+        {
+          "chamber": "House",
+          "record": {
+            "member_name_text": "Young, Don",
+            "state_text": "Alaska",
+            "row_label_text": "AK",
+            "district_text": null,
+            "party_text": "R",
+            "term_ends_text": null,
+            "score_text": "80%",
+            "notes_text": "{\"native_row_label_text\": \"AK\", \"native_cell_texts\": [[\"AK \"], [\"Young, Don \"], [\"R \"], [\"Yea \"], [\"Yea \"], [\"Yea \"], [\"No Vote \"], [\"Yea \"], [\"80% \"]], \"source_notes_text\": \"\"}",
+            "results": {
+              "1": "Yea",
+              "2": "Yea",
+              "3": "Yea",
+              "4": "No Vote",
+              "5": "Yea"
+            }
+          },
+          "evidence": {
+            "physical_page": 9,
+            "source_ordinal": 1,
+            "source_label": "pdf-content"
+          }
+        }
+      ],
+      "items": [
+        {
+          "chamber": "House",
+          "record": {
+            "title_text": "H.R.3110 - Providing Urgent Maternal Protections for Nursing Mothers (PUMP) Act",
+            "source_citations_text": [
+              "H.R.3110",
+              "Consolidated Appropriations Act, 2023"
+            ],
+            "description_text": "H.R.3110 - Providing Urgent Maternal Protections for Nursing Mothers (PUMP) Act\nPassed House (10/22/2021)\nYea: 276\nNay: 149\nPresent: 0\nNot Voting: 6",
+            "publisher_position_text": "Yea",
+            "item_date_text": "10/22/2021",
+            "roll_number_text": null,
+            "outcome_text": "Passed House (10/22/2021)\nYea: 276\nNay: 149\nPresent: 0\nNot Voting: 6",
+            "notes_text": "",
+            "native_source_lines": [
+              {
+                "text": "H.R.3110 - Providing Urgent Maternal Protections for Nursing Mothers (PUMP) Act",
+                "physical_page": 7,
+                "native_line": 3
+              }
+            ],
+            "ordinal": 1,
+            "is_scored": true,
+            "grid_header_text": "HR 3110",
+            "grid_ordinal": 1,
+            "grid_position_text": "Yea",
+            "weight_text": "20%"
+          },
+          "evidence": {
+            "source_label": "pdf-content",
+            "physical_page": 7,
+            "source_ordinal": 0
+          }
+        },
+        {
+          "chamber": "House",
+          "record": {
+            "title_text": "H.R.2617 - Pregnant Workers Fairness Act (PWFA)",
+            "source_citations_text": [
+              "H.R.2617",
+              "Consolidated Appropriations Act, 2023",
+              "Division II of the Consolidated Appropriations Act, 2023"
+            ],
+            "description_text": "H.R.2617 - Pregnant Workers Fairness Act (PWFA)\nSigned by President, Became Law (12/29/2022)\nYea: 225\nNay: 201\nPresent: 1\nNot Voting: 4",
+            "publisher_position_text": "Yea",
+            "item_date_text": "12/29/2022",
+            "roll_number_text": null,
+            "outcome_text": "Signed by President, Became Law (12/29/2022)\nYea: 225\nNay: 201\nPresent: 1\nNot Voting: 4",
+            "notes_text": "",
+            "native_source_lines": [
+              {
+                "text": "H.R.2617 - Pregnant Workers Fairness Act (PWFA)",
+                "physical_page": 7,
+                "native_line": 21
+              }
+            ],
+            "ordinal": 2,
+            "is_scored": true,
+            "grid_header_text": "HR 2617",
+            "grid_ordinal": 2,
+            "grid_position_text": "Yea",
+            "weight_text": "20%"
+          },
+          "evidence": {
+            "source_label": "pdf-content",
+            "physical_page": 7,
+            "source_ordinal": 1
+          }
+        },
+        {
+          "chamber": "House",
+          "record": {
+            "title_text": "S.4524 - Speak Out Act",
+            "source_citations_text": [
+              "S.4524"
+            ],
+            "description_text": "S.4524 - Speak Out Act\nSigned by President, Became Law (12/07/2022)\nYea: 315\nNay: 109\nPresent: 0\nNot Voting: 8",
+            "publisher_position_text": "Yea",
+            "item_date_text": "12/07/2022",
+            "roll_number_text": null,
+            "outcome_text": "Signed by President, Became Law (12/07/2022)\nYea: 315\nNay: 109\nPresent: 0\nNot Voting: 8",
+            "notes_text": "",
+            "native_source_lines": [
+              {
+                "text": "S.4524 - Speak Out Act",
+                "physical_page": 8,
+                "native_line": 6
+              }
+            ],
+            "ordinal": 3,
+            "is_scored": true,
+            "grid_header_text": "S 4524",
+            "grid_ordinal": 3,
+            "grid_position_text": "Yea",
+            "weight_text": "20%"
+          },
+          "evidence": {
+            "source_label": "pdf-content",
+            "physical_page": 8,
+            "source_ordinal": 2
+          }
+        },
+        {
+          "chamber": "House",
+          "record": {
+            "title_text": "H.R.2116 - Creating a Respectful and Open World for Natural Hair Act of 2022",
+            "source_citations_text": [
+              "H.R.2116"
+            ],
+            "description_text": "H.R.2116 - Creating a Respectful and Open World for Natural Hair Act of 2022\nPassed House (03/18/2022)\nYea: 235\nNay: 189\nPresent: 0\nNot Voting: 8",
+            "publisher_position_text": "In Favor",
+            "item_date_text": "03/18/2022",
+            "roll_number_text": null,
+            "outcome_text": "Passed House (03/18/2022)\nYea: 235\nNay: 189\nPresent: 0\nNot Voting: 8",
+            "notes_text": "",
+            "native_source_lines": [
+              {
+                "text": "H.R.2116 - Creating a Respectful and Open World for Natural Hair Act of 2022",
+                "physical_page": 8,
+                "native_line": 19
+              }
+            ],
+            "ordinal": 4,
+            "is_scored": true,
+            "grid_header_text": "HR 2116",
+            "grid_ordinal": 4,
+            "grid_position_text": "Yea",
+            "weight_text": "20%"
+          },
+          "evidence": {
+            "source_label": "pdf-content",
+            "physical_page": 8,
+            "source_ordinal": 3
+          }
+        },
+        {
+          "chamber": "House",
+          "record": {
+            "title_text": "H.R.2471 - Violence Against Women Reauthorization Act of 2022*",
+            "source_citations_text": [
+              "H.R.2471",
+              "HR 2771",
+              "*Consolidated Appropriations Act, 2022"
+            ],
+            "description_text": "H.R.2471 - Violence Against Women Reauthorization Act of 2022*\nSigned by President, Became Law (03/15/2022)\nYea: 249\nNay: 180\nPresent: 0\nNot Voting: 4",
+            "publisher_position_text": "In Favor",
+            "item_date_text": "03/15/2022",
+            "roll_number_text": null,
+            "outcome_text": "Signed by President, Became Law (03/15/2022)\nYea: 249\nNay: 180\nPresent: 0\nNot Voting: 4",
+            "notes_text": "*Consolidated Appropriations Act, 2022",
+            "native_source_lines": [
+              {
+                "text": "H.R.2471 - Violence Against Women Reauthorization Act of 2022*",
+                "physical_page": 8,
+                "native_line": 35
+              }
+            ],
+            "ordinal": 5,
+            "is_scored": true,
+            "grid_header_text": "HR 2771",
+            "grid_ordinal": 5,
+            "grid_position_text": "Yea",
+            "weight_text": "20%"
+          },
+          "evidence": {
+            "source_label": "pdf-content",
+            "physical_page": 8,
+            "source_ordinal": 4
+          }
+        },
+        {
+          "chamber": "Senate",
+          "record": {
+            "title_text": "H.R.2617 - Consolidated Appropriations Act, 2023 - Pregnant Workers Fairness Act",
+            "source_citations_text": [
+              "H.R.2617"
+            ],
+            "description_text": "H.R.2617 - Consolidated Appropriations Act, 2023 - Pregnant Workers Fairness Act\nSigned by President, Became Law (12/29/2022) Yea: 68 Nay: 29 Not Voting: 3",
+            "publisher_position_text": "Federally Employed Women In Favor",
+            "item_date_text": "12/29/2022",
+            "roll_number_text": null,
+            "outcome_text": "Signed by President, Became Law (12/29/2022) Yea: 68 Nay: 29 Not Voting: 3",
+            "notes_text": "",
+            "native_source_lines": [
+              {
+                "text": "H.R.2617 - Consolidated Appropriations Act, 2023 - Pregnant Workers Fairness Act",
+                "physical_page": 26,
+                "native_line": 4
+              }
+            ],
+            "ordinal": 1,
+            "is_scored": true,
+            "grid_header_text": "HR 2617",
+            "grid_ordinal": 3,
+            "grid_position_text": "Yea",
+            "weight_text": "33%"
+          },
+          "evidence": {
+            "source_label": "pdf-content",
+            "physical_page": 26,
+            "source_ordinal": 0
+          }
+        },
+        {
+          "chamber": "Senate",
+          "record": {
+            "title_text": "S.4524 - Speak Out Act",
+            "source_citations_text": [
+              "S.4524"
+            ],
+            "description_text": "S.4524 - Speak Out Act\nSigned by President, Became Law (12/07/2022) Yea: Unanimous",
+            "publisher_position_text": "Federally Employed Women In Favor",
+            "item_date_text": "12/07/2022",
+            "roll_number_text": null,
+            "outcome_text": "Signed by President, Became Law (12/07/2022) Yea: Unanimous",
+            "notes_text": "",
+            "native_source_lines": [
+              {
+                "text": "S.4524 - Speak Out Act",
+                "physical_page": 26,
+                "native_line": 30
+              }
+            ],
+            "ordinal": 2,
+            "is_scored": true,
+            "grid_header_text": "S 4524",
+            "grid_ordinal": 2,
+            "grid_position_text": "Yea",
+            "weight_text": "33%"
+          },
+          "evidence": {
+            "source_label": "pdf-content",
+            "physical_page": 26,
+            "source_ordinal": 1
+          }
+        },
+        {
+          "chamber": "Senate",
+          "record": {
+            "title_text": "H.R.2471 - Consolidated Appropriations Act, 2022 - Violence Against Women Reauthorization Act of 2022",
+            "source_citations_text": [
+              "H.R.2471"
+            ],
+            "description_text": "H.R.2471 - Consolidated Appropriations Act, 2022 - Violence Against Women Reauthorization Act of 2022\nSigned by President, Became Law (05/15/2022) Yea: 68 Nay: 31 Not Voting: 1",
+            "publisher_position_text": "Federally Employed Women In Favor",
+            "item_date_text": "05/15/2022",
+            "roll_number_text": null,
+            "outcome_text": "Signed by President, Became Law (05/15/2022) Yea: 68 Nay: 31 Not Voting: 1",
+            "notes_text": "",
+            "native_source_lines": [
+              {
+                "text": "H.R.2471 - Consolidated Appropriations Act, 2022 - Violence Against Women",
+                "physical_page": 27,
+                "native_line": 2
+              }
+            ],
+            "ordinal": 3,
+            "is_scored": true,
+            "grid_header_text": "HR 2471",
+            "grid_ordinal": 1,
+            "grid_position_text": "Yea",
+            "weight_text": "33%"
+          },
+          "evidence": {
+            "source_label": "pdf-content",
+            "physical_page": 27,
+            "source_ordinal": 2
+          }
+        },
+        {
+          "chamber": null,
+          "record": {
+            "title_text": "Federal Workforce Protections. Introduced by, Rep. Gerald Connolly",
+            "source_citations_text": [],
+            "description_text": "Federal Workforce Protections. Introduced by, Rep. Gerald Connolly\nPassed by the Yeas and Nays: 225 - 204",
+            "publisher_position_text": null,
+            "item_date_text": null,
+            "roll_number_text": null,
+            "outcome_text": "Passed by the Yeas and Nays: 225 - 204",
+            "notes_text": "",
+            "native_source_lines": [
+              {
+                "text": "Federal Workforce Protections. Introduced by, Rep. Gerald Connolly",
+                "physical_page": 36,
+                "native_line": 4
+              }
+            ],
+            "ordinal": 1,
+            "is_scored": false,
+            "grid_header_text": null,
+            "grid_ordinal": null,
+            "grid_position_text": null,
+            "weight_text": null
+          },
+          "evidence": {
+            "source_label": "pdf-content",
+            "physical_page": 36,
+            "source_ordinal": 0
+          }
+        },
+        {
+          "chamber": null,
+          "record": {
+            "title_text": "Equal Rights Amendment. Introduced by, Rep. Jackie Spier",
+            "source_citations_text": [
+              "H.J Res. 17",
+              "House Joint Resolution 208"
+            ],
+            "description_text": "Equal Rights Amendment. Introduced by, Rep. Jackie Spier\nPassed by the Yeas and Nays 222-204",
+            "publisher_position_text": null,
+            "item_date_text": null,
+            "roll_number_text": null,
+            "outcome_text": "Passed by the Yeas and Nays 222-204",
+            "notes_text": "",
+            "native_source_lines": [
+              {
+                "text": "Equal Rights Amendment. Introduced by, Rep. Jackie Spier",
+                "physical_page": 36,
+                "native_line": 18
+              }
+            ],
+            "ordinal": 2,
+            "is_scored": false,
+            "grid_header_text": null,
+            "grid_ordinal": null,
+            "grid_position_text": null,
+            "weight_text": null
+          },
+          "evidence": {
+            "source_label": "pdf-content",
+            "physical_page": 36,
+            "source_ordinal": 1
+          }
+        },
+        {
+          "chamber": null,
+          "record": {
+            "title_text": "Employment Benefits. Introduced by Rep. Rosa DeLauro",
+            "source_citations_text": [
+              "H.R. 7"
+            ],
+            "description_text": "Employment Benefits. Introduced by Rep. Rosa DeLauro\nPassed by the Yeas and Nays: 217 - 210",
+            "publisher_position_text": null,
+            "item_date_text": null,
+            "roll_number_text": null,
+            "outcome_text": "Passed by the Yeas and Nays: 217 - 210",
+            "notes_text": "",
+            "native_source_lines": [
+              {
+                "text": "Employment Benefits. Introduced by Rep. Rosa DeLauro",
+                "physical_page": 36,
+                "native_line": 27
+              }
+            ],
+            "ordinal": 3,
+            "is_scored": false,
+            "grid_header_text": null,
+            "grid_ordinal": null,
+            "grid_position_text": null,
+            "weight_text": null
+          },
+          "evidence": {
+            "source_label": "pdf-content",
+            "physical_page": 36,
+            "source_ordinal": 2
+          }
+        }
+      ],
+      "context": [
+        {
+          "record": {
+            "group_title_text": "Co-Chairs",
+            "role_text": "Co-Chair",
+            "chamber_text": null,
+            "member_name_text": "Madeleine Dean",
+            "party_text": "D",
+            "state_text": "PA",
+            "district_text": null,
+            "served_since_text": null,
+            "related_person_text": null,
+            "event_text": null,
+            "source_literal_text": "Madeleine Dean (D-PA)"
+          },
+          "evidence": {
+            "source_label": "pdf-content",
+            "physical_pages": [
+              5,
+              6
+            ],
+            "source_ordinal": 0,
+            "scope": "honorable-mentions"
+          }
+        },
+        {
+          "record": {
+            "group_title_text": "Incumbents Retiring from Public Office",
+            "role_text": null,
+            "chamber_text": "House of Representatives",
+            "member_name_text": "Bernice Johnson, Eddie",
+            "party_text": "D",
+            "state_text": "TX",
+            "district_text": null,
+            "served_since_text": "1993",
+            "related_person_text": null,
+            "event_text": "Retiring from Public Office",
+            "source_literal_text": "Bernice Johnson, Eddie (D) TX 1993"
+          },
+          "evidence": {
+            "source_label": "pdf-content",
+            "physical_pages": [
+              33,
+              34,
+              35
+            ],
+            "source_ordinal": 0,
+            "scope": "farewells"
+          }
+        }
+      ],
+      "methodology": [
+        {
+          "record": {
+            "methodology_text": "Five (5) Bills Scored - Each vote aligned in favor with FEW is rewarded 20% of the total score",
+            "scope_text": "House"
+          },
+          "evidence": {
+            "source_label": "pdf-content",
+            "physical_page": 9
+          }
+        },
+        {
+          "record": {
+            "methodology_text": "Three (3) Bills Scored - Each vote aligned in favor with FEW is rewarded 33% of the total score",
+            "scope_text": "Senate"
+          },
+          "evidence": {
+            "source_label": "pdf-content",
+            "physical_page": 27
+          }
+        },
+        {
+          "record": {
+            "methodology_text": "While this voting record is an important tool in monitoring the actions of Congress, it is important to recognize that it is not the sole reflection of a legislator’s record. Furthermore, it is neither an endorsement nor a condemnation of any Member of Congress.",
+            "scope_text": "Publisher qualification"
+          },
+          "evidence": {
+            "source_label": "pdf-content",
+            "physical_page": 4
+          }
+        },
+        {
+          "record": {
+            "methodology_text": "Note: Blank spaces = Absent Member",
+            "scope_text": "House"
+          },
+          "evidence": {
+            "source_label": "pdf-content",
+            "physical_page": 7
+          }
+        },
+        {
+          "record": {
+            "methodology_text": "Honorable mentions are source recognition, without a numeric bonus.",
+            "scope_text": "honorable-mentions"
+          },
+          "evidence": {
+            "source_label": "pdf-content",
+            "physical_page": 5
+          }
+        }
+      ],
+      "metadata": {
+        "title_text": "117th Congress – Second Session Federally Employed Women Voting Record Scorecard",
+        "publication_date_text": "December 2022",
+        "period_statements": [
+          "117th Congress – Second Session",
+          "The One Hundred Seventeenth United States Second Congressional Session convened in Washington, D.C., on January 3, 2021, during the final weeks of Donald Trump's presidency and the first two years of Joe Biden's presidency. The Second Session will end on January 3, 2023."
+        ],
+        "methodology_statements": [
+          "While this voting record is an important tool in monitoring the actions of Congress, it is important to recognize that it is not the sole reflection of a legislator’s record. Furthermore, it is neither an endorsement nor a condemnation of any Member of Congress."
+        ],
+        "context_statements": [
+          "FEW is a private, non-profit organization founded in 1968 shortly after the issue of Executive Order 11375, which added sex-discrimination to the list of prohibited discrimination within the Federal Government. The early organizers of FEW marked the important milestone by ensuring there would always be an organization dedicated to promoting equality for women and addressing concerns of women in the Federal workforce.",
+          "As a private organization, FEW works as an advocacy group working to improve the status of women employed by the Federal government. FEW has a National governing board, a regional governing board and local chapters all around the world. FEW strives to end sex and gender discrimination, to encourage diversity for inclusion and equity in the workplace, and for the advancement and professional growth of women in federal service."
+        ]
+      }
+    }
+  }
+}
