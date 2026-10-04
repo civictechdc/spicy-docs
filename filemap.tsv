@@ -436,6 +436,7 @@ src/spicy_docs/sources/gao/listing.py	What GAO's listing readers share: teaser t
 src/spicy_docs/sources/gao/major_rule_reports.py	GAO's Congressional Review Act listing, Reports on Major Rules: its major-rule reports from FY2001 on, and before.	src
 src/spicy_docs/sources/gao/month_in_review.py	GAO's Month in Review and Annual Index: the publisher's own list of the products it issued, by month and year.	src
 src/spicy_docs/sources/gao/native.py	Exact GAO product-page evidence for one source-native release.	src
+src/spicy_docs/sources/gao/product_details.py	What a GAO product page states beyond its topic: recommendation and matter counts, page count, subject terms.	src
 src/spicy_docs/sources/gao/product_metadata.py	Metadata from an already-qualified GAO product page, without widening the raw profile.	src
 src/spicy_docs/sources/gao/profile.py	GAO product-page acquisition profile.	src
 src/spicy_docs/sources/gao/recommendations.py	GAO's open-recommendations export: every recommendation GAO lists as open, in one CSV, read strictly.	src
@@ -768,6 +769,7 @@ tests/test_gao_decisions.py	GAO's outcome for a decision, read from its listing 
 tests/test_gao_files.py	GAO report files are selected by product ID and proved by their own bytes.	test
 tests/test_gao_major_rule_reports.py	GAO's Congressional Review Act "Reports on Major Rules" listing is read, walked, re-read and merged once.	test
 tests/test_gao_month_in_review.py	GAO's Month in Review and Annual Index pages are read, walked and re-read as the publisher's own product listing.	test
+tests/test_gao_product_details.py	A product page's recommendation and matter counts, page count, topics and subject terms, read from retained pages.	test
 tests/test_gao_product_metadata.py	Qualified source heading/date reading does not infer days or accept wrong identities.	test
 tests/test_gao_product_pages_source_native.py	GAO product pages remain exact source evidence, not inferred topic tags.	test
 tests/test_gao_recommendations.py	GAO's open-recommendations export is read strictly, keyed on the number GAO states, and retained with a receipt.	test
