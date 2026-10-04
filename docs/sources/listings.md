@@ -631,7 +631,9 @@ importer changes, are in
   (`Agency: Rule`, with no "Federal Agency Major Rule Report" label), the
   product number and GAO's issue date ("Published"). Not the release date, the
   topics, the agency as a field, the RIN or the Federal Register citation.
-  Those last are in each report's letter on its product page, as prose.
+  Those last are in each report's letter on its product page, as prose, which
+  [`major_rule_letters.py`](../../src/spicy_docs/sources/gao/major_rule_letters.py)
+  reads ([GAO product pages](gao.md#read-a-major-rule-reports-letter-agency-rins-and-federal-register-citation)).
   GAO's issue date is kept as printed: B-338665 reads "Aug 26, 2027".
 - **The number decides what a listed page is.** The tail of the listing holds
   GAO products that are not major-rule reports and two legal opinions, so:
@@ -642,9 +644,10 @@ importer changes, are in
     B-numbered reports from April 2017 are its products already, and the two
     before (B-286338, 2000, and B-287557, 2001) are opinions on whether an
     agency action is a rule.
-  - Any other number (`AIMD-`, `GGD-`) or none is kept apart, named:
-    reviews of federally chartered corporations' audits and a report about
-    major rules.
+  - Any other number (`AIMD-`, `GGD-`) is an ordinary GAO product with no
+    label (owner ruling 2026-10-04): reviews of federally chartered
+    corporations' audits, two 1996 control reviews and a report about major
+    rules. A page with no number would stay apart; none is listed.
 - **One row per report, the Month in Review's first.** A report is keyed on
   the product page it links, as the Month in Review keys it.
   `merge_with_month_in_review` returns GAO's products once each:
@@ -655,7 +658,9 @@ importer changes, are in
     states for a major-rule report. The two must agree on the number, or the
     merge refuses.
   - A report only this listing states becomes a Federal Agency Major Rule
-    Report product, titled as listed and dated by its issue date.
+    Report product, titled as listed and dated by its issue date. A numbered
+    other page only it states becomes a product the same way but with no
+    label, so its title is the heading as listed.
 - **A walk that shifts.** At 420 seconds a page the walk takes about 43 hours,
   and GAO adds a report every few days. A new report enters at the top and
   pushes every teaser down a place, so the walk reads a page's last teaser again
@@ -687,13 +692,13 @@ on [complete retained pages](../../tests/fixtures/listings/gao-major-rules/READM
 (`GAO-` and `OGC-`), 956 B-numbered and 12 other. By GAO's issue date, the
 years only this listing reaches:
 
-| Issued | Reports | Left apart |
+| Issued | Reports | Other products, and pages left apart |
 | --- | ---: | --- |
 | 1995-1997 | 0 | 3 other (GGD-95-116R, AIMD-96-31R, AIMD-96-32R) |
 | 1998 | 1 (OGC-99-12) | 1 other (GGD-98-102R, a report about major rules) |
 | 1999 | 0 | 3 other (audit reviews) |
-| 2000 | 12 (from GAO-01-193R, Nov 27) | 5 other (audit reviews), 1 B-numbered (B-286338) |
-| 2001 | 73 | 1 B-numbered (B-287557) |
+| 2000 | 12 (from GAO-01-193R, Nov 27) | 5 other (audit reviews); B-286338 left apart |
+| 2001 | 73 | B-287557 left apart |
 | 2002 | 51 | |
 | 2003 | 51 | |
 | 2004 | 61 | |
@@ -705,6 +710,13 @@ years only this listing reaches:
 From 2009 on, every page it lists is in the Month in Review walk of 2026-09-28
 too, but for seven B-numbered reports issued from 2026-08-31, after that
 walk's last month.
+
+The reports of April 1996 to November 2000 (`OGC-96-9` to `OGC-01-13`) are
+not on this listing, but GAO publishes their product pages: the CRA rules
+database's record of each major rule links its report (`/fedrules/118411`
+links `/products/ogc-01-7`), and GAO's own index of them survives in the
+Internet Archive. No reader reads them yet; what each route would take is in
+[decisions](../decisions.md#gaos-major-rule-reports-before-2009-come-from-its-congressional-review-act-listing).
 
 ## Use the routes
 

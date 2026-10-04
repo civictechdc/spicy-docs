@@ -50,6 +50,15 @@ transport turns any `401`/`403` into `CredentialRefusedError`, aborts, and
 retains no bytes. Record it as a refusal that ended the operation. It is never
 a zero, an absence, or a reason to try another spelling.
 
+Older products' files are not served here. On 2026-10-04 the file host
+answered `403` for the PDFs that the product pages of GAO-01-364R, OGC-99-12
+and GAO-09-313R link (`/assets/gao-01-364r.pdf` and the like), and `200` for
+the numbered asset path that B-336972's page links
+(`/assets/880/874605.pdf`); receipt
+`corpora/fork-execution-2026-09-21/gao-cra-major-rules/letters-2026-10-04/route-probe/`.
+The major-rule letter reader's PDF fallback therefore fetched each page's
+stated Full Report path from `www.gao.gov` through Zyte.
+
 `404` and `410` raise `GaoReportFileUnavailableError` with the capture
 attached, as elsewhere in SpicyDocs. This host was not observed answering
 either.
