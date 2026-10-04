@@ -72,6 +72,8 @@ ADAPTER_PUBLISHERS = {
         "us_chamber_2019",
         "network",
         "nrf",
+        "goa",
+        "planned_parenthood",
     )
 }
 ADAPTERS = tuple(ADAPTER_PUBLISHERS)
