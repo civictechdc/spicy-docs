@@ -73,6 +73,7 @@ docs/sources/regulations-gov-api.md	Regulations.gov through the official API	doc
 docs/sources/regulations-gov.md	Regulations.gov through Mirrulations	doc
 docs/sources/scorecards-aauw.md	AAUW Action Fund	doc
 docs/sources/scorecards-acec.md	ACEC congressional scorecards	doc
+docs/sources/scorecards-aclu.md	ACLU congressional scorecards	doc
 docs/sources/scorecards-ada.md	Americans for Democratic Action	doc
 docs/sources/scorecards-afscme.md	AFSCME legislative scorecard reader	doc
 docs/sources/scorecards-american-energy-alliance.md	American Energy Alliance scorecard	doc
@@ -85,6 +86,7 @@ docs/sources/scorecards-cpac-current.md	CPAC current congressional ratings	doc
 docs/sources/scorecards-cpac-pdf-2023.md	CPAC 2023 congressional PDF	doc
 docs/sources/scorecards-cpac.md	CPAC legacy congressional scorecards	doc
 docs/sources/scorecards-ffrf-action.md	FFRF Action Fund congressional scorecards	doc
+docs/sources/scorecards-first-focus.md	First Focus Campaign for Children federal scorecards	doc
 docs/sources/scorecards-foreign-policy-america.md	Foreign Policy for America	doc
 docs/sources/scorecards-frc-action-pdf.md	FRC Action named PDF scorecards	doc
 docs/sources/scorecards-frc-action.md	FRC Action congressional scorecards	doc
@@ -93,7 +95,9 @@ docs/sources/scorecards-hrc.md	HRC congressional scorecard	doc
 docs/sources/scorecards-humane.md	Humane World Action Fund scorecard	doc
 docs/sources/scorecards-leadership-conference.md	The Leadership Conference on Civil and Human Rights	doc
 docs/sources/scorecards-naacp.md	NAACP	doc
+docs/sources/scorecards-national-parks-action-api-details.md	National Parks Action Fund native API details	doc
 docs/sources/scorecards-national-parks-action-api.md	National Parks Action Fund native API catalogue	doc
+docs/sources/scorecards-national-parks-action-pdf-2020.md	National Parks Action Fund 2020 PDF	doc
 docs/sources/scorecards-national-parks-action.md	National Parks Action Fund scorecards	doc
 docs/sources/scorecards-nfib-pdf.md	NFIB named federal PDF editions	doc
 docs/sources/scorecards-nfib.md	NFIB federal scorecards	doc
@@ -428,6 +432,7 @@ src/spicy_docs/sources/sam_extract.py	SAM.gov bulk entity extracts: trigger, pol
 src/spicy_docs/sources/scorecards/__init__.py	Publisher-specific third-party congressional scorecard readers.	src
 src/spicy_docs/sources/scorecards/aauw.py	AAUW Action Fund's complete 118th voting record, including prior-Congress scores.	src
 src/spicy_docs/sources/scorecards/acec.py	ACEC's complete source-defined 116th Congress four-document scorecard.	src
+src/spicy_docs/sources/scorecards/aclu.py	ACLU's original federal scorecard HTML bootstrap and publisher display rules.	src
 src/spicy_docs/sources/scorecards/ada.py	Americans for Democratic Action's complete source-defined 2023 voting record.	src
 src/spicy_docs/sources/scorecards/afl_cio.py	AFL-CIO's official 2025 workbooks and publisher item pages.	src
 src/spicy_docs/sources/scorecards/afp.py	Americans for Prosperity's current federal scorecard; original public API literals.	src
@@ -445,6 +450,7 @@ src/spicy_docs/sources/scorecards/cpac_current.py	CPAC's public Wix CMS congress
 src/spicy_docs/sources/scorecards/cpac_pdf_2023.py	CPAC's complete 2023 congressional PDF from pinned reviewed semantic facts.	src
 src/spicy_docs/sources/scorecards/end_citizens_united.py	End Citizens United's complete 2026 federal HTML grade lists.	src
 src/spicy_docs/sources/scorecards/ffrf_action.py	FFRF Action Fund's native public Quorum scores, item cells and chamber methods.	src
+src/spicy_docs/sources/scorecards/first_focus.py	First Focus's published federal tier cohorts and disclosed scoring entries.	src
 src/spicy_docs/sources/scorecards/foreign_policy_america.py	Foreign Policy for America's issue-based 118th scorecard, including composites.	src
 src/spicy_docs/sources/scorecards/frc_action.py	FRC Action's publisher-linked public Quorum grids and literal vote narratives.	src
 src/spicy_docs/sources/scorecards/frc_action_pdf.py	FRC Action named congressional PDFs, from reviewed semantic source facts.	src
@@ -459,6 +465,8 @@ src/spicy_docs/sources/scorecards/leadership_conference.py	Leadership Conference
 src/spicy_docs/sources/scorecards/naacp.py	NAACP's qualified 115th final ratings/items rendition; action grid remains pending.	src
 src/spicy_docs/sources/scorecards/national_parks_action.py	National Parks Action Fund's complete historical 2024 PDF scorecard rendition.	src
 src/spicy_docs/sources/scorecards/national_parks_action_api.py	Publisher-native Parks API periods, current directory context and exact action occurrences.	src
+src/spicy_docs/sources/scorecards/national_parks_action_api_details.py	Complete publisher-native Parks API detail arrays, including sponsorship and neutral actions.	src
+src/spicy_docs/sources/scorecards/national_parks_action_pdf_2020.py	Original Parks 2020 historical PDF, including distinct eligibility colors and doubled votes.	src
 src/spicy_docs/sources/scorecards/nea.py	NEA's published 119th Congress (2025) grades and disclosed scored-vote list.	src
 src/spicy_docs/sources/scorecards/nfib.py	NFIB's original publisher-linked live federal Quorum JSON and CSV scorecards.	src
 src/spicy_docs/sources/scorecards/nfib_pdf.py	NFIB's named federal PDF editions, from reviewed original semantic facts.	src
@@ -741,6 +749,7 @@ tests/test_sam_extract.py	Hermetic tests for the SAM.gov bulk-extract path (no n
 tests/test_scaling.py	The scaling helper itself: a linear reader passes, a quadratic one fails, a runaway one is stopped after two overruns…	test
 tests/test_scorecards_aauw.py	AAUW's reviewed report requires complete member pages and source scoring shapes.	test
 tests/test_scorecards_acec.py	Mixed native actions, repeated surname occurrences and four-source completeness.	test
+tests/test_scorecards_aclu.py	Synthetic source fixtures exercise ACLU fidelity, completeness and refusal boundaries.	test
 tests/test_scorecards_ada.py	Literal blank/zero-score rows, exact rolls and source nomination references.	test
 tests/test_scorecards_adapters.py	Synthetic publisher layouts prove refusal and identity behavior, not live coverage.	test
 tests/test_scorecards_afp.py	Synthetic plugin responses; live publisher bodies remain in the private corpus.	test
@@ -757,6 +766,7 @@ tests/test_scorecards_cpac.py	Synthetic anonymous GraphQL responses; publisher b
 tests/test_scorecards_cpac_current.py	Synthetic public CMS responses; publisher bytes and visitor tokens stay private.	test
 tests/test_scorecards_cpac_pdf_2023.py	Synthetic immutable PDF facts; original publisher/model bytes stay private.	test
 tests/test_scorecards_end_citizens_united.py	Synthetic source-shape and completeness checks for ECU's original HTML lists.	test
+tests/test_scorecards_first_focus.py	Synthetic tier renditions exercise literal source shapes and complete-scope refusal.	test
 tests/test_scorecards_foreign_policy_america.py	Complete issue groups, independent historical scores, and source exclusions.	test
 tests/test_scorecards_frc_action_pdf.py	Synthetic named editions exercise fidelity, source boundaries and complete grids.	test
 tests/test_scorecards_frc_ffrf.py	Synthetic publisher grids check attribution, incomplete reads and native scoring shapes.	test
@@ -769,6 +779,8 @@ tests/test_scorecards_leadership_conference.py	Published scores and roll descrip
 tests/test_scorecards_naacp.py	Named rendition completeness, independent grades and scanned-source limitations.	test
 tests/test_scorecards_national_parks_action.py	Historical PDF roster, independent percent/grade and literal publisher color semantics.	test
 tests/test_scorecards_national_parks_action_api.py	Native API periods and numbers, current directory identity and scoped catalogue completeness.	test
+tests/test_scorecards_national_parks_action_api_details.py	Native detail arrays retain sponsorship, placeholder dates and neutral actions without score inference.	test
+tests/test_scorecards_national_parks_action_pdf_2020.py	Historical source roster, distinct eligibility colors, source double weights and original nominations.	test
 tests/test_scorecards_nfib.py	Synthetic public sheets verify NFIB's source-specific semantics and refusals.	test
 tests/test_scorecards_nfib_pdf.py	Synthetic PDF facts exercise source periods, literal glyphs and snapshot refusal.	test
 tests/test_scorecards_norml.py	Synthetic current-guide fixtures verify source boundaries and refusal semantics.	test
