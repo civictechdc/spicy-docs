@@ -428,3 +428,28 @@ def test_an_id_gao_serves_is_a_product_id_and_builds_gaos_own_url(value, url):
     # The sealed raw-page schema states the same grammar, so an admitted id's record validates.
     assert GAO_PRODUCT_PAGE_SCHEMA["properties"]["productId"]["pattern"] == PRODUCT_ID_PATTERN
     assert GAO_PRODUCT_PAGE_SCHEMA["$id"].endswith(":1.3")
+
+
+@pytest.mark.parametrize("product_id", ["14508,-14803", CIO_SP4, "aimd-10.1.22"])
+def test_encoded_product_identity_survives_acquisition_and_profile_replay(product_id):
+    from spicy_docs.sources.gao.profile import GAO_PRODUCT_PAGE_PROFILE
+
+    url = gao.gao_product_url(product_id)
+    body = _html(canonical_url=url)
+    page = next(
+        iter_gao_product_pages(
+            lambda requested: ZyteHttpResponse(requested, requested, 200, "text/html", body),
+            query_scope={"productIds": [product_id]},
+        )
+    )
+    window = GAO_PRODUCT_PAGE_PROFILE.page_window(page.request_key)
+    response = parse_gao_product_page_response(page.response_bytes)
+    assert window.product_id == product_id
+    assert response["results"][0]["productId"] == product_id
+    assert gao_product_records_included(response, query_scope={"productIds": [product_id]}, page_window=window)
+
+
+@pytest.mark.parametrize("segment", ["14508,-14803", "14508%2c-14803", "%31%34%35%30%38", "a%2Fb", "a%252Cb", "%FF"])
+def test_noncanonical_encoded_product_requests_are_refused(segment):
+    with pytest.raises(GaoProductSourceError):
+        gao.parse_gao_product_request("https://www.gao.gov/products/" + segment)

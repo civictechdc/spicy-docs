@@ -24,7 +24,7 @@ from html.parser import HTMLParser
 from io import BytesIO
 from itertools import pairwise
 from typing import Any, Final, cast
-from urllib.parse import quote, urlsplit
+from urllib.parse import quote, unquote, urlsplit
 from zipfile import ZIP_DEFLATED, BadZipFile, ZipFile
 
 from rulespec_artifacts import (
@@ -204,7 +204,7 @@ def parse_gao_product_request(value: str) -> GaoProductWindow:
         or parsed.password is not None
     ):
         raise GaoProductSourceError("GAO product request URL is invalid")
-    product_id = gao_product_id(path[2])
+    product_id = gao_product_id(unquote(path[2]))
     if gao_product_url(product_id) != value:
         raise GaoProductSourceError("GAO product request URL is not canonical")
     return GaoProductWindow(product_id=product_id)
