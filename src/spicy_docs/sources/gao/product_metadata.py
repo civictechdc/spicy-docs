@@ -106,13 +106,31 @@ def product_page_metadata(raw: bytes, product_id: str) -> GaoTargetMetadata:
         raise ValueError("Retained GAO page names a different product")
     with ZipFile(BytesIO(raw)) as archive:
         body = archive.read("product.html")
-    fields = _PageMetadata()
-    fields.feed(body.decode("utf-8"))
-    fields.close()
+    fields = _read_page(body)
     if len(fields.titles) != 1 or not (title := " ".join("".join(fields.titles[0]).split())):
         raise ValueError("GAO product page must state exactly one nonempty heading")
     day = publication_date("".join(fields.dates), product_id)
     product_url = parsed["results"][0]["canonicalUrl"]
+    return GaoTargetMetadata(product_id, title, product_url, REPORT_FILE_ROOT + _full_report(fields, product_url), day)
+
+
+def full_report_path(body: bytes, product_url: str) -> str:
+    """The asset path of the one link a product page's full-reports group labels Full Report (``/assets/...pdf``).
+
+    For a page that prints its report only as that PDF: the major-rule letter reader reads such a report's letter
+    from it (``major_rule_letters.read_pdf_letter``). Refuses a page linking none, or two different files.
+    """
+    return _full_report(_read_page(body), product_url)
+
+
+def _read_page(body: bytes) -> _PageMetadata:
+    fields = _PageMetadata()
+    fields.feed(body.decode("utf-8"))
+    fields.close()
+    return fields
+
+
+def _full_report(fields: _PageMetadata, product_url: str) -> str:
     paths = {
         _asset_path(product_url, href)
         for href, label in fields.report_links
@@ -120,7 +138,7 @@ def product_page_metadata(raw: bytes, product_id: str) -> GaoTargetMetadata:
     }
     if len(paths) != 1:
         raise ValueError(f"GAO product page must link exactly one {FULL_REPORT_LABEL} PDF, not {len(paths)}")
-    return GaoTargetMetadata(product_id, title, product_url, REPORT_FILE_ROOT + paths.pop(), day)
+    return paths.pop()
 
 
 def _asset_path(product_url: str, href: str) -> str:

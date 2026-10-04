@@ -53,6 +53,42 @@ read, and a File list lacking a number the listing named (`listed`), with the
 reason on the error. Over the 2026-10-03 capture of every decision page, see
 [decisions](../decisions.md#round-6-gao-cut-lists) for what it reads and refuses.
 
+## Read a major-rule report's letter: agency, RINs and Federal Register citation
+
+GAO's major-rule listing ([listings](listings.md#gaos-congressional-review-act-listing-reports-on-major-rules))
+states no agency field, RIN or Federal Register citation; each report's letter
+states all three in its opening paragraph ("Pursuant to section 801(a)(2)(A) of
+title 5 ... promulgated by the X, entitled "..." (RIN: ...). ... It was
+published in the Federal Register ... 66 Fed. Reg. 6976.").
+[`major_rule_letters.py`](../../src/spicy_docs/sources/gao/major_rule_letters.py)
+reads them:
+
+- `read_page_letter(body, product_id=..., product_number=...)` reads the letter
+  the product page prints under View Decision (`decision_pages.decision_paragraphs`,
+  where a lone `<br>` continues a paragraph). It returns None for a page that
+  prints no such block; that page's letter is in its Full Report PDF
+  (`product_metadata.full_report_path`), which `read_pdf_letter(pdf, product_id=...,
+  product_number=...)` reads through the shared PDF text derivation.
+- Only the opening is read, and the paragraph after it for the publication
+  sentence. The agency is the words between "promulgated by" and "entitled";
+  the RINs are what the shared `rin` rule reads in the parenthesis holding the
+  opening's `RIN` label; the citation is the first the shared
+  `federal_register_cite` rule reads after "published in the Federal Register"
+  (`{volume}-{page}`).
+- Every value keeps its span in the letter text (and its PDF page), and the
+  letter keeps that text and its digest. A field the opening does not state in
+  that form is empty with a status (`not-stated`, `unreadable`,
+  `not-published`, `no-publication-statement`, ...), never guessed: GAO's typo
+  `7100-AF 45` is `unreadable`, a docket where the RIN would be is `not-stated`.
+- A page that is not the product's refuses, and so does a letter whose heading
+  states another report's number: on 2026-10-04 b-330560's page printed
+  B-330546's letter. The listed number is therefore required.
+
+Hosts record `LETTER_RULE` (`gao-major-rule-letter/1`) beside the values. What
+the reader read over every listed report's page, its hand-checked samples and
+its cross-check against the Federal Register and the Unified Agenda are in
+[decisions](../decisions.md#gaos-major-rule-reports-before-2009-come-from-its-congressional-review-act-listing).
+
 ## Read a product page's counts, page count and subject terms
 
 `gao_reports` takes recommendation and matter counts, a page count and subject
@@ -181,12 +217,13 @@ pages link numbered asset paths (`/assets/890/882727.pdf`) instead.
 Owners: [`native.py`](../../src/spicy_docs/sources/gao/native.py) for capture/parsing,
 [`profile.py`](../../src/spicy_docs/sources/gao/profile.py) for composition,
 [`product_details.py`](../../src/spicy_docs/sources/gao/product_details.py) for a page's counts, page count and
-subject terms, and [`zyte.py`](../../src/spicy_docs/sources/zyte.py) for transport, with
+subject terms, [`major_rule_letters.py`](../../src/spicy_docs/sources/gao/major_rule_letters.py) for a major-rule
+report's letter, and [`zyte.py`](../../src/spicy_docs/sources/zyte.py) for transport, with
 [`transport/zyte.py`](../../src/spicy_docs/transport/zyte.py) wrapping the same
 adapter for any acquirer that takes an injected `httpx` transport.
 
 ```sh
-uv run --frozen pytest -q tests/test_gao_product_pages_source_native.py tests/test_gao_source_native_cli.py tests/test_gao_refused_responses.py tests/test_gao_product_details.py tests/test_zyte_transport.py
+uv run --frozen pytest -q tests/test_gao_product_pages_source_native.py tests/test_gao_source_native_cli.py tests/test_gao_refused_responses.py tests/test_gao_product_details.py tests/test_gao_major_rule_letters.py tests/test_zyte_transport.py
 uv run --frozen python examples/offline_release.py
 ```
 

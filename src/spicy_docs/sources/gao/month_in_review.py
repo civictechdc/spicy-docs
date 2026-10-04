@@ -505,7 +505,9 @@ class GaoListedProduct:
 
     product_id: str
     product_number: str
-    label: str
+    #: The teaser's label; None only for a product another listing adds that names none (the major-rule listing's
+    #: AIMD- and GGD- pages, ``major_rule_reports.merge_with_month_in_review``). This listing always states one.
+    label: str | None
     heading: str
     published: str | None
     released: str | None
@@ -516,8 +518,9 @@ class GaoListedProduct:
 
     @property
     def title(self) -> str:
-        """GAO's title for the product, ``label: heading``, as its product page and feed spell it."""
-        return f"{self.label}: {self.heading}"
+        """GAO's title for the product, ``label: heading``, as its product page and feed spell it; the heading alone
+        where no label is stated."""
+        return self.heading if self.label is None else f"{self.label}: {self.heading}"
 
 
 @dataclass(frozen=True, slots=True)

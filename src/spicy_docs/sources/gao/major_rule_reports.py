@@ -77,7 +77,8 @@ REPORT: Final = "report"
 #: decision (B-286338 and B-287557, 2000-2001 opinions on whether an action is a rule). Not a product on this listing's word.
 B_NUMBERED: Final = "b-numbered"
 #: ``other``: another division's number (``AIMD-``, ``GGD-``) or none, a GAO product this listing shows that is no
-#: major-rule report (reviews of federally chartered corporations' audits, a report about major rules). Kept apart.
+#: major-rule report (reviews of federally chartered corporations' audits, a report about major rules). An ordinary
+#: product when numbered (owner ruling 2026-10-04), with no label; a page with no number stays apart.
 OTHER: Final = "other"
 KINDS: Final = (REPORT, B_NUMBERED, OTHER)
 _REPORT_PREFIXES: Final = ("GAO-", "OGC-")
@@ -434,8 +435,11 @@ def merge_with_month_in_review(
     release date). Its scope key joins the row's scopes. The two must agree on the product number, or it refuses.
 
     A report only this listing states becomes a product when its number makes it one (:data:`REPORT`), labelled
-    :data:`MAJOR_RULE_REPORT`, titled as listed and dated by its issue date. A B-numbered or other page only this
-    listing states adds nothing: the Month in Review's label decides a B-number.
+    :data:`MAJOR_RULE_REPORT`, titled as listed and dated by its issue date. A numbered :data:`OTHER` page (the
+    AIMD- and GGD- products of 1995-2000 in the listing's tail) becomes an ordinary product the same way but with no
+    label, since the listing names none and it is no major-rule report (owner ruling 2026-10-04); its title is the
+    heading as listed. A B-numbered page, or one with no number, adds nothing: the Month in Review's label decides a
+    B-number, and a page with no number has none to key.
     """
     by_id = {report.product_id: report for report in reports}
     merged: list[GaoListedProduct] = []
@@ -463,8 +467,8 @@ def merge_with_month_in_review(
     merged.extend(
         GaoListedProduct(
             report.product_id,
-            report.product_number or "",
-            MAJOR_RULE_REPORT,
+            report.product_number,
+            MAJOR_RULE_REPORT if report.kind == REPORT else None,
             report.title,
             report.published,
             None,
@@ -472,7 +476,7 @@ def merge_with_month_in_review(
             (SCOPE_KEY,),
         )
         for report in reports
-        if report.kind == REPORT and report.product_id not in seen
+        if report.kind != B_NUMBERED and report.product_number and report.product_id not in seen
     )
     return tuple(merged)
 

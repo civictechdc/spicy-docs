@@ -73,15 +73,23 @@ class GaoDecisionCaption:
 
 
 class _DecisionText(HTMLParser):
-    """The page's canonical links, and the decision block's text, one entry per line."""
+    """The page's canonical links, and the decision block's text, one entry per line and one per paragraph.
+
+    A paragraph is the lines a lone ``<br>`` divides, joined by a space: GAO's typists break a sentence with one
+    (gao-02-578r: "this is our report on<br>a major rule promulgated by"), and end a paragraph with a block element
+    or two ``<br>``s around an empty line.
+    """
 
     def __init__(self) -> None:
         super().__init__(convert_charrefs=True)
         self.canonicals: list[str] = []
         self.blocks = 0
         self.lines: list[str] = []
+        self.paragraphs: list[str] = []
         self._depth = 0
         self._parts: list[str] = []
+        #: The last line ended at a ``<br>``, with no empty line since: the next line continues its paragraph.
+        self._joins = False
 
     def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
         attributes = dict(attrs)
@@ -89,7 +97,7 @@ class _DecisionText(HTMLParser):
             self.canonicals.append(attributes.get("href") or "")
         if self._depth:
             if tag in _LINE_TAGS:
-                self._end_line()
+                self._end_line(tag)
             if tag == "div":
                 self._depth += 1
         elif tag == "div" and DECISION_BLOCK_CLASS in (attributes.get("class") or "").split():
@@ -100,7 +108,7 @@ class _DecisionText(HTMLParser):
         if not self._depth or tag in HTML_VOID_TAGS:
             return
         if tag in _LINE_TAGS:
-            self._end_line()
+            self._end_line(tag)
         if tag == "div":
             self._depth -= 1
 
@@ -108,11 +116,18 @@ class _DecisionText(HTMLParser):
         if self._depth:
             self._parts.append(data)
 
-    def _end_line(self) -> None:
+    def _end_line(self, tag: str) -> None:
         line = " ".join("".join(self._parts).split())
-        if line:
-            self.lines.append(line)
         self._parts = []
+        if not line:
+            self._joins = False
+            return
+        self.lines.append(line)
+        if self._joins and self.paragraphs:
+            self.paragraphs[-1] += " " + line
+        else:
+            self.paragraphs.append(line)
+        self._joins = tag == "br"
 
 
 def _caption(lines: list[str]) -> tuple[str, str] | None:
@@ -164,15 +179,8 @@ def _decided(value: str) -> str:
         raise GaoDecisionPageError("unreadable-date", f"Date {value!r} is not GAO's 'Month D, YYYY'") from error
 
 
-def read_decision_caption(body: bytes, *, product_id: str, listed: Iterable[str] = ()) -> GaoDecisionCaption | None:
-    """The numbers and date the page's decision caption states, or None where its decision text has no caption.
-
-    ``listed`` is what the listing kept of the decision's numbers; a File list lacking any of them refuses, since the
-    page would then not be the whole list. Refusals carry a ``reason``: ``not-this-page`` (the canonical link is
-    another page's), ``no-file-line``, ``no-date-line``, ``unreadable-file-line`` (a part that is no B-number),
-    ``unreadable-date`` and ``file-lacks-listed-number``.
-    """
-    product_id = gao_product_id(product_id)
+def _decision_text(body: bytes, product_id: str) -> _DecisionText | None:
+    """The parsed decision block, None where the page prints none; refuses another page's or two blocks."""
     text = decode_html_page(body, MAX_PAGE_BYTES, label=_LABEL, cap=MAX_PAGE_BYTES, error_type=GaoDecisionPageError)
     page = _DecisionText()
     feed_html(page, text, label=_LABEL, error_type=GaoDecisionPageError)
@@ -180,7 +188,30 @@ def read_decision_caption(body: bytes, *, product_id: str, listed: Iterable[str]
         raise GaoDecisionPageError("not-this-page", f"the page's canonical link is not {gao_product_url(product_id)}")
     if page.blocks > 1:
         raise GaoDecisionPageError("two-decision-blocks", "the page prints more than one decision block")
-    stated = _caption(page.lines)
+    return page if page.blocks else None
+
+
+def decision_paragraphs(body: bytes, *, product_id: str) -> tuple[str, ...] | None:
+    """The page's View Decision text, one entry per paragraph, whitespace collapsed; None where it prints no block.
+
+    The major-rule letter reader (``major_rule_letters``) reads its letter from these. Refuses a page whose canonical
+    link is another page's (``not-this-page``) or that prints two blocks (``two-decision-blocks``).
+    """
+    page = _decision_text(body, gao_product_id(product_id))
+    return None if page is None else tuple(page.paragraphs)
+
+
+def read_decision_caption(body: bytes, *, product_id: str, listed: Iterable[str] = ()) -> GaoDecisionCaption | None:
+    """The numbers and date the page's decision caption states, or None where its decision text has no caption.
+
+    ``listed`` is what the listing kept of the decision's numbers; a File list lacking any of them refuses, since the
+    page would then not be the whole list. Refusals carry a ``reason``: ``not-this-page`` (the canonical link is
+    another page's), ``two-decision-blocks``, ``no-file-line``, ``no-date-line``, ``unreadable-file-line`` (a part
+    that is no B-number), ``unreadable-date`` and ``file-lacks-listed-number``.
+    """
+    product_id = gao_product_id(product_id)
+    page = _decision_text(body, product_id)
+    stated = None if page is None else _caption(page.lines)
     if stated is None:
         return None
     file, day = stated
@@ -195,5 +226,6 @@ __all__ = [
     "DECISION_BLOCK_CLASS",
     "GaoDecisionCaption",
     "GaoDecisionPageError",
+    "decision_paragraphs",
     "read_decision_caption",
 ]

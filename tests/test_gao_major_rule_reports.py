@@ -326,7 +326,7 @@ def test_a_heading_the_month_in_review_did_not_cut_stays_its_own():
 
 
 def test_a_report_only_this_listing_states_is_a_major_rule_product_when_its_number_says_so():
-    """GAO-09-269R (2008) and OGC-99-12 (1998) join; B-286338 and the AIMD- and GGD- pages do not."""
+    """GAO-09-269R (2008) and OGC-99-12 (1998) join as major-rule reports; B-286338 does not join."""
     added = {product.product_id: product for product in merge_with_month_in_review([], boundary_reports())}
     assert added["ogc-99-12"] == GaoListedProduct(
         "ogc-99-12",
@@ -340,7 +340,37 @@ def test_a_report_only_this_listing_states_is_a_major_rule_product_when_its_numb
         (SCOPE_KEY,),
     )
     assert "gao-09-269r" in added and added["gao-09-269r"].title.startswith("Federal Agency Major Rule Report: ")
-    assert not {"b-286338", "aimd-00-159r", "ggd-98-102r"} & set(added)
+    assert "b-286338" not in added
+
+
+def test_a_numbered_other_page_is_an_ordinary_product_without_the_major_rule_label():
+    """Owner ruling 2026-10-04: the AIMD- and GGD- pages of the listing's tail are GAO products, not major-rule reports."""
+    added = {product.product_id: product for product in merge_with_month_in_review([], boundary_reports())}
+    others = {product_id: product for product_id, product in added.items() if product.label != MAJOR_RULE_REPORT}
+    assert set(others) == {report.product_id for report in boundary_reports() if report.kind == OTHER} and {
+        "aimd-00-159r",
+        "ggd-98-102r",
+        "ggd-95-116r",
+    } <= set(others)
+    assert others["ggd-98-102r"] == GaoListedProduct(
+        "ggd-98-102r",
+        "GGD-98-102R",
+        None,
+        "Regulatory Reform: Major Rules Submitted for Congressional Review During the First 2 Years",
+        "1998-04-24",
+        None,
+        (),
+        (SCOPE_KEY,),
+    )
+    assert (
+        others["ggd-98-102r"].title
+        == "Regulatory Reform: Major Rules Submitted for Congressional Review During the First 2 Years"
+    )
+
+
+def test_a_page_with_no_number_stays_apart():
+    unnumbered = GaoMajorRuleReport("p00459", None, "Untitled", "1999-01-01", (364,))
+    assert unnumbered.kind == OTHER and merge_with_month_in_review([], [unnumbered]) == ()
 
 
 def test_listings_numbering_one_page_differently_refuse():

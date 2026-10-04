@@ -1,0 +1,47 @@
+# GAO major-rule letters (cut)
+
+Cut from the product pages of GAO's major-rule reports captured through Zyte on 2026-10-04
+(`~/Work/corpora/fork-execution-2026-09-21/gao-cra-major-rules/letters-2026-10-04/`: `receipts.jsonl`, the
+publisher's bytes at `blobs/sha256/<hex>`), because `www.gao.gov` refuses plain clients. These U.S. government
+pages are public domain. Each `.html` fixture keeps two pieces of the captured page byte for byte -- its
+`<link rel="canonical">` and its View Decision block (the `<div>` whose class names `js-endpoint-view-decision`, to
+its matching `</div>`) -- inside a bare `<html><head>`/`<body>` wrapper. A page without the block keeps its
+canonical link alone. `b-338665-whole.html` is a whole page, unchanged. The cutter is the corpus's `cut_fixtures.py`.
+
+`b-336972.pdf` is the publisher's PDF unchanged: the Full Report link of the page `b-336972.html` cuts
+(`/assets/880/874605.pdf`), fetched keyless from `https://files.gao.gov/assets/880/874605.pdf` on
+2026-10-04T21:07:45Z (`route-probe/requests.jsonl`), 150088 bytes, SHA-256
+`e3057a475dc1d802a027f4b701cef0a8fdeaa1a338740833d23b5945282a366c`.
+
+| Fixture | Page | SHA-256 of the captured page | Captured (receipt) | Page bytes | Fixture bytes | Here for |
+| --- | --- | --- | --- | ---: | ---: | --- |
+| `ogc-99-12.html` | <https://www.gao.gov/products/ogc-99-12> | `bcbd36a4c565b5c42eebf0a7ded4ee6df7c9ebfe7d47500187a90c83c302e1dd` | 2026-10-04T21:06:35+00:00 | 91453 | 10949 | 1998: three agencies, their RINs in one list, the publication sentence in the next paragraph |
+| `gao-01-300r.html` | <https://www.gao.gov/products/gao-01-300r> | `14ae937270e1ca56077d646c91cfb285df9a322c54b4b1ba5d96c6399999fb2a` | 2026-10-04T21:06:38+00:00 | 87325 | 7331 | an FCC docket where the RIN would be (`not-stated`); `entitled:` |
+| `gao-02-578r.html` | <https://www.gao.gov/products/gao-02-578r> | `2bb380727a940c584195144809ec75959d4b53fb12ea9bd43c134cbd715aaffd` | 2026-10-04T21:23:57+00:00 | 86855 | 6777 | the opening broken by one `<br>` (`this is our report on<br>a major rule`) |
+| `gao-03-359r.html` | <https://www.gao.gov/products/gao-03-359r> | `f3135440ef3c67ba34f3b240097aaa0e421f986b5dfd75be29e4f622447bed18` | 2026-10-04T21:06:39+00:00 | 89158 | 8502 | the 2001-2011 template's paragraph anchors; the citation after a raw line break |
+| `gao-04-193r.html` | <https://www.gao.gov/products/gao-04-193r> | `9066dc98d5424919e52ecc7e8a58fd57c9beb188bf5cc01e8655eb3035d8e956` | 2026-10-04T21:28:51+00:00 | 88661 | 8057 | `2003.68 Fed. Reg. 58894`, no space after the full stop |
+| `gao-05-314r.html` | <https://www.gao.gov/products/gao-05-314r> | `e88cf0fc5d9ad229a8ec49db65eaee9e65323b6aa8c32307bb270235d46fd60b` | 2026-10-04T21:06:44+00:00 | 88777 | 8406 | `70Fed. Reg. 4194`, no space before Fed. |
+| `gao-07-810r.html` | <https://www.gao.gov/products/gao-07-810r> | `3b705a4fb474c3a57c691e70d0b27b90890da1df9180a392d346f1ba2dbe18a8` | 2026-10-04T21:24:02+00:00 | 94089 | 13976 | the publication sentence after the description: `no-publication-statement` |
+| `b-329681.html` | <https://www.gao.gov/products/b-329681> | `5736bf2dc4af9444c706d60ae9e3fc439ca9a30e22aeba3b4ef41cb297a97a2a` | 2026-10-04T21:28:59+00:00 | 89548 | 8441 | `our amended report[1] on`, a footnote mark |
+| `b-333023.html` | <https://www.gao.gov/products/b-333023> | `19cf70da681ca31251ed5f798c60f3e989c9932068b841992861e75a6626aac3` | 2026-10-04T21:07:08+00:00 | 91143 | 9312 | RINs typed with en dashes; a footnote mark after them |
+| `b-334189.html` | <https://www.gao.gov/products/b-334189> | `7080eaeeac9e02d61baa7a16113ae2df43b87748ba6c294d0a0320dd2dcbbc15` | 2026-10-04T21:24:19+00:00 | 89255 | 8010 | a RIN typed with U+2011, a non-breaking hyphen |
+| `b-336427.html` | <https://www.gao.gov/products/b-336427> | `d68c92e4befe54f152882ba66d4195db2bbb3b82d4214da06589e1ff33454d94` | 2026-10-04T21:24:21+00:00 | 91026 | 9523 | the title broken by one `<br>`, its RIN on the next line |
+| `b-338364.html` | <https://www.gao.gov/products/b-338364> | `893fed5b48f182a14e3ed2e7f329029bf49673990b089b16cf935f8b40a061ff` | 2026-10-04T21:07:16+00:00 | 89540 | 8120 | three agencies `(collectively, the Agencies)`; a no-break space inside the citation |
+| `b-336972.html` | <https://www.gao.gov/products/b-336972> | `c9091e919f127dff81843fc5fcca8bd1852550b897707a8a2e7d14215bf84f8e` | 2026-10-04T21:07:14+00:00 | 80463 | 109 | no View Decision block: the letter is only in the PDF |
+| `b-338665.html` | <https://www.gao.gov/products/b-338665> | `2828ae1122f7282129f220a1068517db9611e729a872ad12d8429a18fe9977ba` | 2026-10-04T21:07:17+00:00 | 86982 | 6659 | the cut of the whole page below |
+| `b-335090.html` | <https://www.gao.gov/products/b-335090> | `320b6a32510440e8200bb220585bed794e410895389dfb8c86b583ab52cb9a49` | 2026-10-04T21:24:20+00:00 | 89219 | 8908 | `titled,` where most letters say `entitled` |
+| `b-330560.html` | <https://www.gao.gov/products/b-330560> | `4ff3b6cdca7832984b40e23f409db1ead99b3671c7c2884e1a83769b5f173141` | 2026-10-04T21:33:50+00:00 | 90102 | 9367 | the page prints another report's letter (B-330546's): refused |
+| `gao-09-211r.html` | <https://www.gao.gov/products/gao-09-211r> | `538f01843414f9313bc112ea2b4c6e99dcd0758f162cdfcec02dac10438bda24` | 2026-10-04T21:36:31+00:00 | 97194 | 14184 | the citation alone in the paragraph after the publication sentence |
+| `b-338079.html` | <https://www.gao.gov/products/b-338079> | `62f49812ef9258cf58e0456add6f9e37e5d9521a0a6c34eb8fc461fcf48b9922` | 2026-10-04T21:30:56+00:00 | 88349 | 7469 | a zero-width joiner inside `91 Fed. Reg. 1043` |
+| `gao-14-201r.html` | <https://www.gao.gov/products/gao-14-201r> | `34bbba3a13c0398c7818155823dad5bf4db9de145d32ad3b2921c35fe4f65652` | 2026-10-04T21:35:10+00:00 | 92233 | 11055 | `FederalRegister`, the space lost in GAO's markup |
+| `gao-10-408r.html` | <https://www.gao.gov/products/gao-10-408r> | `fc32ef022b0840e82bfc548099d58248e6478cb003c42f38bb75e99aee2d523a` | 2026-10-04T21:36:11+00:00 | 90545 | 10164 | the RIN inside a docket's parenthesis (`Docket No. R-1316 and RIN: 3804-AA94`) |
+| `gao-11-246r.html` | <https://www.gao.gov/products/gao-11-246r> | `495f045477f38791162bd6269fba29e3eb9f7eaa17f5b0c56b08d0d80f02ccf3` | 2026-10-04T21:35:53+00:00 | 97035 | 14463 | `RINS:` in capitals |
+| `b-336186.html` | <https://www.gao.gov/products/b-336186> | `53497d6a0f3311fb17ffa9bd86ed5c6d6b99fc57f755ebb5ceec2f867d674c18` | 2026-10-04T21:31:42+00:00 | 89904 | 9056 | `major final rules` |
+| `b-329093.html` | <https://www.gao.gov/products/b-329093> | `3f9ec562ef3a59a6c1f663b8a7912104002effd7cfa21c3c0612c84d7a260d82` | 2026-10-04T21:34:08+00:00 | 86925 | 6269 | an aside after `a major rule` (`(hereinafter “announcement”)`) |
+| `gao-13-595r.html` | <https://www.gao.gov/products/gao-13-595r> | `fecb306de07f62951529a8031b7ba45e641fe884b2733a2040a4a30a2ed37c78` | 2026-10-04T21:35:18+00:00 | 93198 | 11902 | `promulgated jointly by` |
+| `b-338090.html` | <https://www.gao.gov/products/b-338090> | `5b1abb50cfc49767b599950a81a5f2217b6fbd79054c460f8741be7bbbe02156` | 2026-10-04T21:30:56+00:00 | 89372 | 8870 | a footnote mark after `major rule` |
+| `gao-17-392r.html` | <https://www.gao.gov/products/gao-17-392r> | `377f2548b93411b725e0903db5550c381838caf9f5a3e9ab030ea594d81525eb` | 2026-10-04T21:34:09+00:00 | 88553 | 8469 | `promulgated by the following agencies: ...`: the agency `unreadable` |
+| `b-331577.html` | <https://www.gao.gov/products/b-331577> | `d6785c4940fe09073a1084efb114e52e8f2453811b4bbb6ca1032a2e2cd5eede` | 2026-10-04T21:33:34+00:00 | 89677 | 8369 | GAO's typo `7100-AF 45`: the RIN `unreadable` |
+| `b-336285.html` | <https://www.gao.gov/products/b-336285> | `ef44ba468e6f72c933e82414b75cc1518d352cdc94b5cb112df1c9526e231163` | 2026-10-04T21:31:37+00:00 | 88831 | 8087 | a `ZRIN`, which is no RIN: `not-stated` |
+| `b-336035.html` | <https://www.gao.gov/products/b-336035> | `a91ffff8a76055783fe03babd77f7fd8a9e231568d7c4e7849bdef821a1defd9` | 2026-10-04T21:31:48+00:00 | 90002 | 8876 | `will not be published in the Federal Register`: `not-published` |
+| `b-338665-whole.html` | <https://www.gao.gov/products/b-338665> | `2828ae1122f7282129f220a1068517db9611e729a872ad12d8429a18fe9977ba` | 2026-10-04T21:07:17+00:00 | 86982 | 86982 | the whole page, to show the cut hides nothing the reader reads |

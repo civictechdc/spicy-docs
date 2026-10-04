@@ -435,6 +435,7 @@ src/spicy_docs/sources/gao/__init__.py	GAO product-page acquisition profile.	src
 src/spicy_docs/sources/gao/decision_pages.py	The whole B-number list and the decision date a GAO decision page states, read from its caption.	src
 src/spicy_docs/sources/gao/files.py	GAO report files on ``files.gao.gov``: the keyless route to a product's own bytes.	src
 src/spicy_docs/sources/gao/listing.py	What GAO's listing readers share: teaser text and keys, a paced resumable Zyte walk, and its offline re-read.	src
+src/spicy_docs/sources/gao/major_rule_letters.py	What a GAO major-rule report's letter states in prose: the agency, the RINs and the Federal Register citation.	src
 src/spicy_docs/sources/gao/major_rule_reports.py	GAO's Congressional Review Act listing, Reports on Major Rules: its major-rule reports from FY2001 on, and before.	src
 src/spicy_docs/sources/gao/month_in_review.py	GAO's Month in Review and Annual Index: the publisher's own list of the products it issued, by month and year.	src
 src/spicy_docs/sources/gao/native.py	Exact GAO product-page evidence for one source-native release.	src
@@ -771,6 +772,7 @@ tests/test_fr_doc_number_normalization.py	Cross-parity between the two public Fe
 tests/test_gao_decision_pages.py	A GAO decision page's caption gives the decision's whole B-number list and the day GAO decided it.	test
 tests/test_gao_decisions.py	GAO's outcome for a decision, read from its listing sentence through the closed table (round 5, DRY X1).	test
 tests/test_gao_files.py	GAO report files are selected by product ID and proved by their own bytes.	test
+tests/test_gao_major_rule_letters.py	A GAO major-rule report's letter states its agency, RINs and Federal Register citation in its opening paragraph.	test
 tests/test_gao_major_rule_reports.py	GAO's Congressional Review Act "Reports on Major Rules" listing is read, walked, re-read and merged once.	test
 tests/test_gao_month_in_review.py	GAO's Month in Review and Annual Index pages are read, walked and re-read as the publisher's own product listing.	test
 tests/test_gao_product_details.py	A product page's recommendation and matter counts, page count, topics and subject terms, read from retained pages.	test
