@@ -112,6 +112,7 @@ docs/sources/scorecards-leadership-conference.md	The Leadership Conference on Ci
 docs/sources/scorecards-lugar-mccourt.md	Lugar Center and Georgetown McCourt Bipartisan Index	doc
 docs/sources/scorecards-naacp.md	NAACP	doc
 docs/sources/scorecards-nam.md	National Association of Manufacturers Voting Record	doc
+docs/sources/scorecards-nasw.md	National Association of Social Workers federal scorecards	doc
 docs/sources/scorecards-national-farmers-union.md	National Farmers Union archived scorecard	doc
 docs/sources/scorecards-national-parks-action-api-details.md	National Parks Action Fund native API details	doc
 docs/sources/scorecards-national-parks-action-api.md	National Parks Action Fund native API catalogue	doc
@@ -528,6 +529,7 @@ src/spicy_docs/sources/scorecards/leadership_conference.py	Leadership Conference
 src/spicy_docs/sources/scorecards/lugar_mccourt.py	Lugar Center/McCourt's original embedded HTML Bipartisan Index rankings.	src
 src/spicy_docs/sources/scorecards/naacp.py	NAACP's qualified 115th final ratings/items rendition; action grid remains pending.	src
 src/spicy_docs/sources/scorecards/nam.py	NAM's complete named Voting Record PDFs, from reviewed original source facts.	src
+src/spicy_docs/sources/scorecards/nasw.py	National NASW's own federal VoterVoice JSON editions.	src
 src/spicy_docs/sources/scorecards/national_farmers_union.py	National Farmers Union's archived original 2016 state-table scorecard.	src
 src/spicy_docs/sources/scorecards/national_parks_action.py	National Parks Action Fund's complete historical 2024 PDF scorecard rendition.	src
 src/spicy_docs/sources/scorecards/national_parks_action_api.py	Publisher-native Parks API periods, current directory context and exact action occurrences.	src
@@ -897,6 +899,7 @@ tests/test_scorecards_leadership_conference.py	Published scores and roll descrip
 tests/test_scorecards_lugar_mccourt.py	Bounded synthetic native tables; original publisher bytes stay private.	test
 tests/test_scorecards_naacp.py	Named rendition completeness, independent grades and scanned-source limitations.	test
 tests/test_scorecards_nam.py	Synthetic NAM facts prove literal source scope, footnotes and full-snapshot refusal.	test
+tests/test_scorecards_nasw.py	National NASW authority and literal JSON shapes, using authored synthetic data.	test
 tests/test_scorecards_national_farmers_union.py	Bounded synthetic archived-original state tables; no publisher bytes.	test
 tests/test_scorecards_national_parks_action.py	Historical PDF roster, independent percent/grade and literal publisher color semantics.	test
 tests/test_scorecards_national_parks_action_api.py	Native API periods and numbers, current directory identity and scoped catalogue completeness.	test

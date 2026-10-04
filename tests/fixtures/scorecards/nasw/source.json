@@ -1,0 +1,231 @@
+{
+  "governments": [
+    {
+      "name": "Federal",
+      "uri": "./USA"
+    }
+  ],
+  "active": [
+    {
+      "id": "4135-1848",
+      "name": "2025-2026 Regular Session (119th)",
+      "criteria": [
+        {
+          "id": "M-4135-1",
+          "billNumber": "H.R. 1",
+          "name": "H.R. 1 On Passage (Roll no. 145) (5/22/2025)"
+        },
+        {
+          "id": "S-4135-2",
+          "billNumber": "H.R. 2",
+          "name": "H.R. 2 Sponsorship (3/25/2026)"
+        }
+      ]
+    },
+    {
+      "id": "4135-1729",
+      "name": "2023-2024 Regular Session (118th)",
+      "criteria": [
+        {
+          "id": "S-4135-3",
+          "billNumber": "S. 3",
+          "name": "S. 3 Sponsorship (4/27/2023)"
+        }
+      ]
+    }
+  ],
+  "inactive": [
+    {
+      "id": "4135-1541",
+      "name": "117th Congress (2021-2022)",
+      "criteria": []
+    }
+  ],
+  "scorings": [
+    {
+      "official": {
+        "id": 1,
+        "politicianId": 101,
+        "title": "Rep.",
+        "displayName": "Alpha",
+        "givenNames": "Alpha",
+        "surname": "Member",
+        "suffix": null,
+        "office": {
+          "electedBody": "US House",
+          "state": "XX",
+          "electoralDistrict": "004",
+          "constituency": "XX004"
+        },
+        "party": "D"
+      },
+      "factors": [
+        {
+          "criterionId": "M-4135-1",
+          "effect": -1,
+          "position": 1,
+          "positionType": "Roll Call Votes"
+        },
+        {
+          "criterionId": "S-4135-2",
+          "effect": 0,
+          "position": 0,
+          "positionType": "Sponsorship"
+        }
+      ],
+      "score": 1
+    },
+    {
+      "official": {
+        "id": 2,
+        "politicianId": 102,
+        "title": "Rep.",
+        "displayName": "Beta",
+        "givenNames": "Beta",
+        "surname": "Member",
+        "suffix": null,
+        "office": {
+          "electedBody": "US House",
+          "state": "XX",
+          "electoralDistrict": "004",
+          "constituency": "XX004"
+        },
+        "party": "D"
+      },
+      "factors": [
+        {
+          "criterionId": "M-4135-1",
+          "effect": 0,
+          "position": 0,
+          "positionType": "Roll Call Votes"
+        },
+        {
+          "criterionId": "S-4135-2",
+          "effect": 0,
+          "position": 0,
+          "positionType": "Sponsorship"
+        }
+      ]
+    },
+    {
+      "official": {
+        "id": 3,
+        "politicianId": 103,
+        "title": "Rep.",
+        "displayName": "Gamma",
+        "givenNames": "Gamma",
+        "surname": "Member",
+        "suffix": null,
+        "office": {
+          "electedBody": "US House",
+          "state": "XX",
+          "electoralDistrict": "004",
+          "constituency": "XX004"
+        },
+        "party": "D"
+      },
+      "factors": [
+        {
+          "criterionId": "M-4135-1",
+          "effect": 0,
+          "position": 0,
+          "positionType": "Roll Call Votes"
+        },
+        {
+          "criterionId": "S-4135-2",
+          "effect": 0,
+          "position": 0,
+          "positionType": "Sponsorship"
+        }
+      ],
+      "score": 0
+    }
+  ],
+  "details": {
+    "M-4135-1": {
+      "displayName": "Native criterion M-4135-1",
+      "positionType": "Roll Call Votes",
+      "positions": [
+        {
+          "description": "For",
+          "officials": [
+            {
+              "occupancyId": 1,
+              "displayName": "Alpha"
+            }
+          ]
+        },
+        {
+          "description": "Other",
+          "officials": [
+            {
+              "occupancyId": 3,
+              "displayName": "Gamma"
+            },
+            {
+              "occupancyId": 4,
+              "displayName": "Outside scoring roster"
+            }
+          ]
+        }
+      ],
+      "legislativeMotion": {
+        "associationStance": {
+          "associationName": "National Association of Social Workers",
+          "supportsMotion": false
+        },
+        "legislativeProposal": {
+          "externalUrls": [
+            "https://www.congress.gov/bill/119th-congress/house-bill/1"
+          ],
+          "isNomination": false
+        },
+        "externalUrls": [
+          "https://clerk.house.gov/evs/2025/roll145.xml"
+        ],
+        "passed": true
+      },
+      "explanationHtml": null,
+      "outcome": null
+    },
+    "S-4135-2": {
+      "displayName": "Native criterion S-4135-2",
+      "positionType": "Sponsorship",
+      "positions": [
+        {
+          "description": "Non-sponsors",
+          "officials": [
+            {
+              "occupancyId": 1,
+              "displayName": "Alpha"
+            },
+            {
+              "occupancyId": 2,
+              "displayName": "Beta"
+            },
+            {
+              "occupancyId": 3,
+              "displayName": "Gamma"
+            }
+          ]
+        }
+      ],
+      "legislativeMotion": {
+        "associationStance": {
+          "associationName": "National Association of Social Workers",
+          "supportsMotion": null
+        },
+        "legislativeProposal": {
+          "externalUrls": [
+            "https://www.congress.gov/bill/119th-congress/house-bill/2"
+          ],
+          "isNomination": false
+        },
+        "externalUrls": [],
+        "passed": null
+      },
+      "explanationHtml": null,
+      "outcome": null
+    }
+  }
+}
