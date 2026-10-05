@@ -68,10 +68,10 @@ def test_named_cohort_retains_all_article_context_and_word_ratings_without_conve
     assert all("pdf:page=3;observation=" in r["source_path"] for r in ratings)
     card = result.tables["scorecards"][0]
     assert card["year_text"] == "2000" and card["published_at_text"] == "November 2000"
-    assert card["congress_text"] is None and card["session_text"] is None and card["timespan_text"] == "lifetime"
+    assert card["congress_text"] is None and card["session_text"] is None and card["timespan_text"] is None
     metric = result.tables["scorecard_metrics"][0]
     assert metric["is_primary"] is None
-    assert metric["period_text"] == "lifetime" and metric["value_unit_text"] == "percent"
+    assert metric["period_text"] is None and metric["value_unit_text"] == "percent"
     members = result.tables["scorecard_members"]
     assert len(members) == 4 and len({m["publisher_member_key"] for m in members}) == 4
     assert members[0]["member_name"] == "Sen. Synthetic One"
@@ -104,6 +104,17 @@ def test_listing_identifies_only_the_explicit_named_rendition(monkeypatch):
     editions, calls, retained = acquire(monkeypatch, listing=True)
     assert editions == (reader.EDITION,) and len(calls) == 1 and not retained
     assert not editions[0].is_current
+
+
+def test_unstated_shared_period_does_not_inherit_one_members_lifetime_wording(monkeypatch):
+    result, _, _ = acquire(monkeypatch)
+    metric = result.tables["scorecard_metrics"][0]
+    assert result.tables["scorecards"][0]["timespan_text"] is None
+    assert metric["period_text"] is None
+    assert metric["name"] == "consumer voting records"
+    assert metric["metric_id"] == "reported-record"
+    assert result.tables["scorecard_member_ratings"][0]["value_text"] == "eight percent CFA lifetime record"
+    assert all(r["metric_id"] == "reported-record" for r in result.tables["scorecard_member_ratings"])
 
 
 @pytest.mark.parametrize("ordinal", [1, 2])

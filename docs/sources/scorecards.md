@@ -84,7 +84,7 @@ shared PDF validation and private observations. Both adapter names keep the
 remains a separate identity question.
 
 The [Consumer Federation of America newsletter reader](scorecards-consumer-federation.md)
-accepts the complete four-senator lifetime-rating cohort explicitly reported in
+accepts the complete four-senator voting-record cohort explicitly reported in
 the November 2000 article. It retains the entire article context and literal
 word-valued ratings. Current offerings and all-member scorecards remain
 separate discovery work.

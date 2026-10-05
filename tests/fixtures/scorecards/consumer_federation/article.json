@@ -1,5 +1,5 @@
 {
-  "format_version": "consumer-federation-qualified-newsletter-ratings/1",
+  "format_version": "consumer-federation-qualified-newsletter-ratings/2",
   "edition_key": "2000-november-defeated-senators-lifetime-ratings",
   "source_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
   "physical_page_count": 4,
@@ -44,7 +44,7 @@
       ],
       "cohort_text": "the four Republican senators who were defeated",
       "metric_label_text": "consumer voting records",
-      "period_text": "lifetime",
+      "period_text": null,
       "members": [
         {
           "member_name_text": "Sen. Synthetic One",

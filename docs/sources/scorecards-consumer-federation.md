@@ -4,7 +4,7 @@
 `2000-november-defeated-senators-lifetime-ratings`. It reads the original
 November 2000 *CFAnews* PDF held in Kansas State University's Consumer
 Federation of America newsletter collection. Its complete scope is the four
-Republican senators whose lifetime ratings the publisher reports in the
+Republican senators whose voting records the publisher reports in the
 page-three article. It does not establish an all-member edition, a current
 scorecard or a complete archive.
 
@@ -22,7 +22,14 @@ cohort survive in source-located methodology context. This context includes
 party-level comparisons and election discussion. Those passages do not become
 member ratings, official congressional identities or scored legislative items.
 The article's prospective Congress discussion does not establish a Congress
-for its lifetime ratings; Congress and session remain NULL.
+for these reported ratings; Congress and session remain NULL.
+
+The article calls the shared measure “consumer voting records.” Only Ashcroft's
+parenthetical explicitly says “CFA lifetime record”; the other three disclose no
+period. The shared metric and scorecard timespan therefore remain NULL, while
+Ashcroft's complete wording survives in his literal rating and article context.
+The edition key retains its original internal name for stable occurrence identity;
+that key does not establish a shared lifetime period.
 
 `value_text` preserves each complete printed rating parenthetical, without the
 surrounding parentheses. The parentheses also survive in source-located rating

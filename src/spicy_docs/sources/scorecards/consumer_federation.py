@@ -1,4 +1,4 @@
-"""CFA's four publisher-reported lifetime ratings in its November 2000 newsletter.
+"""CFA's four publisher-reported voting records in its November 2000 newsletter.
 
 This named article rendition is complete for its disclosed four-person cohort.
 It is neither an all-member scorecard nor an inventory of CFA's current offerings.
@@ -27,11 +27,11 @@ from spicy_docs.sources.scorecards.qualified_observations import (
     retain_qualified,
 )
 
-parser_version = "consumer-federation-named-newsletter-lifetime-ratings/1"
+parser_version = "consumer-federation-named-newsletter-ratings/2"
 PDF = "https://krex.k-state.edu/server/api/core/bitstreams/341883e5-02d2-49b8-8301-010e75f257e1/content"
 HOSTS = ("krex.k-state.edu",)
 SOURCE_SHA256 = "14ca4f08c88d2f0953954b41470d84f17b3e28df9e3411e0941d056feaee8c23"
-QUALIFIED_SHA256 = "58d7c6bf1e4c82f783c72063b895b919a85fdf10780fe9570de58022ff0f423a"
+QUALIFIED_SHA256 = "f6e658d0443bf9e981dc01110e0b4a3d0a5c95241102d53f7daaf41e39feb729"
 EDITION_KEY = "2000-november-defeated-senators-lifetime-ratings"
 TITLE = "No Big Advances for Consumers in New Congress"
 COHORT = "the four Republican senators who were defeated"
@@ -84,7 +84,7 @@ def _qualified(body):
                 "members",
                 "uncertainties",
             }
-            or data["format_version"] != "consumer-federation-qualified-newsletter-ratings/1"
+            or data["format_version"] != "consumer-federation-qualified-newsletter-ratings/2"
             or data["edition_key"] != EDITION_KEY
             or data["source_sha256"] != SOURCE_SHA256
             or type(data["physical_page_count"]) is not int
@@ -99,7 +99,7 @@ def _qualified(body):
             or record["article_title_text"] != TITLE
             or record["cohort_text"] != COHORT
             or record["metric_label_text"] != "consumer voting records"
-            or record["period_text"] != "lifetime"
+            or record["period_text"] is not None
             or record["uncertainties"] != []
             or evidence["physical_page"] != 3
             or type(evidence["physical_page"]) is not int
@@ -194,7 +194,7 @@ def acquire_scorecard(edition, context, *, qualified_observations=None, retain_o
         document,
         publisher_name=data["publisher_name_text"],
         parser_version=parser_version,
-        rendition_rule="publisher-reported lifetime-rating excerpt for exactly the four defeated senators in the November 2000 article; complete article and explicit cohort, reviewed original PDF and stable exact reread",
+        rendition_rule="publisher-reported voting-record excerpt for exactly the four defeated senators in the November 2000 article; complete article and explicit cohort, reviewed original PDF and stable exact reread",
         homepage="http://" + data["publisher_homepage_text"],
     )
     bundle.tables["scorecard_publishers"][0].update(
@@ -203,7 +203,7 @@ def acquire_scorecard(edition, context, *, qualified_observations=None, retain_o
     bundle.tables["scorecards"][0].update(
         edition_label_text="November 2000 • CFAnews",
         published_at_text="November 2000",
-        timespan_text="lifetime",
+        timespan_text=None,
         methodology_url=PDF,
         source_path=path,
     )
@@ -221,9 +221,9 @@ def acquire_scorecard(edition, context, *, qualified_observations=None, retain_o
     bundle.add(
         "scorecard_metrics",
         document,
-        path + "/members/0/value_text",
-        metric_id="reported-lifetime",
-        name="CFA lifetime record",
+        path + "/metric_label_text",
+        metric_id="reported-record",
+        name=article["metric_label_text"],
         value_unit_text="percent",
         chamber_text="Senate",
         cohort_text=article["cohort_text"],
@@ -251,7 +251,7 @@ def acquire_scorecard(edition, context, *, qualified_observations=None, retain_o
             "scorecard_member_ratings",
             document,
             location + "/value_text",
-            metric_id="reported-lifetime",
+            metric_id="reported-record",
             publisher_member_key=member_key,
             value_text=member["value_text"],
             value_number=decimal_text(member["value_text"].removesuffix(" percent")),
