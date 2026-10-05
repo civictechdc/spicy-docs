@@ -8,10 +8,11 @@ More" link on every page but the last, no total and no last-page link. A page pa
 at all, so only a page with teasers and no "Load More" ends the listing. Each teaser states the product link, the
 title (GAO's heading, ``Agency: Rule``), the product number and GAO's issue date ("Published"); nothing else.
 
-It is the one GAO listing that reaches back before 2009: GAO-numbered reports from November 2000 on (``GAO-01-...R``),
-and of the OGC-numbered ones before that only OGC-99-12. Its tail also lists GAO products that are not major-rule
-reports, and two legal opinions, so the number decides what a listed page is (:data:`KINDS`). A report the Month in
-Review lists too is one product, its row first: :func:`merge_with_month_in_review` states the precedence.
+It is the one current GAO listing that reaches back before 2009: GAO-numbered reports from November 2000 on
+(``GAO-01-...R``), and of the OGC-numbered ones before that only OGC-99-12; ``major_rule_old_index`` reads those
+from the index GAO kept then, and its reports join the same merge. Its tail also lists GAO products that are not
+major-rule reports, and two legal opinions, so the number decides what a listed page is (:data:`KINDS`). A report the
+Month in Review lists too is one product, its row first: :func:`merge_with_month_in_review` states the precedence.
 
 ``www.gao.gov`` refuses plain clients, so pages come through Zyte, walked by ``listing.py``: one worker, one request
 every 420 seconds (``robots.txt``'s ``Crawl-delay``), under a hard Zyte budget, resuming from its receipts.
@@ -346,6 +347,8 @@ class GaoMajorRuleReport:
     title: str
     published: str | None
     pages: tuple[int, ...]
+    #: The listing that states it: this one, or GAO's old index of the 1996-2000 reports (``major_rule_old_index``).
+    scope: str = SCOPE_KEY
 
     @property
     def kind(self) -> str:
@@ -424,34 +427,44 @@ def read_major_rule_run(
 _CUT: Final = "..."
 
 
+def _number_once(product_id: str, first: str | None, second: str | None) -> None:
+    if first != second:
+        raise GaoListingSourceError(f"GAO's listings number {product_id} {first} and {second}")
+
+
 def merge_with_month_in_review(
     listed: Sequence[GaoListedProduct], reports: Sequence[GaoMajorRuleReport]
 ) -> tuple[GaoListedProduct, ...]:
-    """GAO's products once each: the Month in Review's, then the major-rule reports only this listing states.
+    """GAO's products once each: the Month in Review's, then the major-rule reports only these listings state.
 
-    Precedence. A report both list is the Month in Review's row, which states the label, the release date and the
-    topics this listing lacks. This listing adds only what that row lacks: the whole heading where the Month in
+    ``reports`` are this listing's, and after them the old index's (``major_rule_old_index``) where a host reads
+    it. A page two of them state (OGC-99-12) is one report, the first's, carrying both scopes; their numbers must
+    agree.
+
+    Precedence. A report the Month in Review lists too is its row, which states the label, the release date and the
+    topics these listings lack. A listing adds only what that row lacks: the whole heading where the Month in
     Review cut it, and GAO's issue date where the row has none (the Month in Review states only a major-rule report's
     release date). Its scope key joins the row's scopes. The two must agree on the product number, or it refuses.
 
-    A report only this listing states becomes a product when its number makes it one (:data:`REPORT`), labelled
+    A report only these listings state becomes a product when its number makes it one (:data:`REPORT`), labelled
     :data:`MAJOR_RULE_REPORT`, titled as listed and dated by its issue date. A numbered :data:`OTHER` page (the
     AIMD- and GGD- products of 1995-2000 in the listing's tail) becomes an ordinary product the same way but with no
     label, since the listing names none and it is no major-rule report (owner ruling 2026-10-04); its title is the
     heading as listed. A B-numbered page, or one with no number, adds nothing: the Month in Review's label decides a
     B-number, and a page with no number has none to key.
     """
-    by_id = {report.product_id: report for report in reports}
+    by_id: dict[str, tuple[GaoMajorRuleReport, tuple[str, ...]]] = {}
+    for report in reports:
+        first, scopes = by_id.setdefault(report.product_id, (report, ()))
+        _number_once(report.product_id, first.product_number, report.product_number)
+        by_id[report.product_id] = (first, tuple(dict.fromkeys((*scopes, report.scope))))
     merged: list[GaoListedProduct] = []
     for product in listed:
-        report = by_id.get(product.product_id)
-        if report is None:
+        if product.product_id not in by_id:
             merged.append(product)
             continue
-        if report.product_number != product.product_number:
-            raise GaoListingSourceError(
-                f"GAO's listings number {product.product_id} {product.product_number} and {report.product_number}"
-            )
+        report, scopes = by_id[product.product_id]
+        _number_once(product.product_id, product.product_number, report.product_number)
         heading, stem = product.heading, product.heading.removesuffix(_CUT)
         if heading.endswith(_CUT) and len(report.title) > len(stem) and report.title.startswith(stem):
             heading = report.title
@@ -460,7 +473,7 @@ def merge_with_month_in_review(
                 product,
                 heading=heading,
                 published=product.published or report.published,
-                scopes=(*product.scopes, SCOPE_KEY),
+                scopes=(*product.scopes, *scopes),
             )
         )
     seen = {product.product_id for product in listed}
@@ -473,9 +486,9 @@ def merge_with_month_in_review(
             report.published,
             None,
             (),
-            (SCOPE_KEY,),
+            scopes,
         )
-        for report in reports
+        for report, scopes in by_id.values()
         if report.kind != B_NUMBERED and report.product_number and report.product_id not in seen
     )
     return tuple(merged)

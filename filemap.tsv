@@ -449,11 +449,12 @@ src/spicy_docs/sources/gao/decision_pages.py	The whole B-number list and the dec
 src/spicy_docs/sources/gao/files.py	GAO report files on ``files.gao.gov``: the keyless route to a product's own bytes.	src
 src/spicy_docs/sources/gao/listing.py	What GAO's listing readers share: teaser text and keys, a paced resumable Zyte walk, and its offline re-read.	src
 src/spicy_docs/sources/gao/major_rule_letters.py	What a GAO major-rule report's letter states in prose: the agency, the RINs and the Federal Register citation.	src
+src/spicy_docs/sources/gao/major_rule_old_index.py	GAO's major-rule reports of 1996 to November 2000: its own old index, from the Internet Archive, and their pages.	src
 src/spicy_docs/sources/gao/major_rule_reports.py	GAO's Congressional Review Act listing, Reports on Major Rules: its major-rule reports from FY2001 on, and before.	src
 src/spicy_docs/sources/gao/month_in_review.py	GAO's Month in Review and Annual Index: the publisher's own list of the products it issued, by month and year.	src
 src/spicy_docs/sources/gao/native.py	Exact GAO product-page evidence for one source-native release.	src
 src/spicy_docs/sources/gao/product_details.py	What a GAO product page states beyond its topic: recommendation and matter counts, page count, subject terms.	src
-src/spicy_docs/sources/gao/product_metadata.py	Metadata from an already-qualified GAO product page, without widening the raw profile.	src
+src/spicy_docs/sources/gao/product_metadata.py	What a GAO product page states of itself (heading, number, day, Full Report link), outside the raw profile.	src
 src/spicy_docs/sources/gao/profile.py	GAO product-page acquisition profile.	src
 src/spicy_docs/sources/gao/recommendations.py	GAO's open-recommendations export: every recommendation GAO lists as open, in one CSV, read strictly.	src
 src/spicy_docs/sources/gao/rss.py	The GAO reports feed: the one keyless, machine-readable listing of recent products.	src
@@ -799,6 +800,7 @@ tests/test_gao_decision_pages.py	A GAO decision page's caption gives the decisio
 tests/test_gao_decisions.py	GAO's outcome for a decision, read from its listing sentence through the closed table (round 5, DRY X1).	test
 tests/test_gao_files.py	GAO report files are selected by product ID and proved by their own bytes.	test
 tests/test_gao_major_rule_letters.py	A GAO major-rule report's letter states its agency, RINs and Federal Register citation in its opening paragraph.	test
+tests/test_gao_major_rule_old_index.py	GAO's old index of its 1996-2000 major-rule reports is read from one pinned capture, and each report from its page.	test
 tests/test_gao_major_rule_reports.py	GAO's Congressional Review Act "Reports on Major Rules" listing is read, walked, re-read and merged once.	test
 tests/test_gao_month_in_review.py	GAO's Month in Review and Annual Index pages are read, walked and re-read as the publisher's own product listing.	test
 tests/test_gao_product_details.py	A product page's recommendation and matter counts, page count, topics and subject terms, read from retained pages.	test

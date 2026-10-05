@@ -13,11 +13,16 @@ from the report's PDF through the shared PDF text derivation (``extraction.body_
 per blank-line block. Format characters GAO's markup leaves in the prose (a zero-width joiner inside ``91 Fed. Reg.
 1043``, b-338079) are removed first. Only the opening is read: from "Pursuant to section 801(a)(2)(A)", which the
 letter states once, to the end of its paragraph, and the paragraph after it for the publication sentence alone
-(OGC-99-12, 1998, states it there):
+(OGC-99-12, 1998, states it there). Where the page's markup ends that paragraph before its sentence ends, the
+opening runs on (:data:`_MAX_RUN_ON`): OGC-99-44's breaks it twice (``this is our report</p> <p>on a major rule ...
+We received the rule </p> <p>on April 21, 1999.``), OGC-97-39's after a semicolon, b-335463's between the title's
+closing quotation mark and ``(RIN: 2060-AV45)``:
 
-- **agency**: the words between "promulgated by" and "entitled" (or "titled"), as printed, whitespace collapsed and
-  a leading "the" dropped, abbreviations kept (``Department of Transportation (DOT), Federal Aviation
-  Administration``); words holding a colon (``the following agencies: ...``) are ``unreadable``;
+- **agency**: the words between "promulgated by" (or "issued by", OGC-98-65) and "entitled" (or "titled"), as
+  printed, whitespace collapsed and a leading "the" dropped, abbreviations kept (``Department of Transportation
+  (DOT), Federal Aviation Administration``). Where the letter ends its sentence after the agency (``Fish and
+  Wildlife Service. The rule is entitled``) the agency ends there; words holding a colon (``the following
+  agencies: ...``), or a sentence end the reader does not know, are ``unreadable``;
 - **RINs**: every RIN the shared ``rin`` citation rule reads inside the parenthesis that holds the opening's first
   ``RIN`` or ``RINs`` label (``(RIN: 2040-AB75)``, ``(Docket No. R-1316 and RIN: 3804-AA94)``), folded as that rule
   folds it (``1545–BP21`` is ``1545-BP21``); a ``ZRIN`` is no RIN;
@@ -46,8 +51,11 @@ from spicy_docs.schemas.tables import digest
 from spicy_docs.sources.gao.decision_pages import GaoDecisionPageError, decision_paragraphs
 from spicy_docs.sources.gao.native import gao_product_id
 
-#: The rule a host records beside the values it keeps from this reader.
-LETTER_RULE: Final = "gao-major-rule-letter/1"
+#: The rule a host records beside the values it keeps from this reader. ``/2`` (2026-10-04, the reports of 1996-2000)
+#: reads an opening the page's markup cut and more of GAO's wordings, and ends an agency at its sentence's end. Over
+#: the 2,175 listed reports' letters it reads what ``/1`` read, but for two: b-335463's RIN, which ``/1`` left
+#: ``not-stated``, and gao-16-610r's agency, which ``/1`` read with ``consisting of seven documents`` after it.
+LETTER_RULE: Final = "gao-major-rule-letter/2"
 #: Where a letter's text came from: the product page's View Decision block, or the report's PDF.
 PAGE_LETTER: Final = "product-page"
 PDF_LETTER: Final = "report-pdf"
@@ -67,13 +75,23 @@ STATUSES: Final = (
 )
 
 _OPENING: Final = re.compile(r"Pursuant\s+to\s+section\s+801\s*\(a\)\s*\(2\)\s*\(A\)")
-#: The opening's own words, as GAO varies them: a footnote mark (``report[1]``, ``rule[1]``), ``major final rules``,
-#: an aside (``a major rule (hereinafter "announcement")``) and ``promulgated jointly by``.
+#: The opening's own words, as GAO varies them: a footnote mark (``report[1]``, ``rule[1]``), ``four major rules``
+#: (OGC-99-38), ``major final rules`` and ``major interim rules`` (OGC-98-69), an aside (``a major rule (hereinafter
+#: "announcement")``), ``promulgated jointly by`` and ``issued by`` (OGC-98-65). The agency ends where the clause
+#: does: before "entitled", before a full stop and ``The rule is entitled`` or ``One is entitled`` (the Fish and
+#: Wildlife Service's letters of 1996 and 1997), or before ``consisting of seven documents entitled`` (gao-16-610r).
 _AGENCY: Final = re.compile(
-    r"report(?:\s*\[\d+\])?\s+on\s+(?:a\s+|two\s+|three\s+)?major\s+(?:final\s+)?rules?(?:\s*\[\d+\])?"
-    r"(?:\s*\([^()]*\))?\s+promulgated\s+(?:jointly\s+)?by\s+(?:the\s+)?(?P<agency>.+?)[\s,;]+(?:en)?titled\b",
+    r"report(?:\s*\[\d+\])?\s+on\s+(?:a\s+|two\s+|three\s+|four\s+)?major\s+(?:final\s+|interim\s+)?rules?"
+    r"(?:\s*\[\d+\])?(?:\s*\([^()]*\))?\s+(?:promulgated|issued)\s+(?:jointly\s+)?by\s+(?:the\s+)?(?P<agency>.+?)"
+    r"(?:\.\s+(?:The\s+rules?\s+(?:is|are)|One\s+is)\s+|\s+consisting\s+of\s+\w+\s+documents\s+|[\s,;]+)"
+    r"(?:en)?titled\b",
     re.DOTALL,
 )
+#: A sentence ending inside the agency's words: a full stop after a lower-case letter or a parenthesis, then a
+#: capital. ``U.S. Customs`` is none.
+_SENTENCE_END: Final = re.compile(r"[a-z)]\.\s+[A-Z]")
+#: Paragraphs a cut opening may run on through; OGC-99-44's sentence takes two more.
+_MAX_RUN_ON: Final = 3
 _RIN_LABEL: Final = re.compile(r"(?<![A-Za-z])(?<![Zz][-–‑])RIN[Ss]?\b")
 _PUBLISHED: Final = re.compile(r"published\s+in\s+the\s+Federal\s*Register")
 #: Numbers a letter's heading states (its B-file number, a GAO- or OGC- report number).
@@ -144,6 +162,16 @@ def _paragraphs(text: str, source: str) -> list[tuple[int, int]]:
     return [(begin, end) for begin, end in spans if text[begin:end].strip()]
 
 
+def _cut(text: str, paragraph: tuple[int, int]) -> bool:
+    """Whether a paragraph stops before its sentence does: at a word, a semicolon, or a title's closing quotation mark.
+
+    A sentence GAO left without its full stop ends in a digit (``69 Fed. Reg. 33474``, ``January 1, 2021``) or a
+    footnote mark, and is whole; a quotation that ends a sentence holds its full stop (``2018-07.”``).
+    """
+    tail = text[paragraph[0] : paragraph[1]].rstrip()[-2:]
+    return tail[-1:].isalpha() or tail[-1:] == ";" or (tail[-1:] == "”" and tail[:-1] != ".")
+
+
 def _value(value: str, start: int, end: int, text: str, starts: Sequence[int] | None) -> LetterValue:
     page = None if starts is None else bisect.bisect_right(starts, start)
     return LetterValue(value, text[start:end], start, end, page)
@@ -153,7 +181,7 @@ def _agency(text: str, opening: tuple[int, int], starts: Sequence[int] | None) -
     found = _AGENCY.search(text, *opening)
     if found is None:
         return LetterField("no-agency-clause")
-    if ":" in found["agency"]:
+    if ":" in found["agency"] or _SENTENCE_END.search(found["agency"]):
         return LetterField("unreadable")
     start, end = found.span("agency")
     return LetterField(STATED, (_value(" ".join(found["agency"].split()), start, end, text, starts),))
@@ -256,6 +284,10 @@ def read_letter_text(
         )
     paragraphs = _paragraphs(text, source)
     index = next(at for at, (_, end) in enumerate(paragraphs) if openings[0].start() < end)
+    # Only a page's markup cuts a paragraph; a PDF's blocks are the text derivation's.
+    limit = min(index + _MAX_RUN_ON, len(paragraphs) - 1) if source == PAGE_LETTER else index
+    while index < limit and _cut(text, paragraphs[index]):
+        index += 1
     opening = (openings[0].start(), paragraphs[index][1])
     return GaoMajorRuleLetter(
         product_id,
