@@ -24,6 +24,28 @@ caller injects, one request per product, paced. The page must be the one asked f
 product's page); a section this reader does not know, a table whose columns or heading changed, a paged table, two
 different Full Report page counts or a page count that does not read refuses rather than guessing, with the check
 that failed on the error's ``reason``.
+
+A count of 0 is a value a host writes, so pages that rule ``/1`` read as 0 or in part refuse under ``/2``. Measured
+on 2026-10-05 over the 101 distinct page bodies retained (87 products; receipt
+``corpora/gao-product-pages-validation-2026-10-05/``, the altered pages in ``tails.jsonl`` and ``rule2/``):
+
+- **A heading with no row under it.** GAO prints "Recommendations for Executive Action" or "Matter for
+  Congressional Consideration" as a heading exactly where the product makes one: once on every page with rows, and
+  on no other (101 of 101). A page that prints either heading, in any heading element anywhere, where this reader
+  read no row under it, or prints it more than once, refuses (``unread-section``): the theme moved the view, as it moved
+  the node wrappers by 2026-10-03, and the 0 would be this reader's blindness, not the page's count. A page that
+  prints neither heading states none, and both counts are 0. A theme that renamed the wrapper **and** reworded both
+  headings would still read 0; only a page whose counts a host already knows can show that.
+- **A page that does not end.** A whole page's last tag is ``</html>`` (101 of 101), space or a comment after it
+  allowed. A body cut outside the three blocks read as 0 recommendations, or without its page count or topic; it
+  refuses (``incomplete``), as a cut inside a block always did. The transport holds a body to the target's
+  Content-Length only where the target states one without a content coding, so a cut can reach this reader.
+- **A table that is not whole.** GAO prints "See All N Recommendations" under a view of five rows or more and under
+  no shorter one, N being that view's rows (14 of the 101 print it; gao-10-126 prints it under its 5 matters and not
+  under its 3 recommendations). An N that is not the rows read under it, or one printed outside a view this reader
+  read, refuses (``conflicting-row-count``). A pager is known by a class naming one (``pager`` or ``pagination``:
+  GAO's theme prints ``usa-pagination`` and ``js-pager__items``) or by a link, outside the table's rows, to another
+  page of the view (``rel="next"``/``"prev"``, or a ``page=`` query); ``/1`` knew only a class containing ``pager``.
 """
 
 from __future__ import annotations
@@ -45,8 +67,10 @@ from spicy_docs.transport.source_acquirer import SourceAcquirer, check_byte_boun
 if TYPE_CHECKING:
     import httpx
 
-#: The rule a host records beside the values it fills from this reader.
-PRODUCT_PAGE_DETAILS_RULE: Final = "gao-product-page-details/1"
+#: The rule a host records beside the values it fills from this reader. ``/2`` (2026-10-05) refuses pages ``/1``
+#: read as 0 or in part: a view heading with no row read under it, a page that does not end at ``</html>``, a
+#: "See All N" that is not the rows read, and a pager ``/1`` did not know. Every page ``/1`` read whole reads the same.
+PRODUCT_PAGE_DETAILS_RULE: Final = "gao-product-page-details/2"
 #: Each recommendations view this reader knows: its heading and its columns, as GAO prints them on every page read.
 RECOMMENDATION_VIEWS: Final = {
     "1": ("Recommendations for Executive Action", ("Agency Affected", "Recommendation", "Status")),
@@ -55,6 +79,12 @@ RECOMMENDATION_VIEWS: Final = {
 _VIEW_CLASS: Final = re.compile(r"view--recommendations--block-(\d+)")
 _TOPICS_CLASS: Final = "block-views-blockproducts-block-8"
 _PAGES: Final = re.compile(r"\((\d+) pages?\)")
+_HEADING_TAGS: Final = frozenset({"h1", "h2", "h3", "h4", "h5", "h6"})
+#: The button GAO prints under a view of five rows or more; N is that view's rows.
+_SEE_ALL: Final = re.compile(r"See All (\d+) Recommendations?")
+_PAGER_CLASS: Final = re.compile(r"pager|pagination")
+_PAGER_RELS: Final = frozenset({"next", "prev"})
+_PAGE_QUERY: Final = re.compile(r"[?&]page=")
 #: The text each role's element holds; any other element inside a block only nests.
 _TEXT_ROLES: Final = frozenset({"topic", "term", "heading", "column", "agency", "label", "pages"})
 _LABEL: Final = "GAO product page"
@@ -96,7 +126,11 @@ class GaoProductDetails:
 
 
 class _DetailsHtml(HTMLParser):
-    """The canonical links; inside the three blocks read, each element with the role its text takes."""
+    """The canonical links; inside the three blocks read, each element with the role its text takes.
+
+    Three facts are kept for the whole page, whatever block holds them: how often each view heading is printed,
+    each "See All N" outside a view, and whether the page's last tag is ``</html>``.
+    """
 
     def __init__(self) -> None:
         super().__init__(convert_charrefs=True)
@@ -104,8 +138,17 @@ class _DetailsHtml(HTMLParser):
         self.topic_blocks = 0
         self.topics: list[list[str]] = []
         self.terms: list[list[str]] = []
-        #: Each recommendations view: its number, headings, columns, rows (each row's agency cells) and tables.
+        #: Each recommendations view: its number, headings, columns, rows (each row's agency cells), tables and
+        #: the N of each "See All N" printed inside it.
         self.views: list[dict] = []
+        #: How often the page prints each view heading, in any heading element, inside a view or not.
+        self.printed: dict[str, int] = {heading: 0 for heading, _ in RECOMMENDATION_VIEWS.values()}
+        #: The N of each "See All N" printed outside every recommendations view.
+        self.stray_see_all: list[int] = []
+        #: Whether the last tag or text of the page is ``</html>``.
+        self.ended = False
+        #: The text of the heading element open now, anywhere on the page.
+        self._heading: list[str] | None = None
         self.report_groups = 0
         #: Each link in the full-reports group: its label and page-count text, as parts.
         self.report_links: list[dict[str, list[list[str]]]] = []
@@ -120,6 +163,9 @@ class _DetailsHtml(HTMLParser):
 
     def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
         attributes = dict(attrs)
+        self.ended = False
+        if tag in _HEADING_TAGS:
+            self._heading = []
         if tag == "link" and (attributes.get("rel") or "").casefold() == "canonical":
             self.canonicals.append(attributes.get("href") or "")
         if tag in HTML_VOID_TAGS:
@@ -139,7 +185,9 @@ class _DetailsHtml(HTMLParser):
     def _open_block(self, tag: str, classes: list[str]) -> None:
         if tag == "section" and (match := next(filter(None, map(_VIEW_CLASS.fullmatch, classes)), None)):
             self._block = "recommendations"
-            self.views.append({"number": match[1], "headings": [], "columns": [], "rows": [], "tables": 0})
+            self.views.append(
+                {"number": match[1], "headings": [], "columns": [], "rows": [], "tables": 0, "see_all": []}
+            )
         elif tag == "section" and "full-reports-group" in classes:
             self._block = "reports"
             self.report_groups += 1
@@ -153,7 +201,7 @@ class _DetailsHtml(HTMLParser):
     def _role(self, tag: str, attributes: dict[str, str | None], classes: list[str], roles: set) -> str | None:
         if self._block == "recommendations":
             view = self.views[-1]
-            if any("pager" in name for name in classes):
+            if _pages(tag, attributes, classes, in_row="row" in roles):
                 raise GaoProductDetailsError(
                     f"{_LABEL} view {view['number']} is paged; its table may not be whole", "paged"
                 )
@@ -202,6 +250,12 @@ class _DetailsHtml(HTMLParser):
         return text
 
     def handle_endtag(self, tag: str) -> None:
+        self.ended = tag == "html"
+        if tag in _HEADING_TAGS and self._heading is not None:
+            heading = _spelled(self._heading)
+            if heading in self.printed:
+                self.printed[heading] += 1
+            self._heading = None
         if self._block is None or tag in HTML_VOID_TAGS:
             return
         for index in range(len(self._stack) - 1, -1, -1):
@@ -214,8 +268,28 @@ class _DetailsHtml(HTMLParser):
             self._block = None
 
     def handle_data(self, data: str) -> None:
+        if not data.isspace():
+            self.ended = False
+        if self._heading is not None:
+            self._heading.append(data)
+        if "See All" in data and (stated := _SEE_ALL.fullmatch(" ".join(data.split()))):
+            inside = self._block == "recommendations"
+            (self.views[-1]["see_all"] if inside else self.stray_see_all).append(int(stated[1]))
         if self._text is not None:
             self._text.append(data)
+
+
+def _pages(tag: str, attributes: dict[str, str | None], classes: list[str], *, in_row: bool) -> bool:
+    """Whether an element inside a view is a pager: a class naming one, or a link out of the rows to another page.
+
+    A row's own cells may link anywhere (a comment citing a listing page), so only a link outside them counts.
+    """
+    if any(_PAGER_CLASS.search(name) for name in classes):
+        return True
+    if tag != "a" or in_row:
+        return False
+    rels = (attributes.get("rel") or "").casefold().split()
+    return not _PAGER_RELS.isdisjoint(rels) or _PAGE_QUERY.search(attributes.get("href") or "") is not None
 
 
 def _spelled(parts: list[str]) -> str:
@@ -247,6 +321,12 @@ def _counts(views: list[dict]) -> tuple[dict[str, int], tuple[str, ...] | None]:
         if tuple(_spelled(parts) for parts in view["columns"]) != columns:
             raise GaoProductDetailsError(f"{_LABEL} view {number}'s columns are not {columns}", "changed-view")
         counts[number] = len(view["rows"])
+        for stated in view["see_all"]:
+            if stated != counts[number]:
+                raise GaoProductDetailsError(
+                    f"{_LABEL} view {number} prints See All {stated} over {counts[number]} rows",
+                    "conflicting-row-count",
+                )
         for row in view["rows"]:
             agencies.update(dict.fromkeys(name for name in map(_spelled, row) if name))
     return counts, tuple(agencies) if counts["1"] and agencies else None
@@ -276,8 +356,8 @@ def read_product_details(body: bytes, *, product_id: str, max_bytes: int = MAX_P
     """The details a product page's HTML states (a fresh capture, or ``product.html`` from a release's evidence ZIP).
 
     One pass over the page, O(page). Refusals carry a ``reason``: ``not-this-page``, ``incomplete``, ``nested-text``,
-    ``paged``, ``unknown-view``, ``repeated-view``, ``changed-view``, ``repeated-block``, ``unreadable-page-count``
-    and ``conflicting-page-count``.
+    ``paged``, ``unknown-view``, ``repeated-view``, ``changed-view``, ``unread-section``, ``conflicting-row-count``,
+    ``repeated-block``, ``unreadable-page-count`` and ``conflicting-page-count``.
     """
     product_id = gao_product_id(product_id)
     text = decode_html_page(body, max_bytes, label=_LABEL, cap=MAX_PAGE_BYTES, error_type=GaoProductDetailsError)
@@ -285,11 +365,26 @@ def read_product_details(body: bytes, *, product_id: str, max_bytes: int = MAX_P
     feed_html(page, text, label=_LABEL, error_type=GaoProductDetailsError)
     if page.unclosed:
         raise GaoProductDetailsError(f"{_LABEL} markup is incomplete", "incomplete")
+    if not page.ended:
+        raise GaoProductDetailsError(f"{_LABEL} does not end at </html>; its body may be cut", "incomplete")
     if page.canonicals != [gao_product_url(product_id)]:
         raise GaoProductDetailsError(f"{_LABEL}'s canonical link is not {gao_product_url(product_id)}", "not-this-page")
     if page.topic_blocks > 1 or page.report_groups > 1:
         raise GaoProductDetailsError(f"{_LABEL} prints its Topics block or full-reports group twice", "repeated-block")
     counts, agencies = _counts(page.views)
+    for number, (heading, _) in RECOMMENDATION_VIEWS.items():
+        # Once over the rows read, never otherwise: anything else is a view the theme moved out of this reader's sight.
+        if page.printed[heading] != (1 if counts[number] else 0):
+            raise GaoProductDetailsError(
+                f"{_LABEL} prints the heading {heading!r} {page.printed[heading]} time(s) "
+                f"where this reader read {counts[number]} row(s) under it",
+                "unread-section",
+            )
+    if page.stray_see_all:
+        raise GaoProductDetailsError(
+            f"{_LABEL} prints See All {page.stray_see_all[0]} outside any view this reader read",
+            "conflicting-row-count",
+        )
     return GaoProductDetails(
         product_id,
         counts["1"],

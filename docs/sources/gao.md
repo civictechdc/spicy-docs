@@ -150,8 +150,8 @@ evidence ZIP), after checking the page's canonical link is the product's:
 
 | Field | Where the page states it | None or 0 when |
 | --- | --- | --- |
-| `recommendation_count` | rows of the "Recommendations for Executive Action" view (`view--recommendations--block-1`) | 0: the page prints no such view |
-| `matters_for_congress_count` | rows of the "Matter for Congressional Consideration" view (`block-3`), a `visually-hidden` row counted too | 0: no such view |
+| `recommendation_count` | rows of the "Recommendations for Executive Action" view (`view--recommendations--block-1`) | 0: the page prints no such heading |
+| `matters_for_congress_count` | rows of the "Matter for Congressional Consideration" view (`block-3`), a `visually-hidden` row counted too | 0: no such heading |
 | `agencies_affected` | the distinct "Agency Affected" cells of the recommendations, in page order | None: no recommendation |
 | `page_count` | the `(N pages)` of the file labelled `Full Report` in the full-reports group, never another file's | None: no Full Report file, or it states no count |
 | `topics`, `subject_terms` | the Topics block (`block-views-blockproducts-block-8`): each row's topic link and its subject-term `<span>`s, as GAO spells them, in page order | None: no Topics block |
@@ -163,9 +163,20 @@ page names the package's requesting members, so this reader states none. Every t
 on the page (gao-04-49 lists 239 recommendations), so a view whose table is
 paged refuses, as do a view this reader does not know, a view whose heading or
 columns changed, a block printed twice, two different Full Report page counts
-and a count that does not read; each refusal names its check on `reason`. Hosts
-record `PRODUCT_PAGE_DETAILS_RULE` (`gao-product-page-details/1`) beside the
-values they fill.
+and a count that does not read; each refusal names its check on `reason`.
+
+A 0 is a value a host writes, so three more pages refuse rather than read as 0
+or in part (rule `/2`, [decisions](../decisions.md#a-gao-product-page-that-may-not-be-whole-refuses-gao-product-page-details2)):
+
+- one that prints either view heading, in any heading element, where no row
+  was read under it (`unread-section`); a page that prints neither states none;
+- one whose last tag is not `</html>` (`incomplete`);
+- one whose "See All N Recommendations" is not the rows read under it
+  (`conflicting-row-count`), or whose view carries a pager: a class naming one
+  (`pager`, `pagination`) or a link outside the rows to another page (`paged`).
+
+Hosts record `PRODUCT_PAGE_DETAILS_RULE` (`gao-product-page-details/2`) beside
+the values they fill, and fill only at `/2` or later.
 
 `GaoProductPageAcquirer(budget=..., transport=...)` captures one product page
 per `acquire_details(product_id)` through the Zyte transport its caller

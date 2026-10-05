@@ -6022,3 +6022,100 @@ read it.
   the three retained walks re-read identically.
 - A GAO product-page release published under policy 1.2 is read with the wheel that published it, or published
   again.
+
+## A GAO product page that may not be whole refuses: `gao-product-page-details/2`
+
+Unreleased, 2026-10-05, for 0.57.0. The owner adopted the product-page reader for `gao_reports` on one condition, a
+manual validation against raw pages. It ran on 2026-10-05 over 71 pages drawn from the live table (the 25 newest
+fill targets, older ones by decade, major-rule reports, the largest tables), each read by hand from two text
+renderings before any reader output was opened, and rule `/1` agreed on every field of every page. It also found
+three kinds of page that `/1` reads as 0, or in part, where it should refuse. A 0 is a value: a fill targets rows
+whose count is NULL and never returns to one it wrote. `product_details.py` now refuses all three, and its rule is
+`PRODUCT_PAGE_DETAILS_RULE = gao-product-page-details/2`, since more pages refuse. Receipt:
+`~/Work/corpora/gao-product-pages-validation-2026-10-05/` (`sample.py`, `receipts.jsonl`, `pages/`, `expected.jsonl`,
+`comparison.jsonl`, `tails.jsonl`; for `/2`, `rule2/`).
+
+**What `/2` refuses that `/1` read.** Each rule is stated in what the page prints.
+
+- **A view heading with no row read under it** (`unread-section`). GAO prints the heading "Recommendations for
+  Executive Action" or "Matter for Congressional Consideration" exactly where a product makes one: once on every
+  retained page with rows, and on no other. A page that prints either heading, in any heading element anywhere,
+  where the reader read no row under it refuses, and so does one that prints it twice. `/1` read 0: with the view's
+  wrapper printed as another element or under another class, a page of 14 recommendations read as none, and GAO's
+  theme did move the node wrappers between 2026-09-29 and 2026-10-03. **A page that prints neither heading states
+  none**: both counts are 0, as before.
+- **A page that does not end** (`incomplete`). A whole page's last tag is `</html>`, on every retained page; space
+  or a comment may follow it. `/1` refused a body cut inside one of the three blocks it reads and read one cut
+  anywhere else: cut before the views, 0 recommendations and no page count; cut after them, the counts without the
+  page count or topic. Nothing upstream holds the length, since the transport checks a body against the target's
+  Content-Length only where the target states one without a content coding.
+- **A table that is not whole** (`conflicting-row-count`, `paged`). GAO prints "See All N Recommendations" under a
+  view of five rows or more, under no shorter one, and N is that view's rows: 14 of the 101 page bodies print it,
+  and gao-10-126 prints it under its 5 matters and not under its 3 recommendations. An N that is not the rows read
+  under it refuses, as does one printed outside a view the reader read. A pager is known by a class naming one
+  (`pager` or `pagination`; GAO's own, on its Month in Review, is `usa-pagination` with `js-pager__items`) or by a
+  link, outside the table's rows, to another page of the view (`rel="next"` or `"prev"`, or a `page=` query). `/1`
+  knew only a class containing `pager`, so GAO's pager without its `js-pager__items` class and a bare "Load more"
+  link both read through.
+
+**Measured** (`rule2/rules_compared.jsonl`, `rule2/tails.jsonl`, and the tests).
+
+- Every retained page reads the same under `/1` and `/2`, compared by value in both directions: the 71 of the
+  validation, the 23 captured 2026-10-04 and the 14 of 2026-09-29 (108 files, 101 distinct bodies, 87 products).
+  None refuses under either rule, and the 71 equal the readings 0.56.0 gave when the validation ran.
+- Of the altered copies of one real page (gao-26-108750, 14 recommendations) that `/1` read wrongly or read
+  through, ten now refuse: five cuts outside the blocks, the wrapper as another element and under another class,
+  GAO's pager without its script class, a bare next link, and "See All 20" over 14 rows.
+- Each new test fails against the 0.56.0 reader, but two that pin what must still read: GAO's whole pager, which
+  `/1` refused too, and a link inside a row's own cell, which is no pager.
+
+**What this cannot see.**
+
+- **A theme that renames the wrapper and rewords both headings** reads 0 on every page. Only a page whose counts a
+  host already knows can show it.
+- **Six alterations outside the views still read None, as under `/1`:** the Agency cell, the full-reports group,
+  the page-count field or the Topics block under another class, the `Full Report` label reworded, and subject terms
+  printed as links. None is a value a host writes, but a host that fills the counts and leaves the row will not
+  come back for the rest. On the 101 bodies the headings "Full Report" and "Topics" are printed exactly where
+  their block is read and every recommendation row has one Agency cell, so the heading rule would catch three of
+  the six. It is not applied to them: that is a wider refusal than the three above, and an open call.
+- **What a browser adds.** The reader reads the served HTML. Every row GAO's "See All" button reveals is in it,
+  and nothing read suggests a script adds rows, but that was not run.
+- **A "See All" with markup inside its words** is not compared; GAO prints it as one run of text.
+- **The day of release** (below).
+
+**The day of release.** The youngest pages read are three days old: the two products of 2026-10-02, read
+2026-10-05, neither making a recommendation. The five of 2026-10-01 were read at three to four days. On the 14
+sampled pages whose summary states or numbers its recommendations, 13 of them among the 25 newest, the table holds
+that many. What is known of the first day comes from GAO's other route. The open-recommendations export the host
+read on 2026-09-30 listed every recommendation of the five recommendation-making products GAO's feed dated 07:06
+to 07:17 that morning, with the counts their pages show now (`gao_recommendations.first_seen`, kept in
+`rule2/same-day/`; the one stamp kept from that day's export reads 1:18 PM). And for all 17 such products released
+2026-09-28 to 2026-10-01, the export's rows are the page's rows. So GAO's recommendations database held those
+products' rows on their release day. That a page prints them as early is likely, since its view reads that
+database, and not shown: no page was read on its release day, GAO's feed listing nothing newer than 2026-10-02 at
+11:45 UTC on 2026-10-05.
+
+### What an importer must change
+
+The importer is the spicy-regs fill of `gao_reports`, not yet switched on.
+
+- **Switch on only at `gao-product-page-details/2` or later**, and record `PRODUCT_PAGE_DETAILS_RULE` beside every
+  value filled. Nothing was filled under `/1`, so no stored value changes.
+- **A refusal writes nothing for that product**, no field, and leaves it for a later run. Record its `reason`.
+  `unread-section`, `conflicting-row-count` or `paged` on more than one product in a run is GAO's theme changing:
+  stop the run and say so.
+- **Read a page whose values are known first, each run**, and stop if it differs: gao-04-49 reads 239
+  recommendations, 0 matters and 148 pages; ggd-91-26 reads 0, 35 and 200. This is the one guard against what the
+  reader cannot see.
+- **Do not write from a page read on its release day.** Fill a product from the day after GAO's feed dates it.
+  For a product released in the last seven days, where the host also holds the day's open-recommendations
+  export, the page's recommendations and matters together must equal that product's rows there; where they
+  differ, write nothing and retry.
+- **`GaoProductPageUnavailableError` is no refusal.** GAO answers 404 for an id it does not serve (`opa-97-2`, a
+  GovInfo spelling). Leave the row NULL and do not ask again each day.
+- **`topics` is the owner's call, not a fill.** A page prints one topic. Of the 44 fill targets read, 25 hold no
+  topic and would gain one, 7 hold several listing headings or GovInfo index terms the page's one would replace,
+  10 major-rule pages print none where the table holds the listing's heading, and 2 agree. Counts, page count and
+  subject terms have no such conflict: on the 27 sampled rows holding the R package's values, both counts and the
+  subject terms are the page's on all 27, and the page count on 23, the other 4 being NULL in the table.
