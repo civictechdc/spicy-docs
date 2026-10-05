@@ -1478,19 +1478,58 @@ def test_one_function_says_whether_a_listing_names_an_enrolled_text(version, lis
     assert (listed_enrolled_text([version]) is version) is listed
 
 
+#: A ``printing_id`` of spicy-regs' native ``bill_versions``, which has no ``source`` column: ``printing:`` and a
+#: SHA-256 over the row's bill, version code and source (here 119-sconres-29, enrolled-bill, govinfo). The row's key,
+#: not its source: the host recovers the source by matching the key against each source's.
+NATIVE_PRINTING_ID = "printing:8e57b369ae69518dafaef1fab68f93ccf48dc06968666e7c25b2d2beaf5af5a9"
+
+
 @pytest.mark.parametrize(
     "row",
     [
         {"label": "Enrolled Bill", "version_date": ""},
         {"label": "Enrolled Bill", "source": None},
-        # The native table spells the column another way; a host must map it, not pass the row as it is.
-        {"label": "Enrolled Bill", "printing_id": "govinfo-pdf"},
+        # A native row passed as it is states no source.
+        {"label": "Enrolled Bill", "version_code": "enrolled-bill", "printing_id": NATIVE_PRINTING_ID},
     ],
 )
 def test_a_published_row_that_states_no_source_is_refused_not_read_as_listed(row):
     """Without ``source`` a PDF twin or an upload cannot be told from a text the BILLSTATUS list names."""
     with pytest.raises(ValueError, match="must state its source"):
         listed_enrolled_text([row])
+
+
+@pytest.mark.parametrize("source", [NATIVE_PRINTING_ID, "scanned-fax", "GovInfo", ""])
+@pytest.mark.parametrize("label", ["Enrolled Bill", "Engrossed in Senate"])
+def test_a_source_outside_the_contracts_values_is_refused_not_read_as_unlisted(source, label):
+    """A value the contract does not name is no source, whatever the row's printing.
+
+    Selecting the native ``printing_id`` as ``source`` passes a digest here. Read as a row the list does not name, it
+    left every one of the 4,990 enrolled texts of bill family ``6afdbce3...`` unlisted, and its 134 `passed_both`
+    bills unraised, with nothing said (measured 2026-10-05).
+    """
+    with pytest.raises(ValueError, match="must state its source") as refusal:
+        listed_enrolled_text([{"label": label, "source": source}])
+    assert repr(source) in str(refusal.value), "the refusal shows the value it was given"
+
+
+def test_the_source_column_names_exactly_the_sources_a_reader_accepts():
+    """The contract prose and the declaration share a module but not a definition, so this binds them, and binds each
+    reader's split of the values to the whole: a fifth value is a decision to make at both, not a row either skips."""
+    import re
+
+    from spicy_docs.interpretation.section_diff import PDF_ONLY_SOURCES, XML_SOURCES
+    from spicy_docs.schemas.bill_version_tables import (
+        BILL_VERSION_SOURCES,
+        BILL_VERSIONS,
+        LISTED_VERSION_SOURCES,
+        UNLISTED_VERSION_SOURCES,
+    )
+
+    named = re.search(r"\(([^)]+)\)", BILL_VERSIONS.descriptions["source"])
+    assert named is not None and set(named[1].split(", ")) == BILL_VERSION_SOURCES
+    assert not LISTED_VERSION_SOURCES & UNLISTED_VERSION_SOURCES
+    assert XML_SOURCES | PDF_ONLY_SOURCES == BILL_VERSION_SOURCES and not XML_SOURCES & PDF_ONLY_SOURCES
 
 
 def test_the_listing_raises_only_passed_both_and_the_actions_guards_hold():

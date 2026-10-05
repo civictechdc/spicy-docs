@@ -2426,6 +2426,40 @@ def test_the_gpo_cleanup_record_reaches_the_version_row() -> None:
     assert TABLE_CONTRACTS["bill_versions"].checked(row) is row
 
 
+def _printing(source: object) -> Any:
+    """A listed printing with no body read, stated as supplied by ``source``."""
+    from spicy_docs.interpretation.bill_family import BillVersionCapture
+    from spicy_docs.sources.congress.bill_status import BillTextVersion
+
+    version = BillTextVersion("Enrolled Bill", "", (), None)
+    return BillVersionCapture(version=version, version_code="enrolled-bill", source=source)
+
+
+@pytest.mark.parametrize("source", ["congress", "govinfo", "govinfo-pdf", "upload"])
+def test_the_version_writer_writes_each_of_the_contracts_sources_as_given(source: str) -> None:
+    from spicy_docs.schemas.bill_version_tables import BILL_VERSION_SOURCES, shape_bill_version
+
+    assert source in BILL_VERSION_SOURCES and len(BILL_VERSION_SOURCES) == 4
+    row = shape_bill_version(_printing(source), identity=HR6028, kind=_KindStub())
+    assert row["source"] == source
+    assert TABLE_CONTRACTS["bill_versions"].checked(row) is row
+
+
+@pytest.mark.parametrize(
+    "source",
+    ["printing:8e57b369ae69518dafaef1fab68f93ccf48dc06968666e7c25b2d2beaf5af5a9", "scanned-fax", "GovInfo", "", None],
+)
+def test_the_version_writer_refuses_a_source_outside_the_contracts_values(source: object) -> None:
+    """A fifth value is stopped where it enters, with the readers' own ``ValueError``, not when a later reader meets the
+    row. No ``TableContractError``: the family build files that as one refused row and publishes a short table."""
+    from spicy_docs.schemas.bill_version_tables import shape_bill_version
+
+    with pytest.raises(ValueError, match="must state its source") as refusal:
+        shape_bill_version(_printing(source), identity=HR6028, kind=_KindStub())
+    assert repr(source) in str(refusal.value)
+    assert not isinstance(refusal.value, TableContractError)
+
+
 def test_every_section_row_carries_the_congress_its_bill_id_names() -> None:
     """``congress`` is a function of the identity, which stays as it was, so a row can live in one per-Congress file."""
     if not engine_available():

@@ -252,9 +252,26 @@ source.
 `bill_versions` rows, which a host re-deriving a stage from stored rows passes.
 `listed_enrolled_text` is the one test: a version whose type (`label` on a row)
 names an enrolled printing, and on a row a `source` of `congress` (listed, body
-not yet read) or `govinfo` (listed, body read from GovInfo); a PDF twin or an
-upload is no listing. A caller that passes none gets the actions' reading
-unchanged.
+not yet read) or `govinfo` (listed, body read from GovInfo); a PDF twin
+(`govinfo-pdf`) or an `upload` is no listing. A caller that passes none gets
+the actions' reading unchanged.
+
+Every row must state its `source`, and it must be one of those four, the
+column's whole vocabulary (`BILL_VERSION_SOURCES`, declared beside the
+`bill_versions` contract). A row that states none, or any other value, raises
+`ValueError`: it is never read as listed, and never as unlisted, and
+`shape_bill_version` refuses to write one. A host that
+stores the rows in another shape passes each with the source it was written
+with:
+
+- spicy-regs' native layout has no `source` column. Its `printing_id` is
+  `printing:` and a digest of the bill, the version code and the source: the
+  row's key, not its source.
+- That host recovers the source by matching `printing_id` against each
+  source's key. It never renames the column.
+- `printing_id` selected as `source` was once read as a row the list does not
+  name: all 4,990 enrolled texts of `6afdbce3...` unlisted, the 134 bills left
+  at `passed_both`, nothing raised (2026-10-05). It now refuses.
 
 The listing raises `passed_both` and nothing else. On the live bill family
 (`6afdbce3...`, 2026-10-04) 4,990 bills list an enrolled text, and their actions

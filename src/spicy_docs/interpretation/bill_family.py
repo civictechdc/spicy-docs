@@ -158,7 +158,8 @@ class BillVersionCapture:
     """One acquired printing of a bill: what was fetched, and what reading it produced.
 
     ``version_code`` is the sealed slug and ``source`` names the acquisition
-    path (``govinfo``, ``congress``, ``govinfo-pdf``, ``upload``); any of the
+    path (``govinfo``, ``congress``, ``govinfo-pdf``, ``upload``: the contract's
+    ``BILL_VERSION_SOURCES``; the writer and the readers refuse any other); any of the
     optional records may be absent, and each absence shows up as NULLs in the
     version row rather than as a dropped version. ``chosen_format`` is the
     offered link the body was actually fetched from and is never guessed here,

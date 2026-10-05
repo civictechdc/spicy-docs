@@ -31,6 +31,7 @@ from dataclasses import dataclass, replace
 from types import MappingProxyType
 from typing import NamedTuple
 
+from spicy_docs.schemas.bill_version_tables import UNLISTED_VERSION_SOURCES, bill_version_source
 from spicy_docs.sources.congress.bill_versions import ENROLLED_SLUGS, version_slug
 
 DEFAULT_STAGE = "introduced"
@@ -600,31 +601,31 @@ _SENDS_TO_COMMITTEE = re.compile(r"\breferred\b(?![^.;]*\bsubcommittee\b)")
 #: The rule a bill's `cleared` names where it rests on the text versions its BILLSTATUS document lists, not on an
 #: action (owner decision, 2026-10-05).
 ENROLLED_TEXT_LISTED = "enrolled_text_listed"
-#: The ``bill_versions.source`` values of a row the BILLSTATUS list names: ``congress`` (listed, no body read yet) and
-#: ``govinfo`` (listed, its body read from GovInfo). A PDF twin (``govinfo-pdf``) and an ``upload`` are rows the list
-#: does not name (``congress_bills.version_count``).
-LISTED_VERSION_SOURCES = frozenset({"congress", "govinfo"})
 
 
 def listed_enrolled_text(text_versions: Iterable[object]) -> object | None:
     """The first enrolled text a bill's BILLSTATUS document lists, or ``None``.
 
-    Each version is a ``BillTextVersion`` (its ``type``) or a published ``bill_versions`` row (its ``label``, the same
-    publisher string verbatim, and its ``source``, which must be one of ``LISTED_VERSION_SOURCES``; a row that states
-    no source is refused, never read as listed). It is enrolled
-    where that string names an enrolled printing (``bill_versions.ENROLLED_SLUGS``: "Enrolled Bill"), the copy GPO
-    defines as "the final official copy of the bill or joint resolution which both the House and the Senate have
-    passed in identical form".
+    Each version is a ``BillTextVersion`` (its ``type``) or a published ``bill_versions`` row: its ``label``, the same
+    publisher string verbatim, and its ``source``, which says whether the list names the row
+    (``LISTED_VERSION_SOURCES``) or not (``UNLISTED_VERSION_SOURCES``, a PDF twin or an upload). It is enrolled where
+    that string names an enrolled printing (``bill_versions.ENROLLED_SLUGS``: "Enrolled Bill"), the copy GPO defines
+    as "the final official copy of the bill or joint resolution which both the House and the Senate have passed in
+    identical form".
+
+    A row that states no source, or one outside the contract's (``BILL_VERSION_SOURCES``), is refused with
+    ``ValueError``, never read as listed or as unlisted. A host that stores rows another way passes each with the
+    source it was written with: spicy-regs' native layout has no ``source`` column, and its ``printing_id`` is
+    ``printing:`` and a digest of the bill, the version code and the source, so that host matches the key against
+    each source's. The key renamed to ``source`` is no source: read as unlisted it left every enrolled text of a
+    generation unread and raised nothing (2026-10-05), which is why it is refused.
     """
     for version in text_versions:
         source = _field(version, "source")
-        if source is None and isinstance(version, Mapping):
-            # A ``BillTextVersion`` is the list itself; a published row is not, unless its source says so.
-            raise ValueError(
-                "A published bill_versions row must state its source: without it a PDF twin or an "
-                "upload cannot be told from a text the BILLSTATUS list names"
-            )
-        if source is not None and source not in LISTED_VERSION_SOURCES:
+        # A ``BillTextVersion`` states no source and is the list itself; a published row is not, unless its source
+        # says so.
+        stated = source is not None or isinstance(version, Mapping)
+        if stated and bill_version_source(source) in UNLISTED_VERSION_SOURCES:
             continue
         kind = _field(version, "type", "label")
         if isinstance(kind, str) and kind and version_slug(kind) in ENROLLED_SLUGS:
@@ -975,7 +976,6 @@ __all__ = [
     "ENROLLED_TEXT_LISTED",
     "HOUSE",
     "LAW_STAGE",
-    "LISTED_VERSION_SOURCES",
     "ORIGIN_CHAMBERS",
     "OUTCOME_STAGES",
     "RUNG_CODES",
