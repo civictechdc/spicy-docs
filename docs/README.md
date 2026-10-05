@@ -126,6 +126,7 @@
 - [Citizens for Global Solutions](sources/scorecards-global-solutions.md): original mixed-Congress grades, graphical extra credit, weighted key issues and separate HTML/PDF methodology observations.
 - [Environment America](sources/scorecards-environment-america.md): original member/vote grids, literal period and summary conflicts, and separate named-cohort/state-average context.
 - [SMART Transportation Division](sources/scorecards-smart-transportation.md): named original committee assessment, complete published member cohort and literal context without aggregate ratings.
+- [SMART Transportation Division original PDF grids](sources/scorecards-smart-transportation-pdf.md): separate House and Senate source grids, literal statuses and complete private original-image observations.
 - [GovTrack scorecard discovery](sources/scorecards-govtrack-discovery.md): pinned repository metadata and original-publisher leads, without rating imports.
 - [Appropriations press releases](sources/press-releases.md): the House and Senate Appropriations Committees' RSS feeds at their two live URLs, every channel and item field kept, identity proved from the channel body.
 - [Roll-call votes](sources/congress-votes.md): House Clerk and Senate LIS vote XML by locator, identity proved against the file, tallies and every member's vote with bioguide ids through the legislators crosswalk.
