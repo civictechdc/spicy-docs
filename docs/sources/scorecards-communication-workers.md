@@ -58,7 +58,12 @@ Admission checks HTTP status, original host and final route, HTML completion,
 source title/branding, selected filters, column order, literal cell shapes,
 unique publisher identities, bounded pagination, a consistent terminal page,
 unfiltered action grids and exact list/action identity agreement. Unknown notes
-or changed structures refuse the snapshot. Every mapped source field, context
+or changed structures refuse the snapshot. Header sections, header rows and the
+reviewed native pager grammar include direct text and note-attribute guards.
+Headers, filters, footer and item explanations must also agree across every
+page in a scope, since its emitted context comes from the first page. Each item
+also keeps its complete grid header labels and footer, with the original grid
+and footer locators. Every mapped source field, context
 and page declaration must agree on the complete second read. A failed, empty,
 truncated, redirected, duplicated or unstable source preserves prior rows.
 

@@ -18,7 +18,7 @@ from spicy_docs.sources.scorecards.common import (
     soup,
 )
 
-parser_version = "cwa-native-descending-lists-and-key-vote-grids/1"
+parser_version = "cwa-native-descending-lists-and-key-vote-grids/2"
 NAME = "Communications Workers of America"
 SITE = "https://scorecard.cwa-union.org"
 AUTHORITY = "https://cwa-union.org/cwa-congressional-scorecard"
@@ -214,7 +214,37 @@ def _table(view, columns):
     if set(wrapper.attrs) - {"class"} or set(table.attrs) - {"class"}:
         _fail("unreviewed note attributes on a responsive table")
     _structural(table, {"thead", "tbody"})
-    headers = table.select("thead th")
+    head = _one(table.find_all("thead", recursive=False), "table header section")
+    if set(head.attrs) - {"class"}:
+        _fail("unreviewed note attributes on a table header section")
+    _structural(head, {"tr"})
+    header_row = _one(head.find_all("tr", recursive=False), "table header row")
+    if header_row.attrs:
+        _fail("unreviewed note attributes on a table header row")
+    _structural(header_row, {"th"})
+    headers = header_row.find_all("th", recursive=False)
+    for header in headers:
+        for node in header.find_all():
+            allowed = {"a": {"href", "title"}, "span": {"class"}}.get(node.name)
+            if allowed is None or set(node.attrs) - allowed:
+                _fail("unreviewed explanatory header structure or note attributes")
+            titles = {
+                "full-name": {"sort by Name", "sort by Legislator"},
+                "state": {"sort by State"},
+                "district": {"sort by District"},
+                "party": {"sort by Party"},
+                "years-score": {"sort by Score"},
+                "lifetime-score": {"sort by Lifetime Score"},
+                "date": {"sort by Date"},
+                "title": {"sort by Legislation"},
+                "afl-position": {"sort by CWA Position"},
+                "result": {"sort by Result"},
+            }
+            column = next(
+                (c.removeprefix("views-field-") for c in header.get("class", []) if c.startswith("views-field-")), None
+            )
+            if node.has_attr("title") and node["title"] not in titles.get(column, set()):
+                _fail("unreviewed explanatory header title")
     if any(set(header.attrs) - {"class", "id", "scope", "aria-sort"} for header in headers):
         _fail("unreviewed note attributes on a table header")
     if (
@@ -227,6 +257,8 @@ def _table(view, columns):
     ):
         _fail("native table columns changed")
     body = _one(table.select("tbody"), "table body")
+    if body.attrs:
+        _fail("unreviewed note attributes on a table body section")
     _structural(body, {"tr"})
     rows = []
     for ordinal, row in enumerate(body.find_all("tr", recursive=False), 1):
@@ -276,6 +308,61 @@ def _pager(view, page):
             _fail("pagination ended without its selected terminal page")
         return {"current_page": 0, "last_page": 0, "has_next": False}
     pager = _one(pager, "pagination")
+    if pager.attrs != {"class": ["pager"], "aria-label": "Pagination"}:
+        _fail("unreviewed note attributes on pagination")
+    _structural(pager, {"ul"})
+    listing = _one(pager.find_all("ul", recursive=False), "pagination list")
+    if listing.attrs != {
+        "class": ["pagination", "pager__items", "js-pager__items", "justify-content-center", "flex-wrap"]
+    }:
+        _fail("unreviewed pagination list attributes")
+    _structural(listing, {"li"})
+    for entry in listing.find_all("li", recursive=False):
+        if set(entry.attrs) - {"class", "role"}:
+            _fail("unreviewed pagination row attributes")
+        classes = entry.get("class", [])
+        if "pager__item--ellipsis" in classes:
+            _structural(entry, {"span"})
+            span = _one(entry.find_all("span", recursive=False), "pagination ellipsis")
+            if (
+                entry.get("role") != "presentation"
+                or span.attrs != {"class": ["page-link"]}
+                or _text(span) != "…"
+                or span.find()
+            ):
+                _fail("unreviewed explanatory pagination ellipsis")
+            continue
+        if "role" in entry.attrs:
+            _fail("unreviewed explanatory pagination row role")
+        _structural(entry, {"a"})
+        link = _one(entry.find_all("a", recursive=False), "pagination link")
+        if set(link.attrs) - {"class", "href", "title", "rel", "aria-current"}:
+            _fail("unreviewed explanatory pagination link attributes")
+        for span in link.find_all():
+            if (
+                span.name != "span"
+                or span.attrs not in ({"class": ["visually-hidden"]}, {"aria-hidden": "true"})
+                or span.find()
+            ):
+                _fail("unreviewed explanatory pagination label structure")
+        number = _one(parse_qs(urlsplit(link.get("href", "")).query).get("page", []), "pagination page value")
+        if not re.fullmatch(r"\d+", number):
+            _fail("unknown pagination page value")
+        role = next((r for r in ("first", "previous", "next", "last") if "pager__item--" + r in classes), None)
+        if role:
+            labels = {
+                "first": "First page « First",
+                "previous": "Previous page ‹ Previous",
+                "next": "Next page Next ›",
+                "last": "Last page Last »",
+            }
+            title, label = "Go to " + role + " page", labels[role]
+        elif link.get("aria-current") == "page":
+            title, label = "Current page", "Current page " + str(int(number) + 1)
+        else:
+            title, label = "Go to page " + str(int(number) + 1), "Page " + str(int(number) + 1)
+        if link.get("title") != title or _text(link) != label:
+            _fail("unreviewed explanatory pagination title or label")
     current = _one(pager.select('a[aria-current="page"]'), "current source page")
     links = pager.select("a[href]")
     numbers = []
@@ -478,6 +565,12 @@ def _walk(context, url, chamber, *, item=False, title=None):
         facts = _member_page(document, chamber, page, item=item)
         if title is not None:
             facts["item_context"] = _item_context(document, title)
+        # Only page-zero context is emitted. Refuse differing later-page
+        # explanations rather than silently dropping an exclusion or note.
+        if records and any(
+            facts.get(field) != records[0][1].get(field) for field in ("headers", "filters", "footer", "item_context")
+        ):
+            _fail("native header/filter/footer/item context differs across source pages")
         declaration = facts["pagination"]
         if last is None:
             last = declaration["last_page"]
@@ -688,6 +781,11 @@ def acquire_scorecard(edition, context):
                         "native_index_fields": item,
                         "native_detail_context": source_context,
                         "native_filter_context": first_facts["filters"],
+                        "native_grid_context": {
+                            "headers": first_facts["headers"],
+                            "footer": first_facts["footer"],
+                            "source_path": ".view-scorecard-legislator-votes",
+                        },
                         "native_party_cell_occurrences": differing_party_cells,
                     }
                 ),

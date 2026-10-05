@@ -130,6 +130,21 @@ def test_full_reread_checks_all_selected_native_values_context_and_party_occurre
     "name,selector,kind",
     [
         ("house-0", ".view-content", "direct"),
+        ("house-0", "tbody", "title"),
+        ("house-0", "thead", "direct"),
+        ("house-0", "thead", "title"),
+        ("house-0", "thead > tr", "direct"),
+        ("house-0", "thead > tr", "title"),
+        ("house-0", "nav.pager", "direct"),
+        ("house-0", "nav.pager", "title"),
+        ("house-0", "nav.pager ul", "direct"),
+        ("house-0", "nav.pager ul", "title"),
+        ("house-0", "nav.pager li", "direct"),
+        ("house-0", "nav.pager li", "title"),
+        ("house-0", "nav.pager a", "title"),
+        ("house-0", "nav.pager a", "aria-label"),
+        ("house-0", "nav.pager span", "title"),
+        ("house-0", "nav.pager span", "direct"),
         ("house-0", "tbody tr", "direct"),
         ("house-0", "td.views-field-years-score", "note"),
         ("house-0", "td.views-field-full-name a", "title"),
@@ -224,7 +239,10 @@ def test_comments_in_structural_containers_do_not_change_source_keys_or_values()
             b,
             "house-0",
             lambda s: [
-                n.append(Comment("Non-visible source comment")) for n in s.select(".view-content, tbody, tbody tr")
+                n.append(Comment("Non-visible source comment"))
+                for n in s.select(
+                    ".view-content, tbody, tbody tr, thead, thead tr, nav.pager, nav.pager ul, nav.pager li, nav.pager a, nav.pager span"
+                )
             ],
         )
 
@@ -251,3 +269,45 @@ def test_unsupported_selection_refuses_before_request():
             ScorecardContext(lambda url: pytest.fail("unexpected request"), lambda r, stage: {}),
         )
     assert reader.list_scorecards(None) == (reader.EDITION,)
+
+
+@pytest.mark.parametrize(
+    "name,selector", [("house-1", "thead th"), ("house-1", ".block--cwafooter"), ("item-86-1", ".scorecard_vote p")]
+)
+def test_persistent_later_page_context_notes_refuse_instead_of_disappearing(name, selector):
+    with pytest.raises(ScorecardSourceError, match="differs across source pages"):
+        acquire(mutate=lambda b: edit(b, name, lambda s: s.select_one(selector).append(" New source exclusion.")))
+
+
+def test_persistent_later_page_filter_context_refuses():
+    with pytest.raises(ScorecardSourceError, match="differs across source pages"):
+        acquire(
+            mutate=lambda b: edit(
+                b,
+                "house-1",
+                lambda s: s.select_one("input[name=name]").__setitem__("placeholder", "Only selected members"),
+            )
+        )
+
+
+def test_complete_item_grid_headers_and_footer_are_source_located():
+    tables, _ = acquire()
+    context = json.loads(
+        next(m for m in tables["scorecard_methodologies"] if m["methodology_id"] == "item:86")["methodology_text"]
+    )
+    assert context["native_grid_context"]["source_path"] == ".view-scorecard-legislator-votes"
+    assert context["native_grid_context"]["headers"][-1] == "Vote"
+    assert context["native_grid_context"]["footer"]["source_path"] == ".block--cwafooter"
+    assert "current and former" in context["native_grid_context"]["footer"]["text"]
+
+
+def test_identical_full_item_scope_footer_note_is_retained_with_original_locator():
+    def change(bodies):
+        for name in ("item-86-0", "item-86-1"):
+            edit(bodies, name, lambda s: s.select_one(".block--cwafooter").append(" Source-specific grid context."))
+
+    tables, _ = acquire(mutate=change)
+    context = json.loads(
+        next(m for m in tables["scorecard_methodologies"] if m["methodology_id"] == "item:86")["methodology_text"]
+    )
+    assert context["native_grid_context"]["footer"]["text"].endswith("Source-specific grid context.")
