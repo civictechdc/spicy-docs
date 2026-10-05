@@ -69,6 +69,12 @@ The [AFT voting-record reader](scorecards-aft.md) accepts the reviewed original
 retention. Its member results have no reported aggregate score or metric;
 the reader preserves that shape without inventing ratings.
 
+The [AGC native HTML reader](scorecards-agc.md) reads complete unfiltered
+House/Senate aggregate tables and key-vote indexes through the shared capture,
+schema and replay machinery. Profiles and sponsorship grids remain separate
+source renditions; source district conflicts and repeated bill actions stay
+literal.
+
 | Adapter | Explicit source layout | Completeness witness and remaining limits |
 | --- | --- | --- |
 | `lcv` | 2025 HTML and CSV | Both chamber catalogs match between HTML and CSV; every listed item HTML and CSV has identical source member URLs and literal result codes. CSV score strings remain authoritative (`0`, `na`, or blank); HTML `0%` and `N/A` are corroboration. The item CSV's `Year` remains literal in `item_date_text`; its `Congress` label supplies chamber, not Congress number. Annual/lifetime calculation paragraphs retain partial methodology scope. |
