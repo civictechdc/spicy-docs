@@ -527,6 +527,7 @@ src/spicy_docs/sources/scorecards/ara.py	Alliance for Retired Americans' complet
 src/spicy_docs/sources/scorecards/arts_action.py	Arts Action Fund's 2026 federal PDF, from reviewed semantic source facts.	src
 src/spicy_docs/sources/scorecards/awi.py	AWI's complete publisher-defined Congressional Compassion Index rating tables.	src
 src/spicy_docs/sources/scorecards/awi_profile.py	AWI current member profiles, their disclosed actions and current-cohort rating history.	src
+src/spicy_docs/sources/scorecards/bipac_momentum.py	BIPAC's requested Momentum vote-catalogue observation, never an empty scorecard.	src
 src/spicy_docs/sources/scorecards/boilermakers.py	Boilermakers' named Reporter scorecards and their publisher corrections.	src
 src/spicy_docs/sources/scorecards/bread_world.py	Bread for the World's complete publisher PDF as of July 2014.	src
 src/spicy_docs/sources/scorecards/c4ip.py	C4IP's complete first-edition official report PDF and its disclosed grades/methods.	src
@@ -570,10 +571,12 @@ src/spicy_docs/sources/scorecards/iava.py	IAVA Action Fund's original 2008 repor
 src/spicy_docs/sources/scorecards/ijm.py	IJM current federal scorecard API reader with source-stated grade configuration.	src
 src/spicy_docs/sources/scorecards/ila_catalogue.py	ILA's complete original federal JSON leaderboard and weighted item catalogues.	src
 src/spicy_docs/sources/scorecards/ila_details.py	ILA's complete native federal member details, distinct score forms and point cells.	src
+src/spicy_docs/sources/scorecards/ipaa_momentum.py	IPAA's named Momentum item/action snapshot; browser-computed ratings stay unqualified.	src
 src/spicy_docs/sources/scorecards/lcv.py	LCV's 2025 CSV exports, corroborated against complete HTML tables and every vote detail.	src
 src/spicy_docs/sources/scorecards/leadership_conference.py	Leadership Conference's published 118th scores and scored-vote descriptions.	src
 src/spicy_docs/sources/scorecards/lugar_mccourt.py	Lugar Center/McCourt's original embedded HTML Bipartisan Index rankings.	src
 src/spicy_docs/sources/scorecards/machinists.py	IAM's publisher-selected 2024 native API rendition; no inferred Congress.	src
+src/spicy_docs/sources/scorecards/momentum_capture.py	Anonymous capture for the observed IPAA and BIPAC tenants, using the shared HTTP bounds.	src
 src/spicy_docs/sources/scorecards/naacp.py	NAACP's qualified 115th final ratings/items rendition; action grid remains pending.	src
 src/spicy_docs/sources/scorecards/nam.py	NAM's complete named Voting Record PDFs, from reviewed original source facts.	src
 src/spicy_docs/sources/scorecards/nasw.py	National NASW's own federal VoterVoice JSON editions.	src
@@ -972,6 +975,7 @@ tests/test_scorecards_ila_details.py	Native ILA detail forms, every point cell, 
 tests/test_scorecards_leadership_conference.py	Published scores and roll descriptions do not imply a public member-vote ledger.	test
 tests/test_scorecards_lugar_mccourt.py	Bounded synthetic native tables; original publisher bytes stay private.	test
 tests/test_scorecards_machinists.py	Synthetic IAM API facts; full originals remain private under hash_only.	test
+tests/test_scorecards_momentum_predry.py	Synthetic Momentum occurrences, whole-snapshot refusals and tenant-safe anonymous capture.	test
 tests/test_scorecards_naacp.py	Named rendition completeness, independent grades and scanned-source limitations.	test
 tests/test_scorecards_nam.py	Synthetic NAM facts prove literal source scope, footnotes and full-snapshot refusal.	test
 tests/test_scorecards_nasw.py	National NASW authority and literal JSON shapes, using authored synthetic data.	test
