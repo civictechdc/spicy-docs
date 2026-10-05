@@ -90,6 +90,7 @@ docs/sources/scorecards-ara.md	Alliance for Retired Americans	doc
 docs/sources/scorecards-arts-action.md	Arts Action Fund federal report cards	doc
 docs/sources/scorecards-awi-profiles.md	AWI member-profile scorecards	doc
 docs/sources/scorecards-awi.md	Animal Welfare Institute Compassion Index	doc
+docs/sources/scorecards-bipac.md	BIPAC ratings in selected original member profiles	doc
 docs/sources/scorecards-boilermakers.md	Boilermakers Reporter scorecards	doc
 docs/sources/scorecards-bread-world.md	Bread for the World	doc
 docs/sources/scorecards-c4ip.md	C4IP scorecard readers	doc
@@ -129,6 +130,7 @@ docs/sources/scorecards-iava.md	IAVA Action Fund's 2008 report	doc
 docs/sources/scorecards-ila-details.md	ILA native member details	doc
 docs/sources/scorecards-ila.md	Institute for Legislative Analysis scorecards	doc
 docs/sources/scorecards-leadership-conference.md	The Leadership Conference on Civil and Human Rights	doc
+docs/sources/scorecards-life-underwriters.md	NAIFA Frontline selected Senate action	doc
 docs/sources/scorecards-lugar-mccourt.md	Lugar Center and Georgetown McCourt Bipartisan Index	doc
 docs/sources/scorecards-machinists.md	IAM congressional scorecards	doc
 docs/sources/scorecards-naacp.md	NAACP	doc
@@ -585,7 +587,7 @@ src/spicy_docs/sources/scorecards/ila_details.py	ILA's complete native federal m
 src/spicy_docs/sources/scorecards/ipaa_momentum.py	IPAA's named Momentum item/action snapshot; browser-computed ratings stay unqualified.	src
 src/spicy_docs/sources/scorecards/lcv.py	LCV's 2025 CSV exports, corroborated against complete HTML tables and every vote detail.	src
 src/spicy_docs/sources/scorecards/leadership_conference.py	Leadership Conference's published 118th scores and scored-vote descriptions.	src
-src/spicy_docs/sources/scorecards/life_underwriters.py	NAIFA Frontline's named selected Senate action, literal source groups and no aggregate rating.	src
+src/spicy_docs/sources/scorecards/life_underwriters.py	NAIFA's named Frontline selected Senate action; historical Voting Report stays unrecovered.	src
 src/spicy_docs/sources/scorecards/lugar_mccourt.py	Lugar Center/McCourt's original embedded HTML Bipartisan Index rankings.	src
 src/spicy_docs/sources/scorecards/machinists.py	IAM's publisher-selected 2024 native API rendition; no inferred Congress.	src
 src/spicy_docs/sources/scorecards/momentum_capture.py	Anonymous capture for the observed IPAA and BIPAC tenants, using the shared HTTP bounds.	src
@@ -993,7 +995,7 @@ tests/test_scorecards_ijm.py	IJM synthetic current-edition parsing, explicitly s
 tests/test_scorecards_ila_catalogue.py	Native ILA periods, signed weights, threshold flags and stable complete arrays.	test
 tests/test_scorecards_ila_details.py	Native ILA detail forms, every point cell, complete enumeration and drift refusals.	test
 tests/test_scorecards_leadership_conference.py	Published scores and roll descriptions do not imply a public member-vote ledger.	test
-tests/test_scorecards_life_underwriters.py	Bounded NAIFA selected-action originals, native fields, source closure and historical-scope refusals.	test
+tests/test_scorecards_life_underwriters.py	Named NAIFA selected-action syntax and source completeness refusals.	test
 tests/test_scorecards_lugar_mccourt.py	Bounded synthetic native tables; original publisher bytes stay private.	test
 tests/test_scorecards_machinists.py	Synthetic IAM API facts; full originals remain private under hash_only.	test
 tests/test_scorecards_momentum_predry.py	Synthetic Momentum occurrences, whole-snapshot refusals and tenant-safe anonymous capture.	test

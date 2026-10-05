@@ -242,3 +242,9 @@ disagreements. The [NOW reader](scorecards-now.md) retains named archived
 combined-session action grids without inventing aggregate ratings. The
 [TCU/RCPL reader](scorecards-railway-clerks.md) retains the complete named 2001
 Senate grid and captions under the historical census identity.
+
+The [NAIFA Frontline reader](scorecards-life-underwriters.md) retains one complete
+publisher-selected Senate action under its own series, without aggregate ratings
+or invented official identifiers. The [BIPAC profile reader](scorecards-bipac.md)
+retains separately selected single-profile ratings and their adjoining tenant
+context; neither scope implies a complete annual roster.

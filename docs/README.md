@@ -140,6 +140,12 @@
 - [Environment America](sources/scorecards-environment-america.md): original member/vote grids, literal period and summary conflicts, and separate named-cohort/state-average context.
 - [SMART Transportation Division](sources/scorecards-smart-transportation.md): named original committee assessment, complete published member cohort and literal context without aggregate ratings.
 - [SMART Transportation Division original PDF grids](sources/scorecards-smart-transportation-pdf.md): separate House and Senate source grids, literal statuses and complete private original-image observations.
+- [North Central States Regional Council of Carpenters](sources/scorecards-carpenters-ncsrcc.md): the complete regional congressional scorecard, with regional and national publisher attribution kept separate.
+- [FlyersRights.org](sources/scorecards-flyersrights.md): selected original HTML and workbook renditions, retrospective metrics and complete methodology context.
+- [National Organization for Women](sources/scorecards-now.md): complete named archived action grids, native positions and source exclusions.
+- [Railway Clerks / TCU / RCPL](sources/scorecards-railway-clerks.md): the complete named Senate voting grid, printed totals and literal source legend.
+- [NAIFA Frontline selected Senate action](sources/scorecards-life-underwriters.md): the original article and complete member action list, separately attributed from the unrecovered historical Voting Report.
+- [BIPAC ratings in original member profiles](sources/scorecards-bipac.md): separate selected member profiles, literal percentages and tenant context without annual-roster inference.
 - [GovTrack scorecard discovery](sources/scorecards-govtrack-discovery.md): pinned repository metadata and original-publisher leads, without rating imports.
 - [Appropriations press releases](sources/press-releases.md): the House and Senate Appropriations Committees' RSS feeds at their two live URLs, every channel and item field kept, identity proved from the channel body.
 - [Roll-call votes](sources/congress-votes.md): House Clerk and Senate LIS vote XML by locator, identity proved against the file, tallies and every member's vote with bioguide ids through the legislators crosswalk.

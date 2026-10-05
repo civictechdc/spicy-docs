@@ -7,6 +7,7 @@ they never supply BIPAC metrics, items, methodology or annual-roster completenes
 
 import re
 from hashlib import sha256
+from typing import TypedDict
 
 from spicy_docs.schemas.tables import json_column
 from spicy_docs.sources.scorecards.capwiz_html import authored_children, native, text
@@ -26,7 +27,19 @@ OTHER_LABELS = (
     "National Small Business Association, 2012:",
     "U.S. Chamber of Commerce, 2012:",
 )
-PROFILES = {
+
+
+class _Profile(TypedDict):
+    timestamp: str
+    heading: str
+    name: str
+    party: str
+    cop_congresses: tuple[str, ...]
+    cop_rows: tuple[int, ...]
+    sha256: str
+
+
+PROFILES: dict[str, _Profile] = {
     "11600": {
         "timestamp": "20141024095356",
         "heading": "Senator Lisa  Murkowski  (R)",
