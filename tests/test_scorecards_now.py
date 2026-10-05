@@ -30,6 +30,7 @@ def acquire(
     truncated=False,
     resolved=None,
     selected=None,
+    charset=None,
 ):
     seen, captures = {}, []
 
@@ -38,9 +39,14 @@ def acquire(
         name = "summary" if url == now.SUMMARY_URL else "house" if "house_votes" in url else "senate"
         year = "2006" if "elections2006" in url else "2008"
         html = BeautifulSoup((FIXTURES / (year + "-" + name + ".html")).read_bytes(), "html.parser")
+        if charset:
+            meta = html.new_tag("meta")
+            meta["http-equiv"] = "Content-Type"
+            meta["content"] = "text/html; charset=" + charset
+            html.head.append(meta)
         if operation and name == target and (not reread_only or seen[url] == 2):
             operation(html)
-        body = str(html).encode()
+        body = html.decode(eventual_encoding=None).encode()
         return CapturedBodyResponse(
             url, resolved or url, status, content_type, "2026-10-05T00:00:00Z", body[:-7] if truncated else body
         )
@@ -126,6 +132,32 @@ def test_every_authored_context_and_malformed_header_attributes_survive():
     member = json.loads(tables["scorecard_members"][0]["notes_text"])
     assert member["member_href"] == "bio/?id=100"
     assert member["cells"][0]["attributes"] == {"class": ["firstcol"]}
+
+
+@pytest.mark.parametrize(
+    "edition_id,target",
+    [(now.EDITION_2008, target) for target in ("summary", "house", "senate")] + [(now.EDITION_2006_SENATE, "senate")],
+)
+def test_literal_charset_is_retained_and_metadata_only_reread_change_refuses(edition_id, target):
+    tables, _ = acquire(edition_id=edition_id, charset="iso-8859-1")
+    retained = [json.loads(row["methodology_text"]) for row in tables["scorecard_methodologies"]]
+    contexts = [context for context in retained if "head" in context]
+    assert contexts
+    for context in contexts:
+        meta = BeautifulSoup(context["head"]["html"], "html.parser").find("meta", attrs={"http-equiv": "Content-Type"})
+        assert meta["content"] == "text/html; charset=iso-8859-1"
+
+    def change_metadata(html):
+        html.find("meta", attrs={"http-equiv": "Content-Type"})["content"] = "text/html; charset=windows-1252"
+
+    with pytest.raises(ScorecardSourceError):
+        acquire(
+            edition_id=edition_id,
+            charset="iso-8859-1",
+            target=target,
+            operation=change_metadata,
+            reread_only=True,
+        )
 
 
 def test_malformed_senate_header_is_preserved_and_repair_or_new_attributes_refuse():

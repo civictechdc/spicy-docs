@@ -11,7 +11,7 @@ from spicy_docs.schemas.tables import json_column
 from . import capwiz_html
 from .common import Bundle, ScorecardContext, ScorecardEdition, ScorecardSourceError, key, soup
 
-parser_version = "now-named-capwiz-html/1"
+parser_version = "now-named-capwiz-html/2"
 HOSTS = ("web.archive.org",)
 EDITION_2008 = "110-combined-2008-archived-native"
 EDITION_2006_SENATE = "109-combined-2006-senate-archived-native"

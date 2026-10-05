@@ -34,6 +34,10 @@ occurrence. The 2006 doubled route prefix is retained verbatim; removing it
 for query validation does not repair the published URL. Literal malformed
 2008 header attributes also survive in source context.
 
+Source context preserves the original character-set declarations. A change to
+that metadata on reread refuses the snapshot, as other authored source changes
+do.
+
 ## Acquisition limits
 
 Existing `ScorecardContext`, bounded HTML reads and complete-bundle checks
