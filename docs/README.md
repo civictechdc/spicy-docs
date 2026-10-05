@@ -124,6 +124,7 @@
 - [21Wilberforce religious freedom scorecard](sources/scorecards/wilberforce.md): revised original PDF, source-located points, grades, recognition and narrative criteria.
 - [UAW Senate voting record](sources/scorecards-uaw.md): original 2019 scores, native agreement glyphs, a blank vacancy context and linked publisher narratives.
 - [Citizens for Global Solutions](sources/scorecards-global-solutions.md): original mixed-Congress grades, graphical extra credit, weighted key issues and separate HTML/PDF methodology observations.
+- [Environment America](sources/scorecards-environment-america.md): original member/vote grids, literal period and summary conflicts, and separate named-cohort/state-average context.
 - [GovTrack scorecard discovery](sources/scorecards-govtrack-discovery.md): pinned repository metadata and original-publisher leads, without rating imports.
 - [Appropriations press releases](sources/press-releases.md): the House and Senate Appropriations Committees' RSS feeds at their two live URLs, every channel and item field kept, identity proved from the channel body.
 - [Roll-call votes](sources/congress-votes.md): House Clerk and Senate LIS vote XML by locator, identity proved against the file, tallies and every member's vote with bioguide ids through the legislators crosswalk.

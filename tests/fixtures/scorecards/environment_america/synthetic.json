@@ -1,0 +1,501 @@
+{
+  "schema_version": "environment-america-2009-source-facts/1",
+  "source_sha256": "fixture",
+  "page_count": 30,
+  "title_text": "Fictional source",
+  "year_text": "2009",
+  "members": [
+    {
+      "chamber_text": "Senate",
+      "page": 13,
+      "source_ordinal": 1,
+      "raw_name_line": "Native Sigma (AK)",
+      "member_name_text": "Native Sigma",
+      "state_text": "AK",
+      "district_text": null,
+      "score_text": "NA",
+      "item_results": [
+        {
+          "item_number_text": "1",
+          "result_text": "NA"
+        },
+        {
+          "item_number_text": "2",
+          "result_text": "P"
+        }
+      ]
+    },
+    {
+      "chamber_text": "House",
+      "page": 20,
+      "source_ordinal": 1,
+      "raw_name_line": "Native Alpha (CA-42)",
+      "member_name_text": "Native Alpha",
+      "state_text": "CA",
+      "district_text": "42",
+      "score_text": "*",
+      "item_results": [
+        {
+          "item_number_text": "1",
+          "result_text": "*"
+        },
+        {
+          "item_number_text": "2",
+          "result_text": "-"
+        },
+        {
+          "item_number_text": "3",
+          "result_text": "+"
+        }
+      ]
+    },
+    {
+      "chamber_text": "House",
+      "page": 20,
+      "source_ordinal": 2,
+      "raw_name_line": "Native Beta (CA-42)",
+      "member_name_text": "Native Beta",
+      "state_text": "CA",
+      "district_text": "42",
+      "score_text": "100%",
+      "item_results": [
+        {
+          "item_number_text": "1",
+          "result_text": "+"
+        },
+        {
+          "item_number_text": "2",
+          "result_text": "+"
+        },
+        {
+          "item_number_text": "3",
+          "result_text": "A"
+        }
+      ]
+    }
+  ],
+  "items": [
+    {
+      "chamber_text": "Senate",
+      "page": 11,
+      "publisher_item_id": "1",
+      "title_text": "Fictional Senate item 1",
+      "authored_paragraph_text": "1. Fictional Senate item 1\nRoll Call #9901 Voted on: 5/21/08 Result: Fictional 291-117 Pro-Environment vote: Yes\nFictional complete explanation about H.R. 9922. Literal narrative result191-117.",
+      "item_date_text": "5/21/08",
+      "roll_number_text": "9901",
+      "bill_citation_text": "H.R. 9922",
+      "publisher_position_text": "Yes",
+      "preferred_statement_text": "Pro-Environment vote: Yes",
+      "source_path": "pdf:page=11;native-Senate-item=1",
+      "physical_pages": [
+        11
+      ],
+      "references": [
+        {
+          "occurrence_id": "roll_call-1",
+          "kind": "roll_call",
+          "citation_text": "Roll Call #9901",
+          "roll_number_text": "9901",
+          "source_path": "pdf:page=11;native-Senate-item=1;native-citation=roll_call-1",
+          "chamber_text": "Senate"
+        },
+        {
+          "occurrence_id": "bill-1",
+          "kind": "bill",
+          "citation_text": "H.R. 9922",
+          "bill_citation_text": "H.R. 9922",
+          "source_path": "pdf:page=11;native-Senate-item=1;native-citation=bill-1",
+          "chamber_text": "Senate"
+        }
+      ]
+    },
+    {
+      "chamber_text": "Senate",
+      "page": 11,
+      "publisher_item_id": "2",
+      "title_text": "Fictional Senate item 2",
+      "authored_paragraph_text": "2. Fictional Senate item 2\nRoll Call #9902 Voted on: 5/21/08 Result: Fictional 291-117 Pro-Environment vote: Yes\nFictional complete explanation about H.R. 9922. Literal narrative result191-117. Fictional continuation into the next physical page.",
+      "item_date_text": "5/21/08",
+      "roll_number_text": "9902",
+      "bill_citation_text": "H.R. 9922",
+      "publisher_position_text": "Yes",
+      "preferred_statement_text": "Pro-Environment vote: Yes",
+      "source_path": "pdf:page=11;native-Senate-item=2",
+      "physical_pages": [
+        11,
+        12
+      ],
+      "references": [
+        {
+          "occurrence_id": "roll_call-1",
+          "kind": "roll_call",
+          "citation_text": "Roll Call #9902",
+          "roll_number_text": "9902",
+          "source_path": "pdf:page=11;native-Senate-item=2;native-citation=roll_call-1",
+          "chamber_text": "Senate"
+        },
+        {
+          "occurrence_id": "bill-1",
+          "kind": "bill",
+          "citation_text": "H.R. 9922",
+          "bill_citation_text": "H.R. 9922",
+          "source_path": "pdf:page=11;native-Senate-item=2;native-citation=bill-1",
+          "chamber_text": "Senate"
+        }
+      ]
+    },
+    {
+      "chamber_text": "House",
+      "page": 16,
+      "publisher_item_id": "1",
+      "title_text": "Fictional House item 1",
+      "authored_paragraph_text": "1. Fictional House item 1\nRoll Call #9901 Voted on: 5/21/08 Result: Fictional 291-117 Pro-Environment vote: No\nFictional complete explanation about H.R. 9922. Literal narrative result191-117.",
+      "item_date_text": "5/21/08",
+      "roll_number_text": "9901",
+      "bill_citation_text": "H.R. 9922",
+      "publisher_position_text": "No",
+      "preferred_statement_text": "Pro-Environment vote: No",
+      "source_path": "pdf:page=16;native-House-item=1",
+      "physical_pages": [
+        16
+      ],
+      "references": [
+        {
+          "occurrence_id": "roll_call-1",
+          "kind": "roll_call",
+          "citation_text": "Roll Call #9901",
+          "roll_number_text": "9901",
+          "source_path": "pdf:page=16;native-House-item=1;native-citation=roll_call-1",
+          "chamber_text": "House"
+        },
+        {
+          "occurrence_id": "bill-1",
+          "kind": "bill",
+          "citation_text": "H.R. 9922",
+          "bill_citation_text": "H.R. 9922",
+          "source_path": "pdf:page=16;native-House-item=1;native-citation=bill-1",
+          "chamber_text": "House"
+        }
+      ]
+    },
+    {
+      "chamber_text": "House",
+      "page": 16,
+      "publisher_item_id": "2",
+      "title_text": "Fictional House item 2",
+      "authored_paragraph_text": "2. Fictional House item 2\nRoll Call #9902 Voted on: 5/21/08 Result: Fictional 291-117 Pro-Environment vote: Yes\nFictional complete explanation about H.R. 9922. Literal narrative result191-117. Fictional continuation into the next physical page.",
+      "item_date_text": "5/21/08",
+      "roll_number_text": "9902",
+      "bill_citation_text": "H.R. 9922",
+      "publisher_position_text": "Yes",
+      "preferred_statement_text": "Pro-Environment vote: Yes",
+      "source_path": "pdf:page=16;native-House-item=2",
+      "physical_pages": [
+        16,
+        17
+      ],
+      "references": [
+        {
+          "occurrence_id": "roll_call-1",
+          "kind": "roll_call",
+          "citation_text": "Roll Call #9902",
+          "roll_number_text": "9902",
+          "source_path": "pdf:page=16;native-House-item=2;native-citation=roll_call-1",
+          "chamber_text": "House"
+        },
+        {
+          "occurrence_id": "bill-1",
+          "kind": "bill",
+          "citation_text": "H.R. 9922",
+          "bill_citation_text": "H.R. 9922",
+          "source_path": "pdf:page=16;native-House-item=2;native-citation=bill-1",
+          "chamber_text": "House"
+        }
+      ]
+    },
+    {
+      "chamber_text": "House",
+      "page": 16,
+      "publisher_item_id": "3",
+      "title_text": "Fictional House item 3",
+      "authored_paragraph_text": "3. Fictional House item 3\nRoll Call #9903 Voted on: 5/21/08 Result: Fictional 291-117 Pro-Environment vote: Yes\nFictional complete explanation about H.R. 9922. Literal narrative result191-117.",
+      "item_date_text": "5/21/08",
+      "roll_number_text": "9903",
+      "bill_citation_text": "H.R. 9922",
+      "publisher_position_text": "Yes",
+      "preferred_statement_text": "Pro-Environment vote: Yes",
+      "source_path": "pdf:page=16;native-House-item=3",
+      "physical_pages": [
+        16
+      ],
+      "references": [
+        {
+          "occurrence_id": "roll_call-1",
+          "kind": "roll_call",
+          "citation_text": "Roll Call #9903",
+          "roll_number_text": "9903",
+          "source_path": "pdf:page=16;native-House-item=3;native-citation=roll_call-1",
+          "chamber_text": "House"
+        },
+        {
+          "occurrence_id": "bill-1",
+          "kind": "bill",
+          "citation_text": "H.R. 9922",
+          "bill_citation_text": "H.R. 9922",
+          "source_path": "pdf:page=16;native-House-item=3;native-citation=bill-1",
+          "chamber_text": "House"
+        }
+      ]
+    }
+  ],
+  "contexts": [
+    {
+      "context_id": "cover",
+      "page": 1,
+      "text": "Fictional cover source text.",
+      "source_path": "pdf:page=1;native-context=cover"
+    },
+    {
+      "context_id": "environmental-champions",
+      "page": 1,
+      "text": "Fictional environmental-champions source text.",
+      "source_path": "pdf:page=1;native-context=environmental-champions",
+      "entries": [
+        {
+          "chamber_text": "Senate",
+          "member_name_text": "Co hort Sigma",
+          "state_text": "AK",
+          "source_path": "pdf:page=7;cohort=1"
+        },
+        {
+          "chamber_text": "House",
+          "member_name_text": "Cohort Alpha",
+          "state_text": "CA",
+          "source_path": "pdf:page=7;cohort=2"
+        }
+      ],
+      "source_declared_counts": {
+        "Senate": 1,
+        "House": 1
+      },
+      "source_shape": "named-cohort-observations-without-grid-identity-join"
+    },
+    {
+      "context_id": "grid-legend-13",
+      "page": 1,
+      "text": "Fictional grid-legend-13 source text.",
+      "source_path": "pdf:page=1;native-context=grid-legend-13"
+    },
+    {
+      "context_id": "grid-legend-20",
+      "page": 1,
+      "text": "Fictional grid-legend-20 source text.",
+      "source_path": "pdf:page=1;native-context=grid-legend-20"
+    },
+    {
+      "context_id": "house-selected-key-votes",
+      "page": 1,
+      "text": "Fictional house-selected-key-votes source text.",
+      "source_path": "pdf:page=1;native-context=house-selected-key-votes"
+    },
+    {
+      "context_id": "natural-disasters",
+      "page": 1,
+      "text": "Fictional natural-disasters source text.",
+      "source_path": "pdf:page=1;native-context=natural-disasters",
+      "entries": [
+        {
+          "chamber_text": "House",
+          "member_name_text": "Cohort Beta",
+          "state_text": "CA",
+          "source_path": "pdf:page=9;cohort=1"
+        }
+      ],
+      "source_declared_counts": {
+        "House": 1
+      },
+      "source_shape": "named-cohort-observations-without-grid-identity-join"
+    },
+    {
+      "context_id": "overview-award-count-prose",
+      "page": 1,
+      "text": "Fictional overview-award-count-prose source text.",
+      "source_path": "pdf:page=1;native-context=overview-award-count-prose"
+    },
+    {
+      "context_id": "pdf-overview-period",
+      "page": 1,
+      "text": "Fictional period between May 2007 and September 2009.",
+      "source_path": "pdf:page=1;native-context=pdf-overview-period"
+    },
+    {
+      "context_id": "printed-grid-page-footer-13",
+      "page": 1,
+      "text": "Fictional printed-grid-page-footer-13 source text.",
+      "source_path": "pdf:page=1;native-context=printed-grid-page-footer-13"
+    },
+    {
+      "context_id": "printed-grid-page-footer-14",
+      "page": 1,
+      "text": "Fictional printed-grid-page-footer-14 source text.",
+      "source_path": "pdf:page=1;native-context=printed-grid-page-footer-14"
+    },
+    {
+      "context_id": "printed-grid-page-footer-15",
+      "page": 1,
+      "text": "Fictional printed-grid-page-footer-15 source text.",
+      "source_path": "pdf:page=1;native-context=printed-grid-page-footer-15"
+    },
+    {
+      "context_id": "printed-grid-page-footer-20",
+      "page": 1,
+      "text": "Fictional printed-grid-page-footer-20 source text.",
+      "source_path": "pdf:page=1;native-context=printed-grid-page-footer-20"
+    },
+    {
+      "context_id": "printed-grid-page-footer-21",
+      "page": 1,
+      "text": "Fictional printed-grid-page-footer-21 source text.",
+      "source_path": "pdf:page=1;native-context=printed-grid-page-footer-21"
+    },
+    {
+      "context_id": "printed-grid-page-footer-22",
+      "page": 1,
+      "text": "Fictional printed-grid-page-footer-22 source text.",
+      "source_path": "pdf:page=1;native-context=printed-grid-page-footer-22"
+    },
+    {
+      "context_id": "printed-grid-page-footer-23",
+      "page": 1,
+      "text": "Fictional printed-grid-page-footer-23 source text.",
+      "source_path": "pdf:page=1;native-context=printed-grid-page-footer-23"
+    },
+    {
+      "context_id": "printed-grid-page-footer-24",
+      "page": 1,
+      "text": "Fictional printed-grid-page-footer-24 source text.",
+      "source_path": "pdf:page=1;native-context=printed-grid-page-footer-24"
+    },
+    {
+      "context_id": "printed-grid-page-footer-25",
+      "page": 1,
+      "text": "Fictional printed-grid-page-footer-25 source text.",
+      "source_path": "pdf:page=1;native-context=printed-grid-page-footer-25"
+    },
+    {
+      "context_id": "printed-grid-page-footer-26",
+      "page": 1,
+      "text": "Fictional printed-grid-page-footer-26 source text.",
+      "source_path": "pdf:page=1;native-context=printed-grid-page-footer-26"
+    },
+    {
+      "context_id": "printed-grid-page-footer-27",
+      "page": 1,
+      "text": "Fictional printed-grid-page-footer-27 source text.",
+      "source_path": "pdf:page=1;native-context=printed-grid-page-footer-27"
+    },
+    {
+      "context_id": "printed-grid-page-footer-28",
+      "page": 1,
+      "text": "Fictional printed-grid-page-footer-28 source text.",
+      "source_path": "pdf:page=1;native-context=printed-grid-page-footer-28"
+    },
+    {
+      "context_id": "printed-grid-page-footer-29",
+      "page": 1,
+      "text": "Fictional printed-grid-page-footer-29 source text.",
+      "source_path": "pdf:page=1;native-context=printed-grid-page-footer-29"
+    },
+    {
+      "context_id": "printed-item-page-footer-11",
+      "page": 1,
+      "text": "Fictional printed-item-page-footer-11 source text.",
+      "source_path": "pdf:page=1;native-context=printed-item-page-footer-11"
+    },
+    {
+      "context_id": "printed-item-page-footer-12",
+      "page": 1,
+      "text": "Fictional printed-item-page-footer-12 source text.",
+      "source_path": "pdf:page=1;native-context=printed-item-page-footer-12"
+    },
+    {
+      "context_id": "printed-item-page-footer-16",
+      "page": 1,
+      "text": "Fictional printed-item-page-footer-16 source text.",
+      "source_path": "pdf:page=1;native-context=printed-item-page-footer-16"
+    },
+    {
+      "context_id": "printed-item-page-footer-17",
+      "page": 1,
+      "text": "Fictional printed-item-page-footer-17 source text.",
+      "source_path": "pdf:page=1;native-context=printed-item-page-footer-17"
+    },
+    {
+      "context_id": "printed-item-page-footer-18",
+      "page": 1,
+      "text": "Fictional printed-item-page-footer-18 source text.",
+      "source_path": "pdf:page=1;native-context=printed-item-page-footer-18"
+    },
+    {
+      "context_id": "printed-item-page-footer-19",
+      "page": 1,
+      "text": "Fictional printed-item-page-footer-19 source text.",
+      "source_path": "pdf:page=1;native-context=printed-item-page-footer-19"
+    },
+    {
+      "context_id": "publication-and-publisher",
+      "page": 1,
+      "text": "Fictional publication-and-publisher source text.",
+      "source_path": "pdf:page=1;native-context=publication-and-publisher"
+    },
+    {
+      "context_id": "senate-selected-key-votes",
+      "page": 1,
+      "text": "Fictional senate-selected-key-votes source text.",
+      "source_path": "pdf:page=1;native-context=senate-selected-key-votes"
+    },
+    {
+      "context_id": "source-summary-charts",
+      "page": 1,
+      "text": "Fictional source-summary-charts source text.",
+      "source_path": "pdf:page=1;native-context=source-summary-charts"
+    },
+    {
+      "context_id": "state-averages",
+      "page": 1,
+      "text": "Fictional state-averages source text.",
+      "source_path": "pdf:page=1;native-context=state-averages",
+      "entries": [
+        {
+          "state_text": "Fictionalstate*",
+          "house_average_text": "47%",
+          "senate_average_text": "NA",
+          "source_path": "pdf:page=10;state-row=1"
+        }
+      ],
+      "source_shape": "state-aggregates-without-state-as-member-mapping"
+    }
+  ],
+  "legend": [
+    {
+      "code_text": "+",
+      "meaning_text": "Pro Environment Vote"
+    },
+    {
+      "code_text": "—",
+      "meaning_text": "Anti Environment Vote"
+    },
+    {
+      "code_text": "A",
+      "meaning_text": "Absent from Vote"
+    },
+    {
+      "code_text": "P",
+      "meaning_text": "Voted “Present”"
+    },
+    {
+      "code_text": "N/A",
+      "meaning_text": "Not Yet in Office"
+    }
+  ]
+}
