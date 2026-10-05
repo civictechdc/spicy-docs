@@ -534,6 +534,7 @@ src/spicy_docs/sources/scorecards/ara.py	Alliance for Retired Americans' complet
 src/spicy_docs/sources/scorecards/arts_action.py	Arts Action Fund's 2026 federal PDF, from reviewed semantic source facts.	src
 src/spicy_docs/sources/scorecards/awi.py	AWI's complete publisher-defined Congressional Compassion Index rating tables.	src
 src/spicy_docs/sources/scorecards/awi_profile.py	AWI current member profiles, their disclosed actions and current-cohort rating history.	src
+src/spicy_docs/sources/scorecards/bipac.py	BIPAC 2012 observations in separately selected original cop tenant profiles.	src
 src/spicy_docs/sources/scorecards/bipac_momentum.py	BIPAC's requested Momentum vote-catalogue observation, never an empty scorecard.	src
 src/spicy_docs/sources/scorecards/boilermakers.py	Boilermakers' named Reporter scorecards and their publisher corrections.	src
 src/spicy_docs/sources/scorecards/bread_world.py	Bread for the World's complete publisher PDF as of July 2014.	src
@@ -945,6 +946,7 @@ tests/test_scorecards_ara.py	ARA preserves surname identities, source legends, a
 tests/test_scorecards_arts_action.py	Synthetic reviewed facts keep pictogram tiers and non-roll-call indicators intact.	test
 tests/test_scorecards_awi.py	AWI aggregate HTML tests exercise original scopes and whole-snapshot refusal.	test
 tests/test_scorecards_awi_profile.py	Explicit AWI profile scopes preserve actions, native blanks, and literal source name conflicts.	test
+tests/test_scorecards_bipac.py	Invented bounded profile fixtures; no retained publisher body is committed.	test
 tests/test_scorecards_boilermakers.py	Bounded synthetic Reporter facts test source fidelity and refusal boundaries.	test
 tests/test_scorecards_bread_world.py	Bread's native glyphs, partial-Congress period and complete report admission.	test
 tests/test_scorecards_c4ip_api.py	Complete declared C4IP API scopes, source literals and refusal behavior.	test
