@@ -67,7 +67,7 @@ the heading is the title GAO's listing prints. The
 [old major-rule index](listings.md#gaos-old-index-of-major-rule-reports-1996-2000)
 reads each 1996-2000 report so.
 
-## Read a major-rule report's letter: agency, RINs and Federal Register citation
+## Read a major-rule report's letter: agency, RINs and Federal Register citations
 
 GAO's major-rule listing ([listings](listings.md#gaos-congressional-review-act-listing-reports-on-major-rules))
 states no agency field, RIN or Federal Register citation; each report's letter
@@ -86,9 +86,9 @@ reads them:
 - Only the opening is read, and the paragraph after it for the publication
   sentence. The agency is the words between "promulgated by" (or "issued
   by") and "entitled"; the RINs are what the shared `rin` rule reads in the
-  parenthesis holding the opening's `RIN` label; the citation is the first
-  the shared `federal_register_cite` rule reads after "published in the
-  Federal Register" (`{volume}-{page}`).
+  parenthesis holding the opening's `RIN` label; the first citation is the
+  first the shared `federal_register_cite` rule reads after "published in
+  the Federal Register" (`{volume}-{page}`).
 - An opening the page's markup cuts before its sentence ends runs on, at most
   three paragraphs: OGC-99-44's is three `<p>`s. A paragraph is cut when it
   ends at a word, a semicolon, or a title's closing quotation mark with no
@@ -98,8 +98,25 @@ reads them:
   sentence there (`Fish and Wildlife Service. The rule is entitled`), and the
   agency stops at that full stop; a sentence end the reader does not know
   leaves the agency `unreadable`, so a value never holds the next sentence.
-- A report on several rules states the first rule's citation, and the RINs of
-  the first labelled parenthesis.
+- A report on several rules states every rule's values (owner ruling
+  2026-10-04). `federal_register.values` and `rins.values` are lists in the
+  letter's order, each value once; a report on one rule holds one citation.
+  - Citations joined to the first by "and" or a semicolon follow it where the
+    publication statement says several `were published` ("61 Fed. Reg. 42979
+    and 61 Fed. Reg. 42970"). A page alone takes the volume before it ("63
+    Fed. Reg. 40630 and 40632"); a comma joins nothing.
+  - Where the letter counts its rules ("two major rules", or two titles after
+    "major rules"), every citation in the opening after the publication
+    statement is read, and every RIN in a later parenthesis holding a `RIN`
+    label. "Major rules" alone counts none.
+  - An opening that ends with a colon runs on through the titles listed
+    under it (OGC-99-38's four rules).
+  - A second citation in a report on one rule is a correction, a delay or
+    another rule, and is not read.
+  - The two lists are not pairs: the letters state one RIN for two citations
+    as often as one each.
+- A slash before a `RIN` label separates two RINs (OGC-97-20: `RIN:
+  3235-AG42/RIN: 3235-AG77`); both are read.
 - Every value keeps its span in the letter text (and its PDF page), and the
   letter keeps that text and its digest. A field the opening does not state in
   that form is empty with a status (`not-stated`, `unreadable`,
@@ -109,12 +126,14 @@ reads them:
   states another report's number: on 2026-10-04 b-330560's page printed
   B-330546's letter. The listed number is therefore required.
 
-Hosts record `LETTER_RULE` (`gao-major-rule-letter/2`) beside the values.
+Hosts record `LETTER_RULE` (`gao-major-rule-letter/3`) beside the values.
 `/2` reads the 1996-2000 letters' markup and wordings; over the listed
 reports' letters it reads what `/1` read but for two, named in
-[decisions](../decisions.md#their-letters-rule-2). What the reader read over
-every report's page, its hand-checked samples and its cross-checks against
-the Federal Register and the Unified Agenda are in
+[decisions](../decisions.md#their-letters-rule-2). `/3` reads every rule a
+report is on: 19 of the 2,452 captured letters gain values and the rest read
+as before ([decisions](../decisions.md#every-rules-values-rule-3-owner-ruling-2026-10-04)).
+What the reader read over every report's page, its hand-checked samples and
+its cross-checks against the Federal Register and the Unified Agenda are in
 [decisions](../decisions.md#gaos-major-rule-reports-before-2009-come-from-its-congressional-review-act-listing).
 
 ## Read a product page's counts, page count and subject terms

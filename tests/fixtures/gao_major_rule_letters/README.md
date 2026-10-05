@@ -72,3 +72,22 @@ old-index walk (`~/Work/corpora/fork-execution-2026-09-21/gao-cra-major-rules/ea
 | `ogc-98-64.html` | <https://www.gao.gov/products/ogc-98-64> | `32150e5f8fdc2b0279007ac1d6ebbcae817c809be5aa63f874c31616a7d915fd` | 2026-10-05T01:43:27.613755Z | 87140 | 9348 | `two major rules filed with us by`: no agency clause |
 | `ogc-96-21.html` | <https://www.gao.gov/products/ogc-96-21> | `f64789f1df3bdc9b7f909bfa19a6ec968a562712cd29b7134d44007568d74dc3` | 2026-10-05T01:44:46.586334Z | 85244 | 7713 | the publication sentence states no citation: `no-citation` |
 | `ogc-01-6.html` | <https://www.gao.gov/products/ogc-01-6> | `30e5b1810913b74a6c97d87b4a1cbe87f325e98fa21370fe762cf070a18c1aad` | 2026-10-05T01:38:48.630939Z | 83326 | 5147 | the page prints the letter with `801( a)( 2)( A)`, so no opening: the letter is read from its PDF |
+
+## Reports on several rules: rule `/3`
+
+Cut the same way on 2026-10-04 by the corpus's `all-rules-2026-10-04/cut_fixtures.py`, from the two captures above
+(the `ogc-` pages from `early-2026-10-04/walk/`, the others from `letters-2026-10-04/`); no request was made. Five
+letters above are read under `/3` for more than they were cut for: `ogc-98-69.html` (a second RIN in its own
+parenthesis, a page alone), `ogc-98-2.html` and `ogc-98-64.html` (two citations), `ogc-99-38.html` (four rules in a
+list) and `gao-16-610r.html` (seven documents' pages).
+
+| Fixture | Page | SHA-256 of the captured page | Captured (receipt) | Page bytes | Fixture bytes | Here for |
+| --- | --- | --- | --- | ---: | ---: | --- |
+| `ogc-96-47.html` | <https://www.gao.gov/products/ogc-96-47> | `4c101dcf23a2ff65b0e1bac20bcb24b14f534d2ae5d507fb0ef386312548dcdc` | 2026-10-05T01:44:30.551555Z | 88592 | 10691 | two rules stated together: `They were published ... 61 Fed. Reg. 42979 and 61 Fed. Reg. 42970.`; one RIN for both |
+| `ogc-97-9.html` | <https://www.gao.gov/products/ogc-97-9> | `4fce516f783b7e87f69ee8ba437aae12b10cf697f340bda0799e97a3453825ed` | 2026-10-05T01:44:22.497854Z | 94292 | 15464 | `a major rule`, a rule and a notice: `They were published ... 61 Fed. Reg. 59490 and 59717.`, the second a page alone |
+| `ogc-96-48.html` | <https://www.gao.gov/products/ogc-96-48> | `e0aedb62abdf763a4bc0a4bb4e0cf6a567195b88937ac28d70749ab055dd875f` | 2026-10-05T01:44:33.343864Z | 86388 | 9112 | two rules one after another, the second without the publication phrase: `the Department promulgated the rule ... 61 Fed. Reg. 49637.` |
+| `ogc-97-44.html` | <https://www.gao.gov/products/ogc-97-44> | `656987a81597d7ac483159012fcd79a3499186d501e88c032dc7aac98943194a` | 2026-10-05T01:44:03.764305Z | 90319 | 12028 | `major rules`, counted by its two titles; the second rule `was previously published on October 4, 1996 ... 61 Fed. Reg. 52190.` |
+| `ogc-97-20.html` | <https://www.gao.gov/products/ogc-97-20> | `4bb20fae44de67f138dbbbd05b18575c638006467c0d40119e60163f93077612` | 2026-10-05T01:44:16.157641Z | 87212 | 9358 | two RINs joined by a slash: `(RIN: 3235-AG42/RIN: 3235-AG77)` |
+| `gao-12-145r.html` | <https://www.gao.gov/products/gao-12-145r> | `612d0f06c086633027b36420b91b75736deaeb5aa25c6f22ed67e4a44c3810e5` | 2026-10-04T21:35:40+00:00 | 92077 | 12296 | one rule and its correction cited together (`76 Fed. Reg. 54,112; 76 Fed. Reg. 65,112.`): `It was published`, so only the first |
+| `gao-09-265r.html` | <https://www.gao.gov/products/gao-09-265r> | `a7c49fc950661dc04cdf39bdde17cd784528f1e462a90e2f4610f9fc3c5cf5c6` | 2026-10-04T21:36:29+00:00 | 90386 | 10304 | a second publication statement that is no second rule: `A delay of effective date was published in the Federal Register ... 73 Fed. Reg. 74,070.` |
+| `b-329577.html` | <https://www.gao.gov/products/b-329577> | `763f85700bc87b6e2380a597533b0a556b2bd5daef6bb6785c5d78dc387cd6ee` | 2026-10-04T21:34:04+00:00 | 88830 | 8136 | `A correction which does not affect our report was published ... 82 Fed. Reg. 51,773.` |
