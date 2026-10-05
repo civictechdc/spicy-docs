@@ -1,0 +1,96 @@
+{
+  "format_version": "consumer-federation-qualified-newsletter-ratings/1",
+  "edition_key": "2000-november-defeated-senators-lifetime-ratings",
+  "source_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+  "physical_page_count": 4,
+  "article": {
+    "record": {
+      "publication_label_text": "November 2000 \u2022 CFAnews",
+      "page_label_text": "Page 3",
+      "article_title_text": "No Big Advances for Consumers in New Congress",
+      "sections": [
+        {
+          "heading_text": null,
+          "paragraphs": [
+            "Synthetic introductory paragraph 1.",
+            "Synthetic introductory paragraph 2.",
+            "Synthetic introductory paragraph 3.",
+            "Synthetic introductory paragraph 4.",
+            "Synthetic introductory paragraph 5.",
+            "Synthetic introductory paragraph 6."
+          ]
+        },
+        {
+          "heading_text": "Bipartisan Cooperation Essential",
+          "paragraphs": [
+            "Synthetic article context 1.",
+            "Synthetic article context 2.",
+            "Synthetic article context 3.",
+            "Synthetic article context 4.",
+            "Synthetic article context 5.",
+            "Synthetic article context 6."
+          ]
+        },
+        {
+          "heading_text": "Results for CFA Endorsees",
+          "paragraphs": [
+            "Synthetic cohort context 1.",
+            "Synthetic cohort context 2.",
+            "Synthetic cohort context 3.",
+            "Synthetic cohort context 4.",
+            "The four Republican senators who were defeated: Sen. Synthetic One of North Example (eight percent CFA lifetime record), Synthetic Two of South Example (nine percent), Synthetic Three of East Example (19 percent), Synthetic Four of West Example (35 percent)."
+          ]
+        }
+      ],
+      "cohort_text": "the four Republican senators who were defeated",
+      "metric_label_text": "consumer voting records",
+      "period_text": "lifetime",
+      "members": [
+        {
+          "member_name_text": "Sen. Synthetic One",
+          "state_text": "North Example",
+          "chamber_text": "Senate",
+          "party_text": "Republican",
+          "value_text": "eight percent CFA lifetime record",
+          "source_parenthetical_text": "(eight percent CFA lifetime record)"
+        },
+        {
+          "member_name_text": "Synthetic Two",
+          "state_text": "South Example",
+          "chamber_text": "Senate",
+          "party_text": "Republican",
+          "value_text": "nine percent",
+          "source_parenthetical_text": "(nine percent)"
+        },
+        {
+          "member_name_text": "Synthetic Three",
+          "state_text": "East Example",
+          "chamber_text": "Senate",
+          "party_text": "Republican",
+          "value_text": "19 percent",
+          "source_parenthetical_text": "(19 percent)"
+        },
+        {
+          "member_name_text": "Synthetic Four",
+          "state_text": "West Example",
+          "chamber_text": "Senate",
+          "party_text": "Republican",
+          "value_text": "35 percent",
+          "source_parenthetical_text": "(35 percent)"
+        }
+      ],
+      "uncertainties": []
+    },
+    "evidence": {
+      "physical_page": 3,
+      "outcome_sha256": "1111111111111111111111111111111111111111111111111111111111111111",
+      "observation_sha256": "2222222222222222222222222222222222222222222222222222222222222222",
+      "schema_version": "cfa-november2000-article-and-rating-facts/1",
+      "json_pointer": "/outcome"
+    }
+  },
+  "publisher_name_text": "Consumer Federation of America",
+  "publisher_homepage_text": "www.consumerfed.org",
+  "publisher_source_path": "PDF/page[3]/masthead",
+  "source_declared_member_count": 4
+}
