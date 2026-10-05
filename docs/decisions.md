@@ -5010,6 +5010,30 @@ because the schema is a leaf that cannot import the rule table), `stage_action_i
 `public_law_number` name the private-law case, and `bill_committee_activities.activity_date` says it is a
 UTC timestamp whose day can differ from `bill_actions.action_date`.
 
+**`cleared` where BILLSTATUS lists an enrolled text** (round 6 follow-up, owner decision 2026-10-05). The
+`cleared` rule reads the action that completes agreement, so wording that names no amendment either way left
+132 Senate concurrent resolutions at `passed_both` for good, although GPO printed them enrolled, and 246 of
+4,333 presented, enacted or vetoed measures at `passed_both` until presentation. A second, publisher-stated
+route closes both: an "Enrolled Bill" is GPO's final copy of a measure both chambers passed in identical form,
+so where the actions read `passed_both` and the BILLSTATUS document lists an enrolled text, the bill reads
+`cleared` under a new `stage_rule`, `enrolled_text_listed` (matcher `enrolled-bill`, source text "Enrolled
+Bill", no action index or date). `infer_stage` takes the listing as an optional `text_versions` (none reads the
+actions alone, as before); `bill_family` passes the document's `text_versions`, and a host re-deriving stages
+from stored rows passes the bill's published `bill_versions` rows (`label` and `source`, the latter
+`printing_id` in spicy-regs' native schema). `listed_enrolled_text` owns the test: an enrolled type, and on a
+row a `source` of `congress` or `govinfo`, the two the BILLSTATUS list names. The listing raises `passed_both`
+only, chosen from the data: of the 4,990 bills that list an enrolled text, none reads `conference` or `failed`,
+and the only two below `passed_both` are House simple resolutions printed enrolled for the Senate (H. Res. 755
+and 798, 116th), which no second chamber passes. It is not placed among the actions, because BILLSTATUS dates
+few enrolled texts and some with the first chamber's day; a rule that also waited for no chamber step on a later
+day was measured and rejected, since it held back three bills enacted after an agreement the `cleared` rules do
+not read and no bill shows a text reopened after enrollment. 134 bills move on the live generation (132 Senate
+and 2 House concurrent resolutions), no action row moves, and the history before presentation reads `cleared`
+for every presented, enacted or vetoed measure once its enrolled text is listed. Measurements:
+`docs/sources/bill-stage.md`. `bill_stage` now imports `sources.congress.bill_versions` for the enrolled slugs;
+no version constant moves, and a host that re-derives stages (spicy-regs `restage_held_rows` and
+`rederived_stages`) must pass the versions, or it publishes a different stage than the family build.
+
 ## Both OLRC classification tables key the bare section and state its place
 
 Unreleased, 2026-10-03; round 6 of the MCP persona tests (`corpora/mcp-chaos-2026-10-02/round6/`:
