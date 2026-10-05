@@ -151,6 +151,7 @@ docs/sources/scorecards-reproductive-freedom.md	Reproductive Freedom for All ann
 docs/sources/scorecards-sace-action.md	SACE Action Fund regional scorecards	doc
 docs/sources/scorecards-sba-profiles.md	SBA's native profile term catalog	doc
 docs/sources/scorecards-sba.md	SBA native grade catalog	doc
+docs/sources/scorecards-shriver-2013.md	Shriver Poverty Scorecard 2013	doc
 docs/sources/scorecards-smart-transportation-pdf.md	SMART Transportation Division original PDF grids	doc
 docs/sources/scorecards-smart-transportation.md	SMART Transportation Division committee assessment	doc
 docs/sources/scorecards-uaw.md	UAW's original Senate voting record	doc
@@ -594,6 +595,7 @@ src/spicy_docs/sources/scorecards/reproductive_freedom.py	Reproductive Freedom f
 src/spicy_docs/sources/scorecards/sace_action.py	SACE Action Fund's original regional federal PDF scorecards.	src
 src/spicy_docs/sources/scorecards/sba.py	SBA's complete native grade catalog; profile JSON is a separate rendition.	src
 src/spicy_docs/sources/scorecards/sba_profiles.py	SBA's complete continuing profile catalog and literal native term ledgers.	src
+src/spicy_docs/sources/scorecards/shriver_2013.py	Shriver's original visible 2013 Poverty Scorecard, with native source gaps.	src
 src/spicy_docs/sources/scorecards/smart_transportation.py	SMART-TD's named committee assessment; source cohort, not a complete committee roll.	src
 src/spicy_docs/sources/scorecards/smart_transportation_2013_14.py	SMART-TD's separately qualified original House and Senate 2013–14 PDF grids.	src
 src/spicy_docs/sources/scorecards/uaw.py	UAW's complete named 2019 Senate voting record and linked item narratives.	src
@@ -981,6 +983,7 @@ tests/test_scorecards_reproductive_freedom.py	Source semantics and full-snapshot
 tests/test_scorecards_sace_action.py	Invented bounded facts test the source's grouping, native labels and refusal rules.	test
 tests/test_scorecards_sba.py	Literal complete SBA grade catalog, distinct from profile API term/item data.	test
 tests/test_scorecards_sba_profiles.py	Complete SBA profile queries, term periods, exclusions and literal ledgers.	test
+tests/test_scorecards_shriver_2013.py	Shriver's explicit printed cohort, glyph identity, source context and refusals.	test
 tests/test_scorecards_smart_transportation.py	Synthetic committee-assessment cells and meaningful complete-source refusals.	test
 tests/test_scorecards_smart_transportation_2013_14.py	Synthetic literal source cells and whole-rendition refusal boundaries.	test
 tests/test_scorecards_source_layouts.py	Synthetic publisher-shaped fixtures for LCV and AFL; no retained publisher bodies.	test

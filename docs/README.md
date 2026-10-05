@@ -117,6 +117,7 @@
 - [AFSCME scorecards](sources/scorecards-afscme.md): complete embedded member arrays and scoring definitions.
 - [Drum Major Institute 2005](sources/scorecards-drum-major-2005.md): the complete visible original member grid, separate SCORE/GRADE values and located source explanations.
 - [Drum Major Institute 2007](sources/scorecards-drum-major-2007.md): original percent/grade cells, publisher thumbs, issue labels and complete source context.
+- [Shriver Poverty Scorecard 2013](sources/scorecards-shriver-2013.md): visible percent/grade/glyph cells, eligibility, poverty context and original cohort discrepancy.
 - [AFT voting record](sources/scorecards-aft.md): the original congressional member-result grids, with literal judgments and no fabricated aggregate ratings.
 - [AGC native scorecard tables](sources/scorecards-agc.md): complete unfiltered aggregate ratings and key-vote indexes, with source district conflicts and distinct actions preserved.
 - [American Energy Alliance scorecards](sources/scorecards-american-energy-alliance.md): original DataTables JSON, member actions and component weights.
