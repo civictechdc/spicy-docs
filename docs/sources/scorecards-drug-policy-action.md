@@ -36,7 +36,11 @@ attribution, native edition banner, source-owned full-list link, complete
 reviewed card population, unique member identities, agreement between each
 card's repeated profile links, literal grade inventory and complete grading
 definitions. Unexpected filters, hidden populations, source notes or changed
-card structures refuse admission. A fresh read of both originals must agree
+card structures refuse admission. Structural card and grading containers
+accept only the original child elements and attributes. Added visible direct
+text, standalone grading paragraphs or wrapper notes refuse the update;
+non-visible HTML comments and formatting whitespace do not change source keys.
+Complete paragraph text and markup remain source-backed observations. A fresh read of both originals must agree
 on every mapped identity, grade, image locator and authored context. A failed,
 empty, truncated, unstable or redirected input refuses the entire snapshot
 and leaves prior rows intact.

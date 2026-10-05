@@ -3,6 +3,8 @@
 import re
 from urllib.parse import parse_qs, urljoin, urlsplit
 
+from bs4 import Comment
+
 from spicy_docs.schemas.tables import json_column
 from spicy_docs.sources.scorecards.common import (
     Bundle,
@@ -13,7 +15,7 @@ from spicy_docs.sources.scorecards.common import (
     soup,
 )
 
-parser_version = "drug-policy-action-archived-house-grades/1"
+parser_version = "drug-policy-action-archived-house-grades/2"
 NAME = "Drug Policy Action"
 ORIGIN = "http://www.drugpolicyaction.org/"
 ORIGINAL_INDEX = ORIGIN + "voter-guide/"
@@ -59,7 +61,12 @@ def _one(root, selector):
 
 def _layout(node, expected):
     actual = [(child.name, tuple(child.get("class", ()))) for child in node.children if getattr(child, "name", None)]
-    if actual != expected:
+    # Structural containers have no authored direct text in the reviewed original.
+    # A new exclusion note must refuse rather than silently disappear; comments
+    # are not visible source notes and whitespace is ordinary formatting.
+    direct_text = [child for child in node.children if isinstance(child, str) and not isinstance(child, Comment)]
+    allowed_attributes = {"class", "href"} if node.name == "a" else {"class"}
+    if actual != expected or any(str(child).strip() for child in direct_text) or set(node.attrs) - allowed_attributes:
         raise ScorecardSourceError("Drug Policy Action native card exposes unreviewed fields or notes")
 
 
@@ -83,12 +90,23 @@ def _shared(html):
     banner = [str(x).strip() for x in logo.parent.children if isinstance(x, str) and str(x).strip()]
     if banner != [BANNER]:
         raise ScorecardSourceError("Drug Policy Action named 2016 edition label changed")
-    heading = _one(html, ".grades-modal h2")
-    wrappers = html.select(".grades-modal .grade-wrapper")
+    modal = _one(html, ".grades-modal")
+    inner = _one(modal, ".inner-container")
+    _layout(modal, [("div", ("inner-container",))])
+    _layout(inner, [("div", ("logo-wide",)), ("h2", ())] + [("div", ("grade-wrapper",))] * len(GRADES))
+    heading = _one(modal, "h2")
+    wrappers = modal.select(".grade-wrapper")
     if _text(heading) != "Grading Criteria:" or len(wrappers) != len(GRADES):
         raise ScorecardSourceError("Drug Policy Action complete grading criteria changed")
+    # The original structural grade wrappers carry only their class. Unknown
+    # attributes there are not copied into emitted paragraph HTML, so refuse
+    # them as possible explanatory content rather than claiming a full snapshot.
+    if modal.select("[title], [aria-label], [data-tooltip], [style]"):
+        raise ScorecardSourceError("Drug Policy Action grading exposes unreviewed attribute notes")
     definitions = []
     for number, wrapper in enumerate(wrappers, 1):
+        _layout(wrapper, [("div", ("grade-medium",)), ("p", ())])
+        _layout(_one(wrapper, ".grade-medium"), [("span", ("grade-sym",))])
         glyph = _text(_one(wrapper, ".grade-sym"))
         explanation = _one(wrapper, "p")
         if glyph != GRADES[number - 1] or not _text(explanation):

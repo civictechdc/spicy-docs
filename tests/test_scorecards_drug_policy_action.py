@@ -5,7 +5,7 @@ from dataclasses import replace
 from pathlib import Path
 
 import pytest
-from bs4 import BeautifulSoup
+from bs4 import BeautifulSoup, Comment
 
 from spicy_docs.sources.scorecards import drug_policy_action as reader
 from spicy_docs.sources.scorecards.common import ScorecardContext, ScorecardSourceError
@@ -156,3 +156,80 @@ def test_unqualified_edition_metadata_refuses_before_acquisition():
             replace(reader.edition(), congress="114"), ScorecardContext(lambda u: None, lambda r, stage: {})
         )
     assert reader.list_scorecards(None) == (reader.edition(),)
+
+
+@pytest.mark.parametrize("name", ["index", "list"])
+@pytest.mark.parametrize(
+    "selector,kind",
+    [
+        (".grades-modal", "direct"),
+        (".grades-modal .inner-container", "direct"),
+        (".grades-modal .inner-container", "paragraph"),
+        (".grade-wrapper", "direct"),
+        (".grade-wrapper", "paragraph"),
+        (".grade-wrapper", "title"),
+        (".grade-wrapper", "data-note"),
+        (".grade-medium", "direct"),
+    ],
+)
+def test_every_unreviewed_grading_container_note_refuses(name, selector, kind):
+    def operation(html):
+        node = html.select_one(selector)
+        if kind == "direct":
+            node.append("Source exclusion note: one action omitted.")
+        elif kind == "paragraph":
+            paragraph = html.new_tag("p")
+            paragraph.string = "Source exclusion note: one action omitted."
+            node.append(paragraph)
+        else:
+            node[kind] = "Source exclusion note: one action omitted."
+
+    with pytest.raises(ScorecardSourceError, match="unreviewed"):
+        acquire(mutate=lambda bodies: edit(bodies, name, operation))
+
+
+@pytest.mark.parametrize("selector", [".rep-list-row", ".profile", ".grade-small", ".name-link", "a.image"])
+def test_visible_direct_native_card_notes_refuse(selector):
+    with pytest.raises(ScorecardSourceError, match="unreviewed"):
+        acquire(
+            mutate=lambda bodies: edit(bodies, "list", lambda html: html.select_one(selector).append("Source note"))
+        )
+
+
+@pytest.mark.parametrize("name", ["index", "list"])
+def test_structural_comments_do_not_become_visible_notes_or_change_native_keys(name):
+    original, _ = acquire()
+
+    def operation(html):
+        for selector in [".grades-modal", ".grades-modal .inner-container", ".grade-wrapper", ".grade-medium"]:
+            for node in html.select(selector):
+                node.append(Comment("Non-visible source comment"))
+        if name == "list":
+            for selector in [".rep-list-row", ".profile", ".grade-small", ".name-link", "a.image"]:
+                for node in html.select(selector):
+                    node.append(Comment("Non-visible source comment"))
+
+    with_comments, _ = acquire(mutate=lambda bodies: edit(bodies, name, operation))
+    # Fresh snapshot identities change; every authored field, key and locator stays exact.
+    for table in original:
+        strip = lambda rows: [{k: v for k, v in row.items() if k != "snapshot_id"} for row in rows]
+        assert strip(with_comments[table]) == strip(original[table])
+
+
+@pytest.mark.parametrize("selector", [".rep-list-row", ".grade-small", ".grades-modal .inner-container"])
+def test_new_direct_note_during_reread_refuses_prior_complete_source(selector):
+    with pytest.raises(ScorecardSourceError, match="unreviewed"):
+        acquire(
+            repeat=lambda bodies: edit(bodies, "list", lambda html: html.select_one(selector).append("New source note"))
+        )
+
+
+def test_card_root_attribute_note_refuses():
+    with pytest.raises(ScorecardSourceError, match="unreviewed"):
+        acquire(
+            mutate=lambda bodies: edit(
+                bodies,
+                "list",
+                lambda html: html.select_one(".rep-list-row").__setitem__("data-note", "One action excluded"),
+            )
+        )
