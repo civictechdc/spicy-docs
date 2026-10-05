@@ -53,6 +53,7 @@
 - [Defenders Action Fund](sources/scorecards-defenders-action.md): original conservation report cards, complete native grids and literal source exceptions.
 - [Federally Employed Women](sources/scorecards/few.md): reviewed session PDFs, exact member actions and per-occurrence recognition and departure locations.
 - [AFP and IJM scorecard APIs](sources/scorecards-api-readers.md): literal measurements, publisher-specific scopes and live qualification limits.
+- [IAM congressional scorecards](sources/scorecards-machinists.md): original native API periods, complete publisher cohorts and separate nomination actions.
 - [HRC congressional scorecard](sources/scorecards-hrc.md): pinned reviewed PDF observations, source-faithful reader and semantic Gemini outcomes.
 - [ACLU congressional scorecards](sources/scorecards-aclu.md): original HTML bootstrap data, publisher percentage display and disclosed member actions.
 - [First Focus Campaign for Children](sources/scorecards-first-focus.md): complete named tier cohorts, scoring entries and reviewed PDF methodology.
