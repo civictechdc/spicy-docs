@@ -1,8 +1,8 @@
 """A GAO major-rule report's letter states its agency, RINs and Federal Register citation in its opening paragraph.
 
-Every page here is cut from the 2026-10-04 capture of the reports' product pages (``tests/fixtures/
+Every page here is cut from the 2026-10-04 captures of the reports' product pages (``tests/fixtures/
 gao_major_rule_letters/``, provenance in its README); each expected value was read by hand from the raw letter
-(``letters-2026-10-04/validation*/handcheck.json`` in the corpus).
+(``letters-2026-10-04/validation*/handcheck.json`` and ``early-2026-10-04/handcheck/`` in the corpus).
 """
 
 from __future__ import annotations
@@ -14,6 +14,7 @@ import pytest
 from spicy_docs.schemas.tables import digest
 from spicy_docs.sources.gao.decision_pages import decision_paragraphs
 from spicy_docs.sources.gao.major_rule_letters import (
+    LETTER_RULE,
     PAGE_LETTER,
     PDF_LETTER,
     STATED,
@@ -128,6 +129,36 @@ def page(name: str, product_id: str | None = None):
             "78-24047",
         ),
         ("b-338090", "Department of the Treasury, Internal Revenue Service (IRS)", ("1545-BR30",), "91-5160"),
+        (
+            "ogc-99-44",
+            "Department of Health and Human Services, Administration for Children and Families (ACF)",
+            ("0970-AB77",),
+            "64-17720",
+        ),
+        (
+            "ogc-97-39",
+            (
+                "Department of Treasury, Internal Revenue Service; Department of Labor, Pension and Welfare Benefits "
+                "Administration; and the Department of Health and Human Services, Health Care Financing Administration "
+                "(the Departments)"
+            ),
+            ("1545-AV05", "1210-AA54", "0938-AI08"),
+            "62-16894",
+        ),
+        ("b-335463", "Environmental Protection Agency (EPA)", ("2060-AV45",), "88-46836"),
+        ("ogc-98-69", "Federal Crop Insurance Corporation (FCIC)", ("0563-AB68",), "63-40630"),
+        ("ogc-98-65", "Securities and Exchange Commission (SEC)", (), "63-39505"),
+        ("ogc-97-60", "Department of the Interior, Fish and Wildlife Service", ("1018-AE14",), "62-46420"),
+        ("ogc-98-2", "Department of the Interior, Fish and Wildlife Service", ("1018-AE14",), "62-50660"),
+        (
+            "ogc-99-38",
+            "Department of Commerce, National Oceanic and Atmospheric Administration (NOAA)",
+            (),
+            "64-14308",
+        ),
+        ("gao-16-610r", "Department of Labor, Employee Benefits Security Administration (EBSA)", (), None),
+        ("ogc-98-64", None, ("9000-AH59",), "63-35719"),
+        ("ogc-96-21", "Federal Communications Commission (FCC)", (), None),
     ],
 )
 def test_the_opening_states_the_agency_the_rins_and_the_citation(name, agency, rins, citation):
@@ -146,6 +177,9 @@ def test_the_opening_states_the_agency_the_rins_and_the_citation(name, agency, r
         ("b-331577", "rins", "unreadable"),
         ("b-336285", "rins", "not-stated"),
         ("b-336035", "federal_register", "not-published"),
+        ("ogc-98-64", "agency", "no-agency-clause"),
+        ("ogc-96-21", "federal_register", "no-citation"),
+        ("gao-16-610r", "federal_register", "no-publication-statement"),
     ],
 )
 def test_what_the_opening_does_not_state_as_a_value_is_empty_with_its_reason(name, field, status):
@@ -214,6 +248,14 @@ def test_a_page_without_the_block_has_no_letter_and_its_pdf_does():
     assert letter.federal_register.value == "89-104616"
     assert {value.page for field in (letter.agency, letter.rins) for value in field.values} == {1}
     assert all(letter.text[value.start : value.end] == value.printed for value in letter.rins.values)
+
+
+def test_a_page_printing_its_letter_without_the_opening_has_it_in_its_pdf():
+    """OGC-01-6's page prints the letter as ``801( a)( 2)( A)`` and ``FCC 00- 272``; its PDF states it plainly."""
+    assert {field.status for field in (page("ogc-01-6").agency, page("ogc-01-6").rins)} == {"no-opening"}
+    letter = read_pdf_letter((LETTERS / "ogc-01-6.pdf").read_bytes(), product_id="ogc-01-6", product_number="OGC-01-6")
+    assert (letter.source, letter.agency.value) == (PDF_LETTER, "Federal Communications Commission (FCC)")
+    assert (letter.rins.status, letter.federal_register.value) == ("not-stated", "65-59350")
 
 
 @pytest.mark.parametrize("number", ["B-336973", "GAO-25-999R"])
@@ -308,3 +350,104 @@ def test_a_heading_stating_another_reports_number_refuses():
 def test_format_characters_are_not_prose():
     letter = letter_of(OPENING.replace("66 Fed.", "66\u200d Fed."))
     assert letter.federal_register.value == "66-6976" and "\u200d" not in letter.text
+
+
+def test_an_opening_the_markup_cut_runs_on_to_the_end_of_its_sentence():
+    """OGC-99-44's opening is three ``<p>``s; read whole, its values keep their place in the letter's text."""
+    letter = page("ogc-99-44")
+    start = letter.text.index("Pursuant to section")
+    assert letter.text[start:].startswith(
+        "Pursuant to section 801(a)(2)(A) of title 5, United States Code, this is our report\non a major rule"
+    )
+    assert "We received the rule\non April 21, 1999. It was published" in letter.text
+    assert (
+        letter.rins.values[0].printed == "0970-AB77"
+        and letter.federal_register.values[0].printed == "64 Fed. Reg. 17720"
+    )
+
+
+CUT_AT_A_WORD = OPENING.replace("this is our report on", "this is our report\non")
+CUT_AT_A_SEMICOLON = OPENING.replace("(EPA), entitled", "(EPA);\nthe Department of Energy, entitled")
+CUT_AT_A_TITLE = OPENING.replace('Regulations" (RIN', "Regulations”\n(RIN").replace('"National', "“National")
+
+
+@pytest.mark.parametrize(
+    ("text", "agency", "rins"),
+    [
+        (CUT_AT_A_WORD, "Environmental Protection Agency (EPA)", ["2040-AB75"]),
+        (CUT_AT_A_SEMICOLON, "Environmental Protection Agency (EPA);\nthe Department of Energy", ["2040-AB75"]),
+        (CUT_AT_A_TITLE, "Environmental Protection Agency (EPA)", ["2040-AB75"]),
+    ],
+)
+def test_a_paragraph_ending_at_a_word_a_semicolon_or_a_titles_quotation_mark_is_cut(text, agency, rins):
+    letter = letter_of(text)
+    assert letter.agency.values[0].printed == agency and [value.value for value in letter.rins.values] == rins
+    assert letter.agency.value == " ".join(agency.split()) and letter.federal_register.value == "66-6976"
+
+
+@pytest.mark.parametrize(
+    "ending",
+    ["on January 22, 2001. 66 Fed. Reg. 6976", "on January 22, 2001", "66 Fed. Reg. 6976.[1]", "see “the Notice.”"],
+)
+def test_a_sentence_left_without_its_full_stop_is_whole(ending):
+    """GAO ends some openings at a page number, a year or a footnote mark; the next paragraph is not the opening."""
+    opening = OPENING.replace("(RIN: 2040-AB75). ", ". ").replace("on January 22, 2001. 66 Fed. Reg. 6976.", ending)
+    letter = letter_of(opening + "\nThe final rule (RIN: 2040-AB99) amends 65 Fed. Reg. 1.")
+    assert (letter.agency.status, letter.rins.status) == (STATED, "not-stated")
+
+
+def test_a_cut_opening_runs_on_three_paragraphs_and_no_further():
+    """OGC-99-44's sentence takes two more paragraphs; a letter cut into more is not read to its end."""
+    three = OPENING.replace("this is our report on a major rule", "this is our report\non\na major\nrule")
+    assert statuses(three) == (STATED, STATED, STATED)
+    four = OPENING.replace("this is our report on a major rule", "this is our report\non\na\nmajor\nrule")
+    # The citation is still read: the publication sentence stands in the paragraph after the opening.
+    assert statuses(four) == ("no-agency-clause", "not-stated", STATED)
+
+
+def test_a_pdfs_blocks_are_not_run_on():
+    """Only a page's markup cuts a paragraph: a PDF's text is one block to its blank line."""
+    text = CUT_AT_A_WORD.replace("\n", "\n\n")
+    letter = read_letter_text(text, product_id="gao-01-364r", product_number="GAO-01-364R", source=PDF_LETTER)
+    assert (letter.agency.status, letter.rins.status) == ("no-agency-clause", "not-stated")
+    assert letter_of(text.replace("\n\n", "\n")).agency.status == STATED
+
+
+@pytest.mark.parametrize(
+    ("old", "new"),
+    [
+        ("promulgated by", "issued by"),
+        ("a major rule", "two major interim rules"),
+        ("a major rule", "four major rules"),
+        ("(EPA), entitled", "(EPA). The rule is entitled"),
+        ("(EPA), entitled", "(EPA). The rules are entitled:"),
+        ("(EPA), entitled", "(EPA). One is entitled"),
+        ("(EPA), entitled", "(EPA) consisting of seven documents entitled:"),
+    ],
+)
+def test_gaos_other_wordings_of_the_agency_clause_are_read(old, new):
+    assert letter_of(OPENING.replace(old, new)).agency.value == "Environmental Protection Agency (EPA)"
+
+
+@pytest.mark.parametrize(
+    ("old", "new", "status"),
+    [
+        ("promulgated by", "filed with us by", "no-agency-clause"),
+        ("a major rule", "five major rules", "no-agency-clause"),
+        ("(EPA), entitled", "(EPA). Both are entitled", "unreadable"),
+        ("(EPA), entitled", "Agency. It is entitled", "unreadable"),
+    ],
+)
+def test_a_wording_the_reader_does_not_know_leaves_the_agency_empty(old, new, status):
+    """A sentence ending inside the agency's words is never read through: the value would hold the next sentence."""
+    assert letter_of(OPENING.replace(old, new)).agency == LetterField(status)
+
+
+def test_an_abbreviations_full_stop_is_no_sentence_end():
+    text = OPENING.replace("Environmental Protection Agency (EPA)", "U.S. Department of Agriculture (USDA)")
+    assert letter_of(text).agency.value == "U.S. Department of Agriculture (USDA)"
+
+
+def test_the_rule_is_version_two():
+    """``/2`` reads what ``/1`` read over the listed reports but for b-335463's RIN and gao-16-610r's agency."""
+    assert LETTER_RULE == "gao-major-rule-letter/2" and page("b-335463").rule == LETTER_RULE
