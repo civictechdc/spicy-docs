@@ -1,0 +1,614 @@
+{
+  "synthetic": true,
+  "organization": {
+    "id": 1685,
+    "name": "Friends Committee on National Legislation"
+  },
+  "pages": [
+    {
+      "id": 11668,
+      "name": "Advocacy Teams 2026 Campaign Policy Tracker",
+      "path": "/at-2026-tracker/",
+      "action_center": 1311,
+      "archived": false,
+      "requires_login": false,
+      "can_access": true,
+      "widgets": [
+        {
+          "widgetType": 4,
+          "props": {
+            "title": "Synthetic selected-action introduction",
+            "content": "<p>Synthetic 2026 campaign context.</p><ul><li>SJ Res 90 Vote (119th): <a href=\"https://www.senate.gov/legislative/LIS/roll_call_votes/vote1191/vote_119_1_00608.htm\">Synthetic source vote.</a></li><li>SJ Res 83 Vote (119th): <a href=\"https://www.senate.gov/legislative/LIS/roll_call_votes/vote1191/vote_119_1_00555.htm\">Synthetic narrative conflict.</a></li></ul>"
+          }
+        },
+        {
+          "widgetType": 14,
+          "props": {
+            "sheet": {
+              "id": 157431,
+              "public_slug": "NhDVdXjeEeQBmhXgPdbP"
+            }
+          }
+        },
+        {
+          "widgetType": 14,
+          "props": {
+            "sheet": {
+              "id": 157436,
+              "public_slug": "JqfYAgLYzSclDjrzUnFk"
+            }
+          }
+        }
+      ],
+      "custom_javascript": "",
+      "custom_css": "",
+      "disclaimer_text": "Synthetic source disclaimer."
+    },
+    {
+      "id": 1924,
+      "name": "Senate Votes",
+      "path": "/senatevotes/",
+      "action_center": 1311,
+      "archived": false,
+      "requires_login": false,
+      "can_access": true,
+      "widgets": [
+        {
+          "widgetType": 14,
+          "props": {
+            "sheet": {
+              "id": 80658,
+              "public_slug": "TFtijIQLGIeOIWdLHfIg"
+            }
+          }
+        }
+      ],
+      "custom_javascript": "",
+      "custom_css": "",
+      "disclaimer_text": "Synthetic source disclaimer."
+    },
+    {
+      "id": 1866,
+      "name": "House Votes",
+      "path": "/housevotes/",
+      "action_center": 1311,
+      "archived": false,
+      "requires_login": false,
+      "can_access": true,
+      "widgets": [
+        {
+          "widgetType": 14,
+          "props": {
+            "sheet": {
+              "id": 80655,
+              "public_slug": "SNrlQnBJpWtyMUbpFrrQ"
+            }
+          }
+        }
+      ],
+      "custom_javascript": "",
+      "custom_css": "",
+      "disclaimer_text": "Synthetic source disclaimer."
+    }
+  ],
+  "sheets": [
+    {
+      "id": 157431,
+      "public_slug": "NhDVdXjeEeQBmhXgPdbP",
+      "name": "AT Senate War Powers Tracker",
+      "organization": "/api/organization/1685/",
+      "row_count": 2,
+      "is_public": true,
+      "public_password": null,
+      "archived": false,
+      "can_fit_in_memory": true,
+      "data_type": "person",
+      "row_data": [
+        {
+          "id": 11,
+          "firstname": "Synthetic",
+          "lastname": "One",
+          "name": "Sen. Synthetic One (I-VT)",
+          "most_recent_party": 3
+        },
+        {
+          "id": 12,
+          "firstname": "Synthetic",
+          "lastname": "Two",
+          "name": "Leader Synthetic Two (R-AK)",
+          "most_recent_party": 2
+        }
+      ],
+      "columns": [
+        {
+          "id": 1000,
+          "name": "State Abbreviation",
+          "order": 0,
+          "column_type": "field",
+          "field": "most_recent_state__abbrev",
+          "archived": false,
+          "should_hide_column_on_public": false,
+          "source_columns": [],
+          "data": {
+            "11": "VT",
+            "12": "AK"
+          },
+          "footer_sum_cache": {},
+          "created": "2020-01-01"
+        },
+        {
+          "id": 1001,
+          "name": "SJ Res 90 Vote (119th)",
+          "order": 1,
+          "column_type": "voting_record",
+          "archived": false,
+          "should_hide_column_on_public": false,
+          "source_columns": [],
+          "data": {
+            "11": 1,
+            "12": 2
+          },
+          "vote_id": 201,
+          "bill_id": null,
+          "custom_color_settings": {
+            "original": "synthetic literal"
+          },
+          "footer_sum_cache": {},
+          "created": "2020-01-01",
+          "updated": "2020-01-02"
+        },
+        {
+          "id": 1002,
+          "name": "SJ Res 93 Vote (119th)",
+          "order": 2,
+          "column_type": "voting_record",
+          "archived": false,
+          "should_hide_column_on_public": false,
+          "source_columns": [],
+          "data": {
+            "11": null
+          },
+          "vote_id": 202,
+          "bill_id": null,
+          "custom_color_settings": {
+            "original": "synthetic literal"
+          },
+          "footer_sum_cache": {},
+          "created": "2020-01-01",
+          "updated": "2020-01-02"
+        },
+        {
+          "id": 1003,
+          "name": "S 316 Vote (118th)",
+          "order": 3,
+          "column_type": "voting_record",
+          "archived": false,
+          "should_hide_column_on_public": false,
+          "source_columns": [],
+          "data": {
+            "11": 1,
+            "12": 2
+          },
+          "vote_id": 203,
+          "bill_id": null,
+          "custom_color_settings": {
+            "original": "synthetic literal"
+          },
+          "footer_sum_cache": {},
+          "created": "2020-01-01",
+          "updated": "2020-01-02"
+        },
+        {
+          "id": 1004,
+          "name": "SJ Res 68 Vote (116th)",
+          "order": 4,
+          "column_type": "voting_record",
+          "archived": false,
+          "should_hide_column_on_public": false,
+          "source_columns": [],
+          "data": {
+            "11": 1,
+            "12": 2
+          },
+          "vote_id": 204,
+          "bill_id": null,
+          "custom_color_settings": {
+            "original": "synthetic literal"
+          },
+          "footer_sum_cache": {},
+          "created": "2020-01-01",
+          "updated": "2020-01-02"
+        },
+        {
+          "id": 1005,
+          "name": "SJ Res 7 Vote (116th)",
+          "order": 5,
+          "column_type": "voting_record",
+          "archived": false,
+          "should_hide_column_on_public": false,
+          "source_columns": [],
+          "data": {
+            "11": 1,
+            "12": 2
+          },
+          "vote_id": 205,
+          "bill_id": null,
+          "custom_color_settings": {
+            "original": "synthetic literal"
+          },
+          "footer_sum_cache": {},
+          "created": "2020-01-01",
+          "updated": "2020-01-02"
+        }
+      ],
+      "rows": {
+        "filters": [
+          {
+            "current": true
+          }
+        ],
+        "humanized_text": "AT Senate War Powers Tracker"
+      },
+      "show_datum_column": true,
+      "created": "2020-01-01",
+      "updated": "2020-01-02"
+    },
+    {
+      "id": 157436,
+      "public_slug": "JqfYAgLYzSclDjrzUnFk",
+      "name": "AT House War Powers Tracker",
+      "organization": "/api/organization/1685/",
+      "row_count": 2,
+      "is_public": true,
+      "public_password": null,
+      "archived": false,
+      "can_fit_in_memory": true,
+      "data_type": "person",
+      "row_data": [
+        {
+          "id": 11,
+          "firstname": "Synthetic",
+          "lastname": "One",
+          "name": "Rep. Synthetic One (I-VT-1)",
+          "most_recent_party": 3
+        },
+        {
+          "id": 12,
+          "firstname": "Synthetic",
+          "lastname": "Two",
+          "name": "Commish. Synthetic Two (PPD-PR-1)",
+          "most_recent_party": 2
+        }
+      ],
+      "columns": [
+        {
+          "id": 1100,
+          "name": "District",
+          "order": 0,
+          "column_type": "district",
+          "field": null,
+          "archived": false,
+          "should_hide_column_on_public": false,
+          "source_columns": [],
+          "data": {
+            "11": "VT-0",
+            "12": "PR-1"
+          },
+          "footer_sum_cache": {},
+          "created": "2020-01-01"
+        },
+        {
+          "id": 1101,
+          "name": "HCon Res 51 Sponsors (119th)",
+          "order": 1,
+          "column_type": "sponsorship_record",
+          "archived": false,
+          "should_hide_column_on_public": false,
+          "source_columns": [],
+          "data": {
+            "11": 1,
+            "12": 2
+          },
+          "vote_id": null,
+          "bill_id": 301,
+          "custom_color_settings": {
+            "original": "synthetic literal"
+          },
+          "footer_sum_cache": {},
+          "created": "2020-01-01",
+          "updated": "2020-01-02"
+        },
+        {
+          "id": 1102,
+          "name": "HCon Res 61 Vote (119th)",
+          "order": 2,
+          "column_type": "voting_record",
+          "archived": false,
+          "should_hide_column_on_public": false,
+          "source_columns": [],
+          "data": {
+            "11": null
+          },
+          "vote_id": 202,
+          "bill_id": null,
+          "custom_color_settings": {
+            "original": "synthetic literal"
+          },
+          "footer_sum_cache": {},
+          "created": "2020-01-01",
+          "updated": "2020-01-02"
+        },
+        {
+          "id": 1103,
+          "name": "HCon Res 64 Vote (119th)",
+          "order": 3,
+          "column_type": "voting_record",
+          "archived": false,
+          "should_hide_column_on_public": false,
+          "source_columns": [],
+          "data": {
+            "11": 1,
+            "12": 2
+          },
+          "vote_id": 203,
+          "bill_id": null,
+          "custom_color_settings": {
+            "original": "synthetic literal"
+          },
+          "footer_sum_cache": {},
+          "created": "2020-01-01",
+          "updated": "2020-01-02"
+        },
+        {
+          "id": 1104,
+          "name": "2002 AUMF Repeal Amdt Vote (119th)",
+          "order": 4,
+          "column_type": "voting_record",
+          "archived": false,
+          "should_hide_column_on_public": false,
+          "source_columns": [],
+          "data": {
+            "11": 1,
+            "12": 2
+          },
+          "vote_id": 204,
+          "bill_id": null,
+          "custom_color_settings": {
+            "original": "synthetic literal"
+          },
+          "footer_sum_cache": {},
+          "created": "2020-01-01",
+          "updated": "2020-01-02"
+        }
+      ],
+      "rows": {
+        "filters": [
+          {
+            "current": true
+          }
+        ],
+        "humanized_text": "AT House War Powers Tracker"
+      },
+      "show_datum_column": true,
+      "created": "2020-01-01",
+      "updated": "2020-01-02"
+    },
+    {
+      "id": 80658,
+      "public_slug": "TFtijIQLGIeOIWdLHfIg",
+      "name": "Senate Votes: 118th Congress",
+      "organization": "/api/organization/1685/",
+      "row_count": 2,
+      "is_public": true,
+      "public_password": null,
+      "archived": false,
+      "can_fit_in_memory": true,
+      "data_type": "person",
+      "row_data": [
+        {
+          "id": 11,
+          "firstname": "Synthetic",
+          "lastname": "One",
+          "name": "Sen. Synthetic One (I-VT)",
+          "most_recent_party": 3
+        },
+        {
+          "id": 12,
+          "firstname": "Synthetic",
+          "lastname": "Two",
+          "name": "Leader Synthetic Two (R-AK)",
+          "most_recent_party": 2
+        }
+      ],
+      "columns": [
+        {
+          "id": 1200,
+          "name": "State Abbreviation",
+          "order": 0,
+          "column_type": "field",
+          "field": "most_recent_state__abbrev",
+          "archived": false,
+          "should_hide_column_on_public": false,
+          "source_columns": [],
+          "data": {
+            "11": "VT",
+            "12": "AK"
+          },
+          "footer_sum_cache": {},
+          "created": "2020-01-01"
+        },
+        {
+          "id": 1201,
+          "name": "Synthetic bill S. 316",
+          "order": 1,
+          "column_type": "stance_record",
+          "archived": false,
+          "should_hide_column_on_public": false,
+          "source_columns": [],
+          "data": {
+            "11": 1,
+            "12": 2
+          },
+          "vote_id": 201,
+          "bill_id": null,
+          "custom_color_settings": {
+            "original": "synthetic literal"
+          },
+          "footer_sum_cache": {},
+          "created": "2020-01-01",
+          "updated": "2020-01-02"
+        },
+        {
+          "id": 1202,
+          "name": "Synthetic amendment context",
+          "order": 2,
+          "column_type": "stance_record",
+          "archived": false,
+          "should_hide_column_on_public": false,
+          "source_columns": [],
+          "data": {
+            "11": null
+          },
+          "vote_id": 202,
+          "bill_id": null,
+          "custom_color_settings": {
+            "original": "synthetic literal"
+          },
+          "footer_sum_cache": {},
+          "created": "2020-01-01",
+          "updated": "2020-01-02"
+        }
+      ],
+      "rows": {
+        "filters": [
+          {
+            "current": true
+          }
+        ],
+        "humanized_text": "Senate Votes: 118th Congress"
+      },
+      "show_datum_column": true,
+      "created": "2020-01-01",
+      "updated": "2020-01-02"
+    },
+    {
+      "id": 80655,
+      "public_slug": "SNrlQnBJpWtyMUbpFrrQ",
+      "name": "House Votes: 118th Congress",
+      "organization": "/api/organization/1685/",
+      "row_count": 2,
+      "is_public": true,
+      "public_password": null,
+      "archived": false,
+      "can_fit_in_memory": true,
+      "data_type": "person",
+      "row_data": [
+        {
+          "id": 11,
+          "firstname": "Synthetic",
+          "lastname": "One",
+          "name": "Rep. Synthetic One (I-VT-1)",
+          "most_recent_party": 3
+        },
+        {
+          "id": 12,
+          "firstname": "Synthetic",
+          "lastname": "Two",
+          "name": "Commish. Synthetic Two (PPD-PR-1)",
+          "most_recent_party": 2
+        }
+      ],
+      "columns": [
+        {
+          "id": 1300,
+          "name": "District",
+          "order": 0,
+          "column_type": "district",
+          "field": null,
+          "archived": false,
+          "should_hide_column_on_public": false,
+          "source_columns": [],
+          "data": {
+            "11": "VT-0",
+            "12": "PR-1"
+          },
+          "footer_sum_cache": {},
+          "created": "2020-01-01"
+        },
+        {
+          "id": 1301,
+          "name": "Synthetic H.Con.Res. 7",
+          "order": 1,
+          "column_type": "stance_record",
+          "archived": false,
+          "should_hide_column_on_public": false,
+          "source_columns": [],
+          "data": {
+            "11": 1,
+            "12": 2
+          },
+          "vote_id": 201,
+          "bill_id": null,
+          "custom_color_settings": {
+            "original": "synthetic literal"
+          },
+          "footer_sum_cache": {},
+          "created": "2020-01-01",
+          "updated": "2020-01-02"
+        },
+        {
+          "id": 1302,
+          "name": "Synthetic H.R. 7024",
+          "order": 2,
+          "column_type": "stance_record",
+          "archived": false,
+          "should_hide_column_on_public": false,
+          "source_columns": [],
+          "data": {
+            "11": null
+          },
+          "vote_id": 202,
+          "bill_id": null,
+          "custom_color_settings": {
+            "original": "synthetic literal"
+          },
+          "footer_sum_cache": {},
+          "created": "2020-01-01",
+          "updated": "2020-01-02"
+        },
+        {
+          "id": 1303,
+          "name": "Synthetic H.R. 8034",
+          "order": 3,
+          "column_type": "stance_record",
+          "archived": false,
+          "should_hide_column_on_public": false,
+          "source_columns": [],
+          "data": {
+            "11": 1,
+            "12": 2
+          },
+          "vote_id": 203,
+          "bill_id": null,
+          "custom_color_settings": {
+            "original": "synthetic literal"
+          },
+          "footer_sum_cache": {},
+          "created": "2020-01-01",
+          "updated": "2020-01-02"
+        }
+      ],
+      "rows": {
+        "filters": [
+          {
+            "current": true
+          }
+        ],
+        "humanized_text": "House Votes: 118th Congress"
+      },
+      "show_datum_column": true,
+      "created": "2020-01-01",
+      "updated": "2020-01-02"
+    }
+  ]
+}

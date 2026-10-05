@@ -69,6 +69,7 @@
 - [NORML federal incumbent grades](sources/scorecards-norml.md): complete publisher-linked guides, literal grades and disclosed supporting actions.
 - [NRA-PVF election incumbent grades](sources/scorecards-nra-pvf.md): named original state/election federal-incumbent cohorts, literal letter grades and complete source rereads.
 - [NFIB federal scorecards](sources/scorecards-nfib.md): original public Quorum sheets, displayed CSV scores and source action cells.
+- [FCNL selected congressional actions](sources/scorecards-fcnl.md): publisher-selected public Quorum sheets, literal vote and sponsorship cells, and current roster filters distinct from historical item periods.
 - [NFIB congressional PDFs](sources/scorecards-nfib-pdf.md): reviewed named reports, historical scores and disclosed member actions.
 - [Arts Action Fund federal scorecards](sources/scorecards-arts-action.md): reviewed PDF ratings, legislative indicators and member action cells.
 - [FRC Action federal scorecards](sources/scorecards-frc-action.md): original public Quorum sheets and publisher narrative items.
