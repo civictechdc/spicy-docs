@@ -35,6 +35,8 @@ from spicy_docs.sources.scorecards import ADAPTER_PUBLISHERS, get_adapter
         ("reproductive_freedom", "reproductive_freedom"),
         ("freedomworks", "freedomworks"),
         ("freedomworks_wordpress", "freedomworks"),
+        ("smart_transportation", "smart_transportation"),
+        ("smart_transportation_2013_14", "smart_transportation"),
     ],
 )
 def test_named_rendition_selects_its_reader_without_creating_another_publisher(adapter, publisher):

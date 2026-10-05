@@ -75,6 +75,14 @@ schema and replay machinery. Profiles and sponsorship grids remain separate
 source renditions; source district conflicts and repeated bill actions stay
 literal.
 
+The [SMART-TD committee reader](scorecards-smart-transportation.md) preserves
+the publisher's complete assessed cohort and explanatory context. Its
+[House and Senate PDF readers](scorecards-smart-transportation-pdf.md) preserve
+separately qualified original grids and their own disclosed meanings through
+shared PDF validation and private observations. Both adapter names keep the
+`smart_transportation` publisher identity; the historical UTU census lead
+remains a separate identity question.
+
 | Adapter | Explicit source layout | Completeness witness and remaining limits |
 | --- | --- | --- |
 | `lcv` | 2025 HTML and CSV | Both chamber catalogs match between HTML and CSV; every listed item HTML and CSV has identical source member URLs and literal result codes. CSV score strings remain authoritative (`0`, `na`, or blank); HTML `0%` and `N/A` are corroboration. The item CSV's `Year` remains literal in `item_date_text`; its `Congress` label supplies chamber, not Congress number. Annual/lifetime calculation paragraphs retain partial methodology scope. |
