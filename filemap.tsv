@@ -123,6 +123,7 @@ docs/sources/scorecards-ila-details.md	ILA native member details	doc
 docs/sources/scorecards-ila.md	Institute for Legislative Analysis scorecards	doc
 docs/sources/scorecards-leadership-conference.md	The Leadership Conference on Civil and Human Rights	doc
 docs/sources/scorecards-lugar-mccourt.md	Lugar Center and Georgetown McCourt Bipartisan Index	doc
+docs/sources/scorecards-machinists.md	IAM congressional scorecards	doc
 docs/sources/scorecards-naacp.md	NAACP	doc
 docs/sources/scorecards-nam.md	National Association of Manufacturers Voting Record	doc
 docs/sources/scorecards-nasw.md	National Association of Social Workers federal scorecards	doc
@@ -562,6 +563,7 @@ src/spicy_docs/sources/scorecards/ila_details.py	ILA's complete native federal m
 src/spicy_docs/sources/scorecards/lcv.py	LCV's 2025 CSV exports, corroborated against complete HTML tables and every vote detail.	src
 src/spicy_docs/sources/scorecards/leadership_conference.py	Leadership Conference's published 118th scores and scored-vote descriptions.	src
 src/spicy_docs/sources/scorecards/lugar_mccourt.py	Lugar Center/McCourt's original embedded HTML Bipartisan Index rankings.	src
+src/spicy_docs/sources/scorecards/machinists.py	IAM's publisher-selected 2024 native API rendition; no inferred Congress.	src
 src/spicy_docs/sources/scorecards/naacp.py	NAACP's qualified 115th final ratings/items rendition; action grid remains pending.	src
 src/spicy_docs/sources/scorecards/nam.py	NAM's complete named Voting Record PDFs, from reviewed original source facts.	src
 src/spicy_docs/sources/scorecards/nasw.py	National NASW's own federal VoterVoice JSON editions.	src
@@ -593,7 +595,7 @@ src/spicy_docs/sources/scorecards/public_citizen.py	Named Public Citizen archive
 src/spicy_docs/sources/scorecards/qualified_observations.py	Private retention of reviewed PDF facts, independent of their semantic schema.	src
 src/spicy_docs/sources/scorecards/quorum_public.py	Bounded public Quorum sheet inputs; publisher meaning remains in explicit readers.	src
 src/spicy_docs/sources/scorecards/radical_middle.py	Radical Middle's complete online leader reports, separate from unavailable printed grids.	src
-src/spicy_docs/sources/scorecards/rds_bt50.py	Mechanics of the public rds-bt50-scorecard plugin observed on IJM and AFP.	src
+src/spicy_docs/sources/scorecards/rds_bt50.py	Mechanics of the public rds-bt50-scorecard plugin observed on IJM, AFP and IAM.	src
 src/spicy_docs/sources/scorecards/reproductive_freedom.py	Reproductive Freedom for All's named original annual federal PDF scorecards.	src
 src/spicy_docs/sources/scorecards/sace_action.py	SACE Action Fund's original regional federal PDF scorecards.	src
 src/spicy_docs/sources/scorecards/sba.py	SBA's complete native grade catalog; profile JSON is a separate rendition.	src
@@ -953,6 +955,7 @@ tests/test_scorecards_ila_catalogue.py	Native ILA periods, signed weights, thres
 tests/test_scorecards_ila_details.py	Native ILA detail forms, every point cell, complete enumeration and drift refusals.	test
 tests/test_scorecards_leadership_conference.py	Published scores and roll descriptions do not imply a public member-vote ledger.	test
 tests/test_scorecards_lugar_mccourt.py	Bounded synthetic native tables; original publisher bytes stay private.	test
+tests/test_scorecards_machinists.py	Synthetic IAM API facts; full originals remain private under hash_only.	test
 tests/test_scorecards_naacp.py	Named rendition completeness, independent grades and scanned-source limitations.	test
 tests/test_scorecards_nam.py	Synthetic NAM facts prove literal source scope, footnotes and full-snapshot refusal.	test
 tests/test_scorecards_nasw.py	National NASW authority and literal JSON shapes, using authored synthetic data.	test
