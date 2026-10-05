@@ -610,13 +610,20 @@ def listed_enrolled_text(text_versions: Iterable[object]) -> object | None:
     """The first enrolled text a bill's BILLSTATUS document lists, or ``None``.
 
     Each version is a ``BillTextVersion`` (its ``type``) or a published ``bill_versions`` row (its ``label``, the same
-    publisher string verbatim, and its ``source``, which must be one of ``LISTED_VERSION_SOURCES``). It is enrolled
+    publisher string verbatim, and its ``source``, which must be one of ``LISTED_VERSION_SOURCES``; a row that states
+    no source is refused, never read as listed). It is enrolled
     where that string names an enrolled printing (``bill_versions.ENROLLED_SLUGS``: "Enrolled Bill"), the copy GPO
     defines as "the final official copy of the bill or joint resolution which both the House and the Senate have
     passed in identical form".
     """
     for version in text_versions:
         source = _field(version, "source")
+        if source is None and isinstance(version, Mapping):
+            # A ``BillTextVersion`` is the list itself; a published row is not, unless its source says so.
+            raise ValueError(
+                "A published bill_versions row must state its source: without it a PDF twin or an "
+                "upload cannot be told from a text the BILLSTATUS list names"
+            )
         if source is not None and source not in LISTED_VERSION_SOURCES:
             continue
         kind = _field(version, "type", "label")

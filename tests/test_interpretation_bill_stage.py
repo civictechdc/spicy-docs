@@ -1478,6 +1478,21 @@ def test_one_function_says_whether_a_listing_names_an_enrolled_text(version, lis
     assert (listed_enrolled_text([version]) is version) is listed
 
 
+@pytest.mark.parametrize(
+    "row",
+    [
+        {"label": "Enrolled Bill", "version_date": ""},
+        {"label": "Enrolled Bill", "source": None},
+        # The native table spells the column another way; a host must map it, not pass the row as it is.
+        {"label": "Enrolled Bill", "printing_id": "govinfo-pdf"},
+    ],
+)
+def test_a_published_row_that_states_no_source_is_refused_not_read_as_listed(row):
+    """Without ``source`` a PDF twin or an upload cannot be told from a text the BILLSTATUS list names."""
+    with pytest.raises(ValueError, match="must state its source"):
+        listed_enrolled_text([row])
+
+
 def test_the_listing_raises_only_passed_both_and_the_actions_guards_hold():
     """Built on S.Con.Res. 29 (119th): the Senate agreed 2026-03-23, the House 2026-04-20. Each later action is
     prepended, newest first, as the publisher lists it."""
