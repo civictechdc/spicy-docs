@@ -231,3 +231,7 @@ The [Alaska Wilderness Action reader](scorecards-alaska-wilderness-action.md)
 retains the complete publisher-linked public score sheet, including native
 blanks and signed percentages, with its unknown period kept separate from
 the archived 2016 offering.
+
+The [regional Carpenters reader](scorecards-carpenters-ncsrcc.md) retains the
+North Central States Regional Council's complete named 2024 federal issue grid,
+including graphical marks and literal blanks, without inventing aggregate scores.

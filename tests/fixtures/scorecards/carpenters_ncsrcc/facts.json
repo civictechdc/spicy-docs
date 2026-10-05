@@ -1,0 +1,2401 @@
+{
+  "format_version": "reviewed-grids-private-pdf/1",
+  "shape": "regional_issue_marks",
+  "source_sha256": "2bc8b2b0a60e0ea0cb53b9e0065dcda8e18a5436d0dc283122b5d66f016cc29f",
+  "page_count": 13,
+  "assigned_publisher_id": "carpenters",
+  "source_publisher_text": "North Central States Regional Council of Carpenters",
+  "edition_label_text": "2024",
+  "title_text": "Congressional Scorecard",
+  "publisher_imprint": {
+    "physical_page": 2,
+    "printed_page": null,
+    "source_path": "PDF/page[2]/imprint",
+    "text": "Carpenter Economics magazine is published by North\nCentral States Regional Council of Carpenters\nSynthetic imprint address"
+  },
+  "members": [
+    {
+      "group_ordinal": 1,
+      "row_ordinal": 1,
+      "label_text": "Rep. Synthetic Member 1-1",
+      "state_text": "S1",
+      "chamber_header_text": null,
+      "chamber_context": "House",
+      "chamber_context_basis": "reviewed grid grouping, not a printed chamber heading",
+      "source_path": "PDF/page[12]/grid[1]/row[1]",
+      "label_native_block": 10
+    },
+    {
+      "group_ordinal": 1,
+      "row_ordinal": 2,
+      "label_text": "Rep. Synthetic Member 1-2",
+      "state_text": "S1",
+      "chamber_header_text": null,
+      "chamber_context": "House",
+      "chamber_context_basis": "reviewed grid grouping, not a printed chamber heading",
+      "source_path": "PDF/page[12]/grid[1]/row[2]",
+      "label_native_block": 11
+    },
+    {
+      "group_ordinal": 1,
+      "row_ordinal": 3,
+      "label_text": "Rep. Synthetic Member 1-3",
+      "state_text": "S1",
+      "chamber_header_text": null,
+      "chamber_context": "House",
+      "chamber_context_basis": "reviewed grid grouping, not a printed chamber heading",
+      "source_path": "PDF/page[12]/grid[1]/row[3]",
+      "label_native_block": 12
+    },
+    {
+      "group_ordinal": 1,
+      "row_ordinal": 4,
+      "label_text": "Rep. Synthetic Member 1-4",
+      "state_text": "S1",
+      "chamber_header_text": null,
+      "chamber_context": "House",
+      "chamber_context_basis": "reviewed grid grouping, not a printed chamber heading",
+      "source_path": "PDF/page[12]/grid[1]/row[4]",
+      "label_native_block": 13
+    },
+    {
+      "group_ordinal": 1,
+      "row_ordinal": 5,
+      "label_text": "Rep. Synthetic Member 1-5",
+      "state_text": "S1",
+      "chamber_header_text": null,
+      "chamber_context": "House",
+      "chamber_context_basis": "reviewed grid grouping, not a printed chamber heading",
+      "source_path": "PDF/page[12]/grid[1]/row[5]",
+      "label_native_block": 14
+    },
+    {
+      "group_ordinal": 1,
+      "row_ordinal": 6,
+      "label_text": "Rep. Synthetic Member 1-6",
+      "state_text": "S1",
+      "chamber_header_text": null,
+      "chamber_context": "House",
+      "chamber_context_basis": "reviewed grid grouping, not a printed chamber heading",
+      "source_path": "PDF/page[12]/grid[1]/row[6]",
+      "label_native_block": 15
+    },
+    {
+      "group_ordinal": 1,
+      "row_ordinal": 7,
+      "label_text": "Rep. Synthetic Member 1-7",
+      "state_text": "S1",
+      "chamber_header_text": null,
+      "chamber_context": "House",
+      "chamber_context_basis": "reviewed grid grouping, not a printed chamber heading",
+      "source_path": "PDF/page[12]/grid[1]/row[7]",
+      "label_native_block": 16
+    },
+    {
+      "group_ordinal": 2,
+      "row_ordinal": 1,
+      "label_text": "Rep. Synthetic Member 2-1",
+      "state_text": "S2",
+      "chamber_header_text": null,
+      "chamber_context": "House",
+      "chamber_context_basis": "reviewed grid grouping, not a printed chamber heading",
+      "source_path": "PDF/page[12]/grid[2]/row[1]",
+      "label_native_block": 17
+    },
+    {
+      "group_ordinal": 2,
+      "row_ordinal": 2,
+      "label_text": "Rep. Synthetic Member 2-2",
+      "state_text": "S2",
+      "chamber_header_text": null,
+      "chamber_context": "House",
+      "chamber_context_basis": "reviewed grid grouping, not a printed chamber heading",
+      "source_path": "PDF/page[12]/grid[2]/row[2]",
+      "label_native_block": 18
+    },
+    {
+      "group_ordinal": 2,
+      "row_ordinal": 3,
+      "label_text": "Rep. Synthetic Member 2-3",
+      "state_text": "S2",
+      "chamber_header_text": null,
+      "chamber_context": "House",
+      "chamber_context_basis": "reviewed grid grouping, not a printed chamber heading",
+      "source_path": "PDF/page[12]/grid[2]/row[3]",
+      "label_native_block": 19
+    },
+    {
+      "group_ordinal": 2,
+      "row_ordinal": 4,
+      "label_text": "Rep. Synthetic Member 2-4",
+      "state_text": "S2",
+      "chamber_header_text": null,
+      "chamber_context": "House",
+      "chamber_context_basis": "reviewed grid grouping, not a printed chamber heading",
+      "source_path": "PDF/page[12]/grid[2]/row[4]",
+      "label_native_block": 20
+    },
+    {
+      "group_ordinal": 2,
+      "row_ordinal": 5,
+      "label_text": "Rep. Synthetic Member 2-5",
+      "state_text": "S2",
+      "chamber_header_text": null,
+      "chamber_context": "House",
+      "chamber_context_basis": "reviewed grid grouping, not a printed chamber heading",
+      "source_path": "PDF/page[12]/grid[2]/row[5]",
+      "label_native_block": 21
+    },
+    {
+      "group_ordinal": 2,
+      "row_ordinal": 6,
+      "label_text": "Rep. Synthetic Member 2-6",
+      "state_text": "S2",
+      "chamber_header_text": null,
+      "chamber_context": "House",
+      "chamber_context_basis": "reviewed grid grouping, not a printed chamber heading",
+      "source_path": "PDF/page[12]/grid[2]/row[6]",
+      "label_native_block": 22
+    },
+    {
+      "group_ordinal": 2,
+      "row_ordinal": 7,
+      "label_text": "Rep. Synthetic Member 2-7",
+      "state_text": "S2",
+      "chamber_header_text": null,
+      "chamber_context": "House",
+      "chamber_context_basis": "reviewed grid grouping, not a printed chamber heading",
+      "source_path": "PDF/page[12]/grid[2]/row[7]",
+      "label_native_block": 23
+    },
+    {
+      "group_ordinal": 3,
+      "row_ordinal": 1,
+      "label_text": "Rep. Synthetic Member 3-1",
+      "state_text": "S3",
+      "chamber_header_text": null,
+      "chamber_context": "House",
+      "chamber_context_basis": "reviewed grid grouping, not a printed chamber heading",
+      "source_path": "PDF/page[12]/grid[3]/row[1]",
+      "label_native_block": 24
+    },
+    {
+      "group_ordinal": 3,
+      "row_ordinal": 2,
+      "label_text": "Rep. Synthetic Member 3-2",
+      "state_text": "S3",
+      "chamber_header_text": null,
+      "chamber_context": "House",
+      "chamber_context_basis": "reviewed grid grouping, not a printed chamber heading",
+      "source_path": "PDF/page[12]/grid[3]/row[2]",
+      "label_native_block": 25
+    },
+    {
+      "group_ordinal": 3,
+      "row_ordinal": 3,
+      "label_text": "Rep. Synthetic Member 3-3",
+      "state_text": "S3",
+      "chamber_header_text": null,
+      "chamber_context": "House",
+      "chamber_context_basis": "reviewed grid grouping, not a printed chamber heading",
+      "source_path": "PDF/page[12]/grid[3]/row[3]",
+      "label_native_block": 26
+    },
+    {
+      "group_ordinal": 3,
+      "row_ordinal": 4,
+      "label_text": "Rep. Synthetic Member 3-4",
+      "state_text": "S3",
+      "chamber_header_text": null,
+      "chamber_context": "House",
+      "chamber_context_basis": "reviewed grid grouping, not a printed chamber heading",
+      "source_path": "PDF/page[12]/grid[3]/row[4]",
+      "label_native_block": 27
+    },
+    {
+      "group_ordinal": 3,
+      "row_ordinal": 5,
+      "label_text": "Rep. Synthetic Member 3-5",
+      "state_text": "S3",
+      "chamber_header_text": null,
+      "chamber_context": "House",
+      "chamber_context_basis": "reviewed grid grouping, not a printed chamber heading",
+      "source_path": "PDF/page[12]/grid[3]/row[5]",
+      "label_native_block": 28
+    },
+    {
+      "group_ordinal": 3,
+      "row_ordinal": 6,
+      "label_text": "Rep. Synthetic Member 3-6",
+      "state_text": "S3",
+      "chamber_header_text": null,
+      "chamber_context": "House",
+      "chamber_context_basis": "reviewed grid grouping, not a printed chamber heading",
+      "source_path": "PDF/page[12]/grid[3]/row[6]",
+      "label_native_block": 29
+    },
+    {
+      "group_ordinal": 3,
+      "row_ordinal": 7,
+      "label_text": "Rep. Synthetic Member 3-7",
+      "state_text": "S3",
+      "chamber_header_text": null,
+      "chamber_context": "House",
+      "chamber_context_basis": "reviewed grid grouping, not a printed chamber heading",
+      "source_path": "PDF/page[12]/grid[3]/row[7]",
+      "label_native_block": 30
+    },
+    {
+      "group_ordinal": 3,
+      "row_ordinal": 8,
+      "label_text": "Rep. Synthetic Member 3-8",
+      "state_text": "S3",
+      "chamber_header_text": null,
+      "chamber_context": "House",
+      "chamber_context_basis": "reviewed grid grouping, not a printed chamber heading",
+      "source_path": "PDF/page[12]/grid[3]/row[8]",
+      "label_native_block": 31
+    },
+    {
+      "group_ordinal": 3,
+      "row_ordinal": 9,
+      "label_text": "Rep. Synthetic Member 3-9",
+      "state_text": "S3",
+      "chamber_header_text": null,
+      "chamber_context": "House",
+      "chamber_context_basis": "reviewed grid grouping, not a printed chamber heading",
+      "source_path": "PDF/page[12]/grid[3]/row[9]",
+      "label_native_block": 32
+    },
+    {
+      "group_ordinal": 3,
+      "row_ordinal": 10,
+      "label_text": "Rep. Synthetic Member 3-10",
+      "state_text": "S3",
+      "chamber_header_text": null,
+      "chamber_context": "House",
+      "chamber_context_basis": "reviewed grid grouping, not a printed chamber heading",
+      "source_path": "PDF/page[12]/grid[3]/row[10]",
+      "label_native_block": 33
+    },
+    {
+      "group_ordinal": 4,
+      "row_ordinal": 1,
+      "label_text": "Rep. Synthetic Member 4-1",
+      "state_text": "S4",
+      "chamber_header_text": null,
+      "chamber_context": "Senate",
+      "chamber_context_basis": "reviewed grid grouping, not a printed chamber heading",
+      "source_path": "PDF/page[12]/grid[4]/row[1]",
+      "label_native_block": 34
+    },
+    {
+      "group_ordinal": 4,
+      "row_ordinal": 2,
+      "label_text": "Rep. Synthetic Member 4-2",
+      "state_text": "S4",
+      "chamber_header_text": null,
+      "chamber_context": "Senate",
+      "chamber_context_basis": "reviewed grid grouping, not a printed chamber heading",
+      "source_path": "PDF/page[12]/grid[4]/row[2]",
+      "label_native_block": 35
+    },
+    {
+      "group_ordinal": 4,
+      "row_ordinal": 3,
+      "label_text": "Rep. Synthetic Member 4-3",
+      "state_text": "S4",
+      "chamber_header_text": null,
+      "chamber_context": "Senate",
+      "chamber_context_basis": "reviewed grid grouping, not a printed chamber heading",
+      "source_path": "PDF/page[12]/grid[4]/row[3]",
+      "label_native_block": 36
+    },
+    {
+      "group_ordinal": 4,
+      "row_ordinal": 4,
+      "label_text": "Rep. Synthetic Member 4-4",
+      "state_text": "S4",
+      "chamber_header_text": null,
+      "chamber_context": "Senate",
+      "chamber_context_basis": "reviewed grid grouping, not a printed chamber heading",
+      "source_path": "PDF/page[12]/grid[4]/row[4]",
+      "label_native_block": 37
+    },
+    {
+      "group_ordinal": 4,
+      "row_ordinal": 5,
+      "label_text": "Rep. Synthetic Member 4-5",
+      "state_text": "S4",
+      "chamber_header_text": null,
+      "chamber_context": "Senate",
+      "chamber_context_basis": "reviewed grid grouping, not a printed chamber heading",
+      "source_path": "PDF/page[12]/grid[4]/row[5]",
+      "label_native_block": 38
+    },
+    {
+      "group_ordinal": 4,
+      "row_ordinal": 6,
+      "label_text": "Rep. Synthetic Member 4-6",
+      "state_text": "S4",
+      "chamber_header_text": null,
+      "chamber_context": "Senate",
+      "chamber_context_basis": "reviewed grid grouping, not a printed chamber heading",
+      "source_path": "PDF/page[12]/grid[4]/row[6]",
+      "label_native_block": 39
+    },
+    {
+      "group_ordinal": 4,
+      "row_ordinal": 7,
+      "label_text": "Rep. Synthetic Member 4-7",
+      "state_text": "S4",
+      "chamber_header_text": null,
+      "chamber_context": "Senate",
+      "chamber_context_basis": "reviewed grid grouping, not a printed chamber heading",
+      "source_path": "PDF/page[12]/grid[4]/row[7]",
+      "label_native_block": 40
+    },
+    {
+      "group_ordinal": 4,
+      "row_ordinal": 8,
+      "label_text": "Rep. Synthetic Member 4-8",
+      "state_text": "S4",
+      "chamber_header_text": null,
+      "chamber_context": "Senate",
+      "chamber_context_basis": "reviewed grid grouping, not a printed chamber heading",
+      "source_path": "PDF/page[12]/grid[4]/row[8]",
+      "label_native_block": 41
+    },
+    {
+      "group_ordinal": 4,
+      "row_ordinal": 9,
+      "label_text": "Rep. Synthetic Member 4-9",
+      "state_text": "S4",
+      "chamber_header_text": null,
+      "chamber_context": "Senate",
+      "chamber_context_basis": "reviewed grid grouping, not a printed chamber heading",
+      "source_path": "PDF/page[12]/grid[4]/row[9]",
+      "label_native_block": 42
+    },
+    {
+      "group_ordinal": 4,
+      "row_ordinal": 10,
+      "label_text": "Rep. Mike Rounds",
+      "state_text": "S4",
+      "chamber_header_text": null,
+      "chamber_context": "Senate",
+      "chamber_context_basis": "reviewed grid grouping, not a printed chamber heading",
+      "source_path": "PDF/page[12]/grid[4]/row[10]",
+      "label_native_block": 43
+    },
+    {
+      "group_ordinal": 4,
+      "row_ordinal": 11,
+      "label_text": "Rep. Synthetic Member 4-11",
+      "state_text": "S4",
+      "chamber_header_text": null,
+      "chamber_context": "Senate",
+      "chamber_context_basis": "reviewed grid grouping, not a printed chamber heading",
+      "source_path": "PDF/page[12]/grid[4]/row[11]",
+      "label_native_block": 44
+    },
+    {
+      "group_ordinal": 4,
+      "row_ordinal": 12,
+      "label_text": "Rep. Synthetic Member 4-12",
+      "state_text": "S4",
+      "chamber_header_text": null,
+      "chamber_context": "Senate",
+      "chamber_context_basis": "reviewed grid grouping, not a printed chamber heading",
+      "source_path": "PDF/page[12]/grid[4]/row[12]",
+      "label_native_block": 45
+    }
+  ],
+  "items": [
+    {
+      "column_ordinal": 1,
+      "color": "red",
+      "title_text": "Davis-Bacon",
+      "source_path": "PDF/page[12]/native-block[4]"
+    },
+    {
+      "column_ordinal": 2,
+      "color": "blue",
+      "title_text": "Inflation Reduction Act",
+      "source_path": "PDF/page[12]/native-block[5]"
+    },
+    {
+      "column_ordinal": 3,
+      "color": "cyan",
+      "title_text": "Infrastructure",
+      "source_path": "PDF/page[12]/native-block[6]"
+    },
+    {
+      "column_ordinal": 4,
+      "color": "brown",
+      "title_text": "CHIPS and Science ACT",
+      "source_path": "PDF/page[12]/native-block[7]"
+    },
+    {
+      "column_ordinal": 5,
+      "color": "black",
+      "title_text": "ACCESS Act (H.R. 7887)",
+      "source_path": "PDF/page[12]/native-block[9]"
+    }
+  ],
+  "cells": [
+    {
+      "group_ordinal": 1,
+      "row_ordinal": 1,
+      "column_ordinal": 1,
+      "mark": "blank",
+      "value_text": "",
+      "source_path": "PDF/page[12]/grid[1]/row[1]/cell[1]"
+    },
+    {
+      "group_ordinal": 1,
+      "row_ordinal": 1,
+      "column_ordinal": 2,
+      "mark": "blank",
+      "value_text": "",
+      "source_path": "PDF/page[12]/grid[1]/row[1]/cell[2]"
+    },
+    {
+      "group_ordinal": 1,
+      "row_ordinal": 1,
+      "column_ordinal": 3,
+      "mark": "blank",
+      "value_text": "",
+      "source_path": "PDF/page[12]/grid[1]/row[1]/cell[3]"
+    },
+    {
+      "group_ordinal": 1,
+      "row_ordinal": 1,
+      "column_ordinal": 4,
+      "mark": "blank",
+      "value_text": "",
+      "source_path": "PDF/page[12]/grid[1]/row[1]/cell[4]"
+    },
+    {
+      "group_ordinal": 1,
+      "row_ordinal": 1,
+      "column_ordinal": 5,
+      "mark": "blank",
+      "value_text": "",
+      "source_path": "PDF/page[12]/grid[1]/row[1]/cell[5]"
+    },
+    {
+      "group_ordinal": 1,
+      "row_ordinal": 2,
+      "column_ordinal": 1,
+      "mark": "blank",
+      "value_text": "",
+      "source_path": "PDF/page[12]/grid[1]/row[2]/cell[1]"
+    },
+    {
+      "group_ordinal": 1,
+      "row_ordinal": 2,
+      "column_ordinal": 2,
+      "mark": "blank",
+      "value_text": "",
+      "source_path": "PDF/page[12]/grid[1]/row[2]/cell[2]"
+    },
+    {
+      "group_ordinal": 1,
+      "row_ordinal": 2,
+      "column_ordinal": 3,
+      "mark": "blank",
+      "value_text": "",
+      "source_path": "PDF/page[12]/grid[1]/row[2]/cell[3]"
+    },
+    {
+      "group_ordinal": 1,
+      "row_ordinal": 2,
+      "column_ordinal": 4,
+      "mark": "blank",
+      "value_text": "",
+      "source_path": "PDF/page[12]/grid[1]/row[2]/cell[4]"
+    },
+    {
+      "group_ordinal": 1,
+      "row_ordinal": 2,
+      "column_ordinal": 5,
+      "mark": "blank",
+      "value_text": "",
+      "source_path": "PDF/page[12]/grid[1]/row[2]/cell[5]"
+    },
+    {
+      "group_ordinal": 1,
+      "row_ordinal": 3,
+      "column_ordinal": 1,
+      "mark": "blank",
+      "value_text": "",
+      "source_path": "PDF/page[12]/grid[1]/row[3]/cell[1]"
+    },
+    {
+      "group_ordinal": 1,
+      "row_ordinal": 3,
+      "column_ordinal": 2,
+      "mark": "blank",
+      "value_text": "",
+      "source_path": "PDF/page[12]/grid[1]/row[3]/cell[2]"
+    },
+    {
+      "group_ordinal": 1,
+      "row_ordinal": 3,
+      "column_ordinal": 3,
+      "mark": "blank",
+      "value_text": "",
+      "source_path": "PDF/page[12]/grid[1]/row[3]/cell[3]"
+    },
+    {
+      "group_ordinal": 1,
+      "row_ordinal": 3,
+      "column_ordinal": 4,
+      "mark": "blank",
+      "value_text": "",
+      "source_path": "PDF/page[12]/grid[1]/row[3]/cell[4]"
+    },
+    {
+      "group_ordinal": 1,
+      "row_ordinal": 3,
+      "column_ordinal": 5,
+      "mark": "blank",
+      "value_text": "",
+      "source_path": "PDF/page[12]/grid[1]/row[3]/cell[5]"
+    },
+    {
+      "group_ordinal": 1,
+      "row_ordinal": 4,
+      "column_ordinal": 1,
+      "mark": "red_cross",
+      "value_text": null,
+      "source_path": "PDF/page[12]/grid[1]/row[4]/cell[1]"
+    },
+    {
+      "group_ordinal": 1,
+      "row_ordinal": 4,
+      "column_ordinal": 2,
+      "mark": "green_check",
+      "value_text": null,
+      "source_path": "PDF/page[12]/grid[1]/row[4]/cell[2]"
+    },
+    {
+      "group_ordinal": 1,
+      "row_ordinal": 4,
+      "column_ordinal": 3,
+      "mark": "red_cross",
+      "value_text": null,
+      "source_path": "PDF/page[12]/grid[1]/row[4]/cell[3]"
+    },
+    {
+      "group_ordinal": 1,
+      "row_ordinal": 4,
+      "column_ordinal": 4,
+      "mark": "green_check",
+      "value_text": null,
+      "source_path": "PDF/page[12]/grid[1]/row[4]/cell[4]"
+    },
+    {
+      "group_ordinal": 1,
+      "row_ordinal": 4,
+      "column_ordinal": 5,
+      "mark": "red_cross",
+      "value_text": null,
+      "source_path": "PDF/page[12]/grid[1]/row[4]/cell[5]"
+    },
+    {
+      "group_ordinal": 1,
+      "row_ordinal": 5,
+      "column_ordinal": 1,
+      "mark": "green_check",
+      "value_text": null,
+      "source_path": "PDF/page[12]/grid[1]/row[5]/cell[1]"
+    },
+    {
+      "group_ordinal": 1,
+      "row_ordinal": 5,
+      "column_ordinal": 2,
+      "mark": "red_cross",
+      "value_text": null,
+      "source_path": "PDF/page[12]/grid[1]/row[5]/cell[2]"
+    },
+    {
+      "group_ordinal": 1,
+      "row_ordinal": 5,
+      "column_ordinal": 3,
+      "mark": "green_check",
+      "value_text": null,
+      "source_path": "PDF/page[12]/grid[1]/row[5]/cell[3]"
+    },
+    {
+      "group_ordinal": 1,
+      "row_ordinal": 5,
+      "column_ordinal": 4,
+      "mark": "red_cross",
+      "value_text": null,
+      "source_path": "PDF/page[12]/grid[1]/row[5]/cell[4]"
+    },
+    {
+      "group_ordinal": 1,
+      "row_ordinal": 5,
+      "column_ordinal": 5,
+      "mark": "green_check",
+      "value_text": null,
+      "source_path": "PDF/page[12]/grid[1]/row[5]/cell[5]"
+    },
+    {
+      "group_ordinal": 1,
+      "row_ordinal": 6,
+      "column_ordinal": 1,
+      "mark": "red_cross",
+      "value_text": null,
+      "source_path": "PDF/page[12]/grid[1]/row[6]/cell[1]"
+    },
+    {
+      "group_ordinal": 1,
+      "row_ordinal": 6,
+      "column_ordinal": 2,
+      "mark": "green_check",
+      "value_text": null,
+      "source_path": "PDF/page[12]/grid[1]/row[6]/cell[2]"
+    },
+    {
+      "group_ordinal": 1,
+      "row_ordinal": 6,
+      "column_ordinal": 3,
+      "mark": "red_cross",
+      "value_text": null,
+      "source_path": "PDF/page[12]/grid[1]/row[6]/cell[3]"
+    },
+    {
+      "group_ordinal": 1,
+      "row_ordinal": 6,
+      "column_ordinal": 4,
+      "mark": "green_check",
+      "value_text": null,
+      "source_path": "PDF/page[12]/grid[1]/row[6]/cell[4]"
+    },
+    {
+      "group_ordinal": 1,
+      "row_ordinal": 6,
+      "column_ordinal": 5,
+      "mark": "red_cross",
+      "value_text": null,
+      "source_path": "PDF/page[12]/grid[1]/row[6]/cell[5]"
+    },
+    {
+      "group_ordinal": 1,
+      "row_ordinal": 7,
+      "column_ordinal": 1,
+      "mark": "green_check",
+      "value_text": null,
+      "source_path": "PDF/page[12]/grid[1]/row[7]/cell[1]"
+    },
+    {
+      "group_ordinal": 1,
+      "row_ordinal": 7,
+      "column_ordinal": 2,
+      "mark": "red_cross",
+      "value_text": null,
+      "source_path": "PDF/page[12]/grid[1]/row[7]/cell[2]"
+    },
+    {
+      "group_ordinal": 1,
+      "row_ordinal": 7,
+      "column_ordinal": 3,
+      "mark": "green_check",
+      "value_text": null,
+      "source_path": "PDF/page[12]/grid[1]/row[7]/cell[3]"
+    },
+    {
+      "group_ordinal": 1,
+      "row_ordinal": 7,
+      "column_ordinal": 4,
+      "mark": "red_cross",
+      "value_text": null,
+      "source_path": "PDF/page[12]/grid[1]/row[7]/cell[4]"
+    },
+    {
+      "group_ordinal": 1,
+      "row_ordinal": 7,
+      "column_ordinal": 5,
+      "mark": "green_check",
+      "value_text": null,
+      "source_path": "PDF/page[12]/grid[1]/row[7]/cell[5]"
+    },
+    {
+      "group_ordinal": 2,
+      "row_ordinal": 1,
+      "column_ordinal": 1,
+      "mark": "red_cross",
+      "value_text": null,
+      "source_path": "PDF/page[12]/grid[2]/row[1]/cell[1]"
+    },
+    {
+      "group_ordinal": 2,
+      "row_ordinal": 1,
+      "column_ordinal": 2,
+      "mark": "green_check",
+      "value_text": null,
+      "source_path": "PDF/page[12]/grid[2]/row[1]/cell[2]"
+    },
+    {
+      "group_ordinal": 2,
+      "row_ordinal": 1,
+      "column_ordinal": 3,
+      "mark": "red_cross",
+      "value_text": null,
+      "source_path": "PDF/page[12]/grid[2]/row[1]/cell[3]"
+    },
+    {
+      "group_ordinal": 2,
+      "row_ordinal": 1,
+      "column_ordinal": 4,
+      "mark": "green_check",
+      "value_text": null,
+      "source_path": "PDF/page[12]/grid[2]/row[1]/cell[4]"
+    },
+    {
+      "group_ordinal": 2,
+      "row_ordinal": 1,
+      "column_ordinal": 5,
+      "mark": "red_cross",
+      "value_text": null,
+      "source_path": "PDF/page[12]/grid[2]/row[1]/cell[5]"
+    },
+    {
+      "group_ordinal": 2,
+      "row_ordinal": 2,
+      "column_ordinal": 1,
+      "mark": "green_check",
+      "value_text": null,
+      "source_path": "PDF/page[12]/grid[2]/row[2]/cell[1]"
+    },
+    {
+      "group_ordinal": 2,
+      "row_ordinal": 2,
+      "column_ordinal": 2,
+      "mark": "red_cross",
+      "value_text": null,
+      "source_path": "PDF/page[12]/grid[2]/row[2]/cell[2]"
+    },
+    {
+      "group_ordinal": 2,
+      "row_ordinal": 2,
+      "column_ordinal": 3,
+      "mark": "green_check",
+      "value_text": null,
+      "source_path": "PDF/page[12]/grid[2]/row[2]/cell[3]"
+    },
+    {
+      "group_ordinal": 2,
+      "row_ordinal": 2,
+      "column_ordinal": 4,
+      "mark": "red_cross",
+      "value_text": null,
+      "source_path": "PDF/page[12]/grid[2]/row[2]/cell[4]"
+    },
+    {
+      "group_ordinal": 2,
+      "row_ordinal": 2,
+      "column_ordinal": 5,
+      "mark": "green_check",
+      "value_text": null,
+      "source_path": "PDF/page[12]/grid[2]/row[2]/cell[5]"
+    },
+    {
+      "group_ordinal": 2,
+      "row_ordinal": 3,
+      "column_ordinal": 1,
+      "mark": "red_cross",
+      "value_text": null,
+      "source_path": "PDF/page[12]/grid[2]/row[3]/cell[1]"
+    },
+    {
+      "group_ordinal": 2,
+      "row_ordinal": 3,
+      "column_ordinal": 2,
+      "mark": "green_check",
+      "value_text": null,
+      "source_path": "PDF/page[12]/grid[2]/row[3]/cell[2]"
+    },
+    {
+      "group_ordinal": 2,
+      "row_ordinal": 3,
+      "column_ordinal": 3,
+      "mark": "red_cross",
+      "value_text": null,
+      "source_path": "PDF/page[12]/grid[2]/row[3]/cell[3]"
+    },
+    {
+      "group_ordinal": 2,
+      "row_ordinal": 3,
+      "column_ordinal": 4,
+      "mark": "green_check",
+      "value_text": null,
+      "source_path": "PDF/page[12]/grid[2]/row[3]/cell[4]"
+    },
+    {
+      "group_ordinal": 2,
+      "row_ordinal": 3,
+      "column_ordinal": 5,
+      "mark": "red_cross",
+      "value_text": null,
+      "source_path": "PDF/page[12]/grid[2]/row[3]/cell[5]"
+    },
+    {
+      "group_ordinal": 2,
+      "row_ordinal": 4,
+      "column_ordinal": 1,
+      "mark": "green_check",
+      "value_text": null,
+      "source_path": "PDF/page[12]/grid[2]/row[4]/cell[1]"
+    },
+    {
+      "group_ordinal": 2,
+      "row_ordinal": 4,
+      "column_ordinal": 2,
+      "mark": "red_cross",
+      "value_text": null,
+      "source_path": "PDF/page[12]/grid[2]/row[4]/cell[2]"
+    },
+    {
+      "group_ordinal": 2,
+      "row_ordinal": 4,
+      "column_ordinal": 3,
+      "mark": "green_check",
+      "value_text": null,
+      "source_path": "PDF/page[12]/grid[2]/row[4]/cell[3]"
+    },
+    {
+      "group_ordinal": 2,
+      "row_ordinal": 4,
+      "column_ordinal": 4,
+      "mark": "red_cross",
+      "value_text": null,
+      "source_path": "PDF/page[12]/grid[2]/row[4]/cell[4]"
+    },
+    {
+      "group_ordinal": 2,
+      "row_ordinal": 4,
+      "column_ordinal": 5,
+      "mark": "green_check",
+      "value_text": null,
+      "source_path": "PDF/page[12]/grid[2]/row[4]/cell[5]"
+    },
+    {
+      "group_ordinal": 2,
+      "row_ordinal": 5,
+      "column_ordinal": 1,
+      "mark": "red_cross",
+      "value_text": null,
+      "source_path": "PDF/page[12]/grid[2]/row[5]/cell[1]"
+    },
+    {
+      "group_ordinal": 2,
+      "row_ordinal": 5,
+      "column_ordinal": 2,
+      "mark": "green_check",
+      "value_text": null,
+      "source_path": "PDF/page[12]/grid[2]/row[5]/cell[2]"
+    },
+    {
+      "group_ordinal": 2,
+      "row_ordinal": 5,
+      "column_ordinal": 3,
+      "mark": "red_cross",
+      "value_text": null,
+      "source_path": "PDF/page[12]/grid[2]/row[5]/cell[3]"
+    },
+    {
+      "group_ordinal": 2,
+      "row_ordinal": 5,
+      "column_ordinal": 4,
+      "mark": "green_check",
+      "value_text": null,
+      "source_path": "PDF/page[12]/grid[2]/row[5]/cell[4]"
+    },
+    {
+      "group_ordinal": 2,
+      "row_ordinal": 5,
+      "column_ordinal": 5,
+      "mark": "red_cross",
+      "value_text": null,
+      "source_path": "PDF/page[12]/grid[2]/row[5]/cell[5]"
+    },
+    {
+      "group_ordinal": 2,
+      "row_ordinal": 6,
+      "column_ordinal": 1,
+      "mark": "green_check",
+      "value_text": null,
+      "source_path": "PDF/page[12]/grid[2]/row[6]/cell[1]"
+    },
+    {
+      "group_ordinal": 2,
+      "row_ordinal": 6,
+      "column_ordinal": 2,
+      "mark": "red_cross",
+      "value_text": null,
+      "source_path": "PDF/page[12]/grid[2]/row[6]/cell[2]"
+    },
+    {
+      "group_ordinal": 2,
+      "row_ordinal": 6,
+      "column_ordinal": 3,
+      "mark": "green_check",
+      "value_text": null,
+      "source_path": "PDF/page[12]/grid[2]/row[6]/cell[3]"
+    },
+    {
+      "group_ordinal": 2,
+      "row_ordinal": 6,
+      "column_ordinal": 4,
+      "mark": "red_cross",
+      "value_text": null,
+      "source_path": "PDF/page[12]/grid[2]/row[6]/cell[4]"
+    },
+    {
+      "group_ordinal": 2,
+      "row_ordinal": 6,
+      "column_ordinal": 5,
+      "mark": "green_check",
+      "value_text": null,
+      "source_path": "PDF/page[12]/grid[2]/row[6]/cell[5]"
+    },
+    {
+      "group_ordinal": 2,
+      "row_ordinal": 7,
+      "column_ordinal": 1,
+      "mark": "red_cross",
+      "value_text": null,
+      "source_path": "PDF/page[12]/grid[2]/row[7]/cell[1]"
+    },
+    {
+      "group_ordinal": 2,
+      "row_ordinal": 7,
+      "column_ordinal": 2,
+      "mark": "green_check",
+      "value_text": null,
+      "source_path": "PDF/page[12]/grid[2]/row[7]/cell[2]"
+    },
+    {
+      "group_ordinal": 2,
+      "row_ordinal": 7,
+      "column_ordinal": 3,
+      "mark": "red_cross",
+      "value_text": null,
+      "source_path": "PDF/page[12]/grid[2]/row[7]/cell[3]"
+    },
+    {
+      "group_ordinal": 2,
+      "row_ordinal": 7,
+      "column_ordinal": 4,
+      "mark": "green_check",
+      "value_text": null,
+      "source_path": "PDF/page[12]/grid[2]/row[7]/cell[4]"
+    },
+    {
+      "group_ordinal": 2,
+      "row_ordinal": 7,
+      "column_ordinal": 5,
+      "mark": "red_cross",
+      "value_text": null,
+      "source_path": "PDF/page[12]/grid[2]/row[7]/cell[5]"
+    },
+    {
+      "group_ordinal": 3,
+      "row_ordinal": 1,
+      "column_ordinal": 1,
+      "mark": "green_check",
+      "value_text": null,
+      "source_path": "PDF/page[12]/grid[3]/row[1]/cell[1]"
+    },
+    {
+      "group_ordinal": 3,
+      "row_ordinal": 1,
+      "column_ordinal": 2,
+      "mark": "red_cross",
+      "value_text": null,
+      "source_path": "PDF/page[12]/grid[3]/row[1]/cell[2]"
+    },
+    {
+      "group_ordinal": 3,
+      "row_ordinal": 1,
+      "column_ordinal": 3,
+      "mark": "green_check",
+      "value_text": null,
+      "source_path": "PDF/page[12]/grid[3]/row[1]/cell[3]"
+    },
+    {
+      "group_ordinal": 3,
+      "row_ordinal": 1,
+      "column_ordinal": 4,
+      "mark": "red_cross",
+      "value_text": null,
+      "source_path": "PDF/page[12]/grid[3]/row[1]/cell[4]"
+    },
+    {
+      "group_ordinal": 3,
+      "row_ordinal": 1,
+      "column_ordinal": 5,
+      "mark": "green_check",
+      "value_text": null,
+      "source_path": "PDF/page[12]/grid[3]/row[1]/cell[5]"
+    },
+    {
+      "group_ordinal": 3,
+      "row_ordinal": 2,
+      "column_ordinal": 1,
+      "mark": "red_cross",
+      "value_text": null,
+      "source_path": "PDF/page[12]/grid[3]/row[2]/cell[1]"
+    },
+    {
+      "group_ordinal": 3,
+      "row_ordinal": 2,
+      "column_ordinal": 2,
+      "mark": "green_check",
+      "value_text": null,
+      "source_path": "PDF/page[12]/grid[3]/row[2]/cell[2]"
+    },
+    {
+      "group_ordinal": 3,
+      "row_ordinal": 2,
+      "column_ordinal": 3,
+      "mark": "red_cross",
+      "value_text": null,
+      "source_path": "PDF/page[12]/grid[3]/row[2]/cell[3]"
+    },
+    {
+      "group_ordinal": 3,
+      "row_ordinal": 2,
+      "column_ordinal": 4,
+      "mark": "green_check",
+      "value_text": null,
+      "source_path": "PDF/page[12]/grid[3]/row[2]/cell[4]"
+    },
+    {
+      "group_ordinal": 3,
+      "row_ordinal": 2,
+      "column_ordinal": 5,
+      "mark": "red_cross",
+      "value_text": null,
+      "source_path": "PDF/page[12]/grid[3]/row[2]/cell[5]"
+    },
+    {
+      "group_ordinal": 3,
+      "row_ordinal": 3,
+      "column_ordinal": 1,
+      "mark": "green_check",
+      "value_text": null,
+      "source_path": "PDF/page[12]/grid[3]/row[3]/cell[1]"
+    },
+    {
+      "group_ordinal": 3,
+      "row_ordinal": 3,
+      "column_ordinal": 2,
+      "mark": "red_cross",
+      "value_text": null,
+      "source_path": "PDF/page[12]/grid[3]/row[3]/cell[2]"
+    },
+    {
+      "group_ordinal": 3,
+      "row_ordinal": 3,
+      "column_ordinal": 3,
+      "mark": "green_check",
+      "value_text": null,
+      "source_path": "PDF/page[12]/grid[3]/row[3]/cell[3]"
+    },
+    {
+      "group_ordinal": 3,
+      "row_ordinal": 3,
+      "column_ordinal": 4,
+      "mark": "red_cross",
+      "value_text": null,
+      "source_path": "PDF/page[12]/grid[3]/row[3]/cell[4]"
+    },
+    {
+      "group_ordinal": 3,
+      "row_ordinal": 3,
+      "column_ordinal": 5,
+      "mark": "green_check",
+      "value_text": null,
+      "source_path": "PDF/page[12]/grid[3]/row[3]/cell[5]"
+    },
+    {
+      "group_ordinal": 3,
+      "row_ordinal": 4,
+      "column_ordinal": 1,
+      "mark": "red_cross",
+      "value_text": null,
+      "source_path": "PDF/page[12]/grid[3]/row[4]/cell[1]"
+    },
+    {
+      "group_ordinal": 3,
+      "row_ordinal": 4,
+      "column_ordinal": 2,
+      "mark": "green_check",
+      "value_text": null,
+      "source_path": "PDF/page[12]/grid[3]/row[4]/cell[2]"
+    },
+    {
+      "group_ordinal": 3,
+      "row_ordinal": 4,
+      "column_ordinal": 3,
+      "mark": "red_cross",
+      "value_text": null,
+      "source_path": "PDF/page[12]/grid[3]/row[4]/cell[3]"
+    },
+    {
+      "group_ordinal": 3,
+      "row_ordinal": 4,
+      "column_ordinal": 4,
+      "mark": "green_check",
+      "value_text": null,
+      "source_path": "PDF/page[12]/grid[3]/row[4]/cell[4]"
+    },
+    {
+      "group_ordinal": 3,
+      "row_ordinal": 4,
+      "column_ordinal": 5,
+      "mark": "red_cross",
+      "value_text": null,
+      "source_path": "PDF/page[12]/grid[3]/row[4]/cell[5]"
+    },
+    {
+      "group_ordinal": 3,
+      "row_ordinal": 5,
+      "column_ordinal": 1,
+      "mark": "green_check",
+      "value_text": null,
+      "source_path": "PDF/page[12]/grid[3]/row[5]/cell[1]"
+    },
+    {
+      "group_ordinal": 3,
+      "row_ordinal": 5,
+      "column_ordinal": 2,
+      "mark": "red_cross",
+      "value_text": null,
+      "source_path": "PDF/page[12]/grid[3]/row[5]/cell[2]"
+    },
+    {
+      "group_ordinal": 3,
+      "row_ordinal": 5,
+      "column_ordinal": 3,
+      "mark": "green_check",
+      "value_text": null,
+      "source_path": "PDF/page[12]/grid[3]/row[5]/cell[3]"
+    },
+    {
+      "group_ordinal": 3,
+      "row_ordinal": 5,
+      "column_ordinal": 4,
+      "mark": "red_cross",
+      "value_text": null,
+      "source_path": "PDF/page[12]/grid[3]/row[5]/cell[4]"
+    },
+    {
+      "group_ordinal": 3,
+      "row_ordinal": 5,
+      "column_ordinal": 5,
+      "mark": "green_check",
+      "value_text": null,
+      "source_path": "PDF/page[12]/grid[3]/row[5]/cell[5]"
+    },
+    {
+      "group_ordinal": 3,
+      "row_ordinal": 6,
+      "column_ordinal": 1,
+      "mark": "red_cross",
+      "value_text": null,
+      "source_path": "PDF/page[12]/grid[3]/row[6]/cell[1]"
+    },
+    {
+      "group_ordinal": 3,
+      "row_ordinal": 6,
+      "column_ordinal": 2,
+      "mark": "green_check",
+      "value_text": null,
+      "source_path": "PDF/page[12]/grid[3]/row[6]/cell[2]"
+    },
+    {
+      "group_ordinal": 3,
+      "row_ordinal": 6,
+      "column_ordinal": 3,
+      "mark": "red_cross",
+      "value_text": null,
+      "source_path": "PDF/page[12]/grid[3]/row[6]/cell[3]"
+    },
+    {
+      "group_ordinal": 3,
+      "row_ordinal": 6,
+      "column_ordinal": 4,
+      "mark": "green_check",
+      "value_text": null,
+      "source_path": "PDF/page[12]/grid[3]/row[6]/cell[4]"
+    },
+    {
+      "group_ordinal": 3,
+      "row_ordinal": 6,
+      "column_ordinal": 5,
+      "mark": "red_cross",
+      "value_text": null,
+      "source_path": "PDF/page[12]/grid[3]/row[6]/cell[5]"
+    },
+    {
+      "group_ordinal": 3,
+      "row_ordinal": 7,
+      "column_ordinal": 1,
+      "mark": "green_check",
+      "value_text": null,
+      "source_path": "PDF/page[12]/grid[3]/row[7]/cell[1]"
+    },
+    {
+      "group_ordinal": 3,
+      "row_ordinal": 7,
+      "column_ordinal": 2,
+      "mark": "red_cross",
+      "value_text": null,
+      "source_path": "PDF/page[12]/grid[3]/row[7]/cell[2]"
+    },
+    {
+      "group_ordinal": 3,
+      "row_ordinal": 7,
+      "column_ordinal": 3,
+      "mark": "green_check",
+      "value_text": null,
+      "source_path": "PDF/page[12]/grid[3]/row[7]/cell[3]"
+    },
+    {
+      "group_ordinal": 3,
+      "row_ordinal": 7,
+      "column_ordinal": 4,
+      "mark": "red_cross",
+      "value_text": null,
+      "source_path": "PDF/page[12]/grid[3]/row[7]/cell[4]"
+    },
+    {
+      "group_ordinal": 3,
+      "row_ordinal": 7,
+      "column_ordinal": 5,
+      "mark": "green_check",
+      "value_text": null,
+      "source_path": "PDF/page[12]/grid[3]/row[7]/cell[5]"
+    },
+    {
+      "group_ordinal": 3,
+      "row_ordinal": 8,
+      "column_ordinal": 1,
+      "mark": "red_cross",
+      "value_text": null,
+      "source_path": "PDF/page[12]/grid[3]/row[8]/cell[1]"
+    },
+    {
+      "group_ordinal": 3,
+      "row_ordinal": 8,
+      "column_ordinal": 2,
+      "mark": "green_check",
+      "value_text": null,
+      "source_path": "PDF/page[12]/grid[3]/row[8]/cell[2]"
+    },
+    {
+      "group_ordinal": 3,
+      "row_ordinal": 8,
+      "column_ordinal": 3,
+      "mark": "red_cross",
+      "value_text": null,
+      "source_path": "PDF/page[12]/grid[3]/row[8]/cell[3]"
+    },
+    {
+      "group_ordinal": 3,
+      "row_ordinal": 8,
+      "column_ordinal": 4,
+      "mark": "green_check",
+      "value_text": null,
+      "source_path": "PDF/page[12]/grid[3]/row[8]/cell[4]"
+    },
+    {
+      "group_ordinal": 3,
+      "row_ordinal": 8,
+      "column_ordinal": 5,
+      "mark": "red_cross",
+      "value_text": null,
+      "source_path": "PDF/page[12]/grid[3]/row[8]/cell[5]"
+    },
+    {
+      "group_ordinal": 3,
+      "row_ordinal": 9,
+      "column_ordinal": 1,
+      "mark": "green_check",
+      "value_text": null,
+      "source_path": "PDF/page[12]/grid[3]/row[9]/cell[1]"
+    },
+    {
+      "group_ordinal": 3,
+      "row_ordinal": 9,
+      "column_ordinal": 2,
+      "mark": "red_cross",
+      "value_text": null,
+      "source_path": "PDF/page[12]/grid[3]/row[9]/cell[2]"
+    },
+    {
+      "group_ordinal": 3,
+      "row_ordinal": 9,
+      "column_ordinal": 3,
+      "mark": "green_check",
+      "value_text": null,
+      "source_path": "PDF/page[12]/grid[3]/row[9]/cell[3]"
+    },
+    {
+      "group_ordinal": 3,
+      "row_ordinal": 9,
+      "column_ordinal": 4,
+      "mark": "red_cross",
+      "value_text": null,
+      "source_path": "PDF/page[12]/grid[3]/row[9]/cell[4]"
+    },
+    {
+      "group_ordinal": 3,
+      "row_ordinal": 9,
+      "column_ordinal": 5,
+      "mark": "green_check",
+      "value_text": null,
+      "source_path": "PDF/page[12]/grid[3]/row[9]/cell[5]"
+    },
+    {
+      "group_ordinal": 3,
+      "row_ordinal": 10,
+      "column_ordinal": 1,
+      "mark": "red_cross",
+      "value_text": null,
+      "source_path": "PDF/page[12]/grid[3]/row[10]/cell[1]"
+    },
+    {
+      "group_ordinal": 3,
+      "row_ordinal": 10,
+      "column_ordinal": 2,
+      "mark": "green_check",
+      "value_text": null,
+      "source_path": "PDF/page[12]/grid[3]/row[10]/cell[2]"
+    },
+    {
+      "group_ordinal": 3,
+      "row_ordinal": 10,
+      "column_ordinal": 3,
+      "mark": "red_cross",
+      "value_text": null,
+      "source_path": "PDF/page[12]/grid[3]/row[10]/cell[3]"
+    },
+    {
+      "group_ordinal": 3,
+      "row_ordinal": 10,
+      "column_ordinal": 4,
+      "mark": "green_check",
+      "value_text": null,
+      "source_path": "PDF/page[12]/grid[3]/row[10]/cell[4]"
+    },
+    {
+      "group_ordinal": 3,
+      "row_ordinal": 10,
+      "column_ordinal": 5,
+      "mark": "red_cross",
+      "value_text": null,
+      "source_path": "PDF/page[12]/grid[3]/row[10]/cell[5]"
+    },
+    {
+      "group_ordinal": 4,
+      "row_ordinal": 1,
+      "column_ordinal": 1,
+      "mark": "red_cross",
+      "value_text": null,
+      "source_path": "PDF/page[12]/grid[4]/row[1]/cell[1]"
+    },
+    {
+      "group_ordinal": 4,
+      "row_ordinal": 1,
+      "column_ordinal": 2,
+      "mark": "green_check",
+      "value_text": null,
+      "source_path": "PDF/page[12]/grid[4]/row[1]/cell[2]"
+    },
+    {
+      "group_ordinal": 4,
+      "row_ordinal": 1,
+      "column_ordinal": 3,
+      "mark": "red_cross",
+      "value_text": null,
+      "source_path": "PDF/page[12]/grid[4]/row[1]/cell[3]"
+    },
+    {
+      "group_ordinal": 4,
+      "row_ordinal": 1,
+      "column_ordinal": 4,
+      "mark": "green_check",
+      "value_text": null,
+      "source_path": "PDF/page[12]/grid[4]/row[1]/cell[4]"
+    },
+    {
+      "group_ordinal": 4,
+      "row_ordinal": 2,
+      "column_ordinal": 1,
+      "mark": "green_check",
+      "value_text": null,
+      "source_path": "PDF/page[12]/grid[4]/row[2]/cell[1]"
+    },
+    {
+      "group_ordinal": 4,
+      "row_ordinal": 2,
+      "column_ordinal": 2,
+      "mark": "red_cross",
+      "value_text": null,
+      "source_path": "PDF/page[12]/grid[4]/row[2]/cell[2]"
+    },
+    {
+      "group_ordinal": 4,
+      "row_ordinal": 2,
+      "column_ordinal": 3,
+      "mark": "green_check",
+      "value_text": null,
+      "source_path": "PDF/page[12]/grid[4]/row[2]/cell[3]"
+    },
+    {
+      "group_ordinal": 4,
+      "row_ordinal": 2,
+      "column_ordinal": 4,
+      "mark": "red_cross",
+      "value_text": null,
+      "source_path": "PDF/page[12]/grid[4]/row[2]/cell[4]"
+    },
+    {
+      "group_ordinal": 4,
+      "row_ordinal": 3,
+      "column_ordinal": 1,
+      "mark": "red_cross",
+      "value_text": null,
+      "source_path": "PDF/page[12]/grid[4]/row[3]/cell[1]"
+    },
+    {
+      "group_ordinal": 4,
+      "row_ordinal": 3,
+      "column_ordinal": 2,
+      "mark": "green_check",
+      "value_text": null,
+      "source_path": "PDF/page[12]/grid[4]/row[3]/cell[2]"
+    },
+    {
+      "group_ordinal": 4,
+      "row_ordinal": 3,
+      "column_ordinal": 3,
+      "mark": "red_cross",
+      "value_text": null,
+      "source_path": "PDF/page[12]/grid[4]/row[3]/cell[3]"
+    },
+    {
+      "group_ordinal": 4,
+      "row_ordinal": 3,
+      "column_ordinal": 4,
+      "mark": "green_check",
+      "value_text": null,
+      "source_path": "PDF/page[12]/grid[4]/row[3]/cell[4]"
+    },
+    {
+      "group_ordinal": 4,
+      "row_ordinal": 4,
+      "column_ordinal": 1,
+      "mark": "green_check",
+      "value_text": null,
+      "source_path": "PDF/page[12]/grid[4]/row[4]/cell[1]"
+    },
+    {
+      "group_ordinal": 4,
+      "row_ordinal": 4,
+      "column_ordinal": 2,
+      "mark": "red_cross",
+      "value_text": null,
+      "source_path": "PDF/page[12]/grid[4]/row[4]/cell[2]"
+    },
+    {
+      "group_ordinal": 4,
+      "row_ordinal": 4,
+      "column_ordinal": 3,
+      "mark": "green_check",
+      "value_text": null,
+      "source_path": "PDF/page[12]/grid[4]/row[4]/cell[3]"
+    },
+    {
+      "group_ordinal": 4,
+      "row_ordinal": 4,
+      "column_ordinal": 4,
+      "mark": "red_cross",
+      "value_text": null,
+      "source_path": "PDF/page[12]/grid[4]/row[4]/cell[4]"
+    },
+    {
+      "group_ordinal": 4,
+      "row_ordinal": 5,
+      "column_ordinal": 1,
+      "mark": "red_cross",
+      "value_text": null,
+      "source_path": "PDF/page[12]/grid[4]/row[5]/cell[1]"
+    },
+    {
+      "group_ordinal": 4,
+      "row_ordinal": 5,
+      "column_ordinal": 2,
+      "mark": "green_check",
+      "value_text": null,
+      "source_path": "PDF/page[12]/grid[4]/row[5]/cell[2]"
+    },
+    {
+      "group_ordinal": 4,
+      "row_ordinal": 5,
+      "column_ordinal": 3,
+      "mark": "red_cross",
+      "value_text": null,
+      "source_path": "PDF/page[12]/grid[4]/row[5]/cell[3]"
+    },
+    {
+      "group_ordinal": 4,
+      "row_ordinal": 5,
+      "column_ordinal": 4,
+      "mark": "green_check",
+      "value_text": null,
+      "source_path": "PDF/page[12]/grid[4]/row[5]/cell[4]"
+    },
+    {
+      "group_ordinal": 4,
+      "row_ordinal": 6,
+      "column_ordinal": 1,
+      "mark": "green_check",
+      "value_text": null,
+      "source_path": "PDF/page[12]/grid[4]/row[6]/cell[1]"
+    },
+    {
+      "group_ordinal": 4,
+      "row_ordinal": 6,
+      "column_ordinal": 2,
+      "mark": "red_cross",
+      "value_text": null,
+      "source_path": "PDF/page[12]/grid[4]/row[6]/cell[2]"
+    },
+    {
+      "group_ordinal": 4,
+      "row_ordinal": 6,
+      "column_ordinal": 3,
+      "mark": "green_check",
+      "value_text": null,
+      "source_path": "PDF/page[12]/grid[4]/row[6]/cell[3]"
+    },
+    {
+      "group_ordinal": 4,
+      "row_ordinal": 6,
+      "column_ordinal": 4,
+      "mark": "red_cross",
+      "value_text": null,
+      "source_path": "PDF/page[12]/grid[4]/row[6]/cell[4]"
+    },
+    {
+      "group_ordinal": 4,
+      "row_ordinal": 7,
+      "column_ordinal": 1,
+      "mark": "red_cross",
+      "value_text": null,
+      "source_path": "PDF/page[12]/grid[4]/row[7]/cell[1]"
+    },
+    {
+      "group_ordinal": 4,
+      "row_ordinal": 7,
+      "column_ordinal": 2,
+      "mark": "green_check",
+      "value_text": null,
+      "source_path": "PDF/page[12]/grid[4]/row[7]/cell[2]"
+    },
+    {
+      "group_ordinal": 4,
+      "row_ordinal": 7,
+      "column_ordinal": 3,
+      "mark": "red_cross",
+      "value_text": null,
+      "source_path": "PDF/page[12]/grid[4]/row[7]/cell[3]"
+    },
+    {
+      "group_ordinal": 4,
+      "row_ordinal": 7,
+      "column_ordinal": 4,
+      "mark": "green_check",
+      "value_text": null,
+      "source_path": "PDF/page[12]/grid[4]/row[7]/cell[4]"
+    },
+    {
+      "group_ordinal": 4,
+      "row_ordinal": 8,
+      "column_ordinal": 1,
+      "mark": "green_check",
+      "value_text": null,
+      "source_path": "PDF/page[12]/grid[4]/row[8]/cell[1]"
+    },
+    {
+      "group_ordinal": 4,
+      "row_ordinal": 8,
+      "column_ordinal": 2,
+      "mark": "red_cross",
+      "value_text": null,
+      "source_path": "PDF/page[12]/grid[4]/row[8]/cell[2]"
+    },
+    {
+      "group_ordinal": 4,
+      "row_ordinal": 8,
+      "column_ordinal": 3,
+      "mark": "green_check",
+      "value_text": null,
+      "source_path": "PDF/page[12]/grid[4]/row[8]/cell[3]"
+    },
+    {
+      "group_ordinal": 4,
+      "row_ordinal": 8,
+      "column_ordinal": 4,
+      "mark": "red_cross",
+      "value_text": null,
+      "source_path": "PDF/page[12]/grid[4]/row[8]/cell[4]"
+    },
+    {
+      "group_ordinal": 4,
+      "row_ordinal": 9,
+      "column_ordinal": 1,
+      "mark": "red_cross",
+      "value_text": null,
+      "source_path": "PDF/page[12]/grid[4]/row[9]/cell[1]"
+    },
+    {
+      "group_ordinal": 4,
+      "row_ordinal": 9,
+      "column_ordinal": 2,
+      "mark": "green_check",
+      "value_text": null,
+      "source_path": "PDF/page[12]/grid[4]/row[9]/cell[2]"
+    },
+    {
+      "group_ordinal": 4,
+      "row_ordinal": 9,
+      "column_ordinal": 3,
+      "mark": "red_cross",
+      "value_text": null,
+      "source_path": "PDF/page[12]/grid[4]/row[9]/cell[3]"
+    },
+    {
+      "group_ordinal": 4,
+      "row_ordinal": 9,
+      "column_ordinal": 4,
+      "mark": "green_check",
+      "value_text": null,
+      "source_path": "PDF/page[12]/grid[4]/row[9]/cell[4]"
+    },
+    {
+      "group_ordinal": 4,
+      "row_ordinal": 10,
+      "column_ordinal": 1,
+      "mark": "green_check",
+      "value_text": null,
+      "source_path": "PDF/page[12]/grid[4]/row[10]/cell[1]"
+    },
+    {
+      "group_ordinal": 4,
+      "row_ordinal": 10,
+      "column_ordinal": 2,
+      "mark": "red_cross",
+      "value_text": null,
+      "source_path": "PDF/page[12]/grid[4]/row[10]/cell[2]"
+    },
+    {
+      "group_ordinal": 4,
+      "row_ordinal": 10,
+      "column_ordinal": 3,
+      "mark": "green_check",
+      "value_text": null,
+      "source_path": "PDF/page[12]/grid[4]/row[10]/cell[3]"
+    },
+    {
+      "group_ordinal": 4,
+      "row_ordinal": 10,
+      "column_ordinal": 4,
+      "mark": "red_cross",
+      "value_text": null,
+      "source_path": "PDF/page[12]/grid[4]/row[10]/cell[4]"
+    },
+    {
+      "group_ordinal": 4,
+      "row_ordinal": 11,
+      "column_ordinal": 1,
+      "mark": "red_cross",
+      "value_text": null,
+      "source_path": "PDF/page[12]/grid[4]/row[11]/cell[1]"
+    },
+    {
+      "group_ordinal": 4,
+      "row_ordinal": 11,
+      "column_ordinal": 2,
+      "mark": "green_check",
+      "value_text": null,
+      "source_path": "PDF/page[12]/grid[4]/row[11]/cell[2]"
+    },
+    {
+      "group_ordinal": 4,
+      "row_ordinal": 11,
+      "column_ordinal": 3,
+      "mark": "red_cross",
+      "value_text": null,
+      "source_path": "PDF/page[12]/grid[4]/row[11]/cell[3]"
+    },
+    {
+      "group_ordinal": 4,
+      "row_ordinal": 11,
+      "column_ordinal": 4,
+      "mark": "green_check",
+      "value_text": null,
+      "source_path": "PDF/page[12]/grid[4]/row[11]/cell[4]"
+    },
+    {
+      "group_ordinal": 4,
+      "row_ordinal": 12,
+      "column_ordinal": 1,
+      "mark": "green_check",
+      "value_text": null,
+      "source_path": "PDF/page[12]/grid[4]/row[12]/cell[1]"
+    },
+    {
+      "group_ordinal": 4,
+      "row_ordinal": 12,
+      "column_ordinal": 2,
+      "mark": "red_cross",
+      "value_text": null,
+      "source_path": "PDF/page[12]/grid[4]/row[12]/cell[2]"
+    },
+    {
+      "group_ordinal": 4,
+      "row_ordinal": 12,
+      "column_ordinal": 3,
+      "mark": "green_check",
+      "value_text": null,
+      "source_path": "PDF/page[12]/grid[4]/row[12]/cell[3]"
+    },
+    {
+      "group_ordinal": 4,
+      "row_ordinal": 12,
+      "column_ordinal": 4,
+      "mark": "red_cross",
+      "value_text": null,
+      "source_path": "PDF/page[12]/grid[4]/row[12]/cell[4]"
+    }
+  ],
+  "native_pages": [
+    {
+      "physical_page": 1,
+      "text": "Synthetic page 1"
+    },
+    {
+      "physical_page": 2,
+      "text": "Synthetic page 2"
+    },
+    {
+      "physical_page": 3,
+      "text": "Synthetic page 3"
+    },
+    {
+      "physical_page": 4,
+      "text": "Synthetic page 4"
+    },
+    {
+      "physical_page": 5,
+      "text": "Synthetic page 5"
+    },
+    {
+      "physical_page": 6,
+      "text": "Synthetic page 6"
+    },
+    {
+      "physical_page": 7,
+      "text": "Synthetic page 7"
+    },
+    {
+      "physical_page": 8,
+      "text": "Synthetic page 8"
+    },
+    {
+      "physical_page": 9,
+      "text": "Synthetic page 9"
+    },
+    {
+      "physical_page": 10,
+      "text": "Synthetic page 10"
+    },
+    {
+      "physical_page": 11,
+      "text": "Synthetic page 11"
+    },
+    {
+      "physical_page": 12,
+      "text": "Synthetic page 12"
+    },
+    {
+      "physical_page": 13,
+      "text": "Synthetic page 13"
+    }
+  ],
+  "native_blocks": {
+    "1": [],
+    "2": [
+      {
+        "ordinal": 10,
+        "bbox": [
+          0,
+          0,
+          1,
+          1
+        ],
+        "text": "Carpenter Economics magazine is published by North\n",
+        "source_path": "PDF/page[2]/native-block[10]"
+      },
+      {
+        "ordinal": 11,
+        "bbox": [
+          0,
+          0,
+          1,
+          1
+        ],
+        "text": "Central States Regional Council of Carpenters\n",
+        "source_path": "PDF/page[2]/native-block[11]"
+      },
+      {
+        "ordinal": 12,
+        "bbox": [
+          0,
+          0,
+          1,
+          1
+        ],
+        "text": "Synthetic imprint address\n",
+        "source_path": "PDF/page[2]/native-block[12]"
+      }
+    ],
+    "12": [
+      {
+        "ordinal": 3,
+        "bbox": [
+          0,
+          0,
+          1,
+          1
+        ],
+        "text": "Synthetic federal issue-grid introduction.\n",
+        "source_path": "PDF/page[12]/native-block[3]"
+      },
+      {
+        "ordinal": 4,
+        "bbox": [
+          0,
+          0,
+          1,
+          1
+        ],
+        "text": "Davis-Bacon\nSynthetic publisher issue paragraph 1.\n",
+        "source_path": "PDF/page[12]/native-block[4]"
+      },
+      {
+        "ordinal": 5,
+        "bbox": [
+          0,
+          0,
+          1,
+          1
+        ],
+        "text": "Inflation Reduction Act\nSynthetic publisher issue paragraph 2.\n",
+        "source_path": "PDF/page[12]/native-block[5]"
+      },
+      {
+        "ordinal": 6,
+        "bbox": [
+          0,
+          0,
+          1,
+          1
+        ],
+        "text": "Infrastructure\nSynthetic publisher issue paragraph 3.\n",
+        "source_path": "PDF/page[12]/native-block[6]"
+      },
+      {
+        "ordinal": 7,
+        "bbox": [
+          0,
+          0,
+          1,
+          1
+        ],
+        "text": "CHIPS and Science ACT\nSynthetic publisher issue paragraph 4.\n",
+        "source_path": "PDF/page[12]/native-block[7]"
+      },
+      {
+        "ordinal": 9,
+        "bbox": [
+          0,
+          0,
+          1,
+          1
+        ],
+        "text": "ACCESS Act (H.R. 7887)\nSynthetic publisher issue paragraph 5.\nA synthetic motion on H.R.7887 is described without a roll number.\n",
+        "source_path": "PDF/page[12]/native-block[9]"
+      },
+      {
+        "ordinal": 10,
+        "bbox": [
+          0,
+          0,
+          1,
+          1
+        ],
+        "text": "Rep. Synthetic Member 1-1\n",
+        "source_path": "PDF/page[12]/native-block[10]"
+      },
+      {
+        "ordinal": 11,
+        "bbox": [
+          0,
+          0,
+          1,
+          1
+        ],
+        "text": "Rep. Synthetic Member 1-2\n",
+        "source_path": "PDF/page[12]/native-block[11]"
+      },
+      {
+        "ordinal": 12,
+        "bbox": [
+          0,
+          0,
+          1,
+          1
+        ],
+        "text": "Rep. Synthetic Member 1-3\n",
+        "source_path": "PDF/page[12]/native-block[12]"
+      },
+      {
+        "ordinal": 13,
+        "bbox": [
+          0,
+          0,
+          1,
+          1
+        ],
+        "text": "Rep. Synthetic Member 1-4\n",
+        "source_path": "PDF/page[12]/native-block[13]"
+      },
+      {
+        "ordinal": 14,
+        "bbox": [
+          0,
+          0,
+          1,
+          1
+        ],
+        "text": "Rep. Synthetic Member 1-5\n",
+        "source_path": "PDF/page[12]/native-block[14]"
+      },
+      {
+        "ordinal": 15,
+        "bbox": [
+          0,
+          0,
+          1,
+          1
+        ],
+        "text": "Rep. Synthetic Member 1-6\n",
+        "source_path": "PDF/page[12]/native-block[15]"
+      },
+      {
+        "ordinal": 16,
+        "bbox": [
+          0,
+          0,
+          1,
+          1
+        ],
+        "text": "Rep. Synthetic Member 1-7\n",
+        "source_path": "PDF/page[12]/native-block[16]"
+      },
+      {
+        "ordinal": 17,
+        "bbox": [
+          0,
+          0,
+          1,
+          1
+        ],
+        "text": "Rep. Synthetic Member 2-1\n",
+        "source_path": "PDF/page[12]/native-block[17]"
+      },
+      {
+        "ordinal": 18,
+        "bbox": [
+          0,
+          0,
+          1,
+          1
+        ],
+        "text": "Rep. Synthetic Member 2-2\n",
+        "source_path": "PDF/page[12]/native-block[18]"
+      },
+      {
+        "ordinal": 19,
+        "bbox": [
+          0,
+          0,
+          1,
+          1
+        ],
+        "text": "Rep. Synthetic Member 2-3\n",
+        "source_path": "PDF/page[12]/native-block[19]"
+      },
+      {
+        "ordinal": 20,
+        "bbox": [
+          0,
+          0,
+          1,
+          1
+        ],
+        "text": "Rep. Synthetic Member 2-4\n",
+        "source_path": "PDF/page[12]/native-block[20]"
+      },
+      {
+        "ordinal": 21,
+        "bbox": [
+          0,
+          0,
+          1,
+          1
+        ],
+        "text": "Rep. Synthetic Member 2-5\n",
+        "source_path": "PDF/page[12]/native-block[21]"
+      },
+      {
+        "ordinal": 22,
+        "bbox": [
+          0,
+          0,
+          1,
+          1
+        ],
+        "text": "Rep. Synthetic Member 2-6\n",
+        "source_path": "PDF/page[12]/native-block[22]"
+      },
+      {
+        "ordinal": 23,
+        "bbox": [
+          0,
+          0,
+          1,
+          1
+        ],
+        "text": "Rep. Synthetic Member 2-7\n",
+        "source_path": "PDF/page[12]/native-block[23]"
+      },
+      {
+        "ordinal": 24,
+        "bbox": [
+          0,
+          0,
+          1,
+          1
+        ],
+        "text": "Rep. Synthetic Member 3-1\n",
+        "source_path": "PDF/page[12]/native-block[24]"
+      },
+      {
+        "ordinal": 25,
+        "bbox": [
+          0,
+          0,
+          1,
+          1
+        ],
+        "text": "Rep. Synthetic Member 3-2\n",
+        "source_path": "PDF/page[12]/native-block[25]"
+      },
+      {
+        "ordinal": 26,
+        "bbox": [
+          0,
+          0,
+          1,
+          1
+        ],
+        "text": "Rep. Synthetic Member 3-3\n",
+        "source_path": "PDF/page[12]/native-block[26]"
+      },
+      {
+        "ordinal": 27,
+        "bbox": [
+          0,
+          0,
+          1,
+          1
+        ],
+        "text": "Rep. Synthetic Member 3-4\n",
+        "source_path": "PDF/page[12]/native-block[27]"
+      },
+      {
+        "ordinal": 28,
+        "bbox": [
+          0,
+          0,
+          1,
+          1
+        ],
+        "text": "Rep. Synthetic Member 3-5\n",
+        "source_path": "PDF/page[12]/native-block[28]"
+      },
+      {
+        "ordinal": 29,
+        "bbox": [
+          0,
+          0,
+          1,
+          1
+        ],
+        "text": "Rep. Synthetic Member 3-6\n",
+        "source_path": "PDF/page[12]/native-block[29]"
+      },
+      {
+        "ordinal": 30,
+        "bbox": [
+          0,
+          0,
+          1,
+          1
+        ],
+        "text": "Rep. Synthetic Member 3-7\n",
+        "source_path": "PDF/page[12]/native-block[30]"
+      },
+      {
+        "ordinal": 31,
+        "bbox": [
+          0,
+          0,
+          1,
+          1
+        ],
+        "text": "Rep. Synthetic Member 3-8\n",
+        "source_path": "PDF/page[12]/native-block[31]"
+      },
+      {
+        "ordinal": 32,
+        "bbox": [
+          0,
+          0,
+          1,
+          1
+        ],
+        "text": "Rep. Synthetic Member 3-9\n",
+        "source_path": "PDF/page[12]/native-block[32]"
+      },
+      {
+        "ordinal": 33,
+        "bbox": [
+          0,
+          0,
+          1,
+          1
+        ],
+        "text": "Rep. Synthetic Member 3-10\n",
+        "source_path": "PDF/page[12]/native-block[33]"
+      },
+      {
+        "ordinal": 34,
+        "bbox": [
+          0,
+          0,
+          1,
+          1
+        ],
+        "text": "Rep. Synthetic Member 4-1\n",
+        "source_path": "PDF/page[12]/native-block[34]"
+      },
+      {
+        "ordinal": 35,
+        "bbox": [
+          0,
+          0,
+          1,
+          1
+        ],
+        "text": "Rep. Synthetic Member 4-2\n",
+        "source_path": "PDF/page[12]/native-block[35]"
+      },
+      {
+        "ordinal": 36,
+        "bbox": [
+          0,
+          0,
+          1,
+          1
+        ],
+        "text": "Rep. Synthetic Member 4-3\n",
+        "source_path": "PDF/page[12]/native-block[36]"
+      },
+      {
+        "ordinal": 37,
+        "bbox": [
+          0,
+          0,
+          1,
+          1
+        ],
+        "text": "Rep. Synthetic Member 4-4\n",
+        "source_path": "PDF/page[12]/native-block[37]"
+      },
+      {
+        "ordinal": 38,
+        "bbox": [
+          0,
+          0,
+          1,
+          1
+        ],
+        "text": "Rep. Synthetic Member 4-5\n",
+        "source_path": "PDF/page[12]/native-block[38]"
+      },
+      {
+        "ordinal": 39,
+        "bbox": [
+          0,
+          0,
+          1,
+          1
+        ],
+        "text": "Rep. Synthetic Member 4-6\n",
+        "source_path": "PDF/page[12]/native-block[39]"
+      },
+      {
+        "ordinal": 40,
+        "bbox": [
+          0,
+          0,
+          1,
+          1
+        ],
+        "text": "Rep. Synthetic Member 4-7\n",
+        "source_path": "PDF/page[12]/native-block[40]"
+      },
+      {
+        "ordinal": 41,
+        "bbox": [
+          0,
+          0,
+          1,
+          1
+        ],
+        "text": "Rep. Synthetic Member 4-8\n",
+        "source_path": "PDF/page[12]/native-block[41]"
+      },
+      {
+        "ordinal": 42,
+        "bbox": [
+          0,
+          0,
+          1,
+          1
+        ],
+        "text": "Rep. Synthetic Member 4-9\n",
+        "source_path": "PDF/page[12]/native-block[42]"
+      },
+      {
+        "ordinal": 43,
+        "bbox": [
+          0,
+          0,
+          1,
+          1
+        ],
+        "text": "Rep. Mike Rounds\n",
+        "source_path": "PDF/page[12]/native-block[43]"
+      },
+      {
+        "ordinal": 44,
+        "bbox": [
+          0,
+          0,
+          1,
+          1
+        ],
+        "text": "Rep. Synthetic Member 4-11\n",
+        "source_path": "PDF/page[12]/native-block[44]"
+      },
+      {
+        "ordinal": 45,
+        "bbox": [
+          0,
+          0,
+          1,
+          1
+        ],
+        "text": "Rep. Synthetic Member 4-12\n",
+        "source_path": "PDF/page[12]/native-block[45]"
+      }
+    ],
+    "13": []
+  },
+  "group_headers": [
+    {
+      "group_ordinal": 1,
+      "colors": [
+        "red",
+        "blue",
+        "cyan",
+        "brown",
+        "black"
+      ],
+      "chamber_header_text": null
+    },
+    {
+      "group_ordinal": 2,
+      "colors": [
+        "red",
+        "blue",
+        "cyan",
+        "brown",
+        "black"
+      ],
+      "chamber_header_text": null
+    },
+    {
+      "group_ordinal": 3,
+      "colors": [
+        "red",
+        "blue",
+        "cyan",
+        "brown",
+        "black"
+      ],
+      "chamber_header_text": null
+    },
+    {
+      "group_ordinal": 4,
+      "colors": [
+        "red",
+        "blue",
+        "cyan",
+        "brown"
+      ],
+      "chamber_header_text": null
+    }
+  ],
+  "aggregate_score": null,
+  "blank_meaning": null,
+  "congress_text": null,
+  "source_declared_counts": {},
+  "review": {
+    "method": "Synthetic fixture; not an original qualification"
+  }
+}

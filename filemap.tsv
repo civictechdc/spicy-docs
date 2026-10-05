@@ -93,6 +93,7 @@ docs/sources/scorecards-awi.md	Animal Welfare Institute Compassion Index	doc
 docs/sources/scorecards-boilermakers.md	Boilermakers Reporter scorecards	doc
 docs/sources/scorecards-bread-world.md	Bread for the World	doc
 docs/sources/scorecards-c4ip.md	C4IP scorecard readers	doc
+docs/sources/scorecards-carpenters-ncsrcc.md	North Central States Regional Council of Carpenters	doc
 docs/sources/scorecards-childrens-defense.md	Children’s Defense Fund Action legislative report card	doc
 docs/sources/scorecards-club-for-growth.md	Club for Growth Foundation	doc
 docs/sources/scorecards-common-cause.md	Common Cause Democracy Scorecards	doc
@@ -536,6 +537,7 @@ src/spicy_docs/sources/scorecards/bread_world.py	Bread for the World's complete 
 src/spicy_docs/sources/scorecards/c4ip.py	C4IP's complete first-edition official report PDF and its disclosed grades/methods.	src
 src/spicy_docs/sources/scorecards/c4ip_api.py	C4IP's current interactive scorecard and complete original public JSON catalogs.	src
 src/spicy_docs/sources/scorecards/capwiz_html.py	Observed Capwiz DOM and item syntax, with explicit publisher-owned scopes.	src
+src/spicy_docs/sources/scorecards/carpenters_ncsrcc.py	The regional council's complete 2024 Congressional Scorecard issue grid.	src
 src/spicy_docs/sources/scorecards/childrens_defense.py	CDF Action's explicit 117th-Congress profiles, directory and disclosed bills.	src
 src/spicy_docs/sources/scorecards/club_for_growth.py	Complete original Club for Growth HTML ratings; PDF item details are separate.	src
 src/spicy_docs/sources/scorecards/common.py	Shared mechanics for explicit scorecard readers; publisher meaning stays in each adapter.	src
@@ -940,6 +942,7 @@ tests/test_scorecards_boilermakers.py	Bounded synthetic Reporter facts test sour
 tests/test_scorecards_bread_world.py	Bread's native glyphs, partial-Congress period and complete report admission.	test
 tests/test_scorecards_c4ip_api.py	Complete declared C4IP API scopes, source literals and refusal behavior.	test
 tests/test_scorecards_c4ip_semantic.py	Pinned semantic replay refuses changed source facts and incomplete editions.	test
+tests/test_scorecards_carpenters_ncsrcc.py	The regional issue grid keeps source occurrences, blanks and unsupported meanings.	test
 tests/test_scorecards_childrens_defense.py	Synthetic source HTML covers complete scope, misleading IDs and repeated actions.	test
 tests/test_scorecards_club_for_growth.py	Original HTML roster/profile fixtures, distinct actions and qualified weights.	test
 tests/test_scorecards_common.py	Synthetic checks of frozen scorecard rows and refusal boundaries; no publisher bytes.	test
