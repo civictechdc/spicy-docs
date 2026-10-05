@@ -1,8 +1,9 @@
-"""A GAO major-rule report's letter states its agency, RINs and Federal Register citation in its opening paragraph.
+"""A GAO major-rule report's letter states its agency, RINs and Federal Register citations in its opening paragraph.
 
 Every page here is cut from the 2026-10-04 captures of the reports' product pages (``tests/fixtures/
 gao_major_rule_letters/``, provenance in its README); each expected value was read by hand from the raw letter
-(``letters-2026-10-04/validation*/handcheck.json`` and ``early-2026-10-04/handcheck/`` in the corpus).
+(``letters-2026-10-04/validation*/handcheck.json``, ``early-2026-10-04/handcheck/`` and
+``all-rules-2026-10-04/handcheck/`` in the corpus).
 """
 
 from __future__ import annotations
@@ -28,6 +29,10 @@ from spicy_docs.sources.gao.major_rule_letters import (
 
 LETTERS = Path(__file__).parent / "fixtures" / "gao_major_rule_letters"
 CMS = "Department of Health and Human Services, Centers for Medicare and Medicaid Services (CMS)"
+
+
+def cited(letter) -> tuple[str, ...]:
+    return tuple(value.value for value in letter.federal_register.values)
 
 
 def page(name: str, product_id: str | None = None):
@@ -146,28 +151,121 @@ def page(name: str, product_id: str | None = None):
             "62-16894",
         ),
         ("b-335463", "Environmental Protection Agency (EPA)", ("2060-AV45",), "88-46836"),
-        ("ogc-98-69", "Federal Crop Insurance Corporation (FCIC)", ("0563-AB68",), "63-40630"),
         ("ogc-98-65", "Securities and Exchange Commission (SEC)", (), "63-39505"),
         ("ogc-97-60", "Department of the Interior, Fish and Wildlife Service", ("1018-AE14",), "62-46420"),
-        ("ogc-98-2", "Department of the Interior, Fish and Wildlife Service", ("1018-AE14",), "62-50660"),
-        (
-            "ogc-99-38",
-            "Department of Commerce, National Oceanic and Atmospheric Administration (NOAA)",
-            (),
-            "64-14308",
-        ),
-        ("gao-16-610r", "Department of Labor, Employee Benefits Security Administration (EBSA)", (), None),
-        ("ogc-98-64", None, ("9000-AH59",), "63-35719"),
         ("ogc-96-21", "Federal Communications Commission (FCC)", (), None),
+        ("ogc-97-20", "Securities and Exchange Commission (SEC)", ("3235-AG42", "3235-AG77"), "62-6044"),
     ],
 )
 def test_the_opening_states_the_agency_the_rins_and_the_citation(name, agency, rins, citation):
+    """A report on one rule states one citation: the list holds it alone."""
     letter = page(name)
     assert letter.source == PAGE_LETTER
     assert (letter.agency.value, tuple(value.value for value in letter.rins.values)) == (agency, rins)
     assert letter.rins.status == (STATED if rins else "not-stated")
     if citation is not None:
-        assert letter.federal_register.value == citation
+        assert cited(letter) == (citation,) and letter.federal_register.value == citation
+
+
+FWS = "Department of the Interior, Fish and Wildlife Service"
+
+
+@pytest.mark.parametrize(
+    ("name", "agency", "rins", "citations"),
+    [
+        # Together: "They were published ... 61 Fed. Reg. 42979 and 61 Fed. Reg. 42970."; one RIN for both rules.
+        (
+            "ogc-96-47",
+            "Department of Agriculture, Federal Crop Insurance Corporation",
+            ("0563-AB11",),
+            ("61-42979", "61-42970"),
+        ),
+        # "63 Fed. Reg. 40630 and 40632": a page alone; each title's own "(RIN: ...)".
+        (
+            "ogc-98-69",
+            "Federal Crop Insurance Corporation (FCIC)",
+            ("0563-AB68", "0563-AB67"),
+            ("63-40630", "63-40632"),
+        ),
+        # "a major rule": a rule and a notice, "They were published ... 61 Fed. Reg. 59490 and 59717."
+        (
+            "ogc-97-9",
+            "Department of Health and Human Services, Health Care Financing Administration (HCFA)",
+            ("0938-AH40", "0938-AH41"),
+            ("61-59490", "61-59717"),
+        ),
+        ("ogc-98-64", None, ("9000-AH59",), ("63-35719", "63-36120")),
+        # One after another: "This latter rule was published in the Federal Register ... 62 Fed. Reg 51298."
+        ("ogc-98-2", FWS, ("1018-AE14",), ("62-50660", "62-51298")),
+        # "... the Department promulgated the rule establishing seasons and bag limits ... 61 Fed. Reg. 49637."
+        ("ogc-96-48", FWS, ("1018-AD69",), ("61-49231", "61-49637")),
+        # "major rules", two titles: "The quarantine rule was previously published ... 61 Fed. Reg. 52190."
+        (
+            "ogc-97-44",
+            "Department of Agriculture, Animal and Plant Health Inspection Service (APHIS)",
+            ("0579-AA83",),
+            ("62-24746", "61-52190"),
+        ),
+        # In a list under "The rules are entitled:".
+        (
+            "ogc-99-38",
+            "Department of Commerce, National Oceanic and Atmospheric Administration (NOAA)",
+            ("0648-AM54", "0648-AK52", "0648-AK53", "0648-AK54"),
+            ("64-14308", "64-14528", "64-14508", "64-14517"),
+        ),
+        # One rule "consisting of seven documents", listed; "They were published on April 8, 2016. 81 Fed. Reg.
+        # 20,946; 21,002; ...". Its RIN stands in prose after the list, where the reader does not look.
+        (
+            "gao-16-610r",
+            "Department of Labor, Employee Benefits Security Administration (EBSA)",
+            (),
+            ("81-20946", "81-21002", "81-21089", "81-21139", "81-21147", "81-21181", "81-21208"),
+        ),
+    ],
+)
+def test_a_report_on_several_rules_states_every_rules_rins_and_citations(name, agency, rins, citations):
+    """Owner ruling 2026-10-04: every rule's values, in the letter's order, each once."""
+    letter = page(name)
+    assert letter.agency.value == agency
+    assert (tuple(value.value for value in letter.rins.values), cited(letter)) == (rins, citations)
+    assert letter.federal_register.value == citations[0]
+
+
+@pytest.mark.parametrize(
+    ("name", "citation", "unread"),
+    [
+        ("gao-12-145r", "76-54112", "76 Fed. Reg. 65,112"),  # "It was published ..., with a correction published on"
+        ("gao-09-265r", "73-61512", "73 Fed. Reg. 74,070"),  # "A delay of effective date was published in the"
+        ("b-329577", "82-51527", "82 Fed. Reg. 51,773"),  # "A correction which does not affect our report"
+    ],
+)
+def test_a_second_citation_that_is_no_second_rule_is_not_read(name, citation, unread):
+    """A report on one rule often cites a correction or a delay beside it; neither is a rule the report is on."""
+    letter = page(name)
+    assert cited(letter) == (citation,) and unread in letter.text
+
+
+def test_a_page_alone_takes_the_volume_before_it_and_keeps_its_own_span():
+    first, second = page("ogc-98-69").federal_register.values
+    assert (first.printed, second.value, second.printed) == ("63 Fed. Reg. 40630", "63-40632", "40632")
+    assert page("ogc-98-69").text[second.start - 5 : second.end + 1] == " and 40632."
+    pages = page("gao-16-610r").federal_register.values
+    assert [value.printed for value in pages] == [
+        "81 Fed. Reg. 20,946",
+        "21,002",
+        "21,089",
+        "21,139",
+        "21,147",
+        "21,181",
+        "21,208",
+    ]
+
+
+def test_two_rins_joined_by_a_slash_are_both_read_as_printed():
+    """The shared rule refuses a RIN inside a slash token; the letter's own text keeps its slash."""
+    letter = page("ogc-97-20")
+    assert [value.printed for value in letter.rins.values] == ["3235-AG42", "3235-AG77"]
+    assert "(RIN: 3235-AG42/RIN: 3235-AG77)" in letter.text
 
 
 @pytest.mark.parametrize(
@@ -179,7 +277,7 @@ def test_the_opening_states_the_agency_the_rins_and_the_citation(name, agency, r
         ("b-336035", "federal_register", "not-published"),
         ("ogc-98-64", "agency", "no-agency-clause"),
         ("ogc-96-21", "federal_register", "no-citation"),
-        ("gao-16-610r", "federal_register", "no-publication-statement"),
+        ("gao-16-610r", "rins", "not-stated"),
     ],
 )
 def test_what_the_opening_does_not_state_as_a_value_is_empty_with_its_reason(name, field, status):
@@ -448,6 +546,146 @@ def test_an_abbreviations_full_stop_is_no_sentence_end():
     assert letter_of(text).agency.value == "U.S. Department of Agriculture (USDA)"
 
 
-def test_the_rule_is_version_two():
-    """``/2`` reads what ``/1`` read over the listed reports but for b-335463's RIN and gao-16-610r's agency."""
-    assert LETTER_RULE == "gao-major-rule-letter/2" and page("b-335463").rule == LETTER_RULE
+SECOND = ' On February 1, 2001, we received the rule entitled "Lead and Copper" (RIN: 2040-AB99). 66 Fed. Reg. 7000.'
+TWO = OPENING.replace("a major rule", "two major rules").replace("It was", "The first was") + SECOND
+
+
+def test_a_letter_that_counts_its_rules_states_each_ones_citation_and_rins():
+    letter = letter_of(TWO)
+    assert cited(letter) == ("66-6976", "66-7000")
+    assert [value.value for value in letter.rins.values] == ["2040-AB75", "2040-AB99"]
+    # The same sentences in a report on one rule: the second citation and RIN are something else's.
+    one = letter_of(OPENING + SECOND)
+    assert cited(one) == ("66-6976",) and [value.value for value in one.rins.values] == ["2040-AB75"]
+
+
+@pytest.mark.parametrize(
+    ("clause", "citations"),
+    [
+        ("two major rules", ("66-6976", "66-7000")),
+        ("four major interim rules", ("66-6976", "66-7000")),
+        ("major rules", ("66-6976",)),  # the rules of one document, as seventeen letters say
+        ("a major rule", ("66-6976",)),
+        ("twelve major rules", ("66-6976",)),  # a count the reader does not know
+    ],
+)
+def test_the_letters_own_count_decides_whether_later_citations_are_rules(clause, citations):
+    text = OPENING.replace("a major rule", clause) + SECOND
+    assert cited(letter_of(text)) == citations
+
+
+def test_two_titles_after_major_rules_count_two():
+    """OGC-97-44: ``report on major rules ..., entitled "A" and "B"``; an aside may follow a title (OGC-98-40)."""
+    named = OPENING.replace("a major rule", "major rules")
+    two = named.replace('Regulations" (RIN', 'Regulations" and "Lead and Copper" (RIN')
+    aside = named.replace('Regulations" (RIN', 'Regulations" (Water rule) and "Lead and Copper" (RIN')
+    for text in (two, aside):
+        assert cited(letter_of(text + SECOND)) == ("66-6976", "66-7000")
+    assert cited(letter_of(named + SECOND)) == ("66-6976",)
+    # Two titles in a report on "a major rule" count nothing.
+    assert cited(letter_of(two.replace("major rules", "a major rule") + SECOND)) == ("66-6976",)
+
+
+def test_a_counted_letters_citation_before_its_publication_statement_is_not_a_rules():
+    """As in a report on one rule: what the opening cites before it says a rule was published is something else."""
+    earlier = TWO.replace("The first was published", "It replaces 60 Fed. Reg. 1. The first was published")
+    assert cited(letter_of(earlier)) == ("66-6976", "66-7000")
+
+
+def test_a_later_rin_label_outside_a_parenthesis_is_not_read():
+    """A counted letter's later RINs are read where they stand as the first does, in a labelled parenthesis."""
+    bare = TWO.replace("(RIN: 2040-AB99)", "under RIN 2040-AB99")
+    letter = letter_of(bare)
+    assert [value.value for value in letter.rins.values] == ["2040-AB75"] and cited(letter) == ("66-6976", "66-7000")
+
+
+def test_a_letter_citing_more_than_it_counts_keeps_the_publication_statements_citation():
+    """Two rules and three citations: one is no rule of the report, and the reader cannot tell which."""
+    three = TWO + " A correction was published on March 1, 2001. 66 Fed. Reg. 12000."
+    assert cited(letter_of(three)) == ("66-6976",)
+    assert cited(letter_of(three.replace("two major rules", "three major rules"))) == ("66-6976", "66-7000", "66-12000")
+
+
+def test_a_value_stated_twice_is_one_value_where_it_first_stands():
+    """OGC-98-2 states one RIN for both its rules, in two parentheses."""
+    letter = page("ogc-98-2")
+    (rin,) = letter.rins.values
+    opening = letter.text[letter.text.index("Pursuant") : letter.text.index("Both rules were effective")]
+    assert opening.count("(RIN: 1018-AE14)") == 2 and rin.start == letter.text.index("1018-AE14")
+    restated = TWO + " The first rule (RIN: 2040-AB75) took effect at once. 66 Fed. Reg. 6976."
+    again = letter_of(restated.replace("two major rules", "three major rules"))
+    assert [value.value for value in again.rins.values] == ["2040-AB75", "2040-AB99"]
+    assert cited(again) == ("66-6976", "66-7000")
+
+
+JOINT = OPENING.replace("It was published", "They were published")
+
+
+@pytest.mark.parametrize(
+    ("ending", "citations"),
+    [
+        ("66 Fed. Reg. 6976 and 6990.", ("66-6976", "66-6990")),
+        ("66 Fed. Reg. 6976 and 66 Fed. Reg. 6990.", ("66-6976", "66-6990")),
+        ("66 Fed. Reg. 6,976; 6,990; 7,001.", ("66-6976", "66-6990", "66-7001")),
+        ("66 Fed. Reg. 6976; 67 Fed. Reg. 12 and 40.", ("66-6976", "67-12", "67-40")),
+        ("66 Fed. Reg. 6976, and 6990.", ("66-6976", "66-6990")),
+        ("66 Fed. Reg. 6976, 6990.", ("66-6976",)),  # a comma cites a page inside the document
+        ("66 Fed. Reg. 6976 and 60 days later took effect.", ("66-6976",)),  # no sentence end after the number
+        ("66 Fed. Reg. 6976 and 0.", ("66-6976",)),
+        ("66 Fed. Reg. 6976. See also 66 Fed. Reg. 6990.", ("66-6976",)),
+    ],
+)
+def test_citations_joined_by_and_or_a_semicolon_follow_a_statement_that_several_were_published(ending, citations):
+    assert cited(letter_of(JOINT.replace("66 Fed. Reg. 6976.", ending))) == citations
+    # "It was published": one thing was, and what is joined to its citation is not another rule.
+    assert cited(letter_of(OPENING.replace("66 Fed. Reg. 6976.", ending))) == ("66-6976",)
+
+
+def test_a_joined_run_is_bounded():
+    pages = "; ".join(str(7000 + at) for at in range(20))
+    assert len(cited(letter_of(JOINT.replace("66 Fed. Reg. 6976.", f"66 Fed. Reg. 6976; {pages}.")))) == 13
+
+
+LISTED = (
+    OPENING.split(", entitled")[0].replace("a major rule", "two major rules")
+    + '. The rules are entitled:\n--"National Primary Drinking Water Regulations" (RIN: 2040-AB75). It was published '
+    "in the Federal Register as a final rule on January 22, 2001. 66 Fed. Reg. 6976.\n"
+    '--"Lead and Copper" (RIN: 2040-AB99). '
+    "It was published in the Federal Register as a final rule on January 23, 2001. 66 Fed. Reg. 7000.\n"
+    "The rules amend 40 C.F.R. part 141 (RIN: 2040-AB11). 65 Fed. Reg. 1."
+)
+
+
+def test_an_opening_that_ends_with_a_colon_runs_on_through_the_titles_listed_under_it():
+    letter = letter_of(LISTED)
+    assert cited(letter) == ("66-6976", "66-7000")
+    assert [value.value for value in letter.rins.values] == ["2040-AB75", "2040-AB99"]
+    assert letter.agency.value == "Environmental Protection Agency (EPA)"
+
+
+def test_a_list_ends_at_the_first_paragraph_that_is_no_title_and_is_bounded():
+    """What follows the list is not the opening; nor is the thirteenth title of a longer one."""
+    untitled = LISTED.replace('\n--"Lead and Copper"', "\nThe second is Lead and Copper")
+    assert cited(letter_of(untitled)) == ("66-6976",)
+    head = LISTED.split("\n")[0].replace("two major", "ten major")
+    item = '\n--"Rule {0}" (RIN: 2040-AC{0}). It was published in the Federal Register. 66 Fed. Reg. 70{0}.'
+    long = letter_of(head + "".join(item.format(at) for at in range(10, 30)))
+    assert [value.value for value in long.rins.values] == [f"2040-AC{at}" for at in range(10, 22)]
+
+
+def test_only_a_colon_opens_a_list():
+    """A paragraph that begins with a title is the opening's only where the opening ended at a colon."""
+    text = TWO.replace(SECOND, "") + '\n"Lead and Copper" (RIN: 2040-AB99) followed. 66 Fed. Reg. 7000.'
+    letter = letter_of(text)
+    assert cited(letter) == ("66-6976",) and [value.value for value in letter.rins.values] == ["2040-AB75"]
+
+
+def test_a_pdfs_blocks_are_not_read_as_a_list():
+    text = LISTED.replace("\n", "\n\n")
+    letter = read_letter_text(text, product_id="gao-01-364r", product_number="GAO-01-364R", source=PDF_LETTER)
+    assert cited(letter) == ("66-6976",) and letter.rins.status == "not-stated"
+
+
+def test_the_rule_is_version_three():
+    """``/3`` reads every rule a report is on; a report on one rule reads as ``/2`` read it."""
+    assert LETTER_RULE == "gao-major-rule-letter/3" and page("b-335463").rule == LETTER_RULE

@@ -1,4 +1,4 @@
-"""What a GAO major-rule report's letter states in prose: the agency, the RINs and the Federal Register citation.
+"""What a GAO major-rule report's letter states in prose: the agency, the RINs and the Federal Register citations.
 
 GAO's listing (``major_rule_reports``) states none of the three; each report's letter does, in its opening paragraph
 (owner ruling 2026-10-04, measurement in ``corpora/fork-execution-2026-09-21/gao-cra-major-rules/letters-2026-10-04/``)::
@@ -26,9 +26,33 @@ closing quotation mark and ``(RIN: 2060-AV45)``:
 - **RINs**: every RIN the shared ``rin`` citation rule reads inside the parenthesis that holds the opening's first
   ``RIN`` or ``RINs`` label (``(RIN: 2040-AB75)``, ``(Docket No. R-1316 and RIN: 3804-AA94)``), folded as that rule
   folds it (``1545–BP21`` is ``1545-BP21``); a ``ZRIN`` is no RIN;
-- **Federal Register citation**: the first citation the shared ``federal_register_cite`` rule reads after "published
-  in the Federal Register", in that paragraph, or alone in the paragraph after it (gao-09-211r); keyed
+- **Federal Register citations**: the first citation the shared ``federal_register_cite`` rule reads after
+  "published in the Federal Register", in that paragraph, or alone in the paragraph after it (gao-09-211r); keyed
   ``{volume}-{page}``.
+
+**A report on several rules** (owner ruling 2026-10-04, "Hold every rule's values"; survey and hand check in
+``corpora/fork-execution-2026-09-21/gao-cra-major-rules/all-rules-2026-10-04/``). Seventeen of the 2,452 letters
+captured report on more than one rule, or on a rule and its notice, all of 1996-1999. They state them in three ways;
+both lists keep the letter's order, each value once:
+
+- *together*: ``They were published in the Federal Register as final rules on August 20, 1996. 61 Fed. Reg. 42979 and
+  61 Fed. Reg. 42970.`` Where the publication statement says several ``were published``, the citations joined to its
+  first by "and" or a semicolon are read too. A page alone takes the volume before it (OGC-98-69: ``63 Fed. Reg. 40630
+  and 40632``). A comma joins nothing: ``88 Fed. Reg. 12,345, 12,350`` cites a page inside one document;
+- *one after another*: ``One is entitled "..." (RIN: 1018-AE14). ... 62 Fed. Reg. 50660. On September 26, 1997, we
+  received the rule entitled "..." (RIN: 1018-AE14). This latter rule was published ... 62 Fed. Reg 51298.`` Where
+  the letter counts its rules (:func:`_rule_count`: ``two major rules``, or two titles after ``major rules``), every
+  citation in the opening after the publication statement is a rule's, and so is every RIN in a later parenthesis
+  holding a ``RIN`` label;
+- *in a list*: an opening that ends with a colon runs on through the titles listed under it (OGC-99-38's four rules,
+  each ``--"Title" (RIN: ...). ... It was published ... 64 Fed. Reg. 14308.``; :data:`_MAX_LIST`). gao-16-610r lists
+  the seven documents of its one rule so, and the paragraph after the list cites all seven, joined by semicolons.
+
+The letter's own count is the gate because a second citation is otherwise not a second rule: of the twelve listed
+reports whose opening prints two, each second one is a correction, a delay of the effective date, an earlier rule or
+the page an effective-date sentence cites (b-329577: ``A correction which does not affect our report was published
+... 82 Fed. Reg. 51,773``). A letter that cites more than it counts keeps the publication statement's citations
+alone. RINs and citations are listed, not paired: see ``docs/decisions.md`` for what the letters allow.
 
 Each value keeps where it was read: the letter text, its digest, and the value's character span (and PDF page). A
 field the letter does not state in that form is empty with a status saying why, never a guess: a docket where the
@@ -55,7 +79,9 @@ from spicy_docs.sources.gao.native import gao_product_id
 #: reads an opening the page's markup cut and more of GAO's wordings, and ends an agency at its sentence's end. Over
 #: the 2,175 listed reports' letters it reads what ``/1`` read, but for two: b-335463's RIN, which ``/1`` left
 #: ``not-stated``, and gao-16-610r's agency, which ``/1`` read with ``consisting of seven documents`` after it.
-LETTER_RULE: Final = "gao-major-rule-letter/2"
+#: ``/3`` (2026-10-04) reads every rule a report is on: a letter's further citations and RINs, where ``/2`` read the
+#: first rule's. The citation was one value and is a list; a report on one rule reads as it did.
+LETTER_RULE: Final = "gao-major-rule-letter/3"
 #: Where a letter's text came from: the product page's View Decision block, or the report's PDF.
 PAGE_LETTER: Final = "product-page"
 PDF_LETTER: Final = "report-pdf"
@@ -92,8 +118,35 @@ _AGENCY: Final = re.compile(
 _SENTENCE_END: Final = re.compile(r"[a-z)]\.\s+[A-Z]")
 #: Paragraphs a cut opening may run on through; OGC-99-44's sentence takes two more.
 _MAX_RUN_ON: Final = 3
+#: A title listed under an opening that ends with a colon: a quotation mark, after a dash or two (OGC-99-38:
+#: ``--"Endangered and Threatened Species; ...``). gao-16-610r lists its seven documents' titles so, in six paragraphs.
+_LIST_ITEM: Final = re.compile(r"[-–—]{0,2}\s*[\"“]")
+#: Titles a list may hold; a longer one is read no further.
+_MAX_LIST: Final = 12
+_COUNTS: Final = {"two": 2, "three": 3, "four": 4, "five": 5, "six": 6, "seven": 7, "eight": 8, "nine": 9, "ten": 10}
+#: The letter's count of its rules: a number word before ``major rules``.
+_COUNTED: Final = re.compile(
+    rf"report(?:\s*\[\d+\])?\s+on\s+(?P<count>{'|'.join(_COUNTS)})\s+major\s+(?:final\s+|interim\s+)?rules\b"
+)
+#: Two rules named without a number: ``report on major rules promulgated by ..., entitled "A" and "B"`` (OGC-97-44),
+#: an aside after a title allowed (OGC-98-40: ``"A" (Registration Form rule) and "B"``).
+_TWO_TITLES: Final = re.compile(
+    r"report(?:\s*\[\d+\])?\s+on\s+major\s+(?:final\s+|interim\s+)?rules\b[^\"“”]*?\b(?:en)?titled,?:?\s*"
+    r"[\"“][^\"“”]+[\"”]\s*(?:\([^()]*\)\s*)?and\s+[\"“][^\"“”]+[\"”]"
+)
 _RIN_LABEL: Final = re.compile(r"(?<![A-Za-z])(?<![Zz][-–‑])RIN[Ss]?\b")
+#: A slash between a RIN and the next ``RIN`` label (OGC-97-20: ``(RIN: 3235-AG42/RIN: 3235-AG77)``). The shared rule
+#: refuses a RIN inside a slash token, so it is given the space the slash stands for.
+_SLASH_BEFORE_LABEL: Final = re.compile(r"/(?=\s*RINs?\b)")
 _PUBLISHED: Final = re.compile(r"published\s+in\s+the\s+Federal\s*Register")
+#: A publication statement about several rules or documents: ``They were published``, ``The rules were published``.
+_WERE_PUBLISHED: Final = re.compile(r"\bwere\s+(?:\w+\s+)?published\b")
+#: What joins a further citation to the one before it: "and" or a semicolon, never a comma alone.
+_JOIN: Final = re.compile(r"\s*(?:;|,?\s*and\b)\s*")
+#: A page alone, joined to a citation whose volume it takes; a sentence end or another join must follow it.
+_PAGE_ALONE: Final = re.compile(r"(?P<page>\d{1,3},\d{3}|\d{1,6})(?=\s*(?:[.;]|,?\s*and\b|$))")
+#: Citations one publication statement may join; gao-16-610r joins seven.
+_MAX_JOINED: Final = 12
 #: Numbers a letter's heading states (its B-file number, a GAO- or OGC- report number).
 _NUMBERS: Final = re.compile(r"\b(?:B-\d{6}(?:\.\d+)?|(?:GAO|OGC)-\d{2}-\d+R?)\b")
 #: Zero-width and soft-hyphen characters: format, not prose.
@@ -133,7 +186,7 @@ class LetterField:
 
     @property
     def value(self) -> str | None:
-        """The first value, for the single-valued fields (agency, citation); None when the letter states none."""
+        """The first value: the agency, or the first rule's citation; None when the letter states none."""
         return self.values[0].value if self.values else None
 
 
@@ -210,30 +263,99 @@ def _enclosing(text: str, at: int, begin: int, end: int) -> tuple[int, int] | No
     return None
 
 
+def _rule_count(text: str, opening: tuple[int, int]) -> int | None:
+    """How many rules the letter says its report is on, where it counts more than one; None otherwise.
+
+    ``two major rules`` and ``four major rules`` count themselves, and ``major rules ..., entitled "A" and "B"`` names
+    two. ``Major rules`` alone counts none: seventeen letters so name the rules one Federal Register document holds
+    (the three departments' joint rules, the SEC's "final rules"), and cite one citation.
+    """
+    counted = _COUNTED.search(text, *opening)
+    if counted is not None:
+        return _COUNTS[counted["count"]]
+    return 2 if _TWO_TITLES.search(text, *opening) else None
+
+
+def _once(values: list[LetterValue]) -> tuple[LetterValue, ...]:
+    """Each value once, where the letter first states it, in the letter's order."""
+    first: dict[str, LetterValue] = {}
+    for value in values:
+        first.setdefault(value.value, value)
+    return tuple(first.values())
+
+
 def _rins(
-    text: str, opening: tuple[int, int], findings: Sequence[CitationFinding], starts: Sequence[int] | None
+    text: str,
+    opening: tuple[int, int],
+    findings: Sequence[CitationFinding],
+    starts: Sequence[int] | None,
+    count: int | None,
 ) -> LetterField:
+    """The RINs in the parenthesis holding the opening's first label; in a counted letter, in every later one too."""
     label = _RIN_LABEL.search(text, *opening)
     if label is None:
         return LetterField("not-stated")
     around = _enclosing(text, label.start(), *opening)
     if around is None:
         return LetterField("unreadable")
-    values = tuple(
+    rins = [finding for finding in findings if finding.kind == "rin"]
+    values = [
         _value(finding.target_key, finding.span_start, finding.span_end, text, starts)
-        for finding in findings
-        if finding.kind == "rin" and label.start() < finding.span_start and finding.span_end <= around[1]
-    )
-    return LetterField(STATED, values) if values else LetterField("unreadable")
+        for finding in rins
+        if label.start() < finding.span_start and finding.span_end <= around[1]
+    ]
+    if not values:
+        return LetterField("unreadable")
+    if count is None:
+        return LetterField(STATED, tuple(values))
+    for later in _RIN_LABEL.finditer(text, around[1], opening[1]):
+        inside = _enclosing(text, later.start(), around[1], opening[1])
+        if inside is not None:
+            values += [
+                _value(finding.target_key, finding.span_start, finding.span_end, text, starts)
+                for finding in rins
+                if later.start() < finding.span_start and finding.span_end <= inside[1]
+            ]
+    return LetterField(STATED, _once(values))
+
+
+def _joined(
+    text: str, first: CitationFinding, cites: Sequence[CitationFinding], end: int, starts: Sequence[int] | None
+) -> list[LetterValue]:
+    """The citations joined to ``first`` by "and" or a semicolon, before ``end``: whole ones, or pages of its volume."""
+    by_start = {cite.span_start: cite for cite in cites}
+    values: list[LetterValue] = []
+    volume, at = first.target_key.split("-")[0], first.span_end
+    while len(values) < _MAX_JOINED and (join := _JOIN.match(text, at, end)) is not None:
+        whole = by_start.get(join.end())
+        if whole is not None and whole.span_end <= end:
+            values.append(_value(whole.target_key, whole.span_start, whole.span_end, text, starts))
+            volume, at = whole.target_key.split("-")[0], whole.span_end
+            continue
+        alone = _PAGE_ALONE.match(text, join.end(), end)
+        page = 0 if alone is None else int(alone["page"].replace(",", ""))
+        if not page:
+            break
+        values.append(_value(f"{volume}-{page}", alone.start(), alone.end(), text, starts))
+        at = alone.end()
+    return values
 
 
 def _federal_register(
-    text: str, windows: Sequence[tuple[int, int]], findings: Sequence[CitationFinding], starts: Sequence[int] | None
+    text: str,
+    windows: Sequence[tuple[int, int]],
+    findings: Sequence[CitationFinding],
+    starts: Sequence[int] | None,
+    count: int | None,
 ) -> LetterField:
-    """The first citation after "published in the Federal Register" in the opening, else in the paragraph after it.
+    """The citations of the rules the report is on: the publication statement's, and a counted letter's later ones.
 
-    ``windows`` are the opening and the paragraphs after it; the phrase is looked for in the first two, and a
-    citation the phrase's paragraph lacks may stand alone in the next.
+    ``windows`` are the opening and the paragraphs after it; "published in the Federal Register" is looked for in
+    the first two, and a citation the phrase's paragraph lacks may stand alone in the next. The statement's first
+    citation is the first value. Where the statement says several ``were published``, the citations joined to it
+    follow. Where the letter counts its rules (``count``), every later citation in the phrase's window follows too,
+    unless that makes more citations than rules: the letter then cites something that is no rule of its report, and
+    which one the reader cannot tell.
     """
     cites = [finding for finding in findings if finding.kind == "federal_register_cite"]
     for at, (begin, end) in enumerate(windows[:2]):
@@ -241,7 +363,8 @@ def _federal_register(
         if phrase is None:
             continue
         stop = text.rfind(". ", begin, phrase.start())
-        if _NEGATION.search(text, begin if stop < 0 else stop + 2, phrase.start()):
+        sentence = begin if stop < 0 else stop + 2
+        if _NEGATION.search(text, sentence, phrase.start()):
             return LetterField("not-published")
         cite = next((c for c in cites if phrase.end() <= c.span_start and c.span_end <= end), None)
         if cite is None and at + 1 < len(windows):
@@ -251,7 +374,21 @@ def _federal_register(
                 cite = alone[0]
         if cite is None:
             return LetterField("no-citation")
-        return LetterField(STATED, (_value(cite.target_key, cite.span_start, cite.span_end, text, starts),))
+        values = [_value(cite.target_key, cite.span_start, cite.span_end, text, starts)]
+        if _WERE_PUBLISHED.search(text, sentence, cite.span_start):
+            values += _joined(text, cite, cites, end, starts)
+        if count is not None:
+            every = _once(
+                values
+                + [
+                    _value(c.target_key, c.span_start, c.span_end, text, starts)
+                    for c in cites
+                    if cite.span_end <= c.span_start and c.span_end <= end
+                ]
+            )
+            if len(every) <= count:
+                return LetterField(STATED, every)
+        return LetterField(STATED, _once(values))
     return LetterField("no-publication-statement")
 
 
@@ -270,7 +407,12 @@ def read_letter_text(
         raise ValueError(f"source must be {PAGE_LETTER!r} or {PDF_LETTER!r}")
     text = _FORMAT.sub("", text)
     pages = None if pages is None else [_FORMAT.sub("", page) for page in pages]
-    findings = find_citations(text, pages=pages, kinds=("federal_register_cite", "rin"))
+    # One character for one, so the findings' spans index ``text`` itself.
+    findings = find_citations(
+        _SLASH_BEFORE_LABEL.sub(" ", text),
+        pages=None if pages is None else [_SLASH_BEFORE_LABEL.sub(" ", page) for page in pages],
+        kinds=("federal_register_cite", "rin"),
+    )
     starts = None if pages is None else page_starts(pages)
     openings = list(_OPENING.finditer(text))
     if len(openings) != 1:
@@ -288,15 +430,21 @@ def read_letter_text(
     limit = min(index + _MAX_RUN_ON, len(paragraphs) - 1) if source == PAGE_LETTER else index
     while index < limit and _cut(text, paragraphs[index]):
         index += 1
+    if source == PAGE_LETTER and text[: paragraphs[index][1]].rstrip().endswith(":"):
+        # The opening introduces a list of titles, and runs on through it.
+        limit = min(index + _MAX_LIST, len(paragraphs) - 1)
+        while index < limit and _LIST_ITEM.match(text, paragraphs[index + 1][0]):
+            index += 1
     opening = (openings[0].start(), paragraphs[index][1])
+    count = _rule_count(text, opening)
     return GaoMajorRuleLetter(
         product_id,
         source,
         text,
         digest(text),
         _agency(text, opening, starts),
-        _rins(text, opening, findings, starts),
-        _federal_register(text, [opening, *paragraphs[index + 1 : index + 3]], findings, starts),
+        _rins(text, opening, findings, starts, count),
+        _federal_register(text, [opening, *paragraphs[index + 1 : index + 3]], findings, starts, count),
     )
 
 
