@@ -106,7 +106,7 @@ integer on `Legislator.votesmart`. `shape_member` publishes its decimal spelling
 as `members.votesmart_id` (VARCHAR), or null when unstated. This extends the
 existing crosswalk read; it does not fetch Vote Smart or acquire another
 congressional dataset. See the upstream
-[identifier dictionary](https://github.com/unitedstates/congress-legislators/blob/d5af3d2d2490f8c6532c9490b1f47a76cacca699/README.md#legislator-data-dictionary).
+[identifier dictionary](https://github.com/unitedstates/congress-legislators/blob/d5af3d2d2490f8c6532c9490b1f47a76cacca699/README.md#data-dictionary).
 
 Vote Smart IDs do not create a single-value source lookup index. If the source
 assigns one value to multiple Bioguides, each record keeps that value so a
@@ -142,7 +142,7 @@ It is the source's statement and nothing else: nothing is read out of
 `name_first` is left as stated beside it.
 
 **NULL means the source states none, not that the person has none.** The
-pinned [upstream dictionary](https://github.com/unitedstates/congress-legislators/blob/d5af3d2d2490f8c6532c9490b1f47a76cacca699/README.md#legislator-data-dictionary)
+pinned [upstream dictionary](https://github.com/unitedstates/congress-legislators/blob/d5af3d2d2490f8c6532c9490b1f47a76cacca699/README.md#data-dictionary)
 uses the field for a nickname "used as a common alternative to their first
 name", and puts a name the person is generally known by in `name.first`
 instead.
