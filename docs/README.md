@@ -116,6 +116,7 @@
 - [C4IP scorecards](sources/scorecards-c4ip.md): current public JSON and the historical report's reviewed semantic observations.
 - [AFSCME scorecards](sources/scorecards-afscme.md): complete embedded member arrays and scoring definitions.
 - [AFT voting record](sources/scorecards-aft.md): the original congressional member-result grids, with literal judgments and no fabricated aggregate ratings.
+- [AGC native scorecard tables](sources/scorecards-agc.md): complete unfiltered aggregate ratings and key-vote indexes, with source district conflicts and distinct actions preserved.
 - [American Energy Alliance scorecards](sources/scorecards-american-energy-alliance.md): original DataTables JSON, member actions and component weights.
 - [AAUW voting records](sources/scorecards-aauw.md), [Alliance for Retired Americans](sources/scorecards-ara.md), [Leadership Conference](sources/scorecards-leadership-conference.md) and [Humane World Action Fund](sources/scorecards-humane.md): complete edition scopes over privately retained PDF observations.
 - [Public Citizen vote charts](sources/scorecards-public-citizen.md): complete named original archived HTML grids, literal period conflicts, additional description occurrences and source-located financial context.
