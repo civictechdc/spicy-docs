@@ -1,0 +1,1 @@
+Bounded synthetic NOW Capwiz fixtures preserve observed HTML syntax, with invented action descriptions and a reduced state population. Candidate witness labels and native source defects exercise literal qualification. Full originals and qualification remain private in the campaign receipt.

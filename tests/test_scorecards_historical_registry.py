@@ -38,6 +38,12 @@ from spicy_docs.sources.scorecards import ADAPTER_PUBLISHERS, get_adapter
         ("smart_transportation", "smart_transportation"),
         ("smart_transportation_2013_14", "smart_transportation"),
         ("ipaa_momentum", "ipaa"),
+        ("carpenters_ncsrcc", "carpenters_ncsrcc"),
+        ("flyersrights", "flyersrights"),
+        ("now", "now"),
+        ("railway_clerks", "railway_clerks"),
+        ("life_underwriters", "life_underwriters"),
+        ("bipac", "bipac"),
     ],
 )
 def test_named_rendition_selects_its_reader_without_creating_another_publisher(adapter, publisher):
