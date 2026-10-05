@@ -94,6 +94,7 @@ docs/sources/scorecards-c4ip.md	C4IP scorecard readers	doc
 docs/sources/scorecards-childrens-defense.md	Children’s Defense Fund Action legislative report card	doc
 docs/sources/scorecards-club-for-growth.md	Club for Growth Foundation	doc
 docs/sources/scorecards-common-cause.md	Common Cause Democracy Scorecards	doc
+docs/sources/scorecards-communication-workers.md	CWA native annual lists and key-vote grids	doc
 docs/sources/scorecards-cpac-current.md	CPAC current congressional ratings	doc
 docs/sources/scorecards-cpac-pdf-2023.md	CPAC 2023 congressional PDF	doc
 docs/sources/scorecards-cpac.md	CPAC legacy congressional scorecards	doc
@@ -522,6 +523,7 @@ src/spicy_docs/sources/scorecards/childrens_defense.py	CDF Action's explicit 117
 src/spicy_docs/sources/scorecards/club_for_growth.py	Complete original Club for Growth HTML ratings; PDF item details are separate.	src
 src/spicy_docs/sources/scorecards/common.py	Shared mechanics for explicit scorecard readers; publisher meaning stays in each adapter.	src
 src/spicy_docs/sources/scorecards/common_cause.py	Common Cause's named Democracy Scorecard PDFs, preserving original renditions.	src
+src/spicy_docs/sources/scorecards/communication_workers.py	CWA's explicit annual HTML lists and complete publisher key-vote grids.	src
 src/spicy_docs/sources/scorecards/cpac.py	CPAC's publisher-linked legacy GraphQL congressional scorecards.	src
 src/spicy_docs/sources/scorecards/cpac_current.py	CPAC's public Wix CMS congressional ratings and scoring-item catalogs.	src
 src/spicy_docs/sources/scorecards/cpac_pdf_2023.py	CPAC's complete 2023 congressional PDF from pinned reviewed semantic facts.	src
@@ -910,6 +912,7 @@ tests/test_scorecards_childrens_defense.py	Synthetic source HTML covers complete
 tests/test_scorecards_club_for_growth.py	Original HTML roster/profile fixtures, distinct actions and qualified weights.	test
 tests/test_scorecards_common.py	Synthetic checks of frozen scorecard rows and refusal boundaries; no publisher bytes.	test
 tests/test_scorecards_common_cause.py	Common Cause literal criterion semantics and complete-rendition refusal.	test
+tests/test_scorecards_communication_workers.py	CWA native list/grid syntax, source completeness and unchanged full rereads.	test
 tests/test_scorecards_cpac.py	Synthetic anonymous GraphQL responses; publisher bytes remain private.	test
 tests/test_scorecards_cpac_current.py	Synthetic public CMS responses; publisher bytes and visitor tokens stay private.	test
 tests/test_scorecards_cpac_pdf_2023.py	Synthetic immutable PDF facts; original publisher/model bytes stay private.	test

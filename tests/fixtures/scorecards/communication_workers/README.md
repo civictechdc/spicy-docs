@@ -1,0 +1,1 @@
+These bounded fictional HTML pages exercise CWA source syntax, complete pagination, sparse vote grids, bare percent and blank scores, repeated native party labels, and publisher IDs with no declared namespace. The private campaign retains all original bodies and authored narrative.

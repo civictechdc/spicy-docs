@@ -162,6 +162,11 @@ page inventory alone cannot establish transcription fidelity.
 Synthetic acquisition/error/drift fixtures are in
 `tests/test_scorecards*.py`; no original publisher body is committed there.
 
+The [CWA native HTML reader](scorecards-communication-workers.md) accepts the
+named 2025 descending member lists and separately complete key-vote grids.
+It preserves filtered-source score anomalies, sparse action populations and
+source identity differences; historical filters remain separate qualification.
+
 ## Source-specific decisions
 
 AFL-CIO publishes two 2025 House H.R. 4 actions. Its workbook has repeated

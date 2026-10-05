@@ -121,6 +121,7 @@
 - [AAUW voting records](sources/scorecards-aauw.md), [Alliance for Retired Americans](sources/scorecards-ara.md), [Leadership Conference](sources/scorecards-leadership-conference.md) and [Humane World Action Fund](sources/scorecards-humane.md): complete edition scopes over privately retained PDF observations.
 - [Public Citizen vote charts](sources/scorecards-public-citizen.md): complete named original archived HTML grids, literal period conflicts, additional description occurrences and source-located financial context.
 - [Drug Policy Action House grades](sources/scorecards-drug-policy-action.md): complete named archived grade cohort, explicit source identities, literal incomplete grades and separate Senate/reference scope.
+- [CWA native annual lists and key votes](sources/scorecards-communication-workers.md): complete selected member lists, sparse action grids, literal score anomalies and full source rereads.
 - [21Wilberforce religious freedom scorecard](sources/scorecards/wilberforce.md): revised original PDF, source-located points, grades, recognition and narrative criteria.
 - [UAW Senate voting record](sources/scorecards-uaw.md): original 2019 scores, native agreement glyphs, a blank vacancy context and linked publisher narratives.
 - [Citizens for Global Solutions](sources/scorecards-global-solutions.md): original mixed-Congress grades, graphical extra credit, weighted key issues and separate HTML/PDF methodology observations.
