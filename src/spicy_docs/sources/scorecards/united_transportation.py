@@ -94,8 +94,14 @@ def _facts(document):
         "assessment": native(paragraphs[8], ASSESSMENT_PATH),
         "publication_date": native(date, ARTICLE_PATH + " > p.font-light"),
         "title": native(title, "//head//title"),
-        "canonical": native(canonical, '//link[@rel="canonical"]'),
-        "publication_metadata": native(published, '//meta[@property="article:published_time"]'),
+        # Non-self-closing preload links in this original cause html.parser to
+        # attach unrelated head content to the canonical void element. Only
+        # each void element's own attributes and locator are source context.
+        "canonical": {"source_path": '//link[@rel="canonical"]', "attributes": dict(canonical.attrs)},
+        "publication_metadata": {
+            "source_path": '//meta[@property="article:published_time"]',
+            "attributes": dict(published.attrs),
+        },
         "date": text(date),
         "subject": text(paragraphs[8]).split(", who as a U.S. senator", 1)[0].removeprefix("* "),
         "period": "lifetime",

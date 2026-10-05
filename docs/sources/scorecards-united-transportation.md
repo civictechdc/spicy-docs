@@ -26,6 +26,9 @@ review. This HTML reader performs no new extraction and emits no PDF-derived
 fields. Public context contains the assessment paragraph, attribution,
 publication metadata and source locators; the full unrelated endorsement
 article and newsletter stay in private capture storage under `hash_only`.
+Void metadata tags retain only their own attributes and locators. This avoids
+republishing unrelated head content that the HTML parser nests beneath a
+canonical link in the retained original.
 
 ## Completeness and refusal
 

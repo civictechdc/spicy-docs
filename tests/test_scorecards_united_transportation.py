@@ -3,9 +3,11 @@
 import json
 from dataclasses import replace
 from hashlib import sha256
+from html.parser import HTMLParser
 from uuid import uuid4
 
 import pytest
+from bs4 import BeautifulSoup
 
 from spicy_docs.sources.scorecards import ADAPTER_PUBLISHERS, get_adapter
 from spicy_docs.sources.scorecards import united_transportation as reader
@@ -244,6 +246,55 @@ def test_native_void_tag_nesting_and_svg_titles_keep_the_document_title(monkeypa
     context = json.loads(result.tables["scorecard_methodologies"][0]["methodology_text"])
     assert context["title"]["text"] == reader.TITLE + " - SMART Union"
     assert context["title"]["source_path"] == "//head//title"
+
+
+def test_nested_canonical_void_element_emits_only_raw_own_attributes(monkeypatch):
+    bodies = installed(monkeypatch)
+    html = (
+        bodies[reader.SOURCE_URL]
+        .replace(
+            b"<link rel='canonical'",
+            b"<link rel='preload' href='invented-image'><link rel='canonical' data-note='A &amp; B'",
+        )
+        .replace(
+            b"</head>",
+            b"<meta property='og:description' content='Unrelated endorsement prose'/>"
+            b"<script>unrelatedTracking()</script><style>.unrelated-style {color:red}</style></head>",
+        )
+    )
+    # Match the retained source: a non-self-closing preload precedes a
+    # self-closing canonical link, which html.parser nests around later tags.
+    html = html.replace(("href='" + reader.SOURCE_URL + "'>").encode(), ("href='" + reader.SOURCE_URL + "'/>").encode())
+    canonical = BeautifulSoup(html, "html.parser").select_one('link[rel="canonical"]')
+    assert len(canonical.find_all()) > 0
+    bodies[reader.SOURCE_URL] = html
+    monkeypatch.setattr(reader, "HTML_SHA256", sha256(html).hexdigest())
+    result, _, _ = acquire(bodies)
+    context = json.loads(result.tables["scorecard_methodologies"][0]["methodology_text"])
+
+    class RawAttributes(HTMLParser):
+        def handle_starttag(self, tag, attrs):
+            values = dict(attrs)
+            if tag == "link" and values.get("rel") == "canonical":
+                values["rel"] = values["rel"].split()
+                self.canonical = values
+            if tag == "meta" and values.get("property") == "article:published_time":
+                self.published = values
+
+    original = RawAttributes()
+    original.feed(html.decode())
+    assert context["canonical"] == {
+        "source_path": '//link[@rel="canonical"]',
+        "attributes": original.canonical,
+    }
+    assert context["publication_metadata"] == {
+        "source_path": '//meta[@property="article:published_time"]',
+        "attributes": original.published,
+    }
+    assert "Unrelated endorsement prose" not in json.dumps(context)
+    assert "unrelatedTracking" not in json.dumps(context)
+    assert "unrelated-style" not in json.dumps(context)
+    assert bodies[reader.SOURCE_URL] == html
 
 
 def test_factory_keeps_original_utu_distinct_from_successor_smart():
