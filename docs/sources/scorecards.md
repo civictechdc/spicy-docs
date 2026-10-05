@@ -222,3 +222,7 @@ on page 36, so neither extraction path is treated as unquestioned ground truth.
 Original-site searches and the linked release/archive did not locate the
 Annex. Public media-search requests returned 403 and were not bypassed. This
 establishes an acquisition limitation, not proof that the Annex never existed.
+
+The [CQ Roll Call reader](scorecards-congressional-quarterly.md) retains separate
+2025 presidential-support and participation native-table renditions, with
+chamber definitions, source blanks and exact full rereads.
