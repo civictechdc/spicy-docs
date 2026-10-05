@@ -53,6 +53,7 @@
 - [Defenders Action Fund](sources/scorecards-defenders-action.md): original conservation report cards, complete native grids and literal source exceptions.
 - [Federally Employed Women](sources/scorecards/few.md): reviewed session PDFs, exact member actions and per-occurrence recognition and departure locations.
 - [AFP and IJM scorecard APIs](sources/scorecards-api-readers.md): literal measurements, publisher-specific scopes and live qualification limits.
+- [IAM congressional scorecards](sources/scorecards-machinists.md): original native API periods, complete publisher cohorts and separate nomination actions.
 - [HRC congressional scorecard](sources/scorecards-hrc.md): pinned reviewed PDF observations, source-faithful reader and semantic Gemini outcomes.
 - [ACLU congressional scorecards](sources/scorecards-aclu.md): original HTML bootstrap data, publisher percentage display and disclosed member actions.
 - [First Focus Campaign for Children](sources/scorecards-first-focus.md): complete named tier cohorts, scoring entries and reviewed PDF methodology.
@@ -68,6 +69,7 @@
 - [NORML federal incumbent grades](sources/scorecards-norml.md): complete publisher-linked guides, literal grades and disclosed supporting actions.
 - [NRA-PVF election incumbent grades](sources/scorecards-nra-pvf.md): named original state/election federal-incumbent cohorts, literal letter grades and complete source rereads.
 - [NFIB federal scorecards](sources/scorecards-nfib.md): original public Quorum sheets, displayed CSV scores and source action cells.
+- [FCNL selected congressional actions](sources/scorecards-fcnl.md): publisher-selected public Quorum sheets, literal vote and sponsorship cells, and current roster filters distinct from historical item periods.
 - [NFIB congressional PDFs](sources/scorecards-nfib-pdf.md): reviewed named reports, historical scores and disclosed member actions.
 - [Arts Action Fund federal scorecards](sources/scorecards-arts-action.md): reviewed PDF ratings, legislative indicators and member action cells.
 - [FRC Action federal scorecards](sources/scorecards-frc-action.md): original public Quorum sheets and publisher narrative items.
@@ -85,6 +87,7 @@
 - [U.S. Chamber archived HTML](sources/scorecards-us-chamber-html.md) and [legacy HTML](sources/scorecards-us-chamber-legacy-html.md): named chamber grids, source legends and historical format changes.
 - [Gun Owners of America](sources/scorecards-goa.md) and [Planned Parenthood Action Fund](sources/scorecards-planned-parenthood.md): publisher-linked VoterVoice JSON editions and literal member actions.
 - [National Association of Social Workers](sources/scorecards-nasw.md): national federal JSON editions, literal scores and complete criterion objects.
+- [American Bakers Association](sources/scorecards-american-bakers.md): original federal JSON scores, exact source cohorts and separately cited missing-score display.
 - [Food Policy Action lifetime PDF](sources/scorecards-food-policy-action-lifetime.md): literal lifetime ratings, an unnamed score row and source district values.
 - [Planned Parenthood current profiles](sources/scorecards-planned-parenthood-current.md): current-office cumulative scores and disclosed action history.
 - [National Retail Federation](sources/scorecards-nrf.md): complete original chamber grids, cosponsorship and letter actions.
@@ -117,13 +120,20 @@
 - [AFSCME scorecards](sources/scorecards-afscme.md): complete embedded member arrays and scoring definitions.
 - [Drum Major Institute 2005](sources/scorecards-drum-major-2005.md): the complete visible original member grid, separate SCORE/GRADE values and located source explanations.
 - [Drum Major Institute 2007](sources/scorecards-drum-major-2007.md): original percent/grade cells, publisher thumbs, issue labels and complete source context.
+- [Consumer Federation of America newsletter ratings](sources/scorecards-consumer-federation.md): the complete reported four-senator lifetime-rating cohort, literal word values and full article context.
+- [Alaska Wilderness Action public score sheet](sources/scorecards-alaska-wilderness-action.md): native signed scores, unknown sheet period, complete source rows and separate archived offering.
+- [American Farm Bureau Federation](sources/scorecards-farm-bureau.md): the named archived Senate key-vote API tables, preferred positions and missing action fields.
+- [Shriver Poverty Scorecard 2013](sources/scorecards-shriver-2013.md): visible percent/grade/glyph cells, eligibility, poverty context and original cohort discrepancy.
 - [AFT voting record](sources/scorecards-aft.md): the original congressional member-result grids, with literal judgments and no fabricated aggregate ratings.
 - [AGC native scorecard tables](sources/scorecards-agc.md): complete unfiltered aggregate ratings and key-vote indexes, with source district conflicts and distinct actions preserved.
+- [CQ Roll Call native vote-study tables](sources/scorecards-congressional-quarterly.md) — separate support/participation metrics, literal member cohorts and complete rereads.
 - [American Energy Alliance scorecards](sources/scorecards-american-energy-alliance.md): original DataTables JSON, member actions and component weights.
 - [AAUW voting records](sources/scorecards-aauw.md), [Alliance for Retired Americans](sources/scorecards-ara.md), [Leadership Conference](sources/scorecards-leadership-conference.md) and [Humane World Action Fund](sources/scorecards-humane.md): complete edition scopes over privately retained PDF observations.
 - [Public Citizen vote charts](sources/scorecards-public-citizen.md): complete named original archived HTML grids, literal period conflicts, additional description occurrences and source-located financial context.
 - [Drug Policy Action House grades](sources/scorecards-drug-policy-action.md): complete named archived grade cohort, explicit source identities, literal incomplete grades and separate Senate/reference scope.
 - [CWA native annual lists and key votes](sources/scorecards-communication-workers.md): complete selected member lists, sparse action grids, literal score anomalies and full source rereads.
+- [National DAV archived scorecards](sources/scorecards-dav.md): complete named Capwiz grids, replacement occurrences, blank scores, native positions and source legend.
+- [Teamsters archived scorecard](sources/scorecards-teamsters.md): complete named House Capwiz grid, replacement occurrences, delegate, blank scores and literal action legend.
 - [21Wilberforce religious freedom scorecard](sources/scorecards/wilberforce.md): revised original PDF, source-located points, grades, recognition and narrative criteria.
 - [UAW Senate voting record](sources/scorecards-uaw.md): original 2019 scores, native agreement glyphs, a blank vacancy context and linked publisher narratives.
 - [Citizens for Global Solutions](sources/scorecards-global-solutions.md): original mixed-Congress grades, graphical extra credit, weighted key issues and separate HTML/PDF methodology observations.

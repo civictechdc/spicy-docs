@@ -82,6 +82,8 @@ docs/sources/scorecards-afge.md	AFGE federal voting records	doc
 docs/sources/scorecards-afscme.md	AFSCME legislative scorecard reader	doc
 docs/sources/scorecards-aft.md	AFT's original congressional voting record	doc
 docs/sources/scorecards-agc.md	AGC native aggregate tables and key-vote indexes	doc
+docs/sources/scorecards-alaska-wilderness-action.md	Alaska Wilderness Action linked public score sheet	doc
+docs/sources/scorecards-american-bakers.md	American Bakers Association federal scorecards	doc
 docs/sources/scorecards-american-energy-alliance.md	American Energy Alliance scorecard	doc
 docs/sources/scorecards-api-readers.md	AFP and IJM public scorecard readers	doc
 docs/sources/scorecards-ara.md	Alliance for Retired Americans	doc
@@ -95,14 +97,19 @@ docs/sources/scorecards-childrens-defense.md	Children’s Defense Fund Action le
 docs/sources/scorecards-club-for-growth.md	Club for Growth Foundation	doc
 docs/sources/scorecards-common-cause.md	Common Cause Democracy Scorecards	doc
 docs/sources/scorecards-communication-workers.md	CWA native annual lists and key-vote grids	doc
+docs/sources/scorecards-congressional-quarterly.md	CQ Roll Call native vote-study tables	doc
+docs/sources/scorecards-consumer-federation.md	Consumer Federation of America newsletter ratings	doc
 docs/sources/scorecards-cpac-current.md	CPAC current congressional ratings	doc
 docs/sources/scorecards-cpac-pdf-2023.md	CPAC 2023 congressional PDF	doc
 docs/sources/scorecards-cpac.md	CPAC legacy congressional scorecards	doc
+docs/sources/scorecards-dav.md	National DAV archived federal scorecards	doc
 docs/sources/scorecards-defenders-action.md	Defenders of Wildlife Action Fund	doc
 docs/sources/scorecards-drug-policy-action.md	Drug Policy Action archived House grades	doc
 docs/sources/scorecards-drum-major-2005.md	Drum Major Institute's original 2005 scorecard	doc
 docs/sources/scorecards-drum-major-2007.md	Drum Major Institute: original 2007 scorecard	doc
 docs/sources/scorecards-environment-america.md	Environment America original congressional scorecard	doc
+docs/sources/scorecards-farm-bureau.md	American Farm Bureau Federation key-vote tables	doc
+docs/sources/scorecards-fcnl.md	FCNL selected congressional actions	doc
 docs/sources/scorecards-ffrf-action.md	FFRF Action Fund congressional scorecards	doc
 docs/sources/scorecards-first-focus.md	First Focus Campaign for Children federal scorecards	doc
 docs/sources/scorecards-food-policy-action-lifetime.md	Food Policy Action lifetime PDF	doc
@@ -121,6 +128,7 @@ docs/sources/scorecards-ila-details.md	ILA native member details	doc
 docs/sources/scorecards-ila.md	Institute for Legislative Analysis scorecards	doc
 docs/sources/scorecards-leadership-conference.md	The Leadership Conference on Civil and Human Rights	doc
 docs/sources/scorecards-lugar-mccourt.md	Lugar Center and Georgetown McCourt Bipartisan Index	doc
+docs/sources/scorecards-machinists.md	IAM congressional scorecards	doc
 docs/sources/scorecards-naacp.md	NAACP	doc
 docs/sources/scorecards-nam.md	National Association of Manufacturers Voting Record	doc
 docs/sources/scorecards-nasw.md	National Association of Social Workers federal scorecards	doc
@@ -151,8 +159,10 @@ docs/sources/scorecards-reproductive-freedom.md	Reproductive Freedom for All ann
 docs/sources/scorecards-sace-action.md	SACE Action Fund regional scorecards	doc
 docs/sources/scorecards-sba-profiles.md	SBA's native profile term catalog	doc
 docs/sources/scorecards-sba.md	SBA native grade catalog	doc
+docs/sources/scorecards-shriver-2013.md	Shriver Poverty Scorecard 2013	doc
 docs/sources/scorecards-smart-transportation-pdf.md	SMART Transportation Division original PDF grids	doc
 docs/sources/scorecards-smart-transportation.md	SMART Transportation Division committee assessment	doc
+docs/sources/scorecards-teamsters.md	Teamsters archived federal scorecard	doc
 docs/sources/scorecards-uaw.md	UAW's original Senate voting record	doc
 docs/sources/scorecards-us-chamber-2019.md	U.S. Chamber archived composite scorecard	doc
 docs/sources/scorecards-us-chamber-archive.md	U.S. Chamber archived native scorecards	doc
@@ -513,29 +523,38 @@ src/spicy_docs/sources/scorecards/afscme.py	AFSCME's original app data, read as 
 src/spicy_docs/sources/scorecards/aft.py	AFT's complete original 111th Congress voting record, without fabricated scores.	src
 src/spicy_docs/sources/scorecards/agc.py	AGC's complete native aggregate tables and key-vote indexes.	src
 src/spicy_docs/sources/scorecards/ajp_action.py	AJP Action's original 2026 workbook, including each published worksheet metric.	src
+src/spicy_docs/sources/scorecards/alaska_wilderness_action.py	Alaska Wilderness Action's original linked public score sheet, with unknown period.	src
+src/spicy_docs/sources/scorecards/american_bakers.py	American Bakers' named federal VoterVoice editions and native source criteria.	src
 src/spicy_docs/sources/scorecards/american_energy_alliance.py	AEA's publisher-selected DataTables API: complete Congress members and actions.	src
 src/spicy_docs/sources/scorecards/ara.py	Alliance for Retired Americans' complete 2025 congressional voting record.	src
 src/spicy_docs/sources/scorecards/arts_action.py	Arts Action Fund's 2026 federal PDF, from reviewed semantic source facts.	src
 src/spicy_docs/sources/scorecards/awi.py	AWI's complete publisher-defined Congressional Compassion Index rating tables.	src
 src/spicy_docs/sources/scorecards/awi_profile.py	AWI current member profiles, their disclosed actions and current-cohort rating history.	src
+src/spicy_docs/sources/scorecards/bipac_momentum.py	BIPAC's requested Momentum vote-catalogue observation, never an empty scorecard.	src
 src/spicy_docs/sources/scorecards/boilermakers.py	Boilermakers' named Reporter scorecards and their publisher corrections.	src
 src/spicy_docs/sources/scorecards/bread_world.py	Bread for the World's complete publisher PDF as of July 2014.	src
 src/spicy_docs/sources/scorecards/c4ip.py	C4IP's complete first-edition official report PDF and its disclosed grades/methods.	src
 src/spicy_docs/sources/scorecards/c4ip_api.py	C4IP's current interactive scorecard and complete original public JSON catalogs.	src
+src/spicy_docs/sources/scorecards/capwiz_html.py	Observed Capwiz DOM and item syntax, with explicit publisher-owned scopes.	src
 src/spicy_docs/sources/scorecards/childrens_defense.py	CDF Action's explicit 117th-Congress profiles, directory and disclosed bills.	src
 src/spicy_docs/sources/scorecards/club_for_growth.py	Complete original Club for Growth HTML ratings; PDF item details are separate.	src
 src/spicy_docs/sources/scorecards/common.py	Shared mechanics for explicit scorecard readers; publisher meaning stays in each adapter.	src
 src/spicy_docs/sources/scorecards/common_cause.py	Common Cause's named Democracy Scorecard PDFs, preserving original renditions.	src
 src/spicy_docs/sources/scorecards/communication_workers.py	CWA's explicit annual HTML lists and complete publisher key-vote grids.	src
+src/spicy_docs/sources/scorecards/congressional_quarterly.py	CQ's original 2025 presidential-support and general participation member tables.	src
+src/spicy_docs/sources/scorecards/consumer_federation.py	CFA's four publisher-reported voting records in its November 2000 newsletter.	src
 src/spicy_docs/sources/scorecards/cpac.py	CPAC's publisher-linked legacy GraphQL congressional scorecards.	src
 src/spicy_docs/sources/scorecards/cpac_current.py	CPAC's public Wix CMS congressional ratings and scoring-item catalogs.	src
 src/spicy_docs/sources/scorecards/cpac_pdf_2023.py	CPAC's complete 2023 congressional PDF from pinned reviewed semantic facts.	src
+src/spicy_docs/sources/scorecards/dav.py	Named complete national DAV Capwiz originals; regional DAV chapters are separate sources.	src
 src/spicy_docs/sources/scorecards/defenders_action.py	Defenders Action Fund's named original Conservation Report Card PDFs.	src
 src/spicy_docs/sources/scorecards/drug_policy_action.py	Drug Policy Action's named archived 2016 complete House grade list.	src
 src/spicy_docs/sources/scorecards/drum_major_2005.py	Drum Major Institute's visible 2005 original PDF, including covered-layer refusal.	src
 src/spicy_docs/sources/scorecards/drum_major_2007.py	Drum Major Institute's original 2007 percent/grade and thumbs comparison PDF.	src
 src/spicy_docs/sources/scorecards/end_citizens_united.py	End Citizens United's complete 2026 federal HTML grade lists.	src
 src/spicy_docs/sources/scorecards/environment_america.py	Environment America's named original 2009 congressional grids and source context.	src
+src/spicy_docs/sources/scorecards/farm_bureau.py	AFBF's complete archived Senate key-vote tables from its original app.	src
+src/spicy_docs/sources/scorecards/fcnl.py	FCNL's publisher-selected public action sheets, without invented aggregate ratings.	src
 src/spicy_docs/sources/scorecards/few.py	Federally Employed Women's reviewed original 117th Congress session PDFs.	src
 src/spicy_docs/sources/scorecards/ffrf_action.py	FFRF Action Fund's native public Quorum scores, item cells and chamber methods.	src
 src/spicy_docs/sources/scorecards/first_focus.py	First Focus's published federal tier cohorts and disclosed scoring entries.	src
@@ -556,9 +575,12 @@ src/spicy_docs/sources/scorecards/iava.py	IAVA Action Fund's original 2008 repor
 src/spicy_docs/sources/scorecards/ijm.py	IJM current federal scorecard API reader with source-stated grade configuration.	src
 src/spicy_docs/sources/scorecards/ila_catalogue.py	ILA's complete original federal JSON leaderboard and weighted item catalogues.	src
 src/spicy_docs/sources/scorecards/ila_details.py	ILA's complete native federal member details, distinct score forms and point cells.	src
+src/spicy_docs/sources/scorecards/ipaa_momentum.py	IPAA's named Momentum item/action snapshot; browser-computed ratings stay unqualified.	src
 src/spicy_docs/sources/scorecards/lcv.py	LCV's 2025 CSV exports, corroborated against complete HTML tables and every vote detail.	src
 src/spicy_docs/sources/scorecards/leadership_conference.py	Leadership Conference's published 118th scores and scored-vote descriptions.	src
 src/spicy_docs/sources/scorecards/lugar_mccourt.py	Lugar Center/McCourt's original embedded HTML Bipartisan Index rankings.	src
+src/spicy_docs/sources/scorecards/machinists.py	IAM's publisher-selected 2024 native API rendition; no inferred Congress.	src
+src/spicy_docs/sources/scorecards/momentum_capture.py	Anonymous capture for the observed IPAA and BIPAC tenants, using the shared HTTP bounds.	src
 src/spicy_docs/sources/scorecards/naacp.py	NAACP's qualified 115th final ratings/items rendition; action grid remains pending.	src
 src/spicy_docs/sources/scorecards/nam.py	NAM's complete named Voting Record PDFs, from reviewed original source facts.	src
 src/spicy_docs/sources/scorecards/nasw.py	National NASW's own federal VoterVoice JSON editions.	src
@@ -590,13 +612,15 @@ src/spicy_docs/sources/scorecards/public_citizen.py	Named Public Citizen archive
 src/spicy_docs/sources/scorecards/qualified_observations.py	Private retention of reviewed PDF facts, independent of their semantic schema.	src
 src/spicy_docs/sources/scorecards/quorum_public.py	Bounded public Quorum sheet inputs; publisher meaning remains in explicit readers.	src
 src/spicy_docs/sources/scorecards/radical_middle.py	Radical Middle's complete online leader reports, separate from unavailable printed grids.	src
-src/spicy_docs/sources/scorecards/rds_bt50.py	Mechanics of the public rds-bt50-scorecard plugin observed on IJM and AFP.	src
+src/spicy_docs/sources/scorecards/rds_bt50.py	Mechanics of the public rds-bt50-scorecard plugin observed on IJM, AFP and IAM.	src
 src/spicy_docs/sources/scorecards/reproductive_freedom.py	Reproductive Freedom for All's named original annual federal PDF scorecards.	src
 src/spicy_docs/sources/scorecards/sace_action.py	SACE Action Fund's original regional federal PDF scorecards.	src
 src/spicy_docs/sources/scorecards/sba.py	SBA's complete native grade catalog; profile JSON is a separate rendition.	src
 src/spicy_docs/sources/scorecards/sba_profiles.py	SBA's complete continuing profile catalog and literal native term ledgers.	src
+src/spicy_docs/sources/scorecards/shriver_2013.py	Shriver's original visible 2013 Poverty Scorecard, with native source gaps.	src
 src/spicy_docs/sources/scorecards/smart_transportation.py	SMART-TD's named committee assessment; source cohort, not a complete committee roll.	src
 src/spicy_docs/sources/scorecards/smart_transportation_2013_14.py	SMART-TD's separately qualified original House and Senate 2013–14 PDF grids.	src
+src/spicy_docs/sources/scorecards/teamsters.py	The named complete Teamsters House Capwiz rendition, with archive custody.	src
 src/spicy_docs/sources/scorecards/uaw.py	UAW's complete named 2019 Senate voting record and linked item narratives.	src
 src/spicy_docs/sources/scorecards/us_chamber.py	Original Chamber scorecard availability probe; absence never means an empty edition.	src
 src/spicy_docs/sources/scorecards/us_chamber_2019.py	Chamber's archived original 2019-named composite scorecard and literal component inputs.	src
@@ -905,6 +929,8 @@ tests/test_scorecards_afscme.py	Synthetic literal app fixtures and source snapsh
 tests/test_scorecards_aft.py	AFT's metric-free native judgments, custody, completeness and literal citations.	test
 tests/test_scorecards_agc.py	Synthetic AGC source boundaries and native aggregate/action-index semantics.	test
 tests/test_scorecards_ajp_action.py	Workbook source fidelity, full populations and refusal tests using synthetic cells.	test
+tests/test_scorecards_alaska_wilderness_action.py	Synthetic native-sheet identity, period, signed values and full-source refusals.	test
+tests/test_scorecards_american_bakers.py	Explicit Bakers source meaning and completeness over bounded synthetic inputs.	test
 tests/test_scorecards_american_energy_alliance.py	Publisher-selected POST pagination, literal observations and refusal behavior.	test
 tests/test_scorecards_ara.py	ARA preserves surname identities, source legends, and exact amendment occurrences.	test
 tests/test_scorecards_arts_action.py	Synthetic reviewed facts keep pictogram tiers and non-roll-call indicators intact.	test
@@ -919,15 +945,20 @@ tests/test_scorecards_club_for_growth.py	Original HTML roster/profile fixtures, 
 tests/test_scorecards_common.py	Synthetic checks of frozen scorecard rows and refusal boundaries; no publisher bytes.	test
 tests/test_scorecards_common_cause.py	Common Cause literal criterion semantics and complete-rendition refusal.	test
 tests/test_scorecards_communication_workers.py	CWA native list/grid syntax, source completeness and unchanged full rereads.	test
+tests/test_scorecards_congressional_quarterly.py	Synthetic CQ native-table completeness, literal cells, notes and drift boundaries.	test
+tests/test_scorecards_consumer_federation.py	Synthetic prose and members; complete source qualification stays private.	test
 tests/test_scorecards_cpac.py	Synthetic anonymous GraphQL responses; publisher bytes remain private.	test
 tests/test_scorecards_cpac_current.py	Synthetic public CMS responses; publisher bytes and visitor tokens stay private.	test
 tests/test_scorecards_cpac_pdf_2023.py	Synthetic immutable PDF facts; original publisher/model bytes stay private.	test
+tests/test_scorecards_dav.py	Synthetic complete native shapes; full national originals qualify privately.	test
 tests/test_scorecards_defenders_action.py	Fictional Defenders facts exercise native values and whole-snapshot refusals.	test
 tests/test_scorecards_drug_policy_action.py	Synthetic complete-card boundaries and literal publisher-grade semantics.	test
 tests/test_scorecards_drum_major_2005.py	DMI visible-source counts, incomplete values, source context, and refusal boundaries.	test
 tests/test_scorecards_drum_major_2007.py	DMI 2007 complete scope, percent/grade/glyph fidelity and refusal boundaries.	test
 tests/test_scorecards_end_citizens_united.py	Synthetic source-shape and completeness checks for ECU's original HTML lists.	test
 tests/test_scorecards_environment_america.py	Synthetic grids retain original symbols, duplicated districts and incomplete refusals.	test
+tests/test_scorecards_farm_bureau.py	Synthetic API fixtures check original scope, missing actions and refusals.	test
+tests/test_scorecards_fcnl.py	Synthetic FCNL source controls; complete original qualification stays private.	test
 tests/test_scorecards_few.py	FEW session source conflicts, native actions, completeness and private PDF pins.	test
 tests/test_scorecards_first_focus.py	Synthetic tier renditions exercise literal source shapes and complete-scope refusal.	test
 tests/test_scorecards_food_policy_action_lifetime.py	Lifetime-only source, unnamed rating row, native Senate zeros and refusal boundaries.	test
@@ -949,6 +980,8 @@ tests/test_scorecards_ila_catalogue.py	Native ILA periods, signed weights, thres
 tests/test_scorecards_ila_details.py	Native ILA detail forms, every point cell, complete enumeration and drift refusals.	test
 tests/test_scorecards_leadership_conference.py	Published scores and roll descriptions do not imply a public member-vote ledger.	test
 tests/test_scorecards_lugar_mccourt.py	Bounded synthetic native tables; original publisher bytes stay private.	test
+tests/test_scorecards_machinists.py	Synthetic IAM API facts; full originals remain private under hash_only.	test
+tests/test_scorecards_momentum_predry.py	Synthetic Momentum occurrences, whole-snapshot refusals and tenant-safe anonymous capture.	test
 tests/test_scorecards_naacp.py	Named rendition completeness, independent grades and scanned-source limitations.	test
 tests/test_scorecards_nam.py	Synthetic NAM facts prove literal source scope, footnotes and full-snapshot refusal.	test
 tests/test_scorecards_nasw.py	National NASW authority and literal JSON shapes, using authored synthetic data.	test
@@ -983,9 +1016,11 @@ tests/test_scorecards_reproductive_freedom.py	Source semantics and full-snapshot
 tests/test_scorecards_sace_action.py	Invented bounded facts test the source's grouping, native labels and refusal rules.	test
 tests/test_scorecards_sba.py	Literal complete SBA grade catalog, distinct from profile API term/item data.	test
 tests/test_scorecards_sba_profiles.py	Complete SBA profile queries, term periods, exclusions and literal ledgers.	test
+tests/test_scorecards_shriver_2013.py	Shriver's explicit printed cohort, glyph identity, source context and refusals.	test
 tests/test_scorecards_smart_transportation.py	Synthetic committee-assessment cells and meaningful complete-source refusals.	test
 tests/test_scorecards_smart_transportation_2013_14.py	Synthetic literal source cells and whole-rendition refusal boundaries.	test
 tests/test_scorecards_source_layouts.py	Synthetic publisher-shaped fixtures for LCV and AFL; no retained publisher bodies.	test
+tests/test_scorecards_teamsters.py	Bounded synthetic examples of the named original Teamsters Capwiz syntax.	test
 tests/test_scorecards_uaw.py	UAW admission, literal agreement cells, vacancy and source-only identifiers.	test
 tests/test_scorecards_us_chamber.py	Explicit publisher unavailability and restored-source drift always preserve prior rows.	test
 tests/test_scorecards_us_chamber_2019.py	Original composite weights, source participation gaps, contradictory symbols and complete scope.	test

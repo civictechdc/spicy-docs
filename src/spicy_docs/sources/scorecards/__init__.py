@@ -44,6 +44,8 @@ ADAPTER_PUBLISHERS = {
         "smart_transportation_2013_14": "smart_transportation",
         "drum_major_2005": "drum_major",
         "drum_major_2007": "drum_major",
+        "shriver_2013": "shriver",
+        "ipaa_momentum": "ipaa",
     }.get(name, name)
     for name in (
         "lcv",
@@ -143,6 +145,17 @@ ADAPTER_PUBLISHERS = {
         "communication_workers",
         "drum_major_2005",
         "drum_major_2007",
+        "farm_bureau",
+        "dav",
+        "machinists",
+        "shriver_2013",
+        "teamsters",
+        "consumer_federation",
+        "congressional_quarterly",
+        "american_bakers",
+        "fcnl",
+        "alaska_wilderness_action",
+        "ipaa_momentum",
     )
 }
 ADAPTERS = tuple(ADAPTER_PUBLISHERS)

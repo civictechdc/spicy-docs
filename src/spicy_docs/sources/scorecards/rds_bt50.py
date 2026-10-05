@@ -1,8 +1,10 @@
-"""Mechanics of the public rds-bt50-scorecard plugin observed on IJM and AFP.
+"""Mechanics of the public rds-bt50-scorecard plugin observed on IJM, AFP and IAM.
 
 This is not a publisher detector. Explicit adapters supply the publisher, current
 edition and original host. API literals are authoritative; browser rounding and
 calculated lifetime values are not recreated here.
+Explicit publisher settings distinguish source periods, script selectors and
+nomination citations. Defaults preserve the qualified IJM and AFP rendition.
 """
 
 from __future__ import annotations
@@ -35,6 +37,13 @@ class Publisher:
     parser_version: str
     range_grade_configuration: bool = False
     rendered_api_json: bool = False
+    congress: str | None = "119"
+    year: str | None = None
+    session_id: int = 959
+    score_set_title: str = "119th"
+    nomination_prefix: str | None = None
+    retain_native_context: bool = False
+    script_selectors: tuple[str, str] | None = None
 
     @property
     def host(self):
@@ -46,7 +55,9 @@ class Publisher:
 
     @property
     def edition(self):
-        return ScorecardEdition(self.id, str(self.native_id), self.index, self.title, congress="119", chamber="both")
+        return ScorecardEdition(
+            self.id, str(self.native_id), self.index, self.title, congress=self.congress, year=self.year, chamber="both"
+        )
 
 
 def _object(value, fields):
@@ -219,7 +230,11 @@ def _members(value, publisher):
             selected[0],
             ("sessionid", "niceTitle", "score", "vote_index", "presence_score", "possible_score", "adjustment"),
         )
-        if score["sessionid"] != 959 or score["niceTitle"] != "119th" or member["chamber"] not in {"House", "Senate"}:
+        if (
+            score["sessionid"] != publisher.session_id
+            or score["niceTitle"] != publisher.score_set_title
+            or member["chamber"] not in {"House", "Senate"}
+        ):
             raise ScorecardSourceError("Member score set does not identify current federal scope")
         if score["adjustment"] != []:
             raise ScorecardSourceError("Nonempty publisher adjustment ledger is an unsupported source shape")
@@ -289,9 +304,13 @@ def _site(context, publisher):
     index = context.read(publisher.index, stage=f"scorecards:{publisher.id}:index", hosts=(publisher.host,))
     html = soup(index)
     app = html.select_one('#scorecard-app[data-loggedin="false"]')
-    scripts = [html.select_one(f"script#rds-bt50-scorecard-{name}-js[src]") for name in ("app", "common")]
-    if app is None or any(script is None for script in scripts):
+    selectors = publisher.script_selectors or tuple(
+        f"script#rds-bt50-scorecard-{name}-js[src]" for name in ("app", "common")
+    )
+    selected = [html.select(selector) for selector in selectors]
+    if app is None or any(len(scripts) != 1 for scripts in selected):
         raise ScorecardSourceError("Publisher public scorecard application disappeared")
+    scripts = [scripts[0] for scripts in selected]
     documents = []
     for name, script in zip(("app", "common"), scripts, strict=True):
         document = context.read(
@@ -368,6 +387,19 @@ def acquire_current(edition, context, publisher):
         methodology_text=settings["info"],
         disclosure_status="API literals; browser rounding and calculated lifetime values are outside this rendition",
     )
+    if publisher.retain_native_context:
+        for name, document, path, native in (
+            ("native-catalogue-metadata", bill_source, "$.scorecards[0].scorecard", info),
+            ("native-display-configuration", style_source, "$", settings),
+        ):
+            bundle.add(
+                "scorecard_methodologies",
+                document,
+                path,
+                methodology_id=name,
+                methodology_text=json.dumps(native, ensure_ascii=False),
+                disclosure_status="Literal native API fields; no date correction or calculated score",
+            )
     if publisher.range_grade_configuration:
         bundle.add(
             "scorecard_methodologies",
@@ -381,6 +413,8 @@ def acquire_current(edition, context, publisher):
     fields = ("score", "vote_index", "presence_score", "possible_score")
     for field in fields:
         bundle.metric(member_source, field, field, path=f"$[*].score_sets[*].{field}", primary=field == primary)
+        if publisher.retain_native_context:
+            bundle.tables["scorecard_metrics"][-1]["period_text"] = publisher.score_set_title
     for offset, member, score in members:
         member_id = _id(member["id"])
         path = f"$[{offset}]"
@@ -397,6 +431,14 @@ def acquire_current(edition, context, publisher):
             district=member["sub_district"],
             party=member["party"],
             identifiers_json=json.dumps(identifiers),
+            **(
+                {
+                    "notes_text": json.dumps(member, ensure_ascii=False),
+                    "period_text": score["niceTitle"] if score is not None else None,
+                }
+                if publisher.retain_native_context
+                else {}
+            ),
         )
         for field in fields if score is not None else ():
             literal = _number(score[field])
@@ -408,6 +450,7 @@ def acquire_current(edition, context, publisher):
                 publisher_member_key=member_id,
                 value_text=literal,
                 value_number=literal,
+                **({"notes_text": json.dumps(score, ensure_ascii=False)} if publisher.retain_native_context else {}),
             )
     bill_map = {_id(b["billID"]): b for b in bills}
     known_items = {}
@@ -425,7 +468,21 @@ def acquire_current(edition, context, publisher):
         motion=None,
         chamber=None,
     ):
-        references = []
+        nomination = publisher.nomination_prefix is not None and bill["stateBillID"].startswith(
+            publisher.nomination_prefix
+        )
+        references = (
+            [
+                {
+                    "occurrence_id": "stateBillID",
+                    "citation_text": bill["stateBillID"],
+                    "kind": "nomination",
+                    "source_path": path + ".stateBillID",
+                }
+            ]
+            if nomination
+            else []
+        )
         for field, reference_kind in (("referenceUrl", "url"), ("referenceUrlText", "title")):
             literal = bill.get(field)
             if literal is not None:
@@ -439,20 +496,25 @@ def acquire_current(edition, context, publisher):
                         "source_path": path + "." + field,
                     }
                 )
+        roll = re.search(r"RC# (\d+)$", motion) if motion else None
         value = {
             "item_id": identifier,
             "publisher_item_id": _id(bill["billID"]),
             "item_kind_text": kind,
             "title": motion or bill["billName"],
-            "bill_citation_text": bill["stateBillID"],
-            "congress_text": "119",
+            "bill_citation_text": None if nomination else bill["stateBillID"],
+            "congress_text": publisher.congress,
             "chamber_text": chamber,
             "item_date_text": date,
             "references_json": json.dumps(references),
-            "roll_number_text": (
-                re.search(r"RC# (\d+)$", motion).group(1) if motion and re.search(r"RC# (\d+)$", motion) else None
-            ),
+            "roll_number_text": roll.group(1) if roll else None,
         }
+        if publisher.retain_native_context and bill.get("comments"):
+            value.update(
+                publisher_position_text=bill["comments"],
+                position_basis="explicit",
+                position_source_path=path + ".comments",
+            )
         signature = {**value, "weight": target, "weight_field": target_field}
         signature["references_json"] = [(r["kind"], r["citation_text"]) for r in references]
         if identifier in known_items:
@@ -461,7 +523,16 @@ def acquire_current(edition, context, publisher):
             return
         known_items[identifier] = signature
         bundle.add("scorecard_items", document, path, **value)
-        if kind == "bill":
+        if publisher.retain_native_context:
+            bundle.add(
+                "scorecard_methodologies",
+                document,
+                path,
+                methodology_id=key("native-item", identifier),
+                methodology_text=json.dumps(bill, ensure_ascii=False),
+                disclosure_status="Literal native item fields including conflicting source dates; not an official identity resolution",
+            )
+        if kind in {"bill", "nomination"}:
             return
         bundle.add(
             "scorecard_metric_items",
@@ -475,9 +546,14 @@ def acquire_current(edition, context, publisher):
         )
 
     for offset, bill in enumerate(bills):
-        identifier = key("bill", _id(bill["billID"]))
+        kind = (
+            "nomination"
+            if publisher.nomination_prefix and bill["stateBillID"].startswith(publisher.nomination_prefix)
+            else "bill"
+        )
+        identifier = key(kind, _id(bill["billID"]))
         path = f"$.scorecards[0].bills[{offset}]"
-        item(bill_source, path, identifier, "bill", bill)
+        item(bill_source, path, identifier, kind, bill)
         for field in ("voteRating", "sponsorRating", "cosponsorRating"):
             literal = _number(bill[field])
             bundle.add(
@@ -499,6 +575,15 @@ def acquire_current(edition, context, publisher):
         if raw["statusCode"] != 200 or raw["message"] != "Success":
             raise ScorecardSourceError("Publisher member detail did not succeed")
         bundle.use(document, "member_actions_" + member_id)
+        if publisher.retain_native_context:
+            bundle.add(
+                "scorecard_methodologies",
+                document,
+                "$",
+                methodology_id=key("native-member-detail", member_id),
+                methodology_text=json.dumps(raw, ensure_ascii=False),
+                disclosure_status="Complete native member detail fields; empty arrays are source answers only after success and unchanged reread",
+            )
         seen = set()
         for field in ("billVotes", "sponsoredBills"):
             for offset, action in enumerate(_list(raw[field])):
@@ -516,7 +601,9 @@ def acquire_current(edition, context, publisher):
                         document,
                         path,
                         identifier,
-                        "roll_call",
+                        "nomination_vote"
+                        if publisher.nomination_prefix and action["stateBillID"].startswith(publisher.nomination_prefix)
+                        else "roll_call",
                         action,
                         target=target,
                         date=date,
@@ -592,12 +679,16 @@ def acquire_current(edition, context, publisher):
             for row in rows:
                 if row["capture_id"] not in rendered:
                     continue
-                row["source_path"] = prefix + row["source_path"]
-                if row.get("position_source_path"):
-                    row["position_source_path"] = prefix + row["position_source_path"]
+                source_path = row["source_path"]
+                assert isinstance(source_path, str)
+                row["source_path"] = prefix + source_path
+                position_path = row.get("position_source_path")
+                if position_path:
+                    row["position_source_path"] = prefix + position_path
                 for field in ("references_json", "periods_json"):
-                    if row.get(field):
-                        occurrences = json.loads(row[field])
+                    native = row.get(field)
+                    if native:
+                        occurrences = json.loads(native)
                         for occurrence in occurrences:
                             occurrence["source_path"] = prefix + occurrence["source_path"]
                         row[field] = json.dumps(occurrences)
