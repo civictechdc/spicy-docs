@@ -13,7 +13,7 @@ from spicy_docs.sources.gao.native import (
     iter_gao_product_pages,
     parse_gao_product_page_response,
 )
-from spicy_docs.sources.gao.product_metadata import product_page_metadata
+from spicy_docs.sources.gao.product_metadata import GaoProductHeading, product_page_metadata, read_product_heading
 from spicy_docs.sources.zyte import ZyteHttpResponse
 
 PRODUCT = "gao-17-317"
@@ -174,3 +174,48 @@ def test_a_page_with_neither_a_topic_nor_a_readable_date_is_still_refused(old, n
     assert body.count(old) == 1
     with pytest.raises(GaoProductSourceError, match=refusal):
         qualified(body.replace(old, new))
+
+
+#: Two whole product pages as captured: a B-numbered major-rule report's and the first OGC-numbered one's.
+B_PAGE = Path(__file__).parent / "fixtures/gao_major_rule_letters/b-338665-whole.html"
+OGC_PAGE = Path(__file__).parent / "fixtures/listings/gao-major-rule-old-index/ogc-96-9.html"
+
+
+def test_a_captured_page_states_its_own_number_heading_and_day():
+    """The publication block's ``<strong>`` number, the one heading and the block's day, as GAO printed them."""
+    assert read_product_heading(B_PAGE.read_bytes(), product_id="b-338665") == GaoProductHeading(
+        "b-338665",
+        "B-338665",
+        "Department of Homeland Security: Mandatory Electronic Filing (e-Filing)",
+        "2027-08-26",
+    )
+    heading = read_product_heading(OGC_PAGE.read_bytes(), product_id="ogc-96-9")
+    assert (heading.product_number, heading.published_date) == ("OGC-96-9", "1996-04-26")
+
+
+@pytest.mark.parametrize(
+    ("product_id", "old", "new", "refusal"),
+    [
+        ("ogc-96-11", b"", b"", "canonical link is not https://www.gao.gov/products/ogc-96-11"),
+        ("ogc-96-9", b"<strong>OGC-96-9</strong>", b"<strong>OGC-96-11</strong>", "as its number"),
+        (
+            "ogc-96-9",
+            b"<strong>OGC-96-9</strong>",
+            b"<strong>OGC-96-9</strong><strong>OGC-96-9</strong>",
+            "as its number",
+        ),
+        ("ogc-96-9", b"<strong>OGC-96-9</strong>", b"OGC-96-9", "as its number"),
+        ("ogc-96-9", b'<h1 class="split-headings">', b'<h2 class="split-headings">', "exactly one nonempty heading"),
+        ("OGC-96-9", b"", b"", "bounded lowercase ASCII ids"),
+    ],
+)
+def test_a_captured_page_that_is_not_the_products_own_refuses(product_id, old, new, refusal):
+    body = OGC_PAGE.read_bytes()
+    assert not old or body.count(old) == 1
+    with pytest.raises(ValueError, match=refusal):
+        read_product_heading(body.replace(old, new) if old else body, product_id=product_id)
+
+
+def test_a_page_whose_block_states_no_day_has_none():
+    body = OGC_PAGE.read_bytes().replace(b"Apr 26, 1996", b"April 1996")
+    assert read_product_heading(body, product_id="ogc-96-9").published_date is None

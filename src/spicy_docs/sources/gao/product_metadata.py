@@ -1,4 +1,4 @@
-"""Metadata from an already-qualified GAO product page, without widening the raw profile."""
+"""What a GAO product page states of itself (heading, number, day, Full Report link), outside the raw profile."""
 
 from __future__ import annotations
 
@@ -8,7 +8,14 @@ from io import BytesIO
 from urllib.parse import urljoin, urlsplit
 from zipfile import ZipFile
 
-from spicy_docs.sources.gao.native import PUBLICATION_BLOCK_ID, parse_gao_product_page_response, publication_date
+from spicy_docs.sources.gao.listing import names_page
+from spicy_docs.sources.gao.native import (
+    PUBLICATION_BLOCK_ID,
+    gao_product_id,
+    gao_product_url,
+    parse_gao_product_page_response,
+    publication_date,
+)
 
 #: The rule a host records beside what this module read: the page heading, the publication block's date
 #: (:func:`spicy_docs.sources.gao.native.publication_date`) and the Full Report link.  ``/2`` (2026-10-03) reads the
@@ -44,17 +51,31 @@ class GaoTargetMetadata:
     published_date: str | None
 
 
+@dataclass(frozen=True, slots=True)
+class GaoProductHeading:
+    """What a product page states of itself: its number and heading as printed, and the day its block states."""
+
+    product_id: str
+    product_number: str
+    title: str
+    published_date: str | None
+
+
 class _PageMetadata(HTMLParser):
-    """Read only the product heading, its labeled publication block and its full-reports links."""
+    """Read only the page's canonical link, the product heading, its publication block and its full-reports links."""
 
     def __init__(self):
         super().__init__()
         self.in_title = False
         self.in_dates = False
+        self.in_number = False
         self.in_reports = False
         self.in_label = False
+        self.canonicals: list[str] = []
         self.titles: list[list[str]] = []
         self.dates: list[str] = []
+        #: The publication block's ``<strong>`` elements: the product number, once.
+        self.numbers: list[list[str]] = []
         #: ``[href, label parts]`` for each link in the full-reports group, in page order.
         self.report_links: list[tuple[str, list[str]]] = []
         self._link: tuple[str, list[str]] | None = None
@@ -62,11 +83,16 @@ class _PageMetadata(HTMLParser):
     def handle_starttag(self, tag, attrs):
         attributes = dict(attrs)
         classes = (attributes.get("class") or "").split()
+        if tag == "link" and (attributes.get("rel") or "").casefold() == "canonical":
+            self.canonicals.append(attributes.get("href") or "")
         if tag == "h1":
             self.in_title = True
             self.titles.append([])
         if tag == "section" and attributes.get("id") == PUBLICATION_BLOCK_ID:
             self.in_dates = True
+        if self.in_dates and tag == "strong":
+            self.in_number = True
+            self.numbers.append([])
         if tag == "section" and "full-reports-group" in classes:
             self.in_reports = True
         if self.in_reports and tag == "a" and attributes.get("href"):
@@ -78,8 +104,10 @@ class _PageMetadata(HTMLParser):
     def handle_endtag(self, tag):
         if tag == "h1":
             self.in_title = False
+        if tag == "strong":
+            self.in_number = False
         if tag == "section":
-            self.in_dates = False
+            self.in_dates = self.in_number = False
             self.in_reports = False
         if tag == "div":
             self.in_label = False
@@ -91,6 +119,8 @@ class _PageMetadata(HTMLParser):
             self.titles[-1].append(data)
         if self.in_dates:
             self.dates.append(data)
+        if self.in_number:
+            self.numbers[-1].append(data)
         if self.in_label and self._link is not None:
             self._link[1].append(data)
 
@@ -107,11 +137,32 @@ def product_page_metadata(raw: bytes, product_id: str) -> GaoTargetMetadata:
     with ZipFile(BytesIO(raw)) as archive:
         body = archive.read("product.html")
     fields = _read_page(body)
-    if len(fields.titles) != 1 or not (title := " ".join("".join(fields.titles[0]).split())):
-        raise ValueError("GAO product page must state exactly one nonempty heading")
+    title = _heading(fields)
     day = publication_date("".join(fields.dates), product_id)
     product_url = parsed["results"][0]["canonicalUrl"]
     return GaoTargetMetadata(product_id, title, product_url, REPORT_FILE_ROOT + _full_report(fields, product_url), day)
+
+
+def read_product_heading(body: bytes, *, product_id: str) -> GaoProductHeading:
+    """The number, heading and day a product page's own HTML states, once the page is shown to be the product's.
+
+    For a page captured outside a release's evidence ZIP (``major_rule_old_index`` reads each early report's so). The
+    page's canonical link must be the product's page, and its publication block must state one number, in
+    ``<strong>``, that names the page as a listing's number names its link (``listing.names_page``): all 2,175
+    major-rule report pages captured on 2026-10-04 print the block so, the number then the day. The heading is the
+    page's one ``<h1>``, which on every one of those pages is the title GAO's listing prints for it. The day is
+    ``native.publication_date``'s, None where the block states none.
+    """
+    product_id = gao_product_id(product_id)
+    fields = _read_page(body)
+    if fields.canonicals != [gao_product_url(product_id)]:
+        raise ValueError(f"GAO product page's canonical link is not {gao_product_url(product_id)}")
+    numbers = [" ".join("".join(parts).split()) for parts in fields.numbers]
+    if len(numbers) != 1 or not names_page(product_id, numbers[0], exact=not numbers[0].startswith("B-")):
+        raise ValueError(f"GAO product page {product_id} states {numbers} as its number")
+    return GaoProductHeading(
+        product_id, numbers[0], _heading(fields), publication_date("".join(fields.dates), product_id)
+    )
 
 
 def full_report_path(body: bytes, product_url: str) -> str:
@@ -121,6 +172,12 @@ def full_report_path(body: bytes, product_url: str) -> str:
     from it (``major_rule_letters.read_pdf_letter``). Refuses a page linking none, or two different files.
     """
     return _full_report(_read_page(body), product_url)
+
+
+def _heading(fields: _PageMetadata) -> str:
+    if len(fields.titles) != 1 or not (title := " ".join("".join(fields.titles[0]).split())):
+        raise ValueError("GAO product page must state exactly one nonempty heading")
+    return title
 
 
 def _read_page(body: bytes) -> _PageMetadata:

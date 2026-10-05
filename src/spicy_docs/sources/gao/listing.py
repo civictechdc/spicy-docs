@@ -2,7 +2,9 @@
 
 Two GAO listings are read page by page: the Month in Review and Annual Index (``month_in_review.py``) and the
 Congressional Review Act's Reports on Major Rules (``major_rule_reports.py``). Each defines its scope, its page
-parser and its entries; this module owns the rest. ``www.gao.gov`` asks every agent for a 420-second
+parser and its entries; this module owns the rest. The old index of the 1996-2000 major-rule reports
+(``major_rule_old_index.py``) walks through it too, its index and each report's page a scope of one page.
+``www.gao.gov`` asks every agent for a 420-second
 ``Crawl-delay`` in ``robots.txt``, so the walk's default is one worker, one request every 420 seconds, under a hard
 Zyte budget, resuming from its own receipts. The owner's rulings on access are in ``docs/decisions.md``.
 
