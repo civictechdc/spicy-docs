@@ -686,6 +686,16 @@ def test_a_pdf_twin_resolves_through_both_halves_of_its_reference() -> None:
 
 
 @needs_engine
+def test_a_printing_whose_source_is_outside_the_contract_stops_the_build() -> None:
+    """Not one refused row: a source the contract does not name is the caller's to decide, so the build raises rather
+    than publish the family with that printing written under it, or short of it."""
+    pair = captured_pair_capture()
+    odd = replace(pair.versions[1], source="scanned-fax")
+    with pytest.raises(ValueError, match="must state its source"):
+        family(replace(pair, versions=(pair.versions[0], odd)))
+
+
+@needs_engine
 def test_financial_rows_appear_only_when_the_caller_asks_for_the_pairing() -> None:
     """financial_changes stays empty unless pair_amounts is requested, then each word_alignment row sits under a
     section_diff_items row from the same pass.

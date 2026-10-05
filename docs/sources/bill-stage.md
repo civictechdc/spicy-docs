@@ -259,7 +259,8 @@ the actions' reading unchanged.
 Every row must state its `source`, and it must be one of those four, the
 column's whole vocabulary (`BILL_VERSION_SOURCES`, declared beside the
 `bill_versions` contract). A row that states none, or any other value, raises
-`ValueError`: it is never read as listed, and never as unlisted. A host that
+`ValueError`: it is never read as listed, and never as unlisted, and
+`shape_bill_version` refuses to write one. A host that
 stores the rows in another shape passes each with the source it was written
 with:
 

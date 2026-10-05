@@ -30,12 +30,29 @@ from spicy_docs.schemas.tables import bill_id as bill_key
 #: Every value ``bill_versions.source`` takes, declared once, in the two kinds a reader tells apart. A printing the
 #: bill's BILLSTATUS document lists is ``congress`` (no body read yet) or ``govinfo`` (its body read from GovInfo); a
 #: PDF twin (``govinfo-pdf``) and an ``upload`` are rows the list does not name (``congress_bills.version_count``
-#: counts the listed). The ``source`` description below names exactly these (a test binds the two), and a reader
-#: refuses a value outside them rather than read it as either kind: a fifth value is a decision to make, and a host's
-#: key passed as a source (spicy-regs' native ``printing_id``, a digest of the bill, version code and source) is none.
+#: counts the listed). The ``source`` description below names exactly these (a test binds the two), and the writer
+#: and every reader refuse a value outside them (``bill_version_source``) rather than write it or read it as either
+#: kind: a fifth value is a decision to make, and a host's key passed as a source (spicy-regs' native
+#: ``printing_id``, a digest of the bill, version code and source) is none.
 LISTED_VERSION_SOURCES = frozenset({"congress", "govinfo"})
 UNLISTED_VERSION_SOURCES = frozenset({"govinfo-pdf", "upload"})
 BILL_VERSION_SOURCES = LISTED_VERSION_SOURCES | UNLISTED_VERSION_SOURCES
+
+
+def bill_version_source(source: object) -> str:
+    """``source`` where it is one of the contract's four values; any other, or none, raises ``ValueError``.
+
+    The one refusal, where a row is written (``shape_bill_version``) and where one is read
+    (``bill_stage.listed_enrolled_text``). A plain ``ValueError`` and no ``TableContractError``: the family build files
+    that as one refused row and goes on, and a source the contract does not name is the caller's to decide.
+    """
+    if not isinstance(source, str) or source not in BILL_VERSION_SOURCES:
+        raise ValueError(
+            f"A bill_versions row must state its source ({', '.join(sorted(BILL_VERSION_SOURCES))}), not {source!r}: "
+            "without it a PDF twin or an upload cannot be told from a text the BILLSTATUS list names"
+        )
+    return source
+
 
 BILL_VERSIONS = table_contract(
     "bill_versions",
@@ -181,7 +198,9 @@ def shape_bill_version(
     ``capture`` is an ``interpretation.bill_family.BillVersionCapture``, read by
     attribute so this module stays a leaf.  ``kind_label`` and ``kind_warning``
     come from ``interpretation.version_kind``'s own label tables and are passed
-    in for the same reason.
+    in for the same reason.  A capture whose ``source`` is not one of
+    ``BILL_VERSION_SOURCES`` is refused (``bill_version_source``): the column
+    takes those four values, and this is where a fifth would enter.
     """
     version = capture.version
     body = capture.body
@@ -190,7 +209,7 @@ def shape_bill_version(
     return {
         "bill_id": bill_key(identity),
         "version_code": text(capture.version_code),
-        "source": text(capture.source),
+        "source": bill_version_source(capture.source),
         "label": text(version.type),
         "version_date": text(version.date),
         "package_id": text(capture.package_id),
@@ -266,6 +285,7 @@ __all__ = [
     "BILL_VERSION_SOURCES",
     "LISTED_VERSION_SOURCES",
     "UNLISTED_VERSION_SOURCES",
+    "bill_version_source",
     "shape_bill_section",
     "shape_bill_version",
 ]

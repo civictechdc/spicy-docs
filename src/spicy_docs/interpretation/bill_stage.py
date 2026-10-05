@@ -31,7 +31,7 @@ from dataclasses import dataclass, replace
 from types import MappingProxyType
 from typing import NamedTuple
 
-from spicy_docs.schemas.bill_version_tables import BILL_VERSION_SOURCES, UNLISTED_VERSION_SOURCES
+from spicy_docs.schemas.bill_version_tables import UNLISTED_VERSION_SOURCES, bill_version_source
 from spicy_docs.sources.congress.bill_versions import ENROLLED_SLUGS, version_slug
 
 DEFAULT_STAGE = "introduced"
@@ -624,13 +624,8 @@ def listed_enrolled_text(text_versions: Iterable[object]) -> object | None:
         source = _field(version, "source")
         # A ``BillTextVersion`` states no source and is the list itself; a published row is not, unless its source
         # says so.
-        if (source is not None or isinstance(version, Mapping)) and source not in BILL_VERSION_SOURCES:
-            raise ValueError(
-                f"A published bill_versions row must state its source ({', '.join(sorted(BILL_VERSION_SOURCES))}), "
-                f"not {source!r}: without it a PDF twin or an upload cannot be told from a text the BILLSTATUS "
-                "list names"
-            )
-        if source in UNLISTED_VERSION_SOURCES:
+        stated = source is not None or isinstance(version, Mapping)
+        if stated and bill_version_source(source) in UNLISTED_VERSION_SOURCES:
             continue
         kind = _field(version, "type", "label")
         if isinstance(kind, str) and kind and version_slug(kind) in ENROLLED_SLUGS:

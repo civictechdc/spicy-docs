@@ -5023,7 +5023,9 @@ from stored rows passes the bill's published `bill_versions` rows (`label` and `
 owns the test: an enrolled type, and on a row a `source` of `congress` or `govinfo`, the two the BILLSTATUS list
 names; `govinfo-pdf` and `upload` are rows it does not name. Those four are every value the column takes,
 declared once beside its contract (`schemas.bill_version_tables.BILL_VERSION_SOURCES`, bound to the contract text
-by a test), and a row that states none, or any other value, is refused with `ValueError`. This entry first said
+by a test), and a row that states none, or any other value, is refused with one `ValueError`
+(`bill_version_source`) at the writer and at the readers: `shape_bill_version` does not write it, so a fifth
+value stops where it enters, and `listed_enrolled_text` does not read it. This entry first said
 that spicy-regs' native schema spells `source` as `printing_id`. It does not: the native layout has no `source`
 column, and `printing_id` is `printing:` and a digest of the bill, the version code and the source, the row's key.
 A host recovers a row's source by matching that key against each source's, never by renaming the column. Renamed,
