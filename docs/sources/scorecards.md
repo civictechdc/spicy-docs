@@ -83,6 +83,12 @@ shared PDF validation and private observations. Both adapter names keep the
 `smart_transportation` publisher identity; the historical UTU census lead
 remains a separate identity question.
 
+The [Consumer Federation of America newsletter reader](scorecards-consumer-federation.md)
+accepts the complete four-senator lifetime-rating cohort explicitly reported in
+the November 2000 article. It retains the entire article context and literal
+word-valued ratings. Current offerings and all-member scorecards remain
+separate discovery work.
+
 | Adapter | Explicit source layout | Completeness witness and remaining limits |
 | --- | --- | --- |
 | `lcv` | 2025 HTML and CSV | Both chamber catalogs match between HTML and CSV; every listed item HTML and CSV has identical source member URLs and literal result codes. CSV score strings remain authoritative (`0`, `na`, or blank); HTML `0%` and `N/A` are corroboration. The item CSV's `Year` remains literal in `item_date_text`; its `Congress` label supplies chamber, not Congress number. Annual/lifetime calculation paragraphs retain partial methodology scope. |
