@@ -101,6 +101,7 @@ docs/sources/scorecards-cpac.md	CPAC legacy congressional scorecards	doc
 docs/sources/scorecards-defenders-action.md	Defenders of Wildlife Action Fund	doc
 docs/sources/scorecards-drug-policy-action.md	Drug Policy Action archived House grades	doc
 docs/sources/scorecards-drum-major-2005.md	Drum Major Institute's original 2005 scorecard	doc
+docs/sources/scorecards-drum-major-2007.md	Drum Major Institute: original 2007 scorecard	doc
 docs/sources/scorecards-environment-america.md	Environment America original congressional scorecard	doc
 docs/sources/scorecards-ffrf-action.md	FFRF Action Fund congressional scorecards	doc
 docs/sources/scorecards-first-focus.md	First Focus Campaign for Children federal scorecards	doc
@@ -531,6 +532,7 @@ src/spicy_docs/sources/scorecards/cpac_pdf_2023.py	CPAC's complete 2023 congress
 src/spicy_docs/sources/scorecards/defenders_action.py	Defenders Action Fund's named original Conservation Report Card PDFs.	src
 src/spicy_docs/sources/scorecards/drug_policy_action.py	Drug Policy Action's named archived 2016 complete House grade list.	src
 src/spicy_docs/sources/scorecards/drum_major_2005.py	Drum Major Institute's visible 2005 original PDF, including covered-layer refusal.	src
+src/spicy_docs/sources/scorecards/drum_major_2007.py	Drum Major Institute's original 2007 percent/grade and thumbs comparison PDF.	src
 src/spicy_docs/sources/scorecards/end_citizens_united.py	End Citizens United's complete 2026 federal HTML grade lists.	src
 src/spicy_docs/sources/scorecards/environment_america.py	Environment America's named original 2009 congressional grids and source context.	src
 src/spicy_docs/sources/scorecards/few.py	Federally Employed Women's reviewed original 117th Congress session PDFs.	src
@@ -921,6 +923,7 @@ tests/test_scorecards_cpac_pdf_2023.py	Synthetic immutable PDF facts; original p
 tests/test_scorecards_defenders_action.py	Fictional Defenders facts exercise native values and whole-snapshot refusals.	test
 tests/test_scorecards_drug_policy_action.py	Synthetic complete-card boundaries and literal publisher-grade semantics.	test
 tests/test_scorecards_drum_major_2005.py	DMI visible-source counts, incomplete values, source context, and refusal boundaries.	test
+tests/test_scorecards_drum_major_2007.py	DMI 2007 complete scope, percent/grade/glyph fidelity and refusal boundaries.	test
 tests/test_scorecards_end_citizens_united.py	Synthetic source-shape and completeness checks for ECU's original HTML lists.	test
 tests/test_scorecards_environment_america.py	Synthetic grids retain original symbols, duplicated districts and incomplete refusals.	test
 tests/test_scorecards_few.py	FEW session source conflicts, native actions, completeness and private PDF pins.	test

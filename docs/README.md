@@ -116,6 +116,7 @@
 - [C4IP scorecards](sources/scorecards-c4ip.md): current public JSON and the historical report's reviewed semantic observations.
 - [AFSCME scorecards](sources/scorecards-afscme.md): complete embedded member arrays and scoring definitions.
 - [Drum Major Institute 2005](sources/scorecards-drum-major-2005.md): the complete visible original member grid, separate SCORE/GRADE values and located source explanations.
+- [Drum Major Institute 2007](sources/scorecards-drum-major-2007.md): original percent/grade cells, publisher thumbs, issue labels and complete source context.
 - [AFT voting record](sources/scorecards-aft.md): the original congressional member-result grids, with literal judgments and no fabricated aggregate ratings.
 - [AGC native scorecard tables](sources/scorecards-agc.md): complete unfiltered aggregate ratings and key-vote indexes, with source district conflicts and distinct actions preserved.
 - [American Energy Alliance scorecards](sources/scorecards-american-energy-alliance.md): original DataTables JSON, member actions and component weights.
