@@ -3,6 +3,7 @@
 import json
 
 import pytest
+from bs4 import BeautifulSoup
 
 from spicy_docs.sources.scorecards import nra_pvf as reader
 from spicy_docs.sources.scorecards.common import ScorecardContext, ScorecardSourceError
@@ -167,6 +168,38 @@ def test_source_layout_and_scope_drift_refuses(before, after):
 def test_reread_member_loss_refuses_complete_update():
     ctx, _ = context(reread=page().replace(candidate("Other Representative", "AQ").encode(), b""))
     with pytest.raises(ScorecardSourceError, match="changed during acquisition"):
+        reader.acquire_scorecard(EDITION, ctx)
+
+
+@pytest.mark.parametrize("destination", [".election-group", "#General", "body"])
+def test_unassigned_source_incumbent_refuses_instead_of_silently_omitting_row(destination):
+    original = BeautifulSoup(page(), "html.parser")
+    moved = original.select(".print-candidate")[1].extract()
+    original.select_one(destination).append(moved)
+    ctx, _ = context(str(original).encode())
+    with pytest.raises(ScorecardSourceError, match="do not partition completely"):
+        reader.acquire_scorecard(EDITION, ctx)
+
+
+def test_hidden_template_comment_never_changes_visible_name_or_source_identity():
+    first, _ = context()
+    commented = page().replace(
+        b"</span>Literal Representative", b"</span><!--hidden template annotation-->Literal Representative"
+    )
+    second, _ = context(commented)
+    a = reader.acquire_scorecard(EDITION, first)
+    b = reader.acquire_scorecard(EDITION, second)
+    assert [(r["member_name"], r["publisher_member_key"]) for r in a.tables["scorecard_members"]] == [
+        (r["member_name"], r["publisher_member_key"]) for r in b.tables["scorecard_members"]
+    ]
+
+
+def test_orphan_in_excluded_election_refuses_instead_of_corrupting_exclusion_count():
+    original = BeautifulSoup(page(special=True), "html.parser")
+    election = original.select_one("#Special_General")
+    election.append(election.select_one(".print-candidate").extract())
+    ctx, _ = context(str(original).encode())
+    with pytest.raises(ScorecardSourceError, match="do not partition completely"):
         reader.acquire_scorecard(EDITION, ctx)
 
 

@@ -15,7 +15,7 @@ from spicy_docs.sources.scorecards.common import (
     soup,
 )
 
-parser_version = "nra-pvf-public-election-federal-incumbents/1"
+parser_version = "nra-pvf-public-election-federal-incumbents/2"
 INDEX = "https://www.nrapvf.org/Umbraco/api/PublicGradesApi/GetCurrentStates"
 HOSTS = ("www.nrapvf.org",)
 FEDERAL = {"US-House": "US House", "U-S-House": "U.S House", "US-Senate": "US Senate"}
@@ -77,10 +77,19 @@ def _one(node, selector):
     return found[0]
 
 
+def _partition(parent, containers, label):
+    expected = [id(n) for n in parent.select(".print-candidate")]
+    assigned = [id(n) for child in containers for n in child.select(".print-candidate")]
+    if sorted(expected) != sorted(assigned):
+        raise ScorecardSourceError("NRA-PVF candidate contexts do not partition completely by " + label)
+
+
 def _page(document, selected):
     if not document.body.rstrip().lower().endswith(b"</html>"):
         raise ScorecardSourceError("NRA-PVF state page does not reach the original HTML document end")
     html = soup(document)
+    from bs4 import NavigableString
+
     state_vars = re.findall(r"var archiveCurrentState = '([^']*)';", document.body.decode("utf-8"))
     header = _one(html, "h1").get_text("", strip=True)
     # North Carolina's acquired heading is &nbsp;; its native script still states the state.
@@ -97,6 +106,16 @@ def _page(document, selected):
         or selected["election"] not in {code for code, _ in navigation}
     ):
         raise ScorecardSourceError("NRA-PVF election navigation changed or exposes an unreviewed election type")
+    elections = [_one(container, "#" + code) for code, _ in navigation]
+    _partition(html, elections, "advertised election")
+    for advertised in elections:
+        advertised_groups = advertised.select(".election-group")
+        _partition(advertised, advertised_groups, "advertised election group")
+        for group in advertised_groups:
+            advertised_scopes = group.select(".election-scope-container")
+            _partition(group, advertised_scopes, "office scope")
+            for scope in advertised_scopes:
+                _partition(scope, scope.select(".election-position-container"), "election position")
     election = _one(container, "#" + selected["election"])
     marker = _one(html, ".incumbent_description").get_text("", strip=True)
     if marker != "*=Incumbent":
@@ -151,9 +170,7 @@ def _page(document, selected):
             if not federal and re.search(r"\b(?:US|U[. -]S)\b", scope_text, re.IGNORECASE):
                 raise ScorecardSourceError("NRA-PVF acquired an unreviewed federal office label")
             offices = scope.select(".election-position-container")
-            if not offices or len(scope.select(".print-candidate")) != sum(
-                len(n.select(".print-candidate")) for n in offices
-            ):
+            if not offices:
                 raise ScorecardSourceError("NRA-PVF candidate position boundary is incomplete")
             for office in offices:
                 office_text = _one(office, ".election-location").get_text(" ", strip=True)
@@ -170,7 +187,7 @@ def _page(document, selected):
                     grade = _one(candidate, ".candidate-grade").get_text("", strip=True)
                     name_node = _one(candidate, ".candidate-name")
                     star = _one(name_node, ".asterisk").get_text("", strip=True)
-                    name = "".join(str(n) for n in name_node.contents if getattr(n, "name", None) is None).strip()
+                    name = "".join(str(n) for n in name_node.contents if type(n) is NavigableString).strip()
                     role_text = _one(candidate, ".candidate-incumbent").get_text("", strip=True)
                     role = ROLE.fullmatch(role_text)
                     if (
