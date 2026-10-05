@@ -1,0 +1,286 @@
+{
+  "schema_version": "global-solutions-published-grade-and-item-facts/1",
+  "source_sha256": "fixture-replaced-pin",
+  "page_count": 6,
+  "title_text": "CONGRESSIONAL Report Card 2010",
+  "year_text": "2010",
+  "members": [
+    {
+      "page": 2,
+      "source_ordinal": 1,
+      "chamber_text": "Senate",
+      "state_text": "Synthetic State",
+      "district_text": null,
+      "member_name_text": "Native Independent",
+      "party_text": "I",
+      "grade_text": "I",
+      "extra_credit_marker_present": false
+    },
+    {
+      "page": 2,
+      "source_ordinal": 2,
+      "chamber_text": "House",
+      "state_text": "Example State",
+      "district_text": "01",
+      "member_name_text": "Native Alpha*",
+      "party_text": "R",
+      "grade_text": "D-",
+      "extra_credit_marker_present": true
+    },
+    {
+      "page": 3,
+      "source_ordinal": 1,
+      "chamber_text": "House",
+      "state_text": "Example State",
+      "district_text": "02",
+      "member_name_text": "Native Speaker",
+      "party_text": "D",
+      "grade_text": "S",
+      "extra_credit_marker_present": false
+    }
+  ],
+  "items": [
+    {
+      "chamber_text": "Senate",
+      "page": 4,
+      "publisher_item_id": "1.",
+      "title_text": "Fictional Senate action 1; W=3.",
+      "authored_paragraph_text": "1. Fictional full source explanation. Supporters voted FOR. W=3.",
+      "congress_text": "110",
+      "roll_number_text": "9901",
+      "bill_citation_text": "S. Con.Res. 9970",
+      "amendment_citation_text": "S.A. 99425",
+      "weight_text": "3",
+      "publisher_position_text": "FOR",
+      "preferred_statement_text": "Supporters voted FOR.",
+      "references": [
+        {
+          "occurrence_id": "roll_call-1",
+          "kind": "roll_call",
+          "citation_text": "[RC#110-9901]",
+          "source_path": "pdf:page=4;item=1;native-citation=roll_call-1",
+          "chamber_text": "Senate",
+          "congress_text": "110",
+          "roll_number_text": "9901"
+        },
+        {
+          "occurrence_id": "bill-1",
+          "kind": "bill",
+          "citation_text": "S. Con.Res. 9970",
+          "source_path": "pdf:page=4;item=1;native-citation=bill-1",
+          "chamber_text": "Senate",
+          "congress_text": "110",
+          "bill_citation_text": "S. Con.Res. 9970"
+        },
+        {
+          "occurrence_id": "amendment-1",
+          "kind": "amendment",
+          "citation_text": "S.A. 99425",
+          "source_path": "pdf:page=4;item=1;native-citation=amendment-1",
+          "chamber_text": "Senate",
+          "congress_text": "110",
+          "amendment_citation_text": "S.A. 99425"
+        }
+      ],
+      "source_path": "pdf:page=4;item=1"
+    },
+    {
+      "chamber_text": "House",
+      "page": 5,
+      "publisher_item_id": "1.",
+      "title_text": "Fictional House action 1; W=1.",
+      "authored_paragraph_text": "1. Fictional full source explanation. Supporters voted AGAINST. W=1.",
+      "congress_text": "110",
+      "roll_number_text": "9901",
+      "bill_citation_text": "H.Res. 9906",
+      "amendment_citation_text": null,
+      "weight_text": "1",
+      "publisher_position_text": "AGAINST",
+      "preferred_statement_text": "Supporters voted AGAINST.",
+      "references": [
+        {
+          "occurrence_id": "roll_call-1",
+          "kind": "roll_call",
+          "citation_text": "[RC#110-9901]",
+          "source_path": "pdf:page=5;item=1;native-citation=roll_call-1",
+          "chamber_text": "House",
+          "congress_text": "110",
+          "roll_number_text": "9901"
+        },
+        {
+          "occurrence_id": "bill-1",
+          "kind": "bill",
+          "citation_text": "H.Res. 9906",
+          "source_path": "pdf:page=5;item=1;native-citation=bill-1",
+          "chamber_text": "House",
+          "congress_text": "110",
+          "bill_citation_text": "H.Res. 9906"
+        }
+      ],
+      "source_path": "pdf:page=5;item=1"
+    },
+    {
+      "chamber_text": "House",
+      "page": 5,
+      "publisher_item_id": "2.",
+      "title_text": "Fictional House action 2; W=2.",
+      "authored_paragraph_text": "2. Fictional full source explanation. Supporters voted FOR. W=2.",
+      "congress_text": "110",
+      "roll_number_text": "9901",
+      "bill_citation_text": null,
+      "amendment_citation_text": null,
+      "weight_text": "2",
+      "publisher_position_text": "FOR",
+      "preferred_statement_text": "Supporters voted FOR.",
+      "references": [
+        {
+          "occurrence_id": "roll_call-1",
+          "kind": "roll_call",
+          "citation_text": "[RC#110-9901]",
+          "source_path": "pdf:page=5;item=2;native-citation=roll_call-1",
+          "chamber_text": "House",
+          "congress_text": "110",
+          "roll_number_text": "9901"
+        },
+        {
+          "occurrence_id": "bill-1",
+          "kind": "bill",
+          "citation_text": "H.R. 9901",
+          "source_path": "pdf:page=5;item=2;native-citation=bill-1",
+          "chamber_text": "House",
+          "congress_text": "110",
+          "bill_citation_text": "H.R. 9901"
+        },
+        {
+          "occurrence_id": "bill-2",
+          "kind": "bill",
+          "citation_text": "H.Res. 9902",
+          "source_path": "pdf:page=5;item=2;native-citation=bill-2",
+          "chamber_text": "House",
+          "congress_text": "110",
+          "bill_citation_text": "H.Res. 9902"
+        }
+      ],
+      "source_path": "pdf:page=5;item=2"
+    }
+  ],
+  "contexts": [
+    {
+      "context_id": "senate-item-page-footer",
+      "page": 4,
+      "text": "Fictional bounded source context: senate-item-page-footer",
+      "source_path": "pdf:page=4;synthetic-context=senate-item-page-footer"
+    },
+    {
+      "context_id": "senate-key-period-and-weight-key",
+      "page": 4,
+      "text": "Fictional bounded source context: senate-key-period-and-weight-key",
+      "source_path": "pdf:page=4;synthetic-context=senate-key-period-and-weight-key"
+    },
+    {
+      "context_id": "house-item-page-footer",
+      "page": 5,
+      "text": "Fictional bounded source context: house-item-page-footer",
+      "source_path": "pdf:page=5;synthetic-context=house-item-page-footer"
+    },
+    {
+      "context_id": "house-key-period-and-weight-key",
+      "page": 5,
+      "text": "Fictional bounded source context: house-key-period-and-weight-key",
+      "source_path": "pdf:page=5;synthetic-context=house-key-period-and-weight-key"
+    },
+    {
+      "context_id": "extra-credit",
+      "page": 6,
+      "text": "Fictional bounded source context: extra-credit",
+      "source_path": "pdf:page=6;synthetic-context=extra-credit"
+    },
+    {
+      "context_id": "weighted-methodology-left",
+      "page": 6,
+      "text": "Fictional PDF methodology: Each of the 3 votes has a disclosed source weight.",
+      "source_path": "pdf:page=6;synthetic-context=weighted-methodology-left"
+    },
+    {
+      "context_id": "weighted-methodology-continuation",
+      "page": 6,
+      "text": "Fictional continuation: grades are adjusted by the printed extra-credit policy.",
+      "source_path": "pdf:page=6;synthetic-context=weighted-methodology-continuation"
+    },
+    {
+      "context_id": "newly-elected-members",
+      "page": 6,
+      "text": "Fictional bounded source context: newly-elected-members",
+      "source_path": "pdf:page=6;synthetic-context=newly-elected-members"
+    },
+    {
+      "context_id": "grade-parameters",
+      "page": 6,
+      "text": "Fictional published letter-grade boundaries; no numeric conversion.",
+      "source_path": "pdf:page=6;synthetic-context=grade-parameters"
+    },
+    {
+      "context_id": "extra-credit-leadership",
+      "page": 6,
+      "text": "Fictional bounded source context: extra-credit-leadership",
+      "source_path": "pdf:page=6;synthetic-context=extra-credit-leadership"
+    },
+    {
+      "context_id": "historical-2008-kennedy-memorial-context",
+      "page": 6,
+      "text": "Fictional bounded source context: historical-2008-kennedy-memorial-context",
+      "source_path": "pdf:page=6;synthetic-context=historical-2008-kennedy-memorial-context"
+    },
+    {
+      "context_id": "2010-legislator-award-context",
+      "page": 6,
+      "text": "Fictional bounded source context: 2010-legislator-award-context",
+      "source_path": "pdf:page=6;synthetic-context=2010-legislator-award-context"
+    },
+    {
+      "context_id": "publisher-about-us",
+      "page": 6,
+      "text": "Fictional bounded source context: publisher-about-us",
+      "source_path": "pdf:page=6;synthetic-context=publisher-about-us"
+    },
+    {
+      "context_id": "publisher-contact",
+      "page": 6,
+      "text": "Fictional bounded source context: publisher-contact",
+      "source_path": "pdf:page=6;synthetic-context=publisher-contact"
+    },
+    {
+      "context_id": "grade-page-2-footer",
+      "page": 2,
+      "text": "Fictional bounded source context: grade-page-2-footer",
+      "source_path": "pdf:page=2;synthetic-context=grade-page-2-footer"
+    },
+    {
+      "context_id": "grade-page-3-footer",
+      "page": 3,
+      "text": "Fictional bounded source context: grade-page-3-footer",
+      "source_path": "pdf:page=3;synthetic-context=grade-page-3-footer"
+    },
+    {
+      "context_id": "cover",
+      "page": 1,
+      "text": "Fictional bounded source context: cover",
+      "source_path": "pdf:page=1;synthetic-context=cover"
+    }
+  ],
+  "legend": [
+    {
+      "label_text": "I",
+      "meaning_text": "Fictional insufficient information"
+    },
+    {
+      "label_text": "CGS logo symbol",
+      "meaning_text": "Fictional extra credit marker"
+    }
+  ],
+  "member_footnotes": [
+    "* Fictional Native Alpha received double extra credit for a disclosed leadership role."
+  ],
+  "legend_native_text": "I Fictional insufficient information; graphic means Fictional Extra Credit",
+  "member_footnote_native_text": "* Fictional Native Alpha received double extra credit for a disclosed leadership role."
+}
