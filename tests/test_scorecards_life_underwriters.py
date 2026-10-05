@@ -30,6 +30,7 @@ def acquire(
     empty=False,
     resolved=None,
     selected=None,
+    charset=None,
 ):
     captures, seen = [], {}
 
@@ -37,9 +38,15 @@ def acquire(
         role = next(role for role, spec in reader.SOURCES.items() if spec[0] == url)
         seen[role] = seen.get(role, 0) + 1
         html = BeautifulSoup((FIXTURES / (role + ".html")).read_bytes(), "html.parser")
+        if charset:
+            html.head.append(
+                html.new_tag("meta", attrs={"http-equiv": "Content-Type", "content": "text/html; charset=" + charset})
+            )
         if operation and role == target and (not reread_only or seen[role] == 2):
             operation(html)
-        body = str(html).encode()
+        body = (
+            html.decode(eventual_encoding=None).encode("ascii", "xmlcharrefreplace") if charset else str(html).encode()
+        )
         return CapturedBodyResponse(
             url,
             resolved or reader.SOURCES[role][1],
@@ -218,6 +225,31 @@ def test_nonvisible_comments_do_not_change_source_fields():
         operation=lambda h: h.select_one('table[width="471"] li').insert(0, Comment("Nonvisible")), reread_only=True
     )
     assert len(tables["scorecard_members"]) == 4
+
+
+def test_literal_charset_metadata_survives_in_every_source_context():
+    tables, _ = acquire(charset="iso-8859-1")
+    contexts = [
+        json.loads(row["methodology_text"])
+        for row in tables["scorecard_methodologies"]
+        if row["methodology_id"].endswith("-native-context")
+    ]
+    assert len(contexts) == 3
+    assert all(
+        BeautifulSoup(context["head"]["html"], "html.parser").meta["content"] == "text/html; charset=iso-8859-1"
+        for context in contexts
+    )
+
+
+@pytest.mark.parametrize("target", ["issue", "article", "votes"])
+def test_changed_reread_charset_metadata_refuses(target):
+    with pytest.raises(ScorecardSourceError, match="changed on reread"):
+        acquire(
+            charset="iso-8859-1",
+            target=target,
+            reread_only=True,
+            operation=lambda html: html.head.meta.__setitem__("content", "text/html; charset=windows-1252"),
+        )
 
 
 @pytest.mark.parametrize(

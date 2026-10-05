@@ -8,7 +8,7 @@ from spicy_docs.schemas.tables import json_column
 from .capwiz_html import authored_children, native, text
 from .common import Bundle, ScorecardContext, ScorecardEdition, ScorecardSourceError, key, soup
 
-parser_version = "life-underwriters-naifa-frontline-selected-html/1"
+parser_version = "life-underwriters-naifa-frontline-selected-html/2"
 PUBLISHER = "National Association of Insurance and Financial Advisors"
 EDITION_ID = "naifa-frontline-2005-02-15-s5-selected-senate-action"
 PUBLICATION_DATE = "February 15, 2005"

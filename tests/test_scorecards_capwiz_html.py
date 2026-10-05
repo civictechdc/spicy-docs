@@ -7,6 +7,24 @@ from spicy_docs.sources.scorecards import capwiz_html
 from spicy_docs.sources.scorecards.common import ScorecardSourceError
 
 
+@pytest.mark.parametrize(
+    "metadata,attribute,value",
+    [
+        (
+            '<meta http-equiv="Content-Type" content="text/html; charset=iso-8859-1">',
+            "content",
+            "text/html; charset=iso-8859-1",
+        ),
+        ('<meta charset="windows-1252">', "charset", "windows-1252"),
+    ],
+)
+def test_native_retains_literal_descendant_charset_metadata(metadata, attribute, value):
+    head = BeautifulSoup("<head>" + metadata + "</head>", "html.parser").head
+    retained = capwiz_html.native(head, "//head")
+    assert retained["source_path"] == "//head" and retained["attributes"] == {}
+    assert BeautifulSoup(retained["html"], "html.parser").meta[attribute] == value
+
+
 def original(*, session="1", paragraph=False, context=False, prefix=""):
     href = prefix + "vote.xc?votenum=212&chamber=S&congress=109" + session + "&voteid=9150316&state=US"
     other = '<a href="http://www.now.org/congress/http://www.now.org/congress/vote.xc/?votenum=340&chamber=H&congress=1092&voteid=9148291&state=US">series of weakening amendments failed</a>'

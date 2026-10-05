@@ -42,7 +42,14 @@ def native(node, path):
     retained = deepcopy(node)
     for comment in retained.find_all(string=lambda value: isinstance(value, Comment)):
         comment.extract()
-    return {"source_path": path, "text": text(node), "attributes": dict(node.attrs), "html": str(retained)}
+    # No output encoding is selected for retained source markup. BeautifulSoup's
+    # default serialization otherwise rewrites source charset metadata to UTF-8.
+    return {
+        "source_path": path,
+        "text": text(node),
+        "attributes": dict(node.attrs),
+        "html": retained.decode(eventual_encoding=None),
+    }
 
 
 def header(row, path, cells):
