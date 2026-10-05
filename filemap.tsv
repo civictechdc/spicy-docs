@@ -170,6 +170,7 @@ docs/sources/scorecards-smart-transportation-pdf.md	SMART Transportation Divisio
 docs/sources/scorecards-smart-transportation.md	SMART Transportation Division committee assessment	doc
 docs/sources/scorecards-teamsters.md	Teamsters archived federal scorecard	doc
 docs/sources/scorecards-uaw.md	UAW's original Senate voting record	doc
+docs/sources/scorecards-united-transportation.md	UTU's named retrospective Senate assessment	doc
 docs/sources/scorecards-us-chamber-2019.md	U.S. Chamber archived composite scorecard	doc
 docs/sources/scorecards-us-chamber-archive.md	U.S. Chamber archived native scorecards	doc
 docs/sources/scorecards-us-chamber-html.md	Chamber historical HTML grids	doc
@@ -634,6 +635,7 @@ src/spicy_docs/sources/scorecards/smart_transportation.py	SMART-TD's named commi
 src/spicy_docs/sources/scorecards/smart_transportation_2013_14.py	SMART-TD's separately qualified original House and Senate 2013–14 PDF grids.	src
 src/spicy_docs/sources/scorecards/teamsters.py	The named complete Teamsters House Capwiz rendition, with archive custody.	src
 src/spicy_docs/sources/scorecards/uaw.py	UAW's complete named 2019 Senate voting record and linked item narratives.	src
+src/spicy_docs/sources/scorecards/united_transportation.py	One named UTU retrospective assessment; no annual roster or source-time Senate term.	src
 src/spicy_docs/sources/scorecards/us_chamber.py	Original Chamber scorecard availability probe; absence never means an empty edition.	src
 src/spicy_docs/sources/scorecards/us_chamber_2019.py	Chamber's archived original 2019-named composite scorecard and literal component inputs.	src
 src/spicy_docs/sources/scorecards/us_chamber_archive.py	Chamber's complete 2018 publisher JSON, retained through an explicit archive rendition.	src
@@ -1041,6 +1043,7 @@ tests/test_scorecards_smart_transportation_2013_14.py	Synthetic literal source c
 tests/test_scorecards_source_layouts.py	Synthetic publisher-shaped fixtures for LCV and AFL; no retained publisher bodies.	test
 tests/test_scorecards_teamsters.py	Bounded synthetic examples of the named original Teamsters Capwiz syntax.	test
 tests/test_scorecards_uaw.py	UAW admission, literal agreement cells, vacancy and source-only identifiers.	test
+tests/test_scorecards_united_transportation.py	Bounded invented article context; no retained newsletter or publisher body is committed.	test
 tests/test_scorecards_us_chamber.py	Explicit publisher unavailability and restored-source drift always preserve prior rows.	test
 tests/test_scorecards_us_chamber_2019.py	Original composite weights, source participation gaps, contradictory symbols and complete scope.	test
 tests/test_scorecards_us_chamber_archive.py	Archival source authority, complete native grids, and literal Chamber observations.	test

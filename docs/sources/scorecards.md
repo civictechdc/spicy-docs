@@ -248,3 +248,8 @@ publisher-selected Senate action under its own series, without aggregate ratings
 or invented official identifiers. The [BIPAC profile reader](scorecards-bipac.md)
 retains separately selected single-profile ratings and their adjoining tenant
 context; neither scope implies a complete annual roster.
+
+The [UTU retrospective reader](scorecards-united-transportation.md) retains one
+named original lifetime Senate assessment, with its original publication context
+and separate newsletter corroboration. It does not assign an annual rating or
+source-time Senate term.

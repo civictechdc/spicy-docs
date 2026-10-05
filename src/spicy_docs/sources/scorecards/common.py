@@ -239,7 +239,7 @@ class Bundle:
         publisher_name: str,
         parser_version: str,
         rendition_rule: str,
-        homepage: str,
+        homepage: str | None,
     ) -> None:
         self.edition = edition
         self.context = context

@@ -146,6 +146,7 @@
 - [Railway Clerks / TCU / RCPL](sources/scorecards-railway-clerks.md): the complete named Senate voting grid, printed totals and literal source legend.
 - [NAIFA Frontline selected Senate action](sources/scorecards-life-underwriters.md): the original article and complete member action list, separately attributed from the unrecovered historical Voting Report.
 - [BIPAC ratings in original member profiles](sources/scorecards-bipac.md): separate selected member profiles, literal percentages and tenant context without annual-roster inference.
+- [UTU retrospective Senate assessment](sources/scorecards-united-transportation.md): the named original lifetime assessment, its publication context and separate newsletter corroboration.
 - [GovTrack scorecard discovery](sources/scorecards-govtrack-discovery.md): pinned repository metadata and original-publisher leads, without rating imports.
 - [Appropriations press releases](sources/press-releases.md): the House and Senate Appropriations Committees' RSS feeds at their two live URLs, every channel and item field kept, identity proved from the channel body.
 - [Roll-call votes](sources/congress-votes.md): House Clerk and Senate LIS vote XML by locator, identity proved against the file, tallies and every member's vote with bioguide ids through the legislators crosswalk.
