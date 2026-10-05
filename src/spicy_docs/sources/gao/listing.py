@@ -30,6 +30,7 @@ from typing import TYPE_CHECKING, Final, Protocol
 from uuid import uuid4
 
 from spicy_docs.reading.markup import joined_text
+from spicy_docs.sources.gao.native import names_page
 from spicy_docs.transport.captured import CapturedBodyResponse
 from spicy_docs.transport.source_acquirer import SourceAcquirer, check_byte_bound, check_timing, utc_now
 
@@ -55,10 +56,6 @@ MAX_SCOPE_RESTARTS: Final = 1
 MAX_TEXT: Final = 4_000
 #: HTML's own whitespace. A non-breaking space is text GAO wrote, and the feed's titles keep it.
 _HTML_WHITESPACE = re.compile(r"[\t\n\f\r ]+")
-_TOKENS = re.compile(r"[a-z0-9]+")
-#: Drupal's suffix for a path alias already taken: 2015 links GAO-16-75SP as ``/products/gao-16-75sp-0``.
-_DUPLICATE_PATH = re.compile(r"-\d+")
-TRAILING_DUPLICATE_PATH: Final = re.compile(r"-\d+\Z")
 
 
 class GaoListingSourceError(ValueError):
@@ -133,26 +130,6 @@ def listing_date(parts: list[str] | None, name: str, prefix: str, *, label: str)
         )
     except ValueError as error:
         raise GaoListingSourceError(f"{label} {name} date is not GAO's 'Mon DD, YYYY'") from error
-
-
-def names_page(slug: str, number: str, *, exact: bool) -> bool:
-    """Whether a product page's slug is the page for ``number``.
-
-    ``exact``: the number lowercased, or that with Drupal's duplicate-path suffix, as GAO pages a report number.
-    Otherwise the letter-and-digit tokens need only agree, less a trailing ``-N``: older decisions link
-    ``b-402003-b-402003.2`` for ``B-402003; B-402003.2``. Tokens, not the letters run together: ``B-4241292`` and
-    ``b-424129.2`` share every character but name two files.
-    """
-    wanted = number.lower()
-    if exact:
-        return slug == wanted or (
-            slug.startswith(wanted) and _DUPLICATE_PATH.fullmatch(slug[len(wanted) :]) is not None
-        )
-    tokens = _TOKENS.findall(wanted)
-    if _TOKENS.findall(slug) == tokens:
-        return True
-    suffix = TRAILING_DUPLICATE_PATH.search(slug)
-    return suffix is not None and _TOKENS.findall(slug[: suffix.start()]) == tokens
 
 
 @dataclass(frozen=True, slots=True)

@@ -227,11 +227,98 @@ Measured on bill family `e264e62b...`:
   resolutions the House agreed to with no amendment named ("On agreeing to the
   resolution Agreed to", or deemed agreed by a special rule), the gap the
   wording rule leaves, and two House concurrent resolutions whose last step the
-  action list does not state.
+  action list does not state. They read `cleared` from the listing since the
+  follow-up below.
 
 Per action, 10,050 actions now read `cleared` (from `passed_chamber` 7,352,
 `introduced` 1,756, `conference` 665, `other_chamber` 277); 3,612 more change
 under rule F, 3,182 of them `committee` readings of special rules and citations.
+
+## `cleared` from the enrolled text the publisher lists (owner decision, 2026-10-05)
+
+A BILLSTATUS document lists the printings GPO has published of the measure
+(`textVersions`). An "Enrolled Bill" is, in GPO's words, the "final official
+copy of the bill or joint resolution which both the House and the Senate have
+passed in identical form". So where the actions read `passed_both` and the
+document lists an enrolled text, both chambers agreed to one text in wording
+the actions do not state, and the bill reads `cleared`: `stage_rule`
+`enrolled_text_listed`, `stage_matcher` `enrolled-bill` (the printing's
+`bill_versions.version_code`), `stage_source_text` "Enrolled Bill" (the type as
+the publisher states it), and no action index or date, since no action is the
+source.
+
+`infer_stage` takes the listed versions as `text_versions`: the document's own
+(`bill_family` passes `BillStatus.text_versions`), or the bill's published
+`bill_versions` rows, which a host re-deriving a stage from stored rows passes.
+`listed_enrolled_text` is the one test: a version whose type (`label` on a row)
+names an enrolled printing, and on a row a `source` of `congress` (listed, body
+not yet read) or `govinfo` (listed, body read from GovInfo); a PDF twin or an
+upload is no listing. A caller that passes none gets the actions' reading
+unchanged.
+
+The listing raises `passed_both` and nothing else. On the live bill family
+(`6afdbce3...`, 2026-10-04) 4,990 bills list an enrolled text, and their actions
+read `law` (4,287), `cleared` (521), `passed_both` (134), `vetoed` (43),
+`presented` (3) or `other_chamber` (2): no `conference`, `failed` or rung below
+`passed_both` but two House simple resolutions, H. Res. 755 and 798 (116th, the
+articles of impeachment and the managers), which GPO printed "Enrolled Bill" for
+the Senate; the Senate does not agree to a House resolution, so they keep
+`other_chamber`. What reopens a text keeps its reading: a vitiated passage
+leaves no `passed_both` to raise, a conference step reads `conference`, a failed
+vote `failed`.
+
+The listing is not placed among the actions. BILLSTATUS dates 489 of the 4,990
+enrolled texts (109th-116th Congresses only), and some of those dates are the
+first chamber's day, not the agreement's: S.Con.Res. 71 (110th) is dated
+2008-03-14, the Senate's day, though the House agreed 2008-04-15; H.Con.Res. 75
+(116th) likewise. A later chamber step that reads below `cleared` does not hold
+the listing back either: a rule that waited for no step on a later day than the
+passage completing both would have held back three bills enacted after the
+second chamber agreed in wording the `cleared` rules do not read (115-hr-244,
+117-hr-5641, 117-hr-7077), and no bill in the generation shows a text reopened
+after its enrollment.
+
+Measured on `6afdbce3...` (the actions alone reproduce every published stage,
+rule, matcher, index, date and source text):
+
+- **Movers.** 134 bills, all `passed_both` to `cleared`, no action row: 132
+  Senate concurrent resolutions the House agreed to in wording that names no
+  amendment (128 "On agreeing to the resolution Agreed to", 3 considered agreed
+  under a special rule, 1 laid before the House and agreed), H.Con.Res. 259
+  (108th; the Senate amended it, and no action states the House's agreement)
+  and H.Con.Res. 20 (110th; the Senate vitiated its amendment to the
+  preamble). By Congress, 108th to 119th: 13, 12, 7, 8, 13, 13, 11, 19, 9, 14, 8,
+  7 (the 119th's include S.Con.Res. 33, the budget resolution). The 99 bills
+  still `passed_both` list no enrolled text: 97 hold the second chamber's
+  engrossed amendment with no enrollment after it (S. 1383, S. 1318, H.R. 2400
+  and H.R. 5349 of the 119th among them), H.J.Res. 78 (108th) a Senate amendment
+  the House never took up, and H.R. 2989 (108th) went to conference and into an
+  omnibus.
+- **Recall**, in the shape of the `cleared` measurement above: of 4,333 bills
+  later presented, enacted or vetoed, the history before that step reads
+  `cleared` for 4,087 (94.3%) from the actions; with the listing where BILLSTATUS
+  dates it before the step, 4,095 (94.5%, eight more in the 109th); with the
+  listing whatever its date, all 4,333, since every one of the 246 misses lists
+  an enrolled text today. How early it is listed, read across published
+  generations of the 119th: the four measures presented 2026-09-29 were listed in
+  the 2026-09-27 generation, before presentation; S. 240 and S. 283, cleared
+  2026-09-24, by 2026-09-27; four cleared 2026-09-22 and 23 by 2026-09-30; and 22
+  others cleared 2026-09-24 to 30 not yet on 2026-10-04. The listing follows
+  agreement by days, so it closes the gap for a measure awaiting presentation
+  only once GPO has printed it.
+- **Precision.** No mover shows a further exchange of amendments or a
+  conference after the passage its reading rests on (the round-6 check's
+  patterns; its one flag is H.Con.Res. 259's own Senate agreement).
+- **GPO, by a route that shares no code with the rule.** 104 movers hold a body
+  read from GovInfo whose own stage attribute is `Enrolled-Bill`; the other 30
+  (108th-111th, listed only) are in GPO's BILLS sitemaps as `BILLS-...enr`; and
+  each of the 344 enrolled concurrent resolutions those sitemaps (2003-2010)
+  name for the 108th-111th is listed by BILLSTATUS and reads `cleared`. GPO's
+  enrolled texts of H.Con.Res. 259 (108th), H.Con.Res. 20 (110th) and S.Con.Res.
+  33 (119th) state "Agreed to August 1, 2003", "March 15, 2007" and "April 29,
+  2026"; congress.gov refused the plain request (403).
+
+Receipts: `~/Work/spicy-stack/corpora/mcp-chaos-2026-10-02/round6/impl-E/`.
 
 ## The stage never moves back once passed
 

@@ -1,7 +1,8 @@
 """A product page's recommendation and matter counts, page count, topics and subject terms, read from retained pages.
 
 Fixtures are GAO's own pages from the 2026-10-04 capture (``tests/fixtures/gao_product_pages/README.md``): one whole,
-the rest cut to the blocks the reader reads. Refusals are mutations of those bytes.
+the rest cut to the blocks the reader reads. Refusals are mutations of those bytes; the pager is GAO's own, lifted
+from its Month in Review listing (``tests/fixtures/listings/gao-month-in-review/``).
 """
 
 import hashlib
@@ -13,6 +14,7 @@ import pytest
 
 from spicy_docs.sources.gao.native import gao_product_url
 from spicy_docs.sources.gao.product_details import (
+    PRODUCT_PAGE_DETAILS_RULE,
     GaoProductDetails,
     GaoProductDetailsError,
     GaoProductPageAcquirer,
@@ -22,6 +24,9 @@ from spicy_docs.sources.gao.product_details import (
 )
 
 FIXTURES = Path(__file__).parent / "fixtures/gao_product_pages"
+LISTING = Path(__file__).parent / "fixtures/listings/gao-month-in-review/2026-08-page-0.html"
+RECOMMENDATIONS = b'<section class="view--recommendations--block-1">'
+MATTERS = b'<section class="view--recommendations--block-3">'
 
 
 def page(product_id: str) -> bytes:
@@ -174,6 +179,191 @@ def test_an_unfinished_block_refuses():
 def test_a_page_past_its_byte_bound_refuses():
     with pytest.raises(GaoProductDetailsError):
         read_product_details(page("b-338665"), product_id="b-338665", max_bytes=100)
+
+
+def refusal(body: bytes, product_id: str) -> str:
+    with pytest.raises(GaoProductDetailsError) as raised:
+        read_product_details(body, product_id=product_id)
+    return raised.value.reason
+
+
+def rewrapped(body: bytes, opening: bytes, tag: bytes) -> bytes:
+    """``body`` with the section that ``opening`` opens printed as a ``tag`` element instead, its class kept."""
+    start = body.index(opening)
+    end = body.index(b"</section>", start)
+    inside = body[start + len(opening) : end]
+    return body[:start] + opening.replace(b"<section", b"<" + tag) + inside + b"</" + tag + b">" + body[end + 10 :]
+
+
+def emptied(body: bytes, opening: bytes) -> bytes:
+    """``body`` with every row of the view that ``opening`` opens removed, its heading and columns left."""
+    start = body.index(b"<tbody>", body.index(opening)) + len(b"<tbody>")
+    return body[:start] + body[body.index(b"</tbody>", start) :]
+
+
+def test_the_rule_is_the_one_that_refuses_what_rule_1_read_as_none():
+    assert PRODUCT_PAGE_DETAILS_RULE == "gao-product-page-details/2"
+
+
+@pytest.mark.parametrize(
+    ("product_id", "altered"),
+    [
+        # Rule /1 read each of these as 0 recommendations (or 0 matters): the view is there, out of the reader's sight.
+        ("gao-26-107729", lambda body: rewrapped(body, RECOMMENDATIONS, b"div")),
+        ("gao-26-107729", lambda body: body.replace(RECOMMENDATIONS, b'<section class="recommendations--block-1">')),
+        ("gao-27-108012", lambda body: rewrapped(body, MATTERS, b"article")),
+        ("gao-10-126", lambda body: body.replace(MATTERS, b'<section class="matters--block-3">')),
+        # The heading in another heading element, where a theme also moved it.
+        (
+            "gao-26-107729",
+            lambda body: (
+                rewrapped(body, RECOMMENDATIONS, b"div")
+                .replace(b"<h2>Recommendations for", b"<h3>Recommendations for")
+                .replace(b"Executive Action</h2>", b"Executive Action</h3>")
+            ),
+        ),
+        # A view that prints its heading and columns over no row at all.
+        ("gao-26-107729", lambda body: emptied(body, RECOMMENDATIONS)),
+        ("gao-27-108012", lambda body: emptied(body, MATTERS)),
+        # The heading printed a second time, outside the view read.
+        (
+            "gao-26-107729",
+            lambda body: body.replace(
+                b"</body>", b"<h2>Recommendations for Executive Action</h2><table></table></body>"
+            ),
+        ),
+    ],
+    ids=[
+        "recommendations-in-a-div",
+        "recommendations-class-renamed",
+        "matters-in-an-article",
+        "matters-class-renamed",
+        "heading-as-h3",
+        "recommendations-without-rows",
+        "matters-without-rows",
+        "heading-twice",
+    ],
+)
+def test_a_view_heading_with_no_row_read_under_it_refuses(product_id, altered):
+    """A 0 is a value a host writes. A page that prints neither heading states none (b-338665, rced-96-156 above)."""
+    body = altered(page(product_id))
+    assert body != page(product_id)
+    assert refusal(body, product_id) == "unread-section"
+
+
+@pytest.mark.parametrize(
+    ("old", "new", "reason"),
+    [
+        # Rule /1 read no page count: the Full Report heading and its 46 pages are there, under another class.
+        (b"js-endpoint-full-report full-reports-group", b"js-endpoint-full-report reports", "unread-section"),
+        # Rule /1 read no topic and no subject term.
+        (b"block-views block-views-blockproducts-block-8", b"block-views block-topics", "unread-section"),
+        # Rule /1 read four recommendations and no agency: each row's Agency cell under another class.
+        (
+            b'headers="view-name-table-column-1486476" class="views-field views-field-name"',
+            b'headers="view-name-table-column-1486476" class="views-field views-field-agency"',
+            "changed-view",
+        ),
+    ],
+    ids=["full-report-class-renamed", "topics-class-renamed", "agency-cell-renamed"],
+)
+def test_a_section_printed_out_of_this_readers_sight_refuses(old, new, reason):
+    """A page with no Full Report heading (rced-96-156) or no Topics heading (b-338665) states none, as above."""
+    body = page("gao-26-107729")
+    assert body.count(old) >= 1
+    assert refusal(body.replace(old, new), "gao-26-107729") == reason
+
+
+@pytest.mark.parametrize(
+    "landmark",
+    [
+        MATTERS,  # before both views: rule /1 read 0 recommendations and 0 matters, no page count, no topic
+        b'<section  class="js-endpoint-full-report full-reports-group">',  # after the views: no page count, no topic
+        b'<div class="views-element-container block block-views block-views-blockproducts-block-8"',  # no topic
+        b"</body>",  # every value read, and still not the whole page
+        b"</html>",
+    ],
+    ids=["before-the-views", "before-full-report", "before-topics", "before-body-end", "before-html-end"],
+)
+def test_a_page_cut_outside_the_blocks_refuses(landmark):
+    """The whole page, cut where no block is open, so only its missing end shows the cut."""
+    body = page("gao-26-107711")
+    assert refusal(body[: body.rindex(landmark)], "gao-26-107711") == "incomplete"
+
+
+def test_a_page_ends_at_its_html_end_tag_whatever_space_or_comment_follows():
+    body = page("gao-26-107711")
+    whole = read_product_details(body, product_id="gao-26-107711")
+    assert read_product_details(body.rstrip() + b"\n<!-- cache -->\n\n", product_id="gao-26-107711") == whole
+    assert refusal(body + b"<p>more</p>", "gao-26-107711") == "incomplete"
+    assert refusal(body + b"more", "gao-26-107711") == "incomplete"
+
+
+def without_first_row(body: bytes, opening: bytes) -> bytes:
+    start = body.index(b"<tr", body.index(b"<tbody>", body.index(opening)))
+    return body[:start] + body[body.index(b"</tr>", start) + len(b"</tr>") :]
+
+
+@pytest.mark.parametrize(
+    ("product_id", "altered"),
+    [
+        # A table one row short of the count GAO prints under it: 35 matters stated, 34 on the page.
+        ("ggd-91-26", lambda body: without_first_row(body, MATTERS)),
+        ("gao-26-107711", lambda body: without_first_row(body, RECOMMENDATIONS)),
+        ("gao-26-107711", lambda body: body.replace(b"See All 6 Recommendations", b"See All 7 Recommendations")),
+        # gao-10-126's button counts its 5 matters; 8 would be the page's matters and recommendations together.
+        ("gao-10-126", lambda body: body.replace(b"See All 5 Recommendations", b"See All 8 Recommendations")),
+        # The button outside the view it counts: no rows read to hold it against.
+        (
+            "gao-26-107729",
+            lambda body: body.replace(b"</body>", b'<a href="#" class="button">See All 4 Recommendations</a></body>'),
+        ),
+    ],
+    ids=["a-matter-missing", "a-recommendation-missing", "states-more", "states-the-page-total", "outside-a-view"],
+)
+def test_a_see_all_count_that_is_not_its_views_rows_refuses(product_id, altered):
+    body = altered(page(product_id))
+    assert body != page(product_id)
+    assert refusal(body, product_id) == "conflicting-row-count"
+
+
+def gao_pager() -> bytes:
+    """The pager GAO's theme prints, from its Month in Review listing: ``usa-pagination`` and ``js-pager__items``."""
+    listing = LISTING.read_bytes()
+    start = listing.index(b'<nav aria-label="Pagination" class="usa-pagination">')
+    pager = listing[start : listing.index(b"</nav>", start) + len(b"</nav>")]
+    assert b"js-pager__items" in pager and b'href="?page=1"' in pager
+    return pager
+
+
+@pytest.mark.parametrize(
+    "pager",
+    [
+        gao_pager(),
+        # What rule /1 read through: no class containing "pager".
+        gao_pager().replace(b" js-pager__items", b""),
+        b'<nav aria-label="Pagination" class="usa-pagination"><ul class="usa-pagination__list"></ul></nav>',
+        b'<a class="button" href="?page=1" rel="next">Load more</a>',
+        b'<a class="button" href="?order=name&amp;sort=asc&amp;page=1">Load more</a>',
+        b'<a class="button" href="#" rel="nofollow next">Load more</a>',
+    ],
+    ids=["gao-pager", "gao-pager-without-js-class", "usa-pagination", "next-link", "page-query", "rel-next"],
+)
+def test_a_pager_under_a_view_refuses(pager):
+    assert refusal(mutate("gao-26-107729", b"</table>", b"</table>" + pager), "gao-26-107729") == "paged"
+
+
+def test_a_link_inside_a_row_is_not_a_pager():
+    """A row's cell may cite a listing page; only a link out of the rows pages the view."""
+    body = page("gao-26-107729")
+    cell = body.index(b"<td", body.index(b"<td", body.index(b"<tbody>", body.index(RECOMMENDATIONS))) + 1)
+    inside = body.index(b">", cell) + 1
+    cited = (
+        body[:inside] + b'<a href="/reports-testimonies/month-in-review?page=2" rel="next">listed</a>' + body[inside:]
+    )
+    assert read_product_details(cited, product_id="gao-26-107729") == read_product_details(
+        body, product_id="gao-26-107729"
+    )
 
 
 class Transport(httpx.MockTransport):

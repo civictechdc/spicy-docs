@@ -21,7 +21,10 @@ and subject terms.
   block (`block--post-title-info`) states one readable date
   (`native.publication_date`); its record's `publisherTopic` is then `null`, the
   publisher's own silence, never a guessed topic (schema 1.1, policy 1.2,
-  2026-10-03). Otherwise a missing topic is a refusal, not null.
+  2026-10-03). Otherwise a missing topic is a refusal, not null. An unlabeled
+  date is readable beside the number that names the page, as GAO's listing
+  states it, not only beside the page id in capitals (policy 1.3, 2026-10-05;
+  [below](#a-page-whose-block-states-its-number-not-its-id-legal-decisions)).
 - Duplicate fields, an empty field, nested labels, unsafe slugs, and incomplete
   markup refuse acquisition.
 - A product id is GAO's own (`native.PRODUCT_ID_PATTERN`): lowercase letters and
@@ -147,8 +150,8 @@ evidence ZIP), after checking the page's canonical link is the product's:
 
 | Field | Where the page states it | None or 0 when |
 | --- | --- | --- |
-| `recommendation_count` | rows of the "Recommendations for Executive Action" view (`view--recommendations--block-1`) | 0: the page prints no such view |
-| `matters_for_congress_count` | rows of the "Matter for Congressional Consideration" view (`block-3`), a `visually-hidden` row counted too | 0: no such view |
+| `recommendation_count` | rows of the "Recommendations for Executive Action" view (`view--recommendations--block-1`) | 0: the page prints no such heading |
+| `matters_for_congress_count` | rows of the "Matter for Congressional Consideration" view (`block-3`), a `visually-hidden` row counted too | 0: no such heading |
 | `agencies_affected` | the distinct "Agency Affected" cells of the recommendations, in page order | None: no recommendation |
 | `page_count` | the `(N pages)` of the file labelled `Full Report` in the full-reports group, never another file's | None: no Full Report file, or it states no count |
 | `topics`, `subject_terms` | the Topics block (`block-views-blockproducts-block-8`): each row's topic link and its subject-term `<span>`s, as GAO spells them, in page order | None: no Topics block |
@@ -160,9 +163,23 @@ page names the package's requesting members, so this reader states none. Every t
 on the page (gao-04-49 lists 239 recommendations), so a view whose table is
 paged refuses, as do a view this reader does not know, a view whose heading or
 columns changed, a block printed twice, two different Full Report page counts
-and a count that does not read; each refusal names its check on `reason`. Hosts
-record `PRODUCT_PAGE_DETAILS_RULE` (`gao-product-page-details/1`) beside the
-values they fill.
+and a count that does not read; each refusal names its check on `reason`.
+
+A 0 is a value a host writes, so these pages refuse rather than read as 0
+or in part (rule `/2`, [decisions](../decisions.md#a-gao-product-page-that-may-not-be-whole-refuses-gao-product-page-details2)):
+
+- one that prints either view heading, in any heading element, where no row
+  was read under it (`unread-section`); a page that prints neither states none;
+- one that prints the heading "Full Report" or "Topics" where that block was
+  not read (`unread-section`), or a recommendation row without its Agency
+  cell (`changed-view`);
+- one whose last tag is not `</html>` (`incomplete`);
+- one whose "See All N Recommendations" is not the rows read under it
+  (`conflicting-row-count`), or whose view carries a pager: a class naming one
+  (`pager`, `pagination`) or a link outside the rows to another page (`paged`).
+
+Hosts record `PRODUCT_PAGE_DETAILS_RULE` (`gao-product-page-details/2`) beside
+the values they fill, and fill only at `/2` or later.
 
 `GaoProductPageAcquirer(budget=..., transport=...)` captures one product page
 per `acquire_details(product_id)` through the Zyte transport its caller
@@ -247,8 +264,8 @@ Their publication block states the product number and one unlabeled date
 (`GAO-22-900379` then `Nov 16, 2021`), where other pages print `Published: Feb
 15, 2017.`. Rule 1.1 admits them with a null topic, and
 `product_metadata.product_page_metadata` reads the unlabeled date by the same
-`publication_date` rule (`PRODUCT_PAGE_METADATA_RULE`,
-`gao-qualified-page-heading-publication-block/2`). A page that states neither a
+`publication_date` rule (`PRODUCT_PAGE_METADATA_RULE`, `/2` for this, `/3`
+since the next section). A page that states neither a
 topic nor a date in either form, a date beside other text, another product's
 number or a day that is no calendar day still refuses. Replayed over the 47
 topic-bearing pages retained on 2026-08-22 and the five annual reports
@@ -258,6 +275,39 @@ topic-bearing pages retained on 2026-08-22 and the five annual reports
 On the keyless file host every online-report index and four of the five
 product-id PDF paths answer `403`, which never establishes absence there; the
 pages link numbered asset paths (`/assets/890/882727.pdf`) instead.
+
+## A page whose block states its number, not its id: legal decisions
+
+A legal decision's page states no topic field either. Its publication block
+states its number and its date: one unlabeled date on 6,589 of the 6,614 pages
+captured on 2026-10-03, `Published:` and `Publicly Released:` on the other 25.
+The rule above admits either with a null topic. The block states the decision's
+*number*, as GAO's listing does; the page id is GAO's path for that number. On 14 of the 8,780 retained pages that
+print the unlabeled form the two differ, and policy 1.2, which read the date
+only beside the page id in capitals, refused each:
+
+| Page id | Its block states | Pages |
+| --- | --- | --- |
+| `b-330776-0` | `B-330776` | Drupal's suffix for a path already taken: five decisions of 2020-2021, the docket `2020-02-0` and a major-rule report, `gao-14-280r-0` |
+| `b-401123-b-401123.2` | `B-401123; B-401123.2` | three decisions of 2009 |
+| `b-407114,-b-407114.2` | `B-407114, B-407114.2` | two decisions of 2012 |
+| `b-419956.184,...,et-al` | `B-419956.184,...,et al` | the two CIO-SP4 decisions of 2023, whose 252-character list GAO cut |
+
+`native.publication_date` now reads the unlabeled date beside the number that
+names the page, by the one rule the listing readers already hold a teaser's
+link to (`native.names_page`): the number lowercased, or that with Drupal's
+suffix of one to three digits, and for a B-number the same letter-and-digit
+tokens in order. The number is at most 256 characters, a page id's own bound. A
+block stating another number, half a list, digits run together (`B-3307760`), a
+report number respelled (`GAO 14 280R`), a "suffix" of four digits or more or
+text beside the date still refuses. The number never says *which* page the bytes are:
+`b-331093` and `b-331093-0` are two pages stating `B-331093`, and the canonical
+link alone tells them apart.
+
+All 6,614 decision pages captured on 2026-10-03 are admitted (6,601 before),
+and `product_page_metadata` reads each of the 14 pages' title, date and Full
+Report link (rule `/3`); every value read from the other retained pages is
+unchanged ([decisions](../decisions.md#gao-number-names-page)).
 
 ## Change and check
 

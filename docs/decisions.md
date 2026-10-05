@@ -5010,6 +5010,30 @@ because the schema is a leaf that cannot import the rule table), `stage_action_i
 `public_law_number` name the private-law case, and `bill_committee_activities.activity_date` says it is a
 UTC timestamp whose day can differ from `bill_actions.action_date`.
 
+**`cleared` where BILLSTATUS lists an enrolled text** (round 6 follow-up, owner decision 2026-10-05). The
+`cleared` rule reads the action that completes agreement, so wording that names no amendment either way left
+132 Senate concurrent resolutions at `passed_both` for good, although GPO printed them enrolled, and 246 of
+4,333 presented, enacted or vetoed measures at `passed_both` until presentation. A second, publisher-stated
+route closes both: an "Enrolled Bill" is GPO's final copy of a measure both chambers passed in identical form,
+so where the actions read `passed_both` and the BILLSTATUS document lists an enrolled text, the bill reads
+`cleared` under a new `stage_rule`, `enrolled_text_listed` (matcher `enrolled-bill`, source text "Enrolled
+Bill", no action index or date). `infer_stage` takes the listing as an optional `text_versions` (none reads the
+actions alone, as before); `bill_family` passes the document's `text_versions`, and a host re-deriving stages
+from stored rows passes the bill's published `bill_versions` rows (`label` and `source`, the latter
+`printing_id` in spicy-regs' native schema). `listed_enrolled_text` owns the test: an enrolled type, and on a
+row a `source` of `congress` or `govinfo`, the two the BILLSTATUS list names. The listing raises `passed_both`
+only, chosen from the data: of the 4,990 bills that list an enrolled text, none reads `conference` or `failed`,
+and the only two below `passed_both` are House simple resolutions printed enrolled for the Senate (H. Res. 755
+and 798, 116th), which no second chamber passes. It is not placed among the actions, because BILLSTATUS dates
+few enrolled texts and some with the first chamber's day; a rule that also waited for no chamber step on a later
+day was measured and rejected, since it held back three bills enacted after an agreement the `cleared` rules do
+not read and no bill shows a text reopened after enrollment. 134 bills move on the live generation (132 Senate
+and 2 House concurrent resolutions), no action row moves, and the history before presentation reads `cleared`
+for every presented, enacted or vetoed measure once its enrolled text is listed. Measurements:
+`docs/sources/bill-stage.md`. `bill_stage` now imports `sources.congress.bill_versions` for the enrolled slugs;
+no version constant moves, and a host that re-derives stages (spicy-regs `restage_held_rows` and
+`rederived_stages`) must pass the versions, or it publishes a different stage than the family build.
+
 ## Both OLRC classification tables key the bare section and state its place
 
 Unreleased, 2026-10-03; round 6 of the MCP persona tests (`corpora/mcp-chaos-2026-10-02/round6/`:
@@ -5872,3 +5896,232 @@ changed on each side, GAO's current tagging against the package's earlier read.
 that keeps the package's fill-only precedence for them will never correct a page-read value it held first. A
 brand-new product's tables were present on its release day in every page read (gao-26-107729, released
 2026-10-01, lists its 4 recommendations), but nothing measured shows they never arrive later.
+
+<a id="gao-number-names-page"></a>
+
+## A GAO page's unlabeled date is read beside the number that names the page
+
+2026-10-05, for the next release; round 6 left it open (`mcp-chaos-2026-10-02/round6/implementation-D2-docs-register-gao.md`,
+item 8.1). Receipt: `corpora/gao-decision-pages-refused-2026-10-05/` (`RUN.md` lists each script, its input pins and
+its output). The product-page release refused 13 of the 6,614 legal-decision pages captured on 2026-10-03, and
+`gao-14-280r-0`, a major-rule report: reproduced on `62d79a1`, all at one check, for one cause. A page that states
+no topic is admitted only where its publication block states one readable date, and the unlabeled form was read
+only beside the page id in capitals. A page states its *number*, as GAO's listing does; the id is GAO's path for
+that number, and the two differ in two ways:
+
+| Cause | Pages | The block states |
+| --- | --- | --- |
+| Drupal's suffix for a path already taken | `b-330776-0`, `b-331093-0`, `b-331094-0`, `b-331132-0`, `b-333110-0`, the docket `2020-02-0`, `gao-14-280r-0` | `B-330776`, ..., `2020-02`, `GAO-14-280R` |
+| A separator the path respells | `b-401123-b-401123.2`, `b-401658-b-401658.2`, `b-402003-b-402003.2` (2009) | `B-401123; B-401123.2` |
+| | `b-407114,-b-407114.2`, `b-407312,...,-b-407382,...` (2012) | `B-407114, B-407114.2` |
+| | the two CIO-SP4 pages, ending `et-al` (2023) | the same 252 characters ending `et al` |
+
+Refusing was wrong for each: the page's canonical link is the product's and its block states one number and one
+date, the form 8,766 other retained pages print with the id in capitals. No id grammar, slug length or field limit
+was involved: the id grammar and `MAX_PRODUCT_ID_LENGTH` already admit all 14 ids.
+
+**The rule.** `native.publication_date` reads the unlabeled date where the block's number names the page:
+`names_page(product_id, number, exact=not number.startswith("B-"))`, the one rule the listing readers hold a
+teaser's link to and `read_product_heading` already applied to the block's `<strong>`. It moves from `listing.py`
+to `native.py` so the page and the listings share one definition (`listing.names_page` still imports). Its bounds,
+each with a test that fails when it is removed (`mutation_results.json`):
+
+- a report or docket number matches only lowercased, or with the suffix (`GAO 14 280R` refuses);
+- only a B-number matches token for token, the tokens in order and whole (`B-3307760` and half a list refuse);
+- the suffix is one to three digits. It was any run of digits, which read `gao-22-900379` as `GAO-22` with a
+  suffix. Of the 66,854 page ids that can be assembled locally (the listing walks, the published `gao_reports` and
+  `gao_decisions` of generation `5b065d87`, the R package, every captured page), 4,058 are their stated number
+  with the suffix: 3,308 of one digit, 694 of two and 56 of three, the largest `b-3368-195`;
+- the number is at most 256 characters, a page id's bound (GAO's number field ends at 252);
+- one date and nothing beside it, as before.
+
+**Identity stays with the canonical link.** `b-331093` and `b-331093-0` are two pages stating `B-331093`; each is
+refused under the other's id whatever its block states. The number check says only that the page is a whole
+product page. It cannot tell a twin from a number that ends `-N` (`afmd-84-15-1` to `-11` are reports of their own, not
+twins of `afmd-84-15`), so such a page would also pass stating the shorter number. Among the known ids, 27 pairs
+of a page and a number stated for another page now pass (`population-diff.out`); each would still be that page,
+read from its own bytes, and no retained page states another's number.
+
+**Versions.** The acquisition policy moves 1.2 to 1.3, its `publisherField` now ending
+`-labeled-or-beside-the-number-that-names-the-page`, and `PRODUCT_PAGE_METADATA_RULE` moves `/2` to `/3`. No
+record or value read under the old ones changes, and they move all the same, as this log's entries do: policy 1.1
+to 1.2 and the rule `/1` to `/2` moved with "every value read under `/1` reads the same", and the raw schema
+moved 1.2 to 1.3 because "a record 1.2 refuses is now admitted". A version names what a rule can admit, not only
+what it yields. The policy stayed when the id grammar and length widened only because the schema carried those;
+here the newly admitted records are ordinary `gao-product-page-raw` 1.3 records, so the schema stays and the
+policy is the one identity that says a release was made under the wider rule. `/3` also reads a day where `/2`
+read none: `read_product_heading` returned the 14 pages' number and heading with no date. A release published
+under policy 1.2 is not opened by this reader, as after any policy move.
+
+**Measured, both directions** (`run_readers.py`, `diff_readers.py`). Every reader that takes a page (admission,
+acquisition and replay, `product_page_metadata`, `read_product_heading`, `full_report_path`,
+`read_decision_caption`, `decision_paragraphs`, `read_product_details`) ran at `62d79a1` and at this branch over
+every GAO page retained locally: 9,294 distinct captures of 9,192 page ids, each asked under its own id, a wrong
+id and its duplicate-path neighbours. The results are identical except on 15 captures of the 14 ids above, where
+admission, acquisition, replay and metadata now read, and the heading, which the base read without a day, gains
+its date. No other result differs, and every other refusal is word for word the same. The three retained listing
+walks (Month in Review, Reports on Major Rules, the old index) re-read to identical output.
+
+**What that comparison could not see**, and what was run for it (`run_population.py`, `diff_population.py`):
+pages not captured. Over the 66,854 ids the id grammar's answer is unchanged for every one. For each of the 66,792
+numbers a listing, a table or the R package states for an id, a topic-less page stating that number and an
+unlabeled date changes outcome for 4,343 ids, each from refused to admitted and none the other way
+(`population-changes.jsonl`):
+
+- 4,067 whose number is spelled as GAO spells it: the 4,058 suffixed ids and nine respelled ones. Fifteen are
+  held: the 14 above and `gao-16-75sp-0`, which states a topic and a labeled date, so either policy admits it.
+- The other 4,052 were not held. 4,031 are known only from the R package, nearly all B-numbered pages of the 1970s
+  and 1980s on which one file number has many pages (`B-55712`: `b-55712-0` to `b-55712-59`). They change only if
+  they print the unlabeled form today's decisions print; the sample below found none that does.
+- 276 change only on paper: `gao_reports` carries their id as their number (`d13735`), and the held pages print
+  no number.
+
+1,078 stated numbers relate to their id in some other way (`B-117604(10)` at `b-11760410`, `A-24222` at
+`24222-15`) and stay refused in the unlabeled form.
+
+**A sample of the pages not held** (2026-10-05, receipt `sample/`: `select_sample.py` states the rule and its seed,
+20261005; `fetch.py`, `receipts.jsonl`, `pages/`, `result.jsonl`). Ten pages were fetched through
+`GaoProductPageAcquirer` over Zyte, ten requests, each HTTP 200: `b-3368-195`, `b-55712-0` and `b-55712-59`; a
+suffixed B-numbered page drawn from each of the 1940s, 1960s and 1980s (`b-24827-0`, `b-164419-o.m.-0`,
+`b-212103-0`); a suffixed report (`jfmip-et-01-01-0`); two of the 276 (`d12685`, `a01842`); and `afmd-84-15-8`,
+one of the pages that could pass stating a shorter number.
+
+- All ten print the labeled form, `Published:` and `Publicly Released:`, which both policies read without
+  consulting the number; six state a topic. None prints the unlabeled form.
+- The seven suffixed pages state their base number, as predicted (`B-3368`, which 106 other known pages state
+  too). The two of the 276 print an empty number. `afmd-84-15-8` states its own number, not `AFMD-84-15`.
+- Both commits do the same with all ten. Each is admitted with the same topic; nine read the same day and Full
+  Report link, and `b-212103-0`, which links no Full Report, refuses that read at both; each suffixed page is
+  refused under its base id. The wider rule admits none that policy 1.2 refused, and none of the ten is admitted
+  through the number check at all, so none on another product's number.
+
+So the 4,050 suffixed pages bound what the rule can change; they do not count what it does. The retained pages
+that print the unlabeled form are legal decisions, major-rule reports and the Bid Protest Annual Reports, and the
+older products sampled here, dated 1942 to 2001, all print the labeled one. Seven suffixed pages of 4,050 cannot
+show that none is unlabeled.
+
+**Cost.** Admission is one parse of the page, O(page bytes), as before; the change adds one bounded pattern match
+on the block's text and two token scans of at most 256 characters, with nothing repeated per run. Not changed,
+and repeated per page: `product_page_metadata` inflates and parses a page twice, once to replay it and once to
+read it.
+
+### What an importer must change
+
+- **spicy-regs `gao_decisions`: nothing.** The table is built from the listing walk and the capture read by
+  reference with `read_decision_caption`, neither of which passed through this admission. The 13 pages' rows are
+  in the live table (generation `5b065d87`): eight with a `decided_date`, five whose page prints no caption.
+- **What it gains.** A `gao-product-pages` release no longer stops at these pages, so decision pages can be
+  fetched and replayed through it instead of a one-off scrape: every held page is admitted, and the two targets
+  the 2026-10-03 capture never held (`b-419305.3`, `b-419046.2,b-419046.3,b-419046.4`) can be asked for the same
+  way. `product.html` from its evidence ZIP is what `read_decision_caption` takes.
+- **`gao_reports` target repair.** `build_gao_target` records `PRODUCT_PAGE_METADATA_RULE` by import, so its
+  evidence says `/3` once the wheel is adopted. The two `/2` mentions in spicy-regs, the comment in
+  `build_gao_target.py` and `tests/fixtures/gao_target/README.md`, move to `/3` in that same change. No retained
+  page's title, date or PDF reads differently.
+- **A listing link whose duplicate-path suffix runs to four digits refuses the walk** (`-1000`). None is known;
+  the three retained walks re-read identically.
+- A GAO product-page release published under policy 1.2 is read with the wheel that published it, or published
+  again.
+
+## A GAO product page that may not be whole refuses: `gao-product-page-details/2`
+
+Unreleased, 2026-10-05, for 0.57.0. The owner adopted the product-page reader for `gao_reports` on one condition, a
+manual validation against raw pages. It ran on 2026-10-05 over 71 pages drawn from the live table (the 25 newest
+fill targets, older ones by decade, major-rule reports, the largest tables), each read by hand from two text
+renderings before any reader output was opened, and rule `/1` agreed on every field of every page. It also found
+three kinds of page that `/1` reads as 0, or in part, where it should refuse. A 0 is a value: a fill targets rows
+whose count is NULL and never returns to one it wrote. `product_details.py` now refuses all three, and its rule is
+`PRODUCT_PAGE_DETAILS_RULE = gao-product-page-details/2`, since more pages refuse. Receipt:
+`~/Work/corpora/gao-product-pages-validation-2026-10-05/` (`sample.py`, `receipts.jsonl`, `pages/`, `expected.jsonl`,
+`comparison.jsonl`, `tails.jsonl`; for `/2`, `rule2/`).
+
+**What `/2` refuses that `/1` read.** Each rule is stated in what the page prints.
+
+- **A view heading with no row read under it** (`unread-section`). GAO prints the heading "Recommendations for
+  Executive Action" or "Matter for Congressional Consideration" exactly where a product makes one: once on every
+  retained page with rows, and on no other. A page that prints either heading, in any heading element anywhere,
+  where the reader read no row under it refuses, and so does one that prints it twice. `/1` read 0: with the view's
+  wrapper printed as another element or under another class, a page of 14 recommendations read as none, and GAO's
+  theme did move the node wrappers between 2026-09-29 and 2026-10-03. **A page that prints neither heading states
+  none**: both counts are 0, as before.
+- **A page that does not end** (`incomplete`). A whole page's last tag is `</html>`, on every retained page; space
+  or a comment may follow it. `/1` refused a body cut inside one of the three blocks it reads and read one cut
+  anywhere else: cut before the views, 0 recommendations and no page count; cut after them, the counts without the
+  page count or topic. Nothing upstream holds the length, since the transport checks a body against the target's
+  Content-Length only where the target states one without a content coding.
+- **A table that is not whole** (`conflicting-row-count`, `paged`). GAO prints "See All N Recommendations" under a
+  view of five rows or more, under no shorter one, and N is that view's rows: 14 of the 101 page bodies print it,
+  and gao-10-126 prints it under its 5 matters and not under its 3 recommendations. An N that is not the rows read
+  under it refuses, as does one printed outside a view the reader read. A pager is known by a class naming one
+  (`pager` or `pagination`; GAO's own, on its Month in Review, is `usa-pagination` with `js-pager__items`) or by a
+  link, outside the table's rows, to another page of the view (`rel="next"` or `"prev"`, or a `page=` query). `/1`
+  knew only a class containing `pager`, so GAO's pager without its `js-pager__items` class and a bare "Load more"
+  link both read through.
+- **The other sections, by the same rule** (`unread-section`, `changed-view`). This goes one step past the three
+  kinds the validation named, because the same alteration silently empties the other fields. "Full Report" and
+  "Topics" are printed as headings exactly where their block is, on all 101 bodies: either printed more often than
+  its block was read refuses, where `/1` read no page count, or no topic and no subject term. And every
+  recommendation row holds one Agency cell, on all 101: a row without one refuses, where `/1` read
+  recommendations and no agency. A page that prints no such heading states none, as rced-96-156 prints no Full
+  Report and a major-rule page no Topics.
+
+**Measured** (`rule2/rules_compared.jsonl`, `rule2/tails.jsonl`, and the tests).
+
+- Every retained page reads the same under `/1` and `/2`, compared by value in both directions: the 71 of the
+  validation, the 23 captured 2026-10-04 and the 14 of 2026-09-29 (108 files, 101 distinct bodies, 87 products).
+  None refuses under either rule, and the 71 equal the readings 0.56.0 gave when the validation ran.
+- Of the 16 altered copies of one real page (gao-26-108750, 14 recommendations) that `/1` read wrongly or read
+  through, 13 now refuse: five cuts outside the blocks, the wrapper as another element and under another class,
+  GAO's pager without its script class, a bare next link, "See All 20" over 14 rows, and the full-reports group,
+  the Topics block and the Agency cell each under another class. The other three are below.
+- Each new test fails against the 0.56.0 reader, but two that pin what must still read: GAO's whole pager, which
+  `/1` refused too, and a link inside a row's own cell, which is no pager.
+
+**What this cannot see.**
+
+- **A theme that renames the wrapper and rewords both headings** reads 0 on every page. Only a page whose counts a
+  host already knows can show it.
+- **Three alterations inside a block still read None, as under `/1`:** the `Full Report` label reworded, its
+  page-count field under another class, and subject terms printed as links. A None writes nothing, but a host
+  that fills the counts and leaves the row will not come back for the rest. A page that links no file labelled
+  `Full Report` reads the same, so the reader cannot refuse these; the known page below shows them.
+- **What a browser adds.** The reader reads the served HTML. Every row GAO's "See All" button reveals is in it,
+  and nothing read suggests a script adds rows, but that was not run.
+- **A "See All" with markup inside its words** is not compared; GAO prints it as one run of text.
+- **The day of release** (below).
+
+**The day of release.** The youngest pages read are three days old: the two products of 2026-10-02, read
+2026-10-05, neither making a recommendation. The five of 2026-10-01 were read at three to four days. On the 14
+sampled pages whose summary states or numbers its recommendations, 13 of them among the 25 newest, the table holds
+that many. What is known of the first day comes from GAO's other route. The open-recommendations export the host
+read on 2026-09-30 listed every recommendation of the five recommendation-making products GAO's feed dated 07:06
+to 07:17 that morning, with the counts their pages show now (`gao_recommendations.first_seen`, kept in
+`rule2/same-day/`; the one stamp kept from that day's export reads 1:18 PM). And for all 17 such products released
+2026-09-28 to 2026-10-01, the export's rows are the page's rows. So GAO's recommendations database held those
+products' rows on their release day. That a page prints them as early is likely, since its view reads that
+database, and not shown: no page was read on its release day, GAO's feed listing nothing newer than 2026-10-02 at
+11:45 UTC on 2026-10-05.
+
+### What an importer must change
+
+The importer is the spicy-regs fill of `gao_reports`, not yet switched on.
+
+- **Switch on only at `gao-product-page-details/2` or later**, and record `PRODUCT_PAGE_DETAILS_RULE` beside every
+  value filled. Nothing was filled under `/1`, so no stored value changes.
+- **A refusal writes nothing for that product**, no field, and leaves it for a later run. Record its `reason`.
+  `unread-section`, `conflicting-row-count` or `paged` on more than one product in a run is GAO's theme changing:
+  stop the run and say so.
+- **Read a page whose values are known first, each run**, and stop if it differs: gao-04-49 reads 239
+  recommendations to 27 agencies, 0 matters, 148 pages, the topic Information Technology and 10 subject terms;
+  ggd-91-26 reads 0, 35 and 200. This is the one guard against what the reader cannot see.
+- **Do not write from a page read on its release day.** Fill a product from the day after GAO's feed dates it.
+  For a product released in the last seven days, where the host also holds the day's open-recommendations
+  export, the page's recommendations and matters together must equal that product's rows there; where they
+  differ, write nothing and retry.
+- **`GaoProductPageUnavailableError` is no refusal.** GAO answers 404 for an id it does not serve (`opa-97-2`, a
+  GovInfo spelling). Leave the row NULL and do not ask again each day.
+- **`topics` is the owner's call, not a fill.** A page prints one topic. Of the 44 fill targets read, 25 hold no
+  topic and would gain one, 7 hold several listing headings or GovInfo index terms the page's one would replace,
+  10 major-rule pages print none where the table holds the listing's heading, and 2 agree. Counts, page count and
+  subject terms have no such conflict: on the 27 sampled rows holding the R package's values, both counts and the
+  subject terms are the page's on all 27, and the page count on 23, the other 4 being NULL in the table.

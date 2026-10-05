@@ -1218,6 +1218,26 @@ def test_an_enacted_bill_carries_its_law_number_and_its_signing_provenance() -> 
     assert row["stage"] == "law"
 
 
+def test_the_bill_row_reads_the_enrolled_text_its_document_lists() -> None:
+    """S.Con.Res. 29 (119th): both chambers agreed, the House "without objection", which names no amendment either
+    way, and BILLSTATUS lists the enrolled text, so the bill row reads `cleared` from the listing (round 6 follow-up,
+    owner decision 2026-10-05); no action reads it, so the action rows are as before."""
+    status = parse_bill_status(
+        (FIXTURES / "bill_stage" / "BILLSTATUS-119sconres29.xml").read_bytes(),
+        identity=BillIdentity(119, "sconres", 29),
+    )
+    tables = family(BillFamilyCapture(status=status, observed_at=OBSERVED_AT), diff=False)
+    row = tables.bills[0]
+    assert (row["stage"], row["stage_rule"], row["stage_matcher"], row["stage_source_text"]) == (
+        "cleared",
+        "enrolled_text_listed",
+        "enrolled-bill",
+        "Enrolled Bill",
+    )
+    assert row["stage_action_index"] is None and row["stage_action_date"] is None
+    assert "cleared" not in {action["stage"] for action in tables.bill_actions}
+
+
 def test_action_rows_read_the_same_qualified_codes_as_the_bill_row() -> None:
     """The became-law code stands on its own; E30000, carried by signatures and vetoes alike, defers to text."""
     status = status_for("status-119s5.xml", BillIdentity(119, "s", 5))

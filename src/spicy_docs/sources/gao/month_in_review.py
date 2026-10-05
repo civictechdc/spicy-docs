@@ -41,7 +41,6 @@ from spicy_docs.sources.gao.listing import (
     MAX_CONCURRENCY,
     MAX_PAGE_BYTES,
     MAX_SCOPE_RESTARTS,
-    TRAILING_DUPLICATE_PATH,
     GaoListingAcquirer,
     GaoListingBudget,
     GaoListingMovedError,
@@ -52,14 +51,13 @@ from spicy_docs.sources.gao.listing import (
     add_walk_arguments,
     listing_date,
     listing_text,
-    names_page,
     read_retained_pages,
     spelled,
     walk_command,
     walk_listing,
     write_items,
 )
-from spicy_docs.sources.gao.native import GaoProductSourceError, gao_product_id
+from spicy_docs.sources.gao.native import TRAILING_DUPLICATE_PATH, GaoProductSourceError, gao_product_id, names_page
 
 LISTING_URL: Final = "https://www.gao.gov/reports-testimonies/month-in-review"
 MONTHS: Final = (

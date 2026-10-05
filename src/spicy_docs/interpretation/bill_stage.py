@@ -6,8 +6,10 @@ wins, except that enactment is terminal, a veto remains until enactment is
 recorded, once a chamber has passed the bill no introduction or committee
 step moves it back (a vitiated passage is undone), once both chambers have
 agreed to one text nothing below `cleared` moves it back, and before passage
-only a referral of the bill lowers `calendared`. Full source text, matched
-rule, and action location stay inspectable.
+only a referral of the bill lowers `calendared`. A bill the actions read
+`passed_both` reads `cleared` where its BILLSTATUS document lists an enrolled
+text (``listed_enrolled_text``). Full source text, matched rule, and action
+location stay inspectable.
 
 A mention is not an event: an action reads a step only where it is that step,
 so a publisher code that names the event is read before the text (see
@@ -28,6 +30,8 @@ from collections.abc import Iterable, Mapping
 from dataclasses import dataclass, replace
 from types import MappingProxyType
 from typing import NamedTuple
+
+from spicy_docs.sources.congress.bill_versions import ENROLLED_SLUGS, version_slug
 
 DEFAULT_STAGE = "introduced"
 LAW_STAGE = "law"
@@ -593,6 +597,52 @@ _VITIATED_PASSAGE = re.compile(r"\bvitiated previous passage\b", re.IGNORECASE)
 _SENDS_TO_COMMITTEE = re.compile(r"\breferred\b(?![^.;]*\bsubcommittee\b)")
 
 
+#: The rule a bill's `cleared` names where it rests on the text versions its BILLSTATUS document lists, not on an
+#: action (owner decision, 2026-10-05).
+ENROLLED_TEXT_LISTED = "enrolled_text_listed"
+#: The ``bill_versions.source`` values of a row the BILLSTATUS list names: ``congress`` (listed, no body read yet) and
+#: ``govinfo`` (listed, its body read from GovInfo). A PDF twin (``govinfo-pdf``) and an ``upload`` are rows the list
+#: does not name (``congress_bills.version_count``).
+LISTED_VERSION_SOURCES = frozenset({"congress", "govinfo"})
+
+
+def listed_enrolled_text(text_versions: Iterable[object]) -> object | None:
+    """The first enrolled text a bill's BILLSTATUS document lists, or ``None``.
+
+    Each version is a ``BillTextVersion`` (its ``type``) or a published ``bill_versions`` row (its ``label``, the same
+    publisher string verbatim, and its ``source``, which must be one of ``LISTED_VERSION_SOURCES``; a row that states
+    no source is refused, never read as listed). It is enrolled
+    where that string names an enrolled printing (``bill_versions.ENROLLED_SLUGS``: "Enrolled Bill"), the copy GPO
+    defines as "the final official copy of the bill or joint resolution which both the House and the Senate have
+    passed in identical form".
+    """
+    for version in text_versions:
+        source = _field(version, "source")
+        if source is None and isinstance(version, Mapping):
+            # A ``BillTextVersion`` is the list itself; a published row is not, unless its source says so.
+            raise ValueError(
+                "A published bill_versions row must state its source: without it a PDF twin or an "
+                "upload cannot be told from a text the BILLSTATUS list names"
+            )
+        if source is not None and source not in LISTED_VERSION_SOURCES:
+            continue
+        kind = _field(version, "type", "label")
+        if isinstance(kind, str) and kind and version_slug(kind) in ENROLLED_SLUGS:
+            return version
+    return None
+
+
+def _enrolled_text_finding(version: object) -> StageFinding:
+    """`cleared`, resting on the listing: its version code as the matcher, its type as the source text, no action.
+
+    No date either: BILLSTATUS dates 489 of the 4,990 enrolled texts listed in the live bill family (109th-116th
+    Congresses only; ``6afdbce3...``, 2026-10-04), and for some it is the first chamber's day, not the agreement's
+    (S.Con.Res. 71, 110th: 2008-03-14, the House agreed 2008-04-15). ``bill_versions.version_date`` keeps it.
+    """
+    kind = str(_field(version, "type", "label"))
+    return StageFinding(CLEARED, ENROLLED_TEXT_LISTED, version_slug(kind), kind, None, None)
+
+
 def _action_chamber(action: object) -> str | None:
     system = _field(action, "source_system_name")
     return SOURCE_SYSTEM_CHAMBERS.get(system) if isinstance(system, str) else None
@@ -608,7 +658,13 @@ class _Reading(NamedTuple):
     action: object
 
 
-def infer_stage(actions: Iterable[object], *, newest_first: bool = False, bill_type: str | None = None) -> StageFinding:
+def infer_stage(
+    actions: Iterable[object],
+    *,
+    newest_first: bool = False,
+    bill_type: str | None = None,
+    text_versions: Iterable[object] = (),
+) -> StageFinding:
     """Return the stage of the latest action any rule classifies, held once the bill has passed a chamber.
 
     ``actions`` holds ``BillAction`` records, mappings shaped like published
@@ -659,6 +715,22 @@ def infer_stage(actions: Iterable[object], *, newest_first: bool = False, bill_t
     read from the later); from then no lower rung moves it back. Where the
     passages do not both stand, such an action reads what the rules below
     `cleared` read.
+
+    ``text_versions`` are the text versions the bill's BILLSTATUS document
+    lists (``BillStatus.text_versions``, or the bill's published
+    ``bill_versions`` rows); none, the default, reads the actions alone. Where
+    they list an enrolled text (``listed_enrolled_text``) and the actions read
+    `passed_both`, both chambers agreed to one text in wording the actions do
+    not state, and the stage is `cleared` under ``ENROLLED_TEXT_LISTED``. It
+    raises nothing else: a later rung or an outcome stands, and so does what
+    reopens a text -- a vitiated passage leaves no `passed_both` to raise, a
+    conference step reads `conference`, a failed vote `failed` -- and a House
+    simple resolution printed "Enrolled Bill" for the Senate (H. Res. 755 and
+    798, 116th) was passed by one chamber only. The listing is undated, so it
+    is not placed among the actions; BILLSTATUS lists the current enrollment,
+    and a later chamber step that reads below `cleared` does not hold it back
+    (115-hr-244, 117-hr-5641, 117-hr-7077: agreed to on a later day in wording
+    the `cleared` rules do not read, then enacted).
     """
     readings: list[_Reading] = []
     vitiations: list[tuple[tuple[str, int], str | None]] = []
@@ -727,7 +799,10 @@ def infer_stage(actions: Iterable[object], *, newest_first: bool = False, bill_t
     if chosen.finding.stage == "committee":
         chosen = _calendared_unless_referred(chosen, standing)
     if chosen.finding.stage in _BELOW_PASSED_BOTH and both_passed:
-        # Both chambers have passed it: the stage is that state, read from the passage that completed it.
+        # Both chambers have passed it: the stage is that state, read from the passage that completed it -- or one
+        # text, where the document lists it enrolled.
+        if (enrolled := listed_enrolled_text(text_versions)) is not None:
+            return _enrolled_text_finding(enrolled)
         completing = max(first_passage.values(), key=lambda reading: reading.key)
         return replace(completing.finding, stage="passed_both", rule="passed_both")
     return chosen.finding
@@ -878,8 +953,9 @@ def signed_date(status: object) -> SignedDateFinding:
 
 
 #: Every name ``stage_rule`` can hold, for a bill or one action: each rung's own text rule, the veto and failed-vote
-#: readings, the Library of Congress's passage and presentation codes, the became-law codes, and the two bill states.
-#: The contract text names exactly these (a test binds the two; the schema is a leaf and cannot import this module).
+#: readings, the Library of Congress's passage and presentation codes, the became-law codes, the two bill states and
+#: the enrolled text the document lists. The contract text names exactly these (a test binds the two; the schema is a
+#: leaf and cannot import this module).
 STAGE_RULE_NAMES: tuple[str, ...] = (
     *dict.fromkeys(rule.stage for rule in STAGE_RULES),
     "vetoed",
@@ -887,6 +963,7 @@ STAGE_RULE_NAMES: tuple[str, ...] = (
     "action_code",
     "became_law_code",
     "passed_both",
+    ENROLLED_TEXT_LISTED,
 )
 
 
@@ -895,8 +972,10 @@ __all__ = [
     "BECAME_PUBLIC_LAW_ACTION_TYPE",
     "CLEARED",
     "DEFAULT_STAGE",
+    "ENROLLED_TEXT_LISTED",
     "HOUSE",
     "LAW_STAGE",
+    "LISTED_VERSION_SOURCES",
     "ORIGIN_CHAMBERS",
     "OUTCOME_STAGES",
     "RUNG_CODES",
@@ -916,6 +995,7 @@ __all__ = [
     "infer_stage",
     "infer_stage_from_action",
     "infer_stage_from_text",
+    "listed_enrolled_text",
     "signed_date",
     "stage_index",
     "stage_progress",

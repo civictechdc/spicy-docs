@@ -361,6 +361,50 @@
       "bytes": 14010,
       "sha256": "eaa5d2ec5d0f78a80933e0e116c40937aceba18fa43d3d2bb71c191dd44c0520",
       "expected_stage": "law"
+    },
+    {
+      "file": "BILLSTATUS-119sconres29.xml",
+      "url": "https://www.govinfo.gov/bulkdata/BILLSTATUS/119/sconres/BILLSTATUS-119sconres29.xml",
+      "retrieved_at": "2026-10-05T04:17:49Z",
+      "congress": 119,
+      "bill_type": "sconres",
+      "number": 29,
+      "bytes": 9678,
+      "sha256": "00c87d0017179295712ee518ffc83b64ac6b0722f0b441628bc40a25b8dce39d",
+      "expected_stage": "cleared"
+    },
+    {
+      "file": "BILLSTATUS-108hconres259.xml",
+      "url": "https://www.govinfo.gov/bulkdata/BILLSTATUS/108/hconres/BILLSTATUS-108hconres259.xml",
+      "retrieved_at": "2026-10-05T04:17:49Z",
+      "congress": 108,
+      "bill_type": "hconres",
+      "number": 259,
+      "bytes": 13179,
+      "sha256": "470730fdb3462be230dfa734d3cae4f5e12c40514fd05a099610ec492ece008e",
+      "expected_stage": "cleared"
+    },
+    {
+      "file": "BILLSTATUS-110hconres20.xml",
+      "url": "https://www.govinfo.gov/bulkdata/BILLSTATUS/110/hconres/BILLSTATUS-110hconres20.xml",
+      "retrieved_at": "2026-10-05T04:17:50Z",
+      "congress": 110,
+      "bill_type": "hconres",
+      "number": 20,
+      "bytes": 38543,
+      "sha256": "933f89173103d68592b27cedebd211753dabe72258c2f6c6efb88ce137d1b344",
+      "expected_stage": "cleared"
+    },
+    {
+      "file": "BILLSTATUS-116hres798.xml",
+      "url": "https://www.govinfo.gov/bulkdata/BILLSTATUS/116/hres/BILLSTATUS-116hres798.xml",
+      "retrieved_at": "2026-10-05T04:17:52Z",
+      "congress": 116,
+      "bill_type": "hres",
+      "number": 798,
+      "bytes": 11027,
+      "sha256": "6fd664880d154da2937158be3a3fa7ba6328425267ae407634b620c13f0dc79f",
+      "expected_stage": "other_chamber"
     }
   ]
 }

@@ -547,7 +547,9 @@ def build_bill_family(
     )
 
     # 2. The three bill-level findings, each carrying its own provenance.
-    stage = bill_stage.infer_stage(status.actions, newest_first=True, bill_type=identity.bill_type)
+    stage = bill_stage.infer_stage(
+        status.actions, newest_first=True, bill_type=identity.bill_type, text_versions=status.text_versions
+    )
     signing = bill_stage.signed_date(status)
     money = money_bills.classify_money_bill(
         title=status.title,
