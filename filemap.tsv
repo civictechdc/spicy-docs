@@ -463,6 +463,7 @@ src/spicy_docs/sources/gao/product_details.py	What a GAO product page states bey
 src/spicy_docs/sources/gao/product_metadata.py	What a GAO product page states of itself (heading, number, day, Full Report link), outside the raw profile.	src
 src/spicy_docs/sources/gao/profile.py	GAO product-page acquisition profile.	src
 src/spicy_docs/sources/gao/recommendations.py	GAO's open-recommendations export: every recommendation GAO lists as open, in one CSV, read strictly.	src
+src/spicy_docs/sources/gao/report_requesters.py	Who a GAO report is addressed to, read from its PDF's front matter: requester type, committees and members.	src
 src/spicy_docs/sources/gao/rss.py	The GAO reports feed: the one keyless, machine-readable listing of recent products.	src
 src/spicy_docs/sources/govinfo/__init__.py	GovInfo source metadata and USLM identity checks, available without acquisition dependencies.	src
 src/spicy_docs/sources/govinfo/activity_reports.py	Which CRPT package is a committee activity report, and which Congress it says it reports on.	src
@@ -820,6 +821,7 @@ tests/test_gao_product_metadata.py	Qualified source heading/date reading does no
 tests/test_gao_product_pages_source_native.py	GAO product pages remain exact source evidence, not inferred topic tags.	test
 tests/test_gao_recommendations.py	GAO's open-recommendations export is read strictly, keyed on the number GAO states, and retained with a receipt.	test
 tests/test_gao_refused_responses.py	GAO refusals carry exact bounded target bytes without becoming valid pages.	test
+tests/test_gao_report_requesters.py	A GAO report's PDF front matter states who it is addressed to: the requester type, committees and members.	test
 tests/test_gao_rss.py	The GAO reports feed is read as a recent-items observation whose links name products.	test
 tests/test_gao_source_native_cli.py	GAO has a real source-native operator path with no sibling imports.	test
 tests/test_gao_topic_example.py	Retained topic examples preserve literal fields or explicit refusal evidence.	test

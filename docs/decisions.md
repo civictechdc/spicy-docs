@@ -6125,3 +6125,121 @@ The importer is the spicy-regs fill of `gao_reports`, not yet switched on.
   10 major-rule pages print none where the table holds the listing's heading, and 2 agree. Counts, page count and
   subject terms have no such conflict: on the 27 sampled rows holding the R package's values, both counts and the
   subject terms are the page's on all 27, and the page count on 23, the other 4 being NULL in the table.
+
+## A GAO report's requesters are read from its PDF front matter
+
+2026-10-05, for the next release. No product page states who asked for a report
+([above](#a-gao-product-page-states-its-counts-page-count-and-subject-terms-but-not-its-requesters)), so the owner
+decided on 2026-10-05 to read each new report's PDF front matter for the requester type, committees and members.
+[`sources/gao/report_requesters.py`](../src/spicy_docs/sources/gao/report_requesters.py) is that reader:
+`read_requesters` over a PDF's page texts, `read_pdf_requesters` over its bytes, rule
+`REPORT_REQUESTERS_RULE = gao-report-front-matter-requesters/1`; the
+[guide](sources/gao-files.md#read-a-reports-requesters-from-its-pdf) has the use. It is written from the PDFs. The
+CetiAlphaFive/gao R package (GPL-3) is only what it was measured against; none of its code was read. The spicy-regs
+daily fill is not built.
+
+**The vocabulary it must match** (the package's `gao_links.parquet`, 56,557 rows, and the live `gao_reports`,
+generation `5b065d87`, read 2026-10-05; receipt `corpora/gao-requesters-2026-10-05/live/`):
+
+- `requester_type`: `congressional_request` (23,917 rows), `testimony` (8,338), `correspondence` (4,268),
+  `cg_initiated` (3,627) and `statutory_mandate` (118). The package's `legal_decision` (6,566) is in `gao_decisions`.
+- `requester_committees` (7,467 rows): a list, the package's string split on `; `. Every value but 5 ends
+  ` (House)` or ` (Senate)`. Of the values since 2015 all but one begin `Committee on`, a subcommittee's block
+  giving its committee. Names are as printed: both `Veterans’ Affairs` and `Veterans' Affairs` are there.
+- `requester_members` (3,755 rows, 91 of them published since 2015): `<name>, <role>` (`Chairman`, `Ranking Minority Member`,
+  `Ranking Member`, `Chairwoman`, `Chair`, `Vice Chairman`) or `<name> (House)`. The package lists ranking members
+  before chairs, which is not the PDF's order.
+
+**The rule** is in the module's docstring. The type is the package's word for the addressee the front matter
+states: `testimony` from the cover; `cg_initiated` from the cover's `By the Comptroller General of the United
+States` or the Comptroller General's letterhead over an addressee outside Congress; `correspondence` for a number
+ending in `R`; `congressional_request` for any addressee in Congress. Committees and members come from the
+addressee blocks of the letter's head, or of the list a letter to `Congressional Requesters` gives after its
+signature, in the PDF's order, each once.
+
+**What it does not reproduce, exactly:**
+
+- **`statutory_mandate` is never given.** All 20 sampled reports the package calls `statutory_mandate` say
+  `Congressional Addressees` on the cover or in the letter, and so do 5 it calls otherwise (3
+  `congressional_request`, 2 `cg_initiated`). The cover does not pick the package's class: those 3 are of 57 read
+  from a stratum of 3,977 reports, which at that rate (an estimate from three reports) is about 200 such covers
+  among its `congressional_request`, against 45 `statutory_mandate` reports in all since 2015 (`frame.csv`). Nor
+  does the reason the letter states (a keyword count over each letter's opening, four of them read): 8 of the 20
+  state the Comptroller General's authority (gao-22-104093: "under the Comptroller General’s authority to conduct
+  evaluations on his own initiative"), and 2 of the 3 `congressional_request` state a statute's provision
+  (gao-21-367: "The CARES Act includes a provision directing us"). The rule as frozen before the held-out run gave
+  `statutory_mandate` to that cover; it was dropped for this. All 20 read as `congressional_request`.
+- **The type is the addressee, not the reason**, in the package as here: 8 of the 9 development reports addressed
+  to `Congressional Committees` state a provision or mandate for GAO (gao-15-711: "House Report 113-446 ...
+  included a provision for GAO") and are `congressional_request` in both. Reading why GAO did the work needs the
+  letter's prose, which this reader does not read.
+- **A testimony by the Comptroller General** is `testimony`, where the package says `cg_initiated` (8 of the 19
+  sampled; gao-22-900396's cover: "Testimony Before the Subcommittee on Legislative Branch").
+- **The package's order**, and its cuts: `Committee on Aging` for `Special Committee on Aging` (gao-21-90), and
+  `Subcommittee on Social Security (House)` where the block also names `Committee on Ways and Means` (gao-22-103815).
+- **A commission or caucus** is no committee: gao-24-107253's Capitol Preservation Commission gives two members and
+  no committee value.
+
+**Measured** (receipt `corpora/gao-requesters-2026-10-05/`: `sample.sql`, `sample.csv`, `fetch.py`,
+`requests.jsonl`, `pdfs/`, `measure.py`, `read-*.jsonl`, `agreement-*.json`, `summary.json`, `runs/`,
+`handcheck_sheet.py`, `handcheck-new.json`, `cut_fixtures.py`, `mutate.py`, `mutation_results.json`).
+
+- **Sample.** 320 reports the package gives a requester type, released 2015 to 2026, in seven strata (72 with
+  members, 80 with committees only, 60 other congressional requests, 40 testimonies, 28 letters, 20 each of
+  `cg_initiated` and `statutory_mandate`), spread over the years by a fixed hash order. Each PDF was fetched once
+  from `files.gao.gov` at the asset path built from the product id, 1.2 seconds apart: 319 answered, gao-19-55g
+  answered 403.
+- **Held out.** The rule was written on 80 of them and frozen (`runs/1-frozen-before-holdout/`), then run on the
+  other 240. That first run read 227 and refused 12, 7 of which the final rule reads (the Senate's leaders, a head
+  without a date, `Energy and Commerce Committee`, letters addressed outside Congress). Where the package states
+  a value it agreed on 103 of 109 committee lists and 43 of 52 member lists. Its defects: 5 lists not found
+  (headed `Congressional Committees`, or `Appendix I: List of Congressional Addressees`), one cut short at a page
+  turn (gao-26-107779: 2 of 7 members), one committee read with its chamber's words in its name (gao-18-371sp),
+  and two committees of unfilled seats missed (gao-21-223r, gao-23-105780). A count of the page's own
+  `The Honorable` lines against the members read, added to the harness, found the cut; each fix has a fixture.
+- **Final rule, all 320.** 314 read, 5 refused: 4 addressed to an agency's official, which the package calls
+  `congressional_request` (gao-19-113, "Report to the Secretary of the Treasury"; gao-21-547pr) or `testimony`
+  (gao-25-107981, gao-25-108146), and gao-21-336, whose asset path serves GAO-21-322. One list is `unread`
+  (gao-18-472, cut by a line without `The Honorable`).
+
+  | Field | Compared | Agree | Differ |
+  | --- | ---: | ---: | --- |
+  | type | 314 | 284 | 20 `statutory_mandate`, 8 Comptroller General testimonies, 2 `cg_initiated` on `Congressional Addressees` |
+  | committees, where the package states any | 148 | 141 | 5 where the reader reads more, 2 the package's cuts above |
+  | members, where the package states any | 72 | 57 | 15 where the reader reads more |
+
+  Lists compare as sets, curly quotes folded. In each of the 22 lists that differ the PDF prints what the reader
+  read, each read from the block's text: gao-16-313's head names "Ken Calvert / Chairman" and "Betty McCollum /
+  Ranking Member", and the package has only the second; it leaves out a subcommittee's chair (gao-23-106252) and
+  the Senate's leaders (gao-23-106012). Where the package states none the reader reads committees for 105 reports
+  and members for 182; those were checked by the counts below, not each by hand.
+- **Not through the reader's grammar.** On all 254 reports whose blocks were read, every `The Honorable` line on
+  the blocks' pages is a member read and no member is read that the pages do not print, and every line beginning
+  `Committee on` there begins a committee read. Both count from the page text, so they see a list cut short or run
+  past; they cannot see a name GAO printed wrong.
+- **Mutation.** Removing each of 33 rules in turn fails a test.
+- **Since 2026-09-15.** Of the 68 reports `gao_reports` lists, 67 PDFs answered (oig-26-3: 403). The rule as it
+  stood after the sample read 58 of them and refused 9 (`runs/2-revised-after-holdout/`), with no wrong value by
+  the counts above: 4 lists held a spelling it did not know and one list was not found. Those spellings were then
+  added (`Interim Chair`; `|House of Representatives`; a list headed `List of Addresses`; a member and the chamber
+  on one line), and a list the reader cannot read whole became `unread` where it had refused. The final rule
+  reads 62: 60 `congressional_request` (33 named in the letter's head, 26 listed, 1 `unread`, gao-26-109183, whose
+  block the page turn splits) and 2 `testimony`. 5 refuse: a report to the Secretary of the Treasury, two
+  Snapshots, a supplement and a "5-minute read", none of which states an addressee in Congress. 15 of the 67, in a
+  fixed hash order, were then read by hand from the page text: all 15 agree, every member and committee. So 5 of
+  67 new reports met a spelling the reader had not seen, and were refused or left unknown, not read wrong.
+
+**Limits.**
+
+- Nothing before 2015 was read, and no image-only PDF was met.
+- A run of blocks that states no chamber is taken for an addressee outside Congress, because an agency's head
+  chairs a commission too. A letter to a joint committee alone would refuse; none was met.
+- The measurement fetched each PDF at the path built from the product id. Three of 388 show why a host should use
+  the page's own Full Report link (`GaoTargetMetadata.pdf_url`) where it holds the page: two 403s and gao-21-336.
+  The reader refuses a PDF that does not state the product's number, so a wrong file is never read as the product's.
+
+**What a host must do.** Give `read_pdf_requesters` the report PDF's bytes and the product id, and record the
+rule beside the values. `GaoReportRequesterError.reason` is a refusal to record, not an empty value. Under
+`addressees` `collective` or `unread` the lists are unknown, so the columns stay NULL; under `named`, `listed` or
+`cover` an empty list is the PDF's own. The package's fill-only precedence would keep its shorter lists on the 22
+reports above.

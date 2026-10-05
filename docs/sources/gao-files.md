@@ -118,13 +118,52 @@ The acquirer takes an injected `httpx` transport, the way the product-page
 source takes an injected fetcher, so the whole route is testable without the
 network.
 
+## Read a report's requesters from its PDF
+
+A product page does not state who asked for a report; the report's PDF does, on its cover and in the head of its
+letter. `sources.gao.report_requesters` reads the requester type, committees and members from the PDF's own text
+layer, spelled as `gao_reports` already holds them:
+
+```python
+from spicy_docs.sources.gao.report_requesters import GaoReportRequesterError, read_pdf_requesters
+
+try:
+    read = read_pdf_requesters(result.pdf_capture.body, product_id="gao-16-313")
+except GaoReportRequesterError as refused:
+    print(refused.reason)  # one of REFUSALS: record it, the columns stay as they were
+else:
+    print(read.requester_type)  # congressional_request
+    print(read.committees)  # ('Committee on Appropriations (House)',)
+    print(read.members)  # ('Ken Calvert, Chairman', 'Betty McCollum, Ranking Member')
+    print(read.addressees, read.rule)  # named gao-report-front-matter-requesters/1
+    for item in read.evidence:  # the statements read: kind, one-based PDF page, lines as printed
+        print(item.kind, item.page, item.text)
+```
+
+- `addressees` says where the lists were read: `named` (the letter's head), `listed` (the list after its
+  signature), `cover`, or `not-read` (a testimony, the Comptroller General's own product). Under `collective` (the
+  list is not in the pages given) and `unread` (a block holds a line the reader does not know) the lists are
+  unknown, not empty.
+- `read_requesters(pages, product_id=...)` is the same read over page texts, for a caller that already has them. A
+  prefix of the pages serves; the list of a long report is past its letter, as far as page 256.
+- The PDF must state the product's number in its first pages. gao-21-336's asset path serves GAO-21-322, and the
+  reader refuses it (`not-this-report`) rather than read another report's requesters. Fetch the page's own Full
+  Report link where the page is held.
+- The type is the R package's word for the addressee, not a reading of why GAO did the work, and
+  `statutory_mandate` is never given. [The decision](../decisions.md#a-gao-reports-requesters-are-read-from-its-pdf-front-matter)
+  has the rule's limits and its measurement against the package.
+
 ## Change and check
 
-Owner: [`files.py`](../../src/spicy_docs/sources/gao/files.py).
+Owners: [`files.py`](../../src/spicy_docs/sources/gao/files.py) and
+[`report_requesters.py`](../../src/spicy_docs/sources/gao/report_requesters.py).
 
 ```sh
-uv run --frozen pytest -q tests/test_gao_files.py tests/test_gao_rss.py
+uv run --frozen pytest -q tests/test_gao_files.py tests/test_gao_rss.py tests/test_gao_report_requesters.py
 ```
+
+The requester fixtures are page texts cut from fetched PDFs; their provenance is in
+[`tests/fixtures/gao_report_requesters/README.md`](../../tests/fixtures/gao_report_requesters/README.md).
 
 Pinned bytes and their reductions are in
 [`tests/fixtures/gao_files/README.md`](../../tests/fixtures/gao_files/README.md).
