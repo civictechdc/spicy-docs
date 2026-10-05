@@ -16,6 +16,9 @@ explicit `UAW POSITION` row. These are measurements of the pinned original
 PDF, rather than official congressional roster counts. Qualification retains
 900 result cells, including the vacancy's nine literal blanks.
 
+The sole numeric column does not explicitly designate a primary metric, so
+`is_primary` remains null.
+
 The source defines `+` as a vote for UAW's position, `–` as a vote against,
 `X` as absent or not voting, and `I` as not eligible to vote. The reader keeps
 those glyphs and blanks separately. It preserves `Lisa Murkowsk` and the

@@ -26,7 +26,7 @@ from spicy_docs.sources.scorecards.qualified_observations import (
     retain_qualified,
 )
 
-parser_version = "uaw-senate-2019-qualified-pdf/1"
+parser_version = "uaw-senate-2019-qualified-pdf/2"
 INDEX_URL = "https://uaw.org/legislative-scorecards/"
 PAGE_URL = "https://uaw.org/legislative-scorecards/senate-2019/"
 PDF_URL = "https://uaw.org/wp-content/uploads/2023/12/senate-vote-record-2019.pdf"
@@ -252,7 +252,16 @@ def acquire_scorecard(
         methodology_url=source.url,
         disclosure_status="Literal agreement, nonvoting and eligibility glyph legend; no disclosed score formula or weights",
     )
-    bundle.metric(source, "agreement", VALUE_NAME, path=loc(1, "/value-heading"), chamber="Senate", unit="Percentage")
+    bundle.add(
+        "scorecard_metrics",
+        source,
+        loc(1, "/value-heading"),
+        metric_id="agreement",
+        name=VALUE_NAME,
+        chamber_text="Senate",
+        value_unit_text="Percentage",
+        is_primary=None,
+    )
     for item, narrative in zip(data["items"], narratives, strict=True):
         ordinal = item["ordinal_text"]
         path = loc(1, "/items/" + ordinal)

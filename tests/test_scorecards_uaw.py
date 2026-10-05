@@ -185,6 +185,15 @@ def test_complete_edition_literal_scores_and_all_source_cells(monkeypatch):
     assert result.tables["scorecards"][0]["source_url"] == uaw.PDF_URL
 
 
+def test_sole_numeric_column_does_not_invent_a_primary_metric_designation(monkeypatch):
+    result, *_ = acquire(monkeypatch)
+    metric = result.tables["scorecard_metrics"][0]
+    assert metric["name"] == uaw.VALUE_NAME
+    assert metric["value_unit_text"] == "Percentage"
+    assert metric["chamber_text"] == "Senate"
+    assert metric["is_primary"] is None
+
+
 def test_vacancy_is_preserved_with_blank_score_and_nine_blank_cells(monkeypatch):
     result, *_ = acquire(monkeypatch)
     vacant = next(r for r in result.tables["scorecard_members"] if r["member_name"] == "Vacant")
