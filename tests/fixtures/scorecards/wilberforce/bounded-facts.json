@@ -1,0 +1,1676 @@
+{
+  "format_version": "wilberforce-116-revised-qualified-source-facts/1",
+  "source_sha256": "9e84482f20eb60963edbb83b8926772380b480c362f6c0c4853c65faa932e877",
+  "page_count": 51,
+  "metadata": {
+    "title_text": "116th CONGRESS INTERNATIONAL RELIGIOUS FREEDOM CONGRESSIONAL SCORECARD",
+    "publisher_text": "A PROJECT OF 21WILBERFORCE",
+    "period_text": "January 2019 through December 2020",
+    "period_evidence": {
+      "source_label": "pdf-content",
+      "source_ordinal": 0,
+      "physical_pages": [
+        9
+      ],
+      "native_blocks": [
+        {
+          "physical_page": 9,
+          "native_block": 3,
+          "bbox": [
+            51.839996337890625,
+            120.61790466308594,
+            383.3963928222656,
+            239.8690185546875
+          ],
+          "text": "Synthetic period January 2019 through December 2020.",
+          "lines": [
+            {
+              "text": "Synthetic line.",
+              "native_line": 0,
+              "bbox": [
+                51.84000015258789,
+                120.61790466308594,
+                383.3963928222656,
+                136.19390869140625
+              ],
+              "spans": [
+                {
+                  "native_span": 0,
+                  "text": "Synthetic span."
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "offset_basis": "unicode_characters_in_original_defaultreader_native_block_lines_joined_by_newline"
+    }
+  },
+  "action_codes": [
+    {
+      "code_text": "Y",
+      "action_text": "VOTED YES",
+      "points_text": "1"
+    },
+    {
+      "code_text": "CS",
+      "action_text": "COSPONSOR",
+      "points_text": "1"
+    },
+    {
+      "code_text": "OCS",
+      "action_text": "ORIGINAL COSPONSOR",
+      "points_text": "2"
+    },
+    {
+      "code_text": "PS",
+      "action_text": "PRIMARY SPONSOR",
+      "points_text": "2"
+    },
+    {
+      "code_text": "CA",
+      "action_text": "CONGRESSIONAL ADVOCATE-POC",
+      "points_text": "1"
+    },
+    {
+      "code_text": "M",
+      "action_text": "CAUCUS MEMBERSHIP",
+      "points_text": "1"
+    },
+    {
+      "code_text": "C-C",
+      "action_text": "CO-CHAIR",
+      "points_text": "2"
+    }
+  ],
+  "members": [
+    {
+      "record": {
+        "member_name_text": "Raul M. Grijalva",
+        "party_text": "DEMOCRATS",
+        "state_text": "ARIZONA",
+        "chamber_text": "HOUSE",
+        "score_text": "24",
+        "grade_text": "C",
+        "exclusion_marker_text": null
+      },
+      "evidence": {
+        "source_label": "pdf-content",
+        "source_ordinal": 0,
+        "physical_pages": [
+          36
+        ],
+        "native_blocks": [
+          {
+            "physical_page": 36,
+            "native_block": 42,
+            "bbox": [
+              412.3222961425781,
+              311.4538879394531,
+              539.6547241210938,
+              321.7818908691406
+            ],
+            "text": "Synthetic native evidence H.R.141.",
+            "lines": [
+              {
+                "text": "Synthetic line.",
+                "native_line": 0,
+                "bbox": [
+                  412.3222961425781,
+                  311.4538879394531,
+                  454.874267578125,
+                  321.7818908691406
+                ],
+                "spans": [
+                  {
+                    "native_span": 0,
+                    "text": "Synthetic span."
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "offset_basis": "unicode_characters_in_original_defaultreader_native_block_lines_joined_by_newline",
+        "native_context_headings": [
+          {
+            "text": "ARIZONA",
+            "column": 2,
+            "y": 236.93838500976562,
+            "native_block": 36,
+            "native_line": null,
+            "physical_page": 36
+          },
+          {
+            "text": "HOUSE",
+            "column": 2,
+            "y": 260.4285888671875,
+            "native_block": 51,
+            "native_line": null,
+            "physical_page": 36
+          },
+          {
+            "text": "DEMOCRATS",
+            "column": 2,
+            "y": 283.2633056640625,
+            "native_block": 40,
+            "native_line": null,
+            "physical_page": 36
+          }
+        ]
+      }
+    },
+    {
+      "record": {
+        "member_name_text": "Nancy Pelosi",
+        "party_text": null,
+        "state_text": "CALIFORNIA",
+        "chamber_text": "HOUSE",
+        "score_text": "N/A",
+        "grade_text": "N/A",
+        "exclusion_marker_text": "(2)"
+      },
+      "evidence": {
+        "source_label": "pdf-content",
+        "source_ordinal": 0,
+        "physical_pages": [
+          37
+        ],
+        "native_blocks": [
+          {
+            "physical_page": 37,
+            "native_block": 66,
+            "bbox": [
+              235.41119384765625,
+              412.2565002441406,
+              365.2904052734375,
+              422.5845031738281
+            ],
+            "text": "Synthetic native evidence H.R.141.",
+            "lines": [
+              {
+                "text": "Synthetic line.",
+                "native_line": 0,
+                "bbox": [
+                  235.41119384765625,
+                  412.2565002441406,
+                  277.0511779785156,
+                  422.5845031738281
+                ],
+                "spans": [
+                  {
+                    "native_span": 0,
+                    "text": "Synthetic span."
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "offset_basis": "unicode_characters_in_original_defaultreader_native_block_lines_joined_by_newline",
+        "native_context_headings": [
+          {
+            "text": "CALIFORNIA",
+            "column": 1,
+            "y": 136.63339233398438,
+            "native_block": 46,
+            "native_line": null,
+            "physical_page": 37
+          },
+          {
+            "text": "HOUSE",
+            "column": 1,
+            "y": 160.12619018554688,
+            "native_block": 47,
+            "native_line": null,
+            "physical_page": 37
+          }
+        ]
+      }
+    },
+    {
+      "record": {
+        "member_name_text": "Justin Amash",
+        "party_text": "LIBERTARIAN",
+        "state_text": "MICHIGAN",
+        "chamber_text": "HOUSE",
+        "score_text": "17",
+        "grade_text": "F",
+        "exclusion_marker_text": null
+      },
+      "evidence": {
+        "source_label": "pdf-content",
+        "source_ordinal": 0,
+        "physical_pages": [
+          42
+        ],
+        "native_blocks": [
+          {
+            "physical_page": 42,
+            "native_block": 68,
+            "bbox": [
+              235.41119384765625,
+              513.0573120117188,
+              362.5130920410156,
+              523.3853149414062
+            ],
+            "text": "Synthetic native evidence H.R.141.",
+            "lines": [
+              {
+                "text": "Synthetic line.",
+                "native_line": 0,
+                "bbox": [
+                  235.41119384765625,
+                  513.0573120117188,
+                  268.3071594238281,
+                  523.3853149414062
+                ],
+                "spans": [
+                  {
+                    "native_span": 0,
+                    "text": "Synthetic span."
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "offset_basis": "unicode_characters_in_original_defaultreader_native_block_lines_joined_by_newline",
+        "native_context_headings": [
+          {
+            "text": "MICHIGAN",
+            "column": 1,
+            "y": 236.93838500976562,
+            "native_block": 14,
+            "native_line": null,
+            "physical_page": 42
+          },
+          {
+            "text": "HOUSE",
+            "column": 1,
+            "y": 260.4285888671875,
+            "native_block": 18,
+            "native_line": null,
+            "physical_page": 42
+          },
+          {
+            "text": "LIBERTARIAN",
+            "column": 1,
+            "y": 499.26678466796875,
+            "native_block": 67,
+            "native_line": null,
+            "physical_page": 42
+          }
+        ]
+      }
+    },
+    {
+      "record": {
+        "member_name_text": "Patrick J. Leahy",
+        "party_text": "D",
+        "state_text": "VERMONT",
+        "chamber_text": "HOUSE",
+        "score_text": "20",
+        "grade_text": "B",
+        "exclusion_marker_text": null
+      },
+      "evidence": {
+        "source_label": "pdf-content",
+        "source_ordinal": 0,
+        "physical_pages": [
+          49
+        ],
+        "native_blocks": [
+          {
+            "physical_page": 49,
+            "native_block": 21,
+            "bbox": [
+              58.503501892089844,
+              181.85659790039062,
+              185.91900634765625,
+              192.18460083007812
+            ],
+            "text": "Synthetic native evidence H.R.141.",
+            "lines": [
+              {
+                "text": "Synthetic line.",
+                "native_line": 0,
+                "bbox": [
+                  58.503501892089844,
+                  181.85659790039062,
+                  103.59150695800781,
+                  192.18460083007812
+                ],
+                "spans": [
+                  {
+                    "native_span": 0,
+                    "text": "Synthetic span."
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "offset_basis": "unicode_characters_in_original_defaultreader_native_block_lines_joined_by_newline",
+        "native_context_headings": [
+          {
+            "text": "VERMONT",
+            "column": 0,
+            "y": 136.63339233398438,
+            "native_block": 1,
+            "native_line": 0,
+            "physical_page": 49
+          },
+          {
+            "text": "HOUSE",
+            "column": 0,
+            "y": 160.12619018554688,
+            "native_block": 18,
+            "native_line": null,
+            "physical_page": 49
+          }
+        ]
+      }
+    },
+    {
+      "record": {
+        "member_name_text": "Bernard Sanders",
+        "party_text": "I",
+        "state_text": "VERMONT",
+        "chamber_text": "HOUSE",
+        "score_text": "17",
+        "grade_text": "C",
+        "exclusion_marker_text": null
+      },
+      "evidence": {
+        "source_label": "pdf-content",
+        "source_ordinal": 1,
+        "physical_pages": [
+          49
+        ],
+        "native_blocks": [
+          {
+            "physical_page": 49,
+            "native_block": 22,
+            "bbox": [
+              58.503501892089844,
+              196.256591796875,
+              185.8325958251953,
+              206.5845947265625
+            ],
+            "text": "Synthetic native evidence H.R.141.",
+            "lines": [
+              {
+                "text": "Synthetic line.",
+                "native_line": 0,
+                "bbox": [
+                  58.503501892089844,
+                  196.256591796875,
+                  106.59950256347656,
+                  206.5845947265625
+                ],
+                "spans": [
+                  {
+                    "native_span": 0,
+                    "text": "Synthetic span."
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "offset_basis": "unicode_characters_in_original_defaultreader_native_block_lines_joined_by_newline",
+        "native_context_headings": [
+          {
+            "text": "VERMONT",
+            "column": 0,
+            "y": 136.63339233398438,
+            "native_block": 1,
+            "native_line": 0,
+            "physical_page": 49
+          },
+          {
+            "text": "HOUSE",
+            "column": 0,
+            "y": 160.12619018554688,
+            "native_block": 18,
+            "native_line": null,
+            "physical_page": 49
+          }
+        ]
+      }
+    }
+  ],
+  "items": [
+    {
+      "record": {
+        "ordinal": 17,
+        "chamber_text": "SENATE",
+        "title_text": "Synthetic item 17 S.4659",
+        "bill_citation_text": "S.4659",
+        "native_item_text": "Synthetic item 17 S.4659\nSynthetic prose references S.4659.",
+        "description_text": "Synthetic sponsor and status prose.",
+        "primary_sponsor_text": "Synthetic Person R-XY",
+        "status_text": "Synthetic source status",
+        "related_text": null
+      },
+      "evidence": {
+        "source_label": "pdf-content",
+        "source_ordinal": 0,
+        "physical_pages": [
+          13
+        ],
+        "native_blocks": [
+          {
+            "physical_page": 13,
+            "native_block": 17,
+            "bbox": [
+              524.0,
+              280.4938049316406,
+              693.2742919921875,
+              310.42181396484375
+            ],
+            "text": "Synthetic native evidence H.R.141.",
+            "lines": [
+              {
+                "text": "Synthetic line.",
+                "native_line": 0,
+                "bbox": [
+                  524.0,
+                  280.4938049316406,
+                  693.2742919921875,
+                  297.4258117675781
+                ],
+                "spans": [
+                  {
+                    "native_span": 0,
+                    "text": "Synthetic span."
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "offset_basis": "unicode_characters_in_original_defaultreader_native_block_lines_joined_by_newline"
+      }
+    },
+    {
+      "record": {
+        "ordinal": 22,
+        "chamber_text": "SENATE",
+        "title_text": "Synthetic item 22 S.Res.176",
+        "bill_citation_text": "S.Res.176",
+        "native_item_text": "Synthetic item 22 S.Res.176\nSynthetic prose references S.Res.176.",
+        "description_text": "Synthetic sponsor and status prose.",
+        "primary_sponsor_text": "Synthetic Person R-XY",
+        "status_text": "Synthetic source status",
+        "related_text": null
+      },
+      "evidence": {
+        "source_label": "pdf-content",
+        "source_ordinal": 1,
+        "physical_pages": [
+          14
+        ],
+        "native_blocks": [
+          {
+            "physical_page": 14,
+            "native_block": 2,
+            "bbox": [
+              37.988006591796875,
+              125.49381256103516,
+              255.06207275390625,
+              220.40182495117188
+            ],
+            "text": "Synthetic native evidence H.R.141.",
+            "lines": [
+              {
+                "text": "Synthetic line.",
+                "native_line": 0,
+                "bbox": [
+                  38.0,
+                  125.49381256103516,
+                  255.06207275390625,
+                  142.42581176757812
+                ],
+                "spans": [
+                  {
+                    "native_span": 0,
+                    "text": "Synthetic span."
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "offset_basis": "unicode_characters_in_original_defaultreader_native_block_lines_joined_by_newline"
+      }
+    },
+    {
+      "record": {
+        "ordinal": 7,
+        "chamber_text": "HOUSE",
+        "title_text": "Synthetic item 7 H.R.2561",
+        "bill_citation_text": "H.R.2561",
+        "native_item_text": "Synthetic item 7 H.R.2561\nSynthetic prose references H.R.2561.",
+        "description_text": "Synthetic sponsor and status prose.",
+        "primary_sponsor_text": "Synthetic Person R-XY",
+        "status_text": "Synthetic source status",
+        "related_text": null
+      },
+      "evidence": {
+        "source_label": "pdf-content",
+        "source_ordinal": 0,
+        "physical_pages": [
+          21
+        ],
+        "native_blocks": [
+          {
+            "physical_page": 21,
+            "native_block": 2,
+            "bbox": [
+              279.0,
+              125.49381256103516,
+              492.5926818847656,
+              168.41781616210938
+            ],
+            "text": "Synthetic native evidence H.R.141.",
+            "lines": [
+              {
+                "text": "Synthetic line.",
+                "native_line": 0,
+                "bbox": [
+                  279.0,
+                  125.49381256103516,
+                  472.50592041015625,
+                  142.42581176757812
+                ],
+                "spans": [
+                  {
+                    "native_span": 0,
+                    "text": "Synthetic span."
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "offset_basis": "unicode_characters_in_original_defaultreader_native_block_lines_joined_by_newline"
+      }
+    },
+    {
+      "record": {
+        "ordinal": 23,
+        "chamber_text": "HOUSE",
+        "title_text": "Synthetic item 23 H.R.141",
+        "bill_citation_text": "H.R.141",
+        "native_item_text": "Synthetic item 23 H.R.141\nSynthetic prose references H.R.141.",
+        "description_text": "Synthetic sponsor and status prose.",
+        "primary_sponsor_text": "Synthetic Person R-XY",
+        "status_text": "Synthetic source status",
+        "related_text": null
+      },
+      "evidence": {
+        "source_label": "pdf-content",
+        "source_ordinal": 1,
+        "physical_pages": [
+          24
+        ],
+        "native_blocks": [
+          {
+            "physical_page": 24,
+            "native_block": 5,
+            "bbox": [
+              523.9999389648438,
+              124.49381256103516,
+              749.5903930664062,
+              193.40982055664062
+            ],
+            "text": "Synthetic native evidence H.R.141.",
+            "lines": [
+              {
+                "text": "Synthetic line.",
+                "native_line": 0,
+                "bbox": [
+                  524.0,
+                  124.49381256103516,
+                  748.9459838867188,
+                  141.42581176757812
+                ],
+                "spans": [
+                  {
+                    "native_span": 0,
+                    "text": "Synthetic span."
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "offset_basis": "unicode_characters_in_original_defaultreader_native_block_lines_joined_by_newline"
+      }
+    }
+  ],
+  "groups": [
+    {
+      "record": {
+        "chamber_text": "SENATE",
+        "title_text": "Synthetic group",
+        "description_text": "Synthetic advocacy context."
+      },
+      "evidence": {
+        "source_label": "pdf-content",
+        "source_ordinal": 0,
+        "physical_pages": [
+          19
+        ],
+        "native_blocks": [
+          {
+            "physical_page": 19,
+            "native_block": 4,
+            "bbox": [
+              37.08000183105469,
+              186.347900390625,
+              202.16310119628906,
+              203.00390625
+            ],
+            "text": "Synthetic native evidence H.R.141.",
+            "lines": [
+              {
+                "text": "Synthetic line.",
+                "native_line": 0,
+                "bbox": [
+                  37.08000183105469,
+                  186.347900390625,
+                  202.16310119628906,
+                  203.00390625
+                ],
+                "spans": [
+                  {
+                    "native_span": 0,
+                    "text": "Synthetic span."
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "offset_basis": "unicode_characters_in_original_defaultreader_native_block_lines_joined_by_newline"
+      }
+    },
+    {
+      "record": {
+        "chamber_text": "HOUSE",
+        "title_text": "Synthetic group",
+        "description_text": "Synthetic advocacy context."
+      },
+      "evidence": {
+        "source_label": "pdf-content",
+        "source_ordinal": 1,
+        "physical_pages": [
+          34
+        ],
+        "native_blocks": [
+          {
+            "physical_page": 34,
+            "native_block": 3,
+            "bbox": [
+              37.08000183105469,
+              186.347900390625,
+              183.29849243164062,
+              217.40390014648438
+            ],
+            "text": "Synthetic native evidence H.R.141.",
+            "lines": [
+              {
+                "text": "Synthetic line.",
+                "native_line": 0,
+                "bbox": [
+                  37.08000183105469,
+                  186.347900390625,
+                  177.81600952148438,
+                  203.00390625
+                ],
+                "spans": [
+                  {
+                    "native_span": 0,
+                    "text": "Synthetic span."
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "offset_basis": "unicode_characters_in_original_defaultreader_native_block_lines_joined_by_newline"
+      }
+    }
+  ],
+  "methodology": [
+    {
+      "record": {
+        "scope_text": "introduction-and-source-statistics",
+        "source_text": "Synthetic method disclosure."
+      },
+      "evidence": {
+        "source_label": "pdf-content",
+        "source_ordinal": 0,
+        "physical_pages": [
+          3,
+          4,
+          5,
+          6,
+          7
+        ],
+        "native_blocks": [
+          {
+            "physical_page": 3,
+            "native_block": 1,
+            "bbox": [
+              314.5498046875,
+              38.779998779296875,
+              477.4637756347656,
+              64.87999725341797
+            ],
+            "text": "Synthetic native evidence H.R.141.",
+            "lines": [
+              {
+                "text": "Synthetic line.",
+                "native_line": 0,
+                "bbox": [
+                  314.5498046875,
+                  38.779998779296875,
+                  477.4637756347656,
+                  64.87999725341797
+                ],
+                "spans": [
+                  {
+                    "native_span": 0,
+                    "text": "Synthetic span."
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "physical_page": 4,
+            "native_block": 1,
+            "bbox": [
+              42.099998474121094,
+              303.0599060058594,
+              79.17499542236328,
+              317.0499267578125
+            ],
+            "text": "Synthetic native evidence H.R.141.",
+            "lines": [
+              {
+                "text": "Synthetic line.",
+                "native_line": 0,
+                "bbox": [
+                  42.099998474121094,
+                  303.0599060058594,
+                  79.17499542236328,
+                  317.0499267578125
+                ],
+                "spans": [
+                  {
+                    "native_span": 0,
+                    "text": "Synthetic span."
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "physical_page": 5,
+            "native_block": 1,
+            "bbox": [
+              268.0,
+              116.75489044189453,
+              699.6157836914062,
+              131.98988342285156
+            ],
+            "text": "Synthetic native evidence H.R.141.",
+            "lines": [
+              {
+                "text": "Synthetic line.",
+                "native_line": 0,
+                "bbox": [
+                  268.0,
+                  116.75489044189453,
+                  283.4330139160156,
+                  131.98988342285156
+                ],
+                "spans": [
+                  {
+                    "native_span": 0,
+                    "text": "Synthetic span."
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "physical_page": 6,
+            "native_block": 1,
+            "bbox": [
+              268.0,
+              116.75489044189453,
+              729.2332763671875,
+              144.80490112304688
+            ],
+            "text": "Synthetic native evidence H.R.141.",
+            "lines": [
+              {
+                "text": "Synthetic line.",
+                "native_line": 0,
+                "bbox": [
+                  268.0,
+                  116.75489044189453,
+                  283.4330139160156,
+                  131.98988342285156
+                ],
+                "spans": [
+                  {
+                    "native_span": 0,
+                    "text": "Synthetic span."
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "physical_page": 7,
+            "native_block": 1,
+            "bbox": [
+              345.2864990234375,
+              338.5332946777344,
+              376.76043701171875,
+              356.0985412597656
+            ],
+            "text": "Synthetic native evidence H.R.141.",
+            "lines": [
+              {
+                "text": "Synthetic line.",
+                "native_line": 0,
+                "bbox": [
+                  345.2864990234375,
+                  338.5332946777344,
+                  361.9933776855469,
+                  344.4595031738281
+                ],
+                "spans": [
+                  {
+                    "native_span": 0,
+                    "text": "Synthetic span."
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "offset_basis": "unicode_characters_in_original_defaultreader_native_block_lines_joined_by_newline"
+      }
+    },
+    {
+      "record": {
+        "scope_text": "source-methodology",
+        "source_text": "Synthetic method disclosure."
+      },
+      "evidence": {
+        "source_label": "pdf-content",
+        "source_ordinal": 1,
+        "physical_pages": [
+          9,
+          10
+        ],
+        "native_blocks": [
+          {
+            "physical_page": 9,
+            "native_block": 1,
+            "bbox": [
+              310.36041259765625,
+              38.738983154296875,
+              481.6404113769531,
+              64.83898162841797
+            ],
+            "text": "Synthetic native evidence H.R.141.",
+            "lines": [
+              {
+                "text": "Synthetic line.",
+                "native_line": 0,
+                "bbox": [
+                  310.36041259765625,
+                  38.738983154296875,
+                  481.6404113769531,
+                  64.83898162841797
+                ],
+                "spans": [
+                  {
+                    "native_span": 0,
+                    "text": "Synthetic span."
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "physical_page": 10,
+            "native_block": 1,
+            "bbox": [
+              310.36041259765625,
+              37.738983154296875,
+              481.6404113769531,
+              63.838985443115234
+            ],
+            "text": "Synthetic native evidence H.R.141.",
+            "lines": [
+              {
+                "text": "Synthetic line.",
+                "native_line": 0,
+                "bbox": [
+                  310.36041259765625,
+                  37.738983154296875,
+                  481.6404113769531,
+                  63.838985443115234
+                ],
+                "spans": [
+                  {
+                    "native_span": 0,
+                    "text": "Synthetic span."
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "offset_basis": "unicode_characters_in_original_defaultreader_native_block_lines_joined_by_newline"
+      }
+    },
+    {
+      "record": {
+        "scope_text": "publisher-about",
+        "source_text": "Synthetic method disclosure."
+      },
+      "evidence": {
+        "source_label": "pdf-content",
+        "source_ordinal": 2,
+        "physical_pages": [
+          51
+        ],
+        "native_blocks": [
+          {
+            "physical_page": 51,
+            "native_block": 1,
+            "bbox": [
+              284.9472961425781,
+              496.8511962890625,
+              506.0791015625,
+              527.7871704101562
+            ],
+            "text": "Synthetic native evidence H.R.141.",
+            "lines": [
+              {
+                "text": "Synthetic line.",
+                "native_line": 0,
+                "bbox": [
+                  370.35528564453125,
+                  496.8511962890625,
+                  420.727294921875,
+                  507.7872009277344
+                ],
+                "spans": [
+                  {
+                    "native_span": 0,
+                    "text": "Synthetic span."
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "offset_basis": "unicode_characters_in_original_defaultreader_native_block_lines_joined_by_newline"
+      }
+    },
+    {
+      "record": {
+        "scope_text": "source-grid-notes-and-exclusions",
+        "source_text": "Synthetic method disclosure."
+      },
+      "evidence": {
+        "source_label": "pdf-content",
+        "source_ordinal": 3,
+        "physical_pages": [
+          36,
+          37,
+          38,
+          39,
+          40,
+          41,
+          42,
+          43,
+          44,
+          45,
+          46,
+          47,
+          48,
+          49,
+          50
+        ],
+        "native_blocks": [
+          {
+            "physical_page": 36,
+            "native_block": 20,
+            "bbox": [
+              25.200000762939453,
+              561.1699829101562,
+              242.47300720214844,
+              570.739013671875
+            ],
+            "text": "Synthetic native evidence H.R.141.",
+            "lines": [
+              {
+                "text": "Synthetic line.",
+                "native_line": 0,
+                "bbox": [
+                  25.200000762939453,
+                  561.1699829101562,
+                  242.47300720214844,
+                  570.739013671875
+                ],
+                "spans": [
+                  {
+                    "native_span": 0,
+                    "text": "Synthetic span."
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "physical_page": 37,
+            "native_block": 95,
+            "bbox": [
+              25.200000762939453,
+              518.5700073242188,
+              242.47300720214844,
+              528.1390380859375
+            ],
+            "text": "Synthetic native evidence H.R.141.",
+            "lines": [
+              {
+                "text": "Synthetic line.",
+                "native_line": 0,
+                "bbox": [
+                  25.200000762939453,
+                  518.5700073242188,
+                  242.47300720214844,
+                  528.1390380859375
+                ],
+                "spans": [
+                  {
+                    "native_span": 0,
+                    "text": "Synthetic span."
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "physical_page": 38,
+            "native_block": 73,
+            "bbox": [
+              25.200000762939453,
+              561.1699829101562,
+              242.47300720214844,
+              570.739013671875
+            ],
+            "text": "Synthetic native evidence H.R.141.",
+            "lines": [
+              {
+                "text": "Synthetic line.",
+                "native_line": 0,
+                "bbox": [
+                  25.200000762939453,
+                  561.1699829101562,
+                  242.47300720214844,
+                  570.739013671875
+                ],
+                "spans": [
+                  {
+                    "native_span": 0,
+                    "text": "Synthetic span."
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "physical_page": 39,
+            "native_block": 83,
+            "bbox": [
+              25.200000762939453,
+              552.77197265625,
+              232.5618133544922,
+              579.1410522460938
+            ],
+            "text": "Synthetic native evidence H.R.141.",
+            "lines": [
+              {
+                "text": "Synthetic line.",
+                "native_line": 0,
+                "bbox": [
+                  25.200000762939453,
+                  552.77197265625,
+                  232.5618133544922,
+                  562.3410034179688
+                ],
+                "spans": [
+                  {
+                    "native_span": 0,
+                    "text": "Synthetic span."
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "physical_page": 40,
+            "native_block": 55,
+            "bbox": [
+              25.200000762939453,
+              561.1699829101562,
+              242.47300720214844,
+              570.739013671875
+            ],
+            "text": "Synthetic native evidence H.R.141.",
+            "lines": [
+              {
+                "text": "Synthetic line.",
+                "native_line": 0,
+                "bbox": [
+                  25.200000762939453,
+                  561.1699829101562,
+                  242.47300720214844,
+                  570.739013671875
+                ],
+                "spans": [
+                  {
+                    "native_span": 0,
+                    "text": "Synthetic span."
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "physical_page": 41,
+            "native_block": 51,
+            "bbox": [
+              25.200000762939453,
+              543.77001953125,
+              242.47300720214844,
+              553.3390502929688
+            ],
+            "text": "Synthetic native evidence H.R.141.",
+            "lines": [
+              {
+                "text": "Synthetic line.",
+                "native_line": 0,
+                "bbox": [
+                  25.200000762939453,
+                  543.77001953125,
+                  242.47300720214844,
+                  553.3390502929688
+                ],
+                "spans": [
+                  {
+                    "native_span": 0,
+                    "text": "Synthetic span."
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "physical_page": 42,
+            "native_block": 69,
+            "bbox": [
+              25.200000762939453,
+              561.1699829101562,
+              242.47300720214844,
+              570.739013671875
+            ],
+            "text": "Synthetic native evidence H.R.141.",
+            "lines": [
+              {
+                "text": "Synthetic line.",
+                "native_line": 0,
+                "bbox": [
+                  25.200000762939453,
+                  561.1699829101562,
+                  242.47300720214844,
+                  570.739013671875
+                ],
+                "spans": [
+                  {
+                    "native_span": 0,
+                    "text": "Synthetic span."
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "physical_page": 43,
+            "native_block": 34,
+            "bbox": [
+              25.200000762939453,
+              561.1699829101562,
+              242.47300720214844,
+              570.739013671875
+            ],
+            "text": "Synthetic native evidence H.R.141.",
+            "lines": [
+              {
+                "text": "Synthetic line.",
+                "native_line": 0,
+                "bbox": [
+                  25.200000762939453,
+                  561.1699829101562,
+                  242.47300720214844,
+                  570.739013671875
+                ],
+                "spans": [
+                  {
+                    "native_span": 0,
+                    "text": "Synthetic span."
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "physical_page": 44,
+            "native_block": 2,
+            "bbox": [
+              25.200000762939453,
+              543.77001953125,
+              242.47300720214844,
+              553.3390502929688
+            ],
+            "text": "Synthetic native evidence H.R.141.",
+            "lines": [
+              {
+                "text": "Synthetic line.",
+                "native_line": 0,
+                "bbox": [
+                  25.200000762939453,
+                  543.77001953125,
+                  242.47300720214844,
+                  553.3390502929688
+                ],
+                "spans": [
+                  {
+                    "native_span": 0,
+                    "text": "Synthetic span."
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "physical_page": 45,
+            "native_block": 47,
+            "bbox": [
+              25.199996948242188,
+              501.7699890136719,
+              140.12950134277344,
+              519.739013671875
+            ],
+            "text": "Synthetic native evidence H.R.141.",
+            "lines": [
+              {
+                "text": "Synthetic line.",
+                "native_line": 0,
+                "bbox": [
+                  25.200000762939453,
+                  501.7699890136719,
+                  129.3179931640625,
+                  511.3389892578125
+                ],
+                "spans": [
+                  {
+                    "native_span": 0,
+                    "text": "Synthetic span."
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "physical_page": 46,
+            "native_block": 26,
+            "bbox": [
+              25.200000762939453,
+              535.3699951171875,
+              242.47300720214844,
+              544.9390258789062
+            ],
+            "text": "Synthetic native evidence H.R.141.",
+            "lines": [
+              {
+                "text": "Synthetic line.",
+                "native_line": 0,
+                "bbox": [
+                  25.200000762939453,
+                  535.3699951171875,
+                  242.47300720214844,
+                  544.9390258789062
+                ],
+                "spans": [
+                  {
+                    "native_span": 0,
+                    "text": "Synthetic span."
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "physical_page": 47,
+            "native_block": 24,
+            "bbox": [
+              25.200000762939453,
+              561.1699829101562,
+              242.47300720214844,
+              570.739013671875
+            ],
+            "text": "Synthetic native evidence H.R.141.",
+            "lines": [
+              {
+                "text": "Synthetic line.",
+                "native_line": 0,
+                "bbox": [
+                  25.200000762939453,
+                  561.1699829101562,
+                  242.47300720214844,
+                  570.739013671875
+                ],
+                "spans": [
+                  {
+                    "native_span": 0,
+                    "text": "Synthetic span."
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "physical_page": 48,
+            "native_block": 47,
+            "bbox": [
+              25.200000762939453,
+              543.77001953125,
+              242.47300720214844,
+              553.3390502929688
+            ],
+            "text": "Synthetic native evidence H.R.141.",
+            "lines": [
+              {
+                "text": "Synthetic line.",
+                "native_line": 0,
+                "bbox": [
+                  25.200000762939453,
+                  543.77001953125,
+                  242.47300720214844,
+                  553.3390502929688
+                ],
+                "spans": [
+                  {
+                    "native_span": 0,
+                    "text": "Synthetic span."
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "physical_page": 49,
+            "native_block": 36,
+            "bbox": [
+              25.200000762939453,
+              561.1699829101562,
+              242.47300720214844,
+              570.739013671875
+            ],
+            "text": "Synthetic native evidence H.R.141.",
+            "lines": [
+              {
+                "text": "Synthetic line.",
+                "native_line": 0,
+                "bbox": [
+                  25.200000762939453,
+                  561.1699829101562,
+                  242.47300720214844,
+                  570.739013671875
+                ],
+                "spans": [
+                  {
+                    "native_span": 0,
+                    "text": "Synthetic span."
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "physical_page": 50,
+            "native_block": 35,
+            "bbox": [
+              25.200000762939453,
+              543.77001953125,
+              242.47300720214844,
+              553.3390502929688
+            ],
+            "text": "Synthetic native evidence H.R.141.",
+            "lines": [
+              {
+                "text": "Synthetic line.",
+                "native_line": 0,
+                "bbox": [
+                  25.200000762939453,
+                  543.77001953125,
+                  242.47300720214844,
+                  553.3390502929688
+                ],
+                "spans": [
+                  {
+                    "native_span": 0,
+                    "text": "Synthetic span."
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "offset_basis": "unicode_characters_in_original_defaultreader_native_block_lines_joined_by_newline"
+      }
+    },
+    {
+      "record": {
+        "scope_text": "notable-leaders",
+        "context_entries": [
+          {
+            "record": {
+              "member_name_text": "Marsha Blackburn",
+              "party_text": "R",
+              "state_text": "TN",
+              "chamber_text": "SENATE",
+              "marker_text": null,
+              "source_literal_text": "Marsha Blackburn R-TN"
+            },
+            "evidence": {
+              "source_label": "pdf-content",
+              "source_ordinal": 0,
+              "physical_pages": [
+                8
+              ],
+              "native_blocks": [
+                {
+                  "physical_page": 8,
+                  "native_block": 8,
+                  "bbox": [
+                    136.0,
+                    150.9449005126953,
+                    260.8158874511719,
+                    256.9960021972656
+                  ],
+                  "text": "Synthetic native evidence H.R.141.",
+                  "lines": [
+                    {
+                      "text": "Synthetic line.",
+                      "native_line": 0,
+                      "bbox": [
+                        136.0,
+                        150.9449005126953,
+                        251.98292541503906,
+                        165.98190307617188
+                      ],
+                      "spans": [
+                        {
+                          "native_span": 0,
+                          "text": "Synthetic span."
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ],
+              "offset_basis": "unicode_characters_in_original_defaultreader_native_block_lines_joined_by_newline"
+            }
+          },
+          {
+            "record": {
+              "member_name_text": "Cory A. Booker",
+              "party_text": "D",
+              "state_text": "NJ",
+              "chamber_text": "SENATE",
+              "marker_text": null,
+              "source_literal_text": "Cory A. Booker D-NJ"
+            },
+            "evidence": {
+              "source_label": "pdf-content",
+              "source_ordinal": 1,
+              "physical_pages": [
+                8
+              ],
+              "native_blocks": [
+                {
+                  "physical_page": 8,
+                  "native_block": 8,
+                  "bbox": [
+                    136.0,
+                    150.9449005126953,
+                    260.8158874511719,
+                    256.9960021972656
+                  ],
+                  "text": "Synthetic native evidence H.R.141.",
+                  "lines": [
+                    {
+                      "text": "Synthetic line.",
+                      "native_line": 1,
+                      "bbox": [
+                        136.0,
+                        163.94691467285156,
+                        237.35842895507812,
+                        178.98391723632812
+                      ],
+                      "spans": [
+                        {
+                          "native_span": 0,
+                          "text": "Synthetic span."
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ],
+              "offset_basis": "unicode_characters_in_original_defaultreader_native_block_lines_joined_by_newline"
+            }
+          }
+        ],
+        "source_statements": []
+      },
+      "evidence": {
+        "source_label": "pdf-content",
+        "source_ordinal": 4,
+        "physical_pages": [
+          8
+        ],
+        "native_blocks": [
+          {
+            "physical_page": 8,
+            "native_block": 1,
+            "bbox": [
+              301.0830078125,
+              33.738983154296875,
+              490.9169616699219,
+              59.838985443115234
+            ],
+            "text": "Synthetic native evidence H.R.141.",
+            "lines": [
+              {
+                "text": "Synthetic line.",
+                "native_line": 0,
+                "bbox": [
+                  301.0830078125,
+                  33.738983154296875,
+                  490.9169616699219,
+                  59.838985443115234
+                ],
+                "spans": [
+                  {
+                    "native_span": 0,
+                    "text": "Synthetic span."
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "offset_basis": "unicode_characters_in_original_defaultreader_native_block_lines_joined_by_newline"
+      }
+    }
+  ],
+  "source_discrepancies": [
+    {
+      "kind": "numbered-item-disclosure-gap",
+      "chamber_text": "SENATE",
+      "declared_count": 37,
+      "authored_count": 33,
+      "undisclosed_ordinals": [
+        18,
+        19,
+        20,
+        21
+      ],
+      "source_pages": [
+        4,
+        13,
+        14,
+        18
+      ]
+    },
+    {
+      "kind": "publisher-chamber-context",
+      "physical_page": 49,
+      "member_names": [
+        "Patrick J. Leahy",
+        "Bernard Sanders"
+      ],
+      "source_chamber_text": "HOUSE",
+      "interpretation": "Source chamber remains unchanged; no official roster substitution"
+    }
+  ],
+  "synthetic_fixture": true
+}

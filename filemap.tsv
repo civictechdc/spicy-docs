@@ -149,6 +149,7 @@ docs/sources/scorecards-us-chamber-legacy-html.md	Chamber legacy HTML grids	doc
 docs/sources/scorecards-us-chamber.md	U.S. Chamber of Commerce	doc
 docs/sources/scorecards.md	Congressional scorecard readers	doc
 docs/sources/scorecards/few.md	Federally Employed Women session PDFs	doc
+docs/sources/scorecards/wilberforce.md	21Wilberforce congressional scorecards	doc
 docs/sources/sec-comments.md	Capture SEC rulemaking comments	doc
 docs/sources/senate-secretary-report.md	Report of the Secretary of the Senate	doc
 docs/sources/supreme-court.md	Capture Supreme Court slip opinions	doc
@@ -577,6 +578,7 @@ src/spicy_docs/sources/scorecards/us_chamber_archive.py	Chamber's complete 2018 
 src/spicy_docs/sources/scorecards/us_chamber_html.py	Named historical Chamber HTML grids and literal publisher roll/item declarations.	src
 src/spicy_docs/sources/scorecards/us_chamber_legacy_html.py	Named Chamber legacy HTML grids, including continuation tables and source conflicts.	src
 src/spicy_docs/sources/scorecards/votervoice_public.py	Bounded primitives of the publisher-linked public VoterVoice scorecard app.	src
+src/spicy_docs/sources/scorecards/wilberforce.py	21Wilberforce's reviewed revised 116th Congress original PDF rendition.	src
 src/spicy_docs/sources/scorecards/workbooks.py	Bounded workbook syntax and literal cells; publisher readers choose their meaning.	src
 src/spicy_docs/sources/sec_comments/__init__.py	SEC rulemaking public comments from sec.gov's own comment pages: index, listings, files, reader.	src
 src/spicy_docs/sources/sec_comments/acquisition.py	Keyless, paced capture of SEC comment pages and files under the publisher's fair-access policy.	src
@@ -951,6 +953,7 @@ tests/test_scorecards_us_chamber_archive.py	Archival source authority, complete 
 tests/test_scorecards_us_chamber_html.py	Literal archived Chamber tables, item links, and capture custody.	test
 tests/test_scorecards_us_chamber_legacy_html.py	Source continuation, legend conflicts and literal legacy Chamber values.	test
 tests/test_scorecards_votervoice_public.py	Anonymous app headers stay private and confined to reviewed native GET routes.	test
+tests/test_scorecards_wilberforce.py	Original PDF population, source contradictions, private facts and refusal boundaries.	test
 tests/test_scorecards_workbooks.py	OOXML syntax must preserve displayed text and reject ambiguous references.	test
 tests/test_sec_comments.py	SEC comment pages keep the publisher's spellings, prove their identity from their own statements, and never read an…	test
 tests/test_sec_comments_join.py	The SEC comments join connects rulemakings, retained mirror SEC documents, and comment files.	test
