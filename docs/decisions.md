@@ -5896,3 +5896,107 @@ changed on each side, GAO's current tagging against the package's earlier read.
 that keeps the package's fill-only precedence for them will never correct a page-read value it held first. A
 brand-new product's tables were present on its release day in every page read (gao-26-107729, released
 2026-10-01, lists its 4 recommendations), but nothing measured shows they never arrive later.
+
+<a id="gao-number-names-page"></a>
+
+## A GAO page's unlabeled date is read beside the number that names the page
+
+2026-10-05, for the next release; round 6 left it open (`mcp-chaos-2026-10-02/round6/implementation-D2-docs-register-gao.md`,
+item 8.1). Receipt: `corpora/gao-decision-pages-refused-2026-10-05/` (`RUN.md` lists each script, its input pins and
+its output). The product-page release refused 13 of the 6,614 legal-decision pages captured on 2026-10-03, and
+`gao-14-280r-0`, a major-rule report: reproduced on `62d79a1`, all at one check, for one cause. A page that states
+no topic is admitted only where its publication block states one readable date, and the unlabeled form was read
+only beside the page id in capitals. A page states its *number*, as GAO's listing does; the id is GAO's path for
+that number, and the two differ in two ways:
+
+| Cause | Pages | The block states |
+| --- | --- | --- |
+| Drupal's suffix for a path already taken | `b-330776-0`, `b-331093-0`, `b-331094-0`, `b-331132-0`, `b-333110-0`, the docket `2020-02-0`, `gao-14-280r-0` | `B-330776`, ..., `2020-02`, `GAO-14-280R` |
+| A separator the path respells | `b-401123-b-401123.2`, `b-401658-b-401658.2`, `b-402003-b-402003.2` (2009) | `B-401123; B-401123.2` |
+| | `b-407114,-b-407114.2`, `b-407312,...,-b-407382,...` (2012) | `B-407114, B-407114.2` |
+| | the two CIO-SP4 pages, ending `et-al` (2023) | the same 252 characters ending `et al` |
+
+Refusing was wrong for each: the page's canonical link is the product's and its block states one number and one
+date, the form 8,766 other retained pages print with the id in capitals. No id grammar, slug length or field limit
+was involved: the id grammar and `MAX_PRODUCT_ID_LENGTH` already admit all 14 ids.
+
+**The rule.** `native.publication_date` reads the unlabeled date where the block's number names the page:
+`names_page(product_id, number, exact=not number.startswith("B-"))`, the one rule the listing readers hold a
+teaser's link to and `read_product_heading` already applied to the block's `<strong>`. It moves from `listing.py`
+to `native.py` so the page and the listings share one definition (`listing.names_page` still imports). Its bounds,
+each with a test that fails when it is removed (`mutation_results.json`):
+
+- a report or docket number matches only lowercased, or with the suffix (`GAO 14 280R` refuses);
+- only a B-number matches token for token, the tokens in order and whole (`B-3307760` and half a list refuse);
+- the suffix is one to three digits. It was any run of digits, which read `gao-22-900379` as `GAO-22` with a
+  suffix. Of the 66,854 page ids that can be assembled locally (the listing walks, the published `gao_reports` and
+  `gao_decisions` of generation `5b065d87`, the R package, every captured page), 4,058 are their stated number
+  with the suffix: 3,308 of one digit, 694 of two and 56 of three, the largest `b-3368-195`;
+- the number is at most 256 characters, a page id's bound (GAO's number field ends at 252);
+- one date and nothing beside it, as before.
+
+**Identity stays with the canonical link.** `b-331093` and `b-331093-0` are two pages stating `B-331093`; each is
+refused under the other's id whatever its block states. The number check says only that the page is a whole
+product page. It cannot tell a twin from a number that ends `-N` (`afmd-84-15-1` to `-11` are reports of their own, not
+twins of `afmd-84-15`), so such a page would also pass stating the shorter number. Among the known ids, 27 pairs
+of a page and a number stated for another page now pass (`population-diff.out`); each would still be that page,
+read from its own bytes, and no retained page states another's number.
+
+**Versions.** The acquisition policy moves 1.2 to 1.3, its `publisherField` now ending
+`-labeled-or-beside-the-number-that-names-the-page`, and `PRODUCT_PAGE_METADATA_RULE` moves `/2` to `/3`. No
+record or value read under the old ones changes, and they move all the same, as this log's entries do: policy 1.1
+to 1.2 and the rule `/1` to `/2` moved with "every value read under `/1` reads the same", and the raw schema
+moved 1.2 to 1.3 because "a record 1.2 refuses is now admitted". A version names what a rule can admit, not only
+what it yields. The policy stayed when the id grammar and length widened only because the schema carried those;
+here the newly admitted records are ordinary `gao-product-page-raw` 1.3 records, so the schema stays and the
+policy is the one identity that says a release was made under the wider rule. `/3` also reads a day where `/2`
+read none: `read_product_heading` returned the 14 pages' number and heading with no date. A release published
+under policy 1.2 is not opened by this reader, as after any policy move.
+
+**Measured, both directions** (`run_readers.py`, `diff_readers.py`). Every reader that takes a page (admission,
+acquisition and replay, `product_page_metadata`, `read_product_heading`, `full_report_path`,
+`read_decision_caption`, `decision_paragraphs`, `read_product_details`) ran at `62d79a1` and at this branch over
+every GAO page retained locally: 9,294 distinct captures of 9,192 page ids, each asked under its own id, a wrong
+id and its duplicate-path neighbours. The results are identical except on 15 captures of the 14 ids above, where
+admission, acquisition, replay and metadata now read, and the heading, which the base read without a day, gains
+its date. No other result differs, and every other refusal is word for word the same. The three retained listing
+walks (Month in Review, Reports on Major Rules, the old index) re-read to identical output.
+
+**What that comparison could not see**, and what was run for it (`run_population.py`, `diff_population.py`):
+pages not captured. Over the 66,854 ids the id grammar's answer is unchanged for every one. For each of the 66,792
+numbers a listing, a table or the R package states for an id, a topic-less page stating that number and an
+unlabeled date changes outcome for 4,343 ids, each from refused to admitted and none the other way
+(`population-changes.jsonl`):
+
+- 4,067 whose number is spelled as GAO spells it: the 4,058 suffixed ids and nine respelled ones. Fifteen are
+  held: the 14 above and `gao-16-75sp-0`, which states a topic and a labeled date, so either policy admits it.
+- The other 4,052 are not held. 4,031 are known only from the R package, nearly all B-numbered pages of the 1970s
+  and 1980s on which one file number has many pages (`B-55712`: `b-55712-0` to `b-55712-59`). If those pages
+  print the form today's decisions print, policy 1.2 refuses them and 1.3 admits them; that is not measured.
+- 276 change only on paper: `gao_reports` carries their id as their number (`d13735`), and the one held page
+  prints no number.
+
+1,078 stated numbers relate to their id in some other way (`B-117604(10)` at `b-11760410`, `A-24222` at
+`24222-15`) and stay refused in the unlabeled form.
+
+**Cost.** Admission is one parse of the page, O(page bytes), as before; the change adds one bounded pattern match
+on the block's text and two token scans of at most 256 characters, with nothing repeated per run. Not changed,
+and repeated per page: `product_page_metadata` inflates and parses a page twice, once to replay it and once to
+read it.
+
+### What an importer must change
+
+- **spicy-regs `gao_decisions`: nothing.** The table is built from the listing walk and the capture read by
+  reference with `read_decision_caption`, neither of which passed through this admission. The 13 pages' rows are
+  in the live table (generation `5b065d87`): eight with a `decided_date`, five whose page prints no caption.
+- **What it gains.** A `gao-product-pages` release no longer stops at these pages, so decision pages can be
+  fetched and replayed through it instead of a one-off scrape: every held page is admitted, and the two targets
+  the 2026-10-03 capture never held (`b-419305.3`, `b-419046.2,b-419046.3,b-419046.4`) can be asked for the same
+  way. `product.html` from its evidence ZIP is what `read_decision_caption` takes.
+- **`gao_reports` target repair.** `build_gao_target` records `PRODUCT_PAGE_METADATA_RULE` by import, so its
+  evidence says `/3`; the comment there and spicy-regs' `tests/fixtures/gao_target/README.md` say `/2`. No
+  retained page's title, date or PDF reads differently.
+- **A listing link whose duplicate-path suffix runs to four digits refuses the walk** (`-1000`). None is known;
+  the three retained walks re-read identically.
+- A GAO product-page release published under policy 1.2 is read with the wheel that published it, or published
+  again.

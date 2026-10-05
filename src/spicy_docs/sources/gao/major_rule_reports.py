@@ -33,7 +33,6 @@ from spicy_docs.reading.markup import HTML_VOID_TAGS, decode_html_page, feed_htm
 from spicy_docs.sources.gao.listing import (
     DEFAULT_MAX_PAGE_BYTES,
     MAX_PAGE_BYTES,
-    TRAILING_DUPLICATE_PATH,
     GaoListingMovedError,
     GaoListingSourceError,
     RetainedListingPage,
@@ -41,14 +40,13 @@ from spicy_docs.sources.gao.listing import (
     add_walk_arguments,
     listing_date,
     listing_text,
-    names_page,
     read_retained_pages,
     spelled,
     walk_command,
     write_items,
 )
 from spicy_docs.sources.gao.month_in_review import MAJOR_RULE_REPORT, GaoListedProduct
-from spicy_docs.sources.gao.native import GaoProductSourceError, gao_product_id
+from spicy_docs.sources.gao.native import TRAILING_DUPLICATE_PATH, GaoProductSourceError, gao_product_id, names_page
 
 LISTING_URL: Final = "https://www.gao.gov/legal/congressional-review-act/reports-on-major-rules"
 _PATH: Final = "/legal/congressional-review-act/reports-on-major-rules"

@@ -243,9 +243,12 @@ def test_older_decision_spellings_split_into_their_b_numbers(link, number, numbe
     assert (entry.link, entry.product_number, entry.decision_numbers, entry.product_id) == (link, number, numbers, None)
 
 
-@pytest.mark.parametrize(("suffix", "accepted"), [("-0", True), ("-12", True), ("-x", False), ("0", False)])
+@pytest.mark.parametrize(
+    ("suffix", "accepted"), [("-0", True), ("-12", True), ("-1234", False), ("-x", False), ("0", False)]
+)
 def test_a_product_page_with_drupals_duplicate_path_suffix_keys_on_its_link(suffix, accepted):
-    """2015 links GAO-16-75SP as ``/products/gao-16-75sp-0``: the product id is the page the listing links."""
+    """2015 links GAO-16-75SP as ``/products/gao-16-75sp-0``: the product id is the page the listing links. The
+    suffix is one to three digits (``native.names_page``); more are part of a number, as in ``gao-26-108640`` itself."""
     link = f"/products/gao-26-108640{suffix}"
     body = _first_teaser(b'href="/products/gao-26-108640"', f'href="{link}"'.encode()).replace(
         b'<h3 class="heading"><a href="/products/gao-26-108640">', f'<h3 class="heading"><a href="{link}">'.encode(), 1

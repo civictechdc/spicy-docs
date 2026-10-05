@@ -5,7 +5,8 @@ that observation into a RefSpec concept or a search tag is not this product's jo
 captures the exact HTML, proves its product identity, and preserves the one literal publisher field
 without importing either sibling product. A page that states no topic field at all is admitted with
 ``publisherTopic`` NULL only where its publication block states one readable date
-(:func:`publication_date`): GAO's Bid Protest Annual Reports are such pages (5 of 5, 2026-10-03), and
+(:func:`publication_date`): GAO's Bid Protest Annual Reports are such pages (5 of 5, 2026-10-03), as is
+every legal decision's page (all 6,614 captured on 2026-10-03), and
 the date is what tells a real product page from a page that is missing its fields. GAO refuses its ordinary direct client, so the operator
 path uses the bounded Zyte adapter in :mod:`spicy_docs.sources.zyte`; credentials remain in the
 process environment and never enter a request key, record, evidence ZIP, error, or release.
@@ -54,7 +55,9 @@ SOURCE_SCHEMA_KEY: Final = "schemas/gao-product-page-raw-1.3.schema.json"
 RECORD_STEM: Final = "gao-product-page"
 ACQUISITION_POLICY_ID: Final = "urn:spicy-docs:acquisition:gao-product-page-zyte-enumeration"
 #: 1.2 (2026-10-03): the admission rule ``publisherField`` names gained the topic-less, dated page.
-ACQUISITION_POLICY_VERSION: Final = "1.2"
+#: 1.3 (2026-10-05): that page's unlabeled date stands beside the number that names the page (:func:`names_page`),
+#: not only beside its id in capitals, so a page 1.2 refused is admitted; nothing 1.2 admitted reads differently.
+ACQUISITION_POLICY_VERSION: Final = "1.3"
 MAX_TRAVERSALS: Final = 1
 MAX_PRODUCT_IDS: Final = 1_000
 #: A decision's page id is its listed numbers lowercased, so it runs as long as GAO's listing number field: up to 252
@@ -77,6 +80,12 @@ _ASCII_SLUG: Final = re.compile(r"^[a-z0-9]+(?:-[a-z0-9]+)*$")
 #: GAO R package's ids, 2026-10-03); no slash or other character that could leave a URL path segment or a file name.
 PRODUCT_ID_PATTERN: Final = r"^[a-z0-9][a-z0-9.,-]*$"
 _PRODUCT_ID: Final = re.compile(PRODUCT_ID_PATTERN)
+_TOKENS: Final = re.compile(r"[a-z0-9]+")
+#: Drupal's suffix for a path alias already taken: 2015 links GAO-16-75SP as ``/products/gao-16-75sp-0``. One to
+#: three digits: of the 66,854 page ids known on 2026-10-05, 4,058 are their number with this suffix, from ``-0`` to
+#: ``-195`` (``b-3368-195``; 56 run to three digits). A longer run is part of a number (``gao-22-900379``), no suffix.
+_DUPLICATE_PATH: Final = re.compile(r"-\d{1,3}")
+TRAILING_DUPLICATE_PATH: Final = re.compile(_DUPLICATE_PATH.pattern + r"\Z")
 _TOPIC_FIELD_CLASS: Final = "views-field-field-topic"
 _MANIFEST_FIELDS: Final = frozenset(
     {
@@ -114,6 +123,9 @@ _DAY: Final = r"[A-Z][a-z]{2} [0-9]{1,2}, [0-9]{4}"
 #: The labeled form: ``Published: Feb 15, 2017. Publicly Released: Feb 15, 2017.`` (all 47 pages retained on
 #: 2026-08-22). The label avoids dates belonging to linked videos or to the public release.
 _PUBLISHED: Final = re.compile(rf"(?<!\w)Published: ({_DAY})\.")
+#: The unlabeled form: the page's number, then one date and nothing more. The number is as long as a page id at most:
+#: GAO's number field ends at 252 characters (the CIO-SP4 decisions), on the page as in the listing.
+_BARE: Final = re.compile(rf"(.{{1,{MAX_PRODUCT_ID_LENGTH}}}) ({_DAY})")
 
 
 class GaoProductSourceError(ValueError):
@@ -138,6 +150,26 @@ def gao_product_id(value: object) -> str:
 def gao_product_url(product_id: str) -> str:
     """GAO's product page for an id, the id percent-encoded as GAO's own links encode it (``14508%2C-14803``)."""
     return f"{SOURCE_SYSTEM_ID}/{quote(gao_product_id(product_id), safe='')}"
+
+
+def names_page(slug: str, number: str, *, exact: bool) -> bool:
+    """Whether a product page's slug is the page for ``number``, in a listing's teaser or on the page itself.
+
+    ``exact``: the number lowercased, or that with Drupal's duplicate-path suffix, as GAO pages a report number.
+    Otherwise the letter-and-digit tokens need only agree, less a trailing ``-N``: older decisions link
+    ``b-402003-b-402003.2`` for ``B-402003; B-402003.2``. Tokens, not the letters run together: ``B-4241292`` and
+    ``b-424129.2`` share every character but name two files.
+    """
+    wanted = number.lower()
+    if exact:
+        return slug == wanted or (
+            slug.startswith(wanted) and _DUPLICATE_PATH.fullmatch(slug[len(wanted) :]) is not None
+        )
+    tokens = _TOKENS.findall(wanted)
+    if _TOKENS.findall(slug) == tokens:
+        return True
+    suffix = TRAILING_DUPLICATE_PATH.search(slug)
+    return suffix is not None and _TOKENS.findall(slug[: suffix.start()]) == tokens
 
 
 def gao_product_query_scope(value: Mapping[str, Any]) -> dict[str, Any]:
@@ -275,16 +307,22 @@ def publication_date(block_text: str, product_id: str) -> str | None:
     """The day a product page's publication block states, as ``YYYY-MM-DD``, or ``None`` where it states no day.
 
     Two forms, nothing else. The labeled ``Published: Feb 15, 2017.``, wherever it stands in the block; several
-    different ones refuse. Where there is none, a block stating exactly its own product number and one date, no
-    label and nothing more (``GAO-22-900379`` then ``Nov 16, 2021``): the form all five Bid Protest Annual Reports
-    FY2021-FY2025 print (2026-10-03). Month-only text (``February 2017``) never supplies a day, and a date that is no
-    calendar day refuses.
+    different ones refuse. Where there is none, a block stating its own number and one date, no label and nothing
+    more (``GAO-22-900379`` then ``Nov 16, 2021``): the form the Bid Protest Annual Reports and nearly every legal
+    decision and major-rule report print. The number is the page's own where it names the page as a listing's number
+    names its link (:func:`names_page`, token for token only for a B-number). The page id is GAO's path for the
+    number, so the two differ by Drupal's duplicate-path suffix (``b-330776-0`` states ``B-330776``) and by how the
+    path spells a separator (``b-401123-b-401123.2`` states ``B-401123; B-401123.2``; a cut list's ``et-al`` states
+    ``et al``): 14 of the 8,780 pages retained on 2026-10-05 that print this form, the id in capitals on the rest.
+    Month-only text (``February 2017``) never supplies a day, and a date that is no calendar day refuses.
     """
     labeled = _PUBLISHED.findall(block_text)
     if len(set(labeled)) > 1:
         raise GaoProductSourceError("GAO product page states conflicting publication dates")
-    bare = re.fullmatch(rf"{re.escape(product_id.upper())} ({_DAY})", " ".join(block_text.split()))
-    stated = labeled[0] if labeled else bare[1] if bare else None
+    bare = _BARE.fullmatch(" ".join(block_text.split()))
+    if bare is not None and not names_page(product_id, bare[1], exact=not bare[1].startswith("B-")):
+        bare = None
+    stated = labeled[0] if labeled else bare[2] if bare else None
     if stated is None:
         return None
     try:
@@ -688,6 +726,7 @@ def gao_product_acquisition_policy(query_scope: Mapping[str, Any]) -> dict[str, 
         "publisherField": (
             "exactly-one-/topics/<slug>-anchor-in-views-field-field-topic"
             "-or-no-topic-field-and-one-readable-publication-date"
+            "-labeled-or-beside-the-number-that-names-the-page"
         ),
         "strategy": "complete-explicit-product-id-enumeration",
         "transport": TRANSPORT_ID,
@@ -866,6 +905,7 @@ __all__ = [
     "SOURCE_SCHEMA_KEY",
     "SOURCE_SYSTEM_ID",
     "SOURCE_SYSTEM_VERSION",
+    "TRAILING_DUPLICATE_PATH",
     "GaoProductAcquisitionCheck",
     "GaoProductFetch",
     "GaoProductPage",
@@ -879,6 +919,7 @@ __all__ = [
     "gao_product_records_included",
     "gao_product_url",
     "iter_gao_product_pages",
+    "names_page",
     "parse_gao_product_page_response",
     "parse_gao_product_request",
     "publication_date",

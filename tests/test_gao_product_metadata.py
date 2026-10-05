@@ -13,7 +13,12 @@ from spicy_docs.sources.gao.native import (
     iter_gao_product_pages,
     parse_gao_product_page_response,
 )
-from spicy_docs.sources.gao.product_metadata import GaoProductHeading, product_page_metadata, read_product_heading
+from spicy_docs.sources.gao.product_metadata import (
+    PRODUCT_PAGE_METADATA_RULE,
+    GaoProductHeading,
+    product_page_metadata,
+    read_product_heading,
+)
 from spicy_docs.sources.zyte import ZyteHttpResponse
 
 PRODUCT = "gao-17-317"
@@ -165,6 +170,8 @@ def test_a_page_with_a_topic_is_read_as_before():
         (b"Nov 16, 2021", b"November 2021", "topic anchor"),  # month only: no day to read
         (b"Nov 16, 2021", b"Nov 16, 2021 (Updated)", "topic anchor"),  # anything beside the one date
         (b"<strong>GAO-22-900379</strong>", b"<strong>GAO-22-900380</strong>", "topic anchor"),  # another number
+        # The number cut short: ``-900379`` is six digits of the id, not Drupal's suffix of at most three.
+        (b"<strong>GAO-22-900379</strong>", b"<strong>GAO-22</strong>", "topic anchor"),
         (b'id="block--post-title-info"', b'id="block--post-title"', "topic anchor"),  # no publication block
         (b"Nov 16, 2021", b"Nov 31, 2021", "no calendar day"),  # the form, but no such day
     ],
@@ -174,6 +181,79 @@ def test_a_page_with_neither_a_topic_nor_a_readable_date_is_still_refused(old, n
     assert body.count(old) == 1
     with pytest.raises(GaoProductSourceError, match=refusal):
         qualified(body.replace(old, new))
+
+
+#: Pages whose publication block states the number GAO's listing states, which is not the page id in capitals: cut
+#: from the capture of every decision page (2026-10-03) and of the product pages (2026-10-04); README.
+NAMED = Path(__file__).parent / "fixtures/gao_metadata/number-names-page"
+CIO_SP4 = ",".join(f"b-419956.{n}" for n in (*range(184, 200), 201, 202, 203))
+NAMED_PAGES = [
+    ("b-330776-0.html", "b-330776-0", "B-330776", "2020-04-22", "b-330776-d21659.pdf"),
+    ("2020-02-0.html", "2020-02-0", "2020-02", "2022-10-21", "820/817660.pdf"),
+    ("gao-14-280r-0.html", "gao-14-280r-0", "GAO-14-280R", "2014-01-10", "670/660204.pdf"),
+    (
+        "b-401123-b-401123.2.html",
+        "b-401123-b-401123.2",
+        "B-401123; B-401123.2",
+        "2009-06-01",
+        "b-401123%3B%20b-401123.2.pdf",
+    ),
+    ("b-407114-b-407114.2.html", "b-407114,-b-407114.2", "B-407114, B-407114.2", "2012-11-09", "670/662143.pdf"),
+    ("b-419956.184-et-al.html", CIO_SP4 + ",et-al", CIO_SP4.upper() + ",et al", "2023-06-29", "830/827398.pdf"),
+]
+
+
+@pytest.mark.parametrize(("fixture", "product", "number", "day", "pdf"), NAMED_PAGES)
+def test_an_unlabeled_date_beside_the_number_that_names_the_page_is_read(fixture, product, number, day, pdf):
+    """RED before policy 1.3 and rule /3: the release refused each page, since its block states the number as GAO's
+    listing does -- without Drupal's ``-0``, with ``; `` or ``et al`` -- and not the page id in capitals."""
+    assert PRODUCT_PAGE_METADATA_RULE == "gao-qualified-page-heading-publication-block/3"
+    body = (NAMED / fixture).read_bytes()
+    raw = qualified(body, product)
+    assert parse_gao_product_page_response(raw)["results"][0]["publisherTopic"] is None
+    metadata = product_page_metadata(raw, product)
+    assert (metadata.published_date, metadata.pdf_url) == (day, "https://files.gao.gov/assets/" + pdf)
+    heading = read_product_heading(body, product_id=product)
+    assert (heading.product_number, heading.published_date) == (number, day)
+
+
+@pytest.mark.parametrize(
+    ("fixture", "product", "old", "new"),
+    [
+        ("b-330776-0.html", "b-330776-0", b">B-330776<", b">B-330777<"),  # another decision's number
+        ("b-330776-0.html", "b-330776-0", b">B-330776<", b">B-3307760<"),  # its digits run together: another file
+        ("b-330776-0.html", "b-330776-0", b">B-330776<", b">B-330776 (Updated)<"),  # text beside the number
+        ("b-401123-b-401123.2.html", "b-401123-b-401123.2", b">B-401123; B-401123.2<", b">B-401123<"),  # half the list
+        ("gao-14-280r-0.html", "gao-14-280r-0", b">GAO-14-280R<", b">GAO 14 280R<"),  # a report number is not respelled
+        # The same tokens in a number longer than a page id can be (252 characters as GAO states it, 257 here).
+        ("b-419956.184-et-al.html", CIO_SP4 + ",et-al", b",et al<", b",;;;;;et al<"),
+    ],
+)
+def test_a_block_whose_number_does_not_name_the_page_is_still_refused(fixture, product, old, new):
+    body = (NAMED / fixture).read_bytes()
+    assert body.count(old) == 1
+    with pytest.raises(GaoProductSourceError, match="topic anchor"):
+        qualified(body.replace(old, new), product)
+
+
+@pytest.mark.parametrize(("suffix", "admitted"), [("-0", True), ("-195", True), ("-1000", False), ("-0-0", False)])
+def test_a_duplicate_path_suffix_is_one_to_three_digits(suffix, admitted):
+    """Synthetic: the page ``b-330776<suffix>`` stating ``B-330776``. The page ids known on 2026-10-05 carry ``-0``
+    to ``-195`` (``b-3368-195``); a longer run of digits is part of a number, never a suffix to drop."""
+    product = "b-330776" + suffix
+    body = (NAMED / "b-330776-0.html").read_bytes().replace(b"/products/b-330776-0", b"/products/" + product.encode())
+    if admitted:
+        assert product_page_metadata(qualified(body, product), product).published_date == "2020-04-22"
+    else:
+        with pytest.raises(GaoProductSourceError, match="topic anchor"):
+            qualified(body, product)
+
+
+def test_a_twin_page_is_never_taken_for_its_base_page():
+    """``b-330776`` and ``b-330776-0`` are two pages stating one number; the canonical link, not the number, says
+    which page the bytes are."""
+    with pytest.raises(GaoProductSourceError, match="canonical URL differs"):
+        qualified((NAMED / "b-330776-0.html").read_bytes(), "b-330776")
 
 
 #: Two whole product pages as captured: a B-numbered major-rule report's and the first OGC-numbered one's.

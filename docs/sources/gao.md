@@ -21,7 +21,10 @@ and subject terms.
   block (`block--post-title-info`) states one readable date
   (`native.publication_date`); its record's `publisherTopic` is then `null`, the
   publisher's own silence, never a guessed topic (schema 1.1, policy 1.2,
-  2026-10-03). Otherwise a missing topic is a refusal, not null.
+  2026-10-03). Otherwise a missing topic is a refusal, not null. An unlabeled
+  date is readable beside the number that names the page, as GAO's listing
+  states it, not only beside the page id in capitals (policy 1.3, 2026-10-05;
+  [below](#a-page-whose-block-states-its-number-not-its-id-legal-decisions)).
 - Duplicate fields, an empty field, nested labels, unsafe slugs, and incomplete
   markup refuse acquisition.
 - A product id is GAO's own (`native.PRODUCT_ID_PATTERN`): lowercase letters and
@@ -247,8 +250,8 @@ Their publication block states the product number and one unlabeled date
 (`GAO-22-900379` then `Nov 16, 2021`), where other pages print `Published: Feb
 15, 2017.`. Rule 1.1 admits them with a null topic, and
 `product_metadata.product_page_metadata` reads the unlabeled date by the same
-`publication_date` rule (`PRODUCT_PAGE_METADATA_RULE`,
-`gao-qualified-page-heading-publication-block/2`). A page that states neither a
+`publication_date` rule (`PRODUCT_PAGE_METADATA_RULE`, `/2` for this, `/3`
+since the next section). A page that states neither a
 topic nor a date in either form, a date beside other text, another product's
 number or a day that is no calendar day still refuses. Replayed over the 47
 topic-bearing pages retained on 2026-08-22 and the five annual reports
@@ -258,6 +261,39 @@ topic-bearing pages retained on 2026-08-22 and the five annual reports
 On the keyless file host every online-report index and four of the five
 product-id PDF paths answer `403`, which never establishes absence there; the
 pages link numbered asset paths (`/assets/890/882727.pdf`) instead.
+
+## A page whose block states its number, not its id: legal decisions
+
+A legal decision's page states no topic field either. Its publication block
+states its number and its date: one unlabeled date on 6,589 of the 6,614 pages
+captured on 2026-10-03, `Published:` and `Publicly Released:` on the other 25.
+The rule above admits either with a null topic. The block states the decision's
+*number*, as GAO's listing does; the page id is GAO's path for that number. On 14 of the 8,780 retained pages that
+print the unlabeled form the two differ, and policy 1.2, which read the date
+only beside the page id in capitals, refused each:
+
+| Page id | Its block states | Pages |
+| --- | --- | --- |
+| `b-330776-0` | `B-330776` | Drupal's suffix for a path already taken: five decisions of 2020-2021, the docket `2020-02-0` and a major-rule report, `gao-14-280r-0` |
+| `b-401123-b-401123.2` | `B-401123; B-401123.2` | three decisions of 2009 |
+| `b-407114,-b-407114.2` | `B-407114, B-407114.2` | two decisions of 2012 |
+| `b-419956.184,...,et-al` | `B-419956.184,...,et al` | the two CIO-SP4 decisions of 2023, whose 252-character list GAO cut |
+
+`native.publication_date` now reads the unlabeled date beside the number that
+names the page, by the one rule the listing readers already hold a teaser's
+link to (`native.names_page`): the number lowercased, or that with Drupal's
+suffix of one to three digits, and for a B-number the same letter-and-digit
+tokens in order. The number is at most 256 characters, a page id's own bound. A
+block stating another number, half a list, digits run together (`B-3307760`), a
+report number respelled (`GAO 14 280R`), a "suffix" of four digits or more or
+text beside the date still refuses. The number never says *which* page the bytes are:
+`b-331093` and `b-331093-0` are two pages stating `B-331093`, and the canonical
+link alone tells them apart.
+
+All 6,614 decision pages captured on 2026-10-03 are admitted (6,601 before),
+and `product_page_metadata` reads each of the 14 pages' title, date and Full
+Report link (rule `/3`); every value read from the other retained pages is
+unchanged ([decisions](../decisions.md#gao-number-names-page)).
 
 ## Change and check
 

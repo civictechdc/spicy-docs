@@ -8,11 +8,11 @@ from io import BytesIO
 from urllib.parse import urljoin, urlsplit
 from zipfile import ZipFile
 
-from spicy_docs.sources.gao.listing import names_page
 from spicy_docs.sources.gao.native import (
     PUBLICATION_BLOCK_ID,
     gao_product_id,
     gao_product_url,
+    names_page,
     parse_gao_product_page_response,
     publication_date,
 )
@@ -20,8 +20,10 @@ from spicy_docs.sources.gao.native import (
 #: The rule a host records beside what this module read: the page heading, the publication block's date
 #: (:func:`spicy_docs.sources.gao.native.publication_date`) and the Full Report link.  ``/2`` (2026-10-03) reads the
 #: unlabeled block date GAO's Bid Protest Annual Reports print and a page that states no topic; every value read
-#: under ``/1`` reads the same.
-PRODUCT_PAGE_METADATA_RULE = "gao-qualified-page-heading-publication-block/2"
+#: under ``/1`` reads the same.  ``/3`` (2026-10-05) reads that date beside the number that names the page
+#: (``native.names_page``), not only beside the id in capitals: a day where ``/2`` stated none
+#: (:func:`read_product_heading`) or the release refused the page. No day, heading or link ``/2`` read changes.
+PRODUCT_PAGE_METADATA_RULE = "gao-qualified-page-heading-publication-block/3"
 
 #: The label the product page gives its report PDF inside the full-reports group. All 47 product pages retained on
 #: 2026-08-22 (``_salvage-2026-08-28/spicysearch-output/gao-native-import-2026-08-22/pages/``) and the retained
@@ -148,10 +150,10 @@ def read_product_heading(body: bytes, *, product_id: str) -> GaoProductHeading:
 
     For a page captured outside a release's evidence ZIP (``major_rule_old_index`` reads each early report's so). The
     page's canonical link must be the product's page, and its publication block must state one number, in
-    ``<strong>``, that names the page as a listing's number names its link (``listing.names_page``): all 2,175
+    ``<strong>``, that names the page as a listing's number names its link (``native.names_page``): all 2,175
     major-rule report pages captured on 2026-10-04 print the block so, the number then the day. The heading is the
     page's one ``<h1>``, which on every one of those pages is the title GAO's listing prints for it. The day is
-    ``native.publication_date``'s, None where the block states none.
+    ``native.publication_date``'s, read beside that same number, None where the block states none.
     """
     product_id = gao_product_id(product_id)
     fields = _read_page(body)

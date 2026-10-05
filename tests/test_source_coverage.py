@@ -38,8 +38,13 @@ def test_gao_outcome_explains_exact_id_coverage_through_publish_and_verify(tmp_p
     assert outcome["requestedScope"] == {"productIds": [PRODUCT_ID]}
     assert outcome["sourceStateScope"] == "complete-snapshot"
     assert outcome["traversalAcceptance"] == "source-enumeration"
-    assert outcome["acquisitionPolicyVersion"] == "1.2"  # Admits a topic-less page with one readable date.
+    # 1.2 admits a topic-less page with one readable date; 1.3 reads that date beside the number naming the page.
+    assert outcome["acquisitionPolicyVersion"] == "1.3"
     assert outcome["acquisitionPolicy"] == GAO_PRODUCT_PAGE_PROFILE.acquisition_policy(outcome["requestedScope"])
+    assert outcome["acquisitionPolicy"]["publisherField"] == (
+        "exactly-one-/topics/<slug>-anchor-in-views-field-field-topic"
+        "-or-no-topic-field-and-one-readable-publication-date-labeled-or-beside-the-number-that-names-the-page"
+    )
     assert outcome["acquisitionPolicy"]["strategy"] == "complete-explicit-product-id-enumeration"
     assert outcome["acquisitionPolicy"]["coverageLimits"] == [
         "Only the explicitly requested product IDs are covered; other product IDs are unrequested.",
