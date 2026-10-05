@@ -35,6 +35,13 @@ separate literal context, not additional inferred grades or action results.
 This rendition does not disclose a complete member action grid or reproduce
 the publisher's score.
 
+The original guide's separate selection block also survives as text and HTML,
+with its source locator. It contains the native `S` Speaker definition,
+`+`/`-`/`A`/`N` action legend, newly elected-member `I` explanation, selection
+controls and issue labels. These HTML explanations remain separate from the
+PDF's grade legend and methodology. Changing any retained guide context
+between acquisition and reread refuses the snapshot.
+
 `GlobalSolutionsPDFReader` requires an independently qualified private fact
 asset and a host-owned retention callback. Shared `require_reviewed_pdf` and
 `retain_qualified` bind that asset to the exact complete PDF and record a fresh

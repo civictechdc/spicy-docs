@@ -23,7 +23,7 @@ from spicy_docs.sources.scorecards.qualified_observations import (
     retain_qualified,
 )
 
-parser_version = "global-solutions-2010-qualified-original-pdf/1"
+parser_version = "global-solutions-2010-qualified-original-pdf/2"
 NAME = "Citizens for Global Solutions"
 HOSTS = ("web.archive.org",)
 ORIGINAL_INDEX = "http://globalsolutions.org/capitol-hill/reportcard/2010"
@@ -86,15 +86,36 @@ def _index(document):
     headings = html.select("h1")
     links = html.select('a[href="/files/public/documents/reportcard_2010.pdf"]')
     method, votes = html.select("#block-custom-3"), html.select("#block-custom-2")
+    selection = html.select("#block-custom-1")
     if len(headings) != 1 or _text(headings[0]) != "2010 Congressional Report Card" or len(links) != 2:
         raise ScorecardSourceError("CGS original named guide or source-owned complete PDF link changed")
     if len(method) != 1 or len(votes) != 1 or not method[0].select_one('a[name="grades"]'):
         raise ScorecardSourceError("CGS original authored grading and key-vote context changed")
+    if len(selection) != 1 or len(selection[0].select("#insufficient")) != 1:
+        raise ScorecardSourceError("CGS original guide grade and selection context changed")
+    legends = selection[0].select('table[cellpadding="0"][cellspacing="0"]')
+    rows = legends[0].find_all("tr") if len(legends) == 1 else []
+    codes = []
+    for row in rows:
+        cells = row.find_all("td", recursive=False)
+        if len(cells) != 3 or not _text(cells[2]):
+            raise ScorecardSourceError("CGS original guide legend shape changed")
+        codes.append(_text(cells[0]))
+    if codes != ["+", "-", "S", "A", "N"]:
+        raise ScorecardSourceError("CGS original guide legend population changed")
     return {
         "heading": _text(headings[0]),
         "pdf_links": [{"href": node["href"], "text": _text(node)} for node in links],
         "methodology": {"text": _text(method[0]), "html": str(method[0]), "source_path": "#block-custom-3"},
         "key_vote_context": {"text": _text(votes[0]), "html": str(votes[0]), "source_path": "#block-custom-2"},
+        # The default original guide has selection controls and issue labels,
+        # not a complete member grid. Keep its grade/legend context separately
+        # from the independently reviewed PDF ratings.
+        "selection_and_legend_context": {
+            "text": _text(selection[0]),
+            "html": str(selection[0]),
+            "source_path": "#block-custom-1",
+        },
     }
 
 

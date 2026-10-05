@@ -137,6 +137,44 @@ def test_mixed_period_weights_preferred_position_and_repeated_bill_occurrences(c
     assert methods["historical-2008-kennedy-memorial-context"]["methodology_text"].startswith("Fictional")
 
 
+def test_original_selection_grade_legend_and_insufficient_context_survive(configured):
+    result, _, _, _ = acquire(configured)
+    method = next(m for m in result.tables["scorecard_methodologies"] if m["methodology_id"] == "original-html-context")
+    original = json.loads(method["methodology_text"])["selection_and_legend_context"]
+    assert original["source_path"] == "#block-custom-1"
+    assert "Speaker of the House" in original["text"]
+    assert "Not a Member of Congress at time of vote" in original["html"]
+    assert "2009 grade explanation: I" in original["text"]
+    assert "original selection and issue labels" in original["text"]
+
+
+@pytest.mark.parametrize(
+    "old,new",
+    [
+        (b"Speaker of the House", b"Changed source Speaker definition"),
+        (b"2009 grade explanation: I", b"2009 changed I explanation"),
+        (b"original selection and issue labels", b"changed issue labels"),
+    ],
+)
+def test_selection_and_grade_context_reread_drift_refuses(configured, old, new):
+    with pytest.raises(ScorecardSourceError, match="guide"):
+        acquire(configured, guide_change=lambda n, body: body.replace(old, new) if n == 3 else body)
+
+
+@pytest.mark.parametrize(
+    "old,new",
+    [
+        (b'id="block-custom-1"', b'id="lost-selection-context"'),
+        (b'id="insufficient"', b'id="lost-grade-context"'),
+        (b'cellpadding="0"', b'cellpadding="1"'),
+        (b"<td>N</td>", b"<td>Unknown</td>"),
+    ],
+)
+def test_missing_or_changed_original_legend_shape_refuses(configured, old, new):
+    with pytest.raises(ScorecardSourceError, match="guide"):
+        acquire(configured, guide_change=lambda n, body: body.replace(old, new))
+
+
 @pytest.mark.parametrize(
     "change",
     [
