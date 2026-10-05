@@ -1,0 +1,1 @@
+Bounded synthetic Frontline fixtures use invented prose and member labels, reduced explicit group subtotals, and the observed nested-body, paragraph, and list structure. The two Nelson labels exercise literal state separation. Full originals remain private in the campaign receipt.
