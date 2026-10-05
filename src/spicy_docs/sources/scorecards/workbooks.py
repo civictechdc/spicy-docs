@@ -29,6 +29,9 @@ def _display_text(node):
 class WorkbookCell:
     value: str | None
     formula: str | None
+    # None means no formula node; () means a formula node without attributes.
+    # Shared followers can have attributes even when their formula text is absent.
+    formula_attributes: tuple[tuple[str, str], ...] | None = None
 
 
 def literal_sheets(body: bytes) -> dict[str, dict[str, WorkbookCell]]:
@@ -95,7 +98,11 @@ def literal_sheets(body: bytes) -> dict[str, dict[str, WorkbookCell]]:
                         text = _display_text(node.find("x:is", NS))
                     elif kind not in {"n", "str", "e"}:
                         raise ScorecardSourceError("Workbook introduces an unsupported cell value encoding")
-                    cells[coordinate] = WorkbookCell(text, formula.text if formula is not None else None)
+                    cells[coordinate] = WorkbookCell(
+                        text,
+                        formula.text if formula is not None else None,
+                        tuple(formula.attrib.items()) if formula is not None else None,
+                    )
                 result[name] = cells
             return result
     except (BadZipFile, KeyError, IndexError, TypeError, ValueError, AttributeError, ET.ParseError) as error:
