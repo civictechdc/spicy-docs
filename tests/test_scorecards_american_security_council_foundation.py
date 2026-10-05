@@ -238,6 +238,14 @@ def test_source_occurrence_ids_stay_stable_across_fresh_observations(monkeypatch
         lambda d: d["members"][0]["published_ratings"].pop(),
         lambda d: d["publisher_positions"][1].update(publisher_item_key_text="1"),
         lambda d: d["actions"][0].update(roll_number_text="invented"),
+        lambda d: d["actions"][0].update(
+            description_text="Missing literal date (Roll Call No. 1). ASCF position correct vote was NO."
+        ),
+        lambda d: d["actions"][0].update(
+            description_text="Missing literal roll (01/01/2010). ASCF position correct vote was NO."
+        ),
+        lambda d: d["actions"][0].update(description_text="Missing literal position (01/01/2010 Roll Call No. 1)."),
+        lambda d: d["members"][0].update(member_label_text="Missing party/state caption"),
         lambda d: d["actions"][0].update(congress_text="111"),
         lambda d: d["source_contexts"].pop(2),
         lambda d: d["metrics"].append(deepcopy(d["metrics"][0])),

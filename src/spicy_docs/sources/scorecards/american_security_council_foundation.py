@@ -9,7 +9,7 @@ import json
 import re
 from dataclasses import dataclass, field
 from hashlib import sha256
-from typing import ClassVar
+from typing import ClassVar, TypedDict
 
 from spicy_docs.schemas.tables import json_column
 
@@ -20,7 +20,21 @@ parser_version = "ascf-named-2010-qualified-originals/1"
 PUBLISHER = "American Security Council Foundation"
 PUBLISHER_ID = "american_security_council_foundation"
 HOSTS = ("web.archive.org",)
-SOURCES = {
+
+
+class _Source(TypedDict):
+    url: str
+    source_sha256: str
+    facts_sha256: str
+    members: int
+    title: str
+    asset_chamber: str
+    chamber: str
+    metrics: list[str]
+    positions: list[str]
+
+
+SOURCES: dict[str, _Source] = {
     "house": {
         "url": "https://web.archive.org/web/20120125114210id_/http://www.ascfusa.org/files/fckfiles/House_Votes_ASCF.pdf",
         "source_sha256": "700b016dccc35695044b9d0a639d799146c6fb3709b1ba7996741374a4560b72",
@@ -110,12 +124,16 @@ def _facts(body, selected):
             description = action["description_text"]
             _string(description)
             _locator(action["source_locator"])
+            date = re.search(r"\((\d\d/\d\d/2010)", description)
+            roll = re.search(r"Roll Call No\. (\d+)", description)
+            position = re.search(r"ASCF position correct vote was ([^.]+)", description)
+            if date is None or roll is None or position is None:
+                raise ValueError
             if (
                 action["source_action_key_text"] != action["publisher_item_key_text"] + "."
-                or action["item_date_text"] != re.search(r"\((\d\d/\d\d/2010)", description)[1]
-                or action["roll_number_text"] != re.search(r"Roll Call No\. (\d+)", description)[1]
-                or action["publisher_position_text"]
-                != re.search(r"ASCF position correct vote was ([^.]+)", description)[1]
+                or action["item_date_text"] != date[1]
+                or action["roll_number_text"] != roll[1]
+                or action["publisher_position_text"] != position[1]
                 or any(action[name] is not None for name in ("congress_text", "session_text"))
                 or not action["description_source_paths"]
             ):
@@ -329,6 +347,8 @@ def acquire_scorecard(edition, context, *, qualified_observations=None, retain_o
     for member in data["members"]:
         identity = key("native-occurrence", member["source_locator"])
         caption = CAPTION.fullmatch(member["member_label_text"])
+        if caption is None:
+            raise ScorecardSourceError("ASCF semantic facts do not establish the complete reviewed original")
         notes = {
             "raw_label_text": member["member_label_text"],
             "state_heading_source_path": member["state_heading_source_path"],
