@@ -1,6 +1,7 @@
 """Legislative events, independent source cases, and display-progress boundaries."""
 
 import json
+from dataclasses import replace
 from pathlib import Path
 
 import pytest
@@ -10,14 +11,16 @@ from spicy_docs.interpretation.bill_stage import (
     STAGE_KEYS,
     STAGE_RULES,
     STAGES,
+    StageFinding,
     infer_stage,
     infer_stage_from_action,
     infer_stage_from_text,
+    listed_enrolled_text,
     signed_date,
     stage_index,
     stage_progress,
 )
-from spicy_docs.sources.congress.bill_status import BillAction, BillIdentity, parse_bill_status
+from spicy_docs.sources.congress.bill_status import BillAction, BillIdentity, BillTextVersion, parse_bill_status
 
 # Cases originally ported from BillTrax/src/lib/congress-api.test.ts. Failed
 # passage, enrollment and reprinting now follow the observed event rather than
@@ -576,13 +579,17 @@ _SOURCE_CASES = Path(__file__).parent / "fixtures" / "bill_stage"
 
 @pytest.mark.parametrize("case", json.loads((_SOURCE_CASES / "provenance.json").read_text())["files"])
 def test_official_billstatus_event_histories(case):
+    """Each document reads its expected stage as ``bill_family`` reads it: its actions and its listed text versions."""
     status = parse_bill_status(
         (_SOURCE_CASES / case["file"]).read_bytes(),
         identity=BillIdentity(case["congress"], case["bill_type"], case["number"]),
     )
-    bill_type = case["bill_type"]
-    assert infer_stage(status.actions, newest_first=True, bill_type=bill_type).stage == case["expected_stage"]
-    assert infer_stage(reversed(status.actions), bill_type=bill_type).stage == case["expected_stage"]
+    bill_type, versions = case["bill_type"], status.text_versions
+    for finding in (
+        infer_stage(status.actions, newest_first=True, bill_type=bill_type, text_versions=versions),
+        infer_stage(reversed(status.actions), bill_type=bill_type, text_versions=versions),
+    ):
+        assert finding.stage == case["expected_stage"]
 
 
 def test_a_reported_senate_bill_on_its_own_calendar_reads_calendared():
@@ -818,11 +825,26 @@ def test_a_veto_still_stands_and_a_failure_then_a_committee_step_reads_committee
     assert infer_stage(failed, bill_type="hr").stage == "committee"
 
 
+def _published_version_rows(status, source):
+    """The ``bill_versions`` rows the provider's own shaper publishes for a document's listed printings, as one source."""
+    from spicy_docs.interpretation.bill_family import BillVersionCapture, EngineStamp, build_bill_printings
+    from spicy_docs.sources.congress.bill_versions import printing_version_code
+
+    captures = [
+        BillVersionCapture(version=version, version_code=printing_version_code(version), source=source)
+        for version in status.text_versions
+        if version.type
+    ]
+    engine = EngineStamp(name="deltatrack", version="0.1.0", revision="0" * 40)
+    return build_bill_printings(status.identity, captures, engine=engine, diff=False).bill_versions
+
+
 @pytest.mark.parametrize("case", json.loads((_SOURCE_CASES / "provenance.json").read_text())["files"])
 def test_published_action_rows_read_the_same_as_the_billstatus_actions(case):
     """A mapping shaped like a published ``bill_actions`` row (``action_text``, not ``text``) reads the same stage as
     the BILLSTATUS actions it was shaped from, as the docstring promises (round 5, DRY B1): a host re-deriving a
-    held bill's stage passes its published rows as they are."""
+    held bill's stage passes its published rows as they are -- and its published ``bill_versions`` rows for the text
+    versions, listed (``congress``) or with their body read (``govinfo``)."""
     from spicy_docs.schemas.bill_tables import shape_bill_action
 
     bill_type = case["bill_type"]
@@ -839,14 +861,13 @@ def test_published_action_rows_read_the_same_as_the_billstatus_actions(case):
         for index, action in enumerate(status.actions)
     ]
     assert all("text" not in row and "action_text" in row for row in rows)
-    published = infer_stage(rows, newest_first=True, bill_type=bill_type)
-    direct = infer_stage(status.actions, newest_first=True, bill_type=bill_type)
-    assert (published.stage, published.matcher, published.action_index) == (
-        direct.stage,
-        direct.matcher,
-        direct.action_index,
-    )
-    assert published.stage == case["expected_stage"]
+    direct = infer_stage(status.actions, newest_first=True, bill_type=bill_type, text_versions=status.text_versions)
+    for source in ("congress", "govinfo"):
+        versions = _published_version_rows(status, source)
+        assert all("type" not in row and "label" in row for row in versions)
+        published = infer_stage(rows, newest_first=True, bill_type=bill_type, text_versions=versions)
+        assert published == direct
+        assert published.stage == case["expected_stage"]
 
 
 # Round 5, owner decision: the `calendared` and `passed_both` rungs; round 6, owner decision: the `cleared` rung.
@@ -1373,6 +1394,120 @@ def test_cleared_holds_against_a_lower_reading_and_needs_both_passages():
     # A bill that passed one chamber only never reads `cleared`, whatever a later action says.
     one = [both[0], {"text": AGREES_SENATE, "actionCode": "20500", "actionDate": "2026-01-09"}]
     assert infer_stage(one, bill_type="hr").stage == "passed_chamber"
+
+
+# --- Round 6 follow-up (owner decision, 2026-10-05): an enrolled text the BILLSTATUS document lists clears a measure ---
+
+#: The reading that rests on the listing, not on an action: the version's code and its type as the publisher states
+#: them, and no action index or date.
+ENROLLED_TEXT_FINDING = StageFinding("cleared", "enrolled_text_listed", "enrolled-bill", "Enrolled Bill", None, None)
+
+
+def _document(file: str, congress: int, bill_type: str, number: int):
+    return parse_bill_status((_SOURCE_CASES / file).read_bytes(), identity=BillIdentity(congress, bill_type, number))
+
+
+@pytest.mark.parametrize(
+    ("file", "congress", "bill_type", "number", "matcher", "date"),
+    [
+        # The House agreed to the Senate's concurrent resolution "without objection", which names no amendment either
+        # way: 132 Senate concurrent resolutions of the 108th-119th read `passed_both` so, although GPO enrolled them.
+        ("BILLSTATUS-119sconres29.xml", 119, "sconres", 29, "8000", "2026-04-20"),
+        # The Senate agreed "with an amendment"; no action states the House's agreement to it, the enrolled text does.
+        ("BILLSTATUS-108hconres259.xml", 108, "hconres", 259, "17000", "2003-08-01"),
+        # The Senate agreed "without amendment and an amended preamble", then vitiated the preamble's amendment.
+        ("BILLSTATUS-110hconres20.xml", 110, "hconres", 20, "17000", "2007-03-15"),
+    ],
+)
+def test_an_enrolled_text_the_document_lists_clears_a_measure_both_chambers_passed(
+    file, congress, bill_type, number, matcher, date
+):
+    status = _document(file, congress, bill_type, number)
+    # A caller that supplies no text versions gets the reading of the actions alone, as before.
+    alone = infer_stage(status.actions, newest_first=True, bill_type=bill_type)
+    assert (alone.stage, alone.matcher, alone.action_date) == ("passed_both", matcher, date)
+    assert infer_stage(status.actions, newest_first=True, bill_type=bill_type, text_versions=()) == alone
+    listed = infer_stage(status.actions, newest_first=True, bill_type=bill_type, text_versions=status.text_versions)
+    assert listed == ENROLLED_TEXT_FINDING
+    assert infer_stage(status.actions[::-1], bill_type=bill_type, text_versions=status.text_versions) == listed
+
+
+def test_an_enrolled_text_listed_for_a_simple_resolution_is_no_agreement_of_both_chambers():
+    """H. Res. 798 (116th) appointed the managers of an impeachment trial: the House agreed to it, the Senate received
+    it, and BILLSTATUS lists an "Enrolled Bill" printing of it (and of the articles, H. Res. 755). The Senate does not
+    agree to a House resolution, so the listing raises only `passed_both`, which needs both chambers' passages."""
+    status = _document("BILLSTATUS-116hres798.xml", 116, "hres", 798)
+    assert listed_enrolled_text(status.text_versions) is not None
+    finding = infer_stage(status.actions, newest_first=True, bill_type="hres", text_versions=status.text_versions)
+    assert (finding.stage, finding.matcher) == ("other_chamber", "received in the senate")
+
+
+def test_a_measure_its_actions_read_cleared_or_later_keeps_their_reading():
+    """S. 240 (119th, the Senate agreed to the House amendment) and S. 3186 (111th, enacted) list an enrolled text too;
+    the action that cleared or enacted them says more than the listing does."""
+    for file, congress, number, stage in (
+        ("BILLSTATUS-119s240.xml", 119, 240, "cleared"),
+        ("BILLSTATUS-111s3186.xml", 111, 3186, "law"),
+    ):
+        status = _document(file, congress, "s", number)
+        assert listed_enrolled_text(status.text_versions) is not None
+        alone = infer_stage(status.actions, newest_first=True, bill_type="s")
+        assert alone.stage == stage
+        assert (
+            infer_stage(status.actions, newest_first=True, bill_type="s", text_versions=status.text_versions) == alone
+        )
+
+
+@pytest.mark.parametrize(
+    ("version", "listed"),
+    [
+        (BillTextVersion("Enrolled Bill", "", (), None), True),
+        # A published bill_versions row: listed with no body read (congress), or with its body read (govinfo).
+        ({"label": "Enrolled Bill", "source": "congress", "version_date": ""}, True),
+        ({"label": "Enrolled Bill", "source": "govinfo", "version_date": ""}, True),
+        # A PDF twin and an upload are rows the BILLSTATUS list does not name (congress_bills.version_count).
+        ({"label": "Enrolled Bill", "source": "govinfo-pdf", "version_date": ""}, False),
+        ({"label": "Enrolled Bill", "source": "upload", "version_date": ""}, False),
+        (BillTextVersion("Engrossed in House", "2026-01-02T05:00:00Z", (), None), False),
+        (BillTextVersion("Public Law", "2026-01-30T04:59:59Z", (), None), False),
+        (BillTextVersion(None, None, (), None), False),
+        ({"label": "", "source": "congress", "version_date": ""}, False),
+    ],
+)
+def test_one_function_says_whether_a_listing_names_an_enrolled_text(version, listed):
+    assert (listed_enrolled_text([version]) is version) is listed
+
+
+def test_the_listing_raises_only_passed_both_and_the_actions_guards_hold():
+    """Built on S.Con.Res. 29 (119th): the Senate agreed 2026-03-23, the House 2026-04-20. Each later action is
+    prepended, newest first, as the publisher lists it."""
+    status = _document("BILLSTATUS-119sconres29.xml", 119, "sconres", 29)
+    actions = list(status.actions)
+
+    def read(*later, versions=status.text_versions):
+        return infer_stage([*later, *actions], newest_first=True, bill_type="sconres", text_versions=versions)
+
+    senate = {"source_system_name": "Senate", "action_date": "2026-04-22"}
+    # The Senate vitiates its agreement: one chamber's passage stands, and the listing clears nothing.
+    assert read({**senate, "action_text": "Senate vitiated previous passage."}).stage == "passed_chamber"
+    # A conference step or a failed vote after both passages reads as the actions say.
+    assert read({**senate, "action_text": "Senate insisted on its amendment."}).stage == "conference"
+    failed = "On motion to suspend the rules and agree to the Senate amendment Failed by the Yeas and Nays: 212 - 131."
+    house = {"source_system_name": "House floor actions", "action_date": "2026-04-22"}
+    assert read({**house, "action_text": failed}).stage == "failed"
+    # A later chamber step that reads below `cleared` -- a passage with an amendment, an exchange the rules do not
+    # read -- does not hold the listing back: BILLSTATUS lists the current enrollment, and the rule says it read that.
+    again = "Passed/agreed to in Senate: Resolution agreed to in Senate with an amendment by Unanimous Consent."
+    assert read({**senate, "action_text": again, "action_code": "17000"}) == ENROLLED_TEXT_FINDING
+    unread = "Resolving differences -- Senate actions: Senate agreed to the House amendment with an amendment."
+    assert read({**senate, "action_text": unread, "action_code": "20500"}) == ENROLLED_TEXT_FINDING
+    # Without the listing the same actions read `passed_both`, from the passage that completed both.
+    finding = read({**senate, "action_text": again, "action_code": "17000"}, versions=())
+    assert (finding.stage, finding.matcher, finding.action_date) == ("passed_both", "8000", "2026-04-20")
+    # The listing's date places nothing: BILLSTATUS dates S.Con.Res. 71's (110th) enrolled text 2008-03-14, the
+    # Senate's day, though the House agreed 2008-04-15, and dates no enrolled text after the 116th.
+    senate_day = [replace(version, date="2026-03-23T04:00:00Z") for version in status.text_versions]
+    assert read(versions=senate_day) == ENROLLED_TEXT_FINDING
 
 
 def test_the_stage_rule_column_names_exactly_the_rules_this_module_applies():

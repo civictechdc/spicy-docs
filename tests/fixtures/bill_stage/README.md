@@ -53,3 +53,14 @@ H.J.Res. 31 (116th, a conference report agreed by both chambers, 565,579 bytes)
 are kept as `*.actions.json` excerpts like H.Con.Res. 14, each recording the
 whole document's URL, size and SHA-256 and its expected stage. H.R. 952, S.
 2403, H.Con.Res. 11 and H.Con.Res. 14 read `cleared` since round 6.
+
+Four more, retrieved 2026-10-05 at 04:17Z (GET log
+`corpora/mcp-chaos-2026-10-02/round6/impl-E/pub/get.log`, all 200), bind the
+enrolled text the document lists: S.Con.Res. 29 (119th; the House agreed
+"without objection"), H.Con.Res. 259 (108th; no action states the House's
+agreement to the Senate amendment) and H.Con.Res. 20 (110th; the Senate
+vitiated its amendment to the preamble) read `passed_both` from their actions
+and `cleared` with their listed text versions; H. Res. 798 (116th), a House
+simple resolution printed "Enrolled Bill" for the Senate, keeps `other_chamber`.
+All whole documents. Since then `expected_stage` in `provenance.json` is the
+reading `bill_family` publishes: the actions with the document's text versions.

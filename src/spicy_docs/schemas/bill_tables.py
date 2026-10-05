@@ -148,15 +148,18 @@ CONGRESS_BILLS = table_contract(
             "desk, a motion to proceed or cloture moves nothing. `passed_both` means both chambers have passed it (the "
             "Library of Congress's 8000 and 17000 where the actions carry codes, else the text) but not, as far as the "
             "wording shows, in one text: the second passage carried an amendment the other chamber has not "
-            'agreed to, or names none either way (the House\'s "On passage Passed"). It is read from the passage '
-            "that completed it. `conference` is a conference requested, held or reported; the Library of Congress's "
-            '"Resolving differences" exchange of amendments is not one. `cleared` means both chambers have agreed to '
-            'one text: the second chamber passed it as it arrived (the Senate "without amendment", or the House on a '
-            "motion to suspend the rules that names no amendment), a chamber agreed to the other's amendment with no "
-            "amendment of its own, or both agreed to a conference report; the Library of Congress's \"Cleared for "
-            "White "
-            'House." (109th-111th Congresses) reads it too. A bill or joint resolution is then ready for the '
-            "President; a concurrent resolution is complete. `failed` is the latest vote on passage failing in either "
+            'agreed to, or names none either way (the House\'s "On passage Passed"), and the publisher lists no '
+            "enrolled text. It is read from the passage that completed it. `conference` is a conference requested, "
+            'held or reported; the Library of Congress\'s "Resolving differences" exchange of amendments is not one. '
+            "`cleared` means both chambers have agreed to one text: the second chamber passed it as it arrived (the "
+            'Senate "without amendment", or the House on a motion to suspend the rules that names no amendment), a '
+            "chamber agreed to the other's amendment with no amendment of its own, or both agreed to a conference "
+            'report; the Library of Congress\'s "Cleared for White House." (109th-111th Congresses) reads it too. So '
+            "does a measure both chambers passed in wording that states no agreement (the House's \"On agreeing to the "
+            'resolution Agreed to" on a Senate concurrent resolution) where its BILLSTATUS document lists an enrolled '
+            "text, GPO's final copy of a measure both chambers passed in identical form. A bill or joint resolution is "
+            "then ready for the President; a concurrent resolution is complete. `failed` is the latest vote on passage "
+            "failing in either "
             "chamber, a failed two-thirds vote to suspend the rules included: the measure can still pass, and it reads "
             "over an earlier passage by the other chamber until a later step. `vetoed` stands until a recorded "
             "enactment; a failed override keeps it. The stage never moves back once a chamber has passed the bill: the "
@@ -173,15 +176,27 @@ CONGRESS_BILLS = table_contract(
             "President's veto; `failed_passage` for a failed vote on passage, a failed veto override included (which "
             "leaves the stage `vetoed`); `action_code` where the Library of Congress's passage or presentation code "
             "decided it; `became_law_code` for the publisher's became-law code; `passed_both` for the passage that "
-            "left both chambers' passages standing. NULL when no rule fired and the default stood."
+            "left both chambers' passages standing; `enrolled_text_listed` for `cleared` read from the enrolled text "
+            "the BILLSTATUS document lists, not from an action. NULL when no rule fired and the default stood."
         ),
-        "stage_matcher": "The matched text pattern, publisher code or vote-result reading used by the named rule.",
+        "stage_matcher": (
+            "The matched text pattern, publisher code or vote-result reading used by the named rule; for "
+            "enrolled_text_listed, the listed printing's version code (enrolled-bill, as bill_versions.version_code)."
+        ),
         "stage_action_index": (
             "Position in the publisher's action list of the action the stage was read from; the list runs newest "
-            "first, so 0 is the bill's latest action."
+            "first, so 0 is the bill's latest action. NULL where no action is the source: the default stage, or "
+            "enrolled_text_listed."
         ),
-        "stage_action_date": "Date of the action the stage was read from.",
-        "stage_source_text": "The full action text the stage rule matched against, never shortened.",
+        "stage_action_date": (
+            "Date of the action the stage was read from. NULL for enrolled_text_listed: BILLSTATUS dates few enrolled "
+            "texts, some with the first chamber's day rather than the agreement's (bill_versions.version_date keeps "
+            "the publisher's date)."
+        ),
+        "stage_source_text": (
+            "The full action text the stage rule matched against, never shortened; for enrolled_text_listed, the "
+            'listed text version\'s type as the publisher states it ("Enrolled Bill").'
+        ),
         "signed_date": (
             "The date of the publisher's coded became-law action (36000, E40000 or the BecameLaw type) for a public or "
             "a private law; NULL where the bill states no law, or states one with no coded action."
@@ -281,11 +296,12 @@ BILL_ACTIONS = table_contract(
             "which is a bill's state, not one action's); `introduced` with stage_rule NULL when no rule classifies the "
             "action, as for the desk or a floor step in the bill's own chamber. An action reads `cleared` where its own "
             "words complete agreement on one text; a chamber's agreement to a conference report reads `conference` "
-            "here, and the bill reads `cleared` from the second. One action's classification, not the bill's state."
+            "here, and the bill reads `cleared` from the second, or from its listed enrolled text, which no action "
+            "reads. One action's classification, not the bill's state."
         ),
         "stage_rule": (
-            "Which stage rule fired on this action (the names congress_bills.stage_rule lists, but never passed_both), "
-            "or NULL when none did."
+            "Which stage rule fired on this action (the names congress_bills.stage_rule lists, but never passed_both "
+            "or enrolled_text_listed), or NULL when none did."
         ),
         "stage_matcher": "The matched text pattern, publisher code or vote-result reading used by the named rule.",
     },
