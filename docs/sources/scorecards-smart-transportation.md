@@ -29,6 +29,10 @@ the original title, article identity, publication label, explanatory statements,
 complete authored table and caption, and HTML EOF. All selected native fields
 must agree across the reread. Empty, truncated, challenge, changed-layout and
 failed responses refuse the update and preserve prior data downstream.
+The reader also checks every authored block in the assessment column. It
+recognizes the original decorative train image and previous/next post navigation
+explicitly; new headings, lists, bare text or nested assessment notes refuse
+qualification rather than disappearing from the source facts.
 Public evidence defaults to `hash_only`; complete source prose and acquisition
 bodies remain in the private qualification packet.
 

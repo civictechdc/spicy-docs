@@ -220,3 +220,91 @@ def test_wrong_original_or_content_type_refuses():
     ):
         with pytest.raises(ScorecardSourceError):
             reader.acquire_scorecard(reader.EDITION, context([page()], **options))
+
+
+@pytest.mark.parametrize(
+    "addition",
+    [
+        b"<h2>Member exceptions and adjusted assessments</h2><ul><li>One member is excluded from this assessment.</li></ul>",
+        b"<h2>Additional assessment context</h2>",
+        b"<ul><li>One member has an adjusted assessment.</li></ul>",
+        b"A member exception is stated outside a paragraph.",
+        b"<div><p>One member is excluded.</p></div>",
+    ],
+)
+def test_unconsumed_authored_column_content_refuses(addition):
+    changed = page().replace(b'<figure class="wp-block-table">', addition + b'<figure class="wp-block-table">')
+    with pytest.raises(ScorecardSourceError, match="unconsumed"):
+        acquire(changed)
+
+
+def test_unconsumed_content_inside_table_figure_refuses():
+    changed = page().replace(b"</table>", b"</table><h2>One member is excluded.</h2>")
+    with pytest.raises(ScorecardSourceError, match="unconsumed"):
+        acquire(changed)
+
+
+def decoration():
+    return (
+        b'<div class="wp-block-image"><figure class="alignright size-full is-resized">'
+        b'<img class="wp-image-44489" alt="" '
+        b'src="https://www.smart-union.org/wp-content/uploads/2018/07/Amtrak-Southwest-Chief-@-flagstaff-az.jpg"/>'
+        b"</figure></div>"
+    )
+
+
+def navigation():
+    links = "".join(
+        f'<a class="{direction}-post button" href="https://www.smart-union.org/{direction}-example/">'
+        f'<span aria-hidden="true" class="">{label}</span>'
+        '<span class="title screen-reader-text"><span class="title-inner">Synthetic adjacent post</span></span></a>'
+        for direction, label in (("previous", "&lt; Previous"), ("next", "Next &gt;"))
+    )
+    return (
+        '<div class="hidden lg:block"><nav aria-label="Post" role="navigation" class="pagination-single">'
+        f'<div class="pagination-single-inner">{links}</div><!-- navigation wrapper --></nav></div>'
+    ).encode()
+
+
+def ancillary_blocks():
+    return page().replace(
+        b'<figure class="wp-block-table">', decoration() + navigation() + b'<figure class="wp-block-table">'
+    )
+
+
+def test_only_explicit_decorative_image_and_post_navigation_are_outside_assessment():
+    def facts(body):
+        return reader._facts(context([body]).read(reader.SOURCE_URL, stage="test", hosts=reader.HOSTS))
+
+    assert facts(ancillary_blocks()) == facts(page())
+
+
+@pytest.mark.parametrize(
+    "old,new",
+    [
+        (b'<img class="wp-image-44489" alt=""', b'<img class="wp-image-44489" alt="One member is excluded."'),
+        (b'<img class="wp-image-44489"', b'<img title="An adjusted assessment" class="wp-image-44489"'),
+        (b"</figure></div>", b"<figcaption>One member is excluded.</figcaption></figure></div>"),
+        (b'<nav aria-label="Post"', b'<h2>Additional assessment context</h2><nav aria-label="Post"'),
+        (b"<!-- navigation wrapper -->", b"<p>One member is excluded.</p>"),
+        (
+            b'<div class="pagination-single-inner">',
+            b'<div class="pagination-single-inner"><ul><li>An adjustment</li></ul>',
+        ),
+        (b'<span class="title-inner">Synthetic', b'<span class="title-inner"><strong>An assessment</strong>Synthetic'),
+        (b"wp-image-44489", b"wp-image-44490"),
+    ],
+)
+def test_assessment_content_cannot_hide_inside_ignored_blocks(old, new):
+    original = ancillary_blocks()
+    assert old in original
+    with pytest.raises(ScorecardSourceError, match="unconsumed"):
+        acquire(original.replace(old, new, 1))
+
+
+@pytest.mark.parametrize("block", [decoration(), navigation()])
+def test_repeated_ancillary_block_is_unreviewed_content(block):
+    with pytest.raises(ScorecardSourceError, match="unconsumed"):
+        acquire(
+            ancillary_blocks().replace(b'<figure class="wp-block-table">', block + b'<figure class="wp-block-table">')
+        )

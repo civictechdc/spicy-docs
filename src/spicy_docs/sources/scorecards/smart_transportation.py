@@ -3,9 +3,11 @@
 import json
 import re
 
+from bs4 import Comment, Tag
+
 from .common import Bundle, ScorecardEdition, ScorecardSourceError, key, soup
 
-parser_version = "smart-td-2023-thud-committee-html/1"
+parser_version = "smart-td-2023-thud-committee-html/2"
 SOURCE_URL = "https://www.smart-union.org/house-budget-votes-place-amtrak-in-the-crosshairs/"
 TITLE = "House budget votes place Amtrak in the crosshairs"
 HOSTS = ("www.smart-union.org",)
@@ -30,6 +32,97 @@ def _one(nodes, message):
     if len(nodes) != 1:
         raise ScorecardSourceError(message)
     return nodes[0]
+
+
+def _children(node):
+    """Keep this article's authored text out of ignored wrapper whitespace."""
+    children = []
+    for child in node.contents:
+        if isinstance(child, Tag):
+            children.append(child)
+        elif not isinstance(child, Comment) and str(child).strip():
+            raise ScorecardSourceError("SMART committee has unconsumed authored text")
+    return children
+
+
+def _named_children(node, names):
+    children = _children(node)
+    if [child.name for child in children] != names:
+        raise ScorecardSourceError("SMART committee has unconsumed authored content")
+    return children
+
+
+def _decoration(node):
+    # The original train image has no caption or alternative text. Only this
+    # known decorative block is outside the assessment; a new image or label
+    # needs review instead of disappearing from acquired facts.
+    figure = _named_children(node, ["figure"])[0]
+    image = _named_children(figure, ["img"])[0]
+    if (
+        set(node.attrs) != {"class"}
+        or figure.attrs != {"class": ["alignright", "size-full", "is-resized"]}
+        or _children(image)
+        or image.get("alt") != ""
+        or image.get("class") != ["wp-image-44489"]
+        or image.get("src")
+        != "https://www.smart-union.org/wp-content/uploads/2018/07/Amtrak-Southwest-Chief-@-flagstaff-az.jpg"
+        or set(image.attrs) - {"alt", "class", "decoding", "fetchpriority", "height", "sizes", "src", "srcset", "width"}
+    ):
+        raise ScorecardSourceError("SMART committee decorative image contains unconsumed content")
+
+
+def _navigation(node):
+    # Previous/next post titles are explicitly navigation, not assessment notes.
+    # Validate their whole known tree rather than excluding arbitrary divs.
+    nav = _named_children(node, ["nav"])[0]
+    inner = _named_children(nav, ["div"])[0]
+    if (
+        set(node.attrs) != {"class"}
+        or set(nav.attrs) != {"aria-label", "class", "role"}
+        or nav.get("aria-label") != "Post"
+        or nav.get("role") != "navigation"
+        or "pagination-single" not in nav.get("class", [])
+        or inner.attrs != {"class": ["pagination-single-inner"]}
+    ):
+        raise ScorecardSourceError("SMART committee post navigation contains unconsumed content")
+    for link, direction, label in zip(
+        _named_children(inner, ["a", "a"]), ("previous", "next"), ("< Previous", "Next >"), strict=True
+    ):
+        marker, title = _named_children(link, ["span", "span"])
+        title_inner = _named_children(title, ["span"])[0]
+        if (
+            set(link.attrs) != {"class", "href"}
+            or direction + "-post" not in link.get("class", [])
+            or not str(link.get("href", "")).startswith("https://www.smart-union.org/")
+            or set(marker.attrs) != {"aria-hidden", "class"}
+            or marker.get("aria-hidden") != "true"
+            or marker.find() is not None
+            or marker.get_text() != label
+            or title.attrs != {"class": ["title", "screen-reader-text"]}
+            or title_inner.attrs != {"class": ["title-inner"]}
+            or title_inner.find() is not None
+            or not title_inner.get_text().strip()
+        ):
+            raise ScorecardSourceError("SMART committee post navigation contains unconsumed content")
+
+
+def _authored_column(column, figure):
+    ignored = set()
+    for child in _children(column):
+        if child.name == "p":
+            continue  # Every paragraph's complete text is retained below.
+        if child is figure:
+            _named_children(child, ["table", "figcaption"])
+            continue
+        classes = child.get("class")
+        if child.name == "div" and classes in (["wp-block-image"], ["hidden", "lg:block"]):
+            kind = "image" if classes == ["wp-block-image"] else "navigation"
+            if kind in ignored:
+                raise ScorecardSourceError("SMART committee repeats an unconsumed decorative or navigation block")
+            ignored.add(kind)
+            (_decoration if kind == "image" else _navigation)(child)
+            continue
+        raise ScorecardSourceError("SMART committee has unconsumed authored column content")
 
 
 def _facts(document):
@@ -99,6 +192,7 @@ def _facts(document):
     if tally != [("34", "27")]:
         raise ScorecardSourceError("SMART committee source-reported vote tally changed")
     figure = _one(column.select("figure.wp-block-table"), "SMART committee table is absent or repeated")
+    _authored_column(column, figure)
     caption = _one(figure.select("figcaption"), "SMART committee cohort assessment is absent").get_text()
     if caption != COHORT_ASSESSMENT:
         raise ScorecardSourceError("SMART committee table assessment changed")
