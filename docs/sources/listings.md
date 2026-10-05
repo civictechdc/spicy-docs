@@ -712,11 +712,86 @@ too, but for seven B-numbered reports issued from 2026-08-31, after that
 walk's last month.
 
 The reports of April 1996 to November 2000 (`OGC-96-9` to `OGC-01-13`) are
-not on this listing, but GAO publishes their product pages: the CRA rules
-database's record of each major rule links its report (`/fedrules/118411`
-links `/products/ogc-01-7`), and GAO's own index of them survives in the
-Internet Archive. No reader reads them yet; what each route would take is in
-[decisions](../decisions.md#gaos-major-rule-reports-before-2009-come-from-its-congressional-review-act-listing).
+not on this listing, but GAO publishes their product pages, and its own index
+of them survives in the Internet Archive. The next section reads them.
+
+## GAO's old index of major-rule reports, 1996-2000
+
+GAO's General Counsel numbered the Congressional Review Act's first reports
+`OGC-`, and GAO listed them at `www.gao.gov/decisions/majrule/majrule.htm`
+until 2006. No current GAO listing states them (the listing above states one,
+OGC-99-12).
+[`sources/gao/major_rule_old_index.py`](../../src/spicy_docs/sources/gao/major_rule_old_index.py)
+reads the Internet Archive's capture of that page for the list, and GAO's
+product page for each report. The owner's ruling, the measurements and what
+an importer changes are in
+[decisions](../decisions.md#the-277-reports-of-1996-2000-are-read-from-gaos-old-index-owner-ruling-2026-10-04).
+
+- **The list is one capture, pinned.** `INDEX_URL` is the Archive's capture of
+  2000-12-15 by its `id_` address, which answers GAO's own bytes;
+  `INDEX_SHA256` is their digest, checked at the fetch and on every re-read.
+  It is fetched keyless, straight from the Archive, once. The Archive answers
+  a timestamp it lacks with a redirect to its nearest capture; the shared
+  client follows none, so that is a recorded failure, never another list.
+- **Shape.** One HTML 3.2 `<ul>`. An `<li>` is a link to the letter as HTML,
+  a link to its PDF, and `Title, OGC-YY-N, Month D, YYYY`. A report's own
+  files are `ogYYNNN.htm` and `.pdf`, a name that spells its number.
+- **The page is untidy, and each kind of line has a rule.**
+  - A line linking a report's own pair of files is the report. It must state
+    the number they spell, and no two lines may link the same pair.
+  - A line whose links are not such a pair is a stray repeat (`og015.htm`,
+    `d013.htm`, `#d01200r2.htm#`, an editor's backup `og00041.htm~`). It is
+    passed over only if it repeats a listed report: the same date, a title
+    the report's begins with and, where it states one, the report's `OGC-`
+    number. Two state the letter's B-number instead, before the title too.
+  - A line stating a `GAO-` number is GAO's later numbering, which the
+    listing above states. It is counted, not read.
+  - An entry with no date has none; two are so.
+  - Any other line refuses.
+- **A report's page.** `/products/ogc-YY-N`, through Zyte, one scope a report,
+  so the shared walk retains, resumes and re-reads the pages as it does a
+  listing's. The page must be the report's own: its canonical link is the
+  product's, and its publication block states the report's number exactly
+  ([`read_product_heading`](gao.md#read-a-captured-pages-number-heading-and-day)).
+- **What a report states.** The page's number, its heading as the title, and
+  the day its publication block states as the issue date: the fields the
+  listing above prints for its reports. The index's date stands only where a
+  page states no day. Its scope is `majrule-index-2000-12-15`, the document
+  that lists it.
+- **Its letter** is on the same retained page:
+  [`major_rule_letters`](gao.md#read-a-major-rule-reports-letter-agency-rins-and-federal-register-citation)
+  reads the agency, RINs and citation from it, with no further request but
+  for a page that prints no opening.
+
+```sh
+export ZYTE_TOKEN
+uv run --frozen python -m spicy_docs.sources.gao.major_rule_old_index walk \
+  --store /persistent/gao-major-rule-old-index/blobs \
+  --receipts /persistent/gao-major-rule-old-index/receipts.jsonl --max-zyte-requests 300
+uv run --frozen python -m spicy_docs.sources.gao.major_rule_old_index read \
+  --store /persistent/gao-major-rule-old-index/blobs \
+  --receipts /persistent/gao-major-rule-old-index/receipts.jsonl
+```
+
+`walk` retains the index first, with no token, then walks the pages under the
+Zyte budget; its flags, receipts, resumption and failure rules are the Month
+in Review's above, and its default spacing is the 420-second crawl delay.
+`read_old_index_run` returns the verified pages (the index's capture, then
+each report's page, in step with `reports`) and the reports, only once every
+page is retained; until then `missing` names the reports still to fetch. A
+retained page the index does not list refuses.
+`merge_with_month_in_review(listed, (*major_rule_run.reports, *run.reports))`
+adds the reports as Federal Agency Major Rule Report products; a page both
+listings state is one product carrying both scopes. Offline regressions are
+in [`test_gao_major_rule_old_index.py`](../../tests/test_gao_major_rule_old_index.py),
+on the [pinned capture and one whole page](../../tests/fixtures/listings/gao-major-rule-old-index/README.md).
+
+**What the 2026-10-04 walk holds** (receipt
+`corpora/fork-execution-2026-09-21/gao-cra-major-rules/early-2026-10-04/`,
+`walk/`): 277 reports, OGC-96-9 (1996-04-26) to OGC-01-13 (2000-11-16), each
+page retained and stating its day. By that day: 1996 40, 1997 60, 1998 70,
+1999 46, 2000 61. The index's 1997 and 2006 pages, read by a second route,
+list the same reports with the same dates and titles.
 
 ## Use the routes
 

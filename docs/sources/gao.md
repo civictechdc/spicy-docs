@@ -3,8 +3,9 @@
 Capture exact HTML for named product IDs, preserving each page's one literal
 publisher topic and capture metadata. This release covers those products,
 not the GAO catalog or linked report files. It emits no attachment renditions.
-Readers over a page's HTML state more: a decision's caption, and a product's
-recommendation and matter counts, page count and subject terms.
+Readers over a page's HTML state more: a decision's caption, a product's own
+number, heading and day, and its recommendation and matter counts, page count
+and subject terms.
 
 ## Scope and evidence
 
@@ -53,6 +54,19 @@ read, and a File list lacking a number the listing named (`listed`), with the
 reason on the error. Over the 2026-10-03 capture of every decision page, see
 [decisions](../decisions.md#round-6-gao-cut-lists) for what it reads and refuses.
 
+## Read a captured page's number, heading and day
+
+`product_metadata.read_product_heading(body, product_id=...)` reads what a
+product page states of itself, from HTML captured outside a release's
+evidence ZIP: the number its publication block prints in `<strong>`, its one
+`<h1>` and the block's day (`native.publication_date`, None where the block
+states none). It first checks the page is the product's: the canonical link
+is the product's page, and the number names the page as a listing's number
+names its link. On all 2,175 major-rule report pages captured on 2026-10-04
+the heading is the title GAO's listing prints. The
+[old major-rule index](listings.md#gaos-old-index-of-major-rule-reports-1996-2000)
+reads each 1996-2000 report so.
+
 ## Read a major-rule report's letter: agency, RINs and Federal Register citation
 
 GAO's major-rule listing ([listings](listings.md#gaos-congressional-review-act-listing-reports-on-major-rules))
@@ -70,11 +84,22 @@ reads them:
   (`product_metadata.full_report_path`), which `read_pdf_letter(pdf, product_id=...,
   product_number=...)` reads through the shared PDF text derivation.
 - Only the opening is read, and the paragraph after it for the publication
-  sentence. The agency is the words between "promulgated by" and "entitled";
-  the RINs are what the shared `rin` rule reads in the parenthesis holding the
-  opening's `RIN` label; the citation is the first the shared
-  `federal_register_cite` rule reads after "published in the Federal Register"
-  (`{volume}-{page}`).
+  sentence. The agency is the words between "promulgated by" (or "issued
+  by") and "entitled"; the RINs are what the shared `rin` rule reads in the
+  parenthesis holding the opening's `RIN` label; the citation is the first
+  the shared `federal_register_cite` rule reads after "published in the
+  Federal Register" (`{volume}-{page}`).
+- An opening the page's markup cuts before its sentence ends runs on, at most
+  three paragraphs: OGC-99-44's is three `<p>`s. A paragraph is cut when it
+  ends at a word, a semicolon, or a title's closing quotation mark with no
+  full stop before it; one that ends in a digit or a footnote mark is a whole
+  sentence GAO left without its full stop. A PDF's text is not run on.
+- The agency ends where its clause does. Some 1996-97 letters end the
+  sentence there (`Fish and Wildlife Service. The rule is entitled`), and the
+  agency stops at that full stop; a sentence end the reader does not know
+  leaves the agency `unreadable`, so a value never holds the next sentence.
+- A report on several rules states the first rule's citation, and the RINs of
+  the first labelled parenthesis.
 - Every value keeps its span in the letter text (and its PDF page), and the
   letter keeps that text and its digest. A field the opening does not state in
   that form is empty with a status (`not-stated`, `unreadable`,
@@ -84,9 +109,12 @@ reads them:
   states another report's number: on 2026-10-04 b-330560's page printed
   B-330546's letter. The listed number is therefore required.
 
-Hosts record `LETTER_RULE` (`gao-major-rule-letter/1`) beside the values. What
-the reader read over every listed report's page, its hand-checked samples and
-its cross-check against the Federal Register and the Unified Agenda are in
+Hosts record `LETTER_RULE` (`gao-major-rule-letter/2`) beside the values.
+`/2` reads the 1996-2000 letters' markup and wordings; over the listed
+reports' letters it reads what `/1` read but for two, named in
+[decisions](../decisions.md#their-letters-rule-2). What the reader read over
+every report's page, its hand-checked samples and its cross-checks against
+the Federal Register and the Unified Agenda are in
 [decisions](../decisions.md#gaos-major-rule-reports-before-2009-come-from-its-congressional-review-act-listing).
 
 ## Read a product page's counts, page count and subject terms

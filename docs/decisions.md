@@ -167,8 +167,9 @@ none, measured 2026-09-28 (no major-rule report among the 12,579 rows
 spicy-regs keeps from it, and none in a random 34 of the 3,743 B-numbered
 packages issued 1996-2008, all Comptroller General decisions; receipts in
 `corpora/fork-execution-2026-09-21/gao-month-in-review-review/finish/govinfo/`).
-The next release reads October 2000 to 2008 from GAO's Congressional Review
-Act listing; see [below](#gaos-major-rule-reports-before-2009-come-from-its-congressional-review-act-listing).
+GAO's own pages close it: November 2000 to 2008 from its Congressional Review
+Act listing, and April 1996 to November 2000 from its old index of those
+reports; see [below](#gaos-major-rule-reports-before-2009-come-from-its-congressional-review-act-listing).
 
 **Keys.**
 - A product is keyed on the page the listing links. A GAO number's page is the
@@ -5195,6 +5196,8 @@ Counsel numbered the reports `OGC-`, are on no current GAO listing: the Month
 in Review's index answers 404 for 1996, 1998 and 2000 (2008 answers). GAO
 still publishes their product pages, and its CRA rules database links them;
 see [the CRA's first years](#the-cras-first-years-what-holds-them-owner-ruling-2026-10-04).
+Since 2026-10-04 they are read from GAO's own old index; see
+[the 277 reports of 1996-2000](#the-277-reports-of-1996-2000-are-read-from-gaos-old-index-owner-ruling-2026-10-04).
 
 **The number decides, again.** The listing names no label, and its tail
 holds GAO products that are not major-rule reports. `GAO-` and `OGC-` numbers
@@ -5374,7 +5377,10 @@ has the rules. Receipts:
     in the opening or the paragraph after it.
   - Refused: b-330560's page prints B-330546's letter, word for word.
   - No opening: GAO-01-1024R's PDF is a letter about the Unified Agenda's
-    accuracy, not a major-rule report.
+    accuracy, with no report on a rule in it. It keeps its Federal Agency
+    Major Rule Report label all the same: GAO lists it on "Reports on Major
+    Rules", so the label is GAO's own, and the owner ruled on 2026-10-04 to
+    trust GAO's listing. Its three letter fields are empty.
 - **Rules the full run added,** each with a fixture: a footnote mark, `major
   final rules`, an aside and `promulgated jointly by` in the agency clause; a
   colon in it (`the following agencies:`) is `unreadable`; `RINS` in
@@ -5446,6 +5452,8 @@ has the rules. Receipts:
   `read_pdf_letter`. It keeps each value with `LETTER_RULE`.
 - `decision_pages.decision_paragraphs` is new; `read_decision_caption` reads
   as before.
+- The reports of 1996-2000 and the letter fields as columns:
+  [below](#what-an-importer-must-change-for-the-1996-2000-reports-and-the-letter-columns).
 
 ### Owner questions (recommendation first)
 
@@ -5473,6 +5481,219 @@ library default stays at the crawl delay.
    ordinary product, like the 12), as the 2026-09-28 major-rule exception
    names its label, rather than let a letter's missing opening change a
    label.
+
+**The owner's answers, 2026-10-04.** (1) "Read all 277 now", from the archived
+index, with no request to the CRA rules database; that probe is closed.
+(2) Yes: RIN, Federal Register citation and agency columns on `gao_reports`,
+adopted in spicy-regs later. (3) No exception: "Trust GAO's listing".
+GAO-01-1024R stays a Federal Agency Major Rule Report because GAO's listing
+says so.
+
+### The 277 reports of 1996-2000 are read from GAO's old index (owner ruling 2026-10-04)
+
+For 0.56.0.
+[`sources/gao/major_rule_old_index.py`](../src/spicy_docs/sources/gao/major_rule_old_index.py)
+reads them; the [guide](sources/listings.md#gaos-old-index-of-major-rule-reports-1996-2000)
+has its shape and commands. Receipts:
+`corpora/fork-execution-2026-09-21/gao-cra-major-rules/early-2026-10-04/`
+(`RUN.md`; `walk/` with its `receipts.jsonl` and `blobs/`, stamped
+2026-10-05T01:37Z to 01:45Z; `crosscheck_index.json`; `reports.jsonl`;
+`letters.jsonl`, `measurement.json`; `handcheck/`; `regress_listed.json`;
+`mutation_results.json`; `crosscheck/`; `pdfs/`).
+
+- **The list is one pinned capture.** The Archive's copy of
+  `www.gao.gov/decisions/majrule/majrule.htm` of 2000-12-15, fetched keyless
+  from the Archive by its `id_` address, one request. Its digest is in the
+  reader: a capture does not change, so other bytes there are another
+  document, and the Archive's redirect to a nearer capture is refused by the
+  shared client. No request goes to GAO for the list, and none to the CRA
+  rules database.
+- **GAO's page was untidy, and each untidy line has a rule.** Its 294 lines
+  are 277 reports, nine strays and eight later numbers.
+  - A report is a line linking its own pair of files, `ogYYNNN.htm` and
+    `.pdf`, whose name spells the number it states.
+  - A stray repeats a report under links that are not its files (`og015.htm`,
+    `d013.htm`, `#d01200r2.htm#`, the editor's backup `og00041.htm~`), two of
+    them stating the letter's B-number in the report number's place. Each must
+    repeat a listed report (its date, a title the report's begins with, its
+    `OGC-` number), or the page refuses.
+  - The eight `GAO-` numbered lines (GAO-01-193R to GAO-01-220R, 2000-11-27
+    to 2000-12-06, some mistyped) are counted, not read: "Reports on Major
+    Rules" lists all eight.
+  - OGC-99-12 and OGC-99-29 state no date.
+- **Cross-checked against GAO's 1997 and 2006 pages: no difference**
+  (`crosscheck_index.py`; a second route, regex over the raw bytes with no
+  file-name rule, reads all three copies).
+  - The two routes agree on the 2000 capture: the same 277 numbers, dates and
+    titles.
+  - The 1997 page (the Archive's capture stamped 1997-02-05; the page says
+    "last revised July 3, 1997") lists 74 reports, to OGC-97-51 of
+    1997-06-24. Each is in the 2000 list with the same date and title, and
+    the 2000 list holds no report dated to then that the 1997 page lacks.
+  - The 2006 page (captured 2006-04-17, "last updated April 13, 2006") lists
+    the same 277 `OGC-` numbers, neither more nor fewer, with the same dates
+    (the same two missing) and the same titles.
+  - The seam is closed: the 2006 page's first `GAO-` numbered reports are the
+    twelve of 2000-11-27 to 2000-12-20, the twelve reports of 2000 that
+    "Reports on Major Rules" lists. Nothing falls between OGC-01-13
+    (2000-11-16) and GAO-01-193R.
+- **The pages, through Zyte.** GAO serves a product page for every one of the
+  277 at `/products/ogc-YY-N`. The walk retained all 277 as the shared walk
+  retains a listing's pages, one scope a report, at four workers two seconds
+  apart under the standing rulings for GAO's pages (run flags; the library
+  default stays the 420-second crawl delay). 279 Zyte requests in all: 277
+  pages answered 200, one Zyte `520` that the resumed walk retried, and one
+  PDF (below).
+- **A page must be its report's own**: its canonical link is the product's,
+  and its publication block states the report's number, exactly. Every page
+  states a day, and the day equals the index's date on all 275 entries that
+  state one.
+- **Title and date are the page's.** They are the two fields "Reports on Major
+  Rules" prints for the reports it lists: over the 2,175 listed reports' pages
+  captured on 2026-10-04, the page's heading is the listing's title on every
+  one, and its day is the listing's issue date on all 514 issued before 2009.
+  The index's own titles are cut short for 1996-97 and mistyped in places
+  (OGC-96-9's "FY 1966"); its date would fill only a page that stated none,
+  and none does.
+- **Their own scope, `majrule-index-2000-12-15`.** A row's `scopes` say which
+  of GAO's listings state it, and "Reports on Major Rules" does not state
+  these. OGC-99-12, which both state, is one row carrying both scopes; the
+  listing's report stands and the numbers must agree. The number rule is
+  kept: an `OGC-` number is a report, labelled Federal Agency Major Rule
+  Report on the index's word, as the listing's word labels its own.
+- **Rows.** 277 reports, 276 of them new rows (OGC-99-12 was the listing's).
+  By the page's day: 1996 40, 1997 60, 1998 70, 1999 46, 2000 61.
+
+#### Their letters: rule `/2`
+
+- **The reader as it stood (`/1`) was hand-checked first.** 25 letters, five
+  per issue year, drawn before it ran and read by hand from the raw pages by
+  a route independent of it (`handcheck/`): agency 25 of 25, RINs 25 of 25,
+  citation 25 of 25.
+- **The full run named what it left empty,** and each empty letter was read
+  by hand. GAO's markup or wording differed in these, and `/2` reads them:
+  - an opening the page's markup cuts before its sentence ends (OGC-99-44's
+    in three `<p>`s, OGC-97-39's after a semicolon): the agency, the RINs and
+    one citation were empty, the RINs with the false reason `not-stated`.
+    The opening now runs on, at most three paragraphs, where its paragraph
+    ends at a word, a semicolon, or a title's closing quotation mark with no
+    full stop before it. A sentence GAO left without its full stop ends in a
+    digit or a footnote mark and is whole;
+  - `major interim rules` (OGC-98-69), `issued by` (OGC-98-65) and `four
+    major rules` (OGC-99-38).
+- **A held-out sample then found a wrong value.** A second 25, drawn after
+  those rules: RINs 25, citation 25, agency 24. OGC-97-60's agency read
+  `Department of the Interior, Fish and Wildlife Service. The rule is`: the
+  letter ends its sentence after the agency. Every distinct agency value was
+  then read: seven of the 277 had that form (`The rule is entitled`, `One is
+  entitled`), all Fish and Wildlife Service letters of 1996 and 1997, and
+  none of the 2,175 listed. The agency now ends at such a full stop, and a
+  sentence end the reader does not know leaves it `unreadable`, never read
+  through. A third 25, drawn after that: 25, 25 and 25.
+- **The final reader on all 75 hand-read letters:** agency 75 of 75, RINs 75
+  of 75 (26 of them state none, and it reads none), citation 75 of 75.
+- **All 277 under `/2`.** 276 letters from the page and one from its PDF
+  (OGC-01-6's page prints the letter as `801( a)( 2)( A)`; its PDF states it
+  plainly).
+  - Agency: 274. The three `no-agency-clause` have wordings of their own
+    (OGC-98-64 "filed with us by", OGC-98-22 "a group of rules which
+    constitute major rules", OGC-96-43).
+  - RINs: 207. All 70 `not-stated` were read by hand: 69 state a docket, an
+    FCC or release number, a CFR part or nothing, and OGC-99-38 lists its four
+    rules, each with its RIN, after the opening.
+  - Citation: 275. OGC-00-65 and OGC-96-21 state none (`no-citation`).
+- **The listed reports are unchanged but for two.** `/2` over the 2,175
+  letters `/1` read (`regress_listed.py`): the same source, text, status,
+  values and spans on 2,173. b-335463's RIN, cut from its title by the
+  markup, is now read (2060-AV45), and gao-16-610r's agency no longer ends
+  `consisting of seven documents`.
+- **Mutation.** Removing each of the 45 rules this work adds (the index's,
+  the page's, the merge's fold and the letter reader's) fails a test.
+- **Against the Federal Register and the Unified Agenda** (`crosscheck/`, the
+  same pinned tables):
+  - 258 of the 275 citations start a Federal Register document. Sixteen cite
+    the page before the rule's first page, all in letters of July 1996 to
+    March 1997: the page GAO cited then is one before where the Register's
+    record starts the document. One (OGC-96-12) cites the page after the
+    start.
+  - Of the 207 letters with RINs, the document starting at the citation
+    lists every one for 174 and no RIN at all for 10; 16 are the citations
+    above. Of the other 7, five letters state more RINs than the document
+    lists, OGC-97-5's is the Register's damaged spelling (`0938-AHO8`), and
+    OGC-96-47 states one RIN for two rules. The Unified Agenda lists every
+    RIN for 203.
+- **A report on several rules states the first rule's values.** The citation
+  is the first after the publication sentence, and the RINs are the first
+  labelled parenthesis's. Twelve of the 277 openings state a second citation
+  (as do twelve of the listed 2,160), OGC-98-69 a second RIN in its own
+  parenthesis, and OGC-99-38 its four in a list.
+
+#### What an importer must change for the 1996-2000 reports and the letter columns
+
+**Rows.**
+
+- spicy-regs `sources/gao_listing.py` reads a third walk directory, written
+  by `python -m spicy_docs.sources.gao.major_rule_old_index walk`, with
+  `read_old_index_run(directory / "receipts.jsonl", directory / "blobs")`.
+  It retains every page as evidence (`run.pages`: the index's capture, a
+  `web.archive.org` URL, then each report's product page), and reads nothing
+  from a walk whose `complete` is false; `missing` names the reports whose
+  page is not retained.
+- It passes both runs' reports to the merge, the listing's first:
+  `merge_with_month_in_review(listing_run.products, (*major_rule_run.reports,
+  *old_index_run.reports))`. Nothing else changes in `listing_rows`.
+  - 276 rows are new. Each has `report_id` `ogc-YY-N`, `report_number`
+    `OGC-YY-N`, `product_type` Federal Agency Major Rule Report,
+    `report_type` Report, the page's heading as its title, `published_date`
+    the page's day (GAO's issue date; `released` is null), `topics_json`
+    `[]`, and `scopes` `("majrule-index-2000-12-15",)`, which a host can turn
+    into its own `source` value.
+  - OGC-99-12's row keeps its values and gains the scope.
+  - GovInfo's GAOREPORTS holds 4 of the 277 (above). Where one is a
+    `govinfo` row already, the table's rule for an id two routes state
+    decides it, as for any other.
+- `GaoMajorRuleReport` has a new last field, `scope`, defaulting to
+  `reports-on-major-rules`; `merge_with_month_in_review` gives a row every
+  scope that states it.
+- The data dictionary's `gao_reports` coverage: major-rule reports from April
+  1996, with no gap.
+
+**Columns.** The owner approved three on `gao_reports`. Their names are
+spicy-regs' to choose; what each holds:
+
+- **Where a letter comes from.** For each row whose `product_type` is Federal
+  Agency Major Rule Report, `read_page_letter(page, product_id=report_id,
+  product_number=report_number)`. Where it returns None, or its
+  `agency.status` is `no-opening`, read the PDF at
+  `product_metadata.full_report_path(page, url)` with `read_pdf_letter`.
+  - The 277: `old_index_run.pages[1:]`, in step with `old_index_run.reports`;
+    OGC-01-6 alone needs its PDF.
+  - The listed reports: the 2026-10-04 capture
+    (`letters-2026-10-04/receipts.jsonl`, `blobs/`, `pdfs/`).
+  - A new report: the page the daily product-details read already captures.
+- **Agency**, a string: `letter.agency.value`, the agency as the letter
+  prints it, abbreviations kept (`Department of Health and Human Services,
+  Health Care Financing Administration (HCFA)`). It is GAO's wording, not an
+  agency key; GAO spells one agency several ways.
+- **RINs**, a list of strings: `[value.value for value in
+  letter.rins.values]`, each folded to `NNNN-LLNN` by the shared rule, in the
+  letter's order.
+- **Federal Register citation**, a string: `letter.federal_register.value`,
+  `{volume}-{page}`. It joins `federal_register` on volume and start page,
+  with two cautions: sixteen 1996-97 letters cite one page before the
+  document's start, and a report on several rules gives the first rule's.
+- **Empty means the status is not `stated`.** Publish NULL then, and keep
+  the status with the row's receipts: `not-stated` (the letter names a
+  docket), `unreadable` (GAO's typo), `no-citation`, `not-published`,
+  `no-agency-clause` and `no-opening` are different facts. A refused letter
+  (`GaoMajorRuleLetterError`: b-330560's page prints another report's) and
+  GAO-01-1024R, which holds no report on a rule, have all three NULL.
+- **Provenance.** Record `LETTER_RULE` (`gao-major-rule-letter/2`),
+  `letter.source` and `letter.text_sha256` beside the values; each value
+  carries its span in that text.
+- **What to expect** from the 2026-10-04 captures under `/2`: of the 277,
+  agency 274, RINs 207, citation 275; of the 2,175 listed, agency 2,171, RINs
+  2,015, citation 2,159.
 
 ## A GAO product page states its counts, page count and subject terms, but not its requesters
 
