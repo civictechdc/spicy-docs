@@ -5019,9 +5019,17 @@ so where the actions read `passed_both` and the BILLSTATUS document lists an enr
 `cleared` under a new `stage_rule`, `enrolled_text_listed` (matcher `enrolled-bill`, source text "Enrolled
 Bill", no action index or date). `infer_stage` takes the listing as an optional `text_versions` (none reads the
 actions alone, as before); `bill_family` passes the document's `text_versions`, and a host re-deriving stages
-from stored rows passes the bill's published `bill_versions` rows (`label` and `source`, the latter
-`printing_id` in spicy-regs' native schema). `listed_enrolled_text` owns the test: an enrolled type, and on a
-row a `source` of `congress` or `govinfo`, the two the BILLSTATUS list names. The listing raises `passed_both`
+from stored rows passes the bill's published `bill_versions` rows (`label` and `source`). `listed_enrolled_text`
+owns the test: an enrolled type, and on a row a `source` of `congress` or `govinfo`, the two the BILLSTATUS list
+names; `govinfo-pdf` and `upload` are rows it does not name. Those four are every value the column takes,
+declared once beside its contract (`schemas.bill_version_tables.BILL_VERSION_SOURCES`, bound to the contract text
+by a test), and a row that states none, or any other value, is refused with `ValueError`. This entry first said
+that spicy-regs' native schema spells `source` as `printing_id`. It does not: the native layout has no `source`
+column, and `printing_id` is `printing:` and a digest of the bill, the version code and the source, the row's key.
+A host recovers a row's source by matching that key against each source's, never by renaming the column. Renamed,
+it was read as a row the list does not name: on the live generation that left all 4,990 enrolled texts unlisted
+and the 134 bills at `passed_both`, with nothing raised (spicy-regs' adoption of 0.57.0, 2026-10-05), which is
+why a value outside the four now refuses and a fifth is a decision to make. The listing raises `passed_both`
 only, chosen from the data: of the 4,990 bills that list an enrolled text, none reads `conference` or `failed`,
 and the only two below `passed_both` are House simple resolutions printed enrolled for the Senate (H. Res. 755
 and 798, 116th), which no second chamber passes. It is not placed among the actions, because BILLSTATUS dates
@@ -5030,9 +5038,10 @@ day was measured and rejected, since it held back three bills enacted after an a
 not read and no bill shows a text reopened after enrollment. 134 bills move on the live generation (132 Senate
 and 2 House concurrent resolutions), no action row moves, and the history before presentation reads `cleared`
 for every presented, enacted or vetoed measure once its enrolled text is listed. Measurements:
-`docs/sources/bill-stage.md`. `bill_stage` now imports `sources.congress.bill_versions` for the enrolled slugs;
-no version constant moves, and a host that re-derives stages (spicy-regs `restage_held_rows` and
-`rederived_stages`) must pass the versions, or it publishes a different stage than the family build.
+`docs/sources/bill-stage.md`. `bill_stage` now imports `sources.congress.bill_versions` for the enrolled slugs
+and `schemas.bill_version_tables` for the source values; no version constant moves, and a host that re-derives
+stages (spicy-regs `restage_held_rows` and `rederived_stages`) must pass the versions, or it publishes a
+different stage than the family build.
 
 ## Both OLRC classification tables key the bare section and state its place
 

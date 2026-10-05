@@ -27,6 +27,16 @@ from spicy_docs.schemas.tables import (
 )
 from spicy_docs.schemas.tables import bill_id as bill_key
 
+#: Every value ``bill_versions.source`` takes, declared once, in the two kinds a reader tells apart. A printing the
+#: bill's BILLSTATUS document lists is ``congress`` (no body read yet) or ``govinfo`` (its body read from GovInfo); a
+#: PDF twin (``govinfo-pdf``) and an ``upload`` are rows the list does not name (``congress_bills.version_count``
+#: counts the listed). The ``source`` description below names exactly these (a test binds the two), and a reader
+#: refuses a value outside them rather than read it as either kind: a fifth value is a decision to make, and a host's
+#: key passed as a source (spicy-regs' native ``printing_id``, a digest of the bill, version code and source) is none.
+LISTED_VERSION_SOURCES = frozenset({"congress", "govinfo"})
+UNLISTED_VERSION_SOURCES = frozenset({"govinfo-pdf", "upload"})
+BILL_VERSION_SOURCES = LISTED_VERSION_SOURCES | UNLISTED_VERSION_SOURCES
+
 BILL_VERSIONS = table_contract(
     "bill_versions",
     references=(Reference(("bill_id",), "congress_bills", ("bill_id",)),),
@@ -253,6 +263,9 @@ def shape_bill_section(
 __all__ = [
     "BILL_SECTIONS",
     "BILL_VERSIONS",
+    "BILL_VERSION_SOURCES",
+    "LISTED_VERSION_SOURCES",
+    "UNLISTED_VERSION_SOURCES",
     "shape_bill_section",
     "shape_bill_version",
 ]
