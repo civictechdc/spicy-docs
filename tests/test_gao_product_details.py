@@ -252,6 +252,29 @@ def test_a_view_heading_with_no_row_read_under_it_refuses(product_id, altered):
 
 
 @pytest.mark.parametrize(
+    ("old", "new", "reason"),
+    [
+        # Rule /1 read no page count: the Full Report heading and its 46 pages are there, under another class.
+        (b"js-endpoint-full-report full-reports-group", b"js-endpoint-full-report reports", "unread-section"),
+        # Rule /1 read no topic and no subject term.
+        (b"block-views block-views-blockproducts-block-8", b"block-views block-topics", "unread-section"),
+        # Rule /1 read four recommendations and no agency: each row's Agency cell under another class.
+        (
+            b'headers="view-name-table-column-1486476" class="views-field views-field-name"',
+            b'headers="view-name-table-column-1486476" class="views-field views-field-agency"',
+            "changed-view",
+        ),
+    ],
+    ids=["full-report-class-renamed", "topics-class-renamed", "agency-cell-renamed"],
+)
+def test_a_section_printed_out_of_this_readers_sight_refuses(old, new, reason):
+    """A page with no Full Report heading (rced-96-156) or no Topics heading (b-338665) states none, as above."""
+    body = page("gao-26-107729")
+    assert body.count(old) >= 1
+    assert refusal(body.replace(old, new), "gao-26-107729") == reason
+
+
+@pytest.mark.parametrize(
     "landmark",
     [
         MATTERS,  # before both views: rule /1 read 0 recommendations and 0 matters, no page count, no topic

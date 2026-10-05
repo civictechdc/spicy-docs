@@ -35,7 +35,11 @@ on 2026-10-05 over the 101 distinct page bodies retained (87 products; receipt
   read no row under it, or prints it more than once, refuses (``unread-section``): the theme moved the view, as it moved
   the node wrappers by 2026-10-03, and the 0 would be this reader's blindness, not the page's count. A page that
   prints neither heading states none, and both counts are 0. A theme that renamed the wrapper **and** reworded both
-  headings would still read 0; only a page whose counts a host already knows can show that.
+  headings would still read 0; only a page whose counts a host already knows can show that. The same holds for the
+  other two sections: "Full Report" and "Topics" are printed as headings exactly where their block is (101 of 101),
+  so either heading printed more often than its block was read refuses, where ``/1`` read no page count or no topic.
+  And every recommendation row holds one "Agency Affected" cell (101 of 101): a row without one refuses
+  (``changed-view``), where ``/1`` read recommendations and no agency.
 - **A page that does not end.** A whole page's last tag is ``</html>`` (101 of 101), space or a comment after it
   allowed. A body cut outside the three blocks read as 0 recommendations, or without its page count or topic; it
   refuses (``incomplete``), as a cut inside a block always did. The transport holds a body to the target's
@@ -68,8 +72,9 @@ if TYPE_CHECKING:
     import httpx
 
 #: The rule a host records beside the values it fills from this reader. ``/2`` (2026-10-05) refuses pages ``/1``
-#: read as 0 or in part: a view heading with no row read under it, a page that does not end at ``</html>``, a
-#: "See All N" that is not the rows read, and a pager ``/1`` did not know. Every page ``/1`` read whole reads the same.
+#: read as 0 or in part: a section heading with nothing read under it, a recommendation row without its agency cell,
+#: a page that does not end at ``</html>``, a "See All N" that is not the rows read, and a pager ``/1`` did not know.
+#: Every page ``/1`` read whole reads the same.
 PRODUCT_PAGE_DETAILS_RULE: Final = "gao-product-page-details/2"
 #: Each recommendations view this reader knows: its heading and its columns, as GAO prints them on every page read.
 RECOMMENDATION_VIEWS: Final = {
@@ -78,6 +83,9 @@ RECOMMENDATION_VIEWS: Final = {
 }
 _VIEW_CLASS: Final = re.compile(r"view--recommendations--block-(\d+)")
 _TOPICS_CLASS: Final = "block-views-blockproducts-block-8"
+#: The heading GAO prints over the full-reports group and over the Topics block, and nowhere else.
+_REPORTS_HEADING: Final = "Full Report"
+_TOPICS_HEADING: Final = "Topics"
 _PAGES: Final = re.compile(r"\((\d+) pages?\)")
 _HEADING_TAGS: Final = frozenset({"h1", "h2", "h3", "h4", "h5", "h6"})
 #: The button GAO prints under a view of five rows or more; N is that view's rows.
@@ -128,7 +136,7 @@ class GaoProductDetails:
 class _DetailsHtml(HTMLParser):
     """The canonical links; inside the three blocks read, each element with the role its text takes.
 
-    Three facts are kept for the whole page, whatever block holds them: how often each view heading is printed,
+    Three facts are kept for the whole page, whatever block holds them: how often each section heading is printed,
     each "See All N" outside a view, and whether the page's last tag is ``</html>``.
     """
 
@@ -141,8 +149,10 @@ class _DetailsHtml(HTMLParser):
         #: Each recommendations view: its number, headings, columns, rows (each row's agency cells), tables and
         #: the N of each "See All N" printed inside it.
         self.views: list[dict] = []
-        #: How often the page prints each view heading, in any heading element, inside a view or not.
-        self.printed: dict[str, int] = {heading: 0 for heading, _ in RECOMMENDATION_VIEWS.values()}
+        #: How often the page prints each section heading this reader knows, in any heading element, anywhere.
+        self.printed: dict[str, int] = dict.fromkeys(
+            (*(heading for heading, _ in RECOMMENDATION_VIEWS.values()), _REPORTS_HEADING, _TOPICS_HEADING), 0
+        )
         #: The N of each "See All N" printed outside every recommendations view.
         self.stray_see_all: list[int] = []
         #: Whether the last tag or text of the page is ``</html>``.
@@ -321,6 +331,8 @@ def _counts(views: list[dict]) -> tuple[dict[str, int], tuple[str, ...] | None]:
         if tuple(_spelled(parts) for parts in view["columns"]) != columns:
             raise GaoProductDetailsError(f"{_LABEL} view {number}'s columns are not {columns}", "changed-view")
         counts[number] = len(view["rows"])
+        if number == "1" and any(len(cells) != 1 for cells in view["rows"]):
+            raise GaoProductDetailsError(f"{_LABEL} view 1 prints a row without its one Agency cell", "changed-view")
         for stated in view["see_all"]:
             if stated != counts[number]:
                 raise GaoProductDetailsError(
@@ -371,6 +383,13 @@ def read_product_details(body: bytes, *, product_id: str, max_bytes: int = MAX_P
         raise GaoProductDetailsError(f"{_LABEL}'s canonical link is not {gao_product_url(product_id)}", "not-this-page")
     if page.topic_blocks > 1 or page.report_groups > 1:
         raise GaoProductDetailsError(f"{_LABEL} prints its Topics block or full-reports group twice", "repeated-block")
+    for heading, read in ((_REPORTS_HEADING, page.report_groups), (_TOPICS_HEADING, page.topic_blocks)):
+        if page.printed[heading] > read:
+            raise GaoProductDetailsError(
+                f"{_LABEL} prints the heading {heading!r} {page.printed[heading]} time(s) "
+                f"where this reader read {read} such section(s)",
+                "unread-section",
+            )
     counts, agencies = _counts(page.views)
     for number, (heading, _) in RECOMMENDATION_VIEWS.items():
         # Once over the rows read, never otherwise: anything else is a view the theme moved out of this reader's sight.

@@ -165,11 +165,14 @@ paged refuses, as do a view this reader does not know, a view whose heading or
 columns changed, a block printed twice, two different Full Report page counts
 and a count that does not read; each refusal names its check on `reason`.
 
-A 0 is a value a host writes, so three more pages refuse rather than read as 0
+A 0 is a value a host writes, so these pages refuse rather than read as 0
 or in part (rule `/2`, [decisions](../decisions.md#a-gao-product-page-that-may-not-be-whole-refuses-gao-product-page-details2)):
 
 - one that prints either view heading, in any heading element, where no row
   was read under it (`unread-section`); a page that prints neither states none;
+- one that prints the heading "Full Report" or "Topics" where that block was
+  not read (`unread-section`), or a recommendation row without its Agency
+  cell (`changed-view`);
 - one whose last tag is not `</html>` (`incomplete`);
 - one whose "See All N Recommendations" is not the rows read under it
   (`conflicting-row-count`), or whose view carries a pager: a class naming one

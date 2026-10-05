@@ -6057,15 +6057,23 @@ whose count is NULL and never returns to one it wrote. `product_details.py` now 
   link, outside the table's rows, to another page of the view (`rel="next"` or `"prev"`, or a `page=` query). `/1`
   knew only a class containing `pager`, so GAO's pager without its `js-pager__items` class and a bare "Load more"
   link both read through.
+- **The other sections, by the same rule** (`unread-section`, `changed-view`). This goes one step past the three
+  kinds the validation named, because the same alteration silently empties the other fields. "Full Report" and
+  "Topics" are printed as headings exactly where their block is, on all 101 bodies: either printed more often than
+  its block was read refuses, where `/1` read no page count, or no topic and no subject term. And every
+  recommendation row holds one Agency cell, on all 101: a row without one refuses, where `/1` read
+  recommendations and no agency. A page that prints no such heading states none, as rced-96-156 prints no Full
+  Report and a major-rule page no Topics.
 
 **Measured** (`rule2/rules_compared.jsonl`, `rule2/tails.jsonl`, and the tests).
 
 - Every retained page reads the same under `/1` and `/2`, compared by value in both directions: the 71 of the
   validation, the 23 captured 2026-10-04 and the 14 of 2026-09-29 (108 files, 101 distinct bodies, 87 products).
   None refuses under either rule, and the 71 equal the readings 0.56.0 gave when the validation ran.
-- Of the altered copies of one real page (gao-26-108750, 14 recommendations) that `/1` read wrongly or read
-  through, ten now refuse: five cuts outside the blocks, the wrapper as another element and under another class,
-  GAO's pager without its script class, a bare next link, and "See All 20" over 14 rows.
+- Of the 16 altered copies of one real page (gao-26-108750, 14 recommendations) that `/1` read wrongly or read
+  through, 13 now refuse: five cuts outside the blocks, the wrapper as another element and under another class,
+  GAO's pager without its script class, a bare next link, "See All 20" over 14 rows, and the full-reports group,
+  the Topics block and the Agency cell each under another class. The other three are below.
 - Each new test fails against the 0.56.0 reader, but two that pin what must still read: GAO's whole pager, which
   `/1` refused too, and a link inside a row's own cell, which is no pager.
 
@@ -6073,12 +6081,10 @@ whose count is NULL and never returns to one it wrote. `product_details.py` now 
 
 - **A theme that renames the wrapper and rewords both headings** reads 0 on every page. Only a page whose counts a
   host already knows can show it.
-- **Six alterations outside the views still read None, as under `/1`:** the Agency cell, the full-reports group,
-  the page-count field or the Topics block under another class, the `Full Report` label reworded, and subject terms
-  printed as links. None is a value a host writes, but a host that fills the counts and leaves the row will not
-  come back for the rest. On the 101 bodies the headings "Full Report" and "Topics" are printed exactly where
-  their block is read and every recommendation row has one Agency cell, so the heading rule would catch three of
-  the six. It is not applied to them: that is a wider refusal than the three above, and an open call.
+- **Three alterations inside a block still read None, as under `/1`:** the `Full Report` label reworded, its
+  page-count field under another class, and subject terms printed as links. A None writes nothing, but a host
+  that fills the counts and leaves the row will not come back for the rest. A page that links no file labelled
+  `Full Report` reads the same, so the reader cannot refuse these; the known page below shows them.
 - **What a browser adds.** The reader reads the served HTML. Every row GAO's "See All" button reveals is in it,
   and nothing read suggests a script adds rows, but that was not run.
 - **A "See All" with markup inside its words** is not compared; GAO prints it as one run of text.
@@ -6106,8 +6112,8 @@ The importer is the spicy-regs fill of `gao_reports`, not yet switched on.
   `unread-section`, `conflicting-row-count` or `paged` on more than one product in a run is GAO's theme changing:
   stop the run and say so.
 - **Read a page whose values are known first, each run**, and stop if it differs: gao-04-49 reads 239
-  recommendations, 0 matters and 148 pages; ggd-91-26 reads 0, 35 and 200. This is the one guard against what the
-  reader cannot see.
+  recommendations to 27 agencies, 0 matters, 148 pages, the topic Information Technology and 10 subject terms;
+  ggd-91-26 reads 0, 35 and 200. This is the one guard against what the reader cannot see.
 - **Do not write from a page read on its release day.** Fill a product from the day after GAO's feed dates it.
   For a product released in the last seven days, where the host also holds the day's open-recommendations
   export, the page's recommendations and matters together must equal that product's rows there; where they
