@@ -80,6 +80,7 @@ docs/sources/scorecards-afge-pdf.md	AFGE annual congressional voting records	doc
 docs/sources/scorecards-afge-recent-pdf.md	AFGE recent annual score grids	doc
 docs/sources/scorecards-afge.md	AFGE federal voting records	doc
 docs/sources/scorecards-afscme.md	AFSCME legislative scorecard reader	doc
+docs/sources/scorecards-aft.md	AFT's original congressional voting record	doc
 docs/sources/scorecards-american-energy-alliance.md	American Energy Alliance scorecard	doc
 docs/sources/scorecards-api-readers.md	AFP and IJM public scorecard readers	doc
 docs/sources/scorecards-ara.md	Alliance for Retired Americans	doc
@@ -499,6 +500,7 @@ src/spicy_docs/sources/scorecards/afge_recent_pdf.py	AFGE recent annual PDFs wit
 src/spicy_docs/sources/scorecards/afl_cio.py	AFL-CIO's official 2025 workbooks and publisher item pages.	src
 src/spicy_docs/sources/scorecards/afp.py	Americans for Prosperity's current federal scorecard; original public API literals.	src
 src/spicy_docs/sources/scorecards/afscme.py	AFSCME's original app data, read as literals without executing JavaScript.	src
+src/spicy_docs/sources/scorecards/aft.py	AFT's complete original 111th Congress voting record, without fabricated scores.	src
 src/spicy_docs/sources/scorecards/ajp_action.py	AJP Action's original 2026 workbook, including each published worksheet metric.	src
 src/spicy_docs/sources/scorecards/american_energy_alliance.py	AEA's publisher-selected DataTables API: complete Congress members and actions.	src
 src/spicy_docs/sources/scorecards/ara.py	Alliance for Retired Americans' complete 2025 congressional voting record.	src
@@ -880,6 +882,7 @@ tests/test_scorecards_afge_pdf.py	Annual AFGE literal scores, native conflicts a
 tests/test_scorecards_afge_recent_pdf.py	AFGE grouped topics, source period differences and refusal behavior.	test
 tests/test_scorecards_afp.py	Synthetic plugin responses; live publisher bodies remain in the private corpus.	test
 tests/test_scorecards_afscme.py	Synthetic literal app fixtures and source snapshot refusal checks.	test
+tests/test_scorecards_aft.py	AFT's metric-free native judgments, custody, completeness and literal citations.	test
 tests/test_scorecards_ajp_action.py	Workbook source fidelity, full populations and refusal tests using synthetic cells.	test
 tests/test_scorecards_american_energy_alliance.py	Publisher-selected POST pagination, literal observations and refusal behavior.	test
 tests/test_scorecards_ara.py	ARA preserves surname identities, source legends, and exact amendment occurrences.	test
