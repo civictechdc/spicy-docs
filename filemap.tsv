@@ -103,6 +103,7 @@ docs/sources/scorecards-drug-policy-action.md	Drug Policy Action archived House 
 docs/sources/scorecards-drum-major-2005.md	Drum Major Institute's original 2005 scorecard	doc
 docs/sources/scorecards-drum-major-2007.md	Drum Major Institute: original 2007 scorecard	doc
 docs/sources/scorecards-environment-america.md	Environment America original congressional scorecard	doc
+docs/sources/scorecards-farm-bureau.md	American Farm Bureau Federation key-vote tables	doc
 docs/sources/scorecards-ffrf-action.md	FFRF Action Fund congressional scorecards	doc
 docs/sources/scorecards-first-focus.md	First Focus Campaign for Children federal scorecards	doc
 docs/sources/scorecards-food-policy-action-lifetime.md	Food Policy Action lifetime PDF	doc
@@ -535,6 +536,7 @@ src/spicy_docs/sources/scorecards/drum_major_2005.py	Drum Major Institute's visi
 src/spicy_docs/sources/scorecards/drum_major_2007.py	Drum Major Institute's original 2007 percent/grade and thumbs comparison PDF.	src
 src/spicy_docs/sources/scorecards/end_citizens_united.py	End Citizens United's complete 2026 federal HTML grade lists.	src
 src/spicy_docs/sources/scorecards/environment_america.py	Environment America's named original 2009 congressional grids and source context.	src
+src/spicy_docs/sources/scorecards/farm_bureau.py	AFBF's complete archived Senate key-vote tables from its original app.	src
 src/spicy_docs/sources/scorecards/few.py	Federally Employed Women's reviewed original 117th Congress session PDFs.	src
 src/spicy_docs/sources/scorecards/ffrf_action.py	FFRF Action Fund's native public Quorum scores, item cells and chamber methods.	src
 src/spicy_docs/sources/scorecards/first_focus.py	First Focus's published federal tier cohorts and disclosed scoring entries.	src
@@ -926,6 +928,7 @@ tests/test_scorecards_drum_major_2005.py	DMI visible-source counts, incomplete v
 tests/test_scorecards_drum_major_2007.py	DMI 2007 complete scope, percent/grade/glyph fidelity and refusal boundaries.	test
 tests/test_scorecards_end_citizens_united.py	Synthetic source-shape and completeness checks for ECU's original HTML lists.	test
 tests/test_scorecards_environment_america.py	Synthetic grids retain original symbols, duplicated districts and incomplete refusals.	test
+tests/test_scorecards_farm_bureau.py	Synthetic API fixtures check original scope, missing actions and refusals.	test
 tests/test_scorecards_few.py	FEW session source conflicts, native actions, completeness and private PDF pins.	test
 tests/test_scorecards_first_focus.py	Synthetic tier renditions exercise literal source shapes and complete-scope refusal.	test
 tests/test_scorecards_food_policy_action_lifetime.py	Lifetime-only source, unnamed rating row, native Senate zeros and refusal boundaries.	test
