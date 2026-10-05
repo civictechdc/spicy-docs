@@ -9,7 +9,7 @@ from __future__ import annotations
 import re
 from dataclasses import dataclass
 from decimal import Decimal
-from urllib.parse import urljoin, urlsplit
+from urllib.parse import parse_qs, urljoin, urlsplit
 
 from spicy_docs.sources.scorecards.common import ScorecardSourceError, decimal_text, json_data, soup
 
@@ -28,6 +28,7 @@ class Application:
     native_prefix: str
     stance_name: str
     allow_unconfigured_items: bool = False
+    plugin_default_source: str = "/Scorecard"
 
 
 def _scalar(value):
@@ -68,10 +69,24 @@ def bootstrap(context, application):
     )
     text = plugin.body.decode("utf-8")
     if (
-        "siteRootUrl: 'https://www.votervoice.net/iframes/" + application.association + "', defaultSrc: '/Scorecard'"
+        "siteRootUrl: 'https://www.votervoice.net/iframes/"
+        + application.association
+        + "', defaultSrc: '"
+        + application.plugin_default_source
+        + "'"
         not in text
     ):
         raise ScorecardSourceError("VoterVoice scorecard application attribution changed")
+    if application.plugin_default_source != "/Scorecard":
+        # A Home-default plugin selects the scorecard through its own reviewed
+        # vvsrc mechanism. Do not pretend the default itself is the scorecard.
+        selected = parse_qs(urlsplit(application.index_url).query, keep_blank_values=True).get("vvsrc")
+        if (
+            application.plugin_default_source != "/Home"
+            or selected != ["/Scorecard"]
+            or "src: siteRootUrl + (getQuery('vvsrc') || defaultSource)" not in text
+        ):
+            raise ScorecardSourceError("VoterVoice explicit scorecard query selection changed")
     app = context.read(
         application.application_url, stage="scorecards:" + application.publisher_id + ":application", hosts=HOSTS
     )
