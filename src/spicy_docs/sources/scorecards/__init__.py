@@ -127,6 +127,10 @@ ADAPTER_PUBLISHERS = {
         "few",
         "iava",
         "public_citizen",
+        "nra_pvf",
+        "wilberforce",
+        "drug_policy_action",
+        "uaw",
     )
 }
 ADAPTERS = tuple(ADAPTER_PUBLISHERS)
