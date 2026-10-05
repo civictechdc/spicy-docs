@@ -1,7 +1,8 @@
 """Community legislators crosswalk: shape rules, indexes, bounds and mocked acquisition.
 
 Pins the parsed record shape (optional id fields, both FEC candidate-id forms,
-district kept as the publisher's string), refusals that name the offending
+district kept as the publisher's string, the nickname only where the source
+states one), refusals that name the offending
 record and field, the byte and record bounds, the two excerpt indexes, and
 mocked acquisition including keyless capture and 401/403 handling. Refusal
 tests mutate ``base_row`` rather than the real excerpts.
@@ -39,6 +40,32 @@ CURRENT_EXCERPT = (FIXTURES / "legislators-current-excerpt.json").read_bytes()
 HISTORICAL_EXCERPT = (FIXTURES / "legislators-historical-excerpt.json").read_bytes()
 
 BOUND = MAX_HISTORICAL_BYTES  # generous; individual tests narrow it where the bound itself is under test
+
+#: ``members`` as published before ``name_nickname``, which is appended after them. Frozen: a later column is appended
+#: too, so no published column moves.
+MEMBERS_BEFORE_NICKNAME = (
+    "bioguide_id",
+    "bioguide_previous_json",
+    "lis_id",
+    "fec_ids_json",
+    "icpsr_id",
+    "govtrack_id",
+    "votesmart_id",
+    "opensecrets_id",
+    "wikidata_id",
+    "name_first",
+    "name_last",
+    "other_names_json",
+    "term_count",
+    "first_term_start",
+    "last_term_end",
+    "current_term_type",
+    "current_term_state",
+    "current_term_party",
+    "current_term_district",
+    "roster",
+    "observed_at",
+)
 
 
 def base_row() -> dict:
@@ -136,6 +163,37 @@ def test_duplicate_votesmart_values_preserve_both_source_people_for_downstream_r
     ]
 
 
+def test_the_nickname_column_is_appended_and_no_published_members_column_moves():
+    assert MEMBERS.columns[: len(MEMBERS_BEFORE_NICKNAME) + 1] == (*MEMBERS_BEFORE_NICKNAME, "name_nickname")
+
+
+@pytest.mark.parametrize("stated", ["Tom", "Vinegar Bend", "of Carrollton", " Tom "])
+def test_a_stated_nickname_reaches_the_member_row_as_the_source_spells_it(stated):
+    """One word, two words, an epithet or a padded value: ``name.nickname`` is carried whole, never trimmed or split,
+    and the first name is left alone."""
+    row = base_row()
+    row["name"]["nickname"] = stated
+    (record,) = parse_legislators(encoded([row]), max_bytes=BOUND).records
+    member = shape_member(record, roster="historical", observed_at="2026-10-05T12:00:00Z")
+    MEMBERS.checked(member)
+    assert record.name_nickname == member["name_nickname"] == stated
+    assert (member["name_first"], member["name_last"]) == ("Test", "Legislator")
+
+
+@pytest.mark.parametrize("state", ["absent", "null"])
+def test_an_unstated_nickname_is_null_and_is_not_read_out_of_another_field(state):
+    """NULL says the source states none: a quoted name in ``official_full`` or an ``other_names`` patch fills nothing."""
+    row = base_row()
+    row["name"]["official_full"] = 'Test "Tess" Legislator'
+    row["other_names"] = [{"nickname": "Tessie", "end": "1995-01-03"}]
+    if state == "null":
+        row["name"]["nickname"] = None
+    (record,) = parse_legislators(encoded([row]), max_bytes=BOUND).records
+    member = shape_member(record, roster="current", observed_at="2026-10-05T12:00:00Z")
+    MEMBERS.checked(member)
+    assert record.name_nickname is None and member["name_nickname"] is None
+
+
 def test_historical_identity_lists_preserve_patch_dates_nulls_order_and_extensions():
     row = base_row()
     row["other_names"] = [
@@ -226,6 +284,9 @@ def test_both_real_fec_candidate_id_shapes_are_accepted(fec_id):
         (lambda r: r.pop("name"), "missing name"),
         (lambda r: r["name"].__setitem__("first", ""), "non-empty name.first"),
         (lambda r: r["name"].__setitem__("last", 1), "non-empty name.last"),
+        (lambda r: r["name"].__setitem__("nickname", ""), "empty or non-string name.nickname"),
+        (lambda r: r["name"].__setitem__("nickname", 1), "empty or non-string name.nickname"),
+        (lambda r: r["name"].__setitem__("nickname", ["Tom", "Tommy"]), "empty or non-string name.nickname"),
         (lambda r: r.__setitem__("terms", []), "non-empty terms list"),
         (lambda r: r.pop("terms"), "non-empty terms list"),
         (lambda r: r["terms"][0].__setitem__("type", "del"), "must be 'rep' or 'sen'"),
@@ -362,6 +423,22 @@ def test_historical_excerpt_parses_and_carries_the_former_senator_crosswalk():
     mccain = result.by_bioguide["M000303"]
     assert "P80002801" in mccain.fec and result.by_fec["P80002801"] is mccain
     assert len(result.by_lis) == 13
+
+
+def test_the_excerpts_state_a_nickname_for_two_people_and_every_other_row_is_null():
+    """Sanders (current) and Gonzales (historical) are the excerpt records stating ``name.nickname``; both keep the
+    first name the publisher gives beside it."""
+    rows = {
+        record.bioguide: shape_member(record, roster=roster, observed_at="2026-10-05T12:00:00Z")
+        for roster, body in (("current", CURRENT_EXCERPT), ("historical", HISTORICAL_EXCERPT))
+        for record in parse_legislators(body, max_bytes=BOUND).records
+    }
+    assert {key: row["name_nickname"] for key, row in rows.items() if row["name_nickname"] is not None} == {
+        "S000033": "Bernie",
+        "G000594": "Tony",
+    }
+    assert (rows["S000033"]["name_first"], rows["G000594"]["name_first"]) == ("Bernard", "Ernest")
+    assert rows["C000127"]["name_nickname"] is None and rows["S001193"]["name_nickname"] is None
 
 
 # --- acquisition, mocked ------------------------------------------------------------

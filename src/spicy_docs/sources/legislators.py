@@ -86,6 +86,9 @@ _ID_STRING_RULES = (
 _NAME_STRING_RULES = (
     ("first", True, None, "needs a non-empty name.first"),
     ("last", True, None, "needs a non-empty name.last"),
+    # Optional, and one string where stated: of the 273 records stating it, none is empty or a list (measured
+    # 2026-10-05, docs/sources/legislators.md). Either refuses the file rather than being dropped or picked from.
+    ("nickname", False, None, "has an empty or non-string name.nickname"),
 )
 _TERM_STRING_RULES = (
     ("start", True, _ISO_DATE, "terms[{i}].start must be an ISO date"),
@@ -184,6 +187,7 @@ class Legislator:
     votesmart: int | None = None
     other_names_json: str | None = None
     bioguide_previous_json: str | None = None
+    name_nickname: str | None = None
 
 
 @dataclass(frozen=True, slots=True)
@@ -383,6 +387,7 @@ def _read_record(row: object, index: int) -> Legislator:
         source_record_index=index,
         other_names_json=_historical_identity_json(row, "other_names", index),
         bioguide_previous_json=_historical_identity_json(identifiers, "bioguide_previous", index),
+        name_nickname=names["nickname"],
     )
 
 

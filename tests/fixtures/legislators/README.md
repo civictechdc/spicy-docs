@@ -22,7 +22,7 @@ observations.
 | bioguide | Kept for |
 | --- | --- |
 | `C000127` (Cantwell) | Senator with both `id.lis` and `id.fec`, the ordinary shape. |
-| `S000033` (Sanders) | Senator whose `id.fec` holds two congressional ids (House, then Senate), list order preserved. |
+| `S000033` (Sanders) | Senator whose `id.fec` holds two congressional ids (House, then Senate), list order preserved. States `name.nickname` (`Bernie`) beside `first: Bernard`; no other current record here states one. |
 | `W000805` (Warner) | Senator whose `id.fec` holds a **presidential** candidate id, `P80003023` -- the shape that has no state letters. This is the record that proves the presidential FEC id shape is not a hypothetical: it is in the *current* file, today. |
 | `A000055` (Aderholt) | Ordinary House member: `id.fec` present, no `id.lis` (never a senator). |
 | `G000607` (Gallagher) | Freshly seated House member missing `id.wikidata` -- proof that field is genuinely optional, not always present. |
@@ -48,15 +48,15 @@ observations.
 | `G000367` (Grams) | Former senator with three `id.fec` entries across two chambers. |
 | `G000359` (Graham) | **Left office 2026-07-11** -- captured today, 2026-09-19, this is the record the whole crosswalk exists for: a senator whose seat has already turned over, so no publisher file states his `id.lis` (`S293`) any more, only this one. |
 | `S001193` (Swalwell) | Recently departed (2026-04-14) House member, single `id.fec`, no `id.lis`. |
-| `G000594` (Gonzales) | Recently departed (2026-04-14) House member, single `id.fec`, no `id.lis`. |
+| `G000594` (Gonzales) | Recently departed (2026-04-14) House member, single `id.fec`, no `id.lis`. States `name.nickname` (`Tony`) beside `first: Ernest`; no other historical record here states one. |
 | `L000550` (Landrieu) | Former senator with a presidential `id.fec`, `P00003483`. |
 | `A000360` (Alexander) | Former senator with a presidential `id.fec`, `P60003225`, and three consecutive Senate terms. |
 
 Between them the two excerpts exercise every shape rule `parse_legislators`
 enforces on real data: both `id.fec` shapes, missing `id.lis`, missing
-`id.wikidata`, a 1789 term recorded with no `party` (real data; unread by
-this module), and a chamber roster spanning the 1st Congress to a seat that
-turned over three months ago.
+`id.wikidata`, a `name.nickname` stated and unstated, a 1789 term recorded
+with no `party` (real data; unread by this module), and a chamber roster
+spanning the 1st Congress to a seat that turned over three months ago.
 
 ## Refusal fixtures
 

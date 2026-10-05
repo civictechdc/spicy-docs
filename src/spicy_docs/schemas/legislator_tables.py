@@ -38,6 +38,10 @@ MEMBERS = table_contract(
         "current_term_district": "District of the latest term; absent for a Senate term.",
         "roster": "Which file this record came from: current or historical.",
         "observed_at": "When the file was captured; the merge prefers the larger value.",
+        "name_nickname": (
+            "The crosswalk's own name.nickname for the person, as it spells it; NULL means the crosswalk states "
+            "none, not that the person has none."
+        ),
     },
 )
 
@@ -94,6 +98,7 @@ def shape_member(legislator: object, *, roster: str, observed_at: str) -> Row:
         "current_term_district": text(None if latest is None else latest.district),
         "roster": text(roster),
         "observed_at": text(observed_at),
+        "name_nickname": text(legislator.name_nickname),
     }
 
 
