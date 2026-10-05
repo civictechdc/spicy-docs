@@ -48,6 +48,12 @@ The selected readers are implemented for the explicit scopes below. Broader
 archives and newly discovered publishers are outside these implementations.
 Their presence in the source census does not establish reader support.
 
+The [American Security Council Foundation reader](scorecards-american-security-council-foundation.md)
+accepts the separately selected archived House and Senate originals with dated
+2010 actions and exact privately reviewed semantic assets. It preserves printed
+columns, complete source occurrences, source defects and unresolved wraps without
+inferring historical ASC continuity or an edition-year heading.
+
 The [Reproductive Freedom for All reader](scorecards-reproductive-freedom.md)
 accepts the reviewed 2024 and 2025 annual originals through the shared PDF
 validation and private observation retention. Earlier archive editions remain
@@ -248,3 +254,8 @@ publisher-selected Senate action under its own series, without aggregate ratings
 or invented official identifiers. The [BIPAC profile reader](scorecards-bipac.md)
 retains separately selected single-profile ratings and their adjoining tenant
 context; neither scope implies a complete annual roster.
+
+The [UTU retrospective reader](scorecards-united-transportation.md) retains one
+named original lifetime Senate assessment, with its original publication context
+and separate newsletter corroboration. It does not assign an annual rating or
+source-time Senate term.

@@ -162,6 +162,8 @@ ADAPTER_PUBLISHERS = {
         "railway_clerks",
         "life_underwriters",
         "bipac",
+        "united_transportation",
+        "american_security_council_foundation",
     )
 }
 ADAPTERS = tuple(ADAPTER_PUBLISHERS)
