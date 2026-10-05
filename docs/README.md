@@ -119,6 +119,7 @@
 - [AAUW voting records](sources/scorecards-aauw.md), [Alliance for Retired Americans](sources/scorecards-ara.md), [Leadership Conference](sources/scorecards-leadership-conference.md) and [Humane World Action Fund](sources/scorecards-humane.md): complete edition scopes over privately retained PDF observations.
 - [Public Citizen vote charts](sources/scorecards-public-citizen.md): complete named original archived HTML grids, literal period conflicts, additional description occurrences and source-located financial context.
 - [Drug Policy Action House grades](sources/scorecards-drug-policy-action.md): complete named archived grade cohort, explicit source identities, literal incomplete grades and separate Senate/reference scope.
+- [UAW Senate voting record](sources/scorecards-uaw.md): original 2019 scores, native agreement glyphs, a blank vacancy context and linked publisher narratives.
 - [GovTrack scorecard discovery](sources/scorecards-govtrack-discovery.md): pinned repository metadata and original-publisher leads, without rating imports.
 - [Appropriations press releases](sources/press-releases.md): the House and Senate Appropriations Committees' RSS feeds at their two live URLs, every channel and item field kept, identity proved from the channel body.
 - [Roll-call votes](sources/congress-votes.md): House Clerk and Senate LIS vote XML by locator, identity proved against the file, tallies and every member's vote with bioguide ids through the legislators crosswalk.
