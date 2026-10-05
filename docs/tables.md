@@ -213,6 +213,14 @@ spans and row identity are unchanged. Hosts must include
 their processing checkpoint and regenerate old rows; publisher modification
 timestamps cannot establish that this correction has run.
 
+`members` appends `name_nickname`, the community crosswalk's own
+`name.nickname`, after every column it already published. NULL means the
+crosswalk states none, which is most rows, not that the person has none
+([nickname](sources/legislators.md#the-nickname-the-source-states),
+[decision](decisions.md#members-carry-the-nickname-the-crosswalk-states)).
+`tests/test_legislators.py` holds the columns before it to their published
+order.
+
 ## The Regulations.gov tables are keyed on the publisher's id
 
 `dockets`, `documents` and `comments` are shaped by the host, from Mirrulations

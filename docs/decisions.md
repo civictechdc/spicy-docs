@@ -6254,3 +6254,49 @@ rule beside the values. `GaoReportRequesterError.reason` is a refusal to record,
 `addressees` `collective` or `unread` the lists are unknown, so the columns stay NULL; under `named`, `listed` or
 `cover` an empty list is the PDF's own. The package's fill-only precedence would keep its shorter lists on the 22
 reports above.
+
+## Members carry the nickname the crosswalk states
+
+2026-10-05, for the next release. The owner asked, about three House vote labels that matched no member because the
+roll call prints a nickname, whether nicknames were not saved somewhere already. They are, upstream: the community
+crosswalk states `name.nickname`, and [`sources/legislators.py`](../src/spicy_docs/sources/legislators.py) read each
+record without it. `Legislator` gains `name_nickname`, and `members` appends `name_nickname` after every column it
+published; the [guide](sources/legislators.md#the-nickname-the-source-states) has the shape rule. It is the source's
+statement and nothing else: nothing is read from `official_full`, an `other_names` patch or another source, no vote
+label is matched here, and `name_first` stays as stated beside it.
+
+**Measured** 2026-10-05 on the JSON builds the reader fetches, not the YAML they are built from (receipt
+`corpora/members-nickname-2026-10-05/`; GitHub Pages `Last-Modified` 2026-09-24):
+
+| File | Bytes | SHA-256 | Records | State `name.nickname` |
+| --- | --- | --- | --- | --- |
+| `legislators-current.json` | 1,469,059 | `ae8cb9477c48715df71a7d860854229d799dc90a254d61badc1efb770f892b2c` | 539 | 29 |
+| `legislators-historical.json` | 13,483,039 | `25187633f3215a096fe9d14d8a40db1fb0841ab1d24c6da52da3a80c93698cbc` | 12,231 | 244 |
+
+- 273 records state one. Python's `json` and `jq` agree; the raw bytes hold the key 29 and 244 times, so it occurs
+  nowhere but `name`; and the YAML at upstream `d5af3d2` states the same 29 and 244.
+- Each is one non-empty string with no surrounding space: none is null, empty or a list, so no record states more
+  than one. The reader holds the field to that. Absent or null is NULL; an empty value or another type refuses the
+  file, as its other optional strings do, so a new shape is seen and not picked from.
+- Seven hold a space. Four are an epithet, not a first name (`of Carrollton`, `of Colchester`, `of Milton`,
+  `of Ohio`); the others are `William Worth`, `Vinegar Bend` and `J. Gresham`. All are published as stated.
+- Thomas M. Davis (`D000136`) states `Tom` and Dennis Smith (`S000527`) `Denny`.
+
+**NULL is not "no nickname".** 12,497 of the 12,770 rows state none, and the upstream dictionary puts a name a person
+is generally known by in `name.first`, keeping `nickname` for "a common alternative to their first name".
+
+**Additive.** `members` built from those two files at `d8124db` and with this change has 12,770 rows both times. All
+21 earlier columns are equal in order and value on every row (268,170 cells; `jq` gives the same bytes for the earlier
+rows and for the new rows less their last pair), the new column equals the source's `name.nickname` on all 12,770,
+and `member_terms` (45,535 rows) and `member_party_affiliations` (59) are byte-identical. A changed cell planted in a
+copy fails the comparison. `tests/test_legislators.py` holds the earlier columns to their order, and each of five
+planted defects fails a test there: a nickname read from `name_first`, dropped by the reader, filled from
+`other_names`, accepted when empty or a list, or inserted mid-table.
+
+### What an importer must change
+
+- `members` has one more column, last: `name_nickname`, VARCHAR, nullable. A host that merges on the contract's column
+  tuple takes it at the pin, and a row held from an earlier capture is NULL until its roster is read again.
+- A host that classifies every incoming field must classify this one. spicy-regs does
+  (`congress_subjects.INPUT_COLUMNS`, read at `64226e61` on 2026-10-05): its `members` run refuses a field it has not
+  listed, so it lists the column in the change that moves its pin.
