@@ -5970,14 +5970,35 @@ unlabeled date changes outcome for 4,343 ids, each from refused to admitted and 
 
 - 4,067 whose number is spelled as GAO spells it: the 4,058 suffixed ids and nine respelled ones. Fifteen are
   held: the 14 above and `gao-16-75sp-0`, which states a topic and a labeled date, so either policy admits it.
-- The other 4,052 are not held. 4,031 are known only from the R package, nearly all B-numbered pages of the 1970s
-  and 1980s on which one file number has many pages (`B-55712`: `b-55712-0` to `b-55712-59`). If those pages
-  print the form today's decisions print, policy 1.2 refuses them and 1.3 admits them; that is not measured.
-- 276 change only on paper: `gao_reports` carries their id as their number (`d13735`), and the one held page
-  prints no number.
+- The other 4,052 were not held. 4,031 are known only from the R package, nearly all B-numbered pages of the 1970s
+  and 1980s on which one file number has many pages (`B-55712`: `b-55712-0` to `b-55712-59`). They change only if
+  they print the unlabeled form today's decisions print; the sample below found none that does.
+- 276 change only on paper: `gao_reports` carries their id as their number (`d13735`), and the held pages print
+  no number.
 
 1,078 stated numbers relate to their id in some other way (`B-117604(10)` at `b-11760410`, `A-24222` at
 `24222-15`) and stay refused in the unlabeled form.
+
+**A sample of the pages not held** (2026-10-05, receipt `sample/`: `select_sample.py` states the rule and its seed,
+20261005; `fetch.py`, `receipts.jsonl`, `pages/`, `result.jsonl`). Ten pages were fetched through
+`GaoProductPageAcquirer` over Zyte, ten requests, each HTTP 200: `b-3368-195`, `b-55712-0` and `b-55712-59`; a
+suffixed B-numbered page drawn from each of the 1940s, 1960s and 1980s (`b-24827-0`, `b-164419-o.m.-0`,
+`b-212103-0`); a suffixed report (`jfmip-et-01-01-0`); two of the 276 (`d12685`, `a01842`); and `afmd-84-15-8`,
+one of the pages that could pass stating a shorter number.
+
+- All ten print the labeled form, `Published:` and `Publicly Released:`, which both policies read without
+  consulting the number; six state a topic. None prints the unlabeled form.
+- The seven suffixed pages state their base number, as predicted (`B-3368`, which 106 other known pages state
+  too). The two of the 276 print an empty number. `afmd-84-15-8` states its own number, not `AFMD-84-15`.
+- Both commits do the same with all ten. Each is admitted with the same topic; nine read the same day and Full
+  Report link, and `b-212103-0`, which links no Full Report, refuses that read at both; each suffixed page is
+  refused under its base id. The wider rule admits none that policy 1.2 refused, and none of the ten is admitted
+  through the number check at all, so none on another product's number.
+
+So the 4,050 suffixed pages bound what the rule can change; they do not count what it does. The retained pages
+that print the unlabeled form are legal decisions, major-rule reports and the Bid Protest Annual Reports, and the
+older products sampled here, dated 1942 to 2001, all print the labeled one. Seven suffixed pages of 4,050 cannot
+show that none is unlabeled.
 
 **Cost.** Admission is one parse of the page, O(page bytes), as before; the change adds one bounded pattern match
 on the block's text and two token scans of at most 256 characters, with nothing repeated per run. Not changed,
@@ -5994,8 +6015,9 @@ read it.
   the 2026-10-03 capture never held (`b-419305.3`, `b-419046.2,b-419046.3,b-419046.4`) can be asked for the same
   way. `product.html` from its evidence ZIP is what `read_decision_caption` takes.
 - **`gao_reports` target repair.** `build_gao_target` records `PRODUCT_PAGE_METADATA_RULE` by import, so its
-  evidence says `/3`; the comment there and spicy-regs' `tests/fixtures/gao_target/README.md` say `/2`. No
-  retained page's title, date or PDF reads differently.
+  evidence says `/3` once the wheel is adopted. The two `/2` mentions in spicy-regs, the comment in
+  `build_gao_target.py` and `tests/fixtures/gao_target/README.md`, move to `/3` in that same change. No retained
+  page's title, date or PDF reads differently.
 - **A listing link whose duplicate-path suffix runs to four digits refuses the walk** (`-1000`). None is known;
   the three retained walks re-read identically.
 - A GAO product-page release published under policy 1.2 is read with the wheel that published it, or published
