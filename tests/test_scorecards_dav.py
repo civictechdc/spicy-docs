@@ -190,3 +190,27 @@ def test_named_scope_metadata_cannot_be_substituted():
         acquire(selected=replace(dav.edition("110-2-house-archived-native"), publisher_id="dav_minnesota"))
     with pytest.raises(ScorecardSourceError):
         dav.edition("2009-unrecovered")
+
+
+def test_detail_link_wrapper_drift_refuses_instead_of_emitting_wrong_direct_locator():
+    def wrap_link(html):
+        html.select_one("dl#keyvotes dd a").wrap(html.new_tag("span"))
+
+    with pytest.raises(ScorecardSourceError, match="observed direct description"):
+        acquire("109", mutate=wrap_link)
+
+
+def test_named_periods_select_their_original_detail_link_structure():
+    for congress in ("110", "109"):
+        tables, _ = acquire(congress)
+        suffix = "/span[1]/a/@href" if congress == "110" else "/a/@href"
+        for item in tables["scorecard_items"]:
+            assert json.loads(item["references_json"])[0]["source_path"].endswith(suffix)
+
+
+def test_house_detail_span_structure_drift_refuses():
+    def unwrap_link(html):
+        html.select_one("dl#keyvotes dd > span").unwrap()
+
+    with pytest.raises(ScorecardSourceError, match="observed direct span"):
+        acquire("110", mutate=unwrap_link)

@@ -3,9 +3,8 @@
 import re
 from collections import Counter
 from copy import deepcopy
-from urllib.parse import parse_qs, urlsplit
 
-from bs4 import Comment, NavigableString
+from bs4 import Comment
 
 from spicy_docs.schemas.tables import json_column
 from spicy_docs.sources.scorecards.common import (
@@ -18,7 +17,12 @@ from spicy_docs.sources.scorecards.common import (
     soup,
 )
 
-parser_version = "dav-named-capwiz-html/1"
+from . import capwiz_html
+from .capwiz_html import header as _header
+from .capwiz_html import native as _native
+from .capwiz_html import text as _text
+
+parser_version = "dav-named-capwiz-html/2"
 ORIGINAL = "http://capwiz.com/dav/scorecard.xc"
 HOSTS = ("web.archive.org",)
 RENDITIONS = {
@@ -152,11 +156,8 @@ REVIEWED_ROWS = {
     "109-2-both-archived-native": {"senate": dict.fromkeys(HOUSE_110, 2), "house": HOUSE_109},
 }
 MEMBER = re.compile(r"(?:(\d+)\. )?(.+) \(([A-Z])-([A-Z]{2})(?:-(AL|\d+))?\)")
-ITEM = re.compile(r"(.+) \((\d{2}/\d{2}/\d{4}), Roll Call No\. (\d+)\)")
-CITATIONS = {
-    "bill": re.compile(r"H\.R\. \d+|S\. \d+"),
-    "amendment": re.compile(r"(?:Amdt\.?|Amendment) (?:No\. )?\d+"),
-}
+CITATIONS = capwiz_html.CITATIONS
+ITEM = capwiz_html.ITEM
 
 
 def edition(edition_id):
@@ -178,115 +179,14 @@ def list_scorecards(context: ScorecardContext):
     return tuple(edition(name) for name in RENDITIONS)
 
 
-def _text(node):
-    return " ".join(node.get_text(" ", strip=True).split())
-
-
 def _children(node, allowed):
-    for child in node.children:
-        if isinstance(child, Comment):
-            continue
-        if isinstance(child, NavigableString):
-            if str(child).strip():
-                raise ScorecardSourceError("DAV structural container has unreviewed authored text")
-        elif child.name not in allowed:
-            raise ScorecardSourceError("DAV structural container has unreviewed child content")
-    return node.find_all(recursive=False)
-
-
-def _native(node, path):
-    retained = deepcopy(node)
-    for comment in retained.find_all(string=lambda value: isinstance(value, Comment)):
-        comment.extract()
-    return {"source_path": path, "text": _text(node), "attributes": dict(node.attrs), "html": str(retained)}
-
-
-def _header(row, path, cells):
-    ordinals = Counter()
-    retained = []
-    for cell in cells:
-        ordinals[cell.name] += 1
-        retained.append(_native(cell, path + "/" + cell.name + "[" + str(ordinals[cell.name]) + "]"))
-    return {**_native(row, path), "cells": retained}
+    return capwiz_html.authored_children(node, allowed, publisher="DAV")
 
 
 def _items(dl, chamber, congress, ordinal, expected):
-    children = _children(dl, {"dt", "dd"})
-    if [c.name for c in children] != ["dt", "dd"] * expected:
-        raise ScorecardSourceError("DAV complete key-vote explanation inventory changed")
-    items = []
-    for n in range(expected):
-        dt, dd = children[n * 2 : n * 2 + 2]
-        path = "(//dl[@id='keyvotes'])[" + str(ordinal) + "]"
-        title_text = _text(dt)
-        number = str(n + 1)
-        match = ITEM.fullmatch(title_text.removeprefix(number + ". "))
-        links = dd.select("a[href]")
-        if not title_text.startswith(number + ". ") or not match or len(links) != 1 or _text(links[0]) != "More":
-            raise ScorecardSourceError("DAV item title, literal date, roll or detail link changed")
-        title, date, roll = match.groups()
-        href = links[0]["href"]
-        route = urlsplit(href)
-        query = parse_qs(route.query, keep_blank_values=True)
-        if (
-            route.scheme
-            or route.netloc
-            or route.path != "vote.xc"
-            or set(query) != {"votenum", "chamber", "congress", "voteid", "state"}
-            or any(len(v) != 1 for v in query.values())
-            or query["votenum"] != [roll]
-            or query["congress"] != [congress + "2"]
-            or query["chamber"] != ["H" if chamber == "house" else "S"]
-            or query["state"] != ["US"]
-            or not re.fullmatch(r"\d+", query["voteid"][0])
-        ):
-            raise ScorecardSourceError("DAV native item route conflicts with the named period or title")
-        refs = [
-            {
-                "occurrence_id": "native-detail-link",
-                "kind": "publisher_item",
-                "citation_text": href,
-                "source_path": path + "/dd[" + number + "]/a/@href",
-            },
-            {
-                "occurrence_id": "title-roll",
-                "kind": "roll_call",
-                "citation_text": "Roll Call No. " + roll,
-                "roll_number_text": roll,
-                "congress_text": congress,
-                "session_text": "2",
-                "chamber_text": chamber,
-                "source_path": path + "/dt[" + number + "]",
-            },
-        ]
-        for field, node in (("title", dt), ("description", dd)):
-            for kind, pattern in CITATIONS.items():
-                for occurrence, citation in enumerate(pattern.finditer(_text(node)), 1):
-                    refs.append(
-                        {
-                            "occurrence_id": field + "-" + kind + "-" + str(occurrence),
-                            "kind": kind,
-                            "citation_text": citation.group(),
-                            "source_path": path + ("/dt[" if field == "title" else "/dd[") + number + "]",
-                        }
-                    )
-        items.append(
-            {
-                "title": title,
-                "title_text": title_text,
-                "date": date,
-                "roll": roll,
-                "publisher_id": query["voteid"][0],
-                "href": href,
-                "references": refs,
-                "path": path + "/dt[" + number + "]",
-                "description_path": path + "/dd[" + number + "]",
-                "description": _text(dd),
-                "title_html": str(dt),
-                "description_html": str(dd),
-            }
-        )
-    return items
+    return capwiz_html.items(
+        dl, chamber, congress, ordinal, expected, publisher="DAV", detail_in_span=congress == "110"
+    )
 
 
 def _grid(table, chamber, items, ordinal, populations, has_positions):
@@ -494,7 +394,7 @@ def acquire_scorecard(selected: ScorecardEdition, context: ScorecardContext):
     )
     bundle.use(document, "members", "ratings", "items", "actions", "methodology")
     bundle.use(repeat, "members", "ratings", "items", "actions", "methodology", role="corroboration")
-    period = selected.congress + "th Congress, Second Session"
+    period = RENDITIONS[selected.edition_id][1] + "th Congress, Second Session"
     bundle.tables["scorecards"][0].update(
         edition_label_text=selected.title,
         source_path="//*[@id='grid']/div/h1",

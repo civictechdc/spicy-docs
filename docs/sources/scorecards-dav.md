@@ -45,6 +45,15 @@ methodology. Public evidence defaults to `hash_only`; original bytes,
 discovery captures, archive custody and full qualification references stay
 in the private campaign. Public fixtures contain synthetic prose and members.
 
+The shared `capwiz_html` helpers retain observed DOM syntax; DAV still owns
+its edition, population, grid and legend rules. The 110th original's detail
+links are in direct description spans, while the 109th original's links are
+direct description children. Reader version `/2` corrects the former's
+detail locators to `dd/span/a/@href` and explicitly refuses a changed link
+structure. All literal item, member, score, action and context facts remain
+unchanged from `/1`; the private qualification retains both references and
+the original locator failure.
+
 DAV Minnesota's separately branded federal delegation spreadsheet is a
 distinct publisher lead. This reader does not merge it into national DAV.
 Unrecovered national editions and the current DAV advocacy application remain
