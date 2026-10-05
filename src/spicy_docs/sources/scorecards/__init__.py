@@ -144,6 +144,7 @@ ADAPTER_PUBLISHERS = {
         "drum_major_2005",
         "drum_major_2007",
         "farm_bureau",
+        "dav",
     )
 }
 ADAPTERS = tuple(ADAPTER_PUBLISHERS)
