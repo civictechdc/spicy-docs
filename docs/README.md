@@ -66,6 +66,7 @@
 - [Foreign Policy for America](sources/scorecards-foreign-policy-america.md): reviewed ratings, member exclusions and composite bill actions.
 - [Americans for Democratic Action](sources/scorecards-ada.md): reviewed member scores, every printed action cell and procedural references.
 - [NORML federal incumbent grades](sources/scorecards-norml.md): complete publisher-linked guides, literal grades and disclosed supporting actions.
+- [NRA-PVF election incumbent grades](sources/scorecards-nra-pvf.md): named original state/election federal-incumbent cohorts, literal letter grades and complete source rereads.
 - [NFIB federal scorecards](sources/scorecards-nfib.md): original public Quorum sheets, displayed CSV scores and source action cells.
 - [NFIB congressional PDFs](sources/scorecards-nfib-pdf.md): reviewed named reports, historical scores and disclosed member actions.
 - [Arts Action Fund federal scorecards](sources/scorecards-arts-action.md): reviewed PDF ratings, legislative indicators and member action cells.

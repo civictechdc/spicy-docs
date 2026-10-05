@@ -128,6 +128,7 @@ docs/sources/scorecards-nfib-pdf.md	NFIB named federal PDF editions	doc
 docs/sources/scorecards-nfib.md	NFIB federal scorecards	doc
 docs/sources/scorecards-niac-action.md	NIAC Action congressional scorecards	doc
 docs/sources/scorecards-norml.md	NORML federal incumbent scorecard	doc
+docs/sources/scorecards-nra-pvf.md	NRA Political Victory Fund public election grades	doc
 docs/sources/scorecards-nrf.md	National Retail Federation federal scorecard	doc
 docs/sources/scorecards-ntu-historical.md	NTU historical HTML renditions	doc
 docs/sources/scorecards-ntu.md	National Taxpayers Union scorecards	doc
@@ -554,6 +555,7 @@ src/spicy_docs/sources/scorecards/nfib_pdf.py	NFIB's named federal PDF editions,
 src/spicy_docs/sources/scorecards/niac_action.py	NIAC Action's original current score CSVs and their native item metadata.	src
 src/spicy_docs/sources/scorecards/niac_action_historical.py	NIAC's publisher-selected 117th Congress sheet, including native action glyphs.	src
 src/spicy_docs/sources/scorecards/norml.py	NORML's original continuing federal-incumbent grades and disclosed supporting actions.	src
+src/spicy_docs/sources/scorecards/nra_pvf.py	NRA-PVF's public election pages: explicitly labelled federal incumbents only.	src
 src/spicy_docs/sources/scorecards/nrf.py	NRF's publisher-listed federal HTML grids; no aggregate rating is invented.	src
 src/spicy_docs/sources/scorecards/ntu.py	NTU's qualified 2025 federal PDF, publisher catalog and weighted roll calls.	src
 src/spicy_docs/sources/scorecards/ntu_historical.py	NTU's original historical HTML ratings and separately published weighted vote lists.	src
@@ -929,6 +931,7 @@ tests/test_scorecards_nfib_pdf.py	Synthetic PDF facts exercise source periods, l
 tests/test_scorecards_niac_action.py	Native score decimals, composite item flags, bounded CSV closure and source drift.	test
 tests/test_scorecards_niac_action_historical.py	Complete published grids, literal vacancy rows, historical glyphs and source refusals.	test
 tests/test_scorecards_norml.py	Synthetic current-guide fixtures verify source boundaries and refusal semantics.	test
+tests/test_scorecards_nra_pvf.py	Synthetic NRA-PVF election contexts exercise literal values and source scope refusals.	test
 tests/test_scorecards_nrf.py	Complete native NRF grids, literal source shapes, and refusal boundaries.	test
 tests/test_scorecards_ntu.py	Synthetic original-source tables; publisher bytes and model responses stay private.	test
 tests/test_scorecards_ntu_historical.py	Named native HTML scopes, literal exclusions and count conflicts; source drift refuses updates.	test
