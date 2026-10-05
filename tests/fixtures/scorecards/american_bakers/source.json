@@ -1,0 +1,496 @@
+{
+  "governments": [
+    {
+      "name": "Federal",
+      "uri": "./USA"
+    }
+  ],
+  "active": [
+    {
+      "id": "2351-1541",
+      "name": "117th Congress (2021-2022)",
+      "criteria": [
+        {
+          "id": "M-2351-6836",
+          "name": "Synthetic passage (3/9/2021)",
+          "billNumber": "HR842"
+        }
+      ]
+    },
+    {
+      "id": "2351-1413",
+      "name": "116th Congress (2019-2020)",
+      "criteria": [
+        {
+          "id": "M-2351-6178",
+          "name": "Synthetic House passage (2/6/2020)",
+          "billNumber": "HR2474"
+        },
+        {
+          "id": "M-2351-6147",
+          "name": "Synthetic Senate passage (1/16/2020)",
+          "billNumber": "HR5430"
+        },
+        {
+          "id": "M-2351-6130",
+          "name": "Synthetic House passage (12/19/2019)",
+          "billNumber": "HR5430"
+        }
+      ]
+    }
+  ],
+  "inactive": [
+    {
+      "id": "2351-269",
+      "name": "114th Congress (2015-2016)",
+      "criteria": [
+        {
+          "id": "C-2351-98",
+          "name": "Synthetic committee action"
+        }
+      ]
+    }
+  ],
+  "scorings": {
+    "2351-1541": [
+      {
+        "official": {
+          "id": 1,
+          "politicianId": 1001,
+          "displayName": "Synthetic 1",
+          "unAbbreviatedDisplayName": "Synthetic member 1",
+          "givenNames": "Synthetic1",
+          "surname": "Member",
+          "suffix": null,
+          "party": "R",
+          "title": "Representative",
+          "office": {
+            "electedBody": "US House",
+            "state": "XX",
+            "electoralDistrict": "004",
+            "constituency": "XX-004"
+          },
+          "photoUrl": "https://example.invalid/photo"
+        },
+        "factors": [
+          {
+            "criterionId": "M-2351-6836",
+            "positionType": "Roll Call Votes",
+            "position": 1,
+            "effect": -1
+          }
+        ],
+        "score": 100
+      },
+      {
+        "official": {
+          "id": 2,
+          "politicianId": 1002,
+          "displayName": "Synthetic 2",
+          "unAbbreviatedDisplayName": "Synthetic member 2",
+          "givenNames": "Synthetic2",
+          "surname": "Member",
+          "suffix": null,
+          "party": "D",
+          "title": "Representative",
+          "office": {
+            "electedBody": "US House",
+            "state": "XX",
+            "electoralDistrict": "004",
+            "constituency": "XX-004"
+          },
+          "photoUrl": "https://example.invalid/photo"
+        },
+        "factors": [
+          {
+            "criterionId": "M-2351-6836",
+            "positionType": "Roll Call Votes",
+            "position": -1,
+            "effect": 1
+          }
+        ],
+        "score": 0
+      },
+      {
+        "official": {
+          "id": 3,
+          "politicianId": 1003,
+          "displayName": "Synthetic 3",
+          "unAbbreviatedDisplayName": "Synthetic member 3",
+          "givenNames": "Synthetic3",
+          "surname": "Member",
+          "suffix": null,
+          "party": "R",
+          "title": "Representative",
+          "office": {
+            "electedBody": "US House",
+            "state": "XX",
+            "electoralDistrict": "004",
+            "constituency": "XX-004"
+          },
+          "photoUrl": "https://example.invalid/photo"
+        },
+        "factors": [
+          {
+            "criterionId": "M-2351-6836",
+            "positionType": "Roll Call Votes",
+            "position": 0,
+            "effect": 0
+          }
+        ]
+      }
+    ],
+    "2351-1413": [
+      {
+        "official": {
+          "id": 1,
+          "politicianId": 1001,
+          "displayName": "Synthetic 1",
+          "unAbbreviatedDisplayName": "Synthetic member 1",
+          "givenNames": "Synthetic1",
+          "surname": "Member",
+          "suffix": null,
+          "party": "R",
+          "title": "Representative",
+          "office": {
+            "electedBody": "US House",
+            "state": "XX",
+            "electoralDistrict": "004",
+            "constituency": "XX-004"
+          },
+          "photoUrl": "https://example.invalid/photo"
+        },
+        "factors": [
+          {
+            "criterionId": "M-2351-6178",
+            "positionType": "Roll Call Votes",
+            "position": 1,
+            "effect": -1
+          },
+          {
+            "criterionId": "M-2351-6130",
+            "positionType": "Roll Call Votes",
+            "position": 1,
+            "effect": -1
+          }
+        ],
+        "score": 50
+      },
+      {
+        "official": {
+          "id": 2,
+          "politicianId": 1002,
+          "displayName": "Synthetic 2",
+          "unAbbreviatedDisplayName": "Synthetic member 2",
+          "givenNames": "Synthetic2",
+          "surname": "Member",
+          "suffix": null,
+          "party": "D",
+          "title": "Representative",
+          "office": {
+            "electedBody": "US House",
+            "state": "XX",
+            "electoralDistrict": "004",
+            "constituency": "XX-004"
+          },
+          "photoUrl": "https://example.invalid/photo"
+        },
+        "factors": [
+          {
+            "criterionId": "M-2351-6178",
+            "positionType": "Roll Call Votes",
+            "position": -1,
+            "effect": 1
+          },
+          {
+            "criterionId": "M-2351-6130",
+            "positionType": "Roll Call Votes",
+            "position": -1,
+            "effect": 1
+          }
+        ],
+        "score": 100
+      },
+      {
+        "official": {
+          "id": 3,
+          "politicianId": 1003,
+          "displayName": "Synthetic 3",
+          "unAbbreviatedDisplayName": "Synthetic member 3",
+          "givenNames": "Synthetic3",
+          "surname": "Member",
+          "suffix": null,
+          "party": "R",
+          "title": "Representative",
+          "office": {
+            "electedBody": "US House",
+            "state": "XX",
+            "electoralDistrict": "004",
+            "constituency": "XX-004"
+          },
+          "photoUrl": "https://example.invalid/photo"
+        },
+        "factors": [
+          {
+            "criterionId": "M-2351-6130",
+            "positionType": "Roll Call Votes",
+            "position": 0,
+            "effect": 0
+          }
+        ]
+      },
+      {
+        "official": {
+          "id": 4,
+          "politicianId": 1004,
+          "displayName": "Synthetic 4",
+          "unAbbreviatedDisplayName": "Synthetic member 4",
+          "givenNames": "Synthetic4",
+          "surname": "Member",
+          "suffix": null,
+          "party": "D",
+          "title": "Senator",
+          "office": {
+            "electedBody": "US Senate",
+            "state": "XX",
+            "electoralDistrict": "",
+            "constituency": "XX"
+          },
+          "photoUrl": "https://example.invalid/photo"
+        },
+        "factors": [
+          {
+            "criterionId": "M-2351-6147",
+            "positionType": "Roll Call Votes",
+            "position": 0,
+            "effect": 0
+          }
+        ],
+        "score": 100
+      },
+      {
+        "official": {
+          "id": 5,
+          "politicianId": 1005,
+          "displayName": "Synthetic 5",
+          "unAbbreviatedDisplayName": "Synthetic member 5",
+          "givenNames": "Synthetic5",
+          "surname": "Member",
+          "suffix": null,
+          "party": "R",
+          "title": "Senator",
+          "office": {
+            "electedBody": "US Senate",
+            "state": "XX",
+            "electoralDistrict": "",
+            "constituency": "XX"
+          },
+          "photoUrl": "https://example.invalid/photo"
+        },
+        "factors": [
+          {
+            "criterionId": "M-2351-6147",
+            "positionType": "Roll Call Votes",
+            "position": 0,
+            "effect": 0
+          }
+        ]
+      }
+    ]
+  },
+  "details": {
+    "M-2351-6836": {
+      "displayName": "Synthetic passage (3/9/2021)",
+      "positionType": "Roll Call Votes",
+      "positions": [
+        {
+          "description": "For",
+          "officials": [
+            {
+              "occupancyId": 1,
+              "displayName": "Synthetic 1"
+            }
+          ]
+        },
+        {
+          "description": "Against",
+          "officials": [
+            {
+              "occupancyId": 2,
+              "displayName": "Synthetic 2"
+            }
+          ]
+        },
+        {
+          "description": "Other",
+          "officials": [
+            {
+              "occupancyId": 3,
+              "displayName": "Synthetic 3"
+            }
+          ]
+        }
+      ],
+      "explanationHtml": "<p>Synthetic publisher explanation.</p>",
+      "outcome": null,
+      "legislativeMotion": {
+        "associationStance": {
+          "associationName": "American Bakers Association",
+          "supportsMotion": false
+        },
+        "externalUrls": [
+          "https://clerk.house.gov/evs/2021/roll070.xml"
+        ],
+        "passed": true,
+        "legislativeProposal": {
+          "externalUrls": [
+            "https://www.congress.gov/bill/117th-congress/house-bill/842"
+          ],
+          "isNomination": false
+        }
+      }
+    },
+    "M-2351-6178": {
+      "displayName": "Synthetic House passage (2/6/2020)",
+      "positionType": "Roll Call Votes",
+      "positions": [
+        {
+          "description": "For",
+          "officials": [
+            {
+              "occupancyId": 1,
+              "displayName": "Synthetic 1"
+            }
+          ]
+        },
+        {
+          "description": "Against",
+          "officials": [
+            {
+              "occupancyId": 2,
+              "displayName": "Synthetic 2"
+            }
+          ]
+        },
+        {
+          "description": "Other",
+          "officials": []
+        }
+      ],
+      "explanationHtml": null,
+      "outcome": null,
+      "legislativeMotion": {
+        "associationStance": {
+          "associationName": "American Bakers Association",
+          "supportsMotion": false
+        },
+        "externalUrls": [
+          "https://example.invalid/source-motion/M-2351-6178"
+        ],
+        "passed": true,
+        "legislativeProposal": {
+          "externalUrls": [
+            "https://www.congress.gov/bill/116th-congress/house-bill/2474"
+          ],
+          "isNomination": false
+        }
+      }
+    },
+    "M-2351-6147": {
+      "displayName": "Synthetic Senate passage (1/16/2020)",
+      "positionType": "Roll Call Votes",
+      "positions": [
+        {
+          "description": "For",
+          "officials": []
+        },
+        {
+          "description": "Against",
+          "officials": []
+        },
+        {
+          "description": "Other",
+          "officials": [
+            {
+              "occupancyId": 4,
+              "displayName": "Synthetic 4"
+            },
+            {
+              "occupancyId": 5,
+              "displayName": "Synthetic 5"
+            }
+          ]
+        }
+      ],
+      "explanationHtml": null,
+      "outcome": null,
+      "legislativeMotion": {
+        "associationStance": {
+          "associationName": "American Bakers Association",
+          "supportsMotion": true
+        },
+        "externalUrls": [
+          "https://example.invalid/source-motion/M-2351-6147"
+        ],
+        "passed": true,
+        "legislativeProposal": {
+          "externalUrls": [
+            "https://www.congress.gov/bill/116th-congress/house-bill/5430"
+          ],
+          "isNomination": false
+        }
+      }
+    },
+    "M-2351-6130": {
+      "displayName": "Synthetic House passage (12/19/2019)",
+      "positionType": "Roll Call Votes",
+      "positions": [
+        {
+          "description": "For",
+          "officials": [
+            {
+              "occupancyId": 1,
+              "displayName": "Synthetic 1"
+            }
+          ]
+        },
+        {
+          "description": "Against",
+          "officials": [
+            {
+              "occupancyId": 2,
+              "displayName": "Synthetic 2"
+            }
+          ]
+        },
+        {
+          "description": "Other",
+          "officials": [
+            {
+              "occupancyId": 3,
+              "displayName": "Synthetic 3"
+            }
+          ]
+        }
+      ],
+      "explanationHtml": null,
+      "outcome": null,
+      "legislativeMotion": {
+        "associationStance": {
+          "associationName": "American Bakers Association",
+          "supportsMotion": true
+        },
+        "externalUrls": [
+          "https://example.invalid/source-motion/M-2351-6130"
+        ],
+        "passed": true,
+        "legislativeProposal": {
+          "externalUrls": [
+            "https://www.congress.gov/bill/116th-congress/house-bill/5430"
+          ],
+          "isNomination": false
+        }
+      }
+    }
+  }
+}
