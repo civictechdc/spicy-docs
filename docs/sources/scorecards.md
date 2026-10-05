@@ -222,3 +222,8 @@ on page 36, so neither extraction path is treated as unquestioned ground truth.
 Original-site searches and the linked release/archive did not locate the
 Annex. Public media-search requests returned 403 and were not bypassed. This
 establishes an acquisition limitation, not proof that the Annex never existed.
+
+The [Alaska Wilderness Action reader](scorecards-alaska-wilderness-action.md)
+retains the complete publisher-linked public score sheet, including native
+blanks and signed percentages, with its unknown period kept separate from
+the archived 2016 offering.
