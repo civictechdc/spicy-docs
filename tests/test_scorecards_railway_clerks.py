@@ -120,6 +120,12 @@ def test_complete_grid_keeps_all_marks_literal_totals_and_source_contexts():
     assert source["state_source_path"].endswith("/tr[4]") and source["occurrence"] == "5"
     assert first["member_name"] == "Synthetic Alabama 1" and first["party"] == "I" and first["state"] == "Alabama"
     assert first["publisher_member_id"] is first["district"] is None and first["identifiers_json"] == "[]"
+    assert "values" not in source and "member_name" not in source
+    assert all(row["notes_text"] is None for row in result.tables["scorecard_member_ratings"])
+    assert all(
+        row["reason_text"] == next(line for line in rc.LEGEND if line.endswith(" = " + row["result_text"]))
+        for row in result.tables["scorecard_member_item_results"]
+    )
     context = next(row for row in result.tables["scorecard_methodologies"] if row["methodology_id"] == "grid-context")
     native = json.loads(context["methodology_text"])
     assert len(native["legend_rows"]) == len(rc.LEGEND)

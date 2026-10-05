@@ -533,6 +533,8 @@ def acquire_scorecard(selected: ScorecardEdition, context: ScorecardContext):
     if selected != edition(selected.edition_id):
         raise ScorecardSourceError("NOW selected edition metadata conflicts with its named originals")
     congress = selected.congress
+    if congress is None:
+        raise ScorecardSourceError("NOW selected edition requires its source Congress")
     chambers = ("house", "senate") if selected.edition_id == EDITION_2008 else ("senate",)
     summary = context.read(SUMMARY_URL, stage="now:summary-original", hosts=HOSTS) if congress == "110" else None
     summary_facts = _summary(summary) if summary else None
@@ -584,6 +586,8 @@ def acquire_scorecard(selected: ScorecardEdition, context: ScorecardContext):
         ),
     )
     if summary:
+        if summary_repeat is None:
+            raise ScorecardSourceError("NOW complete summary reread is missing")
         bundle.use(summary, "summary")
         bundle.use(summary_repeat, "summary", role="corroboration")
         bundle.add(

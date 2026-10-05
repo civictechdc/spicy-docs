@@ -192,8 +192,13 @@ def _workbook(document, edition):
     end, width = WORKBOOK_END[document.url], 17 if edition == HOUSE_EDITION else 16
     if cells.get("A2") is None or cells["A2"].value != edition.title:
         raise ScorecardSourceError("FlyersRights workbook title does not establish its selected edition")
-    headers = [cells.get(column(n) + "3") for n in range(1, width + 1)]
-    if any(c is None or not c.value for c in headers) or [c.value for c in headers[:4]] != [
+    headers = []
+    for n in range(1, width + 1):
+        cell = cells.get(column(n) + "3")
+        if cell is None or not cell.value:
+            raise ScorecardSourceError("FlyersRights workbook headers are incomplete")
+        headers.append(cell.value)
+    if headers[:4] != [
         "Committee",
         "Name",
         "State",
@@ -217,7 +222,7 @@ def _workbook(document, edition):
             raise ScorecardSourceError("FlyersRights workbook roster or scored cells are incomplete")
         names.add(raw[1])
         rows.append(raw)
-    return [c.value for c in headers], rows, cells
+    return headers, rows, cells
 
 
 def list_scorecards(context: ScorecardContext):

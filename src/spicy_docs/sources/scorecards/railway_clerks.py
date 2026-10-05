@@ -16,7 +16,7 @@ from spicy_docs.schemas.tables import json_column
 from .capwiz_html import authored_children, native, text
 from .common import Bundle, ScorecardContext, ScorecardEdition, ScorecardSourceError, key, soup
 
-parser_version = "tcu-rcpl-senate-107-1-native-html/1"
+parser_version = "tcu-rcpl-senate-107-1-native-html/2"
 HOSTS = ("www.goiam.org", "www.tcunion.org")
 GRID_URL = "https://www.goiam.org/news/us-senate-votes-1st-session/"
 CAPTIONS_URL = "https://www.goiam.org/news/us-senate-captions/"
@@ -95,6 +95,7 @@ LEGEND = (
     "At-Large = AL",
 )
 MARKS = frozenset({"R", "W", "S", "?", "+", "–", "I", "P"})
+MARK_MEANINGS = {line.rsplit(" = ", 1)[1]: line for line in LEGEND}
 HEADERS = [""] + ["Vote #" + str(n) for n in range(1, 12)] + ["Right", "Wrong", "Right", "Wrong"]
 CITATION = re.compile(r"(?<!\w)(?:S\.?\s*(?:J\.?\s*Res\.?\s*)?|H\.?\s*R\.?)\s*\d+\b")
 DATE = re.compile(r"\bOn\s+([A-Z][a-z]+ \d{1,2}, 2001)\b")
@@ -496,7 +497,14 @@ def acquire_scorecard(edition: ScorecardEdition, context: ScorecardContext):
             party=member["party"],
             chamber_text="Senate",
             period_text=TITLE,
-            notes_text=json_column(member),
+            # Keep the original cell syntax once; mapped identity, marks and
+            # printed totals already have their own source-backed columns.
+            notes_text=json_column(
+                {
+                    field: member[field]
+                    for field in ("source_path", "attributes", "cells", "state_source_path", "occurrence")
+                }
+            ),
         )
         for ordinal, mark in enumerate(member["values"][:11], 1):
             bundle.add(
@@ -507,7 +515,7 @@ def acquire_scorecard(edition: ScorecardEdition, context: ScorecardContext):
                 publisher_member_key=identity,
                 result_id="source-cell",
                 result_text=mark,
-                reason_text="Literal source mark; see original grid-context legend",
+                reason_text=MARK_MEANINGS[mark],
             )
         for offset, (metric, value) in enumerate(zip(metrics, member["values"][11:], strict=True), 13):
             bundle.add(
@@ -518,7 +526,6 @@ def acquire_scorecard(edition: ScorecardEdition, context: ScorecardContext):
                 publisher_member_key=identity,
                 value_text=value,
                 value_number=value,
-                notes_text=json_column(member["cells"][offset - 1]),
             )
     return bundle.finish(
         "Qualified first-session 107th Congress Senate source scope: exact reviewed state-heading order, two full-width member occurrences per state, ordinal action columns matched to same-session captions, original legend and all four printed totals retained. Authored source facts and attribution witnesses agree on reread. Counts are observed publisher occurrences; official roster completeness and other editions are not asserted.",

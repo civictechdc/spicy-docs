@@ -235,3 +235,10 @@ the archived 2016 offering.
 The [regional Carpenters reader](scorecards-carpenters-ncsrcc.md) retains the
 North Central States Regional Council's complete named 2024 federal issue grid,
 including graphical marks and literal blanks, without inventing aggregate scores.
+
+The [FlyersRights reader](scorecards-flyersrights.md) retains the distinct 2016
+HTML and workbook composite scores, including literal formulas and source
+disagreements. The [NOW reader](scorecards-now.md) retains named archived
+combined-session action grids without inventing aggregate ratings. The
+[TCU/RCPL reader](scorecards-railway-clerks.md) retains the complete named 2001
+Senate grid and captions under the historical census identity.

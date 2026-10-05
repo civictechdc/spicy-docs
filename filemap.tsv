@@ -113,6 +113,7 @@ docs/sources/scorecards-farm-bureau.md	American Farm Bureau Federation key-vote 
 docs/sources/scorecards-fcnl.md	FCNL selected congressional actions	doc
 docs/sources/scorecards-ffrf-action.md	FFRF Action Fund congressional scorecards	doc
 docs/sources/scorecards-first-focus.md	First Focus Campaign for Children federal scorecards	doc
+docs/sources/scorecards-flyersrights.md	FlyersRights 2016 congressional report cards	doc
 docs/sources/scorecards-food-policy-action-lifetime.md	Food Policy Action lifetime PDF	doc
 docs/sources/scorecards-foreign-policy-america.md	Foreign Policy for America	doc
 docs/sources/scorecards-frc-action-pdf.md	FRC Action named PDF scorecards	doc
@@ -145,6 +146,7 @@ docs/sources/scorecards-nfib-pdf.md	NFIB named federal PDF editions	doc
 docs/sources/scorecards-nfib.md	NFIB federal scorecards	doc
 docs/sources/scorecards-niac-action.md	NIAC Action congressional scorecards	doc
 docs/sources/scorecards-norml.md	NORML federal incumbent scorecard	doc
+docs/sources/scorecards-now.md	NOW archived congressional action grids	doc
 docs/sources/scorecards-nra-pvf.md	NRA Political Victory Fund public election grades	doc
 docs/sources/scorecards-nrf.md	National Retail Federation federal scorecard	doc
 docs/sources/scorecards-ntu-historical.md	NTU historical HTML renditions	doc
@@ -156,6 +158,7 @@ docs/sources/scorecards-planned-parenthood-current.md	Planned Parenthood current
 docs/sources/scorecards-planned-parenthood.md	Planned Parenthood Action Fund congressional scorecards	doc
 docs/sources/scorecards-public-citizen.md	Public Citizen archived congressional vote charts	doc
 docs/sources/scorecards-radical-middle.md	Radical Middle online congressional reports	doc
+docs/sources/scorecards-railway-clerks.md	TCU / RCPL 2001 Senate voting record	doc
 docs/sources/scorecards-reproductive-freedom.md	Reproductive Freedom for All annual scorecards	doc
 docs/sources/scorecards-sace-action.md	SACE Action Fund regional scorecards	doc
 docs/sources/scorecards-sba-profiles.md	SBA's native profile term catalog	doc
@@ -560,6 +563,7 @@ src/spicy_docs/sources/scorecards/fcnl.py	FCNL's publisher-selected public actio
 src/spicy_docs/sources/scorecards/few.py	Federally Employed Women's reviewed original 117th Congress session PDFs.	src
 src/spicy_docs/sources/scorecards/ffrf_action.py	FFRF Action Fund's native public Quorum scores, item cells and chamber methods.	src
 src/spicy_docs/sources/scorecards/first_focus.py	First Focus's published federal tier cohorts and disclosed scoring entries.	src
+src/spicy_docs/sources/scorecards/flyersrights.py	FlyersRights' recovered 2016 retrospective, with each original rendition separate.	src
 src/spicy_docs/sources/scorecards/food_policy_action_lifetime.py	Food Policy Action's named original lifetime PDF, with no inferred year.	src
 src/spicy_docs/sources/scorecards/foreign_policy_america.py	Foreign Policy for America's issue-based 118th scorecard, including composites.	src
 src/spicy_docs/sources/scorecards/frc_action.py	FRC Action's publisher-linked public Quorum grids and literal vote narratives.	src
@@ -600,6 +604,7 @@ src/spicy_docs/sources/scorecards/nfib_pdf.py	NFIB's named federal PDF editions,
 src/spicy_docs/sources/scorecards/niac_action.py	NIAC Action's original current score CSVs and their native item metadata.	src
 src/spicy_docs/sources/scorecards/niac_action_historical.py	NIAC's publisher-selected 117th Congress sheet, including native action glyphs.	src
 src/spicy_docs/sources/scorecards/norml.py	NORML's original continuing federal-incumbent grades and disclosed supporting actions.	src
+src/spicy_docs/sources/scorecards/now.py	Named NOW archived congressional action grids, without aggregate ratings.	src
 src/spicy_docs/sources/scorecards/nra_pvf.py	NRA-PVF's public election pages: explicitly labelled federal incumbents only.	src
 src/spicy_docs/sources/scorecards/nrf.py	NRF's publisher-listed federal HTML grids; no aggregate rating is invented.	src
 src/spicy_docs/sources/scorecards/ntu.py	NTU's qualified 2025 federal PDF, publisher catalog and weighted roll calls.	src
@@ -614,6 +619,7 @@ src/spicy_docs/sources/scorecards/public_citizen.py	Named Public Citizen archive
 src/spicy_docs/sources/scorecards/qualified_observations.py	Private retention of reviewed PDF facts, independent of their semantic schema.	src
 src/spicy_docs/sources/scorecards/quorum_public.py	Bounded public Quorum sheet inputs; publisher meaning remains in explicit readers.	src
 src/spicy_docs/sources/scorecards/radical_middle.py	Radical Middle's complete online leader reports, separate from unavailable printed grids.	src
+src/spicy_docs/sources/scorecards/railway_clerks.py	TCU/RCPL's recovered first-session 107th Congress Senate HTML record.	src
 src/spicy_docs/sources/scorecards/rds_bt50.py	Mechanics of the public rds-bt50-scorecard plugin observed on IJM, AFP and IAM.	src
 src/spicy_docs/sources/scorecards/reproductive_freedom.py	Reproductive Freedom for All's named original annual federal PDF scorecards.	src
 src/spicy_docs/sources/scorecards/sace_action.py	SACE Action Fund's original regional federal PDF scorecards.	src
@@ -942,6 +948,7 @@ tests/test_scorecards_boilermakers.py	Bounded synthetic Reporter facts test sour
 tests/test_scorecards_bread_world.py	Bread's native glyphs, partial-Congress period and complete report admission.	test
 tests/test_scorecards_c4ip_api.py	Complete declared C4IP API scopes, source literals and refusal behavior.	test
 tests/test_scorecards_c4ip_semantic.py	Pinned semantic replay refuses changed source facts and incomplete editions.	test
+tests/test_scorecards_capwiz_html.py	Publisher-configured syntax never broadens the existing Capwiz defaults.	test
 tests/test_scorecards_carpenters_ncsrcc.py	The regional issue grid keeps source occurrences, blanks and unsupported meanings.	test
 tests/test_scorecards_childrens_defense.py	Synthetic source HTML covers complete scope, misleading IDs and repeated actions.	test
 tests/test_scorecards_club_for_growth.py	Original HTML roster/profile fixtures, distinct actions and qualified weights.	test
@@ -964,6 +971,7 @@ tests/test_scorecards_farm_bureau.py	Synthetic API fixtures check original scope
 tests/test_scorecards_fcnl.py	Synthetic FCNL source controls; complete original qualification stays private.	test
 tests/test_scorecards_few.py	FEW session source conflicts, native actions, completeness and private PDF pins.	test
 tests/test_scorecards_first_focus.py	Synthetic tier renditions exercise literal source shapes and complete-scope refusal.	test
+tests/test_scorecards_flyersrights.py	Bounded invented renditions exercise literal fidelity and whole-edition refusal.	test
 tests/test_scorecards_food_policy_action_lifetime.py	Lifetime-only source, unnamed rating row, native Senate zeros and refusal boundaries.	test
 tests/test_scorecards_foreign_policy_america.py	Complete issue groups, independent historical scores, and source exclusions.	test
 tests/test_scorecards_frc_action_pdf.py	Synthetic named editions exercise fidelity, source boundaries and complete grids.	test
@@ -1001,6 +1009,7 @@ tests/test_scorecards_nfib_pdf.py	Synthetic PDF facts exercise source periods, l
 tests/test_scorecards_niac_action.py	Native score decimals, composite item flags, bounded CSV closure and source drift.	test
 tests/test_scorecards_niac_action_historical.py	Complete published grids, literal vacancy rows, historical glyphs and source refusals.	test
 tests/test_scorecards_norml.py	Synthetic current-guide fixtures verify source boundaries and refusal semantics.	test
+tests/test_scorecards_now.py	Bounded NOW native grids prove complete source scope and refusal boundaries.	test
 tests/test_scorecards_nra_pvf.py	Synthetic NRA-PVF election contexts exercise literal values and source scope refusals.	test
 tests/test_scorecards_nrf.py	Complete native NRF grids, literal source shapes, and refusal boundaries.	test
 tests/test_scorecards_ntu.py	Synthetic original-source tables; publisher bytes and model responses stay private.	test
@@ -1015,6 +1024,7 @@ tests/test_scorecards_public_citizen.py	Bounded synthetic original shapes; real 
 tests/test_scorecards_qualified_observations.py	Reviewed PDF facts require exact input pins and private retention.	test
 tests/test_scorecards_quorum_public.py	Synthetic native JSON/CSV witnesses exercise complete public-sheet admission.	test
 tests/test_scorecards_radical_middle.py	Synthetic legacy HTML checks; no publisher bytes or printed-grid reconstruction.	test
+tests/test_scorecards_railway_clerks.py	Bounded invented HTML; complete originals remain in the private qualification receipt.	test
 tests/test_scorecards_reproductive_freedom.py	Source semantics and full-snapshot refusal, using bounded fictional originals.	test
 tests/test_scorecards_sace_action.py	Invented bounded facts test the source's grouping, native labels and refusal rules.	test
 tests/test_scorecards_sba.py	Literal complete SBA grade catalog, distinct from profile API term/item data.	test
