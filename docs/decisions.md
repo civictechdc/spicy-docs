@@ -5332,7 +5332,7 @@ Archive lookups of the database's URL shapes).
 
 [`sources/gao/major_rule_letters.py`](../src/spicy_docs/sources/gao/major_rule_letters.py)
 reads them from each report's letter; the
-[guide](sources/gao.md#read-a-major-rule-reports-letter-agency-rins-and-federal-register-citation)
+[guide](sources/gao.md#read-a-major-rule-reports-letter-agency-rins-and-federal-register-citations)
 has the rules. Receipts:
 `corpora/fork-execution-2026-09-21/gao-cra-major-rules/letters-2026-10-04/`
 (`fetch.py`, `receipts.jsonl`, `blobs/`, `pdfs/`, `measure.py`,
@@ -5622,11 +5622,119 @@ has its shape and commands. Receipts:
     lists, OGC-97-5's is the Register's damaged spelling (`0938-AHO8`), and
     OGC-96-47 states one RIN for two rules. The Unified Agenda lists every
     RIN for 203.
-- **A report on several rules states the first rule's values.** The citation
-  is the first after the publication sentence, and the RINs are the first
-  labelled parenthesis's. Twelve of the 277 openings state a second citation
-  (as do twelve of the listed 2,160), OGC-98-69 a second RIN in its own
-  parenthesis, and OGC-99-38 its four in a list.
+- **A report on several rules stated its first rule's values under `/2`.**
+  The citation was the first after the publication sentence, and the RINs
+  the first labelled parenthesis's. `/3` reads every rule's
+  ([below](#every-rules-values-rule-3-owner-ruling-2026-10-04)).
+
+#### Every rule's values: rule `/3` (owner ruling 2026-10-04)
+
+The owner ruled "Hold every rule's values": a report on several rules states
+each rule's citation and RINs, not the first rule's alone. Receipts:
+`corpora/fork-execution-2026-09-21/gao-cra-major-rules/all-rules-2026-10-04/`
+(`RUN.md`; `survey.py`, `survey.jsonl`; `handcheck/`; `read_all.py`,
+`letters-rule2.jsonl`, `letters.jsonl`; `regress.json`; `mutate.py`,
+`mutation_results.json`; `crosscheck/`). No request was made: every letter
+was re-read from the bytes the two captures retained.
+
+- **Which letters report on several rules.** A survey of all 2,452 captured
+  letters (the 2,175 listed and the 277 early; OGC-99-12 is in both), by
+  plain regular expressions apart from the reader's rules, found 48 with any
+  sign of a second rule or citation: two citations in the
+  opening, a page joined to a citation, a number word, two RIN labels, two
+  publication phrases, a list. Each was read by hand from the raw page before
+  `/3` was written.
+  - **Seventeen report on more than one rule,** or on a rule and its notice
+    (OGC-97-9), all among the 277 and all of 1996-1999.
+  - **The twelve listed reports whose opening prints a second citation do
+    not.** The `/2` note above counted them beside the early ones; in each
+    the second citation is a correction (b-329577: "A correction which does
+    not affect our report was published ... 82 Fed. Reg. 51,773"; four in
+    all), a delay of the effective date (two), the page an effective-date
+    sentence cites (three), or an earlier or later rule (three). None is a
+    rule the report is on, and `/3` reads none of them.
+- **How a letter states several rules,** and what `/3` reads:
+  - *Together* (eleven letters): "They were published in the Federal Register
+    as final rules on August 20, 1996. 61 Fed. Reg. 42979 and 61 Fed. Reg.
+    42970." Where the publication statement says several `were published`,
+    the citations joined to its first by "and" or a semicolon are read. A
+    page alone takes the volume before it (four letters: "63 Fed. Reg. 40630
+    and 40632"). A comma joins nothing: it cites a page inside one document.
+  - *One after another* (five): "... 62 Fed. Reg. 50660. On September 26,
+    1997, we received the rule entitled "..." (RIN: 1018-AE14). This latter
+    rule was published in the Federal Register on September 30, 1997. 62 Fed.
+    Reg 51298." Where the letter counts its rules, every citation in the
+    opening after the publication statement is read, and every RIN in a
+    later parenthesis holding a `RIN` label.
+  - *In a list* (one, OGC-99-38): "The rules are entitled:" and four titles,
+    each with its RIN and its citation. An opening that ends with a colon
+    runs on through the titles listed under it.
+- **The letter's own count is the gate.** "Two major rules" and "four major
+  rules" count themselves (fourteen letters), and "major rules ..., entitled
+  "A" and "B"" names two (OGC-98-40, OGC-97-44). "Major rules" alone counts
+  none: seventeen letters so name the rules of one Federal Register document
+  and cite one citation. Without the gate thirteen letters would gain a
+  citation that is no rule of their report. A letter that cites more than it
+  counts keeps its publication statement's citations alone; none does today.
+- **Two letters outside the seventeen gain values too.**
+  - gao-16-610r reports on "a major rule ... consisting of seven documents",
+    listed under a colon; the paragraph after the list says they were
+    published and cites "81 Fed. Reg. 20,946; 21,002; 21,089; 21,139; 21,147;
+    21,181; 21,208". `/2` read no citation (`no-publication-statement`); `/3`
+    reads the seven. Its RIN stands in prose after the list ("published with
+    RIN 1210-AB32"), where the reader does not look, and stays `not-stated`.
+  - OGC-97-20 states "(RIN: 3235-AG42/RIN: 3235-AG77)". The shared rule
+    refuses a RIN inside a slash token, so `/2` read the second alone; a
+    slash before a `RIN` label is now given to that rule as a space, and both
+    are read. The Register's document lists both.
+- **Every captured letter, re-read: 2,433 of 2,452 read as under `/2`,**
+  their one citation now a list of one (`regress.py`). The other 19 gain
+  values and lose none:
+  - 18 gain citations, 26 in all: the seventeen, and gao-16-610r;
+  - 3 gain RINs, 6 in all: OGC-99-38 (four, where `/2` read `not-stated`),
+    OGC-98-69 and OGC-97-20.
+- **Hand check.** All 48 surveyed letters, the 24 with two citations in the
+  opening among them: citations 48 of 48, RINs 48 of 48, in order. None of
+  the citations the hand check marked as no rule of the report (in thirteen
+  letters) is read.
+- **Mutation.** Removing each of rule `/3`'s 34 rules, and each of the 7
+  older rules in the two functions it rewrote, fails a test. The first run
+  found two of the new rules without one (a later `RIN` label outside a
+  parenthesis; a citation before the publication statement in a counted
+  letter); each now has a test.
+- **Against the Federal Register** (`crosscheck/`, the same pinned tables).
+  Of the 26 added citations, 25 start a Federal Register document and one
+  (OGC-96-48's second) cites the page before its rule, as its first does.
+  Each document is the rule the letter names: gao-16-610r's seven are the
+  seven documents of 2016-04-08, and OGC-97-9's second is its notice. All six
+  added RINs are in the Unified Agenda. Over every letter, 2,436 of the 2,459
+  citations start a document, 20 cite the page before one and 3 a page
+  inside one.
+- **RINs and citations are listed, not paired.** Both lists keep the
+  letter's order, and each value keeps its place in the letter's text, but
+  the reader states no pairs, because the letters do not pair them reliably:
+  - six of the seventeen state as many RINs as citations. Order pairs them:
+    the Register's document at citation *k* lists RIN *k* for every pair in
+    five, and lists no RIN at all for one document of the sixth (OGC-97-56);
+  - eleven state one RIN for two citations. The Register lists it on both
+    documents for nine, on the first alone for OGC-97-44, and on the second
+    alone for OGC-96-47, whose first document carries another RIN
+    (0563-AB09) the letter does not state.
+  A host that needs a rule's RIN beside its citation should take it from the
+  Federal Register's own record of the cited document.
+- **The agency stays one value, as printed.** A letter names the agencies of
+  its rules in one clause, and the reader does not split it.
+  - At least 125 letters name several agencies there: 70 with a semicolon,
+    105 with "(collectively, the agencies)" or its like. Nearly all are one
+    joint rule (the three departments' health rules, the banking agencies').
+  - Among the seventeen, OGC-00-10 alone names one body for each of its two
+    rules ("the Emergency Steel Guarantee Loan Board and the Emergency Oil
+    and Gas Guaranteed Loan Board").
+  - No rule separates them: a comma divides a department from its bureau as
+    well as one agency from the next, and "and" stands inside names. A list
+    of agencies is better taken from the Federal Register's record of the
+    cited documents, or by resolving the clause against RefSpec's agency
+    vocabulary. This is an owner question, below the importer notes.
 
 #### What an importer must change for the 1996-2000 reports and the letter columns
 
@@ -5678,22 +5786,49 @@ spicy-regs' to choose; what each holds:
 - **RINs**, a list of strings: `[value.value for value in
   letter.rins.values]`, each folded to `NNNN-LLNN` by the shared rule, in the
   letter's order.
-- **Federal Register citation**, a string: `letter.federal_register.value`,
-  `{volume}-{page}`. It joins `federal_register` on volume and start page,
-  with two cautions: sixteen 1996-97 letters cite one page before the
-  document's start, and a report on several rules gives the first rule's.
+- **Federal Register citations**, a list of strings: `[value.value for value
+  in letter.federal_register.values]`, each `{volume}-{page}`, in the
+  letter's order. A report on one rule holds one; `/3` made the column a
+  list because a report on several rules holds one for each, and
+  gao-16-610r one for each of its rule's seven documents.
+  `letter.federal_register.value` is the first.
+  - Each joins `federal_register` on volume and start page. Twenty cite one
+    page before the document's start (the 1996-97 letters, and three later
+    ones), and three a page inside a document.
+  - A citation that came as a page alone ("and 40632") has that page as its
+    `printed` text and the volume of the citation before it.
+  - Corrections, delays and earlier rules a letter cites beside its rule are
+    not in the list.
+- **The two lists are not pairs.** The column descriptions should say so
+  plainly: `rins[k]` is not the RIN of `citations[k]`. Six reports state as
+  many RINs as citations, and eleven one RIN for two citations
+  ([above](#every-rules-values-rule-3-owner-ruling-2026-10-04)). Where a pair
+  is needed, the Federal Register's record of the cited document states it.
 - **Empty means the status is not `stated`.** Publish NULL then, and keep
   the status with the row's receipts: `not-stated` (the letter names a
   docket), `unreadable` (GAO's typo), `no-citation`, `not-published`,
   `no-agency-clause` and `no-opening` are different facts. A refused letter
   (`GaoMajorRuleLetterError`: b-330560's page prints another report's) and
   GAO-01-1024R, which holds no report on a rule, have all three NULL.
-- **Provenance.** Record `LETTER_RULE` (`gao-major-rule-letter/2`),
+- **Provenance.** Record `LETTER_RULE` (`gao-major-rule-letter/3`),
   `letter.source` and `letter.text_sha256` beside the values; each value
   carries its span in that text.
-- **What to expect** from the 2026-10-04 captures under `/2`: of the 277,
-  agency 274, RINs 207, citation 275; of the 2,175 listed, agency 2,171, RINs
-  2,015, citation 2,159.
+- **What to expect** from the 2026-10-04 captures under `/3`, in reports
+  with a value: of the 277, agency 274, RINs 208, citations 275 (294
+  citations); of the 2,175 listed, agency 2,171, RINs 2,015, citations 2,160
+  (2,166 citations).
+
+#### Owner questions after `/3` (recommendation first)
+
+1. **Agencies as a list?** Recommendation: not from the letter. Keep the
+   printed clause as the agency column, and where a list of agencies is
+   wanted take it from the Federal Register's record of the cited documents,
+   which states them as fields. The letter's clause cannot be split by rule
+   (above).
+2. **Corrections and delays a letter cites beside its rule?** Twelve listed
+   reports cite one. Recommendation: leave them out, as now. They are not
+   rules the report is on, and the Federal Register links a correction to its
+   rule itself.
 
 ## A GAO product page states its counts, page count and subject terms, but not its requesters
 

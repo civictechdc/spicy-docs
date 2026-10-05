@@ -633,7 +633,7 @@ importer changes, are in
   topics, the agency as a field, the RIN or the Federal Register citation.
   Those last are in each report's letter on its product page, as prose, which
   [`major_rule_letters.py`](../../src/spicy_docs/sources/gao/major_rule_letters.py)
-  reads ([GAO product pages](gao.md#read-a-major-rule-reports-letter-agency-rins-and-federal-register-citation)).
+  reads ([GAO product pages](gao.md#read-a-major-rule-reports-letter-agency-rins-and-federal-register-citations)).
   GAO's issue date is kept as printed: B-338665 reads "Aug 26, 2027".
 - **The number decides what a listed page is.** The tail of the listing holds
   GAO products that are not major-rule reports and two legal opinions, so:
@@ -759,8 +759,8 @@ an importer changes are in
   page states no day. Its scope is `majrule-index-2000-12-15`, the document
   that lists it.
 - **Its letter** is on the same retained page:
-  [`major_rule_letters`](gao.md#read-a-major-rule-reports-letter-agency-rins-and-federal-register-citation)
-  reads the agency, RINs and citation from it, with no further request but
+  [`major_rule_letters`](gao.md#read-a-major-rule-reports-letter-agency-rins-and-federal-register-citations)
+  reads the agency, RINs and citations from it, with no further request but
   for a page that prints no opening.
 
 ```sh
