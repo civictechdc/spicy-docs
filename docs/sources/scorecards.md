@@ -226,3 +226,8 @@ establishes an acquisition limitation, not proof that the Annex never existed.
 The [CQ Roll Call reader](scorecards-congressional-quarterly.md) retains separate
 2025 presidential-support and participation native-table renditions, with
 chamber definitions, source blanks and exact full rereads.
+
+The [Alaska Wilderness Action reader](scorecards-alaska-wilderness-action.md)
+retains the complete publisher-linked public score sheet, including native
+blanks and signed percentages, with its unknown period kept separate from
+the archived 2016 offering.

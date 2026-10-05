@@ -121,6 +121,7 @@
 - [Drum Major Institute 2005](sources/scorecards-drum-major-2005.md): the complete visible original member grid, separate SCORE/GRADE values and located source explanations.
 - [Drum Major Institute 2007](sources/scorecards-drum-major-2007.md): original percent/grade cells, publisher thumbs, issue labels and complete source context.
 - [Consumer Federation of America newsletter ratings](sources/scorecards-consumer-federation.md): the complete reported four-senator lifetime-rating cohort, literal word values and full article context.
+- [Alaska Wilderness Action public score sheet](sources/scorecards-alaska-wilderness-action.md): native signed scores, unknown sheet period, complete source rows and separate archived offering.
 - [American Farm Bureau Federation](sources/scorecards-farm-bureau.md): the named archived Senate key-vote API tables, preferred positions and missing action fields.
 - [Shriver Poverty Scorecard 2013](sources/scorecards-shriver-2013.md): visible percent/grade/glyph cells, eligibility, poverty context and original cohort discrepancy.
 - [AFT voting record](sources/scorecards-aft.md): the original congressional member-result grids, with literal judgments and no fabricated aggregate ratings.
