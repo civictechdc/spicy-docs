@@ -11,7 +11,7 @@ import pytest
 from bs4 import BeautifulSoup, Comment
 
 from spicy_docs.sources.scorecards import alaska_wilderness_action as awa
-from spicy_docs.sources.scorecards.common import ScorecardContext, ScorecardSourceError
+from spicy_docs.sources.scorecards.common import ScorecardContext, ScorecardSourceError, key
 from spicy_docs.transport.captured import CapturedBodyResponse
 
 FIXTURE = Path(__file__).parent / "fixtures/scorecards/alaska_wilderness_action"
@@ -104,7 +104,10 @@ def test_complete_native_sheet_preserves_signed_scores_blank_flags_and_every_cel
     )
     blank = tables["scorecard_members"][-1]
     assert blank["chamber_text"] == blank["publisher_member_id"] == ""
-    assert blank["identifiers_json"] == "[]" and blank["publisher_member_key"] == "source-row:4"
+    assert blank["identifiers_json"] == "[]"
+    assert blank["publisher_member_key"] == key(
+        "native-name-state-district-v1", "Example Native Blank", "Wyoming", "WY01"
+    )
     first = tables["scorecard_members"][0]
     assert first["district"] == "Oregon" and first["chamber_text"] == "Senate"
     assert json.loads(first["identifiers_json"]) == [{"scheme": "alaska_wilderness_action_sheet_uid", "value": "1040"}]
@@ -230,3 +233,71 @@ def test_named_sheet_is_not_an_exhaustive_year_catalog():
     assert awa.list_scorecards(None) == (awa.EDITION,)
     with pytest.raises(ScorecardSourceError):
         awa.acquire_scorecard(replace(awa.EDITION, year="2016"), None)
+
+
+def test_missing_uid_identity_survives_native_row_sorting_with_actual_locators():
+    original, _ = acquire()
+    reordered, _ = acquire(initial=lambda b: csv_edit(b, lambda rows: rows.insert(1, rows.pop())))
+    before = {r["member_name"]: r for r in original["scorecard_members"]}
+    after = {r["member_name"]: r for r in reordered["scorecard_members"]}
+    assert {name: r["publisher_member_key"] for name, r in before.items()} == {
+        name: r["publisher_member_key"] for name, r in after.items()
+    }
+    blank = "Example Native Blank"
+    assert before[blank]["publisher_member_key"] == key("native-name-state-district-v1", blank, "Wyoming", "WY01")
+    assert before[blank]["source_path"] == "csv:record=4"
+    assert after[blank]["source_path"] == "csv:record=2"
+    assert after[blank]["publisher_member_id"] == "" and after[blank]["identifiers_json"] == "[]"
+    assert json.loads(after[blank]["notes_text"])["field_paths"][0] == "csv:record=2;column=1"
+    assert sorted((r["publisher_member_key"], r["value_text"]) for r in original["scorecard_member_ratings"]) == sorted(
+        (r["publisher_member_key"], r["value_text"]) for r in reordered["scorecard_member_ratings"]
+    )
+
+
+@pytest.mark.parametrize("when", ["initial", "reread"])
+def test_missing_uid_tuple_ambiguity_refuses_even_when_other_occurrence_has_uid(when):
+    def duplicate(rows):
+        for column in (0, 2, 6):
+            rows[2][column] = rows[3][column]
+
+    with pytest.raises(ScorecardSourceError):
+        acquire(**{when: lambda b: csv_edit(b, duplicate)})
+
+
+def test_missing_uid_tuple_remains_literal_without_name_normalization():
+    def spelling(rows):
+        rows[3][0] = "Example: M. Native  Blank"
+        rows[3][2] = "Native State"
+        rows[3][6] = "X:01"
+
+    tables, _ = acquire(initial=lambda b: csv_edit(b, spelling))
+    assert tables["scorecard_members"][-1]["publisher_member_key"] == key(
+        "native-name-state-district-v1", "Example: M. Native  Blank", "Native State", "X:01"
+    )
+
+
+@pytest.mark.parametrize("when", ["initial", "reread"])
+@pytest.mark.parametrize(
+    "operation",
+    [
+        lambda h, n: n.insert(0, "Synthetic source exclusion"),
+        lambda h, n: n.insert(0, BeautifulSoup("<p>Synthetic source exclusion</p>", "html.parser").p),
+        lambda h, n: n.__setitem__("title", "Synthetic source exclusion"),
+        lambda h, n: n.__setitem__("data-eligibility", "Synthetic source exclusion"),
+        lambda h, n: n.select_one(".textwidget").extract(),
+    ],
+)
+def test_original_sheet_wrapper_notes_attributes_or_structure_refuse(when, operation):
+    with pytest.raises(ScorecardSourceError):
+        acquire(**{when: lambda b: edit(b, awa.AUTHORITY, lambda h: operation(h, h.select_one("#text-5")))})
+
+
+def test_complete_original_sheet_wrapper_is_retained_with_source_locator_and_comments_allowed():
+    tables, _ = acquire(
+        initial=lambda b: edit(b, awa.AUTHORITY, lambda h: h.select_one("#text-5").append(Comment("Not visible")))
+    )
+    context = json.loads(tables["scorecard_methodologies"][0]["methodology_text"])
+    wrapper = next(r for r in context["regions"] if r["source_path"] == "#text-5")
+    assert '<article class="large-12 columns widget widget_text" id="text-5">' in wrapper["html"]
+    assert "<!--Not visible-->" in wrapper["html"] and "Not visible" not in wrapper["text"]
+    assert 'class="textwidget"' in wrapper["html"]

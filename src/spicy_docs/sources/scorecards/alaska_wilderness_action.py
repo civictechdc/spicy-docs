@@ -23,7 +23,7 @@ from spicy_docs.sources.scorecards.common import (
     soup,
 )
 
-parser_version = "alaska-wilderness-action-linked-public-sheet/1"
+parser_version = "alaska-wilderness-action-linked-public-sheet/2"
 NAME = "Alaska Wilderness Action"
 HOME = "http://alaskawildernessaction.org/"
 SHEET_ID = "1lMvylVu5fiQLOgSJnrqJ5eyik2WAMLyN4q8t04c3Yp4"
@@ -106,7 +106,11 @@ def _authority(document):
     publisher_footer = _one(html, "footer.row")
     _layout(publisher_footer, ["article", "article"])
     content = _one(article, ":scope > .entry-content")
-    widget = _one(article, "#text-5 > .textwidget")
+    wrapper = _one(article, ":scope > #text-5")
+    _layout(wrapper, ["div"])
+    if wrapper.attrs != {"id": "text-5", "class": ["large-12", "columns", "widget", "widget_text"]}:
+        raise ScorecardSourceError("Alaska Wilderness Action original sheet wrapper attributes changed")
+    widget = _one(wrapper, ":scope > .textwidget")
     identity = _one(html, "#text-3 > .textwidget")
     contact = _one(html, "#text-2 > .textwidget")
     script = _one(widget, 'script[src="/js/spreadsheet.min.js"]')
@@ -153,6 +157,7 @@ def _authority(document):
                 (contact, "#text-2 > .textwidget"),
                 (article_footer, "#post-41 > footer"),
                 (publisher_footer, "footer.row"),
+                (wrapper, "#text-5"),
             ]
         ],
     }
@@ -222,6 +227,12 @@ def _csv(document):
             raise ValueError
         ids = [r[5] for r in members if r[5]]
         if len(set(ids)) != len(ids) or len(ids) != REVIEWED_ROWS - REVIEWED_BLANK_IDS:
+            raise ValueError
+        # A mutable sheet's row order is a locator, not member identity. Require
+        # exact source tuples to be unique across every occurrence, including
+        # rows with a disclosed UID, before using a tuple for a missing UID.
+        identities = [(r[0], r[2], r[6]) for r in members]
+        if len(set(identities)) != len(identities):
             raise ValueError
         if any(
             not r[0]
@@ -301,7 +312,11 @@ def acquire_scorecard(selected, context):
         methodology_id="renderer",
     )
     for ordinal, values in enumerate(facts["sheet-csv"][1:], 2):
-        member_key = key("UID", values[5]) if values[5] else key("source-row", str(ordinal))
+        member_key = (
+            key("UID", values[5])
+            if values[5]
+            else key("native-name-state-district-v1", values[0], values[2], values[6])
+        )
         path = "csv:record=" + str(ordinal)
         bundle.add(
             "scorecard_members",
@@ -342,5 +357,5 @@ def acquire_scorecard(selected, context):
             )
         bundle.use(repeat, name, role="corroboration")
     return bundle.finish(
-        "native CSV reaches EOF; exact reviewed row/column cohort and unique disclosedUIDs reconcile; every field including blank flags/IDs/trailing cells retained; original publisher linkage, renderer, native sheet title and completeCSV semantic facts agree on reread"
+        "native CSV reaches EOF; exact reviewed row/column cohort, unique disclosedUIDs and exact native name/state/district tuples reconcile; every field including blank flags/IDs/trailing cells retained; original publisher linkage and full sheet wrapper, renderer, native sheet title and completeCSV semantic facts agree on reread"
     )

@@ -30,8 +30,12 @@ score reproduction or primary designation is applied.
 It is neither an active-member filter nor a guessed historical chamber.
 `Congressional District` survives literally, including full state names in
 some rows. `UID` is an unknown publisher sheet identifier, without an official
-crosswalk claim. A blank UID stays blank and its row uses a positional source
-key. No missing identifier, chamber, score or phone is filled in.
+crosswalk claim. A blank UID stays blank; its member key uses the exact literal
+name, state and district under `native-name-state-district-v1`. The reader requires
+that tuple to be unique across all source occurrences, including rows with UIDs,
+and refuses ambiguity. Sorting the mutable sheet changes row locators without
+changing member keys. No normalized name or official identity is inferred.
+No missing identifier, chamber, score or phone is filled in.
 
 The archived page separately advertises the `2016 National Congressional
 Scorecard` and a March 8, 2017 statement. That offering remains source-located
@@ -46,8 +50,11 @@ item-level action grid or annual/lifetime distinction.
 
 Acquisition reads the archived publisher page, exact reviewed renderer, native
 sheet title and complete CSV. It checks the observed row/column/flag counts,
-unique nonblank UIDs, all empty trailing columns and strict CSV parsing through
-EOF. The bounds come from original-source qualification, rather than a
+unique nonblank UIDs and exact native identity tuples, all empty trailing columns
+and strict CSV parsing through EOF. It retains the full original `#text-5` sheet
+wrapper with its source locator, and refuses unknown direct text, elements or
+attributes outside the reviewed `.textwidget`. The bounds come from
+original-source qualification, rather than a
 publisher-declared or official roster. An independent CSV export agrees with
 the retained fields. The reader then rereads every named input and requires
 exact semantic agreement, including every native cell and selected authored
