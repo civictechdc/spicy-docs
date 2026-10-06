@@ -60,6 +60,7 @@
 - [Children's Defense Fund Action](sources/scorecards-childrens-defense.md): source-counted historical member profiles, literal leadership grades and repeated legislative actions.
 - [The New American Freedom Index](sources/scorecards-new-american.md): separate report series, complete native member views and embedded vote JSON.
 - [The New American member rosters](sources/scorecards-new-american-roster.md): original issue grades and scores in independently complete chamber lists.
+- [The New American printed Freedom Index](sources/scorecards-new-american-print.md): reviewed native PDF scores, member actions and vacancy context from the named 2008 edition.
 - [NumbersUSA gradecards](sources/scorecards-numbersusa.md): original Congress, category and member-action JSON.
 - [National Taxpayers Union](sources/scorecards-ntu.md): complete source catalog, PDF grades and workbook vote weights.
 - [NTU historical HTML](sources/scorecards-ntu-historical.md): literal annual scores, grades, weighted vote lists and source count conflicts.
