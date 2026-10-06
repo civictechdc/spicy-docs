@@ -60,7 +60,10 @@ scores observed today. Native `NA` grades become `N/A` with their original
 spelling retained in notes. Missing numeric scores remain missing.
 
 Individual-member downloadable scorecards, the legacy archive and additional
-PDF renditions remain separate qualification work. They may contain editions
+PDF renditions remain separate qualification work. The separately selected
+[2008 printed Freedom Index](scorecards-new-american-print.md) uses the same
+publisher identity and a private reviewed native-observation asset. Additional
+renditions may contain editions
 absent from the modern application catalogue; an edition missing from this
 landing page is not a deletion instruction.
 
