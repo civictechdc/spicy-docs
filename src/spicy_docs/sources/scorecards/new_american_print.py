@@ -16,13 +16,13 @@ from spicy_docs.schemas.tables import json_column
 from .common import Bundle, ScorecardEdition, ScorecardSourceError, decimal_text, key
 from .qualified_observations import RetainObservations, require_reviewed_pdf, retain_qualified
 
-parser_version = "new-american-named-printed-freedom-index/1"
+parser_version = "new-american-named-printed-freedom-index/2"
 HOSTS = ("thenewamerican.com",)
 SOURCE_URL = "https://thenewamerican.com/assets/sites/2/pdf/Freedom_Index_110-4.pdf"
 SOURCE_SHA256 = "4d0d982181ed842ab94c4fa2958204036ac99374d05fb908291044fa59a05f26"
 IMPRINT_URL = "https://thenewamerican.com/assets/sites/10/TNA-Oct-27-2008-Vol.-24-No.-22.pdf"
 IMPRINT_SHA256 = "c04f5a0a15d2d8a9523f71702c9e3d5c0bf66a802a8871768a6a910c193583e0"
-FACTS_SHA256 = "743f8c92f50df03d14c1c17e8ee538fc74db6d07bfbcfc96939ead40336645ce"
+FACTS_SHA256 = "549c86c8aa6860e01a1889c361d68b982e6573b90399ea2a80cb4973c3bf883b"
 EDITION = ScorecardEdition(
     "new_american", "freedom-index-110-4-print", SOURCE_URL, "The Freedom Index", "2008", "110", "both", False
 )
@@ -114,6 +114,26 @@ def _facts(body):
                     )
                 ):
                     raise ValueError
+                parts = item["description_parts"]
+                if (
+                    not parts
+                    or any(not isinstance(p["text"], str) or not p["text"] for p in parts)
+                    or "".join(p["text"] for p in parts) != description
+                    or [p["source_path"] for p in parts] != item["source_paths"]
+                ):
+                    raise ValueError
+                match = re.search(r"Roll\s+Call\s+(\d+)", description)
+                if match is None:
+                    raise ValueError
+                offset = 0
+                for part in parts:
+                    if offset <= match.start(1) < offset + len(part["text"]):
+                        if item["roll_source_path"] != part["source_path"] or match[1] not in part["text"]:
+                            raise ValueError
+                        break
+                    offset += len(part["text"])
+                else:
+                    raise ValueError
         if pages != PAGE_COUNTS:
             raise ValueError
         for context in data["contexts"]:
@@ -124,6 +144,18 @@ def _facts(body):
             ):
                 raise ValueError
         if not any(c["source"] == "imprint" and "wholly owned subsidiary" in c["text"] for c in data["contexts"]):
+            raise ValueError
+        vacancies = [c for c in data["contexts"] if c["kind"] == "explicit vacant House district row"]
+        if len(vacancies) != 1 or vacancies[0]["source_path"] != "PDF/page[6]/block[14]/line[143]":
+            raise ValueError
+        vacancy = json.loads(vacancies[0]["text"])
+        if (
+            vacancy["native_row_label"] != "\t11\t Vacant\t"
+            or vacancy["chamber_text"] != "House"
+            or vacancy["state_heading_text"] != "Ohio"
+            or vacancy["rating_slots"] != ["", ""]
+            or vacancy["result_slots"] != [""] * 10
+        ):
             raise ValueError
         return data
     except (ValueError, TypeError, KeyError, AttributeError, IndexError):

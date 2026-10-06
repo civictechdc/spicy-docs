@@ -53,6 +53,7 @@ def fixture():
                     "ordinal": ordinal,
                     "title": "Invented Action.",
                     "description": text,
+                    "description_parts": [{"text": text, "source_path": "PDF/page[1]/block[3]"}],
                     "source_paths": ["PDF/page[1]/block[3]"],
                     "rolls": [ordinal],
                     "dates": ["June 5, 2008"],
@@ -81,7 +82,21 @@ def fixture():
                 "kind": "source-time imprint",
                 "text": "Invented corporation, a wholly owned subsidiary of the named society.",
                 "source_path": "PDF/page[7]/block[1]",
-            }
+            },
+            {
+                "source": "index",
+                "kind": "explicit vacant House district row",
+                "source_path": "PDF/page[6]/block[14]/line[143]",
+                "text": json.dumps(
+                    {
+                        "native_row_label": "\t11\t Vacant\t",
+                        "chamber_text": "House",
+                        "state_heading_text": "Ohio",
+                        "rating_slots": ["", ""],
+                        "result_slots": [""] * 10,
+                    }
+                ),
+            },
         ],
     }
 
@@ -220,7 +235,10 @@ def test_wrapped_resolution_occurrences_and_context_link_keep_literal_text_and_p
     data = fixture()
     item = data["chambers"]["Senate"]["items"][0]
     citations = ["Senate \nConcurrent Resolution 70", "Sen-\nate Con. Res. 70"]
-    item["description"] += "\n" + "; ".join(citations) + "; House vote #31."
+    first, position = item["description"].split("We have assigned", 1)
+    first += "\n" + "; ".join(citations) + "; House vote #31.\n"
+    position = "We have assigned" + position
+    item["description"] = first + position
     item.update(
         bills=citations,
         bill_paths=["PDF/page[1]/block[3]"] * 2,
@@ -228,6 +246,10 @@ def test_wrapped_resolution_occurrences_and_context_link_keep_literal_text_and_p
         source_paths=["PDF/page[1]/block[3]", "PDF/page[3]/block[4]"],
         position_source_path="PDF/page[3]/block[4]",
     )
+    item["description_parts"] = [
+        {"text": first, "source_path": "PDF/page[1]/block[3]"},
+        {"text": position, "source_path": "PDF/page[3]/block[4]"},
+    ]
     result, _, _ = acquire(monkeypatch, data=data)
     row = next(
         r for r in result.tables["scorecard_items"] if r["chamber_text"] == "Senate" and r["publisher_item_id"] == "31"
@@ -237,6 +259,55 @@ def test_wrapped_resolution_occurrences_and_context_link_keep_literal_text_and_p
     assert [r["kind"] for r in references] == ["bill_citation", "bill_citation", "publisher_item_citation"]
     assert all("PDF/page[1]/block[3]" in r["source_path"] for r in references)
     assert row["position_source_path"].endswith("PDF/page[3]/block[4]")
+
+
+def test_wrapped_roll_locator_cites_numeric_block_and_refuses_label_only_block(monkeypatch):
+    data = fixture()
+    item = data["chambers"]["House"]["items"][-1]
+    label = "Invented Action. On June 5, 2008 (Roll Call \n"
+    digits = "681). We have assigned pluses to the “nays”."
+    item.update(
+        description=label + digits,
+        rolls=["681"],
+        description_parts=[
+            {"text": label, "source_path": "PDF/page[5]/block[7]"},
+            {"text": digits, "source_path": "PDF/page[5]/block[8]"},
+        ],
+        source_paths=["PDF/page[5]/block[7]", "PDF/page[5]/block[8]"],
+        date_source_path="PDF/page[5]/block[7]",
+        roll_source_path="PDF/page[5]/block[8]",
+        position_source_path="PDF/page[5]/block[8]",
+    )
+    assert item["rolls"][0] not in label and item["rolls"][0] in digits
+    result, _, _ = acquire(monkeypatch, data=data)
+    narrative = next(r for r in result.tables["scorecard_methodologies"] if r["methodology_id"] == "print:House:40")
+    assert json.loads(narrative["disclosure_status"])["literal_roll_source_path"] == "PDF/page[5]/block[8]"
+    item["roll_source_path"] = "PDF/page[5]/block[7]"
+    body = pin(monkeypatch, data)
+    with pytest.raises(ScorecardSourceError, match="complete reviewed edition"):
+        reader._facts(body)
+
+
+def test_vacant_district_preserves_native_caption_and_empty_slots_without_a_member(monkeypatch):
+    data = fixture()
+    result, _, _ = acquire(monkeypatch, data=data)
+    vacancy = next(
+        r
+        for r in result.tables["scorecard_methodologies"]
+        if r["disclosure_status"] == "explicit vacant House district row"
+    )
+    literal = json.loads(vacancy["methodology_text"])
+    assert literal["native_row_label"] == "\t11\t Vacant\t"
+    assert literal["rating_slots"] == ["", ""] and literal["result_slots"] == [""] * 10
+    assert vacancy["source_path"].endswith("PDF/page[6]/block[14]/line[143]")
+    assert len(result.tables["scorecard_members"]) == 100
+    assert all(m["member_name"] != "Vacant" for m in result.tables["scorecard_members"])
+    assert len(result.tables["scorecard_member_ratings"]) == 200
+    assert len(result.tables["scorecard_member_item_results"]) == 1000
+    data["contexts"].pop()
+    body = pin(monkeypatch, data)
+    with pytest.raises(ScorecardSourceError, match="complete reviewed edition"):
+        reader._facts(body)
 
 
 def test_private_retention_refusal_does_not_echo_asset_or_path(monkeypatch):
