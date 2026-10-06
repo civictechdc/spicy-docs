@@ -234,6 +234,25 @@ class CongressListRoute:
 # README), not only the earlier, indirect inference from its sibling
 # `house-vote/{c}/{session}/{roll}/members` route.
 LIST_ROUTES: dict[str, CongressListRoute] = {
+    "nomination-detail": CongressListRoute(
+        "nomination-detail",
+        "nomination/{congress}/{nomination_number}",
+        "nomination",
+        single_record=True,
+        window_honored=False,
+    ),
+    "nomination-committees": CongressListRoute(
+        "nomination-committees",
+        "nomination/{congress}/{nomination_number}/committees",
+        "committees",
+        window_honored=False,
+    ),
+    "nomination-hearings": CongressListRoute(
+        "nomination-hearings",
+        "nomination/{congress}/{nomination_number}/hearings",
+        "hearings",
+        window_honored=False,
+    ),
     "bill": CongressListRoute(
         "bill", "bill/{congress}/{type}", BILLS_KEY, optional_params=frozenset({"congress", "type"}), sort_honored=True
     ),
@@ -518,6 +537,7 @@ _COMMUNICATION_TYPES_BY_ROUTE: dict[str, frozenset[str]] = {
 # One kwarg name per path-parameter token, and one validator per token,
 # shared by every route so a parameter is checked in exactly one place.
 _KWARG_FOR_PARAM = {
+    "nomination_number": "nomination_number",
     "congress": "congress",
     "chamber": "chamber",
     "code": "committee_code",
@@ -614,7 +634,15 @@ def _bioguide_id_param(value: str | None) -> str:
     return value
 
 
+def _nomination_number_param(value: object) -> str:
+    """Keep the source's nomination partition; do not collapse PN123-4 to PN123."""
+    if not isinstance(value, str) or re.fullmatch(r"[1-9][0-9]*(?:-[1-9][0-9]*)?", value) is None:
+        raise PagedJsonSourceError("nomination_number must be a positive number with an optional positive partition")
+    return value
+
+
 _VALIDATE_PARAM: dict[str, Callable[[object], str]] = {
+    "nomination_number": lambda value: _nomination_number_param(value),
     "congress": _congress_param,
     "code": _committee_code_param,
     "type": _bill_type_param,
@@ -693,6 +721,7 @@ def list_route_url(
     committee_code: str | None = None,
     bill_type: str | None = None,
     number: int | None = None,
+    nomination_number: str | None = None,
     session: int | None = None,
     event_id: int | None = None,
     volume: int | None = None,
@@ -719,6 +748,7 @@ def list_route_url(
     # Built once here, from this function's own explicit 13-parameter signature, and forwarded
     # to _route_path as a single mapping rather than 13 repeated keyword arguments.
     values: dict[str, object] = {
+        "nomination_number": nomination_number,
         "congress": congress,
         "chamber": chamber,
         "code": committee_code,

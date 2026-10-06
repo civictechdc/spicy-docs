@@ -599,9 +599,8 @@ def test_every_table_whose_shaper_takes_a_detail_states_detail_read_last():
         TREATIES,
     )
 
-    for contract in (HOUSE_COMMUNICATIONS, COMMITTEE_MEETINGS, RECORD_ISSUES, TREATIES):
+    for contract in (HOUSE_COMMUNICATIONS, COMMITTEE_MEETINGS, RECORD_ISSUES, TREATIES, NOMINATIONS):
         assert contract.columns[-1] == "detail_read", contract.name
-    assert "detail_read" not in NOMINATIONS.columns  # list route only: there is no detail to read
 
 
 def test_a_record_granule_communication_states_no_detail_was_read():
@@ -609,3 +608,26 @@ def test_a_record_granule_communication_states_no_detail_was_read():
     _, row = _reconstructed()
     assert row["source_route"] == "congressional-record-granule"
     assert row["committees_json"] is not None and row["detail_read"] == "false"
+
+
+def test_meeting_keeps_nomination_and_treaty_objects_without_pairing_or_loss():
+    references = {
+        "nominations": [
+            {"congress": 119, "number": 14, "part": "2", "url": "https://example.test/nomination", "extra": "retained"}
+        ],
+        "treaties": [],
+    }
+    shaped = shape_committee_meeting({"congress": 119}, {"relatedItems": references})
+    assert json.loads(shaped["nomination_references_json"]) == references["nominations"]
+    assert shaped["treaty_references_json"] == "[]"
+    assert shape_committee_meeting({"congress": 119}, None)["nomination_references_json"] is None
+
+
+def test_nomination_reads_require_both_relationship_routes_even_when_empty():
+    listed = {"congress": 119, "citation": "PN14-2"}
+    unread = shape_nomination(listed)
+    assert unread["committees_json"] is None and unread["detail_read"] == "false"
+    detail = {**listed, "committee_records": [], "hearing_records": []}
+    read = shape_nomination(listed, detail)
+    assert read["committees_json"] == read["hearings_json"] == "[]"
+    assert read["detail_read"] == "true"

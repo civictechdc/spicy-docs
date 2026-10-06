@@ -396,6 +396,9 @@ def test_route_table_states_records_keys_and_measured_sort_support():
         "committee-bills": False,
         "bill-actions": False,
         "nomination": False,
+        "nomination-detail": False,
+        "nomination-committees": False,
+        "nomination-hearings": False,
         "hearing": False,
         "hearing-detail": False,
         "amendment-detail": False,
@@ -446,6 +449,9 @@ def test_route_table_states_records_keys_and_measured_sort_support():
         "committee-bills": True,
         "bill-actions": False,
         "nomination": True,
+        "nomination-detail": False,
+        "nomination-committees": False,
+        "nomination-hearings": False,
         "hearing": True,
         "hearing-detail": False,
         "amendment-detail": False,
@@ -495,6 +501,9 @@ def test_route_table_states_records_keys_and_measured_sort_support():
         "committee-bills": False,
         "bill-actions": False,
         "nomination": False,
+        "nomination-detail": True,
+        "nomination-committees": False,
+        "nomination-hearings": False,
         "hearing": False,
         "hearing-detail": True,
         "amendment-detail": True,
@@ -1441,3 +1450,12 @@ def test_known_limit_a_clean_walk_can_hide_a_replacement_made_mid_walk():
         )
     assert result.passes == 1 and len(transport.calls) == 2
     assert sorted(record["number"] for record in result.records) == ["1", "2", "3", "5"], "A in, D missing"
+
+
+@pytest.mark.parametrize("route", ["nomination-detail", "nomination-committees", "nomination-hearings"])
+def test_partitioned_nomination_routes_preserve_the_entire_source_number(route):
+    url = list_route_url(LIST_ROUTES[route], congress=119, nomination_number="1273-8")
+    assert "/nomination/119/1273-8" in url
+    for invalid in ("PN1273-8", "1273/8", "1273-0", "0", "1273-8?key=x"):
+        with pytest.raises(ValueError):
+            list_route_url(LIST_ROUTES[route], congress=119, nomination_number=invalid)

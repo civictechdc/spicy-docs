@@ -918,3 +918,17 @@ routes replace SpicyRegs' `congress_bills.py`, `crs_reports.py`,
 `sam_entities.py`, `usaspending.py` and `fcc_ecfs.py` readers; the
 [Unified Agenda](unified-agenda.md) route replaces `unified_agenda.py`. See
 the merge ledger in the [to-do list](../simplification-todo.md#spicyregs-fetcher-merge).
+
+
+### Nomination relationships
+
+`nomination-detail`, `nomination-committees`, and `nomination-hearings` use the
+complete nomination number, such as `1273-8`, within its Congress. A partition
+never falls back to the unpartitioned nomination. Committee and hearing walks
+retain publisher order and enforce the shared pagination checks. A refused walk
+is unknown, not an empty list.
+
+The nomination table records committee and hearing lists only after both walks
+finish. `detail_read` distinguishes an unread nomination from a complete read
+with empty lists. Committee meetings also retain the complete publisher-listed
+nomination and treaty objects, including their Congress, partition and URL.

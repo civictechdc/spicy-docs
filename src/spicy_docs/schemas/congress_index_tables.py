@@ -182,6 +182,8 @@ COMMITTEE_MEETINGS = table_contract(
             "only in a meeting document is not here. NULL where no detail was read or the detail states no "
             "relatedItems.bills; `[]` where it states an empty one."
         ),
+        "nomination_references_json": "Publisher-listed related nominations, including Congress, number, partition and URL; NULL when not stated or unread, [] only when stated empty.",
+        "treaty_references_json": "Publisher-listed related treaties, including Congress, number, partition and URL; NULL when not stated or unread, [] only when stated empty.",
         "witness_count": (
             "How many witness entries the detail lists, repeats included; not a count of people. NULL where "
             "witnesses_json is NULL."
@@ -335,6 +337,9 @@ NOMINATIONS = table_contract(
         "latest_action_text": "Text of the publisher's latestAction entry.",
         "update_date": "The publisher's updateDate; the merge prefers the larger value.",
         "url": "The publisher's own URL for this nomination.",
+        "committees_json": "Every committee returned by the nomination committees route, in source order; NULL when unread, [] on a complete empty response.",
+        "hearings_json": "Every printed hearing returned by the nomination hearings route, including jacket number and chamber; NULL when unread, [] on a complete empty response.",
+        "detail_read": "Whether this nomination's detail and both relationship lists were read successfully.",
     },
 )
 
@@ -539,6 +544,8 @@ def shape_committee_meeting(listed: Mapping[str, Any], detail: Mapping[str, Any]
     jackets = _listed(detail, "hearingTranscript")
     related = None if detail is None else detail.get("relatedItems")
     bills = _listed(related if isinstance(related, Mapping) else None, "bills")
+    nominations = _listed(related if isinstance(related, Mapping) else None, "nominations")
+    treaties = _listed(related if isinstance(related, Mapping) else None, "treaties")
     witnesses = _listed(detail, "witnesses")
     witness_documents = _listed(detail, "witnessDocuments")
     meeting_documents = _listed(detail, "meetingDocuments")
@@ -572,6 +579,8 @@ def shape_committee_meeting(listed: Mapping[str, Any], detail: Mapping[str, Any]
                 ]
             )
         ),
+        "nomination_references_json": _json_or_null(nominations),
+        "treaty_references_json": _json_or_null(treaties),
         "witness_count": _count(witnesses),
         "witnesses_json": _json_or_null(witnesses),
         "witness_document_count": _count(witness_documents),
@@ -713,10 +722,11 @@ def _is_civilian(kind: object) -> bool | None:
     return from_civilian if from_military in (None, from_civilian) else None
 
 
-def shape_nomination(record: Mapping[str, Any]) -> Row:
-    """One ``nominations`` row from the nomination list route's exact publisher dict."""
+def shape_nomination(record: Mapping[str, Any], detail: Mapping[str, Any] | None = None) -> Row:
+    """One nomination with optional complete, independently walked relationship lists."""
     if not isinstance(record, Mapping):
         raise TableContractError("a nomination record must be a mapping")
+    record = _chain(record, detail)
     latest = _mapping(record.get("latestAction"))
     kind = record.get("nominationType")
     civilian = _mapping(kind).get("isCivilian")
@@ -736,6 +746,9 @@ def shape_nomination(record: Mapping[str, Any]) -> Row:
         "latest_action_text": text(latest.get("text")),
         "update_date": text(record.get("updateDate")),
         "url": text(record.get("url")),
+        "committees_json": _json_or_null(_listed(detail, "committee_records")),
+        "hearings_json": _json_or_null(_listed(detail, "hearing_records")),
+        "detail_read": flag(detail is not None and "committee_records" in detail and "hearing_records" in detail),
     }
 
 
