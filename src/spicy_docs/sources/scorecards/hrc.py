@@ -13,7 +13,6 @@ from collections.abc import Callable, Mapping
 from dataclasses import dataclass, field
 from hashlib import sha256
 from typing import ClassVar
-from uuid import UUID
 
 from spicy_docs.schemas.tables import json_column
 from spicy_docs.sources.scorecards.common import (
@@ -28,6 +27,7 @@ from spicy_docs.sources.scorecards.common import (
     soup,
 )
 from spicy_docs.sources.scorecards.hrc_outcomes import HOUSE_ITEMS, RATING_PERIODS, SENATE_ITEMS, validate_outcome
+from spicy_docs.sources.scorecards.qualified_observations import retain_qualified
 
 parser_version = "hrc-118-qualified-gemini/2"
 INDEX = "https://www.hrc.org/resources/congressional-scorecard"
@@ -152,14 +152,16 @@ def _qualified(body: bytes) -> dict:
 
 def _retain(document: SourceDocument, body: bytes, callback: RetainObservations) -> str:
     try:
-        receipt = callback(document, body, stage="hrc:qualified-observations")
-        value = receipt.get("observation_id")
-        if not isinstance(value, str) or str(UUID(value)) != value or UUID(value).version != 4:
-            raise ValueError
-    except Exception:  # noqa: BLE001 - this private host boundary must not echo arbitrary exception text
-        # Callback errors can contain private source text, paths or credentials.
+        return retain_qualified(
+            document,
+            body,
+            callback,
+            source_sha256=SOURCE_SHA256,
+            observations_sha256=QUALIFIED_SHA256,
+            stage="hrc:qualified-observations",
+        )
+    except ScorecardSourceError:
         raise ScorecardSourceError("HRC qualified observations were not retained privately") from None
-    return value
 
 
 def acquire_scorecard(

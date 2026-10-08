@@ -63,7 +63,13 @@ def edition_for_year(year: int) -> ScorecardEdition:
 def _read(context: ScorecardContext, query: str, stage: str):
     content = json.dumps({"query": query}, separators=(",", ":")).encode()
     document = context.read_request(
-        API, method="POST", content=content, stage="scorecards:cpac:" + stage, hosts=HOSTS, allow_http=True
+        API,
+        method="POST",
+        content=content,
+        stage="scorecards:cpac:" + stage,
+        hosts=HOSTS,
+        allow_http=True,
+        request_headers=REQUEST_HEADERS,
     )
     if (document.response.content_type or "").split(";", 1)[0].strip() != "application/json":
         raise ScorecardSourceError("CPAC GraphQL response is not JSON")

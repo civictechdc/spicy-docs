@@ -23,7 +23,8 @@ def fixture():
 def context(payloads, *, change=None, status=200, media_type="application/json", policy="hash_only"):
     calls, captures, counts = [], [], {}
 
-    def request(url, *, method, content):
+    def request(url, *, method, content, request_headers):
+        assert request_headers == cpac.REQUEST_HEADERS
         query = json.loads(content)["query"]
         kind = (
             "years"
