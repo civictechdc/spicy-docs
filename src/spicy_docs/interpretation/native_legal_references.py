@@ -16,6 +16,7 @@ from __future__ import annotations
 
 import copy
 import itertools
+import json
 import re
 from collections.abc import Callable, Iterable, Mapping, Sequence
 from dataclasses import dataclass
@@ -26,12 +27,15 @@ from spicy_docs.schemas.tables import Row, TableContractError, digest, json_colu
 
 #: The rule an exact native href is typed under, named in each candidate it yields.
 NATIVE_HREF_RULE = "native-legal-exact-href/002"
+LEGISLATIVE_HREF_RULE = "native-legislative-exact-reference/001"
 
 #: The citation kinds a source credit or note is read for.
 TEXT_CITATION_KINDS = ("usc_section", "cfr_section", "public_law", "statutes_at_large", "federal_register_cite")
 
 #: The elements whose href is a legal reference: USLM ``ref``, in the USLM namespace or none, and XHTML ``a``.
 _REFERENCE_TAGS = frozenset({"ref", "{http://xml.house.gov/schemas/uslm/1.0}ref", "{http://www.w3.org/1999/xhtml}a"})
+_GPO_REFERENCE_TAG = "{http://schemas.gpo.gov/xml/uslm}ref"
+_BILL_USC_CITE = re.compile(r"usc/([1-9][0-9]*[aA]?)/([0-9]+[A-Za-z]*)")
 _USC_SECTION_HREF = re.compile(r"/us/usc/t([1-9][0-9]*[aA]?)/s([0-9]+[A-Za-z0-9–—-]*)")
 _STATUTE_HREF = re.compile(r"/us/stat/([1-9][0-9]*[A-Za-z]?)/([1-9][0-9]*)")
 _PUBLIC_LAW_HREF = re.compile(r"/us/pl/([1-9][0-9]*)/([1-9][0-9]*)")
@@ -86,18 +90,31 @@ def interpret_native_reference(row: Mapping[str, str | None]) -> NativeReference
     }
     if row["observation_kind"] == "native_reference":
         href = row["href"] or ""
-        target = _href_target(href) if row["element_tag"] in _REFERENCE_TAGS else None
+        legislative = row["source_family"] in {"bill", "law"}
+        allowed = row["element_tag"] in _REFERENCE_TAGS or (legislative and row["element_tag"] == _GPO_REFERENCE_TAG)
+        target = _href_target(href) if allowed else None
+        rule = LEGISLATIVE_HREF_RULE if legislative else NATIVE_HREF_RULE
+        suffix = "href"
+        if row["source_family"] == "bill" and row["element_tag"] == "external-xref":
+            attributes = json.loads(row["attributes_json"] or "{}")
+            native = attributes.get("parsable-cite", "")
+            # DTD identity and native spelling both matter. Do not turn prose,
+            # ranges, subsection tails or a different legal-doc into a href.
+            match = _BILL_USC_CITE.fullmatch(native) if isinstance(native, str) else None
+            if attributes.get("legal-doc") == "usc" and match:
+                target = ("usc_section", f"{match[1].upper()}-{usc_section_key(match[2])}", "native_bill_usc_cite")
+                href, suffix = native, "parsable-cite"
         if target is None:
             return NativeReferenceReading("unsupported_href", ())
         kind, key, status = target
         candidate = {
             **common,
-            "occurrence_key": f"{common['document_key']}:href",
+            "occurrence_key": f"{common['document_key']}:{suffix}",
             "cite_kind": kind,
             "target_key": key,
             "matched_text": href,
             "target_resolved": True,
-            "derivation_rule": NATIVE_HREF_RULE,
+            "derivation_rule": rule,
         }
         return NativeReferenceReading(status, (candidate,))
     note = row["text"] or ""

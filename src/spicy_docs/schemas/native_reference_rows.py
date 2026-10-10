@@ -82,6 +82,8 @@ class EcfrNoteObservation(TextObservation, Protocol):
 _READ_SHAPES: dict[str, tuple[tuple[str, ...], tuple[str, ...]]] = {
     "ecfr": (("AUTH", "SOURCE"), ("PARAUTH", "SECAUTH")),
     "uscode": (("href", "sourceCredit"), ()),
+    "bill": (("href", "ref", "external-xref"), ("unmarked prose",)),
+    "law": (("href", "ref"), ("sourceCredit", "unmarked prose")),
 }
 
 
@@ -106,7 +108,7 @@ NATIVE_LEGAL_REFERENCE_READS = table_contract(
             "The scope this read replaced, spelled as `native_reference_scope_id` spells it; a complete read "
             "supersedes the scope's earlier read and every observation row it produced."
         ),
-        "source_family": "The scanner family that read the input: `uscode` or `ecfr`.",
+        "source_family": "The scanner family that read the input: `uscode`, `ecfr`, `bill` or `law`.",
         "source_record_key": "The caller's record identity for the input, retained literally.",
         "edition": (
             "The edition or request date the caller's checked capture metadata states, literally; NULL when it "
@@ -122,7 +124,7 @@ NATIVE_LEGAL_REFERENCE_READS = table_contract(
         ),
         "selected_shapes_json": (
             "The source shapes this read selected, as a JSON array: `AUTH` and `SOURCE` for eCFR, `href` and "
-            "`sourceCredit` for the U.S. Code."
+            "`sourceCredit` for the U.S. Code; `href`, `ref` and `external-xref` for bills; `href` and `ref` for laws."
         ),
         "unsupported_shapes_json": (
             "The shapes this read knowingly left out, as a JSON array (`PARAUTH` and `SECAUTH` for eCFR); not a "
@@ -139,7 +141,7 @@ NATIVE_LEGAL_REFERENCE_READS = table_contract(
 NATIVE_LEGAL_REFERENCES = table_contract(
     "native_legal_references",
     grain=(
-        "One scanner observation in one pinned U.S. Code or eCFR XML input: a native href or source credit, or an "
+        "One scanner observation in one pinned U.S. Code, eCFR, bill or law XML input: a native href or source credit, or an "
         "AUTH or SOURCE note, with every target read from it nested rather than multiplied."
     ),
     identity=("scope_id", "input_sha256", "occurrence_index"),
@@ -153,7 +155,7 @@ NATIVE_LEGAL_REFERENCES = table_contract(
             "The input's replacement scope, `native_reference_scope_id` over source_family, source_record_key and "
             "edition; a complete read replaces every row of its scope, and a successful empty read clears it."
         ),
-        "source_family": "The scanner family that read the input: `uscode` or `ecfr`, fixed by the shaper.",
+        "source_family": "The scanner family that read the input: `uscode`, `ecfr`, `bill` or `law`, fixed by the shaper.",
         "source_record_key": "The caller's record identity for the input, retained literally.",
         "edition": (
             "The edition or request date the caller's checked capture metadata states, literally; NULL when it "
@@ -176,7 +178,7 @@ NATIVE_LEGAL_REFERENCES = table_contract(
             "positional XPath and tag."
         ),
         "observation_kind": (
-            "`native_reference` or `source_credit` for a U.S. Code observation, `authority` (AUTH) or `source_note` "
+            "`native_reference` for a bill or law observation, `native_reference` or `source_credit` for a U.S. Code observation, `authority` (AUTH) or `source_note` "
             "(SOURCE) for an eCFR note."
         ),
         "href": (
@@ -198,7 +200,7 @@ NATIVE_LEGAL_REFERENCES = table_contract(
         ),
         "interpretation_status": (
             "How the reading under rule_version read this observation: `native_section_href`, "
-            "`native_statute_href`, `native_public_law_href` or `unsupported_href` for an href, "
+            "`native_statute_href`, `native_public_law_href` or `unsupported_href` for an href, `native_bill_usc_cite` for a qualified bill DTD cite, "
             "`partial_text_findings` or `no_qualified_text_findings` for text; it does not claim exhaustive "
             "extraction."
         ),
@@ -312,6 +314,32 @@ def shape_uscode_reference(
     return _observation_row(
         observation,
         source_family="uscode",
+        observation_kind="native_reference",
+        source_record_key=source_record_key,
+        input_sha256=input_sha256,
+        occurrence_index=occurrence_index,
+        source_locator=source_locator,
+        edition=edition,
+        href=observation.href,
+    )
+
+
+def shape_legislative_reference(
+    observation: UsCodeReferenceObservation,
+    *,
+    source_family: str,
+    source_record_key: str,
+    input_sha256: str,
+    occurrence_index: int,
+    source_locator: str,
+    edition: str | None = None,
+) -> Row:
+    """Keep bill/law native forms literally, without changing existing Code rows."""
+    if source_family not in {"bill", "law"}:
+        raise TableContractError("legislative reference family must be bill or law")
+    return _observation_row(
+        observation,
+        source_family=source_family,
         observation_kind="native_reference",
         source_record_key=source_record_key,
         input_sha256=input_sha256,
@@ -441,6 +469,7 @@ __all__ = [
     "UsCodeReferenceObservation",
     "native_reference_scope_id",
     "shape_ecfr_note",
+    "shape_legislative_reference",
     "shape_native_reference_read",
     "shape_uscode_reference",
     "shape_uscode_source_credit",

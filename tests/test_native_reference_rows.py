@@ -584,3 +584,42 @@ def test_the_read_key_refuses_a_scope_it_cannot_spell(value: str | None, refusal
 def test_both_contracts_are_registered_under_their_published_names() -> None:
     assert TABLE_CONTRACTS["native_legal_references"] is NATIVE_LEGAL_REFERENCES
     assert TABLE_CONTRACTS["native_legal_reference_reads"] is NATIVE_LEGAL_REFERENCE_READS
+
+
+def test_legislative_namespace_and_dtd_reference_typing_preserves_old_families():
+    from spicy_docs.schemas.native_reference_rows import shape_legislative_reference
+    from spicy_docs.sources.congress.native_references import scan_bill_references
+
+    observations = []
+    scan_bill_references(
+        b'<bill xmlns:g="http://schemas.gpo.gov/xml/uslm"><g:ref href="/us/usc/t5/s1"/>'
+        b'<external-xref legal-doc="usc" parsable-cite="usc/10/2802"/></bill>',
+        on_reference=observations.append,
+    )
+    context = {
+        "source_family": "bill",
+        "source_record_key": "BILLS-119hr1ih",
+        "edition": "ih",
+        "input_sha256": "sha256:" + "a" * 64,
+        "source_locator": "synthetic:control",
+    }
+    shaped = [shape_legislative_reference(o, occurrence_index=i, **context) for i, o in enumerate(observations)]
+    assert interpret_native_reference(shaped[0]).candidates[0]["target_key"] == "5-1"
+    assert interpret_native_reference(shaped[1]).candidates[0]["target_key"] == "10-2802"
+    assert interpret_native_reference(shaped[1]).candidates[0]["matched_text"] == "usc/10/2802"
+    assert shaped[1]["href"] is None
+    assert interpret_native_reference({**shaped[0], "source_family": "uscode"}).status == "unsupported_href"
+    for attributes in [
+        {"legal-doc": "usc", "parsable-cite": "usc/10/2802/a"},
+        {"legal-doc": "usc", "parsable-cite": "usc/10/2802-2803"},
+        {"legal-doc": "cfr", "parsable-cite": "usc/10/2802"},
+        {"parsable-cite": "usc/10/2802"},
+    ]:
+        assert (
+            interpret_native_reference({**shaped[1], "attributes_json": json.dumps(attributes)}).status
+            == "unsupported_href"
+        )
+    assert (
+        interpret_native_reference({**shaped[1], "element_tag": "{urn:unknown}external-xref"}).status
+        == "unsupported_href"
+    )
