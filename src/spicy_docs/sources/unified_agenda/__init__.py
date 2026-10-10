@@ -5,10 +5,10 @@ and Deregulatory Actions as one XML file, ``REGINFO_RIN_DATA_{YYYYMM}.xml`` with
 10 (Fall), reachable keyless through ``XMLViewFileAction``. The root ``REGINFO_RIN_DATA`` states a
 ``RUN_DATE`` and the publisher's XSD, and every ``RIN_INFO`` record states its ``RIN`` and the
 ``PUBLICATION_ID`` of the edition it belongs to, so an edition proves itself from every record
-rather than from its file name. Three publisher irregularities are recorded, not repaired: the file
+rather than from its file name. Publisher irregularities remain explicit: the file
 named ``REGINFO_RIN_DATA_2012.xml`` states ``PUBLICATION_ID`` 201210, Spring 2012 (``201204``) was
 never published, and the two 2004 editions each contain one control byte that XML 1.0 forbids, so
-acquisition refuses them; ``projection`` repairs a retained copy in memory and pins the bytes as served.
+acquisition and projection repair only the two exact approved originals in memory, with original/parsed pins.
 """
 
 from __future__ import annotations
@@ -37,6 +37,7 @@ from .records import (
     _limit,
     _read_records,
 )
+from .repair import UnifiedAgendaRepair, prepare_unified_agenda_xml
 
 if TYPE_CHECKING:
     import httpx
@@ -94,6 +95,7 @@ class UnifiedAgendaMetadata:
     schema_location: str | None
     record_count: int
     rins: tuple[str, ...]
+    repair: UnifiedAgendaRepair | None = None
 
 
 class _EditionIdentity:
@@ -144,8 +146,11 @@ def validate_unified_agenda_xml(
     _limit(max_bytes)
     if final_url != unified_agenda_xml_locator(edition):
         raise UnifiedAgendaSourceError("Unified Agenda response URL differs from the requested edition")
+    if not isinstance(body, bytes) or len(body) > max_bytes:
+        raise UnifiedAgendaSourceError("Unified Agenda XML must be bytes within max_bytes")
+    readable, repair = prepare_unified_agenda_xml(body, publication_id=edition.publication_id)
     identity = _EditionIdentity(edition)
-    result = _read_records(body, on_record=identity.prove, max_bytes=max_bytes, identity_only=True)
+    result = _read_records(readable, on_record=identity.prove, max_bytes=MAX_EDITION_BYTES, identity_only=True)
     return UnifiedAgendaMetadata(
         edition.file_stem,
         edition.publication_id,
@@ -153,6 +158,7 @@ def validate_unified_agenda_xml(
         result.root.attributes.get(_SCHEMA_LOCATION),
         result.record_count,
         identity.proved(),
+        repair,
     )
 
 

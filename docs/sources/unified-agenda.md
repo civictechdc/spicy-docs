@@ -67,7 +67,7 @@ copies. Caller-retained records are outside that memory budget.
 Acquiring and then reading metadata scans the retained XML twice through the
 same implementation. Acquisition buffers only identity fields. Raw metadata
 reading captures the selected fields above and applies no repair or
-normalization; the projection below does both.
+normalization. Acquisition and projection share only the exact historical repair below; projection also normalizes its selected fields.
 
 ## Project citations and timetables
 
@@ -95,9 +95,7 @@ agency = [field for field in first.record.fields if field.element.tag == "AGENCY
   publisher's text, zero-day months included.
 - Every `CFR_LIST/CFR`, `LEGAL_AUTHORITY_LIST/LEGAL_AUTHORITY` and
   `TIMETABLE_LIST/TIMETABLE` is read, and nothing else inside those lists.
-- The 2004 editions' one `0x19` byte each is repaired to `U+2019`, in memory
-  and only for those two editions; a second one is refused. `scan.input_sha256`
-  pins the bytes as served, and `scan.repaired_bytes` counts the repairs.
+- The two retained 2004 originals may replace one `0x19` with `U+2019` in memory. Approval requires the full original hash, byte length, edition and byte position recorded in `repair.py`; an excerpt or changed malformed file refuses. `scan.input_sha256` pins original bytes; `scan.repair` records the original/parsed hashes, sizes, RIN, offset and named rule. Acquisition exposes the same receipt as `metadata.repair`. The raw metadata scanner remains strict.
 - A continuation is read only under a legal-authority continuation label. It
   keeps that label and its family, runs to the next `^` paragraph mark or blank
   line, or to another field's label before that, and is never split.
@@ -114,8 +112,8 @@ The rules, their provenance and the counts behind them are in the
   2026-07-03.
 - Three publisher irregularities are recorded: the `2012` file name, the
   unpublished Spring 2012 edition, and one control byte in each 2004 edition
-  that XML 1.0 forbids. Acquisition and the raw reader refuse the 2004 files as
-  malformed; only the projection repairs a retained copy.
+  that XML 1.0 forbids. The raw reader refuses the 2004 files as
+  malformed. Acquisition refuses them unless the exact original is approved; acquisition and projection share that repair.
 - The capture of edition 202510 on 2026-09-14 matched the digest and byte
   length RefSpec had pinned independently.
 

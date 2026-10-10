@@ -63,6 +63,7 @@ docs/sources/gao.md	GAO product pages	doc
 docs/sources/govinfo-bodies.md	GovInfo package bodies and acquisition	doc
 docs/sources/govinfo-metadata.md	Read GovInfo metadata	doc
 docs/sources/govinfo-premis.md	Read GovInfo preservation metadata	doc
+docs/sources/historical-regulations.md	Read retained regulatory history	doc
 docs/sources/inspectors-general-archive.md	Read archived inspector-general report metadata	doc
 docs/sources/legislators.md	Community legislators crosswalk	doc
 docs/sources/listings.md	Walk publisher list pages	doc
@@ -386,6 +387,7 @@ src/spicy_docs/sources/cfr/authority.py	Source AUTH notes and their structural c
 src/spicy_docs/sources/cfr/ecfr.py	Dated eCFR API sources and the separate latest GovInfo bulk title route.	src
 src/spicy_docs/sources/cfr/edition.py	Annual publication facts from GovInfo package MODS, separate from body XML.	src
 src/spicy_docs/sources/cfr/models.py	Explicit CFR source requests and the native facts their XML can establish.	src
+src/spicy_docs/sources/cfr/snapshots.py	Native content occurrences in an explicitly dated eCFR response.	src
 src/spicy_docs/sources/cfr/subject_index.py	Read Archives CFR subject-index markup without assigning terms to parts.	src
 src/spicy_docs/sources/cfr_section_number.py	The printed CFR ``part.section`` number grammar, importable without the CFR source package.	src
 src/spicy_docs/sources/cftc_comments/__init__.py	CFTC public comments on proposed rules, from the Commission's own portal.	src
@@ -458,6 +460,7 @@ src/spicy_docs/sources/federal_register/body_acquisition.py	Acquire Federal Regi
 src/spicy_docs/sources/federal_register/body_sources.py	Derive Federal Register body locators and validate response identity offline.	src
 src/spicy_docs/sources/federal_register/body_text.py	Identify the publisher's text rendition, which may have an HTML pre wrapper.	src
 src/spicy_docs/sources/federal_register/body_xml.py	Validate a publisher XML document without rewriting its bytes.	src
+src/spicy_docs/sources/federal_register/issues.py	Issue-level GovInfo facts, without inferring Federal Register documents.	src
 src/spicy_docs/sources/federal_register/list_of_subjects.py	Read the Federal Register's printed List of Subjects from retained text.	src
 src/spicy_docs/sources/federal_register/native.py	Federal Register source semantics for the source-native release.	src
 src/spicy_docs/sources/federal_register/profile.py	Federal Register acquisition policy and profile; imports no live transport.	src
@@ -661,6 +664,7 @@ src/spicy_docs/sources/supreme_court.py	Supreme Court slip opinions: one term in
 src/spicy_docs/sources/unified_agenda/__init__.py	Unified Agenda editions from reginfo.gov: one XML file per semiannual edition, identity proved per record.	src
 src/spicy_docs/sources/unified_agenda/projection.py	One field-path projection of a Unified Agenda edition: citations, timetable and continued authorities.	src
 src/spicy_docs/sources/unified_agenda/records.py	Bounded source metadata from retained Unified Agenda XML editions.	src
+src/spicy_docs/sources/unified_agenda/repair.py	Exact, original-byte-qualified historical Unified Agenda XML repair.	src
 src/spicy_docs/sources/usaspending.py	USAspending recipients: a keyless POST list whose page metadata names the next page.	src
 src/spicy_docs/sources/uscode/__init__.py	Explicit OLRC U.S. Code sources: release points, annual archives, popular names, Table III and classification tables.	src
 src/spicy_docs/sources/uscode/acquisition.py	Acquire explicit OLRC U.S. Code sources with exact bytes and bounded HTTP evidence.	src
@@ -887,6 +891,7 @@ tests/test_hearing_bill_links.py	The two hearing-to-bill link rules, over the re
 tests/test_hearing_dates_repair.py	Native date conservation and bounded historical package grammar.	test
 tests/test_hearing_detail_and_report_selection.py	Two publisher-record reads a host used to restate: a hearing's meeting event id, and the Senate's expenditure report.	test
 tests/test_hearing_transcripts.py	A hearing transcript row carries what the package's own MODS states: event id, held date, witnesses, committees.	test
+tests/test_historical_regulations.py	Issue identity and native dated-snapshot scopes remain independent.	test
 tests/test_identifier_shapes.py	Catalog identifier shapes, each rule pinned by the case that bought it.	test
 tests/test_image_header.py	Image-header parsing from the leading bytes: format and dimensions.	test
 tests/test_inspectors_general.py	Retained community IG metadata keeps source fields separate from archive paths.	test
@@ -1092,6 +1097,7 @@ tests/test_table_json.py	The shared JSON spelling refuses values JSON cannot rep
 tests/test_unified_agenda.py	Unified Agenda editions prove themselves from every record, not from their file name.	test
 tests/test_unified_agenda_projection.py	The one Unified Agenda field-path projection: RefSpec's rules, on publisher excerpts.	test
 tests/test_unified_agenda_records.py	Literal Unified Agenda fields remain separate from receiver interpretation.	test
+tests/test_unified_agenda_repair.py	Historical repair requires exact approved bytes; other XML stays strict.	test
 tests/test_unitedstates_citation_cases.py	Selected CC0 unitedstates/citation cases, mapped to our occurrence API.	test
 tests/test_uscode.py	OLRC U.S. Code requests and response checks prove native identity and keep publisher spellings.	test
 tests/test_uscode_acquisition.py	OLRC U.S. Code requests preserve exact responses, bounds, and refusal evidence.	test

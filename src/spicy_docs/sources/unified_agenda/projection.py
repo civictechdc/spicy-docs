@@ -16,8 +16,8 @@ Four rules, each measured over all 60 retained editions (241,726 records; receip
   read, and nothing else inside those lists; no edition repeats a list or puts a foreign child in one, so
   this equals RefSpec's first-list reading on every record while losing nothing if one ever does.
 * **The 2004 editions' one ``0x19`` byte each** is the publisher's mangled ``U+2019`` and is repaired in
-  memory for those two editions only. A second one there is refused, as is one in any other edition
-  (by the strict parser), because only one each was measured.
+  memory only for approved full original hashes, sizes and positions. Excerpts, changed malformed
+  originals, a second control byte, or one in another edition refuse.
 * **Legal-authority lists continued in ``ADDITIONAL_INFO``** under a label are read as separate
   continuations: 98 records, all 199510-200510, carry lists that ``LEGAL_AUTHORITY_LIST`` does not
   (1,310 citations by RefSpec's current grammar, as its sealed table holds).
@@ -31,6 +31,7 @@ from collections.abc import Callable, Iterator, Sequence
 from dataclasses import dataclass
 
 from . import UnifiedAgendaEdition, _EditionIdentity
+from . import repair as historical_repair
 from .records import (
     DEFAULT_MAX_BYTES,
     MAX_EDITION_BYTES,
@@ -40,14 +41,9 @@ from .records import (
     _limit,
     _read_records,
 )
+from .repair import UnifiedAgendaRepair, prepare_unified_agenda_xml
 
-#: Editions whose export carries the publisher's mangled ``U+2019`` as a ``0x19`` byte, which XML 1.0 forbids:
-#: exactly one each ("Department\x19s", "bureau\x19s") and none in the other 58 editions. It is not systematic
-#: mojibake -- no ``0x1c``/``0x1d``/``0x14`` companions from curly quotes or dashes appear -- so the repair is
-#: scoped to these two exports and their one byte each, rather than applied to any file that carries the byte.
-MANGLED_APOSTROPHE_EDITIONS = ("200404", "200410")
-_MANGLED_APOSTROPHE = b"\x19"
-_APOSTROPHE = "\u2019".encode()
+MANGLED_APOSTROPHE_EDITIONS = historical_repair.MANGLED_APOSTROPHE_EDITIONS
 
 #: What a continuation's label says it continues. ``legal-authority-cont`` is "LEGAL AUTHORITY CONT:" and its
 #: other case-folded spellings (67 records, 17 RINs, 16 editions, 199510-200304); ``additional-legal-authority``
@@ -144,6 +140,7 @@ class UnifiedAgendaProjectionScan:
     publication_id: str
     record_count: int
     repaired_bytes: int
+    repair: UnifiedAgendaRepair | None = None
 
 
 def project_unified_agenda_edition(
@@ -166,10 +163,8 @@ def project_unified_agenda_edition(
     _limit(max_bytes)
     if not isinstance(body, bytes) or len(body) > max_bytes:
         raise UnifiedAgendaSourceError("Unified Agenda XML must be bytes within max_bytes")
-    repaired_bytes = body.count(_MANGLED_APOSTROPHE) if edition.publication_id in MANGLED_APOSTROPHE_EDITIONS else 0
-    if repaired_bytes > 1:
-        raise UnifiedAgendaSourceError("Unified Agenda 2004 edition carries more than its one measured 0x19 byte")
-    readable = body.replace(_MANGLED_APOSTROPHE, _APOSTROPHE) if repaired_bytes else body
+    readable, repair = prepare_unified_agenda_xml(body, publication_id=edition.publication_id)
+    repaired_bytes = int(repair is not None)
     identity = _EditionIdentity(edition)
 
     def project(record: UnifiedAgendaRecordObservation) -> None:
@@ -179,7 +174,7 @@ def project_unified_agenda_edition(
     scan = _read_records(readable, on_record=project, max_bytes=MAX_EDITION_BYTES)
     identity.proved()
     return UnifiedAgendaProjectionScan(
-        hashlib.sha256(body).hexdigest(), len(body), edition.publication_id, scan.record_count, repaired_bytes
+        hashlib.sha256(body).hexdigest(), len(body), edition.publication_id, scan.record_count, repaired_bytes, repair
     )
 
 

@@ -102,9 +102,17 @@ def test_every_list_is_read_and_only_its_named_items():
     assert [entry.action for entry in row.timetable] == ["NPRM", "Final Rule"]
 
 
-def test_the_2004_control_byte_is_repaired_in_memory_for_its_two_editions_only():
+def test_the_2004_control_byte_is_repaired_in_memory_for_its_exact_approved_bytes(monkeypatch):
     path = FIXTURES / "record-200404-1084-AA00.xml"
     body = path.read_bytes()
+    from spicy_docs.sources.unified_agenda import repair
+
+    # Reduced excerpts require an isolated test-only approval; production accepts full originals only.
+    with pytest.raises(UnifiedAgendaSourceError, match="exact approved original"):
+        project(body, "200404")
+    monkeypatch.setitem(
+        repair._REPAIRS, "200404", (hashlib.sha256(body).hexdigest(), len(body), body.index(b"\x19"), "1084-AA00")
+    )
     assert MANGLED_APOSTROPHE_EDITIONS == ("200404", "200410")
     scan, [row] = project(body, "200404")
     provenance = json.loads((FIXTURES / "records-provenance.json").read_text())
@@ -130,8 +138,13 @@ def test_a_second_control_byte_in_a_2004_edition_is_refused_not_guessed():
         project(body, "200404")
 
 
-def test_the_repair_does_not_count_against_the_served_byte_bound():
+def test_the_repair_does_not_count_against_the_served_byte_bound(monkeypatch):
     body = (FIXTURES / "record-200404-1084-AA00.xml").read_bytes()
+    from spicy_docs.sources.unified_agenda import repair
+
+    monkeypatch.setitem(
+        repair._REPAIRS, "200404", (hashlib.sha256(body).hexdigest(), len(body), body.index(b"\x19"), "1084-AA00")
+    )
     assert project(body, "200404", max_bytes=len(body))[0].repaired_bytes == 1
     with pytest.raises(UnifiedAgendaSourceError, match="max_bytes"):
         project(body, "200404", max_bytes=len(body) - 1)
