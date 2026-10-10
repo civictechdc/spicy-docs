@@ -183,6 +183,7 @@ docs/sources/scorecards/few.md	Federally Employed Women session PDFs	doc
 docs/sources/scorecards/wilberforce.md	21Wilberforce congressional scorecards	doc
 docs/sources/sec-comments.md	Capture SEC rulemaking comments	doc
 docs/sources/senate-secretary-report.md	Report of the Secretary of the Senate	doc
+docs/sources/source-catalog.md	Replay publisher catalog metadata	doc
 docs/sources/supreme-court.md	Capture Supreme Court slip opinions	doc
 docs/sources/unified-agenda.md	Capture a Unified Agenda edition	doc
 docs/sources/uscode-classification.md	Capture the OLRC classification tables	doc
@@ -213,6 +214,7 @@ src/spicy_docs/cli/arguments.py	Argument syntax for the source-native operator c
 src/spicy_docs/cli/campaign.py	Publish docket and document releases per agency with bounded resume checks.	src
 src/spicy_docs/cli/fec.py	Raw FEC acquisition, deliberately separate from sealed release publication.	src
 src/spicy_docs/cli/list_pages.py	Walk any registered publisher JSON list page by page, retaining every page's exact bytes.	src
+src/spicy_docs/cli/source_catalog.py	Explicit metadata replay and refresh; no automatic source crawl.	src
 src/spicy_docs/cli/source_native.py	Publish, verify, or inspect source-native releases and public Parquet tables.	src
 src/spicy_docs/cli/sources.py	One registration per source: scope, acquisition, profile, and optional table.	src
 src/spicy_docs/extraction/__init__.py	Optional PDF/image extraction; importing this API loads no model or renderer.	src
@@ -653,6 +655,7 @@ src/spicy_docs/sources/sec_comments/acquisition.py	Keyless, paced capture of SEC
 src/spicy_docs/sources/sec_comments/join.py	The SEC comments join: rulemakings, retained regulations.gov SEC documents, and SEC comment files.	src
 src/spicy_docs/sources/sec_comments/pages.py	SEC rulemaking and comment-listing pages as sec.gov states them, read in one linear pass.	src
 src/spicy_docs/sources/sec_comments/reader.py	SEC rule pages discover listings, which state the files captured with their evidence.	src
+src/spicy_docs/sources/source_catalog.py	Replay bounded publisher metadata as facts, without selecting data or routes.	src
 src/spicy_docs/sources/source_domains.py	Compare published column values with pinned publisher documentation.	src
 src/spicy_docs/sources/supreme_court.py	Supreme Court slip opinions: one term index, then the exact PDFs that index names.	src
 src/spicy_docs/sources/unified_agenda/__init__.py	Unified Agenda editions from reginfo.gov: one XML file per semiannual edition, identity proved per record.	src
@@ -1068,6 +1071,7 @@ tests/test_senate_expenditures.py	The Secretary of the Senate's ruled tables, re
 tests/test_senate_payment_candidates.py	Native B-grid candidates and synthetic fail-closed mutations, not corpus qualification.	test
 tests/test_senate_payment_review.py	Native positional truth set; successful comparison is not payment publication.	test
 tests/test_source_acquirer.py	Shared request budgets and pacing include source-owned external transports.	test
+tests/test_source_catalog.py	Discovery reports publisher facts and defects without promoting their scope.	test
 tests/test_source_coverage.py	Coverage facts stay bound to requested selectors and admitted source policies.	test
 tests/test_source_domain_drift.py	The documented-versus-observed enumeration gate.	test
 tests/test_source_helpers.py	The shared checks every document route calls: the final URL and the PDF bytes.	test
