@@ -70,3 +70,28 @@ capture alongside parsed facts so the caller can retain it. Neither command
 changes the source registry or runs a pipeline. Parsing errors give exit code 1
 and remain in the output. Credentials are scrubbed from normalized fields;
 exact source captures belong in private evidence storage.
+
+`govinfo_granule_metadata(page, namespace=..., package_id=...)` converts one
+retained `JsonPage` from `GovInfoDiscoveryReader.granules` into the same discovery
+format without transport or traversal. Use the namespace
+`govinfo:package-granules:<package_id>`. The converter checks the selected
+package URLs, successful JSON GET capture, exact body/page correspondence,
+count, continuation and native identifiers. The caller still pins the retained
+capture externally. No new generic parser kind or CLI command is added.
+
+Collection, route, item and capture-version identities follow the retained
+GovInfo granule adapter's native identity rules. Unknown fields and literal
+advertised links remain metadata; no linked body is fetched. Integral decimal
+numbers keep their exact numeric meaning as integers in discovery JSON. The
+converter bounds expanded integral digits before conversion using Python's
+default integer serialization limit. It explicitly refuses fractional numbers before admitting items because
+this output path has no lossless fractional-number encoder. Exact original
+bytes remain retained by the caller; no silent rounding or numeric-to-string
+conversion occurs.
+
+Even a terminal or empty page remains `observed-page` with
+`enumeration_complete`, `inventory_stable` and `removal_eligible` false. A
+separately pinned traversal proof supplies any selected-walk evidence. This
+converter establishes no annual XML, historical equality, publisher stability,
+source absence or baseline retirement. Existing retained snapshots are not
+rewritten; selecting new converter output remains a separate caller decision.

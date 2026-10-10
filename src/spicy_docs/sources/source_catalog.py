@@ -9,15 +9,19 @@ from __future__ import annotations
 
 import hashlib
 import json
+import sys
 from dataclasses import asdict
+from decimal import Decimal
 from typing import Any
 from urllib.parse import urlsplit
 from xml.etree.ElementTree import tostring
 
 from spicy_docs.reading.json_input import load_bounded_json
+from spicy_docs.reading.paged_json import JsonPage, query_value
 from spicy_docs.reading.s3_listing import parse_s3_listing
 from spicy_docs.reading.xml import parse_xml
 from spicy_docs.sources.courtlistener.listing import BulkObject, parse_listing_page
+from spicy_docs.sources.govinfo.discovery import GOVINFO, GRANULES_KEY, package_granules_url, validate_identified_page
 from spicy_docs.transport.credentials import scrub_record
 
 MAX_METADATA_BYTES = 8 * 1024**2
@@ -28,6 +32,153 @@ def stable_id(namespace: str, kind: str, native_id: str) -> str:
     """Unambiguous source-scoped identity; capture versions have separate IDs."""
     value = f"{namespace}\0{kind}\0{native_id}".encode()
     return f"{kind}:{hashlib.sha256(value).hexdigest()}"
+
+
+def govinfo_granule_metadata(
+    page: JsonPage, *, namespace: str, package_id: str, secrets: tuple[str, ...] = ()
+) -> dict[str, Any]:
+    """Convert one retained GovInfo granule page without transport or traversal.
+
+    Refuse forged page fields and fractional numbers rather than rounding raw
+    metadata. Integral Decimal values retain their numeric meaning as integers.
+    Capture bytes remain the authority; external selection pins belong to callers.
+    """
+    capture = page.capture
+    expected_path = urlsplit(package_granules_url(package_id)).path
+    if namespace != f"govinfo:package-granules:{package_id}" or page.records_key != GRANULES_KEY:
+        raise ValueError("granule page must identify the selected package and native records key")
+
+    def selected_url(url: str) -> str:
+        normalized = GOVINFO.check_url(url)
+        parts = urlsplit(url)
+        if parts.netloc != GOVINFO.host or parts.path != expected_path or parts.fragment:
+            raise ValueError("granule URL differs from the selected package route")
+        if scrub_record(url, *secrets) != url:
+            raise ValueError("granule URL must not carry credentials")
+        return normalized
+
+    requested = selected_url(capture.requested_url)
+    page_size = query_value(requested, "pageSize")
+    offset_mark = query_value(requested, "offsetMark")
+    if page_size is None or not page_size.isdigit() or not offset_mark:
+        raise ValueError("granule request must state pageSize and offsetMark")
+    package_granules_url(package_id, page_size=int(page_size))
+    if selected_url(capture.resolved_url) != requested:
+        raise ValueError("resolved granule URL differs from the selected request")
+    media = (capture.content_type or "").split(";", 1)[0].strip().lower()
+    if (
+        capture.status_code != 200
+        or capture.method != "GET"
+        or capture.request_body is not None
+        or page.request_body is not None
+        or page.next_body is not None
+        or capture.content_encoding != "identity"
+        or media not in GOVINFO.media_types
+        or not capture.observed_at
+    ):
+        raise ValueError("granule conversion requires a successful retained JSON GET capture")
+    digest = "sha256:" + hashlib.sha256(capture.body).hexdigest()
+    if capture.sha256 != digest:
+        raise ValueError("granule capture digest differs from its bytes")
+    data = load_bounded_json(
+        capture.body,
+        source="GovInfo granule metadata",
+        error_type=ValueError,
+        number_policy="decimal",
+        max_bytes=MAX_METADATA_BYTES,
+    )
+    if not isinstance(data, dict):
+        raise ValueError("granule metadata root must be an object")  # noqa: TRY004 - defective source JSON
+    rows, count = data.get(GRANULES_KEY), data.get("count")
+    if not isinstance(rows, list) or not all(isinstance(row, dict) for row in rows):
+        raise ValueError("granule metadata must state a granules object array")
+    if isinstance(count, bool) or not isinstance(count, int) or count < 0:
+        raise ValueError("granule metadata must state a nonnegative integer count")
+    if count < len(rows):
+        raise ValueError("granule response contains more rows than its declared count")
+    if (
+        isinstance(page.declared_count, bool)
+        or not isinstance(page.declared_count, int)
+        or count != page.declared_count
+        or tuple(rows) != page.records
+    ):
+        raise ValueError("granule page rows or count differ from the retained response")
+    next_url = data.get("nextPage")
+    if next_url is not None:
+        if not isinstance(next_url, str) or not next_url:
+            raise ValueError("granule continuation is invalid")
+        next_url = selected_url(next_url)
+        if next_url == requested:
+            raise ValueError("granule response repeats its continuation")
+    if next_url != page.next_url:
+        raise ValueError("granule continuation differs from the retained response")
+    validate_identified_page(page, "granuleId", set())
+
+    def integer_number(value: Any) -> int:
+        if not isinstance(value, Decimal):
+            raise TypeError("metadata contains an unsupported JSON value")
+        # A short exponent can encode an enormous integer. Bound its expanded
+        # digits before conversion using Python's default JSON integer limit.
+        if value.adjusted() >= sys.int_info.default_max_str_digits:
+            raise ValueError("granule integer expansion exceeds the serialization digit bound")
+        if value != value.to_integral_value():
+            raise ValueError("fractional granule metadata requires lossless serialization; page refused")
+        return int(value)
+
+    # Ordinary discovery JSON has no exact fractional-number encoder. Refuse
+    # before admitting items; integral decimal spellings retain numeric meaning.
+    data = json.loads(json.dumps(data, default=integer_number))
+    rows = data[GRANULES_KEY]
+    cid = stable_id(namespace, "collection", package_id)
+    rid = stable_id(namespace, "route", capture.requested_url)
+    oid = stable_id(namespace, "observation", f"{capture.requested_url}\0{digest}\0{capture.observed_at}")
+    out = {
+        "format": "spicy-source-discovery",
+        "version": 1,
+        "collections": [{"id": cid, "namespace": namespace, "native_id": package_id, "observation_ids": [oid]}],
+        "routes": [{"id": rid, "collection_id": cid, "access_url": capture.requested_url, "delivery_method": "api"}],
+        "observations": [
+            {
+                "id": oid,
+                "capture_url": capture.requested_url,
+                "observed_at": capture.observed_at,
+                "sha256": digest,
+                "bytes": len(capture.body),
+                "content_type": capture.content_type,
+                "scope": {
+                    "package_id": package_id,
+                    "selected_url": capture.requested_url,
+                    "page_size": int(page_size),
+                    "offset_mark": offset_mark,
+                },
+                "metadata_kind": "govinfo-package-granules",
+                "status": "observed-page",
+                "enumeration_complete": False,
+                "inventory_stable": False,
+                "removal_eligible": False,
+                "collection_ids": [cid],
+                "raw": data,
+            }
+        ],
+        "items": [
+            {
+                "id": stable_id(namespace, "item", f"{rid}\0{row['granuleId']}"),
+                "collection_id": cid,
+                "route_id": rid,
+                "native_id": row["granuleId"],
+                "name": row.get("title", row["granuleId"]),
+                "access_url": row.get("granuleLink"),
+                "status": "advertised",
+                "raw": row,
+                "observation_id": oid,
+                "version_id": stable_id(namespace, "item-version", f"{row['granuleId']}\0{digest}"),
+            }
+            for row in rows
+        ],
+        "periods": [],
+        "errors": [],
+    }
+    return scrub_record(out, *secrets)
 
 
 def parse_metadata(

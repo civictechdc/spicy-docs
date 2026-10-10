@@ -201,3 +201,26 @@ def test_a_walk_refuses_a_page_that_omits_its_count(field, fixture):
     del first["count"]
     yielded, error = walk(field, first)
     assert yielded == [] and "omitted its count" in str(error)
+
+
+def test_shared_native_validator_keeps_walk_seen_set():
+    from dataclasses import replace
+
+    from spicy_docs.reading.paged_json import JsonPage
+    from spicy_docs.sources.govinfo.discovery import validate_identified_page
+    from spicy_docs.transport.captured import CapturedBodyResponse
+
+    capture = CapturedBodyResponse(
+        "https://api.govinfo.gov/example",
+        "https://api.govinfo.gov/example",
+        200,
+        "application/json",
+        "2026-10-10T00:00:00Z",
+        b"{}",
+    )
+    page = JsonPage(0, "granules", capture, ({"granuleId": "x"},), 2, None)
+    seen = set()
+    validate_identified_page(page, "granuleId", seen)
+    assert seen == {"x"}
+    with pytest.raises(PagedJsonSourceError, match="walk repeats granuleId x"):
+        validate_identified_page(replace(page, page_index=1), "granuleId", seen)

@@ -213,3 +213,176 @@ def test_refresh_failure_retains_receipt_and_refused_bytes(tmp_path, monkeypatch
     assert receipt["status"] == "acquisition-failed"
     assert receipt["refusal"]["bytes"] == len(b"failed")
     assert not (tmp_path / "capture").exists()
+
+
+def granule_page(value=None, *, body=None, **capture_changes):
+    from spicy_docs.reading.json_input import load_bounded_json
+    from spicy_docs.reading.paged_json import JsonPage
+    from spicy_docs.transport.captured import CapturedBodyResponse
+
+    url = "https://api.govinfo.gov/packages/CFR-2025-title1-vol1/granules?offsetMark=*&pageSize=1000"
+    value = (
+        value
+        if value is not None
+        else {
+            "count": 2,
+            "nextPage": None,
+            "granules": [{"granuleId": "native", "title": "Title", "unknown": {"nested": [True, 5]}}],
+        }
+    )
+    body = body if body is not None else json.dumps(value).encode()
+    parsed = load_bounded_json(body, source="synthetic", error_type=ValueError, number_policy="decimal", max_bytes=8192)
+    capture = CapturedBodyResponse(
+        **{
+            "requested_url": url,
+            "resolved_url": url,
+            "status_code": 200,
+            "content_type": "application/json",
+            "observed_at": "2026-10-10T22:00:00Z",
+            "body": body,
+            **capture_changes,
+        }
+    )
+    return JsonPage(
+        0, "granules", capture, tuple(parsed.get("granules", [])), parsed.get("count"), parsed.get("nextPage")
+    )
+
+
+def convert_granules(page, **options):
+    from spicy_docs.sources.source_catalog import govinfo_granule_metadata
+
+    return govinfo_granule_metadata(
+        page, namespace="govinfo:package-granules:CFR-2025-title1-vol1", package_id="CFR-2025-title1-vol1", **options
+    )
+
+
+def test_granule_converter_preserves_native_fields_and_C_identity_recipe():
+    from spicy_docs.sources.source_catalog import stable_id
+
+    page = granule_page()
+    out = convert_granules(page)
+    namespace = "govinfo:package-granules:CFR-2025-title1-vol1"
+    cid = stable_id(namespace, "collection", "CFR-2025-title1-vol1")
+    rid = stable_id(namespace, "route", page.capture.requested_url)
+    obs = out["observations"][0]
+    assert out["collections"][0]["id"] == cid
+    assert out["routes"][0]["id"] == rid
+    assert out["items"][0]["id"] == stable_id(namespace, "item", rid + "\0native")
+    assert out["items"][0]["version_id"] == stable_id(namespace, "item-version", "native\0" + page.sha256)
+    assert obs["id"] == stable_id(
+        namespace, "observation", page.capture.requested_url + "\0" + page.sha256 + "\0" + page.capture.observed_at
+    )
+    assert out["items"][0]["raw"] == page.records[0]
+    assert obs["scope"]["page_size"] == 1000
+    assert obs["scope"]["offset_mark"] == "*"
+    assert obs["status"] == "observed-page"
+    assert all(obs[name] is False for name in ["enumeration_complete", "inventory_stable", "removal_eligible"])
+    assert out["periods"] == []
+    json.dumps(out)  # Output is ordinary discovery JSON, without Decimal loss.
+
+
+@pytest.mark.parametrize(
+    "value",
+    [
+        {"count": True, "granules": []},
+        {"count": -1, "granules": []},
+        {"granules": []},
+        {"count": 0, "granules": {}},
+        {"count": 1, "granules": [{"granuleId": " padded"}]},
+        {"count": 1, "granules": [{}]},
+        {"count": 2, "granules": [{"granuleId": "same"}, {"granuleId": "same"}]},
+        {"count": 0, "granules": [], "nextPage": False},
+        {
+            "count": 0,
+            "granules": [],
+            "nextPage": "https://api.govinfo.gov/packages/OTHER/granules?offsetMark=x&pageSize=1000",
+        },
+    ],
+)
+def test_granule_converter_refuses_native_defects(value):
+    with pytest.raises(ValueError):
+        convert_granules(granule_page(value))
+
+
+@pytest.mark.parametrize(
+    "changes",
+    [
+        {"status_code": 502},
+        {"content_type": "text/html"},
+        {"method": "POST"},
+        {"request_body": b"{}"},
+        {"content_encoding": "gzip"},
+        {"observed_at": ""},
+        {"resolved_url": "https://api.govinfo.gov/packages/OTHER/granules?offsetMark=*&pageSize=1000"},
+        {"requested_url": "https://api.govinfo.gov/packages/CFR-2025-title1-vol1/granules?api_key=secret"},
+        {"requested_url": "https://user:pass@api.govinfo.gov/packages/CFR-2025-title1-vol1/granules"},
+    ],
+)
+def test_granule_converter_refuses_capture_defects(changes):
+    with pytest.raises(ValueError):
+        convert_granules(granule_page(**changes))
+
+
+@pytest.mark.parametrize(
+    "changes",
+    [
+        {"records_key": "packages"},
+        {"records": ()},
+        {"declared_count": 3},
+        {"declared_count": 2.0},
+        {"next_url": "https://api.govinfo.gov/packages/CFR-2025-title1-vol1/granules?offsetMark=x&pageSize=1000"},
+        {"request_body": {}},
+        {"next_body": {}},
+    ],
+)
+def test_granule_converter_refuses_forged_page(changes):
+    from dataclasses import replace
+
+    with pytest.raises(ValueError):
+        convert_granules(replace(granule_page(), **changes))
+
+
+def test_granule_converter_refuses_digest_mismatch():
+    page = granule_page()
+    object.__setattr__(page.capture, "_digest", "sha256:" + "0" * 64)
+    with pytest.raises(ValueError, match="digest"):
+        convert_granules(page)
+
+
+def test_granule_converter_keeps_continuation_separate_from_population():
+    next_url = "https://api.govinfo.gov/packages/CFR-2025-title1-vol1/granules?offsetMark=next&pageSize=1000"
+    out = convert_granules(granule_page({"count": 10, "granules": [], "nextPage": next_url}))
+    assert out["items"] == [] and out["observations"][0]["status"] == "observed-page"
+    assert out["observations"][0]["enumeration_complete"] is False
+    page = granule_page(requested_url=next_url, resolved_url=next_url)
+    assert convert_granules(page)["observations"][0]["scope"]["offset_mark"] == "next"
+    with pytest.raises(ValueError, match="repeats"):
+        convert_granules(
+            granule_page(
+                {"count": 0, "granules": [], "nextPage": page.capture.requested_url},
+                requested_url=next_url,
+                resolved_url=next_url,
+            )
+        )
+
+
+def test_granule_converter_refuses_fractional_unknown_fields_and_preserves_integral_numbers():
+    fractional = granule_page(body=b'{"count":1,"granules":[{"granuleId":"x","unknown":0.1234567890123456789}]}')
+    with pytest.raises(ValueError, match="fractional"):
+        convert_granules(fractional)
+    integral = granule_page(body=b'{"count":1,"granules":[{"granuleId":"x","unknown":12345678901234567890.0}]}')
+    out = convert_granules(integral)
+    assert json.loads(json.dumps(out))["items"][0]["raw"]["unknown"] == 12345678901234567890
+
+
+def test_granule_converter_refuses_compact_unbounded_integer_expansion():
+    page = granule_page(body=b'{"count":1,"granules":[{"granuleId":"x","unknown":1e1000000000}]}')
+    with pytest.raises(ValueError, match="expansion"):
+        convert_granules(page)
+
+
+def test_granule_converter_scrubs_normalized_strings_without_changing_capture_pin():
+    page = granule_page({"count": 1, "granules": [{"granuleId": "x", "unknown": "secret-value"}]})
+    out = convert_granules(page, secrets=("secret-value",))
+    assert "secret-value" not in json.dumps(out)
+    assert out["observations"][0]["sha256"] == page.sha256

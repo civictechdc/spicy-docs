@@ -133,6 +133,19 @@ def package_granules_url(package_id: str, *, page_size: int = 100) -> str:
     return f"{API}/packages/{package_id}/granules?{urlencode(query, safe='*')}"
 
 
+def validate_identified_page(page: JsonPage, field: str, seen: set[str]) -> None:
+    """Apply the walk's native identifier rules to one page and its shared seen-set."""
+    if page.declared_count is None:
+        raise PagedJsonSourceError(f"{page.records_key} page omitted its count")
+    for record in page.records:
+        value = record.get(field)
+        if not isinstance(value, str) or not value.strip() or value != value.strip():
+            raise PagedJsonSourceError(f"list row requires a nonempty, unpadded {field}")
+        if value in seen:
+            raise PagedJsonSourceError(f"walk repeats {field} {value}")
+        seen.add(value)
+
+
 class GovInfoDiscoveryReader(PagedJsonReader):
     """Published, collection and granule lists; every page is one bounded, evidenced request."""
 
@@ -160,15 +173,10 @@ class GovInfoDiscoveryReader(PagedJsonReader):
         observed = 0
         for page in pages:
             observed += len(page.records)
-            if page.declared_count is None:
-                raise self._refuse(page, observed, f"{page.records_key} page omitted its count")
-            for record in page.records:
-                value = record.get(field)
-                if not isinstance(value, str) or not value.strip() or value != value.strip():
-                    raise self._refuse(page, observed, f"list row requires a nonempty, unpadded {field}")
-                if value in seen:
-                    raise self._refuse(page, observed, f"walk repeats {field} {value}")
-                seen.add(value)
+            try:
+                validate_identified_page(page, field, seen)
+            except PagedJsonSourceError as error:
+                raise self._refuse(page, observed, str(error)) from None
             yield page
 
     def _refuse(self, page: JsonPage, observed: int, message: str) -> PagedJsonSourceError:
