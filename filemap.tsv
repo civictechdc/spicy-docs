@@ -57,6 +57,7 @@ docs/sources/federal-register-reference.md	Federal Register reference data	doc
 docs/sources/federal-register-topics.md		doc
 docs/sources/federal-register.md	Federal Register acquisition	doc
 docs/sources/ferc.md	FERC eLibrary: comments and docket documents from FERC's own systems	doc
+docs/sources/fr-historical-documents.md	Historical Federal Register document regions	doc
 docs/sources/gao-files.md	GAO report files	doc
 docs/sources/gao-recommendations.md	GAO open recommendations	doc
 docs/sources/gao.md	GAO product pages	doc
@@ -72,6 +73,7 @@ docs/sources/public-comments.md	Captured public comments	doc
 docs/sources/raw-readers.md	Raw readers and projections	doc
 docs/sources/regulations-gov-api.md	Regulations.gov through the official API	doc
 docs/sources/regulations-gov.md	Regulations.gov through Mirrulations	doc
+docs/sources/resumable-acquisition.md	Resume caller-selected acquisition	doc
 docs/sources/scorecards-aauw.md	AAUW Action Fund	doc
 docs/sources/scorecards-acec.md	ACEC congressional scorecards	doc
 docs/sources/scorecards-aclu.md	ACLU congressional scorecards	doc
@@ -189,6 +191,7 @@ docs/sources/supreme-court.md	Capture Supreme Court slip opinions	doc
 docs/sources/unified-agenda.md	Capture a Unified Agenda edition	doc
 docs/sources/uscode-classification.md	Capture the OLRC classification tables	doc
 docs/sources/uscode-references.md	Read U.S. Code references and source credits	doc
+docs/sources/uscode-section-bodies.md	Read retained U.S. Code section content	doc
 docs/sources/uscode-structure.md	Read retained U.S. Code structure	doc
 docs/sources/uscode.md	Capture the U.S. Code from its publisher	doc
 docs/sources/usitc-edis.md	USITC EDIS: investigation dockets, documents and attachments from EDIS's own web service	doc
@@ -410,6 +413,7 @@ src/spicy_docs/sources/congress/crs_files.py	CRS report files on congress.gov: k
 src/spicy_docs/sources/congress/crs_summaries.py	Fetch CRS metadata and summaries from Congress.gov v3 using Parquet report ids.	src
 src/spicy_docs/sources/congress/house_committee_repository.py	One House committee meeting as docs.house.gov states it: the agenda, typed.	src
 src/spicy_docs/sources/congress/listing.py	Explicit Congress.gov v3 list operations, page by page with exact evidence.	src
+src/spicy_docs/sources/congress/native_references.py	Literal references in retained bill XML, with bounded positional ancestry.	src
 src/spicy_docs/sources/congress/press_releases.py	Appropriations committee press releases: two keyless RSS 2.0 feeds, one per chamber.	src
 src/spicy_docs/sources/congress/record_communications.py	Read the House executive communications one Congressional Record issue printed.	src
 src/spicy_docs/sources/congress/record_speeches.py	Read one Congressional Record granule's speech turns with the @unitedstates parser, offline.	src
@@ -460,6 +464,7 @@ src/spicy_docs/sources/federal_register/body_acquisition.py	Acquire Federal Regi
 src/spicy_docs/sources/federal_register/body_sources.py	Derive Federal Register body locators and validate response identity offline.	src
 src/spicy_docs/sources/federal_register/body_text.py	Identify the publisher's text rendition, which may have an HTML pre wrapper.	src
 src/spicy_docs/sources/federal_register/body_xml.py	Validate a publisher XML document without rewriting its bytes.	src
+src/spicy_docs/sources/federal_register/historical_documents.py	Read explicitly selected historical issue PDF regions with page evidence.	src
 src/spicy_docs/sources/federal_register/issues.py	Issue-level GovInfo facts, without inferring Federal Register documents.	src
 src/spicy_docs/sources/federal_register/list_of_subjects.py	Read the Federal Register's printed List of Subjects from retained text.	src
 src/spicy_docs/sources/federal_register/native.py	Federal Register source semantics for the source-native release.	src
@@ -497,6 +502,7 @@ src/spicy_docs/sources/govinfo/discovery.py	Bounded GovInfo JSON discovery: what
 src/spicy_docs/sources/govinfo/error_page.py	The one GovInfo error page and its two independent witnesses.	src
 src/spicy_docs/sources/govinfo/law_text.py	Read native sections from retained, identity-validated public/private-law USLM.	src
 src/spicy_docs/sources/govinfo/mods.py	Map MODS records without narrowing the publisher's vocabulary or date syntax.	src
+src/spicy_docs/sources/govinfo/native_references.py	Literal law USLM references through the maintained bounded XML scanner.	src
 src/spicy_docs/sources/govinfo/premis.py	Literal GovInfo PREMIS 2 preservation metadata, including files without fixity.	src
 src/spicy_docs/sources/govinfo/senate_expenditure_reports.py	Which GovInfo CDOC package is the Secretary of the Senate's semiannual expenditure report.	src
 src/spicy_docs/sources/govinfo/uslm.py	Explicit GovInfo USLM sources: public and private laws (PLAW) and statute compilations (COMPS).	src
@@ -674,6 +680,7 @@ src/spicy_docs/sources/uscode/classification.py	OLRC per-Congress classification
 src/spicy_docs/sources/uscode/core.py	Shared U.S. Code facts: constants, budget rules, selections, locators and the helpers every family checks with.	src
 src/spicy_docs/sources/uscode/popular_names.py	The Popular Name Tool page: one record per stated fact, defects named rather than dropped.	src
 src/spicy_docs/sources/uscode/references.py	Literal U.S. Code references and source credits, without citation interpretation.	src
+src/spicy_docs/sources/uscode/section_bodies.py	Literal section content from retained annual XHTML and USLM members.	src
 src/spicy_docs/sources/uscode/structure.py	Literal U.S. Code structure observations from retained OLRC XML.	src
 src/spicy_docs/sources/uscode/table3.py	Table III: one act's page, and the bulk member that holds the whole table.	src
 src/spicy_docs/sources/uscode/titles.py	Release-point title USLM: native identity proven against the request.	src
@@ -698,6 +705,7 @@ src/spicy_docs/transport/credentials.py	Credential-file reading and scrubbing sh
 src/spicy_docs/transport/download.py	Bounded HTTP capture and streamed assets over the shared Rulespec writer.	src
 src/spicy_docs/transport/http.py	HTTPX acquisition and retry rules, loaded only for HTTP-backed operations.	src
 src/spicy_docs/transport/provider_api.py	Rules shared by the credentialed acquisition-provider clients (Zyte, Firecrawl).	src
+src/spicy_docs/transport/resume.py	Durable caller-owned byte and traversal checkpoints; no source selection.	src
 src/spicy_docs/transport/retry.py	Bounded HTTP retry timing shared by acquisition commands and tools.	src
 src/spicy_docs/transport/source_acquirer.py	Shared shape for explicit source acquirers: budget checks, client lifecycle, capture then validate.	src
 src/spicy_docs/transport/zyte.py	Route one bounded capture through Zyte as an injectable ``httpx`` transport.	src
@@ -789,6 +797,7 @@ tests/test_congress_bulk_status.py	One BILLSTATUS folder zip: every member prove
 tests/test_congress_candidate_votes.py	Candidate-choice election totals stay distinct from ordinary position totals.	test
 tests/test_congress_index_tables.py	The Congress.gov index tables' own rules, and the data-map edges re-run on the captured records.	test
 tests/test_congress_listing.py	Congress.gov list routes name explicit queries and walk exact pages to the publisher's end.	test
+tests/test_congress_native_references.py	Bill DTD and USLM references retain native forms and bounded failures.	test
 tests/test_congress_press_releases.py	Appropriations committee press releases: two RSS 2.0 feeds, read whole, with a content identity proof.	test
 tests/test_congress_vote_day.py	The vote day: each chamber's printed vote date read as an ISO day, and the ``roll_call_votes.vote_day`` it fills.	test
 tests/test_congress_vote_documents.py	Senate en-bloc votes preserve the complete ordered document list.	test
@@ -858,6 +867,7 @@ tests/test_fetch_crs_summaries.py	Fixture coverage for ``src/spicy_docs/sources/
 tests/test_firecrawl.py	The shared Firecrawl adapter bounds bytes, captures provider provenance, and never surfaces its key.	test
 tests/test_fr_discarded_distinctness.py	Check discarded-observation analysis with synthetic Federal Register releases.	test
 tests/test_fr_doc_number_normalization.py	Cross-parity between the two public Federal Register document-number normalizers.	test
+tests/test_fr_historical_documents.py		test
 tests/test_gao_decision_pages.py	A GAO decision page's caption gives the decision's whole B-number list and the day GAO decided it.	test
 tests/test_gao_decisions.py	GAO's outcome for a decision, read from its listing sentence through the closed table (round 5, DRY X1).	test
 tests/test_gao_files.py	GAO report files are selected by product ID and proved by their own bytes.	test
@@ -903,6 +913,7 @@ tests/test_interpretation_model_backed.py	Section classification and bill summar
 tests/test_interpretation_money_bills.py	Money-bill classification: the eighteen ported BillTrax cases plus the rule and reason-code contract.	test
 tests/test_iri_minting.py	The minting layer, each rule pinned by the evidence that bought it.	test
 tests/test_json_records.py	The shared JSON record reader: frozen-parser parity, exact record slices, and named refusals.	test
+tests/test_law_native_references.py	Complete retained law references use distinct law scope and literal namespace.	test
 tests/test_law_tables.py	Enacted-law rows: the citation reaches the row only through a proved join.	test
 tests/test_law_text.py	Native law sections keep their own identities and never borrow enrolled text.	test
 tests/test_lda_and_courtlistener_search.py	LDA and CourtListener list routes: URL builders, optional token credentials, and page continuations.	test
@@ -1094,6 +1105,7 @@ tests/test_spicy_regs_public_tables_source_native.py	The spicy-regs public table
 tests/test_supreme_court.py	A Supreme Court term index is one render that must state its own term; its links are the documents.	test
 tests/test_table_contracts.py	Four loops over every registered contract, and the shaped rows they run against.	test
 tests/test_table_json.py	The shared JSON spelling refuses values JSON cannot represent.	test
+tests/test_transport_resume.py	Continuity, interruption and native-reader replay regressions.	test
 tests/test_unified_agenda.py	Unified Agenda editions prove themselves from every record, not from their file name.	test
 tests/test_unified_agenda_projection.py	The one Unified Agenda field-path projection: RefSpec's rules, on publisher excerpts.	test
 tests/test_unified_agenda_records.py	Literal Unified Agenda fields remain separate from receiver interpretation.	test
@@ -1105,6 +1117,7 @@ tests/test_uscode_annual.py	scan_uscode_annual_sections preserves exact spans an
 tests/test_uscode_archive.py	Archive delivery preserves the checked bytes without retaining every title body.	test
 tests/test_uscode_classification.py	OLRC classification tables prove their own Congress, session and rows.	test
 tests/test_uscode_references.py	scan_uscode_references retains literal USLM observations, including unfamiliar references.	test
+tests/test_uscode_section_bodies.py	Content fields round-trip to retained originals without conflating notes.	test
 tests/test_uscode_structure.py	scan_uscode_structure retains native source facts; legal normalization and attestation remain downstream.	test
 tests/test_usitc_edis.py	USITC EDIS `/data` XML routes: one pilot investigation read end to end, refusals and evidence retained.	test
 tests/test_usitc_edis_bulk.py	A retained EDIS index binds every ZIP PDF to expected source attachment metadata.	test

@@ -20,6 +20,7 @@
 - [Collection outcomes](source-native-outcomes.md): scope, failures and evidence.
 - [Raw readers](sources/raw-readers.md): Mirrulations, CourtListener and FEC acquisition.
 - [Publisher catalog metadata](sources/source-catalog.md): retained DCAT, GovInfo, sitemap, S3 and eCFR discovery facts, with explicit refresh and replay.
+- [Resumable acquisition](sources/resumable-acquisition.md): retain verified partial downloads and traversal progress with explicit completion evidence.
 
 ## Work on a source
 
@@ -32,12 +33,14 @@
 - [Administration-policy statements](sources/administration-policy.md): pinned community metadata, explicit bill links and selected archived PDFs.
 - [CFR/eCFR XML](sources/cfr.md)
 - [Historical regulation observations](sources/historical-regulations.md): native Federal Register issue metadata and explicitly dated eCFR snapshots.
+- [Historical Federal Register documents](sources/fr-historical-documents.md): retain selected issue-page regions and extraction evidence with explicit document-boundary limits.
 - [eCFR authority notes and source metadata](sources/ecfr-authority.md)
 - [CFR agencies and subject index](sources/cfr-roster-index.md)
 - [Public laws and statute compilations](sources/uslm-laws.md): keyless GovInfo USLM XML with native identity checks.
 - [Publisher list pages](sources/listings.md): Congress.gov, GovInfo, GAO feed, Month in Review, major-rule listing and old major-rule index, LDA, CourtListener search, SAM.gov, USAspending and FCC ECFS on one traversal rule; `spicy-docs-list` walks any of them from the [command line](cli.md).
 - [Unified Agenda](sources/unified-agenda.md): one reginfo.gov edition file, proved from every record.
 - [U.S. Code](sources/uscode.md): OLRC release-point USLM titles, annual archives, the Popular Name Tool and Table III · [structure](sources/uscode-structure.md) · [references and source credits](sources/uscode-references.md).
+- [U.S. Code section bodies](sources/uscode-section-bodies.md): read section text, source credits and notes from retained annual and release-point editions.
 - [OLRC classification tables](sources/uscode-classification.md): the per-Congress table of which Code sections each new public law touched, proving the Congress and session its own caption states.
 - [Supreme Court](sources/supreme-court.md): slip-opinion term index and official opinion PDFs.
 - [CRS report files](sources/crs-files.md): report PDFs by the publisher's stated URL, beside the CRS listing.
