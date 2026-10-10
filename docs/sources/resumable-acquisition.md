@@ -70,7 +70,6 @@ with GovInfoDiscoveryReader(budget=whole_walk_budget, api_key=api_key, transport
     pages = reader.granules(first_url, max_pages=whole_walk_page_limit)
     for page in progress.track(pages, retain_capture=retain_exact_capture, api_keys=(api_key,)):
         consume_validated_page(page)
-
 ```
 
 The caller owns the live transport lifecycle and retains validated source
@@ -93,15 +92,16 @@ Existing capture receipts and reports are verified against their content
 identities before reuse. Credential-echoed refused bodies are withheld.
 
 ```python
-consumer = RetainedGetTraversal(run_dir, selection=selection,
-                               first_url=first_url, max_page_bytes=page_byte_limit)
+consumer = RetainedGetTraversal(run_dir, selection=selection, first_url=first_url, max_page_bytes=page_byte_limit)
 report = consumer.run(
     reader_factory=lambda transport: GovInfoDiscoveryReader(
-        budget=whole_walk_budget, api_key=api_key, transport=transport),
+        budget=whole_walk_budget, api_key=api_key, transport=transport
+    ),
     walk=lambda reader, url: reader.granules(url, max_pages=page_limit),
     identity=lambda row: row["granuleId"],
     live_transport=approved_live_transport,
-    source_identity=selection["source_identity"], api_keys=(api_key,),
+    source_identity=selection["source_identity"],
+    api_keys=(api_key,),
 )
 ```
 
