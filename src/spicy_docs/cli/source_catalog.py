@@ -4,11 +4,15 @@ from __future__ import annotations
 
 import argparse
 import gzip
+import hashlib
 import json
 from datetime import UTC, datetime
 from pathlib import Path
 
+from spicy_docs.reading.json_input import load_bounded_json
 from spicy_docs.sources.source_catalog import KINDS, MAX_METADATA_BYTES, parse_metadata, refresh_metadata
+from spicy_docs.sources.usaspending import MONTHLY_FILES_MAX_BYTES
+from spicy_docs.transport.captured import CapturedBodyResponse
 from spicy_docs.transport.credentials import failure_reason, scrub_record
 
 
@@ -25,13 +29,63 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--content-type")
     parser.add_argument("--bucket")
     parser.add_argument("--prefix")
+    parser.add_argument("--request-body", type=Path, help="Exact retained canonical monthly-files POST request")
+    parser.add_argument("--receipt", type=Path, help="Retained monthly-files POST capture receipt")
     args = parser.parse_args(argv)
     options = {"bucket": args.bucket, "prefix": args.prefix}
+    if args.kind == "usaspending-monthly-files" and args.operation != "replay":
+        parser.error("monthly files supports offline replay only; use its explicit POST source reader")
     if args.operation == "replay":
         if not args.observed_at or not args.sha256:
             parser.error("replay requires original --observed-at and --sha256")
         with gzip.open(args.capture, "rb") if args.capture.suffix == ".gz" else args.capture.open("rb") as stream:
-            body = stream.read(MAX_METADATA_BYTES + 1)
+            body = stream.read(
+                (MONTHLY_FILES_MAX_BYTES if args.kind == "usaspending-monthly-files" else MAX_METADATA_BYTES) + 1
+            )
+        if args.kind == "usaspending-monthly-files":
+            if not args.request_body or not args.receipt:
+                parser.error("monthly files replay requires --request-body and --receipt")
+
+            def bounded_file(path):
+                with path.open("rb") as stream:
+                    return stream.read(16 * 1024 + 1)
+
+            request = bounded_file(args.request_body)
+            receipt = load_bounded_json(
+                bounded_file(args.receipt),
+                source="monthly files receipt",
+                error_type=ValueError,
+                number_policy="integer",
+                max_bytes=16 * 1024,
+            )
+            selected = load_bounded_json(
+                request,
+                source="monthly files request",
+                error_type=ValueError,
+                number_policy="integer",
+                max_bytes=16 * 1024,
+            )
+            if not isinstance(receipt, dict) or not isinstance(selected, dict):
+                raise ValueError("monthly files receipt and request must be objects")
+            if (
+                receipt.get("request_body_sha256") != "sha256:" + hashlib.sha256(request).hexdigest()
+                or receipt.get("sha256") != args.sha256
+                or isinstance(receipt.get("bytes"), bool)
+                or receipt.get("bytes") != len(body)
+            ):
+                raise ValueError("monthly files receipt differs from retained request/response pins")
+            capture = CapturedBodyResponse(
+                requested_url=receipt["requested_url"],
+                resolved_url=receipt["resolved_url"],
+                status_code=receipt["status_code"],
+                content_type=receipt["content_type"],
+                observed_at=receipt["observed_at"],
+                body=body,
+                method=receipt["method"],
+                content_encoding=receipt["content_encoding"],
+                request_body=request,
+            )
+            options.update(retained_capture=capture, request_body=selected)
         result = parse_metadata(
             body,
             kind=args.kind,

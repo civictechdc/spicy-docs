@@ -8,6 +8,194 @@ import pytest
 from spicy_docs.sources.source_catalog import parse_metadata, refresh_metadata
 
 
+def monthly_capture(rows=(), **changes):
+    from spicy_docs.reading.paged_json import encode_body
+    from spicy_docs.sources.usaspending import MONTHLY_FILES_URL
+    from spicy_docs.transport.captured import CapturedBodyResponse
+
+    return CapturedBodyResponse(
+        **(
+            {
+                "requested_url": MONTHLY_FILES_URL,
+                "resolved_url": MONTHLY_FILES_URL,
+                "status_code": 200,
+                "content_type": "application/json",
+                "observed_at": "2026-10-11T00:00:00Z",
+                "method": "POST",
+                "request_body": encode_body({"agency": "all", "fiscal_year": 2026, "type": "contracts"}),
+                "body": json.dumps({"monthly_files": list(rows)}).encode(),
+            }
+            | changes
+        )
+    )
+
+
+def monthly_replay(capture, **changes):
+    return parse_metadata(
+        **(
+            {
+                "payload": capture.body,
+                "kind": "usaspending-monthly-files",
+                "namespace": "usaspending:award-data-archive",
+                "capture_url": capture.requested_url,
+                "observed_at": capture.observed_at,
+                "sha256": capture.sha256,
+                "content_type": capture.content_type,
+                "retained_capture": capture,
+                "request_body": {"agency": "all", "fiscal_year": 2026, "type": "contracts"},
+            }
+            | changes
+        )
+    )
+
+
+def test_monthly_empty_is_observed_zero_without_denominator_or_removals():
+    out = monthly_replay(monthly_capture())
+    obs = out["observations"][0]
+    assert obs["status"] == "requested-empty" and obs["page_terminal"]
+    assert not any(obs[key] for key in ("enumeration_complete", "inventory_stable", "removal_eligible"))
+    assert obs["expected_count"] is None and not out["items"] and not out["periods"]
+    assert obs["scope"] == {"query": {"agency": "all", "fiscal_year": 2026, "type": "contracts"}, "parser_version": 1}
+
+
+@pytest.mark.parametrize(
+    "changes",
+    [
+        {"method": "GET"},
+        {"status_code": 403},
+        {"content_encoding": "gzip"},
+        {"request_body": b"{}"},
+        {"resolved_url": "https://foreign.test/list"},
+        {"content_type": "text/html"},
+    ],
+)
+def test_monthly_replay_refuses_forged_capture(changes):
+    with pytest.raises(ValueError):
+        monthly_replay(monthly_capture(**changes))
+
+
+@pytest.mark.parametrize(
+    "changes",
+    [
+        {"sha256": "sha256:" + "0" * 64},
+        {"observed_at": "later"},
+        {"retained_capture": None},
+        {"payload": b"{}"},
+        {"namespace": "test"},
+        {"request_body": {"agency": 50, "fiscal_year": 2026, "type": "contracts"}},
+        {"request_body": {"agency": "all", "fiscal_year": 2025, "type": "contracts"}},
+        {"request_body": {"agency": "all", "fiscal_year": 2026, "type": "assistance"}},
+    ],
+)
+def test_monthly_replay_cannot_rebind_query_or_response(changes):
+    with pytest.raises(ValueError):
+        monthly_replay(monthly_capture(), **changes)
+
+
+def test_monthly_native_identity_stays_while_metadata_version_and_parser_scope_change(monkeypatch):
+    from spicy_docs.sources import source_catalog
+
+    row = {
+        "agency_name": "All",
+        "agency_acronym": None,
+        "file_name": "native.zip",
+        "fiscal_year": 2026,
+        "type": "contracts",
+        "updated_date": "opaque",
+        "url": "https://files.usaspending.gov/a.zip",
+    }
+    first = monthly_replay(monthly_capture([row]))
+    second = monthly_replay(monthly_capture([row | {"url": "https://files.usaspending.gov/b.zip"}]))
+    assert first["items"][0]["id"] == second["items"][0]["id"]
+    assert first["items"][0]["version_id"] != second["items"][0]["version_id"]
+    assert first["observations"][0]["raw"]["monthly_files"][0] == row
+    monkeypatch.setattr(source_catalog, "MONTHLY_FILES_PARSER_VERSION", 2)
+    changed = monthly_replay(monthly_capture([row]))
+    assert changed["observations"][0]["scope"] != first["observations"][0]["scope"]
+    assert changed["observations"][0]["id"] != first["observations"][0]["id"]
+    assert changed["routes"][0]["id"] == first["routes"][0]["id"]
+
+
+def test_monthly_get_refresh_refuses_before_transport():
+    def capture(*args, **kwargs):
+        pytest.fail("POST inventory must not use GET refresh")
+
+    with pytest.raises(ValueError, match="replay-only"):
+        refresh_metadata(
+            SimpleNamespace(capture=capture),
+            "https://api.usaspending.gov/api/v2/bulk_download/list_monthly_files/",
+            kind="usaspending-monthly-files",
+            namespace="usaspending:award-data-archive",
+        )
+
+
+def test_monthly_cli_replay_binds_receipt_and_refuses_get_refresh(tmp_path):
+    import hashlib
+
+    from spicy_docs.cli.source_catalog import main
+
+    capture = monthly_capture()
+    response, request, receipt, output = [
+        tmp_path / name for name in ("response.json", "request.json", "receipt.json", "output.json")
+    ]
+    response.write_bytes(capture.body)
+    request.write_bytes(capture.request_body)
+    metadata = {
+        key: getattr(capture, key)
+        for key in (
+            "requested_url",
+            "resolved_url",
+            "status_code",
+            "content_type",
+            "observed_at",
+            "method",
+            "content_encoding",
+        )
+    }
+    metadata.update(
+        bytes=capture.byte_size,
+        sha256=capture.sha256,
+        request_body_sha256="sha256:" + hashlib.sha256(capture.request_body).hexdigest(),
+    )
+    receipt.write_text(json.dumps(metadata))
+    args = [
+        "--kind",
+        "usaspending-monthly-files",
+        "--namespace",
+        "usaspending:award-data-archive",
+        "--url",
+        capture.requested_url,
+        "--capture",
+        str(response),
+        "--output",
+        str(output),
+    ]
+    with pytest.raises(SystemExit):
+        main(["refresh", *args])
+    replay = [
+        "replay",
+        *args,
+        "--request-body",
+        str(request),
+        "--receipt",
+        str(receipt),
+        "--observed-at",
+        capture.observed_at,
+        "--sha256",
+        capture.sha256,
+        "--content-type",
+        capture.content_type,
+    ]
+    assert main(replay) == 0
+    assert json.loads(output.read_text())["observations"][0]["status"] == "requested-empty"
+    output.unlink()
+    metadata["request_body_sha256"] = "sha256:" + "0" * 64
+    receipt.write_text(json.dumps(metadata))
+    with pytest.raises(ValueError, match="pins"):
+        main(replay)
+    assert not output.exists()
+
+
 def read(value, kind="dcat", **options):
     body = value if isinstance(value, bytes) else json.dumps(value).encode()
     return parse_metadata(

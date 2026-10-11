@@ -38,6 +38,7 @@
 - [CFR agencies and subject index](sources/cfr-roster-index.md)
 - [Public laws and statute compilations](sources/uslm-laws.md): keyless GovInfo USLM XML with native identity checks.
 - [Publisher list pages](sources/listings.md): Congress.gov, GovInfo, GAO feed, Month in Review, major-rule listing and old major-rule index, LDA, CourtListener search, SAM.gov, USAspending and FCC ECFS on one traversal rule; `spicy-docs-list` walks any of them from the [command line](cli.md).
+- [USAspending current monthly archive inventory](sources/usaspending-monthly-files.md): one selected POST metadata capture; no archive fetch or completeness claim.
 - [Unified Agenda](sources/unified-agenda.md): one reginfo.gov edition file, proved from every record.
 - [U.S. Code](sources/uscode.md): OLRC release-point USLM titles, annual archives, the Popular Name Tool and Table III · [structure](sources/uscode-structure.md) · [references and source credits](sources/uscode-references.md).
 - [U.S. Code section bodies](sources/uscode-section-bodies.md): read section text, source credits and notes from retained annual and release-point editions.

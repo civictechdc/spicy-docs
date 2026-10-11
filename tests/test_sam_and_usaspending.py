@@ -19,14 +19,140 @@ from spicy_docs.sources.sam import (
     reachable_records,
     windowed_entities,
 )
-from spicy_docs.sources.usaspending import RECIPIENTS_URL, USASPENDING, UsaspendingRecipientsReader, recipients_request
+from spicy_docs.sources.usaspending import (
+    MONTHLY_FILES_URL,
+    RECIPIENTS_URL,
+    USASPENDING,
+    UsaspendingMonthlyFilesReader,
+    UsaspendingRecipientsReader,
+    monthly_files_request,
+    recipients_request,
+    validate_monthly_files_capture,
+)
 from spicy_docs.transport import retry
+from spicy_docs.transport.credentials import CredentialRefusedError
 
 FIXTURES = Path(__file__).parent / "fixtures" / "listings"
 SAM_PAGE = (FIXTURES / "sam-entities-p1.json").read_bytes()
 USA_PAGE = (FIXTURES / "usaspending-recipient-p1.json").read_bytes()
 BUDGET = PagedJsonBudget(3, 256 * 1024, 7, 0)
 KEY = "SAMkey0123456789abcdef"
+
+
+def monthly_row(**changes):
+    return {
+        "agency_name": "All",
+        "agency_acronym": None,
+        "file_name": "native.zip",
+        "fiscal_year": 2026,
+        "type": "contracts",
+        "updated_date": "publisher spelling",
+        "url": "https://files.usaspending.gov/native.zip",
+        "unknown": 9007199254740993,
+        **changes,
+    }
+
+
+def test_monthly_files_one_post_no_archive_fetch_and_exact_numbers():
+    from spicy_docs.reading.paged_json import encode_body
+
+    transport = Transport(json.dumps({"monthly_files": [monthly_row()]}).encode())
+    _, body = monthly_files_request(agency="all", fiscal_year=2026, type="contracts")
+    with UsaspendingMonthlyFilesReader(budget=PagedJsonBudget(1, 256 * 1024, 7, 0), transport=transport) as reader:
+        capture = reader.monthly_files(body)
+    assert len(transport.calls) == 1
+    request = transport.calls[0]
+    assert str(request.url) == MONTHLY_FILES_URL and request.method == "POST"
+    assert request.content == capture.request_body == encode_body(body)
+    assert request.headers["content-type"] == "application/json"
+    assert validate_monthly_files_capture(capture, body)["monthly_files"][0]["unknown"] == 9007199254740993
+
+
+@pytest.mark.parametrize(
+    "change",
+    [{"agency": True}, {"agency": "050"}, {"agency": 0}, {"fiscal_year": True}, {"fiscal_year": 1.5}, {"type": "all"}],
+)
+def test_monthly_files_request_refuses_ambiguous_selection(change):
+    with pytest.raises(PagedJsonSourceError):
+        monthly_files_request(**({"agency": "all", "fiscal_year": 2026, "type": "contracts"} | change))
+
+
+@pytest.mark.parametrize(
+    "payload",
+    [
+        b"{}",
+        b'{"monthly_files":[],"monthly_files":[]}',
+        b'{"monthly_files":[],"next":"x"}',
+        b'{"monthly_files":[],"unknown":0.1}',
+        b'{"monthly_files":{}}',
+        b'{"monthly_files":[null]}',
+        json.dumps({"monthly_files": [monthly_row(), monthly_row()]}).encode(),
+        json.dumps({"monthly_files": [monthly_row(fiscal_year=True)]}).encode(),
+        json.dumps({"monthly_files": [monthly_row(fiscal_year=2025)]}).encode(),
+        json.dumps({"monthly_files": [monthly_row(type="assistance")]}).encode(),
+        json.dumps({"monthly_files": [monthly_row(url="https://files.usaspending.gov/?api_key=secret")]}).encode(),
+        b'{"monthly_files":[],"unknown":' + b"9" * 5000 + b"}",
+    ],
+)
+def test_monthly_files_invalid_page_keeps_capture(payload):
+    from spicy_docs.transport.captured import attached_capture
+
+    transport = Transport(payload)
+    with (
+        UsaspendingMonthlyFilesReader(budget=PagedJsonBudget(1, 256 * 1024, 7, 0), transport=transport) as reader,
+        pytest.raises(ValueError) as raised,
+    ):
+        reader.monthly_files({"agency": "all", "fiscal_year": 2026, "type": "contracts"})
+    assert attached_capture(raised.value).body == payload
+    assert len(transport.calls) == 1
+
+
+@pytest.mark.parametrize(
+    "field", ["hasNext", "has_next", "next_page", "next_url", "continuation_token", "continuationToken"]
+)
+def test_monthly_files_undocumented_continuation_cannot_look_terminal(field):
+    transport = Transport(json.dumps({"monthly_files": [], field: True}).encode())
+    with (
+        UsaspendingMonthlyFilesReader(budget=PagedJsonBudget(1, 256 * 1024, 7, 0), transport=transport) as reader,
+        pytest.raises(PagedJsonSourceError, match="undocumented pagination"),
+    ):
+        reader.monthly_files({"agency": "all", "fiscal_year": 2026, "type": "contracts"})
+    assert len(transport.calls) == 1
+
+
+@pytest.mark.parametrize("status", [401, 403, 404, 410, 502])
+def test_monthly_files_http_refusals_are_not_empty_inventory(status):
+    transport = httpx.MockTransport(
+        lambda _: httpx.Response(status, stream=httpx.ByteStream(b"{}"), headers={"content-type": "application/json"})
+    )
+    with (
+        UsaspendingMonthlyFilesReader(budget=PagedJsonBudget(1, 256 * 1024, 7, 0), transport=transport) as reader,
+        pytest.raises((ValueError, CredentialRefusedError, httpx.HTTPStatusError)),
+    ):
+        reader.monthly_files({"agency": "all", "fiscal_year": 2026, "type": "contracts"})
+
+
+def test_monthly_files_budget_media_redirect_and_byte_refusals():
+    for budget in (
+        PagedJsonBudget(2, 1024, 7, 0),
+        PagedJsonBudget(1, 256 * 1024 + 1, 7, 0),
+        PagedJsonBudget(1, 1024, 31, 0),
+    ):
+        with pytest.raises(ValueError):
+            UsaspendingMonthlyFilesReader(budget=budget)
+    for response in (
+        httpx.Response(200, stream=httpx.ByteStream(b'{"monthly_files":[]}'), headers={"content-type": "text/html"}),
+        httpx.Response(302, stream=httpx.ByteStream(b""), headers={"location": "https://foreign.test/list"}),
+        httpx.Response(200, stream=httpx.ByteStream(b" " * 1025), headers={"content-type": "application/json"}),
+    ):
+        with (
+            UsaspendingMonthlyFilesReader(
+                budget=PagedJsonBudget(1, 1024, 7, 0),
+                transport=httpx.MockTransport(lambda _, response=response: response),
+            ) as reader,
+            pytest.raises(ValueError),
+        ):
+            reader.monthly_files({"agency": "all", "fiscal_year": 2026, "type": "contracts"})
 
 
 class Transport(httpx.MockTransport):

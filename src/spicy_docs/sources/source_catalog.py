@@ -22,16 +22,102 @@ from spicy_docs.reading.s3_listing import parse_s3_listing
 from spicy_docs.reading.xml import parse_xml
 from spicy_docs.sources.courtlistener.listing import BulkObject, parse_listing_page
 from spicy_docs.sources.govinfo.discovery import GOVINFO, GRANULES_KEY, package_granules_url, validate_identified_page
+from spicy_docs.sources.usaspending import (
+    MONTHLY_FILES_PARSER_VERSION,
+    MONTHLY_FILES_URL,
+    monthly_files_body,
+    validate_monthly_files_capture,
+)
+from spicy_docs.transport.captured import CapturedBodyResponse
 from spicy_docs.transport.credentials import scrub_record
 
 MAX_METADATA_BYTES = 8 * 1024**2
-KINDS = ("dcat", "govinfo-bulk", "sitemap", "s3", "courtlistener", "ecfr-titles")
+KINDS = ("dcat", "govinfo-bulk", "sitemap", "s3", "courtlistener", "ecfr-titles", "usaspending-monthly-files")
 
 
 def stable_id(namespace: str, kind: str, native_id: str) -> str:
     """Unambiguous source-scoped identity; capture versions have separate IDs."""
     value = f"{namespace}\0{kind}\0{native_id}".encode()
     return f"{kind}:{hashlib.sha256(value).hexdigest()}"
+
+
+def usaspending_monthly_files_metadata(
+    capture: CapturedBodyResponse, *, namespace: str, request_body: dict[str, Any]
+) -> dict[str, Any]:
+    """Map one exactly bound POST capture; malformed pages admit no items."""
+    if namespace != "usaspending:award-data-archive":
+        raise ValueError("monthly files namespace must be usaspending:award-data-archive")
+    selected = monthly_files_body(request_body)
+    data = validate_monthly_files_capture(capture, selected)
+    query = json.dumps(selected, sort_keys=True, separators=(",", ":"))
+    scope = {"query": selected, "parser_version": MONTHLY_FILES_PARSER_VERSION}
+    cid = stable_id(namespace, "collection", "award-data-archive")
+    rid = stable_id(namespace, "route", f"POST\0{MONTHLY_FILES_URL}")
+    oid = stable_id(
+        namespace,
+        "observation",
+        f"POST\0{MONTHLY_FILES_URL}\0{query}\0{MONTHLY_FILES_PARSER_VERSION}\0{capture.sha256}\0{capture.observed_at}",
+    )
+    return scrub_record(
+        {
+            "format": "spicy-source-discovery",
+            "version": 1,
+            "collections": [
+                {"id": cid, "namespace": namespace, "native_id": "award-data-archive", "observation_ids": [oid]}
+            ],
+            "routes": [
+                {
+                    "id": rid,
+                    "collection_id": cid,
+                    "access_url": MONTHLY_FILES_URL,
+                    "method": "POST",
+                    "delivery_method": "api",
+                }
+            ],
+            "observations": [
+                {
+                    "id": oid,
+                    "capture_url": MONTHLY_FILES_URL,
+                    "method": "POST",
+                    "scope": scope,
+                    "observed_at": capture.observed_at,
+                    "sha256": capture.sha256,
+                    "bytes": capture.byte_size,
+                    "request_body_sha256": "sha256:" + hashlib.sha256(capture.request_body).hexdigest(),
+                    "content_type": capture.content_type,
+                    "metadata_kind": "usaspending-monthly-files",
+                    "status": "observed-page" if data["monthly_files"] else "requested-empty",
+                    "page_terminal": True,
+                    "enumeration_complete": False,
+                    "inventory_stable": False,
+                    "removal_eligible": False,
+                    "expected_count": None,
+                    "collection_ids": [cid],
+                    "raw": data,
+                }
+            ],
+            "items": [
+                {
+                    "id": stable_id(namespace, "item", f"{query}\0{row['file_name']}"),
+                    "native_id": row["file_name"],
+                    "name": row["file_name"],
+                    "collection_id": cid,
+                    "route_id": rid,
+                    "access_url": row["url"],
+                    "status": "advertised",
+                    "raw": row,
+                    "source_position": index,
+                    "observation_id": oid,
+                    "version_id": stable_id(namespace, "item-version", f"{oid}\0{row['file_name']}"),
+                    "requested_fiscal_year": selected["fiscal_year"],
+                    "publisher_fiscal_year": row["fiscal_year"],
+                }
+                for index, row in enumerate(data["monthly_files"])
+            ],
+            "periods": [],
+            "errors": [],
+        }
+    )
 
 
 def govinfo_granule_metadata(
@@ -194,6 +280,8 @@ def parse_metadata(
     bucket: str | None = None,
     prefix: str | None = None,
     secrets: tuple[str, ...] = (),
+    retained_capture: CapturedBodyResponse | None = None,
+    request_body: dict[str, Any] | None = None,
 ) -> dict[str, Any]:
     """Read one caller-selected capture; no requests, implicit traversal or policy.
 
@@ -205,6 +293,18 @@ def parse_metadata(
     """
     if kind not in KINDS or not namespace or not observed_at:
         raise ValueError("kind, namespace and observed_at must identify the selected metadata")
+    if kind == "usaspending-monthly-files":
+        if retained_capture is None or request_body is None or sha256 is None:
+            raise ValueError("monthly files replay requires retained POST capture, request body and response pin")
+        if (
+            payload != retained_capture.body
+            or capture_url != retained_capture.requested_url
+            or observed_at != retained_capture.observed_at
+            or sha256 != retained_capture.sha256
+            or content_type != retained_capture.content_type
+        ):
+            raise ValueError("monthly files replay selection differs from its retained capture")
+        return usaspending_monthly_files_metadata(retained_capture, namespace=namespace, request_body=request_body)
     digest = "sha256:" + hashlib.sha256(payload).hexdigest()
     out: dict[str, Any] = {"format": "spicy-source-discovery", "version": 1}
     out.update({name: [] for name in ("collections", "routes", "observations", "items", "periods", "errors")})
@@ -454,6 +554,8 @@ def refresh_metadata(client: Any, url: str, *, kind: str, namespace: str, **opti
     No crawling or retries beyond the client's own budget; caller retains capture
     before admitting facts. GovInfo's required Accept is always explicit.
     """
+    if kind == "usaspending-monthly-files":
+        raise ValueError("monthly files is replay-only here; use its explicit POST source reader")
     if (
         not urlsplit(url).hostname
         or urlsplit(url).scheme != "https"

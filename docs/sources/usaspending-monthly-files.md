@@ -1,0 +1,75 @@
+# USAspending current monthly archive inventory
+
+`monthly_files_request` selects one agency database ID (or `all`), positive
+integer fiscal year, and explicit `contracts` or `assistance` award type.
+`UsaspendingMonthlyFilesReader.monthly_files` sends one bounded POST to
+`https://api.usaspending.gov/api/v2/bulk_download/list_monthly_files/` through
+the maintained `SourceAcquirer`. It returns the exact admitted capture and
+never follows offered archive URLs. The reader requires a budget of one
+request, at most 256 KiB response bytes and at most 30 seconds. Acquisition
+requires explicit caller authority; documentation is not production access
+qualification.
+
+The [publisher API description](https://github.com/fedspendingtransparency/usaspending-api/blob/master/usaspending_api/api_contracts/contracts/v2/bulk_download/list_monthly_files.md)
+describes current archive-file versions for one fiscal year and agency. It
+states a `monthly_files` array and no pagination, declared total or historical
+version guarantee. Agency database IDs differ from Treasury agency codes.
+
+```python
+from spicy_docs.reading.paged_json import PagedJsonBudget
+from spicy_docs.sources.usaspending import UsaspendingMonthlyFilesReader, monthly_files_request
+
+url, body = monthly_files_request(agency="all", fiscal_year=2026, type="contracts")
+with UsaspendingMonthlyFilesReader(budget=PagedJsonBudget(1, 256 * 1024, 30, 0)) as reader:
+    capture = reader.monthly_files(body)  # Explicit metadata POST, no archive fetch.
+```
+
+Before replay, retain `capture.body`, exact canonical `capture.request_body`
+and a receipt with `requested_url`, `resolved_url`, `status_code`,
+`content_type`, `observed_at`, `method`, `content_encoding`, `bytes`, `sha256`
+and `request_body_sha256`. Both SHA-256 values use the `sha256:` prefix.
+`bytes` and `sha256` identify response bytes; `request_body_sha256` identifies
+request bytes. Preserve acquisition refusals through the maintained refusal
+adapter. A transport failure has no inventory meaning. Never substitute a
+caller-supplied query for captured request evidence.
+
+```sh
+uv run --frozen python -m spicy_docs.cli.source_catalog replay \
+  --kind usaspending-monthly-files --namespace usaspending:award-data-archive \
+  --url https://api.usaspending.gov/api/v2/bulk_download/list_monthly_files/ \
+  --capture response.json --request-body request.json --receipt receipt.json \
+  --sha256 sha256:RETAINED_RESPONSE_DIGEST --observed-at RETAINED_CAPTURE_TIME \
+  --content-type application/json --output discovery.json
+```
+
+Replay validates exact method, endpoint, request bytes, request hash, response
+pin, response length, time, status, media and identity encoding. Detached JSON
+does not admit inventory records. The catalog's `refresh` remains a GET
+operation and refuses this kind before transport.
+
+Admission is atomic. Duplicate JSON keys or filenames, malformed rows,
+conflicting fiscal year/type, undocumented pagination, fractional numbers,
+credential-bearing offered URLs and mismatched capture evidence refuse the
+whole page. Unknown integer fields retain exact precision; fractional unknown
+fields refuse until a lossless output policy exists. Exact captured bytes stay
+with the caller. Invalid replay writes no new discovery output.
+
+An item is an advertised native filename within the selected query. The item
+ID remains stable when its offered URL or metadata changes. Observation and
+version IDs include the method, endpoint, query, parser version, response
+digest and capture time. Refresh scope includes query and parser version;
+different scopes cannot establish comparable inventory changes.
+
+The list ends one query observation: `page_terminal=true`, while
+`enumeration_complete`, `inventory_stable` and `removal_eligible` remain false.
+An empty array means zero files observed for that query/time. Expected count
+is unknown. Missing filenames remain not-seen, and URL/date changes do not
+prove changed archive bytes. Preserve requested and publisher fiscal years,
+filename and `updated_date`; do not infer months, full/delta behavior or
+calendar coverage from spelling. No period coverage is emitted.
+
+This route counts advertised archive filenames only. It does not establish
+acquired, processed or published coverage, historical inventory completeness,
+award counts or equivalence with the existing recipient dimension and broker
+submission archives. Offline controls live in `test_source_catalog.py` and
+`test_sam_and_usaspending.py`; runtime access needs separate qualification.
