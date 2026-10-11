@@ -111,6 +111,7 @@ def usaspending_monthly_files_metadata(
                     "version_id": stable_id(namespace, "item-version", f"{oid}\0{row['file_name']}"),
                     "requested_fiscal_year": selected["fiscal_year"],
                     "publisher_fiscal_year": row["fiscal_year"],
+                    "publisher_period_scope": "unspecified" if row["fiscal_year"] is None else "fiscal-year",
                 }
                 for index, row in enumerate(data["monthly_files"])
             ],

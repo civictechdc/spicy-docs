@@ -35,7 +35,9 @@ API = "https://api.usaspending.gov/api/v2"
 RECIPIENTS_URL = f"{API}/recipient/"
 MONTHLY_FILES_URL = f"{API}/bulk_download/list_monthly_files/"
 MONTHLY_FILES_MAX_BYTES = 256 * 1024
-MONTHLY_FILES_PARSER_VERSION = 1
+# A literal null publisher year is unspecified, rather than the requested year.
+# Keep this admission change separate in inventory-comparison scope.
+MONTHLY_FILES_PARSER_VERSION = 2
 RESULTS_KEY = "results"
 MAX_LIMIT = 100
 AWARD_TYPES = ("all", "contracts", "grants", "loans", "direct_payments", "other")
@@ -167,9 +169,15 @@ def validate_monthly_files_capture(capture: CapturedBodyResponse, body: Mapping[
         ):
             raise PagedJsonSourceError("monthly file must state a string or null agency_acronym")
         if (
-            isinstance(row.get("fiscal_year"), bool)
-            or not isinstance(row.get("fiscal_year"), int)
-            or row["fiscal_year"] != body["fiscal_year"]
+            "fiscal_year" not in row
+            or (
+                row["fiscal_year"] is not None
+                and (
+                    isinstance(row["fiscal_year"], bool)
+                    or not isinstance(row["fiscal_year"], int)
+                    or row["fiscal_year"] != body["fiscal_year"]
+                )
+            )
             or row.get("type") != body["type"]
         ):
             raise PagedJsonSourceError("monthly file year or type differs from the selected query")

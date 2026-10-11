@@ -88,6 +88,8 @@ def test_monthly_files_request_refuses_ambiguous_selection(change):
         b'{"monthly_files":[null]}',
         json.dumps({"monthly_files": [monthly_row(), monthly_row()]}).encode(),
         json.dumps({"monthly_files": [monthly_row(fiscal_year=True)]}).encode(),
+        json.dumps({"monthly_files": [monthly_row(fiscal_year="2026")]}).encode(),
+        json.dumps({"monthly_files": [{k: v for k, v in monthly_row().items() if k != "fiscal_year"}]}).encode(),
         json.dumps({"monthly_files": [monthly_row(fiscal_year=2025)]}).encode(),
         json.dumps({"monthly_files": [monthly_row(type="assistance")]}).encode(),
         json.dumps({"monthly_files": [monthly_row(url="https://files.usaspending.gov/?api_key=secret")]}).encode(),

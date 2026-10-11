@@ -54,6 +54,13 @@ whole page. Unknown integer fields retain exact precision; fractional unknown
 fields refuse until a lossless output policy exists. Exact captured bytes stay
 with the caller. Invalid replay writes no new discovery output.
 
+A publisher `fiscal_year: null` remains literal null in the original and mapped
+metadata. It states no file period: `publisher_period_scope` is `unspecified`,
+even when the selected request is FY2026. This does not assert all-year coverage
+or assign the offered file to FY2026. Missing year fields, non-null years that
+differ from the requested year, and wrong award types still refuse the page.
+Parser version 2 separates this nullable-year admission from the earlier policy.
+
 An item is an advertised native filename within the selected query. The item
 ID remains stable when its offered URL or metadata changes. Observation and
 version IDs include the method, endpoint, query, parser version, response

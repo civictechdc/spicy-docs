@@ -49,13 +49,56 @@ def monthly_replay(capture, **changes):
     )
 
 
+# Exact bounded official metadata retained by the selected one-shot POST.
+MONTHLY_NULL_YEAR_RESPONSE = (
+    b'{"monthly_files":[{"fiscal_year":2026,"agency_name":"All","agency_acronym":null,"type":"contracts",'
+    b'"updated_date":"2026-09-06","file_name":"FY2026_All_Contracts_Full_20260906.zip",'
+    b'"url":"https://files.usaspending.gov/award_data_archive/FY2026_All_Contracts_Full_20260906.zip"},'
+    b'{"fiscal_year":null,"agency_name":"All","agency_acronym":null,"type":"contracts",'
+    b'"updated_date":"2026-09-24","file_name":"FY(All)_All_Contracts_Delta_20260924.zip",'
+    b'"url":"https://files.usaspending.gov/award_data_archive/FY(All)_All_Contracts_Delta_20260924.zip"}]}'
+)
+
+
+def test_monthly_retained_response_preserves_unspecified_publisher_period():
+    import hashlib
+
+    assert len(MONTHLY_NULL_YEAR_RESPONSE) == 541
+    assert (
+        hashlib.sha256(MONTHLY_NULL_YEAR_RESPONSE).hexdigest()
+        == "0045144cd76ce308b2878e9ec74ccb1edbc93cd535678ab3418e3ff1b4611da2"
+    )
+    capture = monthly_capture(body=MONTHLY_NULL_YEAR_RESPONSE, observed_at="2026-10-11T15:15:33.292908Z")
+    out = monthly_replay(capture)
+    raw = json.loads(MONTHLY_NULL_YEAR_RESPONSE)
+    assert out["observations"][0]["raw"] == raw
+    assert [item["raw"] for item in out["items"]] == raw["monthly_files"]
+    assert [item["requested_fiscal_year"] for item in out["items"]] == [2026, 2026]
+    assert [item["publisher_fiscal_year"] for item in out["items"]] == [2026, None]
+    assert [item["publisher_period_scope"] for item in out["items"]] == ["fiscal-year", "unspecified"]
+    assert out["periods"] == [] and out["errors"] == []
+    assert out["observations"][0]["scope"]["parser_version"] == 2
+    assert out["observations"][0]["expected_count"] is None
+    assert not any(
+        out["observations"][0][key] for key in ("enumeration_complete", "inventory_stable", "removal_eligible")
+    )
+
+
+@pytest.mark.parametrize("change", [{"fiscal_year": 2025}, {"type": "assistance"}])
+def test_monthly_nullable_year_does_not_relax_other_query_conflicts(change):
+    rows = json.loads(MONTHLY_NULL_YEAR_RESPONSE)["monthly_files"]
+    rows.append(rows[0] | change | {"file_name": "other.zip"})
+    with pytest.raises(ValueError, match="year or type differs"):
+        monthly_replay(monthly_capture(rows))
+
+
 def test_monthly_empty_is_observed_zero_without_denominator_or_removals():
     out = monthly_replay(monthly_capture())
     obs = out["observations"][0]
     assert obs["status"] == "requested-empty" and obs["page_terminal"]
     assert not any(obs[key] for key in ("enumeration_complete", "inventory_stable", "removal_eligible"))
     assert obs["expected_count"] is None and not out["items"] and not out["periods"]
-    assert obs["scope"] == {"query": {"agency": "all", "fiscal_year": 2026, "type": "contracts"}, "parser_version": 1}
+    assert obs["scope"] == {"query": {"agency": "all", "fiscal_year": 2026, "type": "contracts"}, "parser_version": 2}
 
 
 @pytest.mark.parametrize(
@@ -109,7 +152,7 @@ def test_monthly_native_identity_stays_while_metadata_version_and_parser_scope_c
     assert first["items"][0]["id"] == second["items"][0]["id"]
     assert first["items"][0]["version_id"] != second["items"][0]["version_id"]
     assert first["observations"][0]["raw"]["monthly_files"][0] == row
-    monkeypatch.setattr(source_catalog, "MONTHLY_FILES_PARSER_VERSION", 2)
+    monkeypatch.setattr(source_catalog, "MONTHLY_FILES_PARSER_VERSION", 3)
     changed = monthly_replay(monthly_capture([row]))
     assert changed["observations"][0]["scope"] != first["observations"][0]["scope"]
     assert changed["observations"][0]["id"] != first["observations"][0]["id"]
