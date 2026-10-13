@@ -220,7 +220,10 @@ def acquire_scorecard(edition, context: ScorecardContext, *, qualified_observati
     )
     bundle.use(source, "members", "ratings", "item-results", "items", "methodology")
     bundle.use(repeated, "members", "ratings", "item-results", "items", "methodology", role="corroboration")
-    loc = lambda page, pointer: f"pdf:page={page};observation={observation};{pointer}"
+
+    def loc(page, pointer):
+        return f"pdf:page={page};observation={observation};{pointer}"
+
     edition_row = bundle.tables["scorecards"][0]
     edition_row.update(
         edition_label_text="How the 113th Congress Voted\nAs of July 2014",

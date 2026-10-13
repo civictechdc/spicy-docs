@@ -21,17 +21,6 @@ from spicy_docs.sources.scorecards.common import (
     key,
     soup,
 )
-
-parser_version = "planned_parenthood-votervoice-detailed-federal/1"
-criteria_parser_version = "planned_parenthood-votervoice-criteria-federal/1"
-INDEX = "https://www.plannedparenthoodaction.org/congressional-scorecard"
-PLUGIN = "https://www.votervoice.net/Scripts/eREAAAAAAAA/Plugin.js?app=scorecards"
-APP = "https://www.votervoice.net/iframes/PPFA/Scorecard"
-API = "https://www.votervoice.net/Api"
-HOSTS = ("www.votervoice.net",)
-TYPES = {"M": "Roll Call Votes", "S": "Sponsorship", "C": "Custom Action"}
-
-
 from spicy_docs.sources.scorecards.votervoice_public import (
     Application,
     _array,
@@ -42,6 +31,15 @@ from spicy_docs.sources.scorecards.votervoice_public import (
     read_api,
     scorings,
 )
+
+parser_version = "planned_parenthood-votervoice-detailed-federal/1"
+criteria_parser_version = "planned_parenthood-votervoice-criteria-federal/1"
+INDEX = "https://www.plannedparenthoodaction.org/congressional-scorecard"
+PLUGIN = "https://www.votervoice.net/Scripts/eREAAAAAAAA/Plugin.js?app=scorecards"
+APP = "https://www.votervoice.net/iframes/PPFA/Scorecard"
+API = "https://www.votervoice.net/Api"
+HOSTS = ("www.votervoice.net",)
+TYPES = {"M": "Roll Call Votes", "S": "Sponsorship", "C": "Custom Action"}
 
 APPLICATION = Application(
     "planned_parenthood",

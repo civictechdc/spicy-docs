@@ -250,7 +250,10 @@ def test_comments_in_structural_containers_do_not_change_source_keys_or_values()
     for name in original:
         if name == "scorecard_snapshots":
             continue
-        clean = lambda rows: [{k: v for k, v in r.items() if k != "snapshot_id"} for r in rows]
+
+        def clean(rows):
+            return [{k: v for k, v in r.items() if k != "snapshot_id"} for r in rows]
+
         assert clean(actual[name]) == clean(original[name])
 
 

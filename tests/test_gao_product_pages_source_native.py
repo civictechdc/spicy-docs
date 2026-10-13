@@ -63,7 +63,10 @@ def _capture(body: bytes | None = None, *, resolved_url: str = PRODUCT_URL) -> Z
 def test_exact_html_is_wrapped_deterministically_and_replayed_as_one_source_record() -> None:
     """Exact HTML is wrapped deterministically and replayed as one source record."""
     body = _html()
-    fetch = lambda _url: _capture(body)
+
+    def fetch(_url):
+        return _capture(body)
+
     scope = {"productIds": [PRODUCT_ID]}
 
     first = list(iter_gao_product_pages(fetch, query_scope=scope))

@@ -221,7 +221,10 @@ def acquire_scorecard(
     bundle.use(page, "item-narratives", "source-page-period")
     bundle.use(repeated_page, "item-narratives", "source-page-period", role="corroboration")
     bundle.tables["scorecard_publishers"][0]["scorecard_index_url"] = INDEX_URL
-    loc = lambda p, field: f"pdf:page={p};observation={observation};{field}"
+
+    def loc(p, field):
+        return f"pdf:page={p};observation={observation};{field}"
+
     bundle.tables["scorecards"][0].update(
         edition_label_text=TITLE,
         timespan_text="2019",

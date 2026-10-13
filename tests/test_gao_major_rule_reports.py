@@ -47,8 +47,13 @@ def page(index: int, *, body: bytes | None = None, **expected) -> GaoMajorRulePa
 
 def as_page(body: bytes, captured: int, index: int) -> bytes:
     """A captured page served as page ``index``: only its search form's action and "Load More" link change."""
-    action = lambda at: f'reports-on-major-rules{f"?page=%2C{at}" if at else ""}" method="post"'.encode()
-    more = lambda at: f'href="?page=%2C{at}"'.encode()
+
+    def action(at):
+        return f'reports-on-major-rules{f"?page=%2C{at}" if at else ""}" method="post"'.encode()
+
+    def more(at):
+        return f'href="?page=%2C{at}"'.encode()
+
     assert action(captured) in body
     return body.replace(action(captured), action(index)).replace(more(captured + 1), more(index + 1))
 

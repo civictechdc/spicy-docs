@@ -188,7 +188,10 @@ def acquire_scorecard(edition, context, *, qualified_observations=None, retain_o
     bundle.tables["scorecard_publishers"][0]["scorecard_index_url"] = INDEX
     bundle.tables["scorecards"][0]["methodology_url"] = URL
     bundle.use(source, "members_and_scores", "member_results", "scored_items", "methodology")
-    path = lambda page, pointer: f"pdf:page={page};observation={observation};{pointer}"
+
+    def path(page, pointer):
+        return f"pdf:page={page};observation={observation};{pointer}"
+
     for i, entry in enumerate(data["methodology"]):
         bundle.add(
             "scorecard_methodologies",

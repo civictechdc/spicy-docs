@@ -24,8 +24,7 @@ import sys
 from contextlib import closing
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT / "src"))
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 
 from spicy_docs.sources.source_domains import (
     DEFAULT_SOURCE_DOMAIN_DIR,
@@ -42,6 +41,7 @@ from spicy_docs.sources.source_domains import (
     unrecorded_findings,
 )
 
+ROOT = Path(__file__).resolve().parents[1]
 SOURCE_DOMAIN_DIR = ROOT / DEFAULT_SOURCE_DOMAIN_DIR
 
 # The published tables the observed half is drawn from, and where each one is

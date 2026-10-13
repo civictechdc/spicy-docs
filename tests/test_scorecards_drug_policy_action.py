@@ -212,7 +212,10 @@ def test_structural_comments_do_not_become_visible_notes_or_change_native_keys(n
     with_comments, _ = acquire(mutate=lambda bodies: edit(bodies, name, operation))
     # Fresh snapshot identities change; every authored field, key and locator stays exact.
     for table in original:
-        strip = lambda rows: [{k: v for k, v in row.items() if k != "snapshot_id"} for row in rows]
+
+        def strip(rows):
+            return [{k: v for k, v in row.items() if k != "snapshot_id"} for row in rows]
+
         assert strip(with_comments[table]) == strip(original[table])
 
 

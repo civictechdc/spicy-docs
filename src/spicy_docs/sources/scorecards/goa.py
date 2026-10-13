@@ -18,17 +18,6 @@ from spicy_docs.sources.scorecards.common import (
     decimal_text,
     key,
 )
-
-parser_version = "goa-votervoice-detailed-federal/1"
-aggregate_parser_version = "goa-votervoice-aggregate-federal/1"
-INDEX = "https://www.gunowners.org/scorecard/"
-PLUGIN = "https://www.votervoice.net/Scripts/BhEAAAAAAAA/Plugin.js?app=scorecards"
-APP = "https://www.votervoice.net/iframes/GunOwners/Scorecard"
-API = "https://www.votervoice.net/Api"
-HOSTS = ("www.votervoice.net",)
-TYPES = {"M": "Roll Call Votes", "S": "Sponsorship", "C": "Custom Action"}
-
-
 from spicy_docs.sources.scorecards.votervoice_public import (
     Application,
     _array,
@@ -39,6 +28,15 @@ from spicy_docs.sources.scorecards.votervoice_public import (
     read_api,
     scorings,
 )
+
+parser_version = "goa-votervoice-detailed-federal/1"
+aggregate_parser_version = "goa-votervoice-aggregate-federal/1"
+INDEX = "https://www.gunowners.org/scorecard/"
+PLUGIN = "https://www.votervoice.net/Scripts/BhEAAAAAAAA/Plugin.js?app=scorecards"
+APP = "https://www.votervoice.net/iframes/GunOwners/Scorecard"
+API = "https://www.votervoice.net/Api"
+HOSTS = ("www.votervoice.net",)
+TYPES = {"M": "Roll Call Votes", "S": "Sponsorship", "C": "Custom Action"}
 
 APPLICATION = Application("goa", INDEX, PLUGIN, APP, "GunOwners", "4358", "Gun Owners of America")
 

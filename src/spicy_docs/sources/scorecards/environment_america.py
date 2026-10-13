@@ -213,7 +213,10 @@ class EnvironmentAmericaPDFReader:
             stage="scorecards:environment_america:qualified-2009",
         )
         data = _asset(self.qualified_observations)
-        located = lambda path: path + ";observation=" + observation
+
+        def located(path):
+            return path + ";observation=" + observation
+
         context_rows = {r["context_id"]: r for r in data["contexts"]}
         periods = [
             {

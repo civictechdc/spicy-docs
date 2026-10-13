@@ -419,7 +419,10 @@ def acquire_scorecard(edition, context, *, qualified_observations=None, retain_o
     bundle.use(
         end, "edition", "members_and_scores", "scored_items", "member_results", "methodology", role="corroboration"
     )
-    path = lambda page, pointer: f"pdf:page={page};observation={observation};{pointer}"
+
+    def path(page, pointer):
+        return f"pdf:page={page};observation={observation};{pointer}"
+
     card = bundle.tables["scorecards"][0]
     card["session_text"] = "First Session" if name == "117-first" else "Second Session"
     card["published_at_text"] = facts["metadata"]["publication_date_text"]

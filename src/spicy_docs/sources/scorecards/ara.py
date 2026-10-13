@@ -169,7 +169,10 @@ def acquire_scorecard(edition, context: ScorecardContext, *, qualified_observati
         homepage="https://retiredamericans.org/",
     )
     bundle.use(source, "members_and_scores", "scored_items", "methodology")
-    path = lambda page, pointer: f"pdf:page={page};observation={observation};{pointer}"
+
+    def path(page, pointer):
+        return f"pdf:page={page};observation={observation};{pointer}"
+
     for i, entry in enumerate(data["methodology"]):
         record = entry["record"]
         text = (

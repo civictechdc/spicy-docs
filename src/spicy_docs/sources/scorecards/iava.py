@@ -445,10 +445,15 @@ def acquire_scorecard(edition, context: ScorecardContext, *, qualified_observati
     groups = ("members", "ratings", "item-results", "items", "methodology", "source-context")
     bundle.use(source, *groups)
     bundle.use(repeated, *groups, role="corroboration")
-    loc = lambda page, pointer: f"pdf:page={page};observation={observation};{pointer}"
+
+    def loc(page, pointer):
+        return f"pdf:page={page};observation={observation};{pointer}"
+
     # Notes are text, not canonical locator columns. Bind secondary locators to
     # this single original PDF edition without making fresh UUIDs source facts.
-    note_loc = lambda page, pointer: f"pdf:page={page};source=iava:2008-original-report-pdf;{pointer}"
+    def note_loc(page, pointer):
+        return f"pdf:page={page};source=iava:2008-original-report-pdf;{pointer}"
+
     pages = {p["physical_page"]: p["native_authored_text"] for p in data["context_pages"]}
     bundle.tables["scorecards"][0].update(
         edition_label_text="2008 Congressional Report Card",

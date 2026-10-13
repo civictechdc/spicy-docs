@@ -209,7 +209,10 @@ def acquire_scorecard(
         homepage="https://www.fp4america.org/",
     )
     bundle.use(source, "members_and_scores", "scored_items", "methodology")
-    path = lambda page, pointer: f"pdf:page={page};observation={observation};{pointer}"
+
+    def path(page, pointer):
+        return f"pdf:page={page};observation={observation};{pointer}"
+
     for i, entry in enumerate(data["methodology"]):
         record = entry["record"]
         text = (

@@ -206,10 +206,13 @@ def test_stable_keys_follow_literal_identity_after_row_reorder(monkeypatch):
     assert {m["member_name"]: m["publisher_member_key"] for m in before["scorecard_members"]} == {
         m["member_name"]: m["publisher_member_key"] for m in after["scorecard_members"]
     }
-    native = lambda tables: {
-        (r["publisher_member_key"], r["item_id"], r["result_id"]): r["result_text"]
-        for r in tables["scorecard_member_item_results"]
-    }
+
+    def native(tables):
+        return {
+            (r["publisher_member_key"], r["item_id"], r["result_id"]): r["result_text"]
+            for r in tables["scorecard_member_item_results"]
+        }
+
     assert native(before) == native(after)
     assert {m["member_name"]: m["source_path"] for m in before["scorecard_members"]} != {
         m["member_name"]: m["source_path"] for m in after["scorecard_members"]

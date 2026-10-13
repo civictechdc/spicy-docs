@@ -240,7 +240,10 @@ def acquire_scorecard(
     for label, document in documents.items():
         groups = ("scored_items", "methodology") if "-method-" in label else ("members_and_scores", "member_results")
         bundle.use(document, *(label.split("-")[0] + ":" + group for group in groups))
-    path = lambda page, pointer: f"pdf:page={page};observation={observation};{pointer}"
+
+    def path(page, pointer):
+        return f"pdf:page={page};observation={observation};{pointer}"
+
     for chamber in CHART_ITEMS:
         document = documents[chamber.lower() + "-ratings-116"]
         bundle.metric(

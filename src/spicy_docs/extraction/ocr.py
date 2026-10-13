@@ -9,6 +9,8 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 from typing import Any, cast
 
+# The Docling adapter is separate so importing OCR providers does not load Docling.
+from .docling import Docling, DoclingSettings, DoclingVlmSettings  # noqa: F401
 from .model import Box, ExtractionError, Raster, Recognition, TextBlock
 
 
@@ -205,7 +207,3 @@ class MLX:
 
     def close(self):
         self._loaded = None
-
-
-# The Docling adapter is separate so importing OCR providers does not load Docling.
-from .docling import Docling, DoclingSettings, DoclingVlmSettings  # noqa: F401

@@ -36,7 +36,9 @@ def read_ecfr_snapshot(
         "native_metadata": facts,
     }
     stack, rows, active = [], [], []
-    position = lambda: 0
+
+    def position():
+        return 0
 
     def bind(reader):
         nonlocal position

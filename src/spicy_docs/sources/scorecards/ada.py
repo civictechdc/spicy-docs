@@ -244,7 +244,10 @@ def acquire_scorecard(
         homepage="https://adaction.org/",
     )
     bundle.use(source, "members_and_scores", "scored_items", "methodology")
-    path = lambda page, pointer: f"pdf:page={page};observation={observation};{pointer}"
+
+    def path(page, pointer):
+        return f"pdf:page={page};observation={observation};{pointer}"
+
     method = data["methodology"][0]["record"]
     text = (
         method["methodology_text"]

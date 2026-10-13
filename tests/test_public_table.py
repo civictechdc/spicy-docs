@@ -26,7 +26,9 @@ import pytest
 
 # PyArrow is a public-table extra and a default development dependency. Keep
 # this optional suite collectable when a reader-only environment omits it.
-pq = pytest.importorskip("pyarrow.parquet")
+pytest.importorskip("pyarrow.parquet")
+
+import pyarrow.parquet as pq
 from rulespec_artifacts import (
     ROOT_OBJECT_KEY,
     ArtifactInput,

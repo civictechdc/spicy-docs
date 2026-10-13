@@ -207,7 +207,10 @@ def acquire_scorecard(edition, context, *, qualified_observations=None, retain_o
     bundle.use(index, "edition", role="discovery")
     bundle.use(index_end, "edition", role="corroboration")
     bundle.use(end, "members_and_scores", "scored_items", "member_results", "methodology", role="corroboration")
-    path = lambda page, pointer: f"pdf:page={page};observation={observation};{pointer}"
+
+    def path(page, pointer):
+        return f"pdf:page={page};observation={observation};{pointer}"
+
     for i, entry in enumerate(data["methodology"]):
         bundle.add(
             "scorecard_methodologies",
