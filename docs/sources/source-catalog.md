@@ -59,6 +59,65 @@ matches. The October 9 research bundle under
 times, media types and pins in `publisher-probes.json` and `manifest.json`.
 These are observations from that date, not current publisher availability.
 
+## Bounded Data.gov v4 search metadata
+
+Use `datagov-v4` to answer which official datasets a selected federal search
+advertises and which original distribution and harvest-record links it supplies.
+It uses the same DCAT field mapping as agency inventories. The reader visits
+`results[].dcat` directly; it does not manufacture a new `data.json` response or
+attach the original response hash to synthesized bytes. The observation keeps
+the complete parsed API response and its actual byte hash. Collections retain
+their DCAT fields, source position and original catalogue record, including
+organization and harvest links.
+
+The selected URL must be the HTTPS v4 `/search` route, include
+`org_type=Federal Government`, a nonempty `q` or `org_slug`, and explicit
+`per_page` from 1 to 100. This pilot range and the 1 MiB response bound are
+runaway guards, not publisher API limits. Supported parameters are `q`,
+`org_slug`, `org_type`, `per_page`, `sort` and `after`; repeated parameters refuse.
+The parser checks result organization scope, response size, sort and cursor.
+It retains a continuation as `partial`, and never follows it. A terminal empty
+page is `requested-empty`; neither state proves a complete or stable inventory.
+Collection IDs include the catalogue namespace, organization ID and native
+dataset identifier. The bare identifier is preserved; cross-provider matching
+with held agency inventories remains an explicit downstream decision.
+
+Offline replay requires `--receipt` as well as the original URL, time and hash.
+The JSON receipt records `url`, `resolved_url`, `observed_at`, `sha256`, `bytes`,
+`content_type`, `status_code`, `method`, `content_encoding`, and `complete`.
+The command checks those values against the selected input. A complete failed
+HTTP response may be replayed as error evidence, never as advertised datasets.
+An incomplete receipt refuses. When adapting an older acquisition receipt,
+retain it unchanged and record its digest beside the new field mapping; do not
+invent missing HTTP or completeness facts.
+
+```sh
+uv run --frozen python -m spicy_docs.cli.source_catalog replay \
+  --kind datagov-v4 --namespace datagov \
+  --url 'https://api.gsa.gov/technology/datagov/v4/search?org_slug=gsa&org_type=Federal+Government&per_page=10' \
+  --capture /path/to/response.json --receipt /path/to/response.json.receipt.json \
+  --sha256 ORIGINAL_RESPONSE_SHA256 --observed-at ORIGINAL_CAPTURE_TIME \
+  --content-type application/json --output /path/to/discovery.json
+```
+
+A requested refresh uses `refresh` and a new capture destination, with
+`--api-key-file /path/to/private.env` (default variable `DATA_GOV_API_KEY`,
+overridable through `--api-key-name`). The shared bounded HTTP client sends the
+key in `X-Api-Key` and allows one attempt. It never retries a refusal or follows
+distribution, harvest or continuation links. Keyed failures retain a scrubbed
+reason rather than potentially credential-bearing response bodies. Successful
+captures receive a complete replay receipt. No live request is needed to replay
+held metadata. See the [publisher's API documentation](https://resources.data.gov/catalog-api/).
+
+The library API remains `parse_metadata(..., kind="datagov-v4",
+retained_capture=capture, sha256=original_pin)` and
+`refresh_metadata(client, url, kind="datagov-v4", namespace=..., api_key=...)`.
+The caller retains the capture, which must agree with the supplied body, URL,
+capture time and media type. The refresh client must disable refusal-body
+retention. Neither API changes source selections, table lineage or publication.
+
+## Explicit refresh
+
 For a caller-selected refresh, use the same command with `refresh` and a new
 `--capture` destination. Refresh makes one bounded HTTPS request through
 `BoundedHttpCapture`, writes original response bytes and a receipt, then writes

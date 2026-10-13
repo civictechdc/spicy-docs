@@ -13,7 +13,7 @@ import sys
 from dataclasses import asdict
 from decimal import Decimal
 from typing import Any
-from urllib.parse import urlsplit
+from urllib.parse import parse_qsl, urlsplit
 from xml.etree.ElementTree import tostring
 
 from spicy_docs.reading.json_input import load_bounded_json
@@ -29,10 +29,46 @@ from spicy_docs.sources.usaspending import (
     validate_monthly_files_capture,
 )
 from spicy_docs.transport.captured import CapturedBodyResponse
-from spicy_docs.transport.credentials import scrub_record
+from spicy_docs.transport.credentials import CredentialRefusedError, failure_reason, scrub_record
 
 MAX_METADATA_BYTES = 8 * 1024**2
-KINDS = ("dcat", "govinfo-bulk", "sitemap", "s3", "courtlistener", "ecfr-titles", "usaspending-monthly-files")
+KINDS = (
+    "dcat",
+    "datagov-v4",
+    "govinfo-bulk",
+    "sitemap",
+    "s3",
+    "courtlistener",
+    "ecfr-titles",
+    "usaspending-monthly-files",
+)
+# Pilot guards, not claims about the publisher's population or API limits.
+DATAGOV_MAX_BYTES = 1024**2
+DATAGOV_MAX_PAGE_SIZE = 100
+DATAGOV_SEARCH_URL = "https://api.gsa.gov/technology/datagov/v4/search"
+
+
+def datagov_scope(url: str) -> dict[str, Any]:
+    """Validate one explicit federal search; never follow a response locator."""
+    parts = urlsplit(url)
+    if len(url) > 16 * 1024 or parts._replace(query="").geturl() != DATAGOV_SEARCH_URL:
+        raise ValueError("Data.gov requires the exact v4 HTTPS search endpoint")
+    pairs = parse_qsl(parts.query, keep_blank_values=True, max_num_fields=8)
+    query = dict(pairs)
+    if len(query) != len(pairs) or set(query) - {"q", "org_slug", "org_type", "per_page", "sort", "after"}:
+        raise ValueError("Data.gov query has repeated or unsupported parameters")
+    if query.get("org_type") != "Federal Government" or not (
+        query.get("q", "").strip() or query.get("org_slug", "").strip()
+    ):
+        raise ValueError("Data.gov requires a selected query or organization and federal organization type")
+    size = query.get("per_page", "")
+    if not size.isascii() or not size.isdigit() or not 1 <= int(size) <= DATAGOV_MAX_PAGE_SIZE:
+        raise ValueError("Data.gov requires per_page within the bounded pilot range")
+    if "after" in query and (not query["after"] or len(query["after"]) > 8192):
+        raise ValueError("Data.gov request cursor is empty or exceeds its bound")
+    if query.get("sort", "relevance") not in {"relevance", "popularity", "distance", "last_harvested_date"}:
+        raise ValueError("Data.gov query sort is unsupported")
+    return {"selected_url": url, "query": query, "per_page": int(size), "request_cursor": query.get("after")}
 
 
 def stable_id(namespace: str, kind: str, native_id: str) -> str:
@@ -323,13 +359,15 @@ def parse_metadata(
         "collection_ids": [],
     }
     out["observations"].append(obs)
+    if kind == "datagov-v4":
+        obs.update(inventory_stable=False, removal_eligible=False)
 
     def error(path: str, message: str, raw: Any = None) -> None:
         out["errors"].append({"observation_id": obs["id"], "path": path, "message": message, "raw": raw})
         obs["status"] = "partial" if out["collections"] else "parse-error"
 
-    def collection(native: str, title: str, raw: Any) -> str:
-        cid = stable_id(namespace, "collection", native)
+    def collection(native: str, title: str, raw: Any, *, identity: str | None = None) -> str:
+        cid = stable_id(namespace, "collection", native if identity is None else identity)
         obs["collection_ids"].append(cid)
         out["collections"].append(
             {
@@ -387,12 +425,42 @@ def parse_metadata(
         )
 
     try:
-        if len(payload) > MAX_METADATA_BYTES:
+        byte_limit = DATAGOV_MAX_BYTES if kind == "datagov-v4" else MAX_METADATA_BYTES
+        if len(payload) > byte_limit:
             raise ValueError("metadata exceeds its byte bound")
+        if kind == "datagov-v4" and (
+            not isinstance(sha256, str)
+            or len(sha256.removeprefix("sha256:")) != 64
+            or any(char not in "0123456789abcdef" for char in sha256.removeprefix("sha256:"))
+        ):
+            raise ValueError("Data.gov replay requires a nonempty SHA-256 input pin")
         if sha256 and sha256.removeprefix("sha256:") != digest.removeprefix("sha256:"):
             raise ValueError("metadata digest differs from its input pin")
+        if kind == "datagov-v4":
+            obs["scope"] = datagov_scope(capture_url)
+            if scope is not None:
+                obs["scope"]["caller_scope"] = scope
+            if sha256 is None or retained_capture is None:
+                raise ValueError("Data.gov replay requires a response pin and retained HTTP capture")
+            capture = retained_capture
+            obs["http_status"] = capture.status_code
+            if (
+                capture.body != payload
+                or capture.requested_url != capture_url
+                or capture.resolved_url != capture_url
+                or capture.observed_at != observed_at
+                or capture.content_type != content_type
+                or capture.method != "GET"
+                or capture.request_body is not None
+                or capture.content_encoding != "identity"
+            ):
+                raise ValueError("Data.gov selection differs from its retained JSON GET capture")
+            if capture.status_code != 200:
+                raise ValueError(f"Data.gov response HTTP {capture.status_code} does not establish inventory facts")
+            if not content_type:
+                raise ValueError("Data.gov capture must state its JSON media type")
         media = (content_type or "").split(";", 1)[0].lower().strip()
-        json_kind = kind in {"dcat", "govinfo-bulk", "ecfr-titles"}
+        json_kind = kind in {"dcat", "datagov-v4", "govinfo-bulk", "ecfr-titles"}
         if media and not (
             media == "application/json" or media.endswith("+json")
             if json_kind
@@ -405,12 +473,12 @@ def parse_metadata(
                 source="publisher metadata",
                 error_type=ValueError,
                 number_policy="finite-float",
-                max_bytes=MAX_METADATA_BYTES,
+                max_bytes=byte_limit,
             )
             if not isinstance(data, dict):
                 raise ValueError("metadata root must be an object")
             obs["raw"] = data
-            key = {"dcat": "dataset", "govinfo-bulk": "files", "ecfr-titles": "titles"}[kind]
+            key = {"dcat": "dataset", "datagov-v4": "results", "govinfo-bulk": "files", "ecfr-titles": "titles"}[kind]
             rows = data.get(key)
             if kind == "dcat":
                 groups = [data[field] for field in ("dataset", "datasetSeries", "service") if field in data]
@@ -419,18 +487,60 @@ def parse_metadata(
                 rows = [row for group in groups for row in group]
             if not isinstance(rows, list):
                 raise ValueError(f"metadata must state a {key} array")
-            if kind == "dcat":
+            if kind == "datagov-v4":
+                cursor = data.get("after")
+                if cursor is not None and (not isinstance(cursor, str) or not cursor or len(cursor) > 8192):
+                    raise ValueError("Data.gov response cursor is invalid")
+                if cursor is not None and cursor == obs["scope"]["request_cursor"]:
+                    raise ValueError("Data.gov response repeats the requested cursor")
+                if len(rows) > obs["scope"]["per_page"] or (not rows and cursor is not None):
+                    raise ValueError("Data.gov response exceeds page size or has an empty continuing page")
+                if data.get("sort") != obs["scope"]["query"].get("sort", "relevance"):
+                    raise ValueError("Data.gov response sort differs from the selected query")
+                obs.update(continuation_token=cursor, page_terminal=cursor is None)
+            if kind in {"dcat", "datagov-v4"}:
                 seen: set[str] = set()
                 for index, row in enumerate(rows):
                     path = f"dataset[{index}]"
+                    identity = None
+                    catalog_record = None
+                    if kind == "datagov-v4":
+                        path = f"results[{index}].dcat"
+                        catalog_record = row
+                        organization = row.get("organization") if isinstance(row, dict) else None
+                        dcat = row.get("dcat") if isinstance(row, dict) else None
+                        if (
+                            not isinstance(organization, dict)
+                            or not isinstance(organization.get("id"), str)
+                            or not organization["id"].strip()
+                            or not isinstance(dcat, dict)
+                            or organization.get("organization_type") != "Federal Government"
+                            or (
+                                obs["scope"]["query"].get("org_slug")
+                                and organization.get("slug") != obs["scope"]["query"]["org_slug"]
+                            )
+                        ):
+                            error(
+                                f"results[{index}]", "result must state DCAT and the selected federal organization", row
+                            )
+                            continue
+                        row = dcat
+                        # A native identifier is unique only within its catalog organization.
+                        # JSON tuple encoding cannot collide on embedded separators.
+                        identity = json.dumps([organization["id"], row.get("identifier")], separators=(",", ":"))
                     if not isinstance(row, dict) or not isinstance(row.get("identifier"), str) or not row["identifier"]:
                         error(path, "dataset must state a nonempty string identifier", row)
                         continue
-                    if row["identifier"] in seen:
+                    native_identity = row["identifier"] if identity is None else identity
+                    if native_identity in seen:
                         error(path, "dataset repeats native identifier", row)
                         continue
-                    seen.add(row["identifier"])
-                    cid = collection(row["identifier"], str(row.get("title") or row["identifier"]), row)
+                    seen.add(native_identity)
+                    cid = collection(
+                        row["identifier"], str(row.get("title") or row["identifier"]), row, identity=identity
+                    )
+                    if catalog_record is not None:
+                        out["collections"][-1].update(catalog_record=catalog_record, source_path=path)
                     out["collections"][-1].update(
                         {
                             "publisher": row.get("publisher"),
@@ -543,13 +653,17 @@ def parse_metadata(
             obs["status"] = "requested-empty"
         if out["errors"]:
             obs["status"] = "partial" if out["items"] or out["collections"] else "parse-error"
+        elif kind == "datagov-v4" and obs.get("continuation_token") is not None:
+            obs["status"] = "partial"
     except ValueError as exc:
         error("$", str(exc))
         obs["status"] = "parse-error"
     return scrub_record(out, *secrets)
 
 
-def refresh_metadata(client: Any, url: str, *, kind: str, namespace: str, **options: Any) -> tuple[Any, dict[str, Any]]:
+def refresh_metadata(
+    client: Any, url: str, *, kind: str, namespace: str, api_key: str | None = None, **options: Any
+) -> tuple[Any, dict[str, Any]]:
     """Capture one selected public endpoint through an existing bounded client.
 
     No crawling or retries beyond the client's own budget; caller retains capture
@@ -564,14 +678,38 @@ def refresh_metadata(client: Any, url: str, *, kind: str, namespace: str, **opti
         or urlsplit(url).password
     ):
         raise ValueError("metadata refresh requires a public HTTPS URL")
-    if scrub_record(url, *options.get("secrets", ())) != url:
+    secrets = (*options.get("secrets", ()), *((api_key,) if api_key else ()))
+    if scrub_record(url, *secrets) != url:
         raise ValueError("metadata refresh URL must not carry credentials")
     headers = (
         {"Accept": "application/json"}
-        if kind in {"dcat", "govinfo-bulk", "ecfr-titles"}
+        if kind in {"dcat", "datagov-v4", "govinfo-bulk", "ecfr-titles"}
         else {"Accept": "application/xml"}
     )
-    capture = client.capture(url, max_bytes=MAX_METADATA_BYTES, request_headers=headers)
+    if kind == "datagov-v4":
+        datagov_scope(url)
+        if (
+            not isinstance(api_key, str)
+            or len(api_key) < 8
+            or not api_key.isascii()
+            or any(char.isspace() for char in api_key)
+        ):
+            raise ValueError("Data.gov refresh requires an API key supplied separately from the URL")
+        if client.retain_refusal_bodies:
+            raise ValueError("Data.gov keyed refresh requires refusal-body retention disabled")
+        headers["X-Api-Key"] = api_key
+        try:
+            capture = client.capture(url, max_bytes=DATAGOV_MAX_BYTES, request_headers=headers, max_attempts=1)
+        except Exception as exc:  # noqa: BLE001 - scrub every keyed client failure before it can escape
+            # Keyed error bodies and HTTP request objects can echo credentials.
+            # Keep a scrubbed reason, never forward their attached raw evidence.
+            refused = CredentialRefusedError if isinstance(exc, CredentialRefusedError) else ValueError
+            raise refused(failure_reason(exc, api_key)) from None
+        if api_key.encode() in capture.body:
+            raise CredentialRefusedError("Data.gov response echoed the API key; capture was not retained")
+        options.update(retained_capture=capture, secrets=secrets)
+    else:
+        capture = client.capture(url, max_bytes=MAX_METADATA_BYTES, request_headers=headers)
     result = parse_metadata(
         capture.body,
         kind=kind,

@@ -813,6 +813,7 @@ tests/test_courtlistener_listing.py	Exact publisher metadata and complete live l
 tests/test_courtlistener_local.py	Record-aligned pieces parsed by DuckDB, held to the reference decoder on the publisher's dialect.	test
 tests/test_cross_filing_census.py	Fixture coverage for the ``tools/analysis/cross_filing_census.py`` receipt helper (SD-16, SD-17).	test
 tests/test_crs_files.py	A CRS report file is one explicit version, proved by its media type, magic and final URL.	test
+tests/test_datagov_catalog.py	Data.gov metadata keeps source identity and bounded, incomplete observations.	test
 tests/test_docs_index.py	Every source guide and top-level guide is reachable from ``docs/README.md`` (E5).	test
 tests/test_document_capture.py	The DocumentCapture v1 profiles and the six worked conversions, checked from what is committed.	test
 tests/test_document_capture_pdf_tables.py	Real retained PDF observations, exact ownership, and a comparison that can fail.	test
