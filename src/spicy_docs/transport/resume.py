@@ -18,7 +18,7 @@ from urllib.parse import parse_qsl, urlsplit
 
 from rulespec_artifacts import LocalBlobWriter
 
-from spicy_docs.transport.credentials import CredentialRefusedError, scrub_credential
+from spicy_docs.transport.credentials import CredentialRefusedError, scrub_credential, scrub_record
 
 
 class ResumeError(ValueError):
@@ -274,7 +274,8 @@ class TraversalCheckpoint:
     reopening folds them again. A final line that is unterminated or unreadable
     is the crash tail of an append that never returned, so it is dropped; any
     unreadable line before it refuses. Hold the caller's exclusive run lock: the
-    journal assumes one writer.
+    journal assumes one writer, and opening an existing journal writes (it
+    truncates a torn tail), so never open one only to inspect a live attempt.
     """
 
     FORMAT = "traversal-checkpoint-v2"
@@ -293,6 +294,7 @@ class TraversalCheckpoint:
             "failures": [],
         }
         self._urls: set[str] = set()
+        self._size: int | None = None  # None: the file may hold a partial line, so no record may follow it
         if path.exists():
             self._recover()
         else:
@@ -388,14 +390,21 @@ class TraversalCheckpoint:
             state["complete"] = kind == "complete"
 
     def _append(self, line: bytes) -> None:
-        """Write one durable line; a failed write is rolled back so no partial line precedes the next record."""
+        """Write one durable line; a failed write is rolled back so no partial line precedes the next record.
+
+        If the rollback fails too, this instance refuses every later record; the next open drops the torn tail.
+        """
+        if self._size is None:
+            raise ResumeError("checkpoint journal is in an unknown state; reopen it")
         with self.path.open("ab", buffering=0) as output:
             try:
                 if output.write(line) != len(line):
                     raise OSError("short checkpoint write")
                 os.fsync(output.fileno())
             except BaseException:
-                output.truncate(self._size)
+                size, self._size = self._size, None
+                output.truncate(size)
+                self._size = size
                 raise
         self._size += len(line)
 
@@ -418,13 +427,13 @@ class TraversalCheckpoint:
         }
         self._record({"page": page})
 
-    def record_failure(self, reason: str) -> None:
+    def _record_failure(self, error: Exception, api_keys: tuple[str, ...]) -> None:
         """Keep a scrubbed failure beside the pending continuation; the traversal is not complete."""
-        self._record({"failure": {"pending_url": self.state["next_url"], "reason": reason}})
+        self._record({"failure": {"pending_url": self.state["next_url"], "reason": _reason(error, api_keys)}})
 
-    def attach_refusal(self, refusal: dict) -> None:
+    def _attach_refusal(self, refusal: dict, api_keys: tuple[str, ...]) -> None:
         """Describe the exact refused capture of the latest failure."""
-        self._record({"refusal": refusal})
+        self._record({"refusal": scrub_record(refusal, *api_keys)})
 
     def track(self, pages: Iterable, *, retain_capture: Callable, api_keys: tuple[str, ...] = ()) -> Iterator:
         """Commit page custody, then complete only after the original iterator validates exhaustion.
@@ -457,7 +466,7 @@ class TraversalCheckpoint:
                 observed += 1
                 yield page
         except Exception as error:
-            self.record_failure(_reason(error, api_keys))
+            self._record_failure(error, api_keys)
             raise
         if observed < len(prefix) or not observed or self.state["next_url"] is not None:
             raise ResumeError("reader ended without validating the selected terminal traversal")
@@ -536,8 +545,6 @@ class RetainedGetTraversal:
     def __init__(self, directory: Path, *, selection: dict, first_url: str, max_page_bytes: int):
         if type(max_page_bytes) is not int or max_page_bytes <= 0:
             raise ResumeError("max_page_bytes must be positive")
-        from spicy_docs.transport.credentials import scrub_record
-
         if scrub_record(selection) != selection:
             raise ResumeError("selection must not retain credentials")
         self.directory = directory
@@ -606,7 +613,6 @@ class RetainedGetTraversal:
         import httpx
 
         from spicy_docs.reading.refusals import RefusedResponse, attach_refused_response, retain_refused_response
-        from spicy_docs.transport.credentials import scrub_record
 
         last_attempt: dict[str, Any] = {}
         byte_bound = self.max_page_bytes
@@ -715,9 +721,9 @@ class RetainedGetTraversal:
                 or not state["failures"]
                 or state["failures"][-1]["reason"] != _reason(error, api_keys)
             ):
-                self.progress.record_failure(_reason(error, api_keys))
+                self.progress._record_failure(error, api_keys)
             if receipt is not None:
-                self.progress.attach_refusal(scrub_record(receipt, *api_keys))
+                self.progress._attach_refusal(receipt, api_keys)
             raise
         report = {
             "format": "retained-get-traversal-qualification-v1",

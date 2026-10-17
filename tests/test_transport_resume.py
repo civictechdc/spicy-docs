@@ -1,6 +1,7 @@
 """Continuity, interruption and native-reader replay regressions."""
 
 import hashlib
+import io
 import json
 import os
 import subprocess
@@ -430,7 +431,7 @@ def test_reopening_folds_the_journal_to_the_live_state(tmp_path):
                 fake_pages([1, 2], last=3, fail_after=1), retain_capture=lambda c: None, api_keys=("secret-key",)
             )
         )
-    progress.attach_refusal({"stage": "source-validation", "sha256": PIN})
+    progress._attach_refusal({"stage": "source-validation", "sha256": PIN}, ())
     assert [f["reason"] for f in progress.state["failures"]] == ["boom api_key=<redacted>"]
     retained = []
     assert [p.page_index for p in progress.track(fake_pages([1, 2, 3], last=3), retain_capture=retained.append)] == [
@@ -451,8 +452,8 @@ def test_reopening_folds_the_journal_to_the_live_state(tmp_path):
 def test_a_crash_at_any_byte_recovers_exactly_the_whole_lines_before_it(tmp_path):
     source = new_journal(tmp_path, "source.json")
     commit_page(source, 1)
-    source.record_failure("interrupted")
-    source.attach_refusal({"stage": "source-validation"})
+    source._record_failure(RuntimeError("interrupted"), ())
+    source._attach_refusal({"stage": "source-validation"}, ())
     commit_page(source, 2)
     commit_page(source, 3, last=True)
     data = source.path.read_bytes()
@@ -604,3 +605,46 @@ def test_replayed_prefix_is_fixed_when_the_transport_is_made(tmp_path):
     # State advances in place; the one retained prefix page must not grow with it.
     progress.commit(url=middle, next_url=last, capture_sha256=PIN, declared_count=2, observed_at="second")
     assert transport.handle_request(httpx.Request("GET", last)).status_code == 200 and live == [last]
+
+
+def test_failure_and_refusal_writers_scrub_credentials(tmp_path):
+    progress = new_journal(tmp_path)
+    progress._record_failure(RuntimeError("bad token-secret"), ("token-secret",))
+    progress._attach_refusal({"request_key": "https://x.example.test/?k=token-secret"}, ("token-secret",))
+    assert "token-secret" not in progress.path.read_text()
+    assert "token-secret" not in json.dumps(reopened(progress).state)
+
+
+def test_failed_rollback_poisons_the_writer_and_the_next_open_repairs(tmp_path, monkeypatch):
+    progress = new_journal(tmp_path)
+    commit_page(progress, 1)
+    good = progress.path.read_bytes()
+
+    class HalfWriteNoRollback(io.FileIO):
+        def write(self, data):
+            super().write(data[: len(data) // 2])
+            raise OSError("EIO on write")
+
+        def truncate(self, size=None):
+            raise OSError("EIO on truncate")
+
+    real_open = type(progress.path).open
+    monkeypatch.setattr(
+        type(progress.path),
+        "open",
+        lambda self, mode="r", *a, **kw: (
+            HalfWriteNoRollback(self, "a") if mode == "ab" else real_open(self, mode, *a, **kw)
+        ),
+    )
+    with pytest.raises(OSError, match="EIO on truncate"):
+        commit_page(progress, 2)
+    assert len(progress.path.read_bytes()) > len(good)  # the partial line is on disk
+    partial = progress.path.read_bytes()
+    with pytest.raises(ResumeError, match="unknown state"):
+        progress._record_failure(RuntimeError("later"), ())  # must not land after the partial line
+    assert progress.path.read_bytes() == partial
+    monkeypatch.undo()
+    resumed = reopened(progress)  # the torn-tail rule repairs it
+    assert progress.path.read_bytes() == good and len(resumed.state["pages"]) == 1
+    commit_page(resumed, 2)
+    assert [p["url"] for p in reopened(progress).state["pages"]] == [page_url(1), page_url(2)]
