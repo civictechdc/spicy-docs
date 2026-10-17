@@ -71,6 +71,10 @@ uv run --frozen spicy-docs-fec --store /tmp/fec-blobs --output /tmp/fec-bulk-202
 uv run --frozen spicy-docs-fec --store /tmp/fec-blobs --output /tmp/fec-committees.jsonl \
   api /v1/committees/ --param cycle=2024 --param per_page=100 --max-pages 100
 
+# Keep a traversal checkpoint; after an interruption, rerun with the same --store and --resume-dir.
+uv run --frozen spicy-docs-fec --store /tmp/fec-blobs --output /tmp/fec-committees-2.jsonl \
+  api /v1/committees/ --param cycle=2024 --param per_page=100 --max-pages 100 --resume-dir /tmp/fec-committees-run
+
 uv run --frozen spicy-docs-fec --store /tmp/fec-blobs --output /tmp/fec-aos.jsonl \
   api /v1/legal/search/ --param type=advisory_opinions --param hits_returned=1 --max-pages 100
 
@@ -80,6 +84,14 @@ uv run --frozen spicy-docs-fec --store /tmp/fec-blobs --output /tmp/fec-site.jso
 uv run --frozen spicy-docs-fec --store /tmp/fec-blobs --output /tmp/fec-foia-links.jsonl \
   links https://www.fec.gov/about/reports-about-fec/foia-reports/
 ```
+
+With `--resume-dir`, committed pages replay from the same `--store` through the
+unchanged parser and continuation rules: no request, pacing or budget, the first
+`observed_at` kept, and `via` set to `retained-checkpoint` with no resolved URL or
+media type. The final `complete.requests` counts live requests only. A changed
+query, `--max-pages`, reader code, declared exact count or page bytes, or a second
+owner of the directory, refuses; 401/403 stay terminal and are recorded beside the
+pending URL.
 
 The registry includes the separate PDF and HTML sitemaps, `legal/`, raw data-dump
 prefixes, and `user-downloads/`. The last contains generated user exports with

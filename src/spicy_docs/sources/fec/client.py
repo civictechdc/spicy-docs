@@ -2,10 +2,16 @@
 
 from __future__ import annotations
 
+import fcntl
+import hashlib
+import json
 import re
 from collections.abc import Iterator, Mapping
-from dataclasses import asdict
+from contextlib import contextmanager
+from dataclasses import asdict, dataclass
+from functools import cache
 from pathlib import Path
+from types import SimpleNamespace
 from typing import Self
 from urllib.parse import parse_qsl, quote, urlencode, urlsplit, urlunsplit
 
@@ -13,6 +19,7 @@ from rulespec_artifacts import LocalBlobWriter
 
 from spicy_docs.reading.refusals import RefusedResponse, attach_refused_response
 from spicy_docs.reading.s3_listing import parse_s3_listing
+from spicy_docs.sources.fec import metadata
 from spicy_docs.sources.fec.assets import validate_original_prefix
 from spicy_docs.sources.fec.catalog import (
     API_ROOT,
@@ -31,6 +38,7 @@ from spicy_docs.transport.download import (
     RateLimit,
     ResponseCapture,
 )
+from spicy_docs.transport.resume import ResumeError, TraversalCheckpoint, _write
 
 # OpenFEC is served through api.data.gov's limiter, which states the key's quota
 # as X-RateLimit-Limit requests per rolling minute and answers HTTP 429 with a
@@ -48,6 +56,55 @@ OPENFEC_QUOTA = RateLimit(
     max_wait=120.0,
     wait_budget=600.0,
 )
+
+
+_REPLAYED = "retained-checkpoint"
+
+
+@contextmanager
+def exclusive_run(directory: Path) -> Iterator[Path]:
+    """Own one retained FEC attempt directory; a second owner is refused, a dead owner's lock is released."""
+    directory = Path(directory)
+    directory.mkdir(parents=True, exist_ok=True)
+    with (directory / ".lock").open("a") as lock:
+        try:
+            fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        except BlockingIOError:
+            raise ResumeError("retained FEC attempt is owned by another acquisition") from None
+        yield directory
+
+
+def _require_owner(directory: Path) -> None:
+    """Refuse a resume whose caller does not hold exclusive_run(directory)."""
+    if not directory.is_dir():
+        raise ResumeError("resume_dir must be an existing attempt directory held by exclusive_run")
+    with (directory / ".lock").open("a") as probe:
+        try:
+            fcntl.flock(probe, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        except BlockingIOError:
+            return
+    raise ResumeError("hold exclusive_run(resume_dir) while resuming an FEC traversal")
+
+
+@cache
+def _reader_sha256() -> str:
+    """Code identity of this reader's request, parsing and continuation rules."""
+    digest = hashlib.sha256()
+    for path in (Path(__file__), Path(metadata.__file__), Path(__file__).with_name("api_operations.json")):
+        digest.update(path.read_bytes())
+    return "sha256:" + digest.hexdigest()
+
+
+@dataclass(frozen=True)
+class _ApiStep:
+    """One validated page in the shape TraversalCheckpoint.track admits."""
+
+    page_index: int
+    capture: SimpleNamespace  # requested_url, observed_at
+    sha256: str
+    next_url: str | None
+    declared_count: int | None
+    page: dict
 
 
 def _url(url: str, changes: Mapping) -> str:
@@ -130,16 +187,7 @@ class FecClient:
             )
             raise
 
-    def api(self, path: str, *, params: Mapping | None = None, max_pages: int = 100) -> Iterator[dict]:
-        """Read documented GET operations; use bulk for transaction backfills.
-
-        API credentials use X-Api-Key and never enter request URLs. Pass all
-        source filters explicitly: this reader does not silently select current
-        reports or exclude amendments. API numeric decimals remain Decimal.
-        """
-        _positive(max_pages, "max_pages")
-        if not self._key:
-            raise ValueError("OpenFEC acquisition requires an explicit API key")
+    def _api_mode(self, path: str) -> str | list[str]:
         operations = api_operations()
         modes = (
             [operations[path]]
@@ -152,16 +200,34 @@ class FecClient:
         )
         if len(modes) != 1:
             raise ValueError("path is not a supported official OpenFEC GET operation")
-        mode = modes[0]
-        if mode == "asset":
+        if modes[0] == "asset":
             raise ValueError("calendar export returns CSV/ICS; use download with an explicit byte bound")
-        url = official_url(_url(API_ROOT + path, params or {}))
+        return modes[0]
+
+    def _retained(self, url: str, pinned: dict) -> ResponseCapture:
+        """Re-admit one committed page from this client's own store; no request, pacing or budget."""
+        if url != pinned["url"]:
+            raise ResumeError("reader request differs from retained prefix")
+        path = self.store / "sha256" / pinned["sha256"].removeprefix("sha256:")
+        if path.is_symlink() or not path.is_file():
+            raise ResumeError("retained page bytes are missing from the store")
+        if path.stat().st_size > MAX_METADATA_BYTES:
+            raise ResumeError("retained page exceeds the metadata byte bound")
+        capture = ResponseCapture(url, url, "application/json", pinned["observed_at"], path.read_bytes(), _REPLAYED)
+        if capture.sha256 != pinned["sha256"]:
+            raise ResumeError("retained page bytes changed")
+        return capture
+
+    def _api_pages(
+        self, url: str, mode: str | list[str], max_pages: int, *, retained: list[dict]
+    ) -> Iterator[_ApiStep]:
         seen = set()
-        for _ in range(max_pages):
+        for index in range(max_pages):
             if url in seen:
                 raise AcquisitionError("FEC API repeated its continuation")
             seen.add(url)
-            capture = self._capture(url)
+            replayed = index < len(retained)
+            capture = self._retained(url, retained[index]) if replayed else self._capture(url)
             value = self._parsed(capture, parse_api)
             try:
                 records, changes, context = api_page(value, url=url, mode=mode)
@@ -175,11 +241,77 @@ class FecClient:
             next_url = _url(url, changes) if changes is not None else None
             if next_url is not None:
                 official_url(next_url)
-            yield self._page(capture, records=records, continuation=next_url, **context)
+            page = self._page(capture, records=records, continuation=next_url, **context)
+            if replayed:
+                # The checkpoint keeps neither the resolved URL nor the media type of a committed page.
+                page.update(resolved_url=None, media_type=None)
+            pagination = context.get("pagination") or {}
+            declared = pagination.get("count") if pagination.get("is_count_exact") is True else None
+            yield _ApiStep(
+                index,
+                SimpleNamespace(requested_url=url, observed_at=capture.observed_at),
+                capture.sha256,
+                next_url,
+                declared,
+                page,
+            )
             if next_url is None:
                 return
             url = next_url
         raise AcquisitionError("FEC API page bound reached before a terminal response")
+
+    def _checkpoint(self, directory: Path, first_url: str, max_pages: int) -> TraversalCheckpoint:
+        _require_owner(directory)
+        selection = {
+            "format": "fec-api-traversal-v1",
+            "first_url": first_url,
+            "max_pages": max_pages,
+            "reader_sha256": _reader_sha256(),
+        }
+        pin = (
+            "sha256:"
+            + hashlib.sha256(json.dumps(selection, sort_keys=True, separators=(",", ":")).encode()).hexdigest()
+        )
+        if not (directory / "checkpoint.json").exists():
+            # The readable manifest lands first and whole, so no checkpoint ever lacks it (as RetainedGetTraversal does).
+            _write(directory / "selection.json", selection)
+        return TraversalCheckpoint(directory / "checkpoint.json", selection_sha256=pin, first_url=first_url)
+
+    def api(
+        self, path: str, *, params: Mapping | None = None, max_pages: int = 100, resume_dir: Path | None = None
+    ) -> Iterator[dict]:
+        """Read documented GET operations; use bulk for transaction backfills.
+
+        API credentials use X-Api-Key and never enter request URLs. Pass all
+        source filters explicitly: this reader does not silently select current
+        reports or exclude amendments. API numeric decimals remain Decimal.
+
+        ``resume_dir`` keeps a ``TraversalCheckpoint`` in an attempt directory
+        the caller owns with ``exclusive_run``; ``api`` refuses a caller that
+        does not hold it. Rerun with the same ``store`` and arguments: committed
+        pages replay from that store through the unchanged parser and
+        continuation rules, with no request, pacing or budget. A replayed page
+        keeps its first ``observed_at`` and reports ``via`` ``retained-checkpoint``
+        with no resolved URL or media type, which the checkpoint does not retain.
+        A changed query, ``max_pages``, reader code, declared exact count, page
+        bytes or a second owner refuses; 401/403 stay terminal and are recorded
+        beside the pending URL. Only normal exhaustion completes the checkpoint,
+        and complete means an observed traversal, not a frozen population.
+        """
+        _positive(max_pages, "max_pages")
+        if not self._key:
+            raise ValueError("OpenFEC acquisition requires an explicit API key")
+        mode = self._api_mode(path)
+        url = official_url(_url(API_ROOT + path, params or {}))
+        if resume_dir is None:
+            for step in self._api_pages(url, mode, max_pages, retained=[]):
+                yield step.page
+            return
+        progress = self._checkpoint(Path(resume_dir), url, max_pages)
+        steps = self._api_pages(url, mode, max_pages, retained=list(progress.state["pages"]))
+        # _page already stored each page durably before its step is yielded, so retain_capture has nothing to do.
+        for step in progress.track(steps, retain_capture=lambda _capture: None, api_keys=(self._key,)):
+            yield step.page
 
     def objects(self, prefix: str, *, max_pages: int = 1000, page_size: int = 1000) -> Iterator[dict]:
         """Enumerate metadata only under a published bulk/legal/export prefix."""

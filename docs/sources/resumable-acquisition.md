@@ -81,6 +81,27 @@ Count agreement alone cannot prove an unchanged population (see
 [`paged_json.py`](../../src/spicy_docs/reading/paged_json.py)). Bulk/API correction,
 amendment and deletion rules remain with the destination family owner.
 
+## Resume an OpenFEC traversal
+
+`FecClient.api(path, params=..., resume_dir=attempt_dir)` keeps a
+`TraversalCheckpoint` in `attempt_dir`. Hold `exclusive_run(attempt_dir)` (an
+`flock` that a dead process releases) around the client and iterator; `api`
+refuses a caller that does not. Rerun with the same `store`: committed pages
+replay from that store through the unchanged parse and continuation code without
+a request, pacing or request budget, marked `via: "retained-checkpoint"`. The
+selection pins the first URL, `max_pages` and the reader's code; a changed query,
+reader, declared exact count or page bytes refuses. Command line:
+`spicy-docs-fec api ... --resume-dir DIR`.
+
+The checkpoint rewrites its whole page list for every committed page, so its cost
+grows with the square of the page count. `--resume-dir` suits traversals of up to a
+few thousand pages; longer walks wait on an append-only journal in the checkpoint
+helper.
+
+FEC byte-range resume is not wired. `PartialDownload` needs an admitted streaming
+response from `BoundedAcquirer`, which `FecClient.download` does not expose;
+`download` keeps whole-file retry.
+
 ## Adopt the retained traversal consumer
 
 `RetainedGetTraversal` composes the checkpoint, original family walker and

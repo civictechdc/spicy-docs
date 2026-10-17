@@ -6,7 +6,7 @@ import argparse
 import json
 import os
 import sys
-from contextlib import nullcontext
+from contextlib import ExitStack, nullcontext
 from decimal import Decimal
 from pathlib import Path
 from uuid import uuid4
@@ -42,6 +42,14 @@ def parser() -> argparse.ArgumentParser:
         "--param", action="append", default=[], metavar="NAME=VALUE", help="Repeat for multi-valued filters"
     )
     api.add_argument("--max-pages", type=int, default=100)
+    api.add_argument(
+        "--resume-dir",
+        type=Path,
+        help=(
+            "Keep a traversal checkpoint here; rerun with the same --store to replay committed pages without "
+            "requests (the complete marker then counts live requests only)"
+        ),
+    )
     objects = sub.add_parser("objects", help="Read XML object listings without fetching the objects")
     objects.add_argument("prefix", help="bulk-downloads/, legal/, user-downloads/, or a narrower prefix")
     objects.add_argument("--max-pages", type=int, default=1000)
@@ -78,7 +86,7 @@ def main(argv: list[str] | None = None) -> int:
                     emit("collection", row)
                 return 0
             # HTTP remains optional for core/offline imports and collection listing.
-            from spicy_docs.sources.fec.client import FecClient
+            from spicy_docs.sources.fec.client import FecClient, exclusive_run
             from spicy_docs.sources.zyte import ZyteHttpFetcher
 
             run_id = str(uuid4())
@@ -86,13 +94,19 @@ def main(argv: list[str] | None = None) -> int:
             try:
                 key = read_api_key(args.env_file, "FEC_API_KEY") if args.env_file else os.environ.get("FEC_API_KEY", "")
                 zyte = ZyteHttpFetcher.from_environment() if args.zyte_on_denial else None
-                with FecClient(
-                    store=args.store,
-                    api_key=key or None,
-                    zyte_on_denial=zyte,
-                    max_requests=args.max_requests,
-                    min_interval=args.min_interval,
-                ) as client:
+                with ExitStack() as stack:
+                    # The attempt directory is owned before any request or replay starts.
+                    if getattr(args, "resume_dir", None):
+                        stack.enter_context(exclusive_run(args.resume_dir))
+                    client = stack.enter_context(
+                        FecClient(
+                            store=args.store,
+                            api_key=key or None,
+                            zyte_on_denial=zyte,
+                            max_requests=args.max_requests,
+                            min_interval=args.min_interval,
+                        )
+                    )
                     match args.command:
                         case "api":
                             params = {}
@@ -101,7 +115,9 @@ def main(argv: list[str] | None = None) -> int:
                                 if not sep or not name:
                                     raise ValueError("--param needs NAME=VALUE")
                                 params.setdefault(name, []).append(value)
-                            rows = client.api(args.path, params=params, max_pages=args.max_pages)
+                            rows = client.api(
+                                args.path, params=params, max_pages=args.max_pages, resume_dir=args.resume_dir
+                            )
                         case "objects":
                             rows = client.objects(args.prefix, max_pages=args.max_pages, page_size=args.page_size)
                         case "sitemap":

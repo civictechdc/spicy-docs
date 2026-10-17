@@ -22,13 +22,15 @@ from rulespec_artifacts import BlobIntegrityError, BlobLimitError
 
 from spicy_docs.cli.fec import main
 from spicy_docs.reading.s3_listing import NAMESPACE
+from spicy_docs.sources.fec import client as client_module
 from spicy_docs.sources.fec.assets import choose_rendition, embedded_text
 from spicy_docs.sources.fec.catalog import API_ROOT, BUCKET, BUCKET_URL, api_operations, official_sources, official_url
-from spicy_docs.sources.fec.client import FecClient, api_page
+from spicy_docs.sources.fec.client import FecClient, api_page, exclusive_run
 from spicy_docs.sources.fec.metadata import parse_api, parse_page_links, parse_sitemap, split_record
 from spicy_docs.sources.zyte import ZyteHttpResponse
 from spicy_docs.transport import download
 from spicy_docs.transport.download import AcquisitionError, BoundedAcquirer, HttpRefusal, RateLimitExhausted
+from spicy_docs.transport.resume import ResumeError
 
 
 @pytest.fixture
@@ -797,3 +799,188 @@ def test_cli_success_is_only_after_exhaustion(monkeypatch, tmp_path):
     assert main(["--store", str(tmp_path / "blobs"), "--output", str(output), "objects", "legal/"]) == 0
     rows = [json.loads(x) for x in output.read_text().splitlines()]
     assert [x["kind"] for x in rows] == ["started", "page", "complete"]
+
+
+# -- Resumable OpenFEC traversals ---------------------------------------------
+
+
+def _counted(n, *, pages=3, count=3):
+    """An exact-count offset page whose single record names its number."""
+    return {
+        "results": [{"committee_id": f"C{n}"}],
+        "pagination": {"page": n, "pages": pages, "count": count, "is_count_exact": True},
+    }
+
+
+def _serve_pages(calls, *, fail_at=None, status=404, **shape):
+    """Serve ``_counted`` pages, noting each request URL; page ``fail_at`` answers ``status``."""
+
+    def serve(request):
+        calls.append(str(request.url))
+        n = int(request.url.params.get("page", 1))
+        return httpx.Response(status) if n == fail_at else httpx.Response(200, json=_counted(n, **shape))
+
+    return serve
+
+
+def _interrupted(client, attempt, *, fail_at=3, status=404, **shape):
+    """Walk until page ``fail_at`` is refused; return the pages read, the request URLs and the refusal."""
+    calls, pages = [], []
+    with exclusive_run(attempt), client(_serve_pages(calls, fail_at=fail_at, status=status, **shape)) as c:
+        walk = c.api("/v1/committees/", resume_dir=attempt)
+        with pytest.raises((AcquisitionError, HttpRefusal)) as refusal:
+            while True:
+                pages.append(next(walk))
+    return pages, calls, refusal.value
+
+
+def _resume(client, attempt, serve, **options):
+    """Read the same traversal again under the attempt's lock; return pages and live request count."""
+    with exclusive_run(attempt), client(serve) as c:
+        pages = list(c.api("/v1/committees/", resume_dir=attempt, **options))
+        return pages, c.http.request_count
+
+
+def _checkpoint(attempt):
+    return json.loads((attempt / "checkpoint.json").read_text())
+
+
+def _assert_credential_free(root):
+    for path in root.rglob("*"):
+        if path.is_file():
+            assert b"test-credential-123" not in path.read_bytes()
+
+
+def test_api_resume_replays_committed_pages_without_requests_or_pacing(client, clock, tmp_path):
+    """A rerun replays committed pages from the store: one live request, no pacing, first observation kept."""
+    attempt = tmp_path / "attempt"
+    first, calls, _ = _interrupted(client, attempt)
+    state = _checkpoint(attempt)
+    assert (len(state["pages"]), state["complete"]) == (2, False)
+    assert state["failures"][0]["pending_url"] == calls[-1]
+    assert json.loads((attempt / "selection.json").read_text()) == {
+        "format": "fec-api-traversal-v1",
+        "first_url": calls[0],
+        "max_pages": 100,
+        "reader_sha256": client_module._reader_sha256(),
+    }
+    clock.slept.clear()
+    again = []
+    pages, requests = _resume(client, attempt, _serve_pages(again))
+    assert again == [calls[-1]] and requests == 1 and clock.slept == []
+    assert [p["via"] for p in pages] == ["retained-checkpoint", "retained-checkpoint", "direct"]
+    assert [p["observed_at"] for p in pages[:2]] == [p["observed_at"] for p in first]
+    assert [p["resolved_url"] for p in pages[:2]] == [None, None] and pages[2]["resolved_url"] == calls[-1]
+    assert [r["metadata"]["committee_id"] for p in pages for r in p["records"]] == ["C1", "C2", "C3"]
+    assert _checkpoint(attempt)["complete"] is True
+    offline = []
+    pages, requests = _resume(client, attempt, _serve_pages(offline, fail_at=1, status=500))
+    assert (len(pages), requests, offline) == (3, 0, [])
+
+
+@pytest.mark.parametrize(
+    ("change", "match"),
+    [
+        ("params", "selection changed"),
+        ("max_pages", "selection changed"),
+        ("reader", "selection changed"),
+        ("tampered", "bytes changed"),
+        ("missing", "missing"),
+    ],
+)
+def test_api_resume_refuses_changed_selection_or_bytes_without_requests(client, tmp_path, monkeypatch, change, match):
+    """A changed query, bound, reader code or retained byte refuses before any request."""
+    attempt = tmp_path / "attempt"
+    first, _, _ = _interrupted(client, attempt)
+    options = {}
+    if change == "params":
+        options["params"] = {"cycle": 2024}
+    elif change == "max_pages":
+        options["max_pages"] = 50
+    elif change == "reader":
+        monkeypatch.setattr(client_module, "_reader_sha256", lambda: "sha256:" + "1" * 64)
+    else:
+        blob = tmp_path / first[0]["evidence"]["blob_path"]
+        blob.unlink()
+        if change == "tampered":
+            blob.write_bytes(b"{}")
+    calls = []
+    with pytest.raises(ResumeError, match=match):
+        _resume(client, attempt, _serve_pages(calls), **options)
+    assert calls == []
+
+
+def test_api_resume_requires_the_exclusive_run_lock(client, tmp_path):
+    """A resume without the attempt's lock, and a second owner of it, both refuse."""
+    attempt = tmp_path / "attempt"
+    _interrupted(client, attempt)
+    calls = []
+    with client(_serve_pages(calls)) as c, pytest.raises(ResumeError, match="hold exclusive_run"):
+        list(c.api("/v1/committees/", resume_dir=attempt))
+    with client(_serve_pages(calls)) as c, pytest.raises(ResumeError, match="must be an existing"):
+        list(c.api("/v1/committees/", resume_dir=tmp_path / "nowhere"))
+    with exclusive_run(attempt), pytest.raises(ResumeError, match="owned"), exclusive_run(attempt):
+        pass
+    assert calls == []
+    with exclusive_run(attempt):  # released with the first owner
+        pass
+
+
+@pytest.mark.parametrize("status", [401, 403])
+def test_api_resume_records_terminal_refusals_and_retries_only_the_refused_page(client, tmp_path, status):
+    """401/403 stay terminal and recorded without the credential; the rerun requests only the pending page."""
+    attempt = tmp_path / "attempt"
+    _, calls, refusal = _interrupted(client, attempt, fail_at=2, status=status, pages=2, count=2)
+    assert isinstance(refusal, HttpRefusal) and refusal.status == status
+    state = _checkpoint(attempt)
+    assert state["failures"][0]["pending_url"] == calls[-1] and f"HTTP {status}" in state["failures"][0]["reason"]
+    _assert_credential_free(attempt)
+    again = []
+    pages, requests = _resume(client, attempt, _serve_pages(again, pages=2, count=2))
+    assert (again, requests, len(pages)) == ([calls[-1]], 1, 2)
+    assert _checkpoint(attempt)["complete"] is True
+
+
+def test_api_resume_refuses_a_changed_declared_count(client, tmp_path):
+    """A resumed page that declares another exact count refuses; the prefix stays retained."""
+    attempt = tmp_path / "attempt"
+    _interrupted(client, attempt)
+    with pytest.raises(ResumeError, match="declared count changed"):
+        _resume(client, attempt, _serve_pages([], count=4))
+    state = _checkpoint(attempt)
+    assert (len(state["pages"]), state["complete"]) == (2, False)
+
+
+def test_cli_api_resume_dir_counts_only_live_requests(clock, monkeypatch, tmp_path):
+    """The CLI replays a retained prefix, reports live requests only, and refuses a second owner."""
+    served, attempt = [], tmp_path / "attempt"
+    handlers = [_serve_pages(served, fail_at=2, pages=2, count=2), _serve_pages(served, pages=2, count=2)]
+
+    class Injected(FecClient):
+        def __init__(self, **options):
+            super().__init__(
+                **{**options, "transport": httpx.MockTransport(lambda r: handlers[0](r)), "min_interval": 0}
+            )
+
+    monkeypatch.setenv("FEC_API_KEY", "test-credential-123")
+    monkeypatch.setattr(client_module, "FecClient", Injected)
+
+    def run(name):
+        output = tmp_path / name
+        argv = ["--store", str(tmp_path / "blobs"), "--output", str(output), "api", "/v1/committees/"]
+        code = main([*argv, "--resume-dir", str(attempt)])
+        return code, [json.loads(x) for x in output.read_text().splitlines()]
+
+    code, rows = run("first.jsonl")
+    assert code == 1 and [x["kind"] for x in rows] == ["started", "page", "failed"]
+    handlers.pop(0)
+    served.clear()
+    with exclusive_run(attempt):
+        code, rows = run("owned.jsonl")
+    assert code == 1 and [x["kind"] for x in rows] == ["started", "failed"] and "owned" in rows[1]["error"]
+    assert served == []
+    code, rows = run("second.jsonl")
+    assert code == 0 and [x["kind"] for x in rows] == ["started", "page", "page", "complete"]
+    assert [rows[1]["via"], rows[2]["via"]] == ["retained-checkpoint", "direct"]
+    assert rows[-1]["requests"] == len(served) == 1
+    _assert_credential_free(tmp_path)
