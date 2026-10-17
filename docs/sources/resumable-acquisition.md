@@ -56,6 +56,17 @@ the checkpoint and retry that same pending request after resolving its failure.
 A terminal continuation describes an observed traversal, not a frozen publisher
 population or a deletion signal.
 
+The checkpoint file (`checkpoint.json`) is an append-only journal of JSON lines:
+a header written atomically, then one fsynced line per committed page, failure,
+refusal or completion, so a walk of n pages writes O(n) bytes (the whole-file
+format rewrote every page on every commit, O(n²)). Reopening folds the lines back
+into the same state. A crash can leave only a final line that is unterminated or
+unreadable; opening drops it and the reader fetches that page again, while an
+unreadable line anywhere earlier refuses. The journal assumes one writer, so
+hold the run lock. A checkpoint kept by the earlier whole-file format
+(`traversal-checkpoint-v1`) is refused by name rather than read; retain it and
+start another attempt directory.
+
 For resume, provide ordered retained capture paths to `replay_transport`, then
 start the **original family reader at the original first URL**, with its original
 whole-walk page/count/identity limits. The replay transport supplies verified
@@ -93,10 +104,8 @@ selection pins the first URL, `max_pages` and the reader's code; a changed query
 reader, declared exact count or page bytes refuses. Command line:
 `spicy-docs-fec api ... --resume-dir DIR`.
 
-The checkpoint rewrites its whole page list for every committed page, so its cost
-grows with the square of the page count. `--resume-dir` suits traversals of up to a
-few thousand pages; longer walks wait on an append-only journal in the checkpoint
-helper.
+Each committed page appends one journal line, so `--resume-dir` costs the same per
+page at any walk length.
 
 FEC byte-range resume is not wired. `PartialDownload` needs an admitted streaming
 response from `BoundedAcquirer`, which `FecClient.download` does not expose;
@@ -146,6 +155,9 @@ records the current consumer code hash.
 
 `uv run --frozen pytest -q tests/test_transport_resume.py` checks byte continuity,
 terminal refusals, changed versions/ranges, altered local bytes, crash suffixes,
-credential-bearing locators and full-prefix replay through the GovInfo reader.
+credential-bearing locators and full-prefix replay through the GovInfo reader. For the
+checkpoint journal they cut a journal at every byte (the recovered state is exactly
+its whole lines), kill a process between append and fsync, fail an append, and refuse
+a whole-file checkpoint.
 These bounded offline cases qualify the helper's stated behavior. They do not
 qualify historical source coverage, a production crawl or an entire table rebuild.

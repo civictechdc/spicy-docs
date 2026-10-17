@@ -30,7 +30,7 @@ from spicy_docs.sources.fec.metadata import parse_api, parse_page_links, parse_s
 from spicy_docs.sources.zyte import ZyteHttpResponse
 from spicy_docs.transport import download
 from spicy_docs.transport.download import AcquisitionError, BoundedAcquirer, HttpRefusal, RateLimitExhausted
-from spicy_docs.transport.resume import ResumeError
+from spicy_docs.transport.resume import ResumeError, TraversalCheckpoint
 
 
 @pytest.fixture
@@ -842,7 +842,10 @@ def _resume(client, attempt, serve, **options):
 
 
 def _checkpoint(attempt):
-    return json.loads((attempt / "checkpoint.json").read_text())
+    """The attempt journal folded by a fresh open, as the next process would resume it."""
+    path = attempt / "checkpoint.json"
+    header = json.loads(path.read_text().splitlines()[0])
+    return TraversalCheckpoint(path, selection_sha256=header["selection_sha256"], first_url=header["first_url"]).state
 
 
 def _assert_credential_free(root):
@@ -949,6 +952,42 @@ def test_api_resume_refuses_a_changed_declared_count(client, tmp_path):
         _resume(client, attempt, _serve_pages([], count=4))
     state = _checkpoint(attempt)
     assert (len(state["pages"]), state["complete"]) == (2, False)
+
+
+def test_api_resume_drops_a_torn_journal_tail_and_still_replays_the_prefix(client, tmp_path):
+    """A crash mid-append leaves a partial final line; it is dropped, the committed prefix replays without requests."""
+    attempt = tmp_path / "attempt"
+    _, calls, _ = _interrupted(client, attempt)
+    journal = attempt / "checkpoint.json"
+    committed = journal.read_bytes()
+    with journal.open("ab") as output:
+        output.write(committed.splitlines()[-1][:60])
+    again = []
+    pages, requests = _resume(client, attempt, _serve_pages(again))
+    assert (again, requests) == ([calls[-1]], 1)
+    assert [p["via"] for p in pages] == ["retained-checkpoint", "retained-checkpoint", "direct"]
+    assert _checkpoint(attempt)["complete"] is True
+
+
+def test_api_resume_refuses_a_whole_file_checkpoint_without_touching_the_attempt(client, tmp_path):
+    """An attempt kept by the whole-file format is refused by name, before any request, and left as found."""
+    attempt = tmp_path / "attempt"
+    _interrupted(client, attempt)
+    header = json.loads((attempt / "checkpoint.json").read_text().splitlines()[0])
+    old = {
+        **header,
+        "format": "traversal-checkpoint-v1",
+        "next_url": header["first_url"],
+        "pages": [],
+        "complete": False,
+    }
+    (attempt / "checkpoint.json").write_text(json.dumps(old, sort_keys=True) + "\n")
+    before = {path.name: path.read_bytes() for path in attempt.iterdir() if path.is_file()}
+    calls = []
+    with pytest.raises(ResumeError, match="no longer read"):
+        _resume(client, attempt, _serve_pages(calls))
+    assert calls == []
+    assert {path.name: path.read_bytes() for path in attempt.iterdir() if path.is_file()} == before
 
 
 def test_cli_api_resume_dir_counts_only_live_requests(clock, monkeypatch, tmp_path):

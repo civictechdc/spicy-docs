@@ -34,6 +34,8 @@ def _digest(path: Path) -> str:
 
 
 def _url(value: str) -> str:
+    if not isinstance(value, str):
+        raise ResumeError("checkpoint requires a credential-free HTTPS locator")
     parts = urlsplit(value)
     secrets = {
         "api_key",
@@ -58,7 +60,8 @@ def _url(value: str) -> str:
     return value
 
 
-def _write(path: Path, value: dict) -> None:
+def write_json_atomic(path: Path, value: dict) -> None:
+    """Replace ``path`` with ``value`` as one JSON line; a crash leaves the old file or the new, never a torn one."""
     descriptor, name = tempfile.mkstemp(prefix=path.name + ".", suffix=".tmp", dir=path.parent)
     temporary = Path(name)
     with os.fdopen(descriptor, "w") as output:
@@ -88,6 +91,11 @@ def _sha(value: str) -> str:
     if not isinstance(value, str) or re.fullmatch(r"sha256:[0-9a-f]{64}", value) is None:
         raise ResumeError("expected a SHA-256 identity")
     return value
+
+
+def _reason(error: Exception, api_keys: tuple[str, ...]) -> str:
+    """One scrubbed line; scrub before truncating, or a key prefix can survive."""
+    return scrub_credential(str(error), *api_keys).replace("\n", " ")[:500]
 
 
 class PartialDownload:
@@ -212,7 +220,7 @@ class PartialDownload:
         if state["total"] is not None and state["total"] > self.max_bytes:
             raise ResumeError("entity exceeds the selected byte budget")
         state["observations"].append({"observed_at": observed_at, "status": status, "offset": state["bytes"]})
-        _write(self.receipt, state)
+        write_json_atomic(self.receipt, state)
         with self.partial.open("ab") as output:
             try:
                 for chunk in response.iter_raw():
@@ -229,7 +237,7 @@ class PartialDownload:
                 output.flush()
                 os.fsync(output.fileno())
                 state["sha256"] = _digest(self.partial)
-                _write(self.receipt, state)
+                write_json_atomic(self.receipt, state)
         return state
 
     def finish(self, *, store: Path, expected_sha256: str, expected_size: int) -> dict:
@@ -259,60 +267,164 @@ class TraversalCheckpoint:
     Caller validates pages through the existing source reader before committing.
     Resume must replay retained pages through that reader's count/identity checks;
     a changing publisher requires a new traversal, preserving the old one.
+
+    The file is an append-only journal, so a walk of n pages writes O(n) bytes:
+    an atomically created header line, then one fsynced JSON line per page,
+    failure, refusal or completion. ``state`` is the fold of those lines, and
+    reopening folds them again. A final line that is unterminated or unreadable
+    is the crash tail of an append that never returned, so it is dropped; any
+    unreadable line before it refuses. Hold the caller's exclusive run lock: the
+    journal assumes one writer.
     """
+
+    FORMAT = "traversal-checkpoint-v2"
+    _PAGE_KEYS = frozenset({"url", "next_url", "sha256", "declared_count", "observed_at"})
 
     def __init__(self, path: Path, *, selection_sha256: str, first_url: str):
         self.path = path
         selection = _sha(selection_sha256)
         first_url = _url(first_url)
+        self.state: dict[str, Any] = {
+            "selection_sha256": selection,
+            "first_url": first_url,
+            "next_url": first_url,
+            "pages": [],
+            "complete": False,
+            "failures": [],
+        }
+        self._urls: set[str] = set()
         if path.exists():
-            self.state: dict[str, Any] = _load(path)
-            if self.state.get("selection_sha256") != selection or self.state.get("first_url") != first_url:
-                raise ResumeError("traversal selection changed")
+            self._recover()
         else:
             path.parent.mkdir(parents=True, exist_ok=True)
-            self.state = {
-                "format": "traversal-checkpoint-v1",
-                "selection_sha256": selection,
-                "first_url": first_url,
-                "next_url": first_url,
-                "pages": [],
-                "complete": False,
-            }
-            _write(path, self.state)
+            # One line, so the journal's first record lands whole or not at all.
+            write_json_atomic(path, {"format": self.FORMAT, "selection_sha256": selection, "first_url": first_url})
+            self._size = path.stat().st_size
+
+    def _recover(self) -> None:
+        try:
+            data = self.path.read_bytes()
+        except OSError as error:
+            raise ResumeError("checkpoint is missing or unreadable") from error
+        *lines, tail = data.split(b"\n")
+        try:
+            header = json.loads(lines[0])
+        except (IndexError, ValueError) as error:
+            raise ResumeError("checkpoint is missing or unreadable") from error
+        found = header.get("format") if isinstance(header, dict) else None
+        if found == "traversal-checkpoint-v1":
+            raise ResumeError(
+                "whole-file traversal checkpoint (v1) is no longer read; retain it and start another attempt"
+            )
+        if found != self.FORMAT:
+            raise ResumeError("unrecognized traversal checkpoint format")
+        if header.get("selection_sha256") != self.state["selection_sha256"] or (
+            header.get("first_url") != self.state["first_url"]
+        ):
+            raise ResumeError("traversal selection changed")
+        records = lines[1:]
+        torn = len(tail)
+        for index, line in enumerate(records, start=1):
+            try:
+                record = json.loads(line)
+            except ValueError:
+                if index < len(records) or tail:
+                    raise ResumeError(f"checkpoint journal line {index + 1} is unreadable") from None
+                torn = len(line) + 1  # a terminated but unreadable final line is torn too
+                break
+            self._apply(*self._check(record))
+        self._size = len(data) - torn
+        if torn:
+            with self.path.open("r+b") as output:
+                output.truncate(self._size)
+                os.fsync(output.fileno())
+
+    def _check(self, record: Any) -> tuple[str, Any]:
+        """Admit one record against the folded state, mutating nothing."""
+        if not isinstance(record, dict) or len(record) != 1:
+            raise ResumeError("malformed checkpoint record")
+        ((kind, value),) = record.items()
+        state = self.state
+        if kind == "page":
+            if not isinstance(value, dict) or value.keys() != self._PAGE_KEYS:
+                raise ResumeError("malformed checkpoint page")
+            url = _url(value["url"])
+            _sha(value["sha256"])
+            if state["complete"] or url != state["next_url"]:
+                raise ResumeError("page differs from the pending continuation")
+            next_url = value["next_url"]
+            if next_url is not None:
+                next_url = _url(next_url)
+                if next_url == url or next_url in self._urls:
+                    raise ResumeError("traversal repeats a continuation")
+                if urlsplit(next_url).netloc != urlsplit(state["first_url"]).netloc:
+                    raise ResumeError("continuation leaves the selected host")
+            if state["pages"] and value["declared_count"] != state["pages"][0]["declared_count"]:
+                raise ResumeError("declared count changed; retain this traversal and start another")
+        elif kind == "failure":
+            if not isinstance(value, dict) or value.keys() != {"pending_url", "reason"}:
+                raise ResumeError("malformed checkpoint failure")
+        elif kind == "refusal":
+            if not isinstance(value, dict) or not state["failures"]:
+                raise ResumeError("checkpoint refusal has no failure to describe")
+        elif kind == "complete":
+            if value is not True or not state["pages"] or state["next_url"] is not None:
+                raise ResumeError("checkpoint completes before its terminal page")
+        else:
+            raise ResumeError("unrecognized checkpoint record")
+        return kind, value
+
+    def _apply(self, kind: str, value: Any) -> None:
+        state = self.state
+        if kind == "page":
+            state["pages"].append(value)
+            self._urls.add(value["url"])
+            state["next_url"] = value["next_url"]
+        elif kind == "failure":
+            state["failures"].append(value)
+        elif kind == "refusal":
+            state["failures"][-1]["refusal"] = value
+        if kind != "refusal":
+            state["complete"] = kind == "complete"
+
+    def _append(self, line: bytes) -> None:
+        """Write one durable line; a failed write is rolled back so no partial line precedes the next record."""
+        with self.path.open("ab", buffering=0) as output:
+            try:
+                if output.write(line) != len(line):
+                    raise OSError("short checkpoint write")
+                os.fsync(output.fileno())
+            except BaseException:
+                output.truncate(self._size)
+                raise
+        self._size += len(line)
+
+    def _record(self, record: dict) -> None:
+        line = (json.dumps(record, sort_keys=True) + "\n").encode()
+        kind, value = self._check(json.loads(line))  # exactly what reopening will fold
+        self._append(line)
+        self._apply(kind, value)
 
     def commit(
         self, *, url: str, next_url: str | None, capture_sha256: str, declared_count: int | None, observed_at: str
     ) -> None:
         """Advance only after the caller retains and validates the exact page bytes."""
-        url = _url(url)
-        if self.state["complete"] or url != self.state["next_url"]:
-            raise ResumeError("page differs from the pending continuation")
-        if next_url is not None:
-            next_url = _url(next_url)
-            if next_url == url or any(p["url"] == next_url for p in self.state["pages"]):
-                raise ResumeError("traversal repeats a continuation")
-            if urlsplit(next_url).netloc != urlsplit(self.state["first_url"]).netloc:
-                raise ResumeError("continuation leaves the selected host")
-        pages = self.state["pages"]
-        if pages and declared_count != pages[0]["declared_count"]:
-            raise ResumeError("declared count changed; retain this traversal and start another")
         page = {
             "url": url,
             "next_url": next_url,
-            "sha256": _sha(capture_sha256),
+            "sha256": capture_sha256,
             "declared_count": declared_count,
             "observed_at": observed_at,
         }
-        state = {
-            **self.state,
-            "pages": [*pages, page],
-            "next_url": next_url,
-            "terminal_observed": next_url is None,
-            "complete": False,
-        }
-        _write(self.path, state)
-        self.state = state
+        self._record({"page": page})
+
+    def record_failure(self, reason: str) -> None:
+        """Keep a scrubbed failure beside the pending continuation; the traversal is not complete."""
+        self._record({"failure": {"pending_url": self.state["next_url"], "reason": reason}})
+
+    def attach_refusal(self, refusal: dict) -> None:
+        """Describe the exact refused capture of the latest failure."""
+        self._record({"refusal": refusal})
 
     def track(self, pages: Iterable, *, retain_capture: Callable, api_keys: tuple[str, ...] = ()) -> Iterator:
         """Commit page custody, then complete only after the original iterator validates exhaustion.
@@ -345,25 +457,12 @@ class TraversalCheckpoint:
                 observed += 1
                 yield page
         except Exception as error:
-            state = {
-                **self.state,
-                "complete": False,
-                "failures": [
-                    *self.state.get("failures", []),
-                    {
-                        "pending_url": self.state["next_url"],
-                        "reason": scrub_credential(str(error), *api_keys).replace("\n", " ")[:500],
-                    },
-                ],
-            }
-            _write(self.path, state)
-            self.state = state
+            self.record_failure(_reason(error, api_keys))
             raise
         if observed < len(prefix) or not observed or self.state["next_url"] is not None:
             raise ResumeError("reader ended without validating the selected terminal traversal")
-        state = {**self.state, "complete": True}
-        _write(self.path, state)
-        self.state = state
+        if not self.state["complete"]:
+            self._record({"complete": True})
 
     def verify_captures(self, captures: Iterable[Path]) -> None:
         """Check ordered local capture bytes before resuming validation or requests."""
@@ -385,7 +484,7 @@ class TraversalCheckpoint:
 
         paths = list(captures)
         self.verify_captures(paths)
-        pages = self.state["pages"]
+        pages = list(self.state["pages"])  # the prefix; commits during the walk must not extend it
         checkpoint = self
 
         class FileStream(httpx.SyncByteStream):
@@ -451,7 +550,7 @@ class RetainedGetTraversal:
             if _load(manifest) != selection:
                 raise ResumeError("retained traversal selection changed")
         else:
-            _write(manifest, selection)
+            write_json_atomic(manifest, selection)
         self.selection = selection
         self.progress = TraversalCheckpoint(
             directory / "checkpoint.json", selection_sha256=self.selection_pin, first_url=first_url
@@ -466,7 +565,7 @@ class RetainedGetTraversal:
             if path.is_symlink() or path.read_bytes() != encoded:
                 raise ResumeError("retained metadata differs from its content identity")
         else:
-            _write(path, value)
+            write_json_atomic(path, value)
 
     def _verify_metadata(self) -> None:
         for name in ("capture-receipts", "qualifications"):
@@ -608,23 +707,17 @@ class RetainedGetTraversal:
                 max_bytes=self.max_page_bytes,
                 credential=api_keys[0] if api_keys else "",
             )
-            failures = list(self.progress.state.get("failures", []))
+            state = self.progress.state
             # track normally records the reason. Factory/admission failures can
             # happen before it starts, so retain an actionable failure there too.
             if (
-                not failures
-                or failures[-1]["reason"] != scrub_credential(str(error), *api_keys).replace("\n", " ")[:500]
+                state["complete"]
+                or not state["failures"]
+                or state["failures"][-1]["reason"] != _reason(error, api_keys)
             ):
-                failures.append(
-                    {
-                        "pending_url": self.progress.state["next_url"],
-                        "reason": scrub_credential(str(error), *api_keys).replace("\n", " ")[:500],
-                    }
-                )
-            failures[-1] = {**failures[-1], "refusal": scrub_record(receipt, *api_keys)}
-            state = {**self.progress.state, "complete": False, "failures": failures}
-            _write(self.progress.path, state)
-            self.progress.state = state
+                self.progress.record_failure(_reason(error, api_keys))
+            if receipt is not None:
+                self.progress.attach_refusal(scrub_record(receipt, *api_keys))
             raise
         report = {
             "format": "retained-get-traversal-qualification-v1",
@@ -639,7 +732,7 @@ class RetainedGetTraversal:
             + hashlib.sha256(json.dumps(sorted(native_ids)).encode()).hexdigest(),
             "checkpoint_sha256": _digest(self.progress.path),
             "pages": self.progress.state["pages"],
-            "failures": self.progress.state.get("failures", []),
+            "failures": self.progress.state["failures"],
             "limits": "Original family reader completed and native identity membership checked. No frozen publisher population, semantic update watermark or deletion is proved.",
         }
         report_name = hashlib.sha256(json.dumps(report, sort_keys=True).encode()).hexdigest() + ".json"

@@ -38,7 +38,7 @@ from spicy_docs.transport.download import (
     RateLimit,
     ResponseCapture,
 )
-from spicy_docs.transport.resume import ResumeError, TraversalCheckpoint, _write
+from spicy_docs.transport.resume import ResumeError, TraversalCheckpoint, write_json_atomic
 
 # OpenFEC is served through api.data.gov's limiter, which states the key's quota
 # as X-RateLimit-Limit requests per rolling minute and answers HTTP 429 with a
@@ -274,7 +274,7 @@ class FecClient:
         )
         if not (directory / "checkpoint.json").exists():
             # The readable manifest lands first and whole, so no checkpoint ever lacks it (as RetainedGetTraversal does).
-            _write(directory / "selection.json", selection)
+            write_json_atomic(directory / "selection.json", selection)
         return TraversalCheckpoint(directory / "checkpoint.json", selection_sha256=pin, first_url=first_url)
 
     def api(
