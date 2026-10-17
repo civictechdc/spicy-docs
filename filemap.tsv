@@ -700,6 +700,7 @@ src/spicy_docs/storage/blobs.py	Content-addressed blob read/write boundary for s
 src/spicy_docs/storage/publication.py	Small durable-write primitives shared by immutable SpicyRegs publishers.	src
 src/spicy_docs/transport/__init__.py	Live acquisition transports, imported only by callers that use them.	src
 src/spicy_docs/transport/acquisition.py	Live acquisition adapters with injected alternatives for offline commands.	src
+src/spicy_docs/transport/bounded.py	Bounded response iteration shared by HTTP acquisition adapters.	src
 src/spicy_docs/transport/capture.py	Bounded exact HTTP captures shared by source-specific acquisition clients.	src
 src/spicy_docs/transport/captured.py	The exact captured response and its refusal adapter, importable without an HTTP client.	src
 src/spicy_docs/transport/credentials.py	Credential-file reading and scrubbing shared by acquisition commands.	src
@@ -788,6 +789,7 @@ tests/test_comment_submitter_projection.py	The agency's submitter class and camp
 tests/test_committee_rosters.py	House Clerk and Senate roster files prove what each states about itself.	test
 tests/test_communication_rin_occurrences.py	Positive native multi-RIN evidence and unchanged scalar compatibility.	test
 tests/test_compare_source_native_releases.py	Check record additions and changes that release counts alone would hide.	test
+tests/test_completed_capture.py	The two owner APIs behind retained captures: unknown-identity streaming and renewed-integrity replay.	test
 tests/test_congress_bill_printing_identity.py	Bill listing identities cannot substitute enrollment for a law resource.	test
 tests/test_congress_bill_status.py	Literal BILLSTATUS fields, offered versions and refusal boundaries.	test
 tests/test_congress_bill_text.py	Current printed bill XML identity, body shape and inert external DTDs.	test
