@@ -112,6 +112,10 @@ checks integrity with bounded memory; full verification also replays source mean
 - **Transport:** `transport/source_acquirer.py` is the shared acquirer shape (budget checks, lifecycle, capture then validate); `transport/acquisition.py` composes clients, `http.py` implements
   HTTPX calls, and `download.py` streams bounded assets to the shared blob writer.
   `capture.py` retains bounded regulation/bill captures and refused bytes;
+  `bounded.py` holds the bounded response iteration (byte bound, stated length,
+  identity-only for decoded fetchers) shared by `capture.py` and `http.py`;
+  `captured.py`'s `CompletedCapture` is a retained raw-byte reference that
+  replays with renewed size and SHA-256 and proves no source meaning;
   `retry.py` and `credentials.py` hold shared request rules.
 - **Source helpers:** `reading/json_input.py`, `media_types.py` and `evidence_zip.py`
   share parsing/encoding; `reading/literal_dates.py` reports a literal date's

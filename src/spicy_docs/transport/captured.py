@@ -7,11 +7,14 @@ Validators and readers reference these; only the bounded client in
 from __future__ import annotations
 
 import hashlib
-from collections.abc import Callable
+from collections.abc import Callable, Iterator
 from dataclasses import dataclass, field
 from datetime import UTC, datetime
 
+from rulespec_artifacts import BlobSource
+
 from spicy_docs.reading.refusals import RefusedResponse
+from spicy_docs.storage.blobs import iter_verified_blob
 
 
 def observed_instant(clock: Callable[[], datetime]) -> str:
@@ -69,3 +72,33 @@ def refused_capture(capture: CapturedBodyResponse, *, stage: str) -> RefusedResp
         media_type=(capture.content_type or "application/octet-stream").split(";", 1)[0].strip(),
         observed_byte_size=capture.byte_size,
     )
+
+
+@dataclass(frozen=True, slots=True)
+class CompletedCapture:
+    """A retained raw response, issued after the capture journal is durable.
+
+    This identifies bytes and the issuing evidence policy, not source meaning
+    or successful decoding. Each complete replay renews size and SHA-256
+    integrity; earlier chunks remain provisional. The source must open pinned
+    files without a preliminary whole-file scan. Independent owner validation
+    and publication admission remain necessary.
+    """
+
+    source: BlobSource = field(repr=False, compare=False)
+    sha256: str
+    byte_size: int
+    capture_id: str
+    publisher_id: str | None
+    evidence_policy: str
+    parser_version: str
+    policy_decision_id: str
+    content_encoding: str
+    _failure: Callable[[str], Exception] = field(repr=False, compare=False)
+
+    def iter_bytes(self) -> Iterator[bytes]:
+        """Read the retained raw bytes in bounded chunks; exhaustion proves identity."""
+        try:
+            yield from iter_verified_blob(self.source, self.sha256, self.byte_size)
+        except Exception as error:
+            raise self._failure("Retained capture bytes failed integrity verification") from error

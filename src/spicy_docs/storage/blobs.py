@@ -59,8 +59,19 @@ class LocalSourceNativeBlobStore:
     ) -> SourceNativeBlobWrite:
         """Write within the declared size, or reuse independently verified bytes."""
 
+        return self._put(chunks, max_bytes=byte_size, expected_digest=blob_ref, expected_size=byte_size)
+
+    def put_stream(self, chunks: Iterable[bytes], *, max_bytes: int) -> SourceNativeBlobWrite:
+        """Capture an unknown identity through the same pinned private writer.
+
+        The caller completes its byte bound and credential checks before each
+        yielded chunk. Only iterator exhaustion publishes a verified blob.
+        """
+        return self._put(chunks, max_bytes=max_bytes)
+
+    def _put(self, chunks: Iterable[bytes], **bounds) -> SourceNativeBlobWrite:
         try:
-            result = self._writer.put(chunks, max_bytes=byte_size, expected_digest=blob_ref, expected_size=byte_size)
+            result = self._writer.put(chunks, **bounds)
         except (BlobIntegrityError, BlobLimitError) as error:
             raise ImmutablePublicationError(str(error)) from error
         return SourceNativeBlobWrite(result.digest, result.byte_size, result.reused, result.bytes_written)

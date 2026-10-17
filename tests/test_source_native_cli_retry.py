@@ -261,3 +261,135 @@ def test_keyless_fetchers_scrub_query_credentials_in_retry_errors(
     log = capsys.readouterr().err
     assert "SYNTHETIC-REDIRECT" not in log
     assert "api_key=<redacted>&format=json" in log
+
+
+@pytest.mark.parametrize(
+    "fetch,bound,error_type",
+    [
+        (_call_federal_register, "MAX_PAGE_BYTES", http.FederalRegisterSourceError),
+        (_call_public_table, "MAX_PARTITION_BYTES", http.PublicTableSourceError),
+    ],
+)
+@pytest.mark.parametrize("length", [None, "2", "99", "invalid"])
+def test_size_refusal_is_bounded_and_terminal(fetch, bound, error_type, length, monkeypatch, recorded_sleeps):
+    """Missing or false length never permits whole-body buffering or retry."""
+    monkeypatch.setattr(http, bound, 8)
+    received, calls, closed = [], [], []
+
+    class Stream(httpx.SyncByteStream):
+        def __iter__(self):
+            for _ in range(100):
+                received.append(3)
+                yield b"abc"
+
+        def close(self):
+            closed.append(True)
+
+    def serve(request):
+        calls.append(request)
+        headers = {} if length is None else {"content-length": length}
+        return httpx.Response(200, headers=headers, stream=Stream())
+
+    with httpx.Client(transport=httpx.MockTransport(serve)) as client, pytest.raises(error_type):
+        fetch(client, "https://example.test/bounded")
+    assert len(calls) == 1 and recorded_sleeps == []
+    # The small limit selects limit + 1, with at most one transport chunk's
+    # overshoot. Stated oversize and invalid length consume no body bytes.
+    assert sum(received) == (9 if length in (None, "2") else 0)
+    assert closed
+
+
+@pytest.mark.parametrize(
+    "fetch,bound,error_type",
+    [
+        (_call_federal_register, "MAX_PAGE_BYTES", http.FederalRegisterSourceError),
+        (_call_public_table, "MAX_PARTITION_BYTES", http.PublicTableSourceError),
+    ],
+)
+def test_short_content_length_mismatch_is_terminal(fetch, bound, error_type, monkeypatch, recorded_sleeps):
+    monkeypatch.setattr(http, bound, 8)
+    calls = []
+
+    def serve(request):
+        calls.append(request)
+        return httpx.Response(200, headers={"content-length": "7"}, stream=httpx.ByteStream(b"short"))
+
+    with (
+        httpx.Client(transport=httpx.MockTransport(serve)) as client,
+        pytest.raises(error_type, match="Content-Length"),
+    ):
+        fetch(client, "https://example.test/truncated")
+    assert len(calls) == 1 and recorded_sleeps == []
+
+
+@_FETCHERS
+def test_stream_interruption_retries_and_preserves_final_bytes(fetch, recorded_sleeps):
+    calls = []
+
+    class Interrupted(httpx.SyncByteStream):
+        def __iter__(self):
+            yield b"partial"
+            raise httpx.ReadError("constructed read interruption")
+
+    def serve(request):
+        calls.append(request)
+        return httpx.Response(200, stream=Interrupted() if len(calls) == 1 else httpx.ByteStream(b"complete"))
+
+    with httpx.Client(transport=httpx.MockTransport(serve)) as client:
+        assert fetch(client, "https://example.test/interrupted") == b"complete"
+    assert len(calls) == 2 and len(recorded_sleeps) == 1
+
+
+@pytest.mark.parametrize(
+    "fetch,bound,error_type",
+    [
+        (_call_federal_register, "MAX_PAGE_BYTES", http.FederalRegisterSourceError),
+        (_call_public_table, "MAX_PARTITION_BYTES", http.PublicTableSourceError),
+    ],
+)
+@pytest.mark.parametrize("encoding,decoded", [("gzip", b"a"), ("gzip", b"a" * 1_000_000), ("br", b"a")])
+def test_source_fetch_requests_identity_and_refuses_encoding_before_decoding(
+    fetch,
+    bound,
+    error_type,
+    encoding,
+    decoded,
+    monkeypatch,
+    recorded_sleeps,
+):
+    """Even gzip overhead above the limit is an explicit encoding refusal.
+
+    HTTPX cannot inflate an ignored-identity response before the byte check.
+    Source-native raw captures can still explicitly opt into gzip evidence.
+    """
+    import gzip
+
+    monkeypatch.setattr(http, bound, 8)
+    calls, reads = [], []
+    raw = gzip.compress(decoded) if encoding == "gzip" else b"encoded"
+
+    class Encoded(httpx.SyncByteStream):
+        def __iter__(self):
+            reads.append(True)
+            yield raw
+
+    def serve(request):
+        calls.append(request)
+        assert request.headers["accept-encoding"] == "identity"
+        return httpx.Response(
+            200, headers={"content-encoding": encoding, "content-length": str(len(raw))}, stream=Encoded()
+        )
+
+    def no_decoder(*args, **kwargs):
+        pytest.fail("Ignored identity encoding must refuse before any decoder allocation")
+
+    monkeypatch.setattr(httpx.Response, "_get_content_decoder", no_decoder)
+    with (
+        httpx.Client(transport=httpx.MockTransport(serve)) as client,
+        pytest.raises(
+            error_type,
+            match="unsupported content encoding",
+        ),
+    ):
+        fetch(client, "https://example.test/encoded")
+    assert len(calls) == 1 and reads == [] and recorded_sleeps == []

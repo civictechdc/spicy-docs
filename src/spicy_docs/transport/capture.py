@@ -14,6 +14,7 @@ from datetime import datetime
 import httpx
 
 from spicy_docs.reading.refusals import RefusedResponse, attach_refused_response
+from spicy_docs.transport.bounded import bounded_response_chunks
 from spicy_docs.transport.captured import CapturedBodyResponse, attach_capture, observed_instant, refused_capture
 from spicy_docs.transport.credentials import CredentialRefusedError
 from spicy_docs.transport.http import RetryableHTTPStatusError
@@ -187,45 +188,19 @@ class BoundedHttpCapture:
                     if encoding not in ({"identity", "gzip"} if allow_gzip else {"identity"}):
                         raise self.error_type("Body source response uses unsupported content encoding")
                     stated_length = response.headers.get("content-length")
-                    if stated_length is not None and (not stated_length.isascii() or not stated_length.isdigit()):
-                        raise self.error_type("Body source response Content-Length is invalid")
-                    if stated_length is not None and int(stated_length) > max_bytes:
-                        error = self.error_type("Body source response exceeds its byte bound")
-                        attach_refused_response(
-                            error,
-                            RefusedResponse(
-                                url,
-                                "transport",
-                                None,
-                                "application/octet-stream",
-                                "response-byte-limit",
-                                stated_byte_size=int(stated_length),
-                            ),
-                        )
-                        raise error
                     body = bytearray()
                     # HTTPX's chunker yields at most this size, including over
                     # short transport reads. A complete capture needs EOF. The
                     # chunker loses what it holds when the stream fails, so a
                     # dropped body is kept only by reading chunks as they arrive.
-                    chunk_size = None if retain_dropped_body else min(max_bytes + 1, 64 * 1024)
                     try:
-                        for chunk in response.iter_raw(chunk_size=chunk_size):
-                            if len(body) + len(chunk) > max_bytes:
-                                error = self.error_type("Body source response exceeds its byte bound")
-                                attach_refused_response(
-                                    error,
-                                    RefusedResponse(
-                                        url,
-                                        "transport",
-                                        None,
-                                        "application/octet-stream",
-                                        "response-byte-limit",
-                                        len(body) + len(chunk),
-                                        None if stated_length is None else int(stated_length),
-                                    ),
-                                )
-                                raise error
+                        for chunk in bounded_response_chunks(
+                            response,
+                            max_bytes=max_bytes,
+                            error_type=self.error_type,
+                            retain_dropped_body=retain_dropped_body,
+                            check_length=False,
+                        ):
                             body.extend(chunk)
                     except httpx.RequestError:
                         if not retain_dropped_body:
