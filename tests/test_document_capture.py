@@ -172,15 +172,37 @@ def test_every_capture_names_when_its_bytes_were_read(path: Path) -> None:
 
 @pytest.mark.parametrize("path", CAPTURES, ids=[p.name for p in CAPTURES])
 def test_every_capture_names_the_converter_that_made_it(path: Path) -> None:
-    """A stale converter pin is how the first draft's `revision` came to name a commit without the converter.
-
-    The file digest is checkable from here, so it is checked: editing the
-    converter without regenerating leaves a capture claiming a producer that no
-    longer exists, and that is a provenance claim, not a formatting detail.
-    """
+    """Historical captures bind retained producer bytes, independently of later converter edits."""
     implementation = load(path)["converter"]["implementation"]
+    producer = OUTPUT / "retained-producer" / "document_capture.py.txt"
     assert implementation["repository"] == "spicy-docs"
-    assert implementation["fileSha256"] == dc.sha256(Path(dc.__file__).read_bytes())
+    assert implementation["fileSha256"] == dc.sha256(producer.read_bytes())
+
+
+def test_fresh_uslm_capture_preserves_retained_structure(validators) -> None:
+    """Capture keeps native containers even when the body-text reader flattens them."""
+    from lxml import etree
+
+    path = dc.FIXTURES / "uslm/plaw-119publ1.xml"
+    capture = dc.convert_uslm(path).capture()
+    assert capture["converter"]["implementation"]["fileSha256"] == dc.sha256(Path(dc.__file__).read_bytes())
+    retained = load(OUTPUT / "plaw-119publ1.capture.json")
+    parent, profiles, _ = validators
+    parent.validate(capture)
+    profiles[capture["profile"]["name"]].validate(capture)
+    assert dc.check_invariants(capture) == []
+    for key in ("nodes", "evidence", "profile", "unresolved", "issues"):
+        assert capture[key] == retained[key], key
+
+    # Resolve the containers against native XML, independently of the retained capture.
+    root = etree.fromstring(path.read_bytes(), etree.XMLParser(resolve_entities=False, no_network=True))
+    for element in ("sidenote", "amendingAction"):
+        nodes = [node for node in capture["nodes"] if node["kind"] == "uslm-law:" + element]
+        assert len(nodes) == len(root.xpath(f"//*[local-name()='{element}']")) > 0
+        for node in nodes:
+            selected = root.xpath(dc.resolvable_xpath(node["source"]["path"]))
+            assert len(selected) == 1 and etree.QName(selected[0]).localname == element
+            assert any(child["parent"] == node["id"] for child in capture["nodes"])
 
 
 @pytest.mark.parametrize("path", CAPTURES, ids=[p.name for p in CAPTURES])

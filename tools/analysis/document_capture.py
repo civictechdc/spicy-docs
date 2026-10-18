@@ -49,7 +49,7 @@ import sys
 import time
 import urllib.parse
 from collections.abc import Callable, Iterator, Mapping, Sequence
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from datetime import UTC, datetime
 from html.parser import HTMLParser
 from importlib.resources import files
@@ -64,6 +64,14 @@ from rulespec_artifacts import resources as rulespec_resources
 from spicy_docs.reading.markup import MarkupEvent, read_html_events, read_xml_events
 from spicy_docs.reading.markup_structure import Elem, Grammar, element_tree, locator, text_source
 from spicy_docs.sources.govinfo.law_text import USLM
+
+# Capture preserves native structure; the body-text reader flattens these elements.
+USLM_CAPTURE = replace(
+    USLM,
+    containers={**USLM.containers, "sidenote": "uslm-law:sidenote", "amendingAction": "uslm-law:amendingAction"},
+    furniture={name: kind for name, kind in USLM.furniture.items() if name != "sidenote"},
+    inline=USLM.inline - {"amendingAction"},
+)
 
 ROOT = Path(__file__).resolve().parents[2]
 SCHEMAS = files("spicy_docs").joinpath("schemas/document_capture/1.0")
@@ -894,8 +902,13 @@ def region_selector(region: Mapping[str, Any], sizes: Mapping[int, tuple[float, 
             ),
         }
     width, height = size
-    to_x = lambda v: round(v * width / 1000, 2)
-    to_y = lambda v: round(v * height / 1000, 2)
+
+    def to_x(v):
+        return round(v * width / 1000, 2)
+
+    def to_y(v):
+        return round(v * height / 1000, 2)
+
     return {
         "@type": "oa:FragmentSelector",
         "dcterms:conformsTo": "https://www.rfc-editor.org/rfc/rfc8118",
@@ -1663,7 +1676,7 @@ def convert_uslm(path: Path) -> Conversion:
         "processedBy": meta.processed_by,
         "processedDate": meta.processed_date,
     }
-    conversion = convert_markup("plaw-119publ1", USLM, data, "xml", artifact, ext=ext)
+    conversion = convert_markup("plaw-119publ1", USLM_CAPTURE, data, "xml", artifact, ext=ext)
     printed: list[Node] = []
     for node in conversion.builder.nodes():
         attrs = node.source.get("attributes") or {}
