@@ -260,7 +260,9 @@ def test_courtlistener_traversal_honors_server_timing_and_pacing(fake_clock, hea
     next_url = "https://www.courtlistener.com/api/rest/v4/search/?cursor=two"
     if header in ("date", "past"):
         header = format_datetime(fake_clock.now() + timedelta(seconds=32 if header == "date" else 0), usegmt=True)
-    responses = iter((search_page(1, cursor=next_url), httpx.Response(429, headers={"Retry-After": header}), search_page(2)))
+    responses = iter(
+        (search_page(1, cursor=next_url), httpx.Response(429, headers={"Retry-After": header}), search_page(2))
+    )
     starts = []
 
     def handle(request):
@@ -270,7 +272,8 @@ def test_courtlistener_traversal_honors_server_timing_and_pacing(fake_clock, hea
     with CourtListenerSearchReader(
         budget=PagedJsonBudget(3, 1024, 7, 12),
         traversal_budget=CourtListenerTraversalBudget(3, 40),
-        transport=httpx.MockTransport(handle), clock=fake_clock.now,
+        transport=httpx.MockTransport(handle),
+        clock=fake_clock.now,
     ) as reader:
         pages = list(reader.search(search_url(kind="o")))
     assert [page.records[0]["cluster_id"] for page in pages] == [1, 2]
@@ -295,9 +298,11 @@ def test_courtlistener_total_attempts_include_retries_across_pages_and_keep_part
         return next(responses)
 
     with CourtListenerSearchReader(
-        budget=PagedJsonBudget(3, 1024, 7, 12), api_key="private-test-key",
+        budget=PagedJsonBudget(3, 1024, 7, 12),
+        api_key="private-test-key",
         traversal_budget=CourtListenerTraversalBudget(3, 100),
-        transport=httpx.MockTransport(handle), clock=fake_clock.now,
+        transport=httpx.MockTransport(handle),
+        clock=fake_clock.now,
     ) as reader:
         walk = reader.search(search_url(kind="o"))
         pages = [next(walk), next(walk)]
@@ -307,11 +312,17 @@ def test_courtlistener_total_attempts_include_retries_across_pages_and_keep_part
     assert [when for _, when in calls] == [0, 12, 24]
     assert all(request.headers["authorization"] == "Token private-test-key" for request, _ in calls)
     assert raised.value.traversal_allocation == {
-        "requestCount": 3, "maxRequests": 3, "waitedSeconds": 24,
-        "maxWaitSeconds": 100, "retryAfterSeconds": None,
+        "requestCount": 3,
+        "maxRequests": 3,
+        "waitedSeconds": 24,
+        "maxWaitSeconds": 100,
+        "retryAfterSeconds": None,
     }
     assert raised.value.courtlistener_traversal == {
-        "url": search_url(kind="o"), "nextUrl": last_url, "completedPages": 2, "observedCount": 2,
+        "url": search_url(kind="o"),
+        "nextUrl": last_url,
+        "completedPages": 2,
+        "observedCount": 2,
     }
     assert raised.value.paged_json_acquisition["url"] == last_url
     assert "private-test-key" not in str(raised.value.__dict__)
@@ -332,7 +343,8 @@ def test_courtlistener_long_cooldown_defers_without_sleep_or_losing_success(fake
     with CourtListenerSearchReader(
         budget=PagedJsonBudget(3, 1024, 7, 12),
         traversal_budget=CourtListenerTraversalBudget(5, 60),
-        transport=httpx.MockTransport(handle), clock=fake_clock.now,
+        transport=httpx.MockTransport(handle),
+        clock=fake_clock.now,
     ) as reader:
         walk = reader.search(search_url(kind="o"))
         retained = next(walk)
@@ -347,10 +359,13 @@ def test_courtlistener_long_cooldown_defers_without_sleep_or_losing_success(fake
 
 def test_courtlistener_wait_allocation_is_shared_across_pages(fake_clock):
     next_url = "https://www.courtlistener.com/api/rest/v4/search/?cursor=two"
-    responses = iter((
-        httpx.Response(429, headers={"Retry-After": "15"}), search_page(1, cursor=next_url),
-        httpx.Response(429, headers={"Retry-After": "15"}),
-    ))
+    responses = iter(
+        (
+            httpx.Response(429, headers={"Retry-After": "15"}),
+            search_page(1, cursor=next_url),
+            httpx.Response(429, headers={"Retry-After": "15"}),
+        )
+    )
     calls = []
 
     def handle(request):
@@ -360,7 +375,8 @@ def test_courtlistener_wait_allocation_is_shared_across_pages(fake_clock):
     with CourtListenerSearchReader(
         budget=PagedJsonBudget(3, 1024, 7, 0),
         traversal_budget=CourtListenerTraversalBudget(5, 20),
-        transport=httpx.MockTransport(handle), clock=fake_clock.now,
+        transport=httpx.MockTransport(handle),
+        clock=fake_clock.now,
     ) as reader:
         walk = reader.search(search_url(kind="o"))
         assert next(walk).records == ({"cluster_id": 1},)
@@ -382,7 +398,8 @@ def test_courtlistener_page_attempt_cap_still_refuses_incomplete_walk(fake_clock
         CourtListenerSearchReader(
             budget=PagedJsonBudget(2, 1024, 7, 0),
             traversal_budget=CourtListenerTraversalBudget(5, 20),
-            transport=httpx.MockTransport(handle), clock=fake_clock.now,
+            transport=httpx.MockTransport(handle),
+            clock=fake_clock.now,
         ) as reader,
         pytest.raises(PagedJsonSourceError, match="incomplete: deferred.*page retry bound") as raised,
     ):

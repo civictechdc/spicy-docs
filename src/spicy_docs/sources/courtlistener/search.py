@@ -164,7 +164,8 @@ class CourtListenerSearchReader(PagedJsonReader):
         budget = self.traversal_budget
         allocation = (
             self._http.traversal_budget(max_requests=budget.max_requests, max_wait_seconds=budget.max_wait_seconds)
-            if budget is not None else nullcontext()
+            if budget is not None
+            else nullcontext()
         )
         with allocation:
             try:
@@ -179,7 +180,9 @@ class CourtListenerSearchReader(PagedJsonReader):
                     yield page
             except Exception as error:
                 error.__dict__["courtlistener_traversal"] = {
-                    "url": url, "nextUrl": next_url,
-                    "completedPages": completed_pages, "observedCount": observed,
+                    "url": url,
+                    "nextUrl": next_url,
+                    "completedPages": completed_pages,
+                    "observedCount": observed,
                 }
                 raise
