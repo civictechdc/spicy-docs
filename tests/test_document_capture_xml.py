@@ -13,6 +13,7 @@ import math
 import re
 import xml.etree.ElementTree as ET
 from decimal import Decimal
+from pathlib import Path
 
 import pytest
 
@@ -83,9 +84,13 @@ def test_fresh_senate_adapter_capture_round_trips(senate, tmp_path):
         intermediate_path=tmp_path / "evidence.json",
     ).capture()
     assert_same_value(capture, decode_capture(encode_capture(capture)))
-    # Time, revision and retained paths describe this fresh run. Structure and
-    # observations must still agree with the committed adapter result.
-    for key in ("nodes", "evidence", "profile", "unresolved", "issues"):
+    # Time, revision, retained paths and the converter source digest describe
+    # this fresh run. Structure and observations must still match the fixture.
+    assert capture["profile"]["ext"]["lineConverterSha256"] == dc.sha256(Path(dc.__file__).read_bytes())
+    expected_profile = copy.deepcopy(senate["profile"])
+    expected_profile["ext"]["lineConverterSha256"] = capture["profile"]["ext"]["lineConverterSha256"]
+    assert_same_value(expected_profile, capture["profile"])
+    for key in ("nodes", "evidence", "unresolved", "issues"):
         assert_same_value(senate[key], capture[key])
     cells = [n for n in capture["nodes"] if n["kind"] == "cell"]
     assert len(cells) == 19
