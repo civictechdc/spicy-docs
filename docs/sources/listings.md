@@ -842,6 +842,14 @@ from `recipients_request`) and `FccEcfsReader.proceedings` or `filings`. Keys
 live in the project env file: `API_GOV` for api.data.gov publishers and
 `SAM_GOV` for SAM.gov.
 
+For CourtListener, pass `CourtListenerTraversalBudget` as `traversal_budget`
+to bound total requests and waiting across the whole search. A valid `429`
+`Retry-After` controls the retry delay. If that delay or the next request exceeds
+the allocation, the reader raises an incomplete-traversal error with progress
+diagnostics. Retain each yielded capture as it arrives so a later refusal does
+not discard successful evidence. This allocation does not estimate remaining
+publisher quota; the per-page limits still apply.
+
 ## Read the result correctly
 
 - Congress.gov `pagination.count` is the total for the query; walking a

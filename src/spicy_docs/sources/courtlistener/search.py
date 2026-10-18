@@ -13,8 +13,11 @@ Smaller docket counts and opinion counts retain exact-count checks. Publisher ex
 
 from __future__ import annotations
 
+import math
 import re
 from collections.abc import Callable, Iterator, Mapping
+from contextlib import nullcontext
+from dataclasses import dataclass
 from datetime import date as Date
 from datetime import datetime
 from typing import TYPE_CHECKING, Any, Literal
@@ -29,7 +32,7 @@ from spicy_docs.reading.paged_json import (
     PagedJsonSourceError,
     query_value,
 )
-from spicy_docs.transport.source_acquirer import utc_now
+from spicy_docs.transport.source_acquirer import check_request_count, utc_now
 
 if TYPE_CHECKING:
     import httpx
@@ -49,6 +52,24 @@ COURTLISTENER = JsonPageFamily(
     requires_credential=False,
 )
 _COURT = re.compile(r"[a-z0-9]{1,32}")
+
+
+@dataclass(frozen=True, slots=True)
+class CourtListenerTraversalBudget:
+    """Caller allocation for one search: all attempts and all pacing/retry waits, across pages.
+
+    This states what the caller permits, not the publisher's remaining quota.
+    The existing page budget still limits attempts and response bytes per page.
+    """
+
+    max_requests: int
+    max_wait_seconds: float
+
+    def __post_init__(self) -> None:
+        check_request_count(self.max_requests)
+        value = self.max_wait_seconds
+        if isinstance(value, bool) or not isinstance(value, (int, float)) or not math.isfinite(value) or value < 0:
+            raise ValueError("max_wait_seconds must be finite and nonnegative")
 
 
 def is_exact_count(kind: str | None, declared_count: int | None) -> bool:
@@ -113,7 +134,11 @@ class CourtListenerSearchReader(PagedJsonReader):
         api_key: str | None = None,
         transport: httpx.BaseTransport | None = None,
         clock: Callable[[], datetime] = utc_now,
+        traversal_budget: CourtListenerTraversalBudget | None = None,
     ) -> None:
+        if traversal_budget is not None and not isinstance(traversal_budget, CourtListenerTraversalBudget):
+            raise TypeError("traversal_budget must be a CourtListenerTraversalBudget")
+        self.traversal_budget = traversal_budget
         super().__init__(family=COURTLISTENER, budget=budget, api_key=api_key, transport=transport, clock=clock)
 
     def _count_is_exact(self, url: str, declared_count: int | None) -> bool:
@@ -127,11 +152,34 @@ class CourtListenerSearchReader(PagedJsonReader):
         return super()._continuation(value, url=url, body=body, rows=rows)
 
     def search(self, url: str, *, max_pages: int = DEFAULT_MAX_PAGES) -> Iterator[JsonPage]:
+        """Yield exact page captures; only normal exhaustion establishes a complete walk.
+
+        A deferred walk retains its already yielded captures and adds bounded
+        query/cursor diagnostics to the error. The caller owns their persistence.
+        """
+        url = self.family.check_url(url)
         observed = 0
-        for page in self.pages(url, records_key=RESULTS_KEY, max_pages=max_pages):
-            if page.declared_count is None:
-                raise PagedJsonSourceError("CourtListener search omitted its declared count")
-            observed += len(page.records)
-            if page.next_url is None and not observed and page.declared_count:
-                raise PagedJsonSourceError("CourtListener empty search has a positive declared count")
-            yield page
+        completed_pages = 0
+        next_url: str | None = url
+        budget = self.traversal_budget
+        allocation = (
+            self._http.traversal_budget(max_requests=budget.max_requests, max_wait_seconds=budget.max_wait_seconds)
+            if budget is not None else nullcontext()
+        )
+        with allocation:
+            try:
+                for page in self.pages(url, records_key=RESULTS_KEY, max_pages=max_pages):
+                    if page.declared_count is None:
+                        raise PagedJsonSourceError("CourtListener search omitted its declared count")
+                    observed += len(page.records)
+                    if page.next_url is None and not observed and page.declared_count:
+                        raise PagedJsonSourceError("CourtListener empty search has a positive declared count")
+                    completed_pages += 1
+                    next_url = page.next_url
+                    yield page
+            except Exception as error:
+                error.__dict__["courtlistener_traversal"] = {
+                    "url": url, "nextUrl": next_url,
+                    "completedPages": completed_pages, "observedCount": observed,
+                }
+                raise

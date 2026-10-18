@@ -6,15 +6,22 @@ parse with URL or cursor continuations and no Authorization header when keyless.
 """
 
 import json
+from datetime import UTC, datetime, timedelta
+from email.utils import format_datetime
 from pathlib import Path
 
 import httpx
 import pytest
 
 from spicy_docs.reading.paged_json import PagedJsonBudget, PagedJsonSourceError
-from spicy_docs.sources.courtlistener.search import COURTLISTENER, CourtListenerSearchReader, search_url
+from spicy_docs.sources.courtlistener.search import (
+    COURTLISTENER,
+    CourtListenerSearchReader,
+    CourtListenerTraversalBudget,
+    search_url,
+)
 from spicy_docs.sources.lda import LDA, LdaFilingsReader, filings_url
-from spicy_docs.transport import retry
+from spicy_docs.transport import capture, retry
 
 FIXTURES = Path(__file__).parent / "fixtures" / "listings"
 LDA_PAGE = (FIXTURES / "lda-filings-p1.json").read_bytes()
@@ -221,3 +228,169 @@ def test_courtlistener_advisory_walk_allows_empty_terminal_after_observed_rows()
     )
     with CourtListenerSearchReader(budget=BUDGET, transport=transport) as source:
         assert sum(len(page.records) for page in source.search(search_url(kind="r"))) == 1
+
+
+@pytest.fixture
+def fake_clock(monkeypatch):
+    class Clock:
+        seconds = 0.0
+
+        def monotonic(self):
+            return self.seconds
+
+        def now(self):
+            return datetime(2026, 10, 18, tzinfo=UTC) + timedelta(seconds=self.seconds)
+
+        def sleep(self, delay):
+            self.seconds += delay
+
+    clock = Clock()
+    monkeypatch.setattr(capture.time, "monotonic", clock.monotonic)
+    monkeypatch.setattr(capture.time, "sleep", clock.sleep)
+    return clock
+
+
+def search_page(identity, *, count=2, cursor=None):
+    body = json.dumps({"count": count, "next": cursor, "results": [{"cluster_id": identity}]}).encode()
+    return httpx.Response(200, stream=httpx.ByteStream(body), headers={"content-type": "application/json"})
+
+
+@pytest.mark.parametrize("header,expected_last", [("20", 32), ("date", 32), ("past", 24), ("invalid", 24)])
+def test_courtlistener_traversal_honors_server_timing_and_pacing(fake_clock, header, expected_last, capsys):
+    next_url = "https://www.courtlistener.com/api/rest/v4/search/?cursor=two"
+    if header in ("date", "past"):
+        header = format_datetime(fake_clock.now() + timedelta(seconds=32 if header == "date" else 0), usegmt=True)
+    responses = iter((search_page(1, cursor=next_url), httpx.Response(429, headers={"Retry-After": header}), search_page(2)))
+    starts = []
+
+    def handle(request):
+        starts.append(fake_clock.seconds)
+        return next(responses)
+
+    with CourtListenerSearchReader(
+        budget=PagedJsonBudget(3, 1024, 7, 12),
+        traversal_budget=CourtListenerTraversalBudget(3, 40),
+        transport=httpx.MockTransport(handle), clock=fake_clock.now,
+    ) as reader:
+        pages = list(reader.search(search_url(kind="o")))
+    assert [page.records[0]["cluster_id"] for page in pages] == [1, 2]
+    assert starts == [0, 12, expected_last]
+    assert "with caller-owned wait" in capsys.readouterr().err
+
+
+def test_courtlistener_total_attempts_include_retries_across_pages_and_keep_partial_captures(fake_clock, monkeypatch):
+    next_url = "https://www.courtlistener.com/api/rest/v4/search/?cursor=two"
+    last_url = "https://www.courtlistener.com/api/rest/v4/search/?cursor=three"
+    first, second = search_page(1, count=3, cursor=next_url), search_page(2, count=3, cursor=last_url)
+    expected = [
+        json.dumps({"count": 3, "next": cursor, "results": [{"cluster_id": identity}]}).encode()
+        for identity, cursor in ((1, next_url), (2, last_url))
+    ]
+    responses = iter((first, httpx.Response(503), second))
+    calls = []
+    monkeypatch.setattr(retry.random, "uniform", lambda *_: 2.0)
+
+    def handle(request):
+        calls.append((request, fake_clock.seconds))
+        return next(responses)
+
+    with CourtListenerSearchReader(
+        budget=PagedJsonBudget(3, 1024, 7, 12), api_key="private-test-key",
+        traversal_budget=CourtListenerTraversalBudget(3, 100),
+        transport=httpx.MockTransport(handle), clock=fake_clock.now,
+    ) as reader:
+        walk = reader.search(search_url(kind="o"))
+        pages = [next(walk), next(walk)]
+        with pytest.raises(PagedJsonSourceError, match="incomplete: deferred.*total request") as raised:
+            next(walk)
+    assert [page.capture.body for page in pages] == expected
+    assert [when for _, when in calls] == [0, 12, 24]
+    assert all(request.headers["authorization"] == "Token private-test-key" for request, _ in calls)
+    assert raised.value.traversal_allocation == {
+        "requestCount": 3, "maxRequests": 3, "waitedSeconds": 24,
+        "maxWaitSeconds": 100, "retryAfterSeconds": None,
+    }
+    assert raised.value.courtlistener_traversal == {
+        "url": search_url(kind="o"), "nextUrl": last_url, "completedPages": 2, "observedCount": 2,
+    }
+    assert raised.value.paged_json_acquisition["url"] == last_url
+    assert "private-test-key" not in str(raised.value.__dict__)
+
+
+@pytest.mark.parametrize("header", ["3600", "date"])
+def test_courtlistener_long_cooldown_defers_without_sleep_or_losing_success(fake_clock, header):
+    next_url = "https://www.courtlistener.com/api/rest/v4/search/?cursor=two"
+    if header == "date":
+        header = format_datetime(fake_clock.now() + timedelta(seconds=3612), usegmt=True)
+    responses = iter((search_page(1, cursor=next_url), httpx.Response(429, headers={"Retry-After": header})))
+    calls = []
+
+    def handle(request):
+        calls.append(request)
+        return next(responses)
+
+    with CourtListenerSearchReader(
+        budget=PagedJsonBudget(3, 1024, 7, 12),
+        traversal_budget=CourtListenerTraversalBudget(5, 60),
+        transport=httpx.MockTransport(handle), clock=fake_clock.now,
+    ) as reader:
+        walk = reader.search(search_url(kind="o"))
+        retained = next(walk)
+        with pytest.raises(PagedJsonSourceError, match="incomplete: deferred.*wait") as raised:
+            next(walk)
+    assert len(calls) == 2 and fake_clock.seconds == 12
+    assert retained.records == ({"cluster_id": 1},) and json.loads(retained.capture.body)["next"] == next_url
+    assert raised.value.traversal_allocation["retryAfterSeconds"] == 3600
+    assert raised.value.traversal_allocation["waitedSeconds"] == 12
+    assert raised.value.courtlistener_traversal["nextUrl"] == next_url
+
+
+def test_courtlistener_wait_allocation_is_shared_across_pages(fake_clock):
+    next_url = "https://www.courtlistener.com/api/rest/v4/search/?cursor=two"
+    responses = iter((
+        httpx.Response(429, headers={"Retry-After": "15"}), search_page(1, cursor=next_url),
+        httpx.Response(429, headers={"Retry-After": "15"}),
+    ))
+    calls = []
+
+    def handle(request):
+        calls.append(request)
+        return next(responses)
+
+    with CourtListenerSearchReader(
+        budget=PagedJsonBudget(3, 1024, 7, 0),
+        traversal_budget=CourtListenerTraversalBudget(5, 20),
+        transport=httpx.MockTransport(handle), clock=fake_clock.now,
+    ) as reader:
+        walk = reader.search(search_url(kind="o"))
+        assert next(walk).records == ({"cluster_id": 1},)
+        with pytest.raises(PagedJsonSourceError, match="wait would exceed") as raised:
+            next(walk)
+    assert len(calls) == 3 and fake_clock.seconds == 15
+    assert raised.value.traversal_allocation["waitedSeconds"] == 15
+
+
+@pytest.mark.parametrize("status", [429, 503])
+def test_courtlistener_page_attempt_cap_still_refuses_incomplete_walk(fake_clock, status):
+    calls = []
+
+    def handle(request):
+        calls.append(request)
+        return httpx.Response(status, headers={"Retry-After": "0"})
+
+    with (
+        CourtListenerSearchReader(
+            budget=PagedJsonBudget(2, 1024, 7, 0),
+            traversal_budget=CourtListenerTraversalBudget(5, 20),
+            transport=httpx.MockTransport(handle), clock=fake_clock.now,
+        ) as reader,
+        pytest.raises(PagedJsonSourceError, match="incomplete: deferred.*page retry bound") as raised,
+    ):
+        list(reader.search(search_url(kind="o")))
+    assert len(calls) == 2 and raised.value.traversal_allocation["requestCount"] == 2
+
+
+@pytest.mark.parametrize("requests,wait", [(0, 10), (True, 10), (2, -1), (2, float("inf")), (2, True)])
+def test_courtlistener_traversal_allocation_refuses_invalid_limits(requests, wait):
+    with pytest.raises(ValueError):
+        CourtListenerTraversalBudget(requests, wait)

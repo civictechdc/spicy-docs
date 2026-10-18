@@ -8,7 +8,9 @@ Install spicy-docs[acquisition] to use its optional HTTPX dependency.
 from __future__ import annotations
 
 import time
-from collections.abc import Callable, Mapping
+from collections.abc import Callable, Iterator, Mapping
+from contextlib import contextmanager
+from dataclasses import dataclass
 from datetime import datetime
 
 import httpx
@@ -18,7 +20,15 @@ from spicy_docs.transport.bounded import bounded_response_chunks
 from spicy_docs.transport.captured import CapturedBodyResponse, attach_capture, observed_instant, refused_capture
 from spicy_docs.transport.credentials import CredentialRefusedError
 from spicy_docs.transport.http import RetryableHTTPStatusError
-from spicy_docs.transport.retry import retry_http
+from spicy_docs.transport.retry import retry_after_seconds, retry_http
+
+
+@dataclass
+class _TraversalAllocation:
+    max_requests: int
+    max_wait_seconds: float
+    requests: int = 0
+    waited_seconds: float = 0.0
 
 
 class _RetryableTransportError(ConnectionError):
@@ -91,6 +101,7 @@ class BoundedHttpCapture:
         self._last_request_start: float | None = None
         self._request_count = 0
         self._closed = False
+        self._traversal: _TraversalAllocation | None = None
         self._client = httpx.Client(
             transport=transport,
             timeout=httpx.Timeout(timeout_seconds),
@@ -113,17 +124,66 @@ class BoundedHttpCapture:
             self._closed = True
             self._client.close()
 
+    @contextmanager
+    def traversal_budget(self, *, max_requests: int, max_wait_seconds: float) -> Iterator[None]:
+        """Share a caller-validated allocation across operations; page resets cannot replenish it."""
+        if self._traversal is not None:
+            raise ValueError("Source acquisition already has an active traversal")
+        self._traversal = _TraversalAllocation(max_requests, max_wait_seconds)
+        try:
+            yield
+        finally:
+            self._traversal = None
+
+    def _deferred(self, reason: str, retry_after: float | None = None) -> Exception:
+        error = self.error_type(f"Source traversal incomplete: deferred because {reason}")
+        allocation = self._traversal
+        assert allocation is not None
+        error.__dict__["traversal_allocation"] = {
+            "requestCount": allocation.requests,
+            "maxRequests": allocation.max_requests,
+            "waitedSeconds": allocation.waited_seconds,
+            "maxWaitSeconds": allocation.max_wait_seconds,
+            "retryAfterSeconds": retry_after,
+        }
+        return error
+
+    def _wait(self, delay: float, *, retry_after: float | None = None) -> None:
+        allocation = self._traversal
+        if allocation is not None:
+            if delay > allocation.max_wait_seconds - allocation.waited_seconds:
+                raise self._deferred("the wait would exceed its traversal allocation", retry_after)
+            allocation.waited_seconds += delay
+        time.sleep(delay)
+
+    def _retry_after(self, error: Exception) -> float | None:
+        if isinstance(error, RetryableHTTPStatusError) and error.response.status_code == 429:
+            return retry_after_seconds(error.response.headers.get("Retry-After"), now=self._clock())
+        return None
+
+    def _wait_for_retry(self, error: Exception, delay: float) -> None:
+        retry_after = self._retry_after(error)
+        allocation = self._traversal
+        assert allocation is not None
+        if allocation.requests >= allocation.max_requests:
+            raise self._deferred("its total request allocation is exhausted", retry_after)
+        self._wait(delay if retry_after is None else retry_after, retry_after=retry_after)
+
     def start_request(self) -> None:
         """Charge one attempt to this operation's budget and pace it; any transport's attempt may call it."""
         if self._closed:
             raise ValueError("Source acquisition client is closed")
         if self._request_count >= self.max_requests:
             raise self.error_type("Source acquisition exhausted its total request budget")
+        if self._traversal is not None and self._traversal.requests >= self._traversal.max_requests:
+            raise self._deferred("its total request allocation is exhausted")
         if self._last_request_start is not None:
             while (delay := self.min_request_interval_seconds - (time.monotonic() - self._last_request_start)) > 0:
-                time.sleep(delay)
+                self._wait(delay)
         self._last_request_start = time.monotonic()
         self._request_count += 1
+        if self._traversal is not None:
+            self._traversal.requests += 1
 
     def capture(
         self,
@@ -261,8 +321,16 @@ class BoundedHttpCapture:
                 attempt,
                 retryable=(_RetryableTransportError, RetryableHTTPStatusError),
                 max_attempts=remaining if max_attempts is None else min(remaining, max_attempts),
+                wait=self._wait_for_retry if self._traversal is not None else None,
             )
         except Exception as error:
+            if self._traversal is not None and isinstance(error, (_RetryableTransportError, RetryableHTTPStatusError)):
+                error = self._deferred("the page retry bound was reached", self._retry_after(error))
+                attach_refused_response(
+                    error,
+                    RefusedResponse(url, "transport", None, "application/octet-stream", "response-unavailable"),
+                )
+                raise error from None
             attach_refused_response(
                 error,
                 RefusedResponse(url, "transport", None, "application/octet-stream", "response-unavailable"),

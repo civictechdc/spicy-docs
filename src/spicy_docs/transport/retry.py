@@ -6,6 +6,8 @@ import random
 import sys
 import time
 from collections.abc import Callable
+from datetime import datetime
+from email.utils import parsedate_to_datetime
 
 from spicy_docs.transport.credentials import failure_reason
 
@@ -15,12 +17,30 @@ MAX_HTTP_ATTEMPTS = 14
 RETRY_BACKOFF_CEILING_SECONDS = 60.0
 
 
+def retry_after_seconds(value: str | None, *, now: datetime) -> float | None:
+    """Read a Retry-After delay or HTTP-date; malformed values do not invent a quota window."""
+    value = (value or "").strip()
+    if value.isascii() and value.isdecimal():
+        try:
+            return float(value)
+        except OverflowError:
+            return float("inf")
+    try:
+        instant = parsedate_to_datetime(value)
+        if instant.tzinfo is not None:
+            return max(0.0, (instant - now).total_seconds())
+    except (TypeError, ValueError, OverflowError):
+        pass
+    return None
+
+
 def retry_http[FetchResult](
     operation: Callable[[], FetchResult],
     *,
     retryable: tuple[type[Exception], ...],
     max_attempts: int | None = None,
     api_key: str = "",
+    wait: Callable[[Exception, float], None] | None = None,
 ) -> FetchResult:
     """Run operation with capped exponential backoff and full jitter.
 
@@ -29,6 +49,8 @@ def retry_http[FetchResult](
     and each retry logs its attempt, delay and scrubbed exception to stderr.
     Callers using credentials must supply api_key unless they already replace or
     scrub exception text; keyless callers still get query-parameter scrubbing.
+    ``wait`` lets a bounded caller honor server timing and charge the delay to
+    its allocation; without it, the ordinary jittered sleep stays unchanged.
     """
 
     attempts = MAX_HTTP_ATTEMPTS if max_attempts is None else max_attempts
@@ -45,11 +67,13 @@ def retry_http[FetchResult](
             # A later success bypasses the caller's error-row scrub. Scrub here,
             # before truncation can leave a partial credential in the log.
             reason = failure_reason(error, api_key)
+            timing = f"in {delay:.1f}s (cap {ceiling:.0f}s)" if wait is None else "with caller-owned wait"
             print(
-                f"source-native fetch: retry {attempt}/{attempts - 1} "
-                f"in {delay:.1f}s (cap {ceiling:.0f}s) after "
-                f"{reason}",
+                f"source-native fetch: retry {attempt}/{attempts - 1} {timing} after {reason}",
                 file=sys.stderr,
             )
-            time.sleep(delay)
+            if wait is None:
+                time.sleep(delay)
+            else:
+                wait(error, delay)
     raise AssertionError("unreachable")
