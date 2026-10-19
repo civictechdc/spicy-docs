@@ -41,9 +41,9 @@ bill-diff = ["deltatrack==0.1.0"]
 # reader, pinned as the html extra pins it so a host resolves the version the
 # gate tests rather than the newest.
 record-speeches = ["congressionalrecord==2.3.0", "beautifulsoup4==4.14.3"]
-# Schema validation of reconstructed XML against a profile's pinned DTD or XSD
-# bundle. `reconstruction/validate.py` is the only importer and imports it at
-# call time; the rest of `reconstruction/` is stdlib and needs no extra.
+# Schema validation of reconstructed XML against a profile's pinned DTD or XSD,
+# and source-specific HTML recovery for selected AGC key-vote details. These
+# paths load lxml only when called; other reconstruction code needs no extra.
 reconstruct = ["lxml>=6,<7"]
 
 [dependency-groups]
