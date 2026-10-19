@@ -31,7 +31,7 @@ from spicy_docs.reading.paged_json import (
 )
 from spicy_docs.reading.refusals import retain_refused_response
 from spicy_docs.sources.congress.listing import BILLS_KEY, CONGRESS_GOV, CRS_REPORTS_KEY
-from spicy_docs.sources.courtlistener.search import COURTLISTENER
+from spicy_docs.sources.courtlistener.search import COURTLISTENER, CourtListenerSearchReader
 from spicy_docs.sources.courtlistener.search import RESULTS_KEY as SEARCH_RESULTS_KEY
 from spicy_docs.sources.fcc_ecfs import FCC_ECFS, PROCEEDINGS_KEY
 from spicy_docs.sources.fcc_ecfs import FILINGS_KEY as FCC_FILINGS_KEY
@@ -66,7 +66,7 @@ FAMILIES: dict[str, ListRoute] = {
     "govinfo-packages": ListRoute(GOVINFO, PACKAGES_KEY, "API_GOV"),
     "govinfo-granules": ListRoute(GOVINFO, GRANULES_KEY, "API_GOV"),
     "lda-filings": ListRoute(LDA, LDA_FILINGS_KEY),
-    "courtlistener-search": ListRoute(COURTLISTENER, SEARCH_RESULTS_KEY),
+    "courtlistener-search": ListRoute(COURTLISTENER, SEARCH_RESULTS_KEY, "COURTLISTENER_API_TOKEN"),
     "sam-entities": ListRoute(SAM, ENTITIES_KEY, "SAM_GOV"),
     "usaspending-recipients": ListRoute(USASPENDING, RECIPIENT_RESULTS_KEY, url=RECIPIENTS_URL),
     "fcc-proceedings": ListRoute(FCC_ECFS, PROCEEDINGS_KEY, "API_GOV"),
@@ -112,7 +112,11 @@ def _describe(name: str, route: ListRoute) -> dict:
         "continuation": family.next_kind,
         "declared_count": family.count_kind if family.count_path else None,
         "credential": (
-            "required" if family.requires_credential else "optional" if family.credential_header else "none"
+            "required"
+            if family.requires_credential or family is COURTLISTENER
+            else "optional"
+            if family.credential_header
+            else "none"
         ),
         "credential_header": family.credential_header,
         "env_var": route.env_var,
@@ -208,9 +212,12 @@ def run(args: argparse.Namespace, *, transport: httpx.BaseTransport | None = Non
                     ),
                 )
                 writer = LocalBlobWriter(args.store)
-                with PagedJsonReader(
-                    family=route.family, budget=budget, api_key=key or None, transport=transport
-                ) as reader:
+                selected_reader = (
+                    CourtListenerSearchReader(budget=budget, api_key=key or None, transport=transport)
+                    if route.family is COURTLISTENER
+                    else PagedJsonReader(family=route.family, budget=budget, api_key=key or None, transport=transport)
+                )
+                with selected_reader as reader:
                     for page in reader.pages(url, records_key=route.records_key, max_pages=args.max_pages, body=body):
                         stored = writer.put(
                             [page.capture.body], max_bytes=budget.max_page_bytes, expected_digest=page.capture.sha256

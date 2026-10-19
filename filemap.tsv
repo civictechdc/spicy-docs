@@ -924,7 +924,7 @@ tests/test_json_records.py	The shared JSON record reader: frozen-parser parity, 
 tests/test_law_native_references.py	Complete retained law references use distinct law scope and literal namespace.	test
 tests/test_law_tables.py	Enacted-law rows: the citation reaches the row only through a proved join.	test
 tests/test_law_text.py	Native law sections keep their own identities and never borrow enrolled text.	test
-tests/test_lda_and_courtlistener_search.py	LDA and CourtListener list routes: URL builders, optional token credentials, and page continuations.	test
+tests/test_lda_and_courtlistener_search.py	LDA and CourtListener list routes: URL selection, credentials, and page continuations.	test
 tests/test_legislative_data_map_tool.py	The legislative data map tool: table rendering, evidence checks, and floor/requirement probes.	test
 tests/test_legislators.py	Community legislators crosswalk: shape rules, indexes, bounds and mocked acquisition.	test
 tests/test_markup_events.py	Markup reading: source text, byte spans, callback independence and refusal bounds.	test

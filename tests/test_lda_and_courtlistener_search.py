@@ -1,8 +1,9 @@
-"""LDA and CourtListener list routes: URL builders, optional token credentials, and page continuations.
+"""LDA and CourtListener list routes: URL selection, credentials, and page continuations.
 
 Pins each family's declared credential header/format and count/next paths, the
 exact built URLs with their refusal conditions, and that pinned fixture pages
-parse with URL or cursor continuations and no Authorization header when keyless.
+parse with URL or cursor continuations. Court live dispatch requires a token;
+verified retained replay and the LDA public route remain keyless.
 """
 
 import json
@@ -50,8 +51,8 @@ def no_retry_delay(monkeypatch):
     monkeypatch.setattr(retry.random, "uniform", lambda *_: 0)
 
 
-def test_families_state_optional_token_credentials():
-    """Both families declare optional ``Token {key}`` Authorization credentials and ``next``/``count`` paths."""
+def test_families_declare_token_header_without_requiring_it_for_offline_reads():
+    """Page decoding permits offline reads; Court's live dispatch enforces its token separately."""
     for family in (LDA, COURTLISTENER):
         assert family.credential_header == "Authorization" and family.credential_format == "Token {key}"
         assert not family.requires_credential and family.next_path == ("next",) and family.count_path == ("count",)
@@ -124,9 +125,9 @@ def test_courtlistener_search_url_and_refusals():
 
 
 def test_courtlistener_pinned_pages_parse_with_cursor_continuations():
-    """Pinned recap and opinion pages parse and expose a cursor next URL, with no Authorization when keyless."""
+    """Pinned recap and opinion pages retain their published-only selection and authenticate dispatch."""
     transport = Transport(RECAP, OPINIONS)
-    with CourtListenerSearchReader(budget=BUDGET, transport=transport) as source:
+    with CourtListenerSearchReader(api_key="fixture-token", budget=BUDGET, transport=transport) as source:
         recap = source.page(search_url(kind="r", filed_after="2026-09-01"), records_key="results")
         opinions = source.page(search_url(kind="o", filed_after="2026-09-01"), records_key="results")
     assert recap.declared_count == 48184 and len(recap.records) == 20
@@ -135,7 +136,7 @@ def test_courtlistener_pinned_pages_parse_with_cursor_continuations():
     )
     assert recap.records[0]["docket_id"] and "dateFiled" in recap.records[0]
     assert opinions.declared_count == 1464 and opinions.records[0]["cluster_id"]
-    assert "authorization" not in transport.calls[0].headers
+    assert transport.calls[0].headers["authorization"] == "Token fixture-token"
 
 
 @pytest.mark.parametrize("kind", ["r", "d"])
@@ -143,7 +144,7 @@ def test_courtlistener_pinned_pages_parse_with_cursor_continuations():
 def test_courtlistener_docket_estimates_do_not_bound_terminal_population(kind, counts):
     """Publisher documents approximate cardinality above 2,000, not an exact row total."""
     first = search_url(kind="r").replace("type=r", f"type={kind}")
-    next_url = "https://www.courtlistener.com/api/rest/v4/search/?cursor=second"
+    next_url = first + "&cursor=second"
     transport = Transport(
         json.dumps(
             {"count": counts[0], "next": next_url, "results": [{"docket_id": n} for n in range(1, 1001)]}
@@ -152,7 +153,7 @@ def test_courtlistener_docket_estimates_do_not_bound_terminal_population(kind, c
             {"count": counts[1], "next": None, "results": [{"docket_id": n} for n in range(1001, 2051)]}
         ).encode(),
     )
-    with CourtListenerSearchReader(budget=BUDGET, transport=transport) as source:
+    with CourtListenerSearchReader(api_key="fixture-token", budget=BUDGET, transport=transport) as source:
         pages = list(source.search(first))
     assert [page.declared_count for page in pages] == list(counts)
     assert sum(len(page.records) for page in pages) == 2050
@@ -165,7 +166,7 @@ def test_courtlistener_opinion_counts_stay_exact_after_docket_walk():
         b'{"count":2100,"next":null,"results":[{"docket_id":1}]}',
         b'{"count":2,"next":null,"results":[{"cluster_id":1}]}',
     )
-    with CourtListenerSearchReader(budget=BUDGET, transport=transport) as source:
+    with CourtListenerSearchReader(api_key="fixture-token", budget=BUDGET, transport=transport) as source:
         assert len(list(source.search(search_url(kind="r")))) == 1
         with pytest.raises(PagedJsonSourceError, match="declared and observed record counts differ"):
             list(source.search(search_url(kind="o")))
@@ -175,7 +176,7 @@ def test_courtlistener_opinion_counts_stay_exact_after_docket_walk():
 def test_courtlistener_missing_next_refuses_instead_of_ending_walk(kind):
     transport = Transport(b'{"count":1,"results":[{"docket_id":1,"cluster_id":1}]}')
     with (
-        CourtListenerSearchReader(budget=BUDGET, transport=transport) as source,
+        CourtListenerSearchReader(api_key="fixture-token", budget=BUDGET, transport=transport) as source,
         pytest.raises(PagedJsonSourceError, match="omitted its next cursor"),
     ):
         list(source.search(search_url(kind=kind)))
@@ -189,7 +190,7 @@ def test_courtlistener_small_docket_counts_remain_exact(kind, count, rows):
         json.dumps({"count": count, "next": None, "results": [{"docket_id": n} for n in range(1, rows + 1)]}).encode()
     )
     with (
-        CourtListenerSearchReader(budget=BUDGET, transport=transport) as source,
+        CourtListenerSearchReader(api_key="fixture-token", budget=BUDGET, transport=transport) as source,
         pytest.raises(PagedJsonSourceError, match="counts differ|more records"),
     ):
         list(source.search(url))
@@ -197,11 +198,11 @@ def test_courtlistener_small_docket_counts_remain_exact(kind, count, rows):
 
 def test_courtlistener_small_docket_count_drift_refuses_even_if_later_count_is_large():
     transport = Transport(
-        b'{"count":2,"next":"https://www.courtlistener.com/api/rest/v4/search/?cursor=two","results":[{"docket_id":1}]}',
+        b'{"count":2,"next":"https://www.courtlistener.com/api/rest/v4/search/?type=r&order_by=dateFiled+asc&cursor=two","results":[{"docket_id":1}]}',
         b'{"count":2100,"next":null,"results":[{"docket_id":2}]}',
     )
     with (
-        CourtListenerSearchReader(budget=BUDGET, transport=transport) as source,
+        CourtListenerSearchReader(api_key="fixture-token", budget=BUDGET, transport=transport) as source,
         pytest.raises(PagedJsonSourceError, match="count changed"),
     ):
         list(source.search(search_url(kind="r")))
@@ -217,7 +218,9 @@ def test_courtlistener_small_docket_count_drift_refuses_even_if_later_count_is_l
 )
 def test_courtlistener_empty_positive_or_missing_count_refuses(kind, payload, error):
     with (
-        CourtListenerSearchReader(budget=BUDGET, transport=Transport(json.dumps(payload).encode())) as source,
+        CourtListenerSearchReader(
+            api_key="fixture-token", budget=BUDGET, transport=Transport(json.dumps(payload).encode())
+        ) as source,
         pytest.raises(PagedJsonSourceError, match=error),
     ):
         list(source.search(search_url(kind=kind)))
@@ -225,10 +228,10 @@ def test_courtlistener_empty_positive_or_missing_count_refuses(kind, payload, er
 
 def test_courtlistener_advisory_walk_allows_empty_terminal_after_observed_rows():
     transport = Transport(
-        b'{"count":2100,"next":"https://www.courtlistener.com/api/rest/v4/search/?cursor=two","results":[{"docket_id":1}]}',
+        b'{"count":2100,"next":"https://www.courtlistener.com/api/rest/v4/search/?type=r&order_by=dateFiled+asc&cursor=two","results":[{"docket_id":1}]}',
         b'{"count":2100,"next":null,"results":[]}',
     )
-    with CourtListenerSearchReader(budget=BUDGET, transport=transport) as source:
+    with CourtListenerSearchReader(api_key="fixture-token", budget=BUDGET, transport=transport) as source:
         assert sum(len(page.records) for page in source.search(search_url(kind="r"))) == 1
 
 
@@ -258,7 +261,7 @@ def search_page(identity, *, count=2, cursor=None):
 
 
 def retained_court_prefix(tmp_path, *, count=4):
-    urls = [search_url(kind="o"), *(f"https://www.courtlistener.com/api/rest/v4/search/?cursor={i}" for i in (2, 3, 4))]
+    urls = [search_url(kind="o"), *(search_url(kind="o") + f"&cursor={i}" for i in (2, 3, 4))]
     checkpoint = TraversalCheckpoint(
         tmp_path / "checkpoint.json", selection_sha256="sha256:" + "a" * 64, first_url=urls[0]
     )
@@ -290,6 +293,7 @@ def test_retained_court_prefix_keeps_attempt_budget_but_only_paces_live(tmp_path
 
     transport = progress.replay_transport(paths, httpx.MockTransport(live))
     with CourtListenerSearchReader(
+        api_key="fixture-token",
         budget=PagedJsonBudget(3, 1024, 7, 12),
         transport=transport,
         clock=fake_clock.now,
@@ -327,6 +331,7 @@ def test_retained_court_prefix_keeps_live_retry_after_and_wait_budget(tmp_path, 
         return next(responses)
 
     with CourtListenerSearchReader(
+        api_key="fixture-token",
         budget=PagedJsonBudget(3, 1024, 7, 12),
         clock=fake_clock.now,
         transport=progress.replay_transport(paths, httpx.MockTransport(live)),
@@ -353,7 +358,7 @@ def test_retained_court_refusal_never_falls_through_to_live(tmp_path, fake_clock
     if failure == "corrupt":
         paths[0].write_bytes(b"changed")
     with CourtListenerSearchReader(
-        budget=PagedJsonBudget(1, 1024, 7, 12), transport=transport, clock=fake_clock.now
+        api_key="fixture-token", budget=PagedJsonBudget(1, 1024, 7, 12), transport=transport, clock=fake_clock.now
     ) as reader:
         if failure == "budget":
             reader._http.capture(urls[0], max_bytes=1024)
@@ -371,12 +376,13 @@ def test_retained_court_refusal_never_falls_through_to_live(tmp_path, fake_clock
 
 def test_retained_consumer_wrapper_preserves_unpaced_replay_and_custody(tmp_path, fake_clock):
     first = search_url(kind="o")
-    second = "https://www.courtlistener.com/api/rest/v4/search/?cursor=two"
+    second = search_url(kind="o") + "&cursor=two"
     consumer = RetainedGetTraversal(
         tmp_path, selection={"source_identity": "selected-court-search"}, first_url=first, max_page_bytes=1024
     )
     options = {
         "reader_factory": lambda transport: CourtListenerSearchReader(
+            api_key="fixture-token",
             budget=PagedJsonBudget(3, 1024, 7, 12),
             transport=transport,
             clock=fake_clock.now,
@@ -398,7 +404,7 @@ def test_retained_consumer_wrapper_preserves_unpaced_replay_and_custody(tmp_path
 
 @pytest.mark.parametrize("header,expected_last", [("20", 32), ("date", 32), ("past", 24), ("invalid", 24)])
 def test_courtlistener_traversal_honors_server_timing_and_pacing(fake_clock, header, expected_last, capsys):
-    next_url = "https://www.courtlistener.com/api/rest/v4/search/?cursor=two"
+    next_url = search_url(kind="o") + "&cursor=two"
     if header in ("date", "past"):
         header = format_datetime(fake_clock.now() + timedelta(seconds=32 if header == "date" else 0), usegmt=True)
     responses = iter(
@@ -411,6 +417,7 @@ def test_courtlistener_traversal_honors_server_timing_and_pacing(fake_clock, hea
         return next(responses)
 
     with CourtListenerSearchReader(
+        api_key="fixture-token",
         budget=PagedJsonBudget(3, 1024, 7, 12),
         traversal_budget=CourtListenerTraversalBudget(3, 40),
         transport=httpx.MockTransport(handle),
@@ -423,8 +430,8 @@ def test_courtlistener_traversal_honors_server_timing_and_pacing(fake_clock, hea
 
 
 def test_courtlistener_total_attempts_include_retries_across_pages_and_keep_partial_captures(fake_clock, monkeypatch):
-    next_url = "https://www.courtlistener.com/api/rest/v4/search/?cursor=two"
-    last_url = "https://www.courtlistener.com/api/rest/v4/search/?cursor=three"
+    next_url = search_url(kind="o") + "&cursor=two"
+    last_url = search_url(kind="o") + "&cursor=three"
     first, second = search_page(1, count=3, cursor=next_url), search_page(2, count=3, cursor=last_url)
     expected = [
         json.dumps({"count": 3, "next": cursor, "results": [{"cluster_id": identity}]}).encode()
@@ -471,7 +478,7 @@ def test_courtlistener_total_attempts_include_retries_across_pages_and_keep_part
 
 @pytest.mark.parametrize("header", ["3600", "date"])
 def test_courtlistener_long_cooldown_defers_without_sleep_or_losing_success(fake_clock, header):
-    next_url = "https://www.courtlistener.com/api/rest/v4/search/?cursor=two"
+    next_url = search_url(kind="o") + "&cursor=two"
     if header == "date":
         header = format_datetime(fake_clock.now() + timedelta(seconds=3612), usegmt=True)
     responses = iter((search_page(1, cursor=next_url), httpx.Response(429, headers={"Retry-After": header})))
@@ -482,6 +489,7 @@ def test_courtlistener_long_cooldown_defers_without_sleep_or_losing_success(fake
         return next(responses)
 
     with CourtListenerSearchReader(
+        api_key="fixture-token",
         budget=PagedJsonBudget(3, 1024, 7, 12),
         traversal_budget=CourtListenerTraversalBudget(5, 60),
         transport=httpx.MockTransport(handle),
@@ -499,7 +507,7 @@ def test_courtlistener_long_cooldown_defers_without_sleep_or_losing_success(fake
 
 
 def test_courtlistener_wait_allocation_is_shared_across_pages(fake_clock):
-    next_url = "https://www.courtlistener.com/api/rest/v4/search/?cursor=two"
+    next_url = search_url(kind="o") + "&cursor=two"
     responses = iter(
         (
             httpx.Response(429, headers={"Retry-After": "15"}),
@@ -514,6 +522,7 @@ def test_courtlistener_wait_allocation_is_shared_across_pages(fake_clock):
         return next(responses)
 
     with CourtListenerSearchReader(
+        api_key="fixture-token",
         budget=PagedJsonBudget(3, 1024, 7, 0),
         traversal_budget=CourtListenerTraversalBudget(5, 20),
         transport=httpx.MockTransport(handle),
@@ -537,6 +546,7 @@ def test_courtlistener_page_attempt_cap_still_refuses_incomplete_walk(fake_clock
 
     with (
         CourtListenerSearchReader(
+            api_key="fixture-token",
             budget=PagedJsonBudget(2, 1024, 7, 0),
             traversal_budget=CourtListenerTraversalBudget(5, 20),
             transport=httpx.MockTransport(handle),
@@ -552,3 +562,143 @@ def test_courtlistener_page_attempt_cap_still_refuses_incomplete_walk(fake_clock
 def test_courtlistener_traversal_allocation_refuses_invalid_limits(requests, wait):
     with pytest.raises(ValueError):
         CourtListenerTraversalBudget(requests, wait)
+
+
+def test_courtlistener_explicit_status_population_and_old_checkpoint_refusal(tmp_path):
+    statuses = ("Published", "Unpublished", "Errata", "Separate", "In-chambers", "Relating-to", "Unknown")
+    old = search_url(kind="o", q="cluster_id:[11 TO 13]")
+    selected = search_url(kind="o", q="cluster_id:[11 TO 13]", opinion_statuses=statuses)
+    params = httpx.URL(selected).params
+    assert {k: v for k, v in params.items() if k.startswith("stat_")} == {"stat_" + s: "on" for s in statuses}
+    assert selected != old and "stat_" not in old
+    path = tmp_path / "selection.jsonl"
+    TraversalCheckpoint(path, selection_sha256="sha256:" + "a" * 64, first_url=old)
+    with pytest.raises(ResumeError):
+        TraversalCheckpoint(path, selection_sha256="sha256:" + "a" * 64, first_url=selected)
+
+
+@pytest.mark.parametrize("statuses", [(), ("Published", "Published"), ("Bogus",), "Published"])
+def test_courtlistener_bad_status_selection_refuses(statuses):
+    with pytest.raises(PagedJsonSourceError, match="opinion_statuses"):
+        search_url(kind="o", opinion_statuses=statuses)
+    with pytest.raises(PagedJsonSourceError, match="opinion_statuses"):
+        search_url(kind="r", opinion_statuses=("Published",))
+
+
+@pytest.mark.parametrize("change", ["host", "port", "userinfo", "route", "type", "range", "status", "drop", "repeat"])
+def test_courtlistener_changed_next_refuses_before_credentialed_dispatch(change):
+    first = search_url(kind="o", q="cluster_id:[11 TO 13]", opinion_statuses=("Published", "Unknown"))
+    next_url = first + "&cursor=opaque%3D%3D"
+    next_url = {
+        "host": next_url.replace("www.courtlistener.com", "other.example"),
+        "port": next_url.replace("www.courtlistener.com", "www.courtlistener.com:8443"),
+        "userinfo": next_url.replace("https://", "https://user:password@"),
+        "route": next_url.replace("/search/", "/clusters/"),
+        "type": next_url.replace("type=o", "type=r"),
+        "range": next_url.replace("11+TO+13", "11+TO+99"),
+        "status": next_url.replace("stat_Unknown=on", "stat_Unknown=off"),
+        "drop": next_url.replace("&stat_Unknown=on", ""),
+        "repeat": next_url + "&type=o",
+    }[change]
+    transport = Transport(json.dumps({"count": 2, "next": next_url, "results": [{"cluster_id": 11}]}).encode())
+    with (
+        CourtListenerSearchReader(budget=BUDGET, api_key="fixture-token", transport=transport) as source,
+        pytest.raises(PagedJsonSourceError),
+    ):
+        list(source.search(first))
+    assert len(transport.calls) == 1
+    assert transport.calls[0].headers["authorization"] == "Token fixture-token"
+
+
+@pytest.mark.parametrize(
+    "url",
+    [
+        "https://www.courtlistener.com:8443/api/rest/v4/search/?type=o",
+        "https://user:password@www.courtlistener.com/api/rest/v4/search/?type=o",
+        "https://www.courtlistener.com/api/rest/v4/clusters/?type=o",
+    ],
+)
+def test_courtlistener_bad_initial_origin_or_route_never_dispatches(url):
+    transport = Transport()
+    with (
+        CourtListenerSearchReader(budget=BUDGET, api_key="fixture-token", transport=transport) as source,
+        pytest.raises(PagedJsonSourceError),
+    ):
+        source.page(url, records_key="results")
+    assert transport.calls == []
+
+
+def test_courtlistener_opaque_cursor_preserves_population():
+    first = search_url(kind="o", q="cluster_id:[11 TO 13]", opinion_statuses=("Published", "Unpublished", "Unknown"))
+    # Publisher may reorder query parameters; the opaque cursor is not decoded.
+    params = list(httpx.URL(first).params.multi_items())[::-1] + [("cursor", "opaque+/==")]
+    next_url = str(httpx.URL(first).copy_with(params=params))
+    records = [{"cluster_id": 11, "status": "Published"}, {"cluster_id": 12, "status": "Unpublished"}]
+    transport = Transport(
+        json.dumps({"count": 3, "next": next_url, "results": records}).encode(),
+        b'{"count":3,"next":null,"results":[{"cluster_id":13,"status":"Unknown"}]}',
+    )
+    with CourtListenerSearchReader(budget=BUDGET, api_key="fixture-token", transport=transport) as source:
+        observed = [dict(row) for page in source.search(first) for row in page.records]
+    assert observed == [*records, {"cluster_id": 13, "status": "Unknown"}]
+    assert all(r.headers["authorization"] == "Token fixture-token" for r in transport.calls)
+    assert transport.calls[1].url.params["cursor"] == "opaque+/=="
+
+
+def test_courtlistener_complete_replay_needs_no_key_but_miss_refuses(tmp_path):
+    first = search_url(kind="o")
+    body = b'{"count":1,"next":null,"results":[{"cluster_id":11}]}'
+    path = tmp_path / "body.json"
+    path.write_bytes(body)
+    checkpoint = TraversalCheckpoint(tmp_path / "prefix.jsonl", selection_sha256="sha256:" + "a" * 64, first_url=first)
+    checkpoint.commit(
+        url=first,
+        next_url=None,
+        capture_sha256="sha256:" + sha256(body).hexdigest(),
+        declared_count=1,
+        observed_at="2026-10-01T00:00:00Z",
+    )
+    live = Transport()
+    with CourtListenerSearchReader(budget=BUDGET, transport=checkpoint.replay_transport([path], live)) as source:
+        (page,) = source.search(first)
+        assert page.capture.body == body and page.capture.observed_at == "2026-10-01T00:00:00Z"
+    assert live.calls == []
+    with (
+        CourtListenerSearchReader(budget=BUDGET, transport=live) as source,
+        pytest.raises(PagedJsonSourceError, match="requires an API token"),
+    ):
+        list(source.search(first))
+    assert live.calls == []
+
+
+def test_courtlistener_partial_replay_cannot_fall_back_to_anonymous(tmp_path, fake_clock):
+    checkpoint, paths, urls = retained_court_prefix(tmp_path, count=3)
+    live = Transport()
+    with CourtListenerSearchReader(budget=BUDGET, transport=checkpoint.replay_transport(paths, live)) as source:
+        walk = source.search(urls[0])
+        assert next(walk).records[0]["cluster_id"] == 1
+        assert next(walk).records[0]["cluster_id"] == 2
+        with pytest.raises(PagedJsonSourceError, match="requires an API token"):
+            next(walk)
+    assert live.calls == []
+
+
+def test_courtlistener_default_transport_is_created_only_for_authenticated_dispatch(monkeypatch):
+    calls = []
+    live = Transport(b'{"count":0,"next":null,"results":[]}')
+
+    def transport(**kwargs):
+        calls.append(kwargs)
+        return live
+
+    monkeypatch.setattr(httpx, "HTTPTransport", transport)
+    with (
+        CourtListenerSearchReader(budget=BUDGET) as source,
+        pytest.raises(PagedJsonSourceError, match="requires an API token"),
+    ):
+        list(source.search(search_url(kind="o")))
+    assert calls == []
+    with CourtListenerSearchReader(budget=BUDGET, api_key="fixture-token") as source:
+        assert len(list(source.search(search_url(kind="o")))) == 1
+    assert calls == [{"trust_env": False}]
+    assert live.calls[0].headers["authorization"] == "Token fixture-token"

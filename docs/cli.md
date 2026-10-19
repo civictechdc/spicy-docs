@@ -272,7 +272,8 @@ extra, except `--list-families`.
 | `fcc-proceedings`, `fcc-filings` | `--url` with explicit `limit`/`offset` | `proceeding`, `filing` | `API_GOV` |
 | `regulations-gov-documents` | `--url` with explicit `page[number]` | `data` | `API_GOV` |
 | `sam-entities` | `--url` | `entityData` | `SAM_GOV` |
-| `lda-filings`, `courtlistener-search` | `--url` | `results` | Optional token; name it with `--env-var` |
+| `lda-filings` | `--url` | `results` | Optional token; name it with `--env-var` |
+| `courtlistener-search` | `--url` | `results` | Required `COURTLISTENER_API_TOKEN` from `--env-file` |
 | `usaspending-recipients` | `--body` | `results` | None; `--env-file` is refused |
 
 This command runs the shared traversal only. Two library readers add
