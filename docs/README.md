@@ -53,6 +53,7 @@
 - [GovInfo package bodies](sources/govinfo-bodies.md): a report, hearing, Record, document or directory body by package id, identity proved from the summary and MODS before any body byte.
 - [Legislators crosswalk](sources/legislators.md): the community legislators JSON as the bioguide, LIS and FEC identifier crosswalk, pinned by capture.
 - [IAVA Action Fund 2008 report](sources/scorecards-iava.md): original grade and point metrics, exact publisher index links, cosponsorship bonuses and native status glyphs.
+- [IPAA captured ratings](sources/scorecards-ipaa-rendered.md): pinned 119th-period browser tables and separate native lifetime values.
 - [Congressional scorecards](sources/scorecards.md): publisher-specific readers, source completeness and PDF qualification limits.
 - [Common Cause Democracy Scorecards](sources/scorecards-common-cause.md): original and revised PDFs, complete native criteria and explicit archive custody.
 - [Bread for the World](sources/scorecards-bread-world.md): reviewed partial-Congress PDF scores, item descriptions and literal member-result glyphs.
