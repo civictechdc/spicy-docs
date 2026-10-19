@@ -1,6 +1,6 @@
-"""AGC aggregate tables, key-vote indexes and one selected Senate action grid.
+"""AGC aggregate tables, one Senate action grid and selected profile vote records.
 
-Profiles, sponsorships and other individual actions remain unqualified. No roll
+Other profiles, sponsorships and past scores remain unqualified. No roll
 number or official member identifier is inferred from a publisher URL.
 """
 
@@ -230,6 +230,8 @@ def list_scorecards(context):
 
 
 def acquire_scorecard(selected, context):
+    if selected in tuple(profile_vote_edition(*selection) for selection in PROFILE_VOTE_SELECTIONS):
+        return _acquire_profile_votes(selected, context)
     if selected == key_vote_edition():
         return _acquire_key_vote(selected, context)
     if selected.congress not in CONGRESSES or selected != edition(selected.congress):
@@ -654,3 +656,257 @@ class AgcKeyVoteReader:
         if selected != key_vote_edition():
             raise ScorecardSourceError("AGC named key-vote reader requires its exact qualified selection")
         return _acquire_key_vote(selected, context)
+
+
+PROFILE_VOTE_PARSER_VERSION = "agc-selected-profile-votes/1"
+PROFILE_VOTE_SELECTIONS = (
+    ("house", "118", "P000197"),
+    ("house", "119", "P000197"),
+    ("house", "119", "B001323"),
+    ("senate", "119", "C001098"),
+)
+PROFILE_VOTE_GUIDE = (
+    "Below are the legislator’s votes on bills that AGC has designated as key votes. "
+    "Click on any bill to learn more about the issue and how they voted."
+)
+
+
+def profile_vote_edition(chamber, congress, member_id):
+    """One retained member's complete Voting Record, bound to its native index."""
+    if (chamber, congress, member_id) not in PROFILE_VOTE_SELECTIONS:
+        raise ScorecardSourceError("AGC selected profile voting record has not been qualified")
+    return ScorecardEdition(
+        "agc",
+        f"{congress}-{chamber}-profile-votes-{member_id}",
+        f"{ORIGIN}/members-{chamber}/{member_id}?congress={congress}",
+        "Voting Record",
+        congress=congress,
+        chamber=chamber.title(),
+        is_current=congress == CONGRESSES[0],
+    )
+
+
+def _profile_votes(document, member, items, chamber):
+    from bs4 import BeautifulSoup, FeatureNotFound
+
+    _html(document, member["url"])
+    try:
+        html = BeautifulSoup(document.body, "lxml")
+    except FeatureNotFound as error:
+        raise ScorecardSourceError("AGC profile votes require spicy-docs[html,reconstruct] for lxml") from error
+    if (
+        _text(_one(html, "title")) != NAME
+        or _text(_one(html, "h1")) != TITLE
+        or len(html.select('link[rel="stylesheet"][href="' + STYLE + '"]')) != 1
+    ):
+        raise ScorecardSourceError("AGC profile attribution or name stylesheet changed")
+    bio = _one(html, ".main-bio")
+    name = _text(_one(bio, "h2"))
+    affiliation = _text(_one(bio, "h4"))
+    chamber_text = _text(_one(bio, "h3"))
+    native_name, party, _chamber, district, _current, _lifetime = member["values"]
+    if (
+        name != native_name
+        or chamber_text != {"house": "U.S. House of Representatives", "senate": "U.S. Senate"}[chamber]
+        or re.fullmatch(
+            re.escape({"R": "Republican", "D": "Democratic", "I": "Independent"}.get(party, "?"))
+            + r" \| "
+            + district[:2]
+            + r"(?: - ?(?:\d+|At-Large)?)?",
+            affiliation,
+        )
+        is None
+    ):
+        raise ScorecardSourceError("AGC profile member identity disagrees with its selected native index")
+    table = _one(html, "table#myTable")
+    section = table.find_parent("section", class_="voting-record")
+    if section is None:
+        raise ScorecardSourceError("AGC profile vote table left its Voting Record section")
+    home = _one(section, "#home")
+    responsive = _one(home, "section.table-responsive")
+    _layout(home, ["section"])
+    _layout(responsive, ["table"])
+    if table.parent is not responsive:
+        raise ScorecardSourceError("AGC profile vote table left its selected Current Score tab")
+    if _text(_one(section, "h3")) != "Voting Record" or _text(_one(section, "p")) != PROFILE_VOTE_GUIDE:
+        raise ScorecardSourceError("AGC profile voting-record scope or explanation changed")
+    _layout(table, ["thead", "tbody"])
+    if [_text(h) for h in table.select("thead th")] != ["Bill", "Name", "AGC Position", "Member Vote", "Result"]:
+        raise ScorecardSourceError("AGC profile vote columns changed")
+    if table.select("caption, tfoot, [title], [aria-label], [data-tooltip], [hidden]"):
+        raise ScorecardSourceError("AGC profile vote table exposes unreviewed notes")
+    rows = _one(table, "tbody").find_all("tr", recursive=False)
+    _layout(_one(table, "tbody"), ["tr"] * len(rows))
+    indexed = {(item["url"], item["values"][1]): item for item in items["rows"]}
+    if len(rows) != len(indexed) or len(table.select("tbody tr")) != len(rows):
+        raise ScorecardSourceError("AGC profile vote population differs from its complete native item index")
+    votes, seen = [], set()
+    for number, row in enumerate(rows, 1):
+        _layout(row, ["td"] * 5)
+        cells = row.find_all("td", recursive=False)
+        route = re.fullmatch(r"document\.location='([^']+)'", row.get("onclick", ""))
+        if (
+            route is None
+            or set(row.attrs) - {"class", "scope", "onclick", "style"}
+            or row.get("class") != ["noncurrent"]
+            or row.get("scope") != "row"
+            or row.get("style") != "cursor:pointer"
+            or any(
+                cell.find() or cell.attrs != ({} if i < 2 else {"class": ["text-center"]})
+                for i, cell in enumerate(cells)
+            )
+        ):
+            raise ScorecardSourceError("AGC profile vote row shape changed")
+        values = [_text(cell) for cell in cells]
+        identity = (route[1], values[1])
+        item = indexed.get(identity)
+        if (
+            item is None
+            or identity in seen
+            or [values[0], values[1], values[2], values[4]] != item["values"]
+            or values[3] not in {"Yes", "No"}
+        ):
+            raise ScorecardSourceError(
+                "AGC profile vote identity, action or item context differs from its native index"
+            )
+        seen.add(identity)
+        votes.append({"item": item, "values": values, "path": f"#myTable > tbody > tr:nth-of-type({number})"})
+    return {"name": name, "affiliation": affiliation, "chamber": chamber_text, "votes": votes}
+
+
+def _acquire_profile_votes(selected, context):
+    chamber = selected.chamber.lower()
+    documents = {}
+    for label, url in (
+        ("authority", INDEX),
+        ("style", STYLE),
+        ("members", _url("members", chamber, selected.congress)),
+        ("items", _url("key-votes", chamber, selected.congress)),
+        ("profile", selected.source_url),
+    ):
+        documents[label] = context.read(
+            url, stage="scorecards:agc:profile-votes:" + label, hosts=(urlsplit(url).hostname,)
+        )
+    authority = _authority(documents["authority"])
+    _name_display(documents["style"])
+    members = _table(documents["members"], "members", chamber, selected.congress)
+    items = _table(documents["items"], "key-votes", chamber, selected.congress)
+    matches = [member for member in members["rows"] if member["url"] == selected.source_url]
+    if len(matches) != 1:
+        raise ScorecardSourceError("AGC selected profile is absent or ambiguous in its native member index")
+    member = matches[0]
+    detail = _profile_votes(documents["profile"], member, items, chamber)
+    bundle = Bundle(
+        selected,
+        context,
+        documents["profile"],
+        publisher_name=NAME,
+        parser_version=PROFILE_VOTE_PARSER_VERSION,
+        homepage=HOMEPAGE,
+        rendition_rule="One selected member's complete Voting Record as retained; chamber and Congress come from exact native member and key-vote index linkage. One profile observation; no reread or current-availability claim. Sponsorships, past scores and metric participation are excluded.",
+    )
+    for label, document in documents.items():
+        bundle.use(document, label)
+    bundle.tables["scorecard_publishers"][0]["scorecard_index_url"] = INDEX
+    bundle.tables["scorecards"][0].update(
+        publisher_edition_key=None,
+        edition_label_text=items["period"],
+        source_path="section.voting-record:has(table#myTable) h3",
+    )
+    bundle.add(
+        "scorecard_methodologies",
+        documents["authority"],
+        "#main .fusion-text",
+        methodology_id="publisher-guide",
+        methodology_text=json_column(authority),
+        methodology_url=INDEX,
+    )
+    bundle.add(
+        "scorecard_methodologies",
+        documents["profile"],
+        ".main-bio",
+        methodology_id="selected-profile-voting-record",
+        methodology_text=json_column(
+            {
+                "name": detail["name"],
+                "native_affiliation_text": detail["affiliation"],
+                "native_chamber_text": detail["chamber"],
+                "voting_record_explanation": PROFILE_VOTE_GUIDE,
+            }
+        ),
+        disclosure_status="One retained profile observation. The Current Congress label alone does not identify a period; native indexes bind the exact member route and complete item set. Bill outcomes are not member credit. No score weights or official roll numbers are inferred.",
+    )
+    bundle.add(
+        "scorecard_methodologies",
+        documents["items"],
+        "#myTable",
+        methodology_id="selected-profile-item-index",
+        methodology_text=json_column(items),
+    )
+    member_key = key(chamber, member["id"])
+    state, district = member["values"][3].split(" - ", 1)
+    bundle.add(
+        "scorecard_members",
+        documents["members"],
+        member["path"],
+        publisher_member_key=member_key,
+        publisher_member_id=member["id"],
+        member_name=member["values"][0],
+        party=member["values"][1],
+        chamber_text=member["values"][2],
+        state=state,
+        district=district,
+        period_text=members["period"],
+        identifiers_json=json_column([{"scheme": "agc", "value": member["id"]}]),
+        notes_text=json_column(
+            {
+                "profile_url": member["url"],
+                "native_district_text": member["values"][3],
+                "native_sort_text": member["sort_text"],
+            }
+        ),
+    )
+    for vote in detail["votes"]:
+        item = vote["item"]
+        item_id = key(chamber, item["identity"])
+        bundle.add(
+            "scorecard_items",
+            documents["profile"],
+            vote["path"],
+            item_id=item_id,
+            publisher_item_id=item["id"],
+            item_kind_text="Voting Record",
+            title=vote["values"][1],
+            congress_text=selected.congress,
+            chamber_text=selected.chamber,
+            bill_citation_text=vote["values"][0],
+            publisher_position_text=vote["values"][2],
+            position_basis="explicit",
+            position_source_path=vote["path"] + " > td:nth-of-type(3)",
+        )
+        bundle.add(
+            "scorecard_member_item_results",
+            documents["profile"],
+            vote["path"] + " > td:nth-of-type(4)",
+            item_id=item_id,
+            publisher_member_key=member_key,
+            result_id="native-profile-vote",
+            action_text=vote["values"][3],
+        )
+    return bundle.finish(
+        "Complete Voting Record table for one exact native member profile, with closed HTML, no pagination, unique item identities and exact agreement with every bill, title, preferred position, outcome and URL in the qualified chamber/Congress item index. One retained profile observation; no whole-member cohort, paired reread, sponsorship, historical-score or current-availability claim."
+    )
+
+
+class AgcProfileVoteReader:
+    """Named reader for the explicitly selected retained profile Voting Records."""
+
+    parser_version = PROFILE_VOTE_PARSER_VERSION
+
+    def list_scorecards(self, context):
+        return tuple(profile_vote_edition(*selection) for selection in PROFILE_VOTE_SELECTIONS)
+
+    def acquire_scorecard(self, selected, context):
+        if selected not in self.list_scorecards(context):
+            raise ScorecardSourceError("AGC named profile-vote reader requires an exact qualified selection")
+        return _acquire_profile_votes(selected, context)

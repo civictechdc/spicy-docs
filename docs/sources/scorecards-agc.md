@@ -1,4 +1,4 @@
-# AGC aggregate tables and selected key-vote detail
+# AGC aggregate tables and selected action renditions
 
 `scorecards.agc` reads the publisher-designated Voxara HTML tables linked from
 [AGC's guide](https://advocacy.agc.org/legislator-scorecard/). Select one qualified
@@ -67,5 +67,38 @@ why the Senate `H.R.7148` detail remains unqualified: its visible member grid
 does not reconcile with the publisher's party totals. It is neither silently
 completed nor accepted as a complete item. Retained profile samples expose
 individual grids, sponsorships and historical scores, but do not prove a
-complete profile cohort or historical roster. Those shapes and other detail
-items remain separate qualification work.
+complete profile cohort or historical roster. The selected Voting Record slices
+below qualify only their exact member/period pages. Other profile shapes and
+detail items remain separate qualification work.
+
+## Selected profile Voting Records
+
+`profile_vote_edition(chamber, congress, member_id)` selects the retained Voting
+Record for Pelosi in the 118th or 119th Congress, Begich in the 119th House, or
+Cruz in the 119th Senate. `acquire_scorecard` accepts those exact selections;
+retained-input hosts use the named `AgcProfileVoteReader` with parser version
+`agc-selected-profile-votes/1`. Aggregate discovery remains unchanged.
+
+Each rendition contains one member and every literal action in that profile's
+Voting Record. The member URL and name must match the complete native member
+index. The complete vote-item set must match the selected chamber/Congress index
+by URL, bill, title, AGC position and bill outcome. Repeated actions on a bill
+remain separate. This publisher linkage establishes the selected period: the
+profile's relative `Current Congress` label does not establish it on its own.
+
+The reader uses the existing `lxml` dependency for the publisher's malformed
+table headers. Closed HTML, exact columns, no pagination or hidden notes, unique
+items and complete index agreement are required. Unknown selections, missing
+items, ambiguous members, changed identifiers or context refuse the rendition.
+Member votes remain literal; bill outcomes remain index context. No member
+credit, official roll number, score weighting or metric participation is inferred.
+The native index district and profile affiliation remain separately located
+source facts, including their observed disagreement for Begich.
+
+Qualification uses one existing observation of each profile and checks its
+rows deterministically against retained originals. It establishes those
+observed pages, without a second acquisition, a stability claim or evidence of
+current availability. Other members are outside the selected scope. Sponsorships
+and co-sponsorships, past-score tables and the incomplete H.R.7148 full-item grid
+remain unqualified; these profile slices do not complete that item grid or the
+remaining AGC source ticket.
