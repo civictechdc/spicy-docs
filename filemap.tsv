@@ -84,7 +84,7 @@ docs/sources/scorecards-afge-recent-pdf.md	AFGE recent annual score grids	doc
 docs/sources/scorecards-afge.md	AFGE federal voting records	doc
 docs/sources/scorecards-afscme.md	AFSCME legislative scorecard reader	doc
 docs/sources/scorecards-aft.md	AFT's original congressional voting record	doc
-docs/sources/scorecards-agc.md	AGC native aggregate tables and key-vote indexes	doc
+docs/sources/scorecards-agc.md	AGC aggregate tables and selected key-vote detail	doc
 docs/sources/scorecards-alaska-wilderness-action.md	Alaska Wilderness Action linked public score sheet	doc
 docs/sources/scorecards-american-bakers.md	American Bakers Association federal scorecards	doc
 docs/sources/scorecards-american-energy-alliance.md	American Energy Alliance scorecard	doc
@@ -543,7 +543,7 @@ src/spicy_docs/sources/scorecards/afl_cio.py	AFL-CIO's official 2025 workbooks a
 src/spicy_docs/sources/scorecards/afp.py	Americans for Prosperity's current federal scorecard; original public API literals.	src
 src/spicy_docs/sources/scorecards/afscme.py	AFSCME's original app data, read as literals without executing JavaScript.	src
 src/spicy_docs/sources/scorecards/aft.py	AFT's complete original 111th Congress voting record, without fabricated scores.	src
-src/spicy_docs/sources/scorecards/agc.py	AGC's complete native aggregate tables and key-vote indexes.	src
+src/spicy_docs/sources/scorecards/agc.py	AGC aggregate tables, key-vote indexes and one selected Senate action grid.	src
 src/spicy_docs/sources/scorecards/ajp_action.py	AJP Action's original 2026 workbook, including each published worksheet metric.	src
 src/spicy_docs/sources/scorecards/alaska_wilderness_action.py	Alaska Wilderness Action's original linked public score sheet, with unknown period.	src
 src/spicy_docs/sources/scorecards/american_bakers.py	American Bakers' named federal VoterVoice editions and native source criteria.	src
