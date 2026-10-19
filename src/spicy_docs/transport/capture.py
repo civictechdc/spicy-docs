@@ -9,7 +9,7 @@ from __future__ import annotations
 
 import time
 from collections.abc import Callable, Iterator, Mapping
-from contextlib import contextmanager
+from contextlib import closing, contextmanager
 from dataclasses import dataclass
 from datetime import datetime
 
@@ -72,6 +72,9 @@ class BoundedHttpCapture:
     The owning source validates configuration and calls reset_budget before each
     public operation. Every attempt consumes one request, including retries.
     Injected transports must not add hidden requests or authentication.
+    A transport's optional ``replay_response(request)`` may return a verified
+    local response or None, but must never make a network request. Only that
+    local response skips pacing; it still consumes an attempt and byte limits.
     """
 
     def __init__(
@@ -102,6 +105,7 @@ class BoundedHttpCapture:
         self._request_count = 0
         self._closed = False
         self._traversal: _TraversalAllocation | None = None
+        self._replay_response = getattr(transport, "replay_response", None)
         self._client = httpx.Client(
             transport=transport,
             timeout=httpx.Timeout(timeout_seconds),
@@ -169,21 +173,52 @@ class BoundedHttpCapture:
             raise self._deferred("its total request allocation is exhausted", retry_after)
         self._wait(delay if retry_after is None else retry_after, retry_after=retry_after)
 
-    def start_request(self) -> None:
-        """Charge one attempt to this operation's budget and pace it; any transport's attempt may call it."""
+    def _check_request_budget(self) -> None:
         if self._closed:
             raise ValueError("Source acquisition client is closed")
         if self._request_count >= self.max_requests:
             raise self.error_type("Source acquisition exhausted its total request budget")
         if self._traversal is not None and self._traversal.requests >= self._traversal.max_requests:
             raise self._deferred("its total request allocation is exhausted")
+
+    def _count_request(self) -> None:
+        self._request_count += 1
+        if self._traversal is not None:
+            self._traversal.requests += 1
+
+    def start_request(self) -> None:
+        """Charge and pace a network attempt, including external transports."""
+        self._check_request_budget()
         if self._last_request_start is not None:
             while (delay := self.min_request_interval_seconds - (time.monotonic() - self._last_request_start)) > 0:
                 self._wait(delay)
         self._last_request_start = time.monotonic()
-        self._request_count += 1
-        if self._traversal is not None:
-            self._traversal.requests += 1
+        self._count_request()
+
+    @contextmanager
+    def _response(self, method, url, headers, content):
+        if self._replay_response is not None:
+            # Exhaustion must refuse before consuming the checkpoint's next page.
+            self._check_request_budget()
+            self._client.cookies.clear()
+            try:
+                request = self._client.build_request(method, url, headers=headers, content=content)
+                retained = self._replay_response(request)
+                if retained is not None and not isinstance(retained, httpx.Response):
+                    raise TypeError("Replay lookup must return a local HTTP response or None")
+            except Exception:
+                self._count_request()  # A refused local attempt still consumes its allocation.
+                raise
+            if retained is not None:
+                self._count_request()
+                with closing(retained):
+                    yield retained
+                return
+        self.start_request()
+        # A previous response's cookies must not steer page selection.
+        self._client.cookies.clear()
+        with self._client.stream(method, url, headers=headers, content=content) as response:
+            yield response
 
     def capture(
         self,
@@ -224,13 +259,8 @@ class BoundedHttpCapture:
         headers = {"Accept-Encoding": "gzip" if allow_gzip else "identity", **dict(request_headers or {})}
 
         def attempt() -> CapturedBodyResponse:
-            self.start_request()
-            # A cookie set by one response must not steer the next request:
-            # a publisher that keys page selection on session state would
-            # otherwise answer a different page than the URL names.
-            self._client.cookies.clear()
             try:
-                with self._client.stream(method, url, headers=headers, content=content) as response:
+                with self._response(method, url, headers, content) as response:
                     if response.status_code in (401, 403):
                         error = CredentialRefusedError(
                             f"Body source answered HTTP {response.status_code}; stopping acquisition"
@@ -283,7 +313,11 @@ class BoundedHttpCapture:
                         resolved_url=str(response.url),
                         status_code=response.status_code,
                         content_type=response.headers.get("content-type"),
-                        observed_at=observed_instant(self._clock),
+                        observed_at=(
+                            response.extensions["spicy_docs_retained_observed_at"]
+                            if "spicy_docs_retained_observed_at" in response.extensions
+                            else observed_instant(self._clock)
+                        ),
                         body=bytes(body),
                         content_encoding=encoding,
                         method=method,

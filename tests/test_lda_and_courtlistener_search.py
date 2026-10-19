@@ -8,6 +8,7 @@ parse with URL or cursor continuations and no Authorization header when keyless.
 import json
 from datetime import UTC, datetime, timedelta
 from email.utils import format_datetime
+from hashlib import sha256
 from pathlib import Path
 
 import httpx
@@ -22,6 +23,7 @@ from spicy_docs.sources.courtlistener.search import (
 )
 from spicy_docs.sources.lda import LDA, LdaFilingsReader, filings_url
 from spicy_docs.transport import capture, retry
+from spicy_docs.transport.resume import ResumeError, RetainedGetTraversal, TraversalCheckpoint
 
 FIXTURES = Path(__file__).parent / "fixtures" / "listings"
 LDA_PAGE = (FIXTURES / "lda-filings-p1.json").read_bytes()
@@ -253,6 +255,145 @@ def fake_clock(monkeypatch):
 def search_page(identity, *, count=2, cursor=None):
     body = json.dumps({"count": count, "next": cursor, "results": [{"cluster_id": identity}]}).encode()
     return httpx.Response(200, stream=httpx.ByteStream(body), headers={"content-type": "application/json"})
+
+
+def retained_court_prefix(tmp_path, *, count=4):
+    urls = [search_url(kind="o"), *(f"https://www.courtlistener.com/api/rest/v4/search/?cursor={i}" for i in (2, 3, 4))]
+    checkpoint = TraversalCheckpoint(
+        tmp_path / "checkpoint.json", selection_sha256="sha256:" + "a" * 64, first_url=urls[0]
+    )
+    paths = []
+    for i in range(2):
+        body = json.dumps({"count": count, "next": urls[i + 1], "results": [{"cluster_id": i + 1}]}).encode()
+        path = tmp_path / f"page-{i}.json"
+        path.write_bytes(body)
+        checkpoint.commit(
+            url=urls[i],
+            next_url=urls[i + 1],
+            capture_sha256="sha256:" + sha256(body).hexdigest(),
+            declared_count=count,
+            observed_at=f"2026-10-01T00:00:0{i}Z",
+        )
+        paths.append(path)
+    return checkpoint, paths, urls
+
+
+@pytest.mark.parametrize("attempts", [3, 4])
+def test_retained_court_prefix_keeps_attempt_budget_but_only_paces_live(tmp_path, fake_clock, attempts):
+    progress, paths, urls = retained_court_prefix(tmp_path)
+    starts = []
+
+    def live(request):
+        starts.append((str(request.url), fake_clock.seconds))
+        identity = 3 if str(request.url) == urls[2] else 4
+        return search_page(identity, count=4, cursor=urls[3] if identity == 3 else None)
+
+    transport = progress.replay_transport(paths, httpx.MockTransport(live))
+    with CourtListenerSearchReader(
+        budget=PagedJsonBudget(3, 1024, 7, 12),
+        transport=transport,
+        clock=fake_clock.now,
+        traversal_budget=CourtListenerTraversalBudget(attempts, 12),
+    ) as reader:
+        walk = reader.search(urls[0])
+        first, second, third = next(walk), next(walk), next(walk)
+        assert [p.records[0]["cluster_id"] for p in (first, second, third)] == [1, 2, 3]
+        assert [first.capture.observed_at, second.capture.observed_at] == [
+            p["observed_at"] for p in progress.state["pages"]
+        ]
+        assert [first.capture.body, second.capture.body] == [p.read_bytes() for p in paths]
+        assert fake_clock.seconds == 0 and starts == [(urls[2], 0)]
+        if attempts == 3:
+            with pytest.raises(PagedJsonSourceError, match="total request") as raised:
+                next(walk)
+            assert raised.value.traversal_allocation["requestCount"] == 3
+            assert raised.value.traversal_allocation["waitedSeconds"] == 0
+        else:
+            assert [p.records[0]["cluster_id"] for p in walk] == [4]
+            assert starts == [(urls[2], 0), (urls[3], 12)]
+            reader.start_external_request()
+            assert fake_clock.seconds == 24  # Replay and page resets did not reset the live pacing clock.
+
+
+@pytest.mark.parametrize("wait_budget", [19, 20])
+def test_retained_court_prefix_keeps_live_retry_after_and_wait_budget(tmp_path, fake_clock, wait_budget):
+    progress, paths, urls = retained_court_prefix(tmp_path, count=3)
+    starts = []
+    responses = iter((httpx.Response(429, headers={"Retry-After": "20"}), search_page(3, count=3)))
+
+    def live(request):
+        starts.append(fake_clock.seconds)
+        assert str(request.url) == urls[2]
+        return next(responses)
+
+    with CourtListenerSearchReader(
+        budget=PagedJsonBudget(3, 1024, 7, 12),
+        clock=fake_clock.now,
+        transport=progress.replay_transport(paths, httpx.MockTransport(live)),
+        traversal_budget=CourtListenerTraversalBudget(4, wait_budget),
+    ) as reader:
+        walk = reader.search(urls[0])
+        next(walk)
+        next(walk)
+        if wait_budget == 19:
+            with pytest.raises(PagedJsonSourceError, match="wait would exceed") as raised:
+                next(walk)
+            assert raised.value.traversal_allocation["requestCount"] == 3
+            assert raised.value.traversal_allocation["retryAfterSeconds"] == 20
+            assert starts == [0] and fake_clock.seconds == 0
+        else:
+            assert [p.records[0]["cluster_id"] for p in walk] == [3]
+            assert starts == [0, 20]
+
+
+@pytest.mark.parametrize("failure", ["corrupt", "cursor", "post", "bytes", "budget"])
+def test_retained_court_refusal_never_falls_through_to_live(tmp_path, fake_clock, failure):
+    progress, paths, urls = retained_court_prefix(tmp_path)
+    transport = progress.replay_transport(paths, httpx.MockTransport(lambda r: pytest.fail("unexpected network")))
+    if failure == "corrupt":
+        paths[0].write_bytes(b"changed")
+    with CourtListenerSearchReader(
+        budget=PagedJsonBudget(1, 1024, 7, 12), transport=transport, clock=fake_clock.now
+    ) as reader:
+        if failure == "budget":
+            reader._http.capture(urls[0], max_bytes=1024)
+        with pytest.raises((ResumeError, PagedJsonSourceError)):
+            reader._http.capture(
+                urls[1] if failure in {"cursor", "budget"} else urls[0],
+                max_bytes=1 if failure == "bytes" else 1024,
+                method="POST" if failure == "post" else "GET",
+                content=b"{}" if failure == "post" else None,
+            )
+        assert reader.request_count == 1 and fake_clock.seconds == 0
+        if failure == "budget":
+            assert transport.index == 1  # Budget refusal cannot consume the next retained page.
+
+
+def test_retained_consumer_wrapper_preserves_unpaced_replay_and_custody(tmp_path, fake_clock):
+    first = search_url(kind="o")
+    second = "https://www.courtlistener.com/api/rest/v4/search/?cursor=two"
+    consumer = RetainedGetTraversal(
+        tmp_path, selection={"source_identity": "selected-court-search"}, first_url=first, max_page_bytes=1024
+    )
+    options = {
+        "reader_factory": lambda transport: CourtListenerSearchReader(
+            budget=PagedJsonBudget(3, 1024, 7, 12),
+            transport=transport,
+            clock=fake_clock.now,
+            traversal_budget=CourtListenerTraversalBudget(2, 12),
+        ),
+        "walk": lambda reader, url: reader.search(url),
+        "identity": lambda row: str(row["cluster_id"]),
+        "source_identity": "selected-court-search",
+    }
+    bodies = iter((search_page(1, cursor=second), search_page(2)))
+    initial = consumer.run(**options, live_transport=httpx.MockTransport(lambda r: next(bodies)))
+    assert fake_clock.seconds == 12
+    custody = {p.name: p.read_bytes() for p in (tmp_path / "capture-receipts").iterdir()}
+    replayed = consumer.run(**options, live_transport=httpx.MockTransport(lambda r: pytest.fail("unexpected network")))
+    assert fake_clock.seconds == 12
+    assert replayed["pages"] == initial["pages"]
+    assert {p.name: p.read_bytes() for p in (tmp_path / "capture-receipts").iterdir()} == custody
 
 
 @pytest.mark.parametrize("header,expected_last", [("20", 32), ("date", 32), ("past", 24), ("invalid", 24)])

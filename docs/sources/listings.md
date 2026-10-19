@@ -850,6 +850,16 @@ diagnostics. Retain each yielded capture as it arrives so a later refusal does
 not discard successful evidence. This allocation does not estimate remaining
 publisher quota; the per-page limits still apply.
 
+`TraversalCheckpoint.replay_transport` serves its verified retained GET prefix
+before network pacing. Replayed pages retain their original observation times,
+still consume the same request allocation and pass the normal byte and native
+page checks. Only actual network attempts advance the pacing clock or spend
+pacing waits; live retries and `Retry-After` keep the same allocation. A changed
+capture or cursor refuses without a live fallback. `RetainedGetTraversal` uses
+the same lookup through its evidence wrapper. Injected wrappers must forward
+`replay_response(request)` to preserve this behavior; that lookup may return only
+a verified local response or `None`, never contact the publisher.
+
 ## Read the result correctly
 
 - Congress.gov `pagination.count` is the total for the query; walking a
