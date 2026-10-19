@@ -1,15 +1,17 @@
 """Tiny complete rendered captures; no browser, source acquisition or formula."""
 
+import json
 from copy import deepcopy
 from dataclasses import replace
 from hashlib import sha256
-import json
 from typing import Any
 from uuid import uuid4
 
 import pytest
 
-from spicy_docs.sources.scorecards import get_adapter, ipaa_momentum as native, ipaa_rendered as reader
+from spicy_docs.sources.scorecards import get_adapter
+from spicy_docs.sources.scorecards import ipaa_momentum as native
+from spicy_docs.sources.scorecards import ipaa_rendered as reader
 from spicy_docs.sources.scorecards.common import ScorecardContext, ScorecardSourceError
 from spicy_docs.transport.captured import CapturedBodyResponse
 

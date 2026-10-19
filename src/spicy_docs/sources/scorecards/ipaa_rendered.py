@@ -1,10 +1,10 @@
 """IPAA's captured 119th-period browser tables and separate native lifetime values."""
 
+import json
+import re
 from dataclasses import dataclass, field
 from datetime import datetime
 from hashlib import sha256
-import json
-import re
 from typing import Any, ClassVar
 
 from bs4 import BeautifulSoup
@@ -131,7 +131,7 @@ def _page(body, edition, number, spec, headers):
         data = json.loads(body)
         _require(set(data) == {"observed_at", "url", "html", "selected", "filters", "rows", "navigation"})
         _require(data["url"] == INDEX)
-        _require(datetime.fromisoformat(data["observed_at"].replace("Z", "+00:00")).utcoffset() is not None)
+        _require(datetime.fromisoformat(data["observed_at"]).utcoffset() is not None)
         _require(
             data["selected"]
             == [
