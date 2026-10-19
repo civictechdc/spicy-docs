@@ -147,6 +147,7 @@ docs/sources/scorecards-national-parks-action-api.md	National Parks Action Fund 
 docs/sources/scorecards-national-parks-action-pdf-2020.md	National Parks Action Fund 2020 PDF	doc
 docs/sources/scorecards-national-parks-action.md	National Parks Action Fund scorecards	doc
 docs/sources/scorecards-network.md	NETWORK congressional voting records	doc
+docs/sources/scorecards-new-american-conservative-2006.md	The New American: July 2006 Conservative Index Senate section	doc
 docs/sources/scorecards-new-american-print.md	The New American: named 2008 printed Freedom Index	doc
 docs/sources/scorecards-new-american-roster.md	Freedom Index: original congressional roster scores	doc
 docs/sources/scorecards-new-american.md	The New American: original Freedom Index application	doc
@@ -620,6 +621,7 @@ src/spicy_docs/sources/scorecards/national_parks_action_pdf_2020.py	Original Par
 src/spicy_docs/sources/scorecards/nea.py	NEA's published 119th Congress (2025) grades and disclosed scored-vote list.	src
 src/spicy_docs/sources/scorecards/network.py	NETWORK's original 2025 voting-record PDF and reviewed semantic source facts.	src
 src/spicy_docs/sources/scorecards/new_american.py	The New American's original Freedom Index report pages and embedded native vote JSON.	src
+src/spicy_docs/sources/scorecards/new_american_conservative_2006.py	The New American's named July 2006 Conservative Index Senate section.	src
 src/spicy_docs/sources/scorecards/new_american_print.py	The New American's separately selected 2008 printed Freedom Index.	src
 src/spicy_docs/sources/scorecards/new_american_roster.py	Native Freedom Index congressional roster, cumulative and session scores, and issue JSON.	src
 src/spicy_docs/sources/scorecards/nfib.py	NFIB's original publisher-linked live federal Quorum JSON and CSV scorecards.	src
@@ -1042,6 +1044,7 @@ tests/test_scorecards_national_parks_action_api_details.py	Native detail arrays 
 tests/test_scorecards_national_parks_action_pdf_2020.py	Historical source roster, distinct eligibility colors, source double weights and original nominations.	test
 tests/test_scorecards_network.py	Complete PDF shape, literal conflicts, original symbols and refusal boundaries.	test
 tests/test_scorecards_new_american.py	Source report boundaries, independent native views, source conflicts and stable identities.	test
+tests/test_scorecards_new_american_conservative_2006.py	Small invented observations exercise the named Senate reader's failure boundary.	test
 tests/test_scorecards_new_american_print.py	Bounded invented printed-index observations and source/refusal boundaries.	test
 tests/test_scorecards_new_american_roster.py	Native Congress filters, declared completeness, unknown labels and source score periods.	test
 tests/test_scorecards_nfib.py	Synthetic public sheets verify NFIB's source-specific semantics and refusals.	test
