@@ -32,6 +32,7 @@ def synthetic_population(monkeypatch):
         "PROFILE_PAST_SCORE_PERIODS",
         {selection: tuple(period for period, _ in rows) for selection, rows in SYNTHETIC_PAST_SCORES.items()},
     )
+    monkeypatch.setattr(agc, "PROFILE_SPONSORSHIP_COUNTS", dict.fromkeys(agc.PROFILE_SPONSORSHIP_COUNTS, 2))
 
 
 def bodies(congress):
@@ -372,9 +373,14 @@ def test_selected_key_vote_named_reader_binds_evidence_version_and_exact_scope()
         reader.acquire_scorecard(agc.edition("119"), None)
 
 
-def acquire_profile(selection=("house", "119", "P000197"), *, mutate=None, named=False, past_scores=False):
+def acquire_profile(
+    selection=("house", "119", "P000197"), *, mutate=None, named=False, past_scores=False, sponsorships=False
+):
     chamber, congress, member_id = selection
-    selected = (agc.profile_past_score_edition if past_scores else agc.profile_vote_edition)(*selection)
+    factory = agc.profile_past_score_edition if past_scores else agc.profile_vote_edition
+    if sponsorships:
+        factory = agc.profile_sponsorship_edition
+    selected = factory(*selection)
     values = bodies(congress)
     members_url = agc._url("members", chamber, congress)
     values[members_url] = values[members_url].replace(
@@ -405,6 +411,18 @@ def acquire_profile(selection=("house", "119", "P000197"), *, mutate=None, named
         .replace("NATIVE_CHAMBER", "U.S. House of Representatives" if chamber == "house" else "U.S. Senate")
         .encode()
     )
+    if sponsorships:
+        tree = BeautifulSoup(values[selected.source_url], "lxml")
+        section = BeautifulSoup(
+            (FIXTURE / "profile-sponsorships.html")
+            .read_text()
+            .replace("BILL_PREFIX", "H.R." if chamber == "house" else "S.")
+            .replace("DETAIL_PREFIX", "hr" if chamber == "house" else "s")
+            .replace("CHAMBER", chamber),
+            "lxml",
+        ).select_one("section.voting-record")
+        tree.select_one("#sponsorships").find_parent("section", class_="voting-record").replace_with(section)
+        values[selected.source_url] = str(tree).encode()
     if mutate:
         mutate(values, selected)
     calls = []
@@ -417,6 +435,8 @@ def acquire_profile(selection=("house", "119", "P000197"), *, mutate=None, named
         fetch, lambda response, stage: {"capture_id": "profile-" + str(len(calls))}, max_requests=5
     )
     reader = (agc.AgcProfilePastScoreReader() if past_scores else agc.AgcProfileVoteReader()) if named else agc
+    if sponsorships and named:
+        reader = agc.AgcProfileSponsorshipReader()
     return reader.acquire_scorecard(selected, context).tables, calls
 
 
@@ -612,3 +632,93 @@ def test_empty_profile_past_scores_refuses_an_unqualified_new_rating():
 
     with pytest.raises(ScorecardSourceError):
         acquire_profile(("house", "119", "B001323"), past_scores=True, mutate=change)
+
+
+@pytest.mark.parametrize("selection", agc.PROFILE_SPONSORSHIP_COUNTS)
+def test_profile_sponsorships_preserve_literals_and_unknown_periods(selection):
+    tables, calls = acquire_profile(selection, sponsorships=True, named=True)
+    assert len(calls) == len(set(calls)) == 4
+    assert not any("key-votes" in url for url in calls)
+    scorecard = tables["scorecards"][0]
+    assert scorecard["scorecard_id"] == agc.profile_sponsorship_edition(*selection).scorecard_id
+    assert all(
+        scorecard[field] is None
+        for field in ["publisher_edition_key", "year_text", "congress_text", "chamber_scope_text"]
+    )
+    native = BeautifulSoup((FIXTURE / "profile-sponsorships.html").read_text(), "lxml")
+    assert len(native.select(scorecard["source_path"])) == 1
+    member = tables["scorecard_members"][0]
+    assert member["publisher_member_id"] == selection[2]
+    assert all(member[field] is None for field in ["party", "state", "district", "chamber_text", "period_text"])
+    assert json.loads(member["identifiers_json"]) == [{"scheme": "agc", "value": selection[2]}]
+    results = tables["scorecard_member_item_results"]
+    assert [row["action_text"] for row in results] == ["None", "Co-sponsor"]
+    assert [row["title"] for row in tables["scorecard_items"]] == [
+        "Example reform of 2025",
+        "Example construction bill",
+    ]
+    for number, (item, result) in enumerate(zip(tables["scorecard_items"], results, strict=True), 1):
+        assert item["item_id"] == result["item_id"]
+        assert item["publisher_position_text"] == ("Support" if number == 1 else "Oppose")
+        assert item["position_source_path"] == item["source_path"] + " > td:nth-of-type(3)"
+        assert result["source_path"] == f"#sponsorships > tbody > tr:nth-of-type({number}) > td:nth-of-type(4)"
+        assert all(
+            item[field] is None
+            for field in [
+                "congress_text",
+                "chamber_text",
+                "session_text",
+                "item_date_text",
+                "roll_number_text",
+                "publisher_item_id",
+            ]
+        )
+        assert all(result[field] is None for field in ["metric_id", "counts_toward_metric", "contribution_text"])
+    assert not any(tables[name] for name in ["scorecard_metrics", "scorecard_member_ratings", "scorecard_metric_items"])
+    methodology = next(
+        row for row in tables["scorecard_methodologies"] if row["methodology_id"] == "selected-profile-sponsorships"
+    )
+    context = json.loads(methodology["methodology_text"])
+    source = BeautifulSoup((FIXTURE / "profile-votes.html").read_text(), "lxml")
+    located = source.select(methodology["source_path"])
+    assert len(located) == 2
+    assert located[0].select_one("h2").get_text() == context["native_name"]
+    assert located[1].select_one("h3").get_text() == agc.PROFILE_SPONSORSHIP_TITLE
+    assert context["explanation"] == agc.PROFILE_SPONSORSHIP_GUIDE
+    assert len({row["url"] for row in context["rows"]}) == 2
+    snapshot = tables["scorecard_snapshots"][0]
+    assert json.loads(snapshot["source_declared_counts_json"]) == {}
+    assert snapshot["parser_version"] == agc.PROFILE_SPONSORSHIP_PARSER_VERSION
+
+
+@pytest.mark.parametrize(
+    "operation",
+    [
+        lambda t: t.select_one("#sponsorships").decompose(),
+        lambda t: t.select("#sponsorships tbody tr")[-1].decompose(),
+        lambda t: t.select("#sponsorships tbody tr")[-1].replace_with(
+            t.select_one("#sponsorships tbody tr").__copy__()
+        ),
+        lambda t: setattr(t.select_one("#sponsorships th"), "string", "Changed column"),
+        lambda t: setattr(t.select("#sponsorships td")[3], "string", ""),
+        lambda t: setattr(t.select("#sponsorships td")[3], "string", "Sponsor"),
+        lambda t: setattr(t.select("#sponsorships td")[0], "string", "H.R.999"),
+        lambda t: t.select_one("#sponsorships tr.noncurrent").__setitem__("hidden", ""),
+        lambda t: t.select("#sponsorships td")[2].__setitem__("class", "text-center bill-oppose"),
+        lambda t: t.select_one("#sponsorships").parent.append("Unreviewed exclusion"),
+        lambda t: setattr(t.select_one(".main-bio h2"), "string", "Different member"),
+    ],
+)
+def test_profile_sponsorships_refuse_missing_changed_or_unreviewed_source(operation):
+    with pytest.raises(ScorecardSourceError):
+        acquire_profile(sponsorships=True, mutate=lambda values, selected: edit_profile(values, selected, operation))
+
+
+def test_profile_sponsorships_public_dispatch_and_exact_selection():
+    assert acquire_profile(sponsorships=True)[0]["scorecard_member_item_results"]
+    with pytest.raises(ScorecardSourceError, match="not been qualified"):
+        agc.profile_sponsorship_edition("house", "118", "P000197")
+    with pytest.raises(ScorecardSourceError, match="exact qualified selection"):
+        agc.AgcProfileSponsorshipReader().acquire_scorecard(
+            replace(agc.profile_sponsorship_edition("house", "119", "P000197"), congress="119"), None
+        )

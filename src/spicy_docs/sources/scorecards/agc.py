@@ -1,6 +1,6 @@
-"""AGC aggregate tables, one Senate action grid and selected profile votes and scores.
+"""AGC aggregate tables, one Senate action grid and selected profile observations.
 
-Other profiles and sponsorships remain unqualified. No roll
+Other profiles and action details remain unqualified. No roll
 number or official member identifier is inferred from a publisher URL.
 """
 
@@ -230,6 +230,8 @@ def list_scorecards(context):
 
 
 def acquire_scorecard(selected, context):
+    if selected in tuple(profile_sponsorship_edition(*selection) for selection in PROFILE_SPONSORSHIP_COUNTS):
+        return _acquire_profile_sponsorships(selected, context)
     if selected in tuple(profile_past_score_edition(*selection) for selection in PROFILE_VOTE_SELECTIONS):
         return _acquire_profile_past_scores(selected, context)
     if selected in tuple(profile_vote_edition(*selection) for selection in PROFILE_VOTE_SELECTIONS):
@@ -1134,3 +1136,224 @@ class AgcProfilePastScoreReader:
         if selected not in self.list_scorecards(context):
             raise ScorecardSourceError("AGC named Past Scores reader requires an exact qualified selection")
         return _acquire_profile_past_scores(selected, context)
+
+
+PROFILE_SPONSORSHIP_PARSER_VERSION = "agc-selected-profile-sponsorships/1"
+# Retained table sizes, not publisher-declared counts or a legislative roster.
+PROFILE_SPONSORSHIP_COUNTS = {
+    ("house", "119", "P000197"): 11,
+    ("house", "119", "B001323"): 11,
+    ("senate", "119", "C001098"): 6,
+}
+PROFILE_SPONSORSHIP_TITLE = "Sponsorships and Co-sponsorships"
+PROFILE_SPONSORSHIP_GUIDE = (
+    "Below are the key AGC bills that the member has sponsored or co-sponsored. "
+    "Click on any bill to learn more about the issue."
+)
+
+
+def profile_sponsorship_edition(chamber, congress, member_id):
+    """One retained sponsorship table; the member query does not date its bills."""
+    if (chamber, congress, member_id) not in PROFILE_SPONSORSHIP_COUNTS:
+        raise ScorecardSourceError("AGC selected profile sponsorship table has not been qualified")
+    return ScorecardEdition(
+        "agc",
+        f"{congress}-{chamber}-profile-sponsorships-{member_id}",
+        f"{ORIGIN}/members-{chamber}/{member_id}?congress={congress}",
+        PROFILE_SPONSORSHIP_TITLE,
+        is_current=False,
+    )
+
+
+def _profile_sponsorships(document, member, selection):
+    chamber = selection[0]
+    html, identity = _profile(document, member, chamber)
+    table = _one(html, "table#sponsorships")
+    section = table.find_parent("section", class_="voting-record")
+    if section is None:
+        raise ScorecardSourceError("AGC sponsorship table left its labelled section")
+    container = _one(section, "section.container")
+    content = _one(container, "div.tab-content")
+    home = _one(content, "#home")
+    responsive = _one(home, "section.table-responsive")
+    for node, children in (
+        (section, ["section"]),
+        (container, ["h3", "p", "div"]),
+        (content, ["div"]),
+        (home, ["section"]),
+        (responsive, ["table"]),
+        (table, ["thead", "tbody"]),
+    ):
+        _layout(node, children)
+    if (
+        table.parent is not responsive
+        or _text(_one(section, "h3")) != PROFILE_SPONSORSHIP_TITLE
+        or _text(_one(section, "p")) != PROFILE_SPONSORSHIP_GUIDE
+        or [_text(h) for h in table.select("thead th")] != ["Bill", "Name", "AGC Position", "Sponsorship"]
+        or table.select("caption, tfoot, [title], [aria-label], [data-tooltip], [hidden]")
+    ):
+        raise ScorecardSourceError("AGC sponsorship scope, columns or notes changed")
+    rows = _one(table, "tbody").find_all("tr", recursive=False)
+    _layout(_one(table, "tbody"), ["tr"] * len(rows))
+    if len(rows) != PROFILE_SPONSORSHIP_COUNTS[selection] or len(table.select("tbody tr")) != len(rows):
+        raise ScorecardSourceError("AGC sponsorship table differs from its reviewed complete population")
+    items, seen = [], set()
+    for number, row in enumerate(rows, 1):
+        _layout(row, ["td"] * 4)
+        cells = row.find_all("td", recursive=False)
+        values = [_text(cell) for cell in cells]
+        citation, title, position, action = values
+        route = re.fullmatch(r"document\.location='([^']+)'", row.get("onclick", ""))
+        bill = re.fullmatch(r"H\.R\. *(\d+)" if chamber == "house" else r"S\. *(\d+)", citation)
+        prefix = "hr" if chamber == "house" else "s"
+        if (
+            route is None
+            or bill is None
+            or route[1] != f"{ORIGIN}/key-votes-{chamber}/{prefix}-{bill[1]}"
+            or not title
+            or position not in {"Support", "Oppose"}
+            or action not in {"None", "Co-sponsor"}
+            or row.attrs
+            != {"class": ["noncurrent"], "scope": "row", "onclick": row.get("onclick"), "style": "cursor:pointer"}
+            or any(cell.find() for cell in cells)
+            or [cell.attrs for cell in cells]
+            != [{}, {}, {"class": ["text-center", "bill-" + position.lower()]}, {"class": ["text-center"]}]
+        ):
+            raise ScorecardSourceError("AGC sponsorship identity, literal action or row shape changed")
+        item_id = key("profile-sponsorship", route[1], citation, title)
+        if item_id in seen:
+            raise ScorecardSourceError("AGC sponsorship item is repeated")
+        seen.add(item_id)
+        items.append(
+            {
+                "id": item_id,
+                "url": route[1],
+                "values": values,
+                "path": f"#sponsorships > tbody > tr:nth-of-type({number})",
+            }
+        )
+    return {**identity, "items": items}
+
+
+def _acquire_profile_sponsorships(selected, context):
+    selection = next(
+        selection for selection in PROFILE_SPONSORSHIP_COUNTS if selected == profile_sponsorship_edition(*selection)
+    )
+    chamber, congress, member_id = selection
+    documents = {}
+    for label, url in (
+        ("authority", INDEX),
+        ("style", STYLE),
+        ("members", _url("members", chamber, congress)),
+        ("profile", selected.source_url),
+    ):
+        documents[label] = context.read(
+            url, stage="scorecards:agc:profile-sponsorships:" + label, hosts=(urlsplit(url).hostname,)
+        )
+    authority = _authority(documents["authority"])
+    _name_display(documents["style"])
+    members = _table(documents["members"], "members", chamber, congress)
+    matches = [member for member in members["rows"] if member["url"] == selected.source_url]
+    if len(matches) != 1:
+        raise ScorecardSourceError("AGC sponsorship profile is absent or ambiguous in its native member index")
+    member = matches[0]
+    detail = _profile_sponsorships(documents["profile"], member, selection)
+    bundle = Bundle(
+        selected,
+        context,
+        documents["profile"],
+        publisher_name=NAME,
+        parser_version=PROFILE_SPONSORSHIP_PARSER_VERSION,
+        homepage=HOMEPAGE,
+        rendition_rule="One selected profile's complete literal sponsorship table. The member-index query identifies the profile, not the bills' Congress or action dates. One retained observation; no complete member cohort, official sponsorship comparison or current-availability claim.",
+    )
+    for label, document in documents.items():
+        bundle.use(document, label)
+    bundle.tables["scorecard_publishers"][0]["scorecard_index_url"] = INDEX
+    bundle.tables["scorecards"][0].update(
+        publisher_edition_key=None,
+        edition_label_text=PROFILE_SPONSORSHIP_TITLE,
+        source_path="section.voting-record:has(table#sponsorships) h3",
+    )
+    bundle.add(
+        "scorecard_methodologies",
+        documents["authority"],
+        "#main .fusion-text",
+        methodology_id="publisher-guide",
+        methodology_text=json_column(authority),
+        methodology_url=INDEX,
+    )
+    bundle.add(
+        "scorecard_methodologies",
+        documents["members"],
+        member["path"],
+        methodology_id="selected-profile-member-context",
+        methodology_text=json_column({"selected_index_period": members["period"], "native_member_row": member}),
+        disclosure_status="This index identifies the selected profile. Its current Congress, party, district and chamber do not date the sponsorship actions.",
+    )
+    bundle.add(
+        "scorecard_methodologies",
+        documents["profile"],
+        ".main-bio, section.voting-record:has(table#sponsorships)",
+        methodology_id="selected-profile-sponsorships",
+        methodology_text=json_column(
+            {
+                "native_name": detail["name"],
+                "native_affiliation_text": detail["affiliation"],
+                "native_chamber_text": detail["chamber"],
+                "explanation": PROFILE_SPONSORSHIP_GUIDE,
+                "rows": detail["items"],
+            }
+        ),
+        disclosure_status="Every literal None and Co-sponsor cell is retained despite the section's sponsored/co-sponsored explanation. None is not official evidence of absence. The section states no Congress or dates; linked details are not captured and item periods, official IDs, score weights and metric participation remain unknown.",
+    )
+    member_key = key("profile", member_id)
+    bundle.add(
+        "scorecard_members",
+        documents["profile"],
+        ".main-bio h2",
+        publisher_member_key=member_key,
+        publisher_member_id=member_id,
+        member_name=detail["name"],
+        identifiers_json=json_column([{"scheme": "agc", "value": member_id}]),
+    )
+    for item in detail["items"]:
+        citation, title, position, action = item["values"]
+        bundle.add(
+            "scorecard_items",
+            documents["profile"],
+            item["path"],
+            item_id=item["id"],
+            item_kind_text=PROFILE_SPONSORSHIP_TITLE,
+            title=title,
+            bill_citation_text=citation,
+            publisher_position_text=position,
+            position_basis="explicit",
+            position_source_path=item["path"] + " > td:nth-of-type(3)",
+        )
+        bundle.add(
+            "scorecard_member_item_results",
+            documents["profile"],
+            item["path"] + " > td:nth-of-type(4)",
+            item_id=item["id"],
+            publisher_member_key=member_key,
+            result_id="native-profile-sponsorship",
+            action_text=action,
+        )
+    return bundle.finish(
+        "Complete labelled Sponsorships and Co-sponsorships table for one exact retained member profile; closed HTML, no pagination, exact columns, reviewed table size and unique literal item identities. One original observation with unknown bill periods, not a complete member cohort or sponsorship history. Literal None is preserved; no official identifiers, metric participation, linked-detail coverage or current availability is inferred."
+    )
+
+
+class AgcProfileSponsorshipReader:
+    """Named reader for the selected profiles' literal sponsorship tables."""
+
+    parser_version = PROFILE_SPONSORSHIP_PARSER_VERSION
+
+    def list_scorecards(self, context):
+        return tuple(profile_sponsorship_edition(*selection) for selection in PROFILE_SPONSORSHIP_COUNTS)
+
+    def acquire_scorecard(self, selected, context):
+        if selected not in self.list_scorecards(context):
+            raise ScorecardSourceError("AGC named sponsorship reader requires an exact qualified selection")
+        return _acquire_profile_sponsorships(selected, context)

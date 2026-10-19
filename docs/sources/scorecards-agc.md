@@ -99,8 +99,8 @@ Qualification uses one existing observation of each profile and checks its
 rows deterministically against retained originals. It establishes those
 observed pages, without a second acquisition, a stability claim or evidence of
 current availability. Other members are outside the selected scope. Sponsorships
-and co-sponsorships and the incomplete H.R.7148 full-item grid remain unqualified.
-Past Scores use the separate rendition below. These profile slices do not
+and Past Scores use the separate renditions below. The incomplete H.R.7148
+full-item grid remains unqualified. These profile slices do not
 complete that item grid or the remaining AGC source ticket.
 
 ## Selected profile Past Scores
@@ -136,3 +136,38 @@ schema, acquisition, whole-cohort qualification or current-availability claim
 is introduced. Qualification compares every retained session/value pair and
 checks the normal retained-reader path; original observations remain distinct
 from local replay.
+
+## Selected profile sponsorship tables
+
+`profile_sponsorship_edition(chamber, congress, member_id)` selects the retained
+Sponsorships and Co-sponsorships table for Pelosi or Begich in the House query
+119, or Cruz in the Senate query 119. Retained-input hosts use
+`AgcProfileSponsorshipReader` with parser version
+`agc-selected-profile-sponsorships/1`. The selected query and native member index
+identify the profile, but the section states no bill Congress or action date.
+The edition, items and member results therefore carry no inferred period.
+The publisher edition key and official identifiers remain NULL.
+
+Every native row becomes an item and a metric-free member result. Bill citation,
+title, AGC position, detail URL and sponsorship cell stay literal. In particular,
+the string `None` is preserved; it is neither a missing value nor official proof
+of non-sponsorship. The section describes sponsored/co-sponsored bills while
+displaying these cells, so its explanatory paragraph is retained alongside every
+row. The source's two explicit `Co-sponsor` observations are Pelosi/H.R.20 and
+Cruz/S.1064. Current profile affiliation remains methodology context, separate
+from unknown-period actions. No score, weight or metric participation is invented.
+
+Completeness covers the entire labelled table in each selected original profile.
+The reader requires closed HTML, exact columns and section structure, reviewed
+table sizes, plain literal cells, unique item identities and no pagination or
+unreviewed notes. A missing table, changed population, bill/detail-route mismatch
+or unsupported action refuses the scope. The query-118 Pelosi page has no
+sponsorship table and is not an accepted empty sponsorship edition.
+
+Qualification reuses the original observations and compares every row and locator
+through local replay. Linked details remain unacquired; none of their URLs occurs
+in the selected qualified key-vote indexes. Exact official bill matching,
+sponsorship comparisons, additional members, a complete sponsorship history and
+current availability remain unqualified. H.R.7148's own declared party totals
+still disagree with its retained member grid; its complete-item refusal is
+unchanged.
