@@ -47,6 +47,7 @@ ADAPTER_PUBLISHERS = {
         "drum_major_2007": "drum_major",
         "shriver_2013": "shriver",
         "ipaa_momentum": "ipaa",
+        "ipaa_rendered": "ipaa",
     }.get(name, name)
     for name in (
         "lcv",
@@ -158,6 +159,7 @@ ADAPTER_PUBLISHERS = {
         "fcnl",
         "alaska_wilderness_action",
         "ipaa_momentum",
+        "ipaa_rendered",
         "carpenters_ncsrcc",
         "flyersrights",
         "now",
