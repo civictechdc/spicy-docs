@@ -1,10 +1,11 @@
-"""AGC's complete native aggregate tables and key-vote indexes.
+"""AGC aggregate tables, key-vote indexes and one selected Senate action grid.
 
-Profiles, sponsorships and individual actions are separate renditions. No roll
+Profiles, sponsorships and other individual actions remain unqualified. No roll
 number or official member identifier is inferred from a publisher URL.
 """
 
 import re
+from collections import Counter
 from urllib.parse import urlsplit
 
 from bs4 import Comment
@@ -14,6 +15,7 @@ from spicy_docs.schemas.tables import json_column
 from .common import Bundle, ScorecardEdition, ScorecardSourceError, decimal_text, key, soup, validate_url
 
 parser_version = "agc-html-aggregate-key-vote-index/1"
+KEY_VOTE_PARSER_VERSION = "agc-selected-key-vote/1"
 NAME = "Associated General Contractors of America"
 HOMEPAGE = "https://www.agc.org/"
 INDEX = "https://advocacy.agc.org/legislator-scorecard/"
@@ -228,6 +230,8 @@ def list_scorecards(context):
 
 
 def acquire_scorecard(selected, context):
+    if selected == key_vote_edition():
+        return _acquire_key_vote(selected, context)
     if selected.congress not in CONGRESSES or selected != edition(selected.congress):
         raise ScorecardSourceError("AGC selection is outside the qualified aggregate and key-vote-index rendition")
     authority = context.read(INDEX, stage="scorecards:agc:publisher-authority", hosts=("advocacy.agc.org",))
@@ -372,3 +376,281 @@ def acquire_scorecard(selected, context):
     return bundle.finish(
         "Complete original publisher-designated unfiltered native House/Senate tables reached closing HTML; each named cohort and item count matches its retained qualification; both chamber tables, congressional labels, native IDs/values and publisher guide agree on reread. Profiles and item details are separate source renditions."
     )
+
+
+def key_vote_edition():
+    """The qualified complete grid of one Senate item, separate from aggregate editions."""
+    return ScorecardEdition(
+        "agc",
+        "119-senate-key-vote-hr1-1-119",
+        ORIGIN + "/key-votes-senate/hr1-1-119",
+        "One Big Beautiful Bill Act",
+        congress="119",
+        chamber="Senate",
+    )
+
+
+def _key_vote_detail(document, item, congress):
+    # The publisher closes an extra div inside its tally headers. html.parser
+    # ejects the remaining cells from the table; lxml recovers the native table.
+    # Keep original bytes and verify both complete tables rather than edit HTML.
+    from bs4 import BeautifulSoup, FeatureNotFound
+
+    _html(document, item["url"])
+    try:
+        html = BeautifulSoup(document.body, "lxml")
+    except FeatureNotFound as error:
+        raise ScorecardSourceError("AGC key-vote details require spicy-docs[html,reconstruct] for lxml") from error
+    if _text(_one(html, "title")) != NAME or _text(_one(html, "h1")) != TITLE:
+        raise ScorecardSourceError("AGC key-vote detail attribution changed")
+    if [_text(h) for h in html.select(".voting-record h3")] != ["Votes by Party", "Roll Call Votes"]:
+        raise ScorecardSourceError("AGC key-vote detail modules changed")
+    citation, title, _position, _outcome = item["values"]
+    if _text(_one(html, ".details h3.text-blue")) != citation or _text(_one(html, "h4")) != title:
+        raise ScorecardSourceError("AGC key-vote detail disagrees with its selected index item")
+    description = _text(_one(html, "div.text-blue.h5"))
+    if not description or len(html.select('link[rel="stylesheet"][href="' + STYLE + '"]')) != 1:
+        raise ScorecardSourceError("AGC key-vote detail description or name stylesheet changed")
+    tables = html.select("table")
+    if [table.get("id") for table in tables] != ["myTables", "myTable"]:
+        raise ScorecardSourceError("AGC key-vote detail has missing or unreviewed tables")
+    member_table = tables[1]
+    expected_headers = (
+        ["PARTY", "YEAS", "NAYS", "PRESENT", "NOT VOTING"],
+        ["MEMBER", "", "DISTRICT", "PARTY", "VOTE"],
+    )
+    table_rows = []
+    for table, headers in zip(tables, expected_headers, strict=True):
+        _layout(table, ["thead", "tbody"])
+        if [_text(h) for h in table.select("thead th")] != headers:
+            raise ScorecardSourceError("AGC key-vote detail columns changed")
+        if table.select("caption, tfoot, [title], [aria-label], [data-tooltip], [hidden]"):
+            raise ScorecardSourceError("AGC key-vote detail exposes unreviewed notes")
+        rows = _one(table, "tbody").find_all("tr", recursive=False)
+        _layout(_one(table, "tbody"), ["tr"] * len(rows))
+        if not rows or len(table.select("tbody tr")) != len(rows):
+            raise ScorecardSourceError("AGC key-vote detail has an empty or nested population")
+        for row in rows:
+            _layout(row, ["td"] * len(headers))
+        table_rows.append(rows)
+    party_names = {"Republican": "R", "Democratic": "D", "Independent": "I"}
+    tallies = {}
+    tally_rows = []
+    for row in table_rows[0]:
+        cells = row.find_all("td", recursive=False)
+        values = [_text(cell) for cell in cells]
+        label, *counts = values
+        if (
+            row.attrs
+            or label not in {*party_names, "total"}
+            or label in tallies
+            or any(cell.find() or cell.attrs for cell in cells)
+            or any(not re.fullmatch(r"0|[1-9]\d*", count) for count in counts)
+        ):
+            raise ScorecardSourceError("AGC party tally identity or value changed")
+        tallies[label] = tuple(map(int, counts))
+        tally_rows.append(values)
+    if (
+        set(tallies) != {*party_names, "total"}
+        or tuple(sum(tallies[party][i] for party in party_names) for i in range(4)) != tallies["total"]
+    ):
+        raise ScorecardSourceError("AGC party tallies do not reconcile with their total")
+    hidden_header = member_table.select("thead th")[1]
+    if hidden_header.attrs != {"style": "display:none"}:
+        raise ScorecardSourceError("AGC hidden empty member column changed")
+    votes = {"Yes": 0, "No": 1, "Present": 2, "Not Voting": 3}
+    members, identities, observed = [], set(), Counter()
+    for number, row in enumerate(table_rows[1], 1):
+        cells = row.find_all("td", recursive=False)
+        if (
+            set(row.attrs) - {"onclick", "style"}
+            or any(cell.attrs for i, cell in enumerate(cells) if i != 1)
+            or cells[1].attrs != {"style": "display:none"}
+            or _text(cells[1])
+            or any(cell.find() for cell in cells[1:])
+        ):
+            raise ScorecardSourceError("AGC key-vote member row shape changed")
+        surname = cells[0].find_all("span", recursive=False)
+        if len(surname) != 1 or surname[0].attrs != {"class": ["hide"]} or len(cells[0].find_all()) != 1:
+            raise ScorecardSourceError("AGC key-vote visible member name changed")
+        name = " ".join(
+            str(n).strip() for n in cells[0].children if isinstance(n, str) and not isinstance(n, Comment)
+        ).strip()
+        route = re.fullmatch(r"document\.location='([^']+)'", row.get("onclick", ""))
+        prefix = ORIGIN + "/members-senate/"
+        if route is None:
+            raise ScorecardSourceError("AGC key-vote member profile route changed")
+        match = re.fullmatch(re.escape(prefix) + r"([A-Z]\d{6})\?congress=" + congress, route[1])
+        state, party, vote = [_text(cell) for cell in cells[2:]]
+        if (
+            not name
+            or not _text(surname[0])
+            or match is None
+            or match[1] in identities
+            or not re.fullmatch(r"[A-Z]{2}", state)
+            or party not in party_names.values()
+            or vote not in votes
+        ):
+            raise ScorecardSourceError("AGC key-vote member identity, period or action changed")
+        identities.add(match[1])
+        observed[(party, votes[vote])] += 1
+        members.append(
+            {
+                "id": match[1],
+                "name": name,
+                "state": state,
+                "party": party,
+                "vote": vote,
+                "profile_url": route[1],
+                "sort_text": _text(surname[0]),
+                "path": f"#myTable > tbody > tr:nth-of-type({number})",
+            }
+        )
+    if any(tuple(observed[(code, i)] for i in range(4)) != tallies[label] for label, code in party_names.items()):
+        raise ScorecardSourceError("AGC member votes do not reconcile with source-declared party totals")
+    return {"description": description, "tallies": tally_rows, "members": members}
+
+
+def _key_vote_facts(detail):
+    # Native sorting ties reorder state pairs between requests. Compare source
+    # identities and values; output locators remain bound to the primary capture.
+    return {
+        "description": detail["description"],
+        "tallies": sorted(detail["tallies"]),
+        "members": {m["id"]: {k: v for k, v in m.items() if k != "path"} for m in detail["members"]},
+    }
+
+
+def _acquire_key_vote(selected, context):
+    documents, facts = {}, {}
+    for label, url, hosts in (
+        ("authority", INDEX, ("advocacy.agc.org",)),
+        ("style", STYLE, ("agcscorecard.voxara.net",)),
+        ("index", _url("key-votes", "senate", selected.congress), ("agcscorecard.voxara.net",)),
+        ("detail", selected.source_url, ("agcscorecard.voxara.net",)),
+    ):
+        documents[label] = context.read(url, stage="scorecards:agc:key-vote:" + label, hosts=hosts)
+    facts["authority"] = _authority(documents["authority"])
+    facts["style"] = _name_display(documents["style"])
+    facts["index"] = _table(documents["index"], "key-votes", "senate", selected.congress)
+    matches = [item for item in facts["index"]["rows"] if item["url"] == selected.source_url]
+    if len(matches) != 1 or matches[0]["values"][:2] != ["H.R.1", selected.title]:
+        raise ScorecardSourceError("AGC selected key vote is absent, ambiguous or changed in its native index")
+    item = matches[0]
+    detail = facts["detail"] = _key_vote_detail(documents["detail"], item, selected.congress)
+    bundle = Bundle(
+        selected,
+        context,
+        documents["detail"],
+        publisher_name=NAME,
+        parser_version=KEY_VOTE_PARSER_VERSION,
+        homepage=HOMEPAGE,
+        rendition_rule="Complete native member grid for the selected Senate H.R.1 item only; other items, aggregate ratings, profiles and sponsorships are outside this rendition",
+    )
+    for label, document in documents.items():
+        bundle.use(document, label)
+    bundle.tables["scorecard_publishers"][0]["scorecard_index_url"] = INDEX
+    bundle.tables["scorecards"][0].update(edition_label_text=facts["index"]["period"], source_path="h4")
+    bundle.add(
+        "scorecard_methodologies",
+        documents["authority"],
+        "#main .fusion-text",
+        methodology_id="publisher-guide",
+        methodology_text=json_column(facts["authority"]),
+        methodology_url=INDEX,
+    )
+    bundle.add(
+        "scorecard_methodologies",
+        documents["detail"],
+        "#myTables",
+        methodology_id="selected-item-detail",
+        chamber_text="Senate",
+        methodology_text=json_column({"description": detail["description"], "party_tallies": detail["tallies"]}),
+        disclosure_status="Literal publisher explanation and vote totals; no official roll number, scoring weight or member credit is stated",
+    )
+    item_id = key("senate", item["identity"])
+    bundle.add(
+        "scorecard_items",
+        documents["index"],
+        item["path"],
+        item_id=item_id,
+        publisher_item_id=item["id"],
+        item_kind_text="KEY VOTES",
+        title=item["values"][1],
+        congress_text=selected.congress,
+        chamber_text="Senate",
+        bill_citation_text=item["values"][0],
+        publisher_position_text=item["values"][2],
+        position_basis="explicit",
+        position_source_path=item["path"] + " > td:nth-of-type(3)",
+    )
+    bundle.add(
+        "scorecard_methodologies",
+        documents["index"],
+        item["path"],
+        methodology_id="selected-item-index",
+        methodology_text=json_column(item),
+        disclosure_status="Native index outcome describes the bill, not member credit",
+    )
+    for member in detail["members"]:
+        member_key = key("senate", member["id"])
+        bundle.add(
+            "scorecard_members",
+            documents["detail"],
+            member["path"],
+            publisher_member_key=member_key,
+            publisher_member_id=member["id"],
+            member_name=member["name"],
+            party=member["party"],
+            state=member["state"],
+            chamber_text="Senate",
+            period_text=facts["index"]["period"],
+            identifiers_json=json_column([{"scheme": "agc", "value": member["id"]}]),
+            notes_text=json_column({"profile_url": member["profile_url"], "native_sort_text": member["sort_text"]}),
+        )
+        bundle.add(
+            "scorecard_member_item_results",
+            documents["detail"],
+            member["path"] + " > td:nth-of-type(5)",
+            item_id=item_id,
+            publisher_member_key=member_key,
+            result_id="native-member-vote",
+            action_text=member["vote"],
+        )
+    parsers = {
+        "authority": _authority,
+        "style": _name_display,
+        "index": lambda d: _table(d, "key-votes", "senate", selected.congress),
+        "detail": lambda d: _key_vote_detail(d, item, selected.congress),
+    }
+    for label, document in documents.items():
+        repeat = context.read(
+            document.url, stage="scorecards:agc:key-vote:" + label + ":reread", hosts=(urlsplit(document.url).hostname,)
+        )
+        repeated_facts = parsers[label](repeat)
+        same = (
+            _key_vote_facts(repeated_facts) == _key_vote_facts(facts[label])
+            if label == "detail"
+            else repeated_facts == facts[label]
+        )
+        if not same:
+            raise ScorecardSourceError("AGC selected key-vote source facts changed on reread")
+        bundle.use(repeat, label, role="corroboration")
+    return bundle.finish(
+        "One exact native Senate index item and complete member grid; all unique source member IDs bind Congress 119, every party/action tally reconciles to the publisher total, and authority, style, index and detail facts agree on reread. No other item or profile cohort is claimed.",
+        declared={"party_tallies": detail["tallies"]},
+    )
+
+
+class AgcKeyVoteReader:
+    """Named retained-input reader with the selected rendition's evidence version."""
+
+    parser_version = KEY_VOTE_PARSER_VERSION
+
+    def list_scorecards(self, context):
+        return (key_vote_edition(),)
+
+    def acquire_scorecard(self, selected, context):
+        if selected != key_vote_edition():
+            raise ScorecardSourceError("AGC named key-vote reader requires its exact qualified selection")
+        return _acquire_key_vote(selected, context)

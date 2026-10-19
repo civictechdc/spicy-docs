@@ -226,3 +226,136 @@ def test_incomplete_html_and_unknown_edition_refuse():
         )
     with pytest.raises(ScorecardSourceError, match="selection"):
         agc.acquire_scorecard(replace(agc.edition("119"), year="2025"), None)
+
+
+def acquire_key_vote(*, mutate=None, reread=None, reader=agc):
+    selected = agc.key_vote_edition()
+    first = bodies("119")
+    index_url = agc._url("key-votes", "senate", "119")
+    tree = BeautifulSoup(first[index_url], "html.parser")
+    row = tree.select_one("tbody tr")
+    assert row is not None
+    row["onclick"] = "document.location='" + selected.source_url + "'"
+    for cell, text in zip(row.select("td"), ["H.R.1", selected.title, "Yes", "Passed"], strict=True):
+        cell.string = text
+    first[index_url] = str(tree).encode()
+    first[selected.source_url] = (FIXTURE / "key-vote.html").read_bytes()
+    if mutate:
+        mutate(first)
+    second = dict(first)
+    if reread:
+        reread(second)
+    calls = []
+    seen = set()
+
+    def fetch(url):
+        value = second if url in seen else first
+        seen.add(url)
+        return CapturedBodyResponse(url, url, 200, "text/html", "2026-10-19T00:00:00Z", value[url])
+
+    def capture(response, *, stage):
+        calls.append((response, stage))
+        return {"capture_id": "synthetic-detail-" + str(len(calls))}
+
+    result = reader.acquire_scorecard(selected, ScorecardContext(fetch, capture, max_requests=8))
+    return result.tables, calls
+
+
+def edit_key_vote(values, operation):
+    url = agc.key_vote_edition().source_url
+    tree = BeautifulSoup(values[url], "lxml")
+    operation(tree)
+    values[url] = str(tree).encode()
+
+
+def test_selected_key_vote_preserves_metric_free_actions_and_native_party_totals():
+    tables, calls = acquire_key_vote()
+    assert len(calls) == 8
+    assert len(tables["scorecard_items"]) == 1
+    assert not tables["scorecard_metrics"] and not tables["scorecard_metric_items"]
+    assert not tables["scorecard_member_ratings"]
+    results = tables["scorecard_member_item_results"]
+    assert [row["action_text"] for row in results] == ["Yes", "No", "No", "No"]
+    assert all(row["metric_id"] is None and row["result_text"] is None for row in results)
+    member = tables["scorecard_members"][0]
+    assert member["member_name"] == "Example Alpha"
+    assert json.loads(member["identifiers_json"]) == [{"scheme": "agc", "value": "A100001"}]
+    item = tables["scorecard_items"][0]
+    assert item["publisher_position_text"] == "Yes" and item["roll_number_text"] is None
+    declared = json.loads(tables["scorecard_snapshots"][0]["source_declared_counts_json"])
+    assert declared["party_tallies"][-1] == ["total", "1", "3", "0", "0"]
+    assert "selected Senate H.R.1 item only" in tables["scorecard_snapshots"][0]["rendition_selection_rule"]
+
+
+@pytest.mark.parametrize(
+    "operation",
+    [
+        lambda t: t.select("#myTable tbody tr")[-1].decompose(),
+        lambda t: t.select("#myTable tbody tr")[-1].replace_with(t.select("#myTable tbody tr")[0].__copy__()),
+        lambda t: t.select_one("#myTable tbody tr").__setitem__(
+            "onclick", "document.location='https://agcscorecard.voxara.net/members-senate/A100001?congress=118'"
+        ),
+        lambda t: setattr(t.select_one("#myTable tbody tr td:nth-of-type(5)"), "string", "No"),
+        lambda t: setattr(t.select_one("#myTable tbody tr td:nth-of-type(2)"), "string", "Hidden exclusion"),
+        lambda t: setattr(t.select_one("#myTables tbody tr td:nth-of-type(2)"), "string", "2"),
+        lambda t: setattr(t.select_one("h4"), "string", "A different bill"),
+        lambda t: t.select_one("#myTable").append(t.new_tag("tfoot")),
+        lambda t: t.select_one("#myTable tbody tr").__setitem__("data-note", "Unreviewed"),
+        lambda t: t.select_one("#myTables tbody tr").decompose(),
+    ],
+)
+def test_selected_key_vote_refuses_incomplete_mismatched_or_unreviewed_grids(operation):
+    with pytest.raises(ScorecardSourceError):
+        acquire_key_vote(mutate=lambda bodies: edit_key_vote(bodies, operation))
+
+
+def test_selected_key_vote_refuses_missing_or_ambiguous_index_binding():
+    def change_index(values):
+        url = agc._url("key-votes", "senate", "119")
+        values[url] = values[url].replace(b"One Big Beautiful Bill Act", b"Changed action")
+
+    with pytest.raises(ScorecardSourceError, match="native index"):
+        acquire_key_vote(mutate=change_index)
+
+
+def test_selected_key_vote_refuses_changed_detail_on_reread():
+    with pytest.raises(ScorecardSourceError, match="reread"):
+        acquire_key_vote(
+            reread=lambda values: edit_key_vote(
+                values, lambda t: setattr(t.select_one("div.h5"), "string", "Changed explanation")
+            )
+        )
+
+
+def test_selected_key_vote_names_optional_parser_requirement(monkeypatch):
+    import bs4
+
+    original = bs4.builder.builder_registry.lookup
+
+    def unavailable(*features):
+        return None if "lxml" in features else original(*features)
+
+    monkeypatch.setattr(bs4.builder.builder_registry, "lookup", unavailable)
+    with pytest.raises(ScorecardSourceError, match=r"html,reconstruct"):
+        acquire_key_vote()
+
+
+def test_selected_key_vote_reread_allows_sorting_ties_with_primary_locators_preserved():
+    def reverse(tree):
+        body = tree.select_one("#myTable tbody")
+        for row in reversed(body.select("tr")):
+            body.append(row.extract())
+
+    tables, _ = acquire_key_vote(reread=lambda values: edit_key_vote(values, reverse))
+    first = tables["scorecard_members"][0]
+    assert first["publisher_member_id"] == "A100001"
+    assert first["source_path"] == "#myTable > tbody > tr:nth-of-type(1)"
+
+
+def test_selected_key_vote_named_reader_binds_evidence_version_and_exact_scope():
+    reader = agc.AgcKeyVoteReader()
+    tables, _ = acquire_key_vote(reader=reader)
+    assert reader.parser_version == tables["scorecard_snapshots"][0]["parser_version"] == "agc-selected-key-vote/1"
+    assert reader.list_scorecards(None) == (agc.key_vote_edition(),)
+    with pytest.raises(ScorecardSourceError, match="exact qualified selection"):
+        reader.acquire_scorecard(agc.edition("119"), None)
