@@ -543,7 +543,7 @@ src/spicy_docs/sources/scorecards/afl_cio.py	AFL-CIO's official 2025 workbooks a
 src/spicy_docs/sources/scorecards/afp.py	Americans for Prosperity's current federal scorecard; original public API literals.	src
 src/spicy_docs/sources/scorecards/afscme.py	AFSCME's original app data, read as literals without executing JavaScript.	src
 src/spicy_docs/sources/scorecards/aft.py	AFT's complete original 111th Congress voting record, without fabricated scores.	src
-src/spicy_docs/sources/scorecards/agc.py	AGC aggregate tables, one Senate action grid and selected profile vote records.	src
+src/spicy_docs/sources/scorecards/agc.py	AGC aggregate tables, one Senate action grid and selected profile votes and scores.	src
 src/spicy_docs/sources/scorecards/ajp_action.py	AJP Action's original 2026 workbook, including each published worksheet metric.	src
 src/spicy_docs/sources/scorecards/alaska_wilderness_action.py	Alaska Wilderness Action's original linked public score sheet, with unknown period.	src
 src/spicy_docs/sources/scorecards/american_bakers.py	American Bakers' named federal VoterVoice editions and native source criteria.	src

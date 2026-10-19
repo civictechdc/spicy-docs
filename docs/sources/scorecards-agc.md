@@ -99,6 +99,40 @@ Qualification uses one existing observation of each profile and checks its
 rows deterministically against retained originals. It establishes those
 observed pages, without a second acquisition, a stability claim or evidence of
 current availability. Other members are outside the selected scope. Sponsorships
-and co-sponsorships, past-score tables and the incomplete H.R.7148 full-item grid
-remain unqualified; these profile slices do not complete that item grid or the
-remaining AGC source ticket.
+and co-sponsorships and the incomplete H.R.7148 full-item grid remain unqualified.
+Past Scores use the separate rendition below. These profile slices do not
+complete that item grid or the remaining AGC source ticket.
+
+## Selected profile Past Scores
+
+`profile_past_score_edition(chamber, congress, member_id)` selects the Past Scores
+table from each of the same retained profiles. Retained-input hosts use
+`AgcProfilePastScoreReader` with parser version
+`agc-selected-profile-past-scores/1`. The source's selected page Congress binds
+the profile through its native member index; it remains acquisition context,
+not a period assigned to every score. The edition has no single Congress or
+chamber, and its publisher edition key stays NULL.
+
+Each row becomes a `Session Score` metric with the exact `Congressional Session`
+label and a literal percentage rating. The existing decimal helper supplies
+the parsed number; scores are not recalculated. `105th and Prior` stays one
+period. The 118th Pelosi page includes `119th / 20%` under Past Scores, so that
+tab label is preserved without interpreting it as strictly earlier sessions.
+Both retained Pelosi pages remain separate observations with their own source
+locators and capture dates.
+
+The reader accepts only the reviewed literal session set in each selected table.
+It requires closed HTML, the exact labelled tab and columns, unique sessions,
+plain percentage cells and no pagination or unreviewed notes. Begich's present
+empty table produces an empty score observation, not a zero rating or a claim
+about prior service. Missing tables and added or missing session labels refuse
+the rendition.
+
+Member rows retain the source name and AGC identifier. The observed profile and
+index party, chamber and district remain separately located methodology context;
+they are not assigned to historical ratings. Historical rosters, official IDs,
+weights, item participation and primary metric status remain unstated. No new
+schema, acquisition, whole-cohort qualification or current-availability claim
+is introduced. Qualification compares every retained session/value pair and
+checks the normal retained-reader path; original observations remain distinct
+from local replay.

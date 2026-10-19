@@ -12,6 +12,12 @@ from spicy_docs.sources.scorecards.common import ScorecardContext, ScorecardSour
 from spicy_docs.transport.captured import CapturedBodyResponse
 
 FIXTURE = Path(__file__).parent / "fixtures/scorecards/agc"
+SYNTHETIC_PAST_SCORES = {
+    ("house", "118", "P000197"): (("119th", "20%"), ("105th and Prior", "35%")),
+    ("house", "119", "P000197"): (("118th", "40%"), ("105th and Prior", "35%")),
+    ("house", "119", "B001323"): (),
+    ("senate", "119", "C001098"): (("118th", "75%"), ("113th", "45%")),
+}
 
 
 @pytest.fixture(autouse=True)
@@ -20,6 +26,11 @@ def synthetic_population(monkeypatch):
         agc,
         "REVIEWED_COUNTS",
         {(c, h): (2 if h == "house" else 1, 2) for c in agc.CONGRESSES for h in ("house", "senate")},
+    )
+    monkeypatch.setattr(
+        agc,
+        "PROFILE_PAST_SCORE_PERIODS",
+        {selection: tuple(period for period, _ in rows) for selection, rows in SYNTHETIC_PAST_SCORES.items()},
     )
 
 
@@ -361,9 +372,9 @@ def test_selected_key_vote_named_reader_binds_evidence_version_and_exact_scope()
         reader.acquire_scorecard(agc.edition("119"), None)
 
 
-def acquire_profile(selection=("house", "119", "P000197"), *, mutate=None, named=False):
+def acquire_profile(selection=("house", "119", "P000197"), *, mutate=None, named=False, past_scores=False):
     chamber, congress, member_id = selection
-    selected = agc.profile_vote_edition(*selection)
+    selected = (agc.profile_past_score_edition if past_scores else agc.profile_vote_edition)(*selection)
     values = bodies(congress)
     members_url = agc._url("members", chamber, congress)
     values[members_url] = values[members_url].replace(
@@ -383,6 +394,12 @@ def acquire_profile(selection=("house", "119", "P000197"), *, mutate=None, named
     values[selected.source_url] = (
         (FIXTURE / "profile-votes.html")
         .read_text()
+        .replace(
+            "PAST_ROWS",
+            "".join(
+                f"<tr><td>{period}</td><td>{value}</td></tr>" for period, value in SYNTHETIC_PAST_SCORES[selection]
+            ),
+        )
         .replace("ROWS", "".join(rows))
         .replace("STATE", "AK" if chamber == "house" else "CA")
         .replace("NATIVE_CHAMBER", "U.S. House of Representatives" if chamber == "house" else "U.S. Senate")
@@ -399,7 +416,7 @@ def acquire_profile(selection=("house", "119", "P000197"), *, mutate=None, named
     context = ScorecardContext(
         fetch, lambda response, stage: {"capture_id": "profile-" + str(len(calls))}, max_requests=5
     )
-    reader = agc.AgcProfileVoteReader() if named else agc
+    reader = (agc.AgcProfilePastScoreReader() if past_scores else agc.AgcProfileVoteReader()) if named else agc
     return reader.acquire_scorecard(selected, context).tables, calls
 
 
@@ -482,3 +499,116 @@ def test_profile_requires_exact_native_member_route_and_qualified_selection():
         agc.AgcProfileVoteReader().acquire_scorecard(
             replace(agc.profile_vote_edition("house", "119", "P000197"), congress="118"), None
         )
+
+
+@pytest.mark.parametrize("selection", SYNTHETIC_PAST_SCORES)
+def test_profile_past_scores_keep_explicit_periods_without_historical_identity_inference(selection):
+    tables, calls = acquire_profile(selection, past_scores=True, named=True)
+    scorecard = tables["scorecards"][0]
+    assert scorecard["publisher_edition_key"] is None
+    assert scorecard["congress_text"] is None and scorecard["chamber_scope_text"] is None
+    assert scorecard["title"] == scorecard["edition_label_text"] == "Past Scores"
+    assert len(calls) == len(set(calls)) == 4
+    assert not any("key-votes" in url for url in calls)
+    snapshot = tables["scorecard_snapshots"][0]
+    assert snapshot["observed_at"] == "2026-10-05T02:00:00Z"
+    assert snapshot["parser_version"] == agc.PROFILE_PAST_SCORE_PARSER_VERSION
+    assert json.loads(snapshot["source_declared_counts_json"]) == {}
+    member = tables["scorecard_members"][0]
+    assert member["publisher_member_id"] == selection[2]
+    assert json.loads(member["identifiers_json"]) == [{"scheme": "agc", "value": selection[2]}]
+    assert all(member[field] is None for field in ("party", "state", "district", "chamber_text", "period_text"))
+    metrics = tables["scorecard_metrics"]
+    ratings = tables["scorecard_member_ratings"]
+    assert [
+        (metric["period_text"], rating["value_text"]) for metric, rating in zip(metrics, ratings, strict=True)
+    ] == list(SYNTHETIC_PAST_SCORES[selection])
+    assert all(metric["name"] == "Session Score" and metric["value_unit_text"] == "%" for metric in metrics)
+    assert all(
+        metric[field] is None
+        for metric in metrics
+        for field in ("chamber_text", "cohort_text", "is_primary", "scale_text")
+    )
+    for number, (metric, rating) in enumerate(zip(metrics, ratings, strict=True), 1):
+        assert metric["metric_id"] == rating["metric_id"]
+        assert rating["publisher_member_key"] == member["publisher_member_key"]
+        assert metric["source_path"].endswith(f"#myTables > tbody > tr:nth-of-type({number}) > td:nth-of-type(1)")
+        assert rating["source_path"].endswith(f"#myTables > tbody > tr:nth-of-type({number}) > td:nth-of-type(2)")
+        assert str(rating["value_number"]) == rating["value_text"].removesuffix("%")
+    assert not any(
+        tables[table]
+        for table in (
+            "scorecard_items",
+            "scorecard_metric_items",
+            "scorecard_metric_components",
+            "scorecard_member_item_results",
+        )
+    )
+    native = BeautifulSoup(
+        (FIXTURE / "profile-votes.html")
+        .read_text()
+        .replace("STATE", "AK" if selection[0] == "house" else "CA")
+        .replace("NATIVE_CHAMBER", "U.S. House of Representatives" if selection[0] == "house" else "U.S. Senate"),
+        "lxml",
+    )
+    assert [node.get_text() for node in native.select(scorecard["source_path"])] == ["Past Scores"]
+    context = next(
+        row for row in tables["scorecard_methodologies"] if row["methodology_id"] == "selected-profile-past-scores"
+    )
+    located = native.select(context["source_path"])
+    assert len(located) == 2
+    located_text = " ".join(node.get_text(" ", strip=True) for node in located)
+    facts = json.loads(context["methodology_text"])
+    assert all(
+        facts[field] in located_text
+        for field in ("native_name", "native_affiliation_text", "native_chamber_text", "tab")
+    )
+    assert all(label in located_text for label in facts["headers"])
+    if not SYNTHETIC_PAST_SCORES[selection]:
+        assert json.loads(context["methodology_text"])["rows"] == []
+
+
+@pytest.mark.parametrize(
+    "operation",
+    [
+        lambda s: s.select_one("#myTables").decompose(),
+        lambda s: s.select_one("#myTables tbody tr").decompose(),
+        lambda s: s.select_one("#myTables tbody").append(s.select_one("#myTables tbody tr").__copy__()),
+        lambda s: setattr(s.select_one("#myTables th"), "string", "Year"),
+        lambda s: setattr(s.select_one("#myTables td"), "string", "105th"),
+        lambda s: setattr(s.select_one("#myTables td:nth-of-type(2)"), "string", "101%"),
+        lambda s: setattr(s.select_one("#myTables td:nth-of-type(2)"), "string", "35"),
+        lambda s: setattr(s.select_one('a[href="#menu1"]'), "string", "Lifetime Scores"),
+        lambda s: s.select_one("#myTables td").attrs.update(title="Unqualified detail"),
+        lambda s: setattr(s.select_one(".main-bio h2"), "string", "Wrong Member"),
+    ],
+)
+def test_profile_past_scores_refuse_changed_scope_or_unreviewed_rows(operation):
+    def change(values, selected):
+        native = BeautifulSoup(values[selected.source_url], "lxml")
+        operation(native)
+        values[selected.source_url] = str(native).encode()
+
+    with pytest.raises(ScorecardSourceError):
+        acquire_profile(past_scores=True, mutate=change)
+
+
+def test_profile_past_scores_exact_selection_and_public_dispatch():
+    assert acquire_profile(past_scores=True)[0]["scorecard_member_ratings"]
+    with pytest.raises(ScorecardSourceError):
+        agc.AgcProfilePastScoreReader().acquire_scorecard(
+            replace(agc.profile_past_score_edition("house", "119", "P000197"), congress="119"), None
+        )
+    with pytest.raises(ScorecardSourceError):
+        agc.profile_past_score_edition("house", "119", "Z999999")
+
+
+def test_empty_profile_past_scores_refuses_an_unqualified_new_rating():
+    def change(values, selected):
+        native = BeautifulSoup(values[selected.source_url], "lxml")
+        row = BeautifulSoup("<tr><td>118th</td><td>0%</td></tr>", "html.parser").tr
+        native.select_one("#myTables tbody").append(row)
+        values[selected.source_url] = str(native).encode()
+
+    with pytest.raises(ScorecardSourceError):
+        acquire_profile(("house", "119", "B001323"), past_scores=True, mutate=change)

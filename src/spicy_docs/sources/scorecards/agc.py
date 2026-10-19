@@ -1,6 +1,6 @@
-"""AGC aggregate tables, one Senate action grid and selected profile vote records.
+"""AGC aggregate tables, one Senate action grid and selected profile votes and scores.
 
-Other profiles, sponsorships and past scores remain unqualified. No roll
+Other profiles and sponsorships remain unqualified. No roll
 number or official member identifier is inferred from a publisher URL.
 """
 
@@ -230,6 +230,8 @@ def list_scorecards(context):
 
 
 def acquire_scorecard(selected, context):
+    if selected in tuple(profile_past_score_edition(*selection) for selection in PROFILE_VOTE_SELECTIONS):
+        return _acquire_profile_past_scores(selected, context)
     if selected in tuple(profile_vote_edition(*selection) for selection in PROFILE_VOTE_SELECTIONS):
         return _acquire_profile_votes(selected, context)
     if selected == key_vote_edition():
@@ -686,7 +688,7 @@ def profile_vote_edition(chamber, congress, member_id):
     )
 
 
-def _profile_votes(document, member, items, chamber):
+def _profile(document, member, chamber):
     from bs4 import BeautifulSoup, FeatureNotFound
 
     _html(document, member["url"])
@@ -718,6 +720,11 @@ def _profile_votes(document, member, items, chamber):
         is None
     ):
         raise ScorecardSourceError("AGC profile member identity disagrees with its selected native index")
+    return html, {"name": name, "affiliation": affiliation, "chamber": chamber_text}
+
+
+def _profile_votes(document, member, items, chamber):
+    html, profile_identity = _profile(document, member, chamber)
     table = _one(html, "table#myTable")
     section = table.find_parent("section", class_="voting-record")
     if section is None:
@@ -771,7 +778,7 @@ def _profile_votes(document, member, items, chamber):
             )
         seen.add(identity)
         votes.append({"item": item, "values": values, "path": f"#myTable > tbody > tr:nth-of-type({number})"})
-    return {"name": name, "affiliation": affiliation, "chamber": chamber_text, "votes": votes}
+    return {**profile_identity, "votes": votes}
 
 
 def _acquire_profile_votes(selected, context):
@@ -910,3 +917,220 @@ class AgcProfileVoteReader:
         if selected not in self.list_scorecards(context):
             raise ScorecardSourceError("AGC named profile-vote reader requires an exact qualified selection")
         return _acquire_profile_votes(selected, context)
+
+
+PROFILE_PAST_SCORE_PARSER_VERSION = "agc-selected-profile-past-scores/1"
+# Reviewed literal label sets from the retained tables, not a historical roster
+# or a rule that Past Scores precede the selected page's Congress.
+PROFILE_PAST_SCORE_PERIODS = {
+    ("house", "118", "P000197"): (
+        "119th",
+        "117th",
+        "116th",
+        "115th",
+        "114th",
+        "113th",
+        "112th",
+        "111th",
+        "110th",
+        "109th",
+        "108th",
+        "107th",
+        "106th",
+        "105th and Prior",
+    ),
+    ("house", "119", "P000197"): (
+        "118th",
+        "117th",
+        "116th",
+        "115th",
+        "114th",
+        "113th",
+        "112th",
+        "111th",
+        "110th",
+        "109th",
+        "108th",
+        "107th",
+        "106th",
+        "105th and Prior",
+    ),
+    ("house", "119", "B001323"): (),
+    ("senate", "119", "C001098"): ("118th", "117th", "116th", "115th", "114th", "113th"),
+}
+
+
+def profile_past_score_edition(chamber, congress, member_id):
+    """One retained profile's literal Past Scores, with no single period implied."""
+    profile = profile_vote_edition(chamber, congress, member_id)
+    return ScorecardEdition(
+        "agc",
+        f"{congress}-{chamber}-profile-past-scores-{member_id}",
+        profile.source_url,
+        "Past Scores",
+        is_current=False,
+    )
+
+
+def _profile_past_scores(document, member, selection):
+    html, identity = _profile(document, member, selection[0])
+    table = _one(html, "table#myTables")
+    section = table.find_parent("section", class_="voting-record")
+    if section is None or _text(_one(section, "h3")) != "Voting Record":
+        raise ScorecardSourceError("AGC Past Scores left the Voting Record section")
+    label = _one(section, 'a[href="#menu1"]')
+    if _text(label) != "Past Scores" or label.get("data-toggle") != "tab":
+        raise ScorecardSourceError("AGC Past Scores tab changed")
+    tab = _one(section, "#menu1")
+    responsive = _one(tab, "section.table-responsive")
+    _layout(tab, ["section"])
+    _layout(responsive, ["table"])
+    if table.parent is not responsive:
+        raise ScorecardSourceError("AGC Past Scores table left its labelled tab")
+    _layout(table, ["thead", "tbody"])
+    if [_text(h) for h in table.select("thead th")] != ["Congressional Session", "Session Score"]:
+        raise ScorecardSourceError("AGC Past Scores columns changed")
+    if table.select("caption, tfoot, [title], [aria-label], [data-tooltip], [hidden]"):
+        raise ScorecardSourceError("AGC Past Scores exposes unreviewed notes")
+    body = _one(table, "tbody")
+    rows = body.find_all("tr", recursive=False)
+    _layout(body, ["tr"] * len(rows))
+    if len(table.select("tbody tr")) != len(rows):
+        raise ScorecardSourceError("AGC Past Scores contains nested rows")
+    scores, seen = [], set()
+    for number, row in enumerate(rows, 1):
+        _layout(row, ["td", "td"])
+        cells = row.find_all("td", recursive=False)
+        if row.attrs or any(cell.attrs or cell.find() for cell in cells):
+            raise ScorecardSourceError("AGC Past Scores row shape changed")
+        period, value = (_text(cell) for cell in cells)
+        if period in seen or re.fullmatch(r"(?:100|[1-9]?\d)%", value) is None:
+            raise ScorecardSourceError("AGC Past Scores repeats a session or changes its percentage syntax")
+        seen.add(period)
+        scores.append({"period": period, "value": value, "path": f"#myTables > tbody > tr:nth-of-type({number})"})
+    if seen != set(PROFILE_PAST_SCORE_PERIODS[selection]):
+        raise ScorecardSourceError("AGC Past Scores differs from its reviewed literal session set")
+    return {**identity, "scores": scores}
+
+
+def _acquire_profile_past_scores(selected, context):
+    selection = next(
+        selection for selection in PROFILE_VOTE_SELECTIONS if selected == profile_past_score_edition(*selection)
+    )
+    chamber, congress, member_id = selection
+    documents = {}
+    for label, url in (
+        ("authority", INDEX),
+        ("style", STYLE),
+        ("members", _url("members", chamber, congress)),
+        ("profile", selected.source_url),
+    ):
+        documents[label] = context.read(
+            url, stage="scorecards:agc:profile-past-scores:" + label, hosts=(urlsplit(url).hostname,)
+        )
+    authority = _authority(documents["authority"])
+    _name_display(documents["style"])
+    members = _table(documents["members"], "members", chamber, congress)
+    matches = [member for member in members["rows"] if member["url"] == selected.source_url]
+    if len(matches) != 1:
+        raise ScorecardSourceError("AGC Past Scores profile is absent or ambiguous in its native member index")
+    member = matches[0]
+    detail = _profile_past_scores(documents["profile"], member, selection)
+    bundle = Bundle(
+        selected,
+        context,
+        documents["profile"],
+        publisher_name=NAME,
+        parser_version=PROFILE_PAST_SCORE_PARSER_VERSION,
+        homepage=HOMEPAGE,
+        rendition_rule="One selected profile's complete literal Past Scores table, including a present empty table. Session labels define each rating period; the selected member-index Congress is provenance only. No historical membership, party, district, score weights or official identity is inferred.",
+    )
+    for label, document in documents.items():
+        bundle.use(document, label)
+    bundle.tables["scorecard_publishers"][0]["scorecard_index_url"] = INDEX
+    bundle.tables["scorecards"][0].update(
+        publisher_edition_key=None,
+        edition_label_text="Past Scores",
+        source_path='section.voting-record:has(table#myTables) a[href="#menu1"]',
+    )
+    bundle.add(
+        "scorecard_methodologies",
+        documents["authority"],
+        "#main .fusion-text",
+        methodology_id="publisher-guide",
+        methodology_text=json_column(authority),
+        methodology_url=INDEX,
+    )
+    bundle.add(
+        "scorecard_methodologies",
+        documents["members"],
+        member["path"],
+        methodology_id="selected-profile-member-context",
+        methodology_text=json_column({"selected_index_period": members["period"], "native_member_row": member}),
+        disclosure_status="This index binds the selected profile identity. Its current party, chamber, district and Congress do not establish those facts for historical score periods.",
+    )
+    bundle.add(
+        "scorecard_methodologies",
+        documents["profile"],
+        ".main-bio, section.voting-record:has(table#myTables)",
+        methodology_id="selected-profile-past-scores",
+        methodology_text=json_column(
+            {
+                "native_name": detail["name"],
+                "native_affiliation_text": detail["affiliation"],
+                "native_chamber_text": detail["chamber"],
+                "tab": "Past Scores",
+                "headers": ["Congressional Session", "Session Score"],
+                "rows": [{"session": row["period"], "score": row["value"]} for row in detail["scores"]],
+            }
+        ),
+        disclosure_status="One retained profile observation. Past Scores is a publisher tab label, not a rule that every session precedes the selected page. An empty table is not a zero score or evidence of no service. Mixed labels such as 105th and Prior stay unsplit; weights and metric participation remain unstated.",
+    )
+    member_key = key("profile", member_id)
+    bundle.add(
+        "scorecard_members",
+        documents["profile"],
+        ".main-bio h2",
+        publisher_member_key=member_key,
+        publisher_member_id=member_id,
+        member_name=detail["name"],
+        identifiers_json=json_column([{"scheme": "agc", "value": member_id}]),
+    )
+    for row in detail["scores"]:
+        metric_id = key("session-score", row["period"])
+        bundle.add(
+            "scorecard_metrics",
+            documents["profile"],
+            row["path"] + " > td:nth-of-type(1)",
+            metric_id=metric_id,
+            methodology_id="selected-profile-past-scores",
+            name="Session Score",
+            period_text=row["period"],
+            value_unit_text="%",
+        )
+        bundle.add(
+            "scorecard_member_ratings",
+            documents["profile"],
+            row["path"] + " > td:nth-of-type(2)",
+            metric_id=metric_id,
+            publisher_member_key=member_key,
+            value_text=row["value"],
+            value_number=decimal_text(row["value"]),
+        )
+    return bundle.finish(
+        "Complete labelled Past Scores table for one exact native member profile, with closed HTML, no pagination, exact columns and the reviewed unique literal session set. A present empty table is retained as empty. One original observation; no historical roster, complete member cohort, chronological interpretation of Past Scores, weights, sponsorships or current-availability claim."
+    )
+
+
+class AgcProfilePastScoreReader:
+    """Named reader for the selected profiles' explicitly labelled session scores."""
+
+    parser_version = PROFILE_PAST_SCORE_PARSER_VERSION
+
+    def list_scorecards(self, context):
+        return tuple(profile_past_score_edition(*selection) for selection in PROFILE_VOTE_SELECTIONS)
+
+    def acquire_scorecard(self, selected, context):
+        if selected not in self.list_scorecards(context):
+            raise ScorecardSourceError("AGC named Past Scores reader requires an exact qualified selection")
+        return _acquire_profile_past_scores(selected, context)
