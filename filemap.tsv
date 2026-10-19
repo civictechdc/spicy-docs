@@ -133,6 +133,7 @@ docs/sources/scorecards-humane.md	Humane World Action Fund scorecard	doc
 docs/sources/scorecards-iava.md	IAVA Action Fund's 2008 report	doc
 docs/sources/scorecards-ila-details.md	ILA native member details	doc
 docs/sources/scorecards-ila.md	Institute for Legislative Analysis scorecards	doc
+docs/sources/scorecards-ipaa-rendered.md	IPAA captured 119th-period ratings	doc
 docs/sources/scorecards-leadership-conference.md	The Leadership Conference on Civil and Human Rights	doc
 docs/sources/scorecards-life-underwriters.md	NAIFA Frontline selected Senate action	doc
 docs/sources/scorecards-lugar-mccourt.md	Lugar Center and Georgetown McCourt Bipartisan Index	doc
@@ -601,6 +602,7 @@ src/spicy_docs/sources/scorecards/ijm.py	IJM current federal scorecard API reade
 src/spicy_docs/sources/scorecards/ila_catalogue.py	ILA's complete original federal JSON leaderboard and weighted item catalogues.	src
 src/spicy_docs/sources/scorecards/ila_details.py	ILA's complete native federal member details, distinct score forms and point cells.	src
 src/spicy_docs/sources/scorecards/ipaa_momentum.py	IPAA's named Momentum item/action snapshot; browser-computed ratings stay unqualified.	src
+src/spicy_docs/sources/scorecards/ipaa_rendered.py	IPAA's captured 119th-period browser tables and separate native lifetime values.	src
 src/spicy_docs/sources/scorecards/lcv.py	LCV's 2025 CSV exports, corroborated against complete HTML tables and every vote detail.	src
 src/spicy_docs/sources/scorecards/leadership_conference.py	Leadership Conference's published 118th scores and scored-vote descriptions.	src
 src/spicy_docs/sources/scorecards/life_underwriters.py	NAIFA's named Frontline selected Senate action; historical Voting Report stays unrecovered.	src
@@ -1024,6 +1026,7 @@ tests/test_scorecards_iava.py	IAVA's grade/point/status distinctions and complet
 tests/test_scorecards_ijm.py	IJM synthetic current-edition parsing, explicitly separate from live qualification.	test
 tests/test_scorecards_ila_catalogue.py	Native ILA periods, signed weights, threshold flags and stable complete arrays.	test
 tests/test_scorecards_ila_details.py	Native ILA detail forms, every point cell, complete enumeration and drift refusals.	test
+tests/test_scorecards_ipaa_rendered.py	Tiny complete rendered captures; no browser, source acquisition or formula.	test
 tests/test_scorecards_leadership_conference.py	Published scores and roll descriptions do not imply a public member-vote ledger.	test
 tests/test_scorecards_life_underwriters.py	Named NAIFA selected-action syntax and source completeness refusals.	test
 tests/test_scorecards_lugar_mccourt.py	Bounded synthetic native tables; original publisher bytes stay private.	test
