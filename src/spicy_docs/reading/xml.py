@@ -70,6 +70,59 @@ def _validate_xml_input(
         raise error_type(f"{label} must be {requirement} within max_bytes")
 
 
+def iter_xml_stream(
+    stream,
+    *,
+    start,
+    end,
+    data,
+    max_bytes: int,
+    error_type: type[ValueError],
+    label: str,
+    max_depth: int = 256,
+):
+    """Feed bounded original chunks, yielding after each so callers can drain records.
+
+    Uses the ordinary reader's entity/depth rules. The caller retains ownership
+    of the stream; completion is established only after the iterator is exhausted.
+    """
+    if type(max_bytes) is not int or max_bytes <= 0:
+        raise error_type("max_bytes must be a positive integer")
+    parser = expat.ParserCreate(namespace_separator="}")
+
+    def name(value):
+        return "{" + value if "}" in value else value
+
+    _configure_xml_parser(
+        parser,
+        start=lambda tag, attributes: start(name(tag), {name(key): value for key, value in attributes.items()}),
+        end=lambda tag: end(name(tag)),
+        data=data,
+        error_type=error_type,
+        label=label,
+        max_depth=max_depth,
+    )
+    observed = 0
+    try:
+        while True:
+            requested = min(64 * 1024, max_bytes - observed + 1)
+            chunk = stream.read(requested)
+            if not isinstance(chunk, bytes) or len(chunk) > requested:
+                raise error_type(f"{label} stream must return bounded bytes")
+            if not chunk:
+                break
+            observed += len(chunk)
+            if observed > max_bytes:
+                raise error_type(f"{label} exceeds max_bytes")
+            parser.Parse(chunk, False)
+            yield
+        parser.Parse(b"", True)
+    except (expat.ExpatError, ValueError) as error:
+        if isinstance(error, error_type):
+            raise
+        raise error_type(f"{label} is malformed") from error
+
+
 def _configure_xml_parser(
     parser: Any,
     *,

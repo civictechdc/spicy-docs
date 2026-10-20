@@ -65,6 +65,7 @@ docs/sources/gao.md	GAO product pages	doc
 docs/sources/govinfo-bodies.md	GovInfo package bodies and acquisition	doc
 docs/sources/govinfo-metadata.md	Read GovInfo metadata	doc
 docs/sources/govinfo-premis.md	Read GovInfo preservation metadata	doc
+docs/sources/grants-gov.md	Grants.gov opportunity snapshots	doc
 docs/sources/historical-regulations.md	Read retained regulatory history	doc
 docs/sources/inspectors-general-archive.md	Read archived inspector-general report metadata	doc
 docs/sources/legislators.md	Community legislators crosswalk	doc
@@ -514,6 +515,8 @@ src/spicy_docs/sources/govinfo/premis.py	Literal GovInfo PREMIS 2 preservation m
 src/spicy_docs/sources/govinfo/senate_expenditure_reports.py	Which GovInfo CDOC package is the Secretary of the Senate's semiannual expenditure report.	src
 src/spicy_docs/sources/govinfo/uslm.py	Explicit GovInfo USLM sources: public and private laws (PLAW) and statute compilations (COMPS).	src
 src/spicy_docs/sources/govinfo/uslm_acquisition.py	Acquire explicit GovInfo USLM sources with exact bytes and bounded HTTP evidence.	src
+src/spicy_docs/sources/grants_gov.py	Literal Grants.gov daily XML records using the maintained ZIP and XML readers.	src
+src/spicy_docs/sources/grants_gov_profile.py	One admitted Grants.gov daily export through the existing source-release file stream.	src
 src/spicy_docs/sources/lda.py	Senate Lobbying Disclosure Act filings from lda.gov, page by page with exact evidence.	src
 src/spicy_docs/sources/legislators.py	Community legislators crosswalk: bioguide, Senate LIS and FEC candidate ids.	src
 src/spicy_docs/sources/mirrulations.py	Reader connector for the Mirrulations S3 mirror of regulations.gov.	src
@@ -912,6 +915,7 @@ tests/test_govinfo_premis.py	Whole retained PREMIS XML and mutations preserve ra
 tests/test_govinfo_premis_fixity.py	Fixity comparison requires an exact URL, supported source layer and one digest.	test
 tests/test_govinfo_resolve_unmatched.py	The keyed diagnostic records evidence without turning missing evidence into absence.	test
 tests/test_govinfo_uslm.py	USLM requests and response checks prove native identity and keep publisher spellings.	test
+tests/test_grants_gov.py	Literal snapshot records, bounded source release replay and refusal before publication.	test
 tests/test_hearing_bill_links.py	The two hearing-to-bill link rules, over the records the measurement retained.	test
 tests/test_hearing_dates_repair.py	Native date conservation and bounded historical package grammar.	test
 tests/test_hearing_detail_and_report_selection.py	Two publisher-record reads a host used to restate: a hearing's meeting event id, and the Senate's expenditure report.	test
