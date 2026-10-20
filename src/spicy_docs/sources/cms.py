@@ -22,7 +22,7 @@ from spicy_docs.reading.paged_json import (
 
 CATALOG_URL = "https://data.cms.gov/data.json"
 API = "https://data.cms.gov/data-api/v1/dataset/"
-SERIES = ("Medicare Part D Spending by Drug", "Medicaid Spending by Drug")
+SERIES = ("Medicare Part D Spending by Drug", "Medicaid Spending by Drug", "Medicare Part B Spending by Drug")
 MAX_CATALOG_BYTES = 64 * 1024 * 1024
 MAX_PAGE_BYTES = 16 * 1024 * 1024
 MAX_BYTES = MAX_CATALOG_BYTES  # Largest original evidence member, including the shared catalog.
@@ -166,7 +166,12 @@ def read_control(raw, role, selection):
         ):
             raise CmsError("CMS dictionary fields are missing")
         names = [f["name"] for f in fields]
-        if len(names) != len(set(names)) or not {"Brnd_Name", "Gnrc_Name", "Tot_Mftr", "Mftr_Name"} <= set(names):
+        identity = (
+            {"HCPCS_Cd", "HCPCS_Desc", "Brnd_Name", "Gnrc_Name"}
+            if selection["series_title"] == "Medicare Part B Spending by Drug"
+            else {"Brnd_Name", "Gnrc_Name", "Tot_Mftr", "Mftr_Name"}
+        )
+        if len(names) != len(set(names)) or not identity <= set(names):
             raise CmsError("CMS dictionary identity fields differ")
     elif role == "stats":
         if not isinstance(value, dict) or any(

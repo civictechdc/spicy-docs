@@ -45,6 +45,19 @@ dictionary-field equality must not discard raw fields. Downstream applications
 must ground the fields they interpret, preserve suppression or unfamiliar
 markers, and keep manufacturer rows separate from `Overall` rows.
 
+Part B uses the same retained workflow with the explicit series
+`Medicare Part B Spending by Drug`. Its dictionary identity is
+`HCPCS_Cd`, `HCPCS_Desc`, `Brnd_Name` and `Gnrc_Name`; its main rows do not
+carry Part D/Medicaid manufacturer identity fields. The source acquisition
+policy is version 1.1. Raw schema 1.0 and the unfiltered count-matching walk
+remain unchanged. Current releases use the current declared policy; retained
+older release bytes and their original policy are not relabelled.
+
+The selected version's resources endpoint advertises a separate manufacturer
+and drug-use workbook. It is not part of the main API population. Preserve it
+separately when selected; do not join it in a way that repeats spending or
+interpret name markers as manufacturer allocations.
+
 A complete count-matching walk is an observed crawl, not proof that the
 publisher held membership constant during pagination. It establishes neither
 historical completeness nor a later refreshed population. Values, spending

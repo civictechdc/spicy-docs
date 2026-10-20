@@ -69,7 +69,7 @@ def publish(tmp_path, selection, controls, pages, *, scope=None):
     )
 
 
-@pytest.mark.parametrize("number", [0, 1], ids=["part-d", "medicaid"])
+@pytest.mark.parametrize("number", [0, 1, 2], ids=["part-d", "medicaid", "part-b"])
 def test_real_shapes_use_versioned_offset_walk_and_exact_release_replay(tmp_path, number):
     selection, controls, pages = fixture(number)
     sent = []
@@ -102,7 +102,11 @@ def test_real_shapes_use_versioned_offset_walk_and_exact_release_replay(tmp_path
         assert reader.read_evidence(original.sha256) == original.body
     # Actual dictionary gaps are retained, never used to discard source cells.
     names = {f["name"] for f in FIXTURES[number]["dictionary"]["data"]["fields"]}
-    assert set(by_ordinal[0]["record"]["raw"]) - names
+    if number < 2:
+        assert set(by_ordinal[0]["record"]["raw"]) - names
+    else:
+        assert by_ordinal[0]["record"]["raw"]["HCPCS_Cd"] == "90371"
+        assert "Mftr_Name" not in by_ordinal[0]["record"]["raw"]
 
 
 @pytest.mark.parametrize(
@@ -193,3 +197,14 @@ def test_requested_empty_and_changed_retained_bytes(tmp_path):
     with pytest.raises(MemberNotFoundError):
         publish(tmp_path / "changed", selection, controls, [changed], scope=scope)
     assert not (tmp_path / "changed/release").exists()
+
+
+@pytest.mark.parametrize("number,missing", [(0, "Mftr_Name"), (1, "Tot_Mftr"), (2, "HCPCS_Cd")])
+def test_program_specific_dictionary_identity_refuses(tmp_path, number, missing):
+    from spicy_docs.sources.cms import read_control
+
+    selection, controls, _ = fixture(number)
+    dictionary = json.loads(controls[1].body)
+    dictionary["data"]["fields"] = [field for field in dictionary["data"]["fields"] if field["name"] != missing]
+    with pytest.raises(CmsError, match="identity fields"):
+        read_control(json.dumps(dictionary).encode(), "dictionary", selection)
