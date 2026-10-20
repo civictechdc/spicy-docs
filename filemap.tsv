@@ -71,6 +71,7 @@ docs/sources/historical-regulations.md	Read retained regulatory history	doc
 docs/sources/inspectors-general-archive.md	Read archived inspector-general report metadata	doc
 docs/sources/legislators.md	Community legislators crosswalk	doc
 docs/sources/listings.md	Walk publisher list pages	doc
+docs/sources/ofac.md	OFAC enhanced sanctions snapshots	doc
 docs/sources/press-releases.md	Appropriations committee press releases	doc
 docs/sources/public-comments.md	Captured public comments	doc
 docs/sources/raw-readers.md	Raw readers and projections	doc
@@ -524,6 +525,8 @@ src/spicy_docs/sources/grants_gov_profile.py	One admitted Grants.gov daily expor
 src/spicy_docs/sources/lda.py	Senate Lobbying Disclosure Act filings from lda.gov, page by page with exact evidence.	src
 src/spicy_docs/sources/legislators.py	Community legislators crosswalk: bioguide, Senate LIS and FEC candidate ids.	src
 src/spicy_docs/sources/mirrulations.py	Reader connector for the Mirrulations S3 mirror of regulations.gov.	src
+src/spicy_docs/sources/ofac.py	Literal OFAC enhanced XML observations from one pinned official ZIP.	src
+src/spicy_docs/sources/ofac_profile.py	One pinned OFAC enhanced export through the maintained source-release stream.	src
 src/spicy_docs/sources/public_comments/__init__.py	Profile for exact captures of the community public-comment table.	src
 src/spicy_docs/sources/public_comments/native.py	Capture exact spicy-regs public comment partitions as source-native releases.	src
 src/spicy_docs/sources/public_comments/profile.py	Profile for exact captures of the community public-comment table.	src
@@ -953,6 +956,7 @@ tests/test_native_table_types.py	Native repeated values and exact money pass sou
 tests/test_native_vote_relationships.py	Native positive amendment/treaty blocks stay independent and publisher-spelled.	test
 tests/test_observation_census.py	Fixture coverage for the ``tools/analysis/observation_census.py`` receipt helper.	test
 tests/test_ocr_qualification.py	The qualification gate detects omissions, reordered text, wrong cells and incomplete reads.	test
+tests/test_ofac.py	Source fidelity, exact selected-list admission and ordinary signed-redirect transport.	test
 tests/test_optional_dependencies.py	Core operations and setup failures with optional imports unavailable.	test
 tests/test_paged_json.py	The shared paged-JSON reader: exact page capture, credential handling, traversal refusals and pooled walks.	test
 tests/test_pdf_family_rollup_tool.py	The PDF-family rollup's rules and the sidecar the report is written from.	test

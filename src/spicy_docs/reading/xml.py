@@ -80,6 +80,7 @@ def iter_xml_stream(
     error_type: type[ValueError],
     label: str,
     max_depth: int = 256,
+    namespace: Callable[[str, str], object] | None = None,
 ):
     """Feed bounded original chunks, yielding after each so callers can drain records.
 
@@ -102,6 +103,8 @@ def iter_xml_stream(
         label=label,
         max_depth=max_depth,
     )
+    if namespace is not None:
+        parser.StartNamespaceDeclHandler = lambda prefix, uri: namespace(prefix or "", uri or "")
     observed = 0
     try:
         while True:
