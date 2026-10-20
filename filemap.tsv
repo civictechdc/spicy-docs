@@ -37,6 +37,7 @@ docs/sources/census-acs.md	Retained ACS county observations	doc
 docs/sources/cfr-roster-index.md	Read CFR agency and subject metadata	doc
 docs/sources/cfr.md	Capture CFR and eCFR XML	doc
 docs/sources/cftc-comments.md	Capture CFTC comment-portal comments	doc
+docs/sources/cms-drug-spending.md	CMS drug spending releases	doc
 docs/sources/committee-rosters.md	Capture committee rosters and today's assignments	doc
 docs/sources/congress-bill-tree.md	Read a bill's sections and diff two versions	doc
 docs/sources/congress-bill-versions.md	Bill-version codes, format choice and bill PDFs	doc
@@ -406,6 +407,8 @@ src/spicy_docs/sources/cftc_comments/acquisition.py	Bounded capture of CFTC comm
 src/spicy_docs/sources/cftc_comments/attachments.py	Comment-letter PDFs from ``comments.cftc.gov/Handlers/PdfHandler.ashx``, one bounded capture at a time.	src
 src/spicy_docs/sources/cftc_comments/pages.py	CFTC comment-portal pages as comments.cftc.gov states them, read in one linear pass.	src
 src/spicy_docs/sources/cftc_comments/reader.py	The CFTC comments portal as a :class:`~spicy_docs.sources.base.Reader`.	src
+src/spicy_docs/sources/cms.py	Resolve CMS DCAT-US 3 releases and retain literal, bounded API pages.	src
+src/spicy_docs/sources/cms_profile.py	Original CMS catalog, dictionary, count and data pages in one admitted source release.	src
 src/spicy_docs/sources/congress/__init__.py	Congress.gov acquisition commands.	src
 src/spicy_docs/sources/congress/bill_acquisition.py	Capture one bill's status and explicitly selected XML text from GovInfo.	src
 src/spicy_docs/sources/congress/bill_pdf.py	Fetch one bill version's PDF as a GovInfo BILLS package body.	src
@@ -797,6 +800,7 @@ tests/test_citation_context_qualification.py	Retained historical context and exp
 tests/test_citation_grammar.py	The single citation grammar, and the two defects the port fixed.	test
 tests/test_citations.py	The citation rules and the two activity reports they are pinned on.	test
 tests/test_cli_list_pages.py	One command walks any registered list route: exact page blobs, receipt rows, and refusals that exit non-zero.	test
+tests/test_cms.py	Real CMS shapes exercise the ordinary capture, publication and replay boundary.	test
 tests/test_comment_attachments.py	Every attachment a comment's record lists reaches attachments_json, a restricted one with no file included.	test
 tests/test_comment_attributes.py	comment_attributes: document_attributes' rules applied to comments, less the owner's email, phone and fax ruling.	test
 tests/test_comment_reference_projection.py	Native parent-document evidence stays distinct from docket and object IDs.	test

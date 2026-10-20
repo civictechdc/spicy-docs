@@ -6,6 +6,7 @@ live transport as a side effect of obtaining its profile.
 """
 
 from spicy_docs.sources.census_acs_profile import ACS5_COUNTY_PROFILE
+from spicy_docs.sources.cms_profile import CMS_PROFILE
 from spicy_docs.sources.fec.audit_profile import FEC_AUDIT_QUERY_PROFILE
 from spicy_docs.sources.fec.bulk_profile import FEC_BULK_FILES_PROFILE
 from spicy_docs.sources.fec.candidate_profile import FEC_CANDIDATE_QUERY_PROFILE
@@ -30,6 +31,7 @@ from spicy_docs.sources.treasury_fiscal_profile import TREASURY_FISCAL_PROFILE
 
 __all__ = [
     "ACS5_COUNTY_PROFILE",
+    "CMS_PROFILE",
     "FEC_AUDIT_QUERY_PROFILE",
     "FEC_BULK_FILES_PROFILE",
     "FEC_CANDIDATE_QUERY_PROFILE",
