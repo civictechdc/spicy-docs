@@ -9,13 +9,14 @@ import pytest
 
 from spicy_docs.sources.federal_register.native import (
     FederalRegisterSourceError,
+    FederalRegisterWindow,
     federal_register_documents_url,
     federal_register_request_window,
 )
 
 QUERY_SCOPE = {"publishedFrom": "2026-08-25", "publishedThrough": "2026-08-25"}
-EXPECTED_WINDOW = (date(2026, 8, 25), date(2026, 8, 25))
-# Independent exact bytes preserve all 28 current fields, their order and encoding.
+EXPECTED_WINDOW = FederalRegisterWindow(date(2026, 8, 25), date(2026, 8, 25))
+# Independent exact bytes preserve the current fields, their order and encoding.
 CURRENT_REQUEST = (
     "https://www.federalregister.gov/api/v1/documents.json?per_page=1000&order=newest"
     "&conditions%5Bpublication_date%5D%5Bgte%5D=2026-08-25"
@@ -23,10 +24,11 @@ CURRENT_REQUEST = (
     "&fields%5B%5D=abstract&fields%5B%5D=action&fields%5B%5D=agencies&fields%5B%5D=agency_names"
     "&fields%5B%5D=body_html_url&fields%5B%5D=cfr_references&fields%5B%5D=comments_close_on"
     "&fields%5B%5D=correction_of&fields%5B%5D=corrections"
-    "&fields%5B%5D=docket_ids&fields%5B%5D=document_number&fields%5B%5D=effective_on"
-    "&fields%5B%5D=end_page&fields%5B%5D=executive_order_number&fields%5B%5D=full_text_xml_url"
+    "&fields%5B%5D=disposition_notes&fields%5B%5D=docket_ids&fields%5B%5D=document_number&fields%5B%5D=effective_on"
+    "&fields%5B%5D=end_page&fields%5B%5D=executive_order_notes&fields%5B%5D=executive_order_number"
+    "&fields%5B%5D=full_text_xml_url"
     "&fields%5B%5D=html_url"
-    "&fields%5B%5D=pdf_url&fields%5B%5D=publication_date&fields%5B%5D=regulation_id_numbers"
+    "&fields%5B%5D=pdf_url&fields%5B%5D=president&fields%5B%5D=publication_date&fields%5B%5D=regulation_id_numbers"
     "&fields%5B%5D=regulations_dot_gov_info&fields%5B%5D=significant"
     "&fields%5B%5D=signing_date&fields%5B%5D=start_page&fields%5B%5D=subtype"
     "&fields%5B%5D=title&fields%5B%5D=topics&fields%5B%5D=type&fields%5B%5D=volume"

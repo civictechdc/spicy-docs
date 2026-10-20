@@ -2,8 +2,7 @@
 
 Exact complete responses from the keyless Federal Register API, captured
 2026-10-03 with a plain client. Each request asks for exactly the 28 fields the
-reader requests (`native.DOCUMENT_FIELDS`, sorted), so every record is shaped as
-the reader receives it.
+reader requested under schema 1.2, sorted. Those original bytes remain unchanged.
 
 | File | Request under `https://www.federalregister.gov/api/v1` | Captured (UTC) | Bytes | SHA-256 |
 | --- | --- | --- | ---: | --- |
@@ -33,3 +32,21 @@ The API's own field list is the retained OpenAPI document
 only its agency and topic lists had changed). The HTML page
 `/developers/documentation/api/v1` answered a plain client with a redirect to an
 access challenge (`unblock.federalregister.gov`), which was not worked around.
+
+## Executive-order observations, 2026-10-20
+
+Exact original keyless API responses retained by bounded GET, without following
+the returned page cursor. Full commands, URLs, response headers and timestamps
+are retained under
+`corpora/supply-2026-09-02/receipts/executive-orders-source-20261020/`.
+
+| File | Request and observation | SHA-256 |
+| --- | --- | --- |
+| `fr-eo-history-2026-10-20.json` | `/documents/2017-02281,2021-01924,2025-01901.json`; identity, dates, type/subtype, EO number, president and both notes selected; 5786 bytes at 11:24:00Z | `8194cb920755dda41dfe3212420b2cae9c66f51435f8fed09742b46f8f0c3a84` |
+| `fr-eo-empty-2026-10-20.json` | Publication day 2025-01-01, `PRESDOCU` + `executive_order`, current fields; count zero with other inventory fields omitted; 159 bytes at 11:32:57Z | `a919bdbcb88df41a2262d0cdaad60b206458c0100fafe69cbb150cb271af07c1` |
+| `fr-eo-cursor-2026-10-20.json` | Publication year 2025, same filters/fields, `per_page=1`; publisher returned a bounded first page and declared count 239; 34016 bytes at 11:32:57Z | `cbde8a6d62bdedbb6bdbb63fdb3f4ee23a2999612d513a18371134572b8985bc` |
+
+EO 14003's source text includes `EO EO 13836` and CRLF before `Revoked by`.
+EO 14148's history includes a later 2026 notice. Preserve these literal
+observations; do not infer current legal effect. The first-page count is not a
+complete year acquisition or a stable-crawl claim.

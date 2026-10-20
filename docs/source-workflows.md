@@ -45,7 +45,7 @@ network or credentials and leaves inspectable output.
 
 | Source | Input | Captured result and coverage limit |
 | --- | --- | --- |
-| [Federal Register](sources/federal-register.md) | Inclusive publication dates | Exact API responses, metadata, and body links. Two consecutive crawls agree within the requested dates; no frozen publisher-wide version is established. |
+| [Federal Register](sources/federal-register.md) | Inclusive publication dates, optionally executive orders only | Exact API responses, literal presidential attribution/history, and body links. Two consecutive crawls agree within the selected scope; no frozen publisher-wide version is established. |
 | [Mirrulations](sources/regulations-gov.md) | Agencies, collection, dates | Exact JSON objects and selected documents, dockets, or comments. Date selection follows live listing acquisition; objects are pinned individually. |
 | [Community comments](sources/public-comments.md) | Agencies | Exact Parquet parts and rows. Discovery stops at the first missing numbered part; later parts are unrequested. |
 | [FEC](sources/fec.md) | Explicit API filters, bulk prefixes, sitemaps or selected originals | Metadata and retained responses; linked bodies are acquired separately. Committee, processed-filing, candidate, legal-search and audit profiles can seal one pinned observed query. The bulk profile seals selected original files and ZIP member inventories; the row profile seals selected positional streams. Raw-reader output and other families do not automatically become releases. |

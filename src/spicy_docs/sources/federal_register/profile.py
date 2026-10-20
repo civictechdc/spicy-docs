@@ -4,17 +4,17 @@ from __future__ import annotations
 
 from collections.abc import Mapping
 from datetime import date
-from typing import Any, Final, cast
+from typing import Any, Final
 
 from spicy_docs.releases.profile import SourceNativeProfile
 from spicy_docs.sources.federal_register import native as federal_register
 
 FEDERAL_REGISTER_ACQUISITION_POLICY_ID: Final = "urn:spicy-regs:acquisition:federal-register-paginated"
-# Policy 1.3 added the publisher's XML locator and pinned fields and renditions; 1.4 (2026-10-03) requests five more
-# fields, so the policy's ``documentFields`` and the request URL change. Admission and replay require this policy;
-# see docs/sources/federal-register.md.
-FEDERAL_REGISTER_ACQUISITION_POLICY_VERSION: Final = "1.4"
-FEDERAL_REGISTER_SOURCE_SCHEMA_KEY: Final = "schemas/federal-register-document-1.2.schema.json"
+# Policy 1.5 adds presidential attribution/history fields and an explicit EO
+# predicate. Admission and replay require this policy; old bytes retain their
+# original declaration and reader. See docs/sources/federal-register.md.
+FEDERAL_REGISTER_ACQUISITION_POLICY_VERSION: Final = "1.5"
+FEDERAL_REGISTER_SOURCE_SCHEMA_KEY: Final = "schemas/federal-register-document-1.3.schema.json"
 
 
 def _federal_register_record_scope(
@@ -24,17 +24,17 @@ def _federal_register_record_scope(
     page_window: object | None,
 ) -> None:
     """Refuse a record whose publication date falls outside the validated page window."""
-    del query_scope
-    if (
-        not isinstance(page_window, tuple)
-        or len(page_window) != 2
-        or not all(isinstance(value, date) for value in page_window)
-    ):
+    if not isinstance(page_window, federal_register.FederalRegisterWindow):
         raise federal_register.FederalRegisterSourceError("Federal Register page lacks a validated date window")
-    typed_window = cast(tuple[date, date], page_window)
+    if page_window.presidential_document_type != query_scope.get("presidentialDocumentType"):
+        raise federal_register.FederalRegisterSourceError("Federal Register window differs from selected scope")
     record_date = date.fromisoformat(str(record["publication_date"]))
-    if not typed_window[0] <= record_date <= typed_window[1]:
+    if not page_window.published_from <= record_date <= page_window.published_through:
         raise federal_register.FederalRegisterSourceError("Federal Register result falls outside its date window")
+    if page_window.presidential_document_type is not None and (
+        record.get("type") != "Presidential Document" or record.get("subtype") != "Executive Order"
+    ):
+        raise federal_register.FederalRegisterSourceError("Federal Register result is not an executive order")
 
 
 FEDERAL_REGISTER_PROFILE: Final = SourceNativeProfile(

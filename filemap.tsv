@@ -469,6 +469,7 @@ src/spicy_docs/sources/fec/retained.py	Bounded retained JSON pages shared by FEC
 src/spicy_docs/sources/fec/row_profile.py	Bounded positional rows from one pinned FEC original or selected ZIP member.	src
 src/spicy_docs/sources/federal_register/__init__.py	Federal Register acquisition policy and profile; imports no live transport.	src
 src/spicy_docs/sources/federal_register/body_acquisition.py	Acquire Federal Register XML first, with bounded GovInfo HTML fallback.	src
+src/spicy_docs/sources/federal_register/body_captures.py	Durable per-document body results using the maintained acquisition and blob owners.	src
 src/spicy_docs/sources/federal_register/body_sources.py	Derive Federal Register body locators and validate response identity offline.	src
 src/spicy_docs/sources/federal_register/body_text.py	Identify the publisher's text rendition, which may have an HTML pre wrapper.	src
 src/spicy_docs/sources/federal_register/body_xml.py	Validate a publisher XML document without rewriting its bytes.	src
@@ -866,10 +867,12 @@ tests/test_fec_postgres.py	Native PostgreSQL COPY fidelity, deterministic decode
 tests/test_fec_release.py	A retained census releases only replayable, explicitly pinned observations.	test
 tests/test_fec_retained_numbers.py	FEC identifiers retain exact digits across the artifact JSON number boundary.	test
 tests/test_fec_row_release.py	Whole-stream replay, exact positional values, bounded pages and stream lifetime.	test
+tests/test_federal_register_body_captures.py	Per-record retained bodies: actual acquisition, offline replay, and explicit retry.	test
 tests/test_federal_register_body_example.py	The offline example keeps exact XML and every response used for fallback.	test
 tests/test_federal_register_body_sources.py	Source-specific Federal Register body locator and identity rules.	test
 tests/test_federal_register_body_text.py	Publisher text keeps exact bytes and uses the same bounded capture as XML.	test
 tests/test_federal_register_body_xml.py	Authored XML fixtures isolate body identity checks from live availability.	test
+tests/test_federal_register_executive_orders.py	Literal EO history and scoped acquisition through the ordinary FR publisher.	test
 tests/test_federal_register_fields.py	The Register's regulations.gov link, action line, correction links and significance, read from real API records.	test
 tests/test_federal_register_public_table.py	Current Federal Register identity survives native-to-public publication.	test
 tests/test_federal_register_reference_data.py	Source rows remain literal while receivers decide whether to accept them.	test

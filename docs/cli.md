@@ -46,6 +46,12 @@ Dates use `YYYY-MM-DD`. Agencies are sorted/deduplicated; duplicate GAO IDs are
 refused. GAO requires environment variable `ZYTE_TOKEN` and preserves literal
 topics for named products. See [source scope and supply rules](source-workflows.md#know-what-each-source-supplies).
 
+For Federal Register executive orders, add
+`--presidential-document-type executive_order` to `publish`. The dates still
+select publication dates; the official type/subtype filters carry through the
+same bounded window traversal and offline replay. Other sources refuse this
+flag. Omit it for the existing all-types date window.
+
 Federal Register and public-table HTTP retry transient errors, 429s, and server
 failures with bounded jittered delays; most other 4xx abort. Mirrulations uses
 its own retry/enumeration rules. Credential refusals stop the run. Follow
