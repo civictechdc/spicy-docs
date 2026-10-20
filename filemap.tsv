@@ -191,6 +191,7 @@ docs/sources/sec-comments.md	Capture SEC rulemaking comments	doc
 docs/sources/senate-secretary-report.md	Report of the Secretary of the Senate	doc
 docs/sources/source-catalog.md	Replay publisher catalog metadata	doc
 docs/sources/supreme-court.md	Capture Supreme Court slip opinions	doc
+docs/sources/treasury-fiscal.md	Treasury Fiscal Data	doc
 docs/sources/unified-agenda.md	Capture a Unified Agenda edition	doc
 docs/sources/usaspending-monthly-files.md	USAspending current monthly archive inventory	doc
 docs/sources/uscode-classification.md	Capture the OLRC classification tables	doc
@@ -675,6 +676,8 @@ src/spicy_docs/sources/sec_comments/reader.py	SEC rule pages discover listings, 
 src/spicy_docs/sources/source_catalog.py	Replay bounded publisher metadata as facts, without selecting data or routes.	src
 src/spicy_docs/sources/source_domains.py	Compare published column values with pinned publisher documentation.	src
 src/spicy_docs/sources/supreme_court.py	Supreme Court slip opinions: one term index, then the exact PDFs that index names.	src
+src/spicy_docs/sources/treasury_fiscal.py	Literal Treasury debt and MTS pages through the maintained bounded JSON reader.	src
+src/spicy_docs/sources/treasury_fiscal_profile.py	Publish exact Treasury JSON captures with the existing source-release stream reader.	src
 src/spicy_docs/sources/unified_agenda/__init__.py	Unified Agenda editions from reginfo.gov: one XML file per semiannual edition, identity proved per record.	src
 src/spicy_docs/sources/unified_agenda/projection.py	One field-path projection of a Unified Agenda edition: citations, timetable and continued authorities.	src
 src/spicy_docs/sources/unified_agenda/records.py	Bounded source metadata from retained Unified Agenda XML editions.	src
@@ -1120,6 +1123,7 @@ tests/test_supreme_court.py	A Supreme Court term index is one render that must s
 tests/test_table_contracts.py	Four loops over every registered contract, and the shaped rows they run against.	test
 tests/test_table_json.py	The shared JSON spelling refuses values JSON cannot represent.	test
 tests/test_transport_resume.py	Continuity, interruption and native-reader replay regressions.	test
+tests/test_treasury_fiscal.py	Treasury literals, selection and complete page evidence survive ordinary publication.	test
 tests/test_unified_agenda.py	Unified Agenda editions prove themselves from every record, not from their file name.	test
 tests/test_unified_agenda_projection.py	The one Unified Agenda field-path projection: RefSpec's rules, on publisher excerpts.	test
 tests/test_unified_agenda_records.py	Literal Unified Agenda fields remain separate from receiver interpretation.	test

@@ -26,6 +26,7 @@ from spicy_docs.sources.regulations_gov.profile import (
     REGULATIONS_GOV_DOCKET_PROFILE,
     REGULATIONS_GOV_DOCUMENT_PROFILE,
 )
+from spicy_docs.sources.treasury_fiscal_profile import TREASURY_FISCAL_PROFILE
 
 __all__ = [
     "ACS5_COUNTY_PROFILE",
@@ -45,4 +46,5 @@ __all__ = [
     "REGULATIONS_GOV_DOCKET_PROFILE",
     "REGULATIONS_GOV_DOCUMENT_PROFILE",
     "SPICY_REGS_PUBLIC_COMMENT_PROFILE",
+    "TREASURY_FISCAL_PROFILE",
 ]
