@@ -95,11 +95,14 @@ of the same pair refuse publication. Policy `1.1` introduced that identity;
 policy `1.2` added the limits of stable observed crawls without changing fields.
 
 Policy `1.3` added publisher-stated `full_text_xml_url`, a `body-xml`
-rendition and explicit field/rendition rules, with source schema `1.1`. Current
+rendition and explicit field/rendition rules, with source schema `1.1`. Then
 policy `1.4` (2026-10-03) requests five more fields, `action`, `correction_of`,
 `corrections`, `regulations_dot_gov_info` and `significant`, with source schema
-`1.2`; the generic release schema remains `2.0`. Requests and replay require all
-28 selected fields and the exact canonical URL. Source record identity is
+`1.2`. Current policy `1.5` / source schema `1.3` adds the Register's literal
+president and history notes, and an optional executive-order predicate. The
+request-window context carries both dates and predicate so empty windows cannot
+lose scope. The generic release schema remains `2.0`. Requests and replay require
+the selected fields and exact canonical initial URL. Source record identity is
 unchanged; the public table gains columns ([below](#round-6-register-fields)).
 Every other field the API documents is excluded by name with its reason
 (`native.EXCLUDED_DOCUMENT_FIELDS`).

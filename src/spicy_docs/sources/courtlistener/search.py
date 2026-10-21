@@ -2,9 +2,10 @@
 
 The public ``/search/`` endpoint answers ``count``, ``next`` and ``results`` with an opaque cursor,
 and cursor pagination requires ``dateFiled`` ordering; ``type=r`` lists RECAP dockets (with a
-``document_count`` beside ``count``) and ``type=o`` lists opinion clusters. Keyless requests are
-served at a lower rate limit and a token travels as ``Authorization: Token <token>``, while the bulk
-exports remain the route for whole-collection work.
+``document_count`` beside ``count``) and ``type=o`` lists indexed opinion clusters. Live requests
+require ``Authorization: Token <token>``; verified retained replay and public bulk reads do not.
+Opinion status selection is explicit when requested; an omitted selection retains the publisher's
+published-only default, including for historical replay. Search never establishes bulk coverage.
 
 Docket counts (``type=r`` and ``type=d``) above 2,000 may be cardinality
 estimates; their explicit terminal cursor establishes traversal completion.
@@ -15,13 +16,13 @@ from __future__ import annotations
 
 import math
 import re
-from collections.abc import Callable, Iterator, Mapping
+from collections.abc import Callable, Iterator, Mapping, Sequence
 from contextlib import nullcontext
 from dataclasses import dataclass
 from datetime import date as Date
 from datetime import datetime
 from typing import TYPE_CHECKING, Any, Literal
-from urllib.parse import urlencode
+from urllib.parse import parse_qsl, urlencode, urlsplit
 
 from spicy_docs.reading.paged_json import (
     DEFAULT_MAX_PAGES,
@@ -41,7 +42,32 @@ API = "https://www.courtlistener.com/api/rest/v4"
 RESULTS_KEY = "results"
 type SearchKind = Literal["r", "o"]
 type SearchOrder = Literal["dateFiled asc", "dateFiled desc"]
-COURTLISTENER = JsonPageFamily(
+# Publisher-defined Search statuses, not the REST API's abbreviated field values.
+OPINION_STATUSES = ("Published", "Unpublished", "Errata", "Separate", "In-chambers", "Relating-to", "Unknown")
+
+
+class _SearchFamily(JsonPageFamily):
+    def check_url(self, url: str) -> str:
+        normalized = super().check_url(url)
+        parts = urlsplit(normalized)
+        try:
+            port = parts.port
+        except ValueError as error:
+            raise PagedJsonSourceError("CourtListener search URL has an invalid port") from error
+        if (
+            port not in (None, 443)
+            or parts.username is not None
+            or parts.password is not None
+            or parts.path != "/api/rest/v4/search/"
+        ):
+            raise PagedJsonSourceError("CourtListener search must stay on its HTTPS origin and Search route")
+        names = [name for name, _ in parse_qsl(parts.query, keep_blank_values=True)]
+        if len(names) != len(set(names)):
+            raise PagedJsonSourceError("CourtListener search repeats a query parameter")
+        return normalized
+
+
+COURTLISTENER = _SearchFamily(
     name="courtlistener",
     label="CourtListener",
     host="www.courtlistener.com",
@@ -49,7 +75,7 @@ COURTLISTENER = JsonPageFamily(
     count_path=("count",),
     credential_header="Authorization",
     credential_format="Token {key}",
-    requires_credential=False,
+    requires_credential=False,  # Verified replay is public; the transport guards every live dispatch.
 )
 _COURT = re.compile(r"[a-z0-9]{1,32}")
 
@@ -99,6 +125,7 @@ def search_url(
     court: str | None = None,
     nature_of_suit: str | None = None,
     q: str | None = None,
+    opinion_statuses: Sequence[str] | None = None,
 ) -> str:
     """Build one canonical search URL, refusing a bad kind, non-``dateFiled`` ordering, an invalid
     court identifier and query values over 512 characters.
@@ -121,7 +148,43 @@ def search_url(
             if not isinstance(value, str) or not value.strip() or len(value) > 512:
                 raise PagedJsonSourceError(f"{name} must be a nonempty string of at most 512 characters")
             query.append((name, value))
+    if opinion_statuses is not None:
+        if (
+            kind != "o"
+            or isinstance(opinion_statuses, str)
+            or not opinion_statuses
+            or any(status not in OPINION_STATUSES for status in opinion_statuses)
+            or len(set(opinion_statuses)) != len(opinion_statuses)
+        ):
+            raise PagedJsonSourceError("opinion_statuses must select distinct supported opinion statuses")
+        query.extend(("stat_" + status, "on") for status in OPINION_STATUSES if status in opinion_statuses)
     return f"{API}/search/?{urlencode(query)}"
+
+
+def _authenticated_transport(transport: httpx.BaseTransport | None, api_key: str | None) -> httpx.BaseTransport:
+    """Keep verified replay local; require a token before any delegated live attempt."""
+    import httpx
+
+    class AuthenticatedTransport(httpx.BaseTransport):
+        def __init__(self):
+            self.delegate = transport
+
+        def replay_response(self, request):
+            replay = getattr(self.delegate, "replay_response", None)
+            return replay(request) if replay is not None else None
+
+        def handle_request(self, request):
+            if not api_key:
+                raise PagedJsonSourceError("CourtListener live API acquisition requires an API token")
+            if self.delegate is None:
+                self.delegate = httpx.HTTPTransport(trust_env=False)
+            return self.delegate.handle_request(request)
+
+        def close(self):
+            if self.delegate is not None:
+                self.delegate.close()
+
+    return AuthenticatedTransport()
 
 
 class CourtListenerSearchReader(PagedJsonReader):
@@ -139,7 +202,13 @@ class CourtListenerSearchReader(PagedJsonReader):
         if traversal_budget is not None and not isinstance(traversal_budget, CourtListenerTraversalBudget):
             raise TypeError("traversal_budget must be a CourtListenerTraversalBudget")
         self.traversal_budget = traversal_budget
-        super().__init__(family=COURTLISTENER, budget=budget, api_key=api_key, transport=transport, clock=clock)
+        super().__init__(
+            family=COURTLISTENER,
+            budget=budget,
+            api_key=api_key,
+            transport=_authenticated_transport(transport, api_key),
+            clock=clock,
+        )
 
     def _count_is_exact(self, url: str, declared_count: int | None) -> bool:
         return is_exact_count(query_value(url, "type"), declared_count)
@@ -149,7 +218,19 @@ class CourtListenerSearchReader(PagedJsonReader):
     ) -> tuple[str | None, Mapping[str, Any] | None]:
         if "next" not in value:
             raise PagedJsonSourceError("CourtListener search omitted its next cursor")
-        return super()._continuation(value, url=url, body=body, rows=rows)
+        next_url, next_body = super()._continuation(value, url=url, body=body, rows=rows)
+        if next_url is not None:
+
+            def selection(locator):
+                return {
+                    name: value
+                    for name, value in parse_qsl(urlsplit(locator).query, keep_blank_values=True)
+                    if name != "cursor"
+                }
+
+            if selection(next_url) != selection(url):
+                raise PagedJsonSourceError("CourtListener continuation changed its search selection")
+        return next_url, next_body
 
     def search(self, url: str, *, max_pages: int = DEFAULT_MAX_PAGES) -> Iterator[JsonPage]:
         """Yield exact page captures; only normal exhaustion establishes a complete walk.

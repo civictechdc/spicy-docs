@@ -41,6 +41,9 @@ FEDERAL_REGISTER_COLUMNS: tuple[str, ...] = (
     "correction_of",
     "corrections_json",
     "significant",
+    "president_json",
+    "disposition_notes",
+    "executive_order_notes",
 )
 
 
@@ -104,6 +107,11 @@ def project_federal_register_document(document: Mapping[str, Any]) -> dict[str, 
         "correction_of": _text(document.get("correction_of")),
         "corrections_json": _stated_json(document, "corrections", []),
         "significant": None if significant is None else str(significant).lower(),
+        # Keep absent, JSON null and an empty object distinct in this new JSON
+        # column. Notes remain literal prose, never a derived legal status.
+        "president_json": json.dumps(document["president"]) if "president" in document else None,
+        "disposition_notes": _text(document.get("disposition_notes")),
+        "executive_order_notes": _text(document.get("executive_order_notes")),
     }
 
 
@@ -206,6 +214,15 @@ FEDERAL_REGISTER = table_contract(
             "or `false`; NULL where the API states neither, which is common, so NULL does not mean `false`."
         ),
         "rin": "The host's derived first RIN of `regulation_id_numbers_json`; NULL when it states none.",
+        "president_json": (
+            "The Register's literal presidential attribution object, with identifier and name; no signer "
+            "inference. NULL means unrequested/missing; JSON null and an empty object remain distinct."
+        ),
+        "disposition_notes": "Literal Register disposition prose; NULL if missing/null, empty text if stated empty.",
+        "executive_order_notes": (
+            "Literal Register executive-order history prose, including spelling and line breaks; "
+            "not an independently established current legal effect."
+        ),
     },
 )
 

@@ -136,6 +136,9 @@ class SourceRegistration:
     def query_scope(self, args: argparse.Namespace) -> dict[str, Any]:
         """Build the canonical query scope from parsed CLI flags, refusing flags this source does not accept."""
 
+        presidential_type = args.presidential_document_type
+        if presidential_type is not None and args.source != "federal-register":
+            raise SourceNativeReleaseError("--presidential-document-type is only valid for Federal Register")
         if self.date_fields and (args.since is None or args.until is None):
             raise SourceNativeReleaseError(f"--since and --until are required for {args.source}")
         if not self.date_fields and (args.since is not None or args.until is not None):
@@ -166,6 +169,8 @@ class SourceRegistration:
             scope.update({first: args.since.isoformat(), last: args.until.isoformat()})
         else:
             scope["table"] = COMMENT_TABLE
+        if presidential_type is not None:
+            scope["presidentialDocumentType"] = presidential_type
         return scope
 
 

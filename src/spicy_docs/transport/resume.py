@@ -488,6 +488,8 @@ class TraversalCheckpoint:
         Start the reader at ``first_url`` with its original whole-walk budget
         and native identity checks. POST needs request-body pins and is not
         supported. The caller owns the live transport lifecycle.
+        The bounded capture client uses ``replay_response`` to consume local
+        attempts without network pacing; live continuation keeps ordinary pacing.
         """
         import httpx
 
@@ -508,7 +510,8 @@ class TraversalCheckpoint:
             def __init__(self):
                 self.index = 0
 
-            def handle_request(self, request):
+            def replay_response(self, request):
+                """Return only verified local bytes; None leaves live dispatch to the client."""
                 if request.method != "GET":
                     raise ResumeError("retained-prefix replay supports GET only")
                 if self.index < len(pages):
@@ -520,7 +523,11 @@ class TraversalCheckpoint:
                         raise ResumeError("retained page bytes changed before replay")
                     self.index += 1
                     return httpx.Response(
-                        200, headers={"Content-Type": "application/json"}, stream=FileStream(path), request=request
+                        200,
+                        headers={"Content-Type": "application/json"},
+                        stream=FileStream(path),
+                        request=request,
+                        extensions={"spicy_docs_retained_observed_at": page["observed_at"]},
                     )
                 if (
                     self.index == len(pages)
@@ -528,6 +535,12 @@ class TraversalCheckpoint:
                     and (checkpoint.state["complete"] or str(request.url) != checkpoint.state["next_url"])
                 ):
                     raise ResumeError("live request differs from checkpoint continuation")
+                return None
+
+            def handle_request(self, request):
+                retained = self.replay_response(request)
+                if retained is not None:
+                    return retained
                 self.index += 1
                 return live.handle_request(request)
 
@@ -618,10 +631,18 @@ class RetainedGetTraversal:
         byte_bound = self.max_page_bytes
 
         class ObservedTransport(httpx.BaseTransport):
+            def replay_response(self, request):
+                last_attempt.clear()
+                response = transport.replay_response(request)
+                return None if response is None else self._observe(request, response)
+
             def handle_request(self, request):
                 last_attempt.clear()
+                return self._observe(request, transport.handle_request(request))
+
+            def _observe(self, request, response):
+                last_attempt.clear()
                 last_attempt.update(url=str(request.url), body=bytearray(), complete=False)
-                response = transport.handle_request(request)
                 last_attempt["media_type"] = response.headers.get("Content-Type", "application/octet-stream")
                 original = response.stream
 

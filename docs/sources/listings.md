@@ -18,7 +18,7 @@ zero never establishes absence.
 | GAO Month in Review and Annual Index | A year (2008 on answers; 2000, 1998 and 1996 answer 404) or a month; every page of it | Teasers: products once each with their topic headings, B-numbered decisions kept apart | Zyte token (`ZYTE_TOKEN`) |
 | GAO Congressional Review Act Reports on Major Rules | None: every page of the one listing | Teasers: each product page once, classed by its number; one row with the Month in Review | Zyte token (`ZYTE_TOKEN`) |
 | LDA lobbying filings | Optional filing year and posted-date window, ordered by `dt_posted` | `results` | optional LDA token |
-| CourtListener search | `type=r` dockets or `type=o` opinion clusters; optional filed window, court, nature of suit, query | `results` | optional CourtListener token |
+| CourtListener search | `type=r` dockets or `type=o` indexed opinion clusters; optional filed window, court, nature of suit, query, opinion statuses | `results` | token required for live requests; verified replay needs none |
 | SAM.gov entities | Optional registration status and registration-date window narrow enough for 10,000 records | `entityData` | SAM.gov-issued key |
 | USAspending recipients | POST body: limit, page, sort, order, award type, optional keyword | `results` | none |
 | FCC ECFS proceedings and filings | Explicit date window, both dates included, limit, offset | `proceeding` / `filing` | api.data.gov key |
@@ -850,6 +850,30 @@ diagnostics. Retain each yielded capture as it arrives so a later refusal does
 not discard successful evidence. This allocation does not estimate remaining
 publisher quota; the per-page limits still apply.
 
+Live CourtListener API dispatch requires `api_key`, sent as `Authorization: Token`.
+Verified replay needs no key, but a replay miss refuses before live dispatch when
+the key is absent. Continuations must keep the HTTPS origin, Search route, and
+all selection parameters; only the opaque cursor may change.
+
+For opinion searches, `opinion_statuses=OPINION_STATUSES` explicitly includes all
+[publisher-defined statuses](https://wiki.free.law/c/courtlistener/help/api/rest/v4/search#special-notes).
+Omitting this argument preserves the published-only default, including historical
+query replay. Search completion covers indexed results: it can omit unindexed
+RECAP clusters. Bulk remains the collection baseline and later exports carry
+historical corrections. Neither search exhaustion nor a maximum ID proves that
+every citation endpoint is present. General REST `fields`/`omit` parameters do
+not apply to Search.
+
+`TraversalCheckpoint.replay_transport` serves its verified retained GET prefix
+before network pacing. Replayed pages retain their original observation times,
+still consume the same request allocation and pass the normal byte and native
+page checks. Only actual network attempts advance the pacing clock or spend
+pacing waits; live retries and `Retry-After` keep the same allocation. A changed
+capture or cursor refuses without a live fallback. `RetainedGetTraversal` uses
+the same lookup through its evidence wrapper. Injected wrappers must forward
+`replay_response(request)` to preserve this behavior; that lookup may return only
+a verified local response or `None`, never contact the publisher.
+
 ## Read the result correctly
 
 - Congress.gov `pagination.count` is the total for the query; walking a
@@ -864,8 +888,8 @@ publisher quota; the per-page limits still apply.
   `GovInfoDiscoveryReader.packages`/`granules` refuse a page without one and a
   `packageId`/`granuleId` that is missing, padded or already served in the
   walk; `spicy-docs-list` walks the raw route without those two checks.
-- LDA and CourtListener serve keyless requests at lower rate limits; a
-  token raises them. CourtListener's cursor pagination requires `dateFiled`
+- LDA permits keyless requests at lower rate limits. CourtListener live acquisition
+  requires a token. Its cursor pagination requires `dateFiled`
   ordering, and `type=r` pages also state a `document_count`. Docket searches
   (`type=r` and `type=d`) report [cardinality estimates](https://wiki.free.law/c/courtlistener/help/api/rest/v4/search#result-counts),
   which the publisher describes as having an error of ±6% above 2,000 results.

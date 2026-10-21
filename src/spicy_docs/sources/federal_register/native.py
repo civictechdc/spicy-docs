@@ -32,10 +32,10 @@ MAX_PAGES_PER_TRAVERSAL: Final = 10_000
 FEDERAL_REGISTER_DOCUMENTS_URL: Final = f"{SOURCE_SYSTEM_ID}/documents.json"
 SCOPE_ID: Final = "federal-register-documents"
 SCHEMA_NAME: Final = "federal-register-document"
-#: 1.2 (2026-10-03): the request adds ``action``, ``correction_of``, ``corrections``, ``regulations_dot_gov_info`` and
-#: ``significant`` (:data:`DOCUMENT_FIELDS`), so the records a release seals carry five fields 1.1 never admitted.
-SCHEMA_VERSION: Final = "1.2"
-SCHEMA_PATH: Final = "sources/federal-register-document-1.2.schema.json"
+#: 1.3 adds literal presidential attribution and history notes. Old captures keep
+#: their declared schema; the current reader does not relabel or admit them.
+SCHEMA_VERSION: Final = "1.3"
+SCHEMA_PATH: Final = "sources/federal-register-document-1.3.schema.json"
 
 API_RESPONSE_FIELDS: Final = frozenset(
     {
@@ -58,14 +58,17 @@ DOCUMENT_FIELDS: Final = frozenset(
         "comments_close_on",
         "correction_of",
         "corrections",
+        "disposition_notes",
         "docket_ids",
         "document_number",
         "effective_on",
         "end_page",
         "executive_order_number",
+        "executive_order_notes",
         "full_text_xml_url",
         "html_url",
         "pdf_url",
+        "president",
         "publication_date",
         "regulation_id_numbers",
         "regulations_dot_gov_info",
@@ -89,14 +92,12 @@ EXCLUDED_DOCUMENT_FIELDS: Final = MappingProxyType(
         "citation": "`volume` FR `start_page`, built from two requested fields.",
         "comment_url": "A link to regulations.gov's comment form; `regulations_dot_gov_info` names the document.",
         "dates": "The DATES caption as prose, which the body states.",
-        "disposition_notes": "A presidential document's disposition prose; not requested yet.",
         "docket_id": "The first of `docket_ids`, which is requested whole.",
         "dockets": (
             "Regulations.gov's own docket and document records as the Register caches them (live counts, "
             "update instants); the Regulations.gov readers read those from regulations.gov."
         ),
         "excerpts": "A search snippet the API builds, not a field of the document.",
-        "executive_order_notes": "Prose notes on an executive order's later history; not requested yet.",
         "explanation": "Documented but absent from four documents read with every documented field (2026-10-03).",
         "images": "Images inside the body; the body renditions carry them.",
         "images_metadata": "Metadata of the images inside the body.",
@@ -105,7 +106,6 @@ EXCLUDED_DOCUMENT_FIELDS: Final = MappingProxyType(
         "not_received_for_publication": "A presidential-document flag; not requested yet.",
         "page_length": "The page count, from `start_page` and `end_page`.",
         "page_views": "A live page-view counter, not a fact about the document.",
-        "president": "The president in office, which the Register derives from the document's dates.",
         "presidential_document_number": "A presidential document's own number; not requested yet.",
         "proclamation_number": "A proclamation's number; not requested yet.",
         "public_inspection_pdf_url": "The pre-publication Public Inspection copy, not the published document.",
@@ -121,6 +121,12 @@ _RIN: Final = re.compile(r"^[0-9]{4}-[A-Z][A-Z0-9]{3}$")
 _ASCII_ID: Final = re.compile(r"^[A-Za-z0-9._-]+$")
 _AGENCY_FIELDS: Final = frozenset({"id", "json_url", "name", "parent_id", "raw_name", "slug", "url"})
 _CFR_REFERENCE_FIELDS: Final = frozenset({"chapter", "citation_url", "part", "title"})
+_PRESIDENT_FIELDS: Final = frozenset({"identifier", "name"})
+# Request names/codes differ from the literal type/subtype returned in records.
+_EXECUTIVE_ORDER_FILTERS: Final = (
+    ("conditions[type][]", "PRESDOCU"),
+    ("conditions[presidential_document_type][]", "executive_order"),
+)
 _TEXT_FIELDS: Final = frozenset(
     {
         "abstract",
@@ -128,8 +134,10 @@ _TEXT_FIELDS: Final = frozenset(
         "body_html_url",
         "comments_close_on",
         "correction_of",
+        "disposition_notes",
         "effective_on",
         "executive_order_number",
+        "executive_order_notes",
         "full_text_xml_url",
         "html_url",
         "pdf_url",
@@ -240,10 +248,15 @@ class FederalRegisterTraversalCheck:
 
 
 def federal_register_query_scope(value: Mapping[str, Any]) -> dict[str, str]:
-    """Validate the one closed Federal Register date-window query."""
+    """Validate publication dates and the optional, explicitly selected EO scope."""
 
-    if set(value) != {"publishedFrom", "publishedThrough"}:
+    if set(value) not in (
+        {"publishedFrom", "publishedThrough"},
+        {"publishedFrom", "publishedThrough", "presidentialDocumentType"},
+    ):
         raise FederalRegisterSourceError("Federal Register query scope fields differ")
+    if "presidentialDocumentType" in value and value["presidentialDocumentType"] != "executive_order":
+        raise FederalRegisterSourceError("Federal Register presidentialDocumentType must be executive_order")
     try:
         published_from = date.fromisoformat(str(value["publishedFrom"]))
         published_through = date.fromisoformat(str(value["publishedThrough"]))
@@ -251,10 +264,26 @@ def federal_register_query_scope(value: Mapping[str, Any]) -> dict[str, str]:
         raise FederalRegisterSourceError("Federal Register query scope dates are invalid") from error
     if published_through < published_from:
         raise FederalRegisterSourceError("Federal Register query scope is reversed")
-    return {
+    scope = {
         "publishedFrom": published_from.isoformat(),
         "publishedThrough": published_through.isoformat(),
     }
+    if "presidentialDocumentType" in value:
+        scope["presidentialDocumentType"] = "executive_order"
+    return scope
+
+
+@dataclass(frozen=True, slots=True)
+class FederalRegisterWindow:
+    """The request's dates and predicate, including windows with no records."""
+
+    published_from: date
+    published_through: date
+    presidential_document_type: str | None = None
+
+    @property
+    def dates(self) -> tuple[date, date]:
+        return self.published_from, self.published_through
 
 
 def federal_register_documents_url(
@@ -272,12 +301,13 @@ def federal_register_documents_url(
         ("order", "newest"),
         ("conditions[publication_date][gte]", scope["publishedFrom"]),
         ("conditions[publication_date][lte]", scope["publishedThrough"]),
+        *(_EXECUTIVE_ORDER_FILTERS if "presidentialDocumentType" in scope else ()),
         *(("fields[]", field) for field in sorted(DOCUMENT_FIELDS)),
     ]
     return f"{FEDERAL_REGISTER_DOCUMENTS_URL}?{urlencode(parameters)}"
 
 
-def federal_register_request_window(value: str) -> tuple[date, date]:
+def federal_register_request_window(value: str) -> FederalRegisterWindow:
     """Parse one canonical initial window request and refuse query drift."""
 
     parsed = urlparse(value)
@@ -299,22 +329,28 @@ def federal_register_request_window(value: str) -> tuple[date, date]:
         "order",
         "per_page",
     }
+    predicate_fields = {name for name, _ in _EXECUTIVE_ORDER_FILTERS}
+    if predicate_fields & parameters.keys():
+        expected_fields |= predicate_fields
     if set(parameters) != expected_fields:
         raise FederalRegisterSourceError("Federal Register window request fields differ")
     per_page_values = parameters["per_page"]
     if len(per_page_values) != 1 or not per_page_values[0].isdigit():
         raise FederalRegisterSourceError("Federal Register window per_page is invalid")
     per_page = int(per_page_values[0])
-    scope = federal_register_query_scope(
-        {
-            "publishedFrom": parameters["conditions[publication_date][gte]"][0]
-            if len(parameters["conditions[publication_date][gte]"]) == 1
-            else "",
-            "publishedThrough": parameters["conditions[publication_date][lte]"][0]
-            if len(parameters["conditions[publication_date][lte]"]) == 1
-            else "",
-        }
-    )
+    raw_scope = {
+        "publishedFrom": parameters["conditions[publication_date][gte]"][0]
+        if len(parameters["conditions[publication_date][gte]"]) == 1
+        else "",
+        "publishedThrough": parameters["conditions[publication_date][lte]"][0]
+        if len(parameters["conditions[publication_date][lte]"]) == 1
+        else "",
+    }
+    if predicate_fields <= parameters.keys():
+        if any(parameters[name] != [value] for name, value in _EXECUTIVE_ORDER_FILTERS):
+            raise FederalRegisterSourceError("Federal Register window presidential predicate differs")
+        raw_scope["presidentialDocumentType"] = "executive_order"
+    scope = federal_register_query_scope(raw_scope)
     if parameters["order"] != ["newest"]:
         raise FederalRegisterSourceError("Federal Register window request policy differs")
     requested_fields = frozenset(parameters["fields[]"])
@@ -322,7 +358,11 @@ def federal_register_request_window(value: str) -> tuple[date, date]:
         raise FederalRegisterSourceError("Federal Register window request field set differs from current fields")
     if federal_register_documents_url(scope, per_page=per_page) != value:
         raise FederalRegisterSourceError("Federal Register window request is not canonical")
-    return date.fromisoformat(scope["publishedFrom"]), date.fromisoformat(scope["publishedThrough"])
+    return FederalRegisterWindow(
+        date.fromisoformat(scope["publishedFrom"]),
+        date.fromisoformat(scope["publishedThrough"]),
+        scope.get("presidentialDocumentType"),
+    )
 
 
 def validate_federal_register_window_partition(
@@ -381,16 +421,12 @@ class FederalRegisterAcquisitionCheck:
         response_bytes: bytes,
     ) -> None:
         del response_bytes
-        if (
-            not isinstance(page_window, tuple)
-            or len(page_window) != 2
-            or not all(isinstance(value, date) for value in page_window)
-        ):
+        if not isinstance(page_window, FederalRegisterWindow):
             raise FederalRegisterSourceError("Federal Register page lacks a validated date window")
         expected = response.get("count", RESULT_CAP) < RESULT_CAP
         if records_included is not expected:
             raise FederalRegisterSourceError("Federal Register split decision differs from its response count")
-        self.windows.append((cast(tuple[date, date], page_window), records_included))
+        self.windows.append((page_window.dates, records_included))
 
     def finish(self, *, query_scope: Mapping[str, Any]) -> None:
         validate_federal_register_window_partition(self.windows, query_scope=query_scope)
@@ -403,9 +439,44 @@ def federal_register_records_included(
     page_window: object | None,
 ) -> bool:
     """Profile hook: a window's records are included as-is only when its declared count is below the result cap."""
-    del query_scope, page_window
+    scope = federal_register_query_scope(query_scope)
+    if not isinstance(page_window, FederalRegisterWindow):
+        raise FederalRegisterSourceError("Federal Register page lacks a validated date window")
+    if page_window.presidential_document_type != scope.get("presidentialDocumentType"):
+        raise FederalRegisterSourceError("Federal Register window differs from the selected presidential scope")
+    if page_window.presidential_document_type is not None:
+        _validate_executive_order_cursor(response, page_window)
     count = response.get("count")
     return isinstance(count, int) and not isinstance(count, bool) and count < RESULT_CAP
+
+
+def _validate_executive_order_cursor(response: Mapping[str, Any], window: FederalRegisterWindow) -> None:
+    """A source cursor must retain the EO filter even if its next page is empty."""
+    cursor = _validated_page_url(response.get("next_page_url"))
+    if cursor is None:
+        return
+    parameters = parse_qs(urlparse(cursor).query, keep_blank_values=True)
+    required = {
+        "conditions[publication_date][gte]": [window.published_from.isoformat()],
+        "conditions[publication_date][lte]": [window.published_through.isoformat()],
+        **{name: [value] for name, value in _EXECUTIVE_ORDER_FILTERS},
+        "order": ["newest"],
+    }
+    allowed = {*required, "fields[]", "per_page", "page", "search_after_cursor", "format"}
+    if set(parameters) - allowed or any(parameters.get(key) != value for key, value in required.items()):
+        raise FederalRegisterSourceError("Federal Register cursor changed the executive-order window or predicate")
+    if sorted(parameters.get("fields[]", [])) != sorted(DOCUMENT_FIELDS):
+        raise FederalRegisterSourceError("Federal Register cursor changed the requested fields")
+    for key, maximum in (("per_page", MAX_RESULTS_PER_PAGE), ("page", MAX_PAGES_PER_TRAVERSAL)):
+        values = parameters.get(key, [])
+        if len(values) != 1 or not values[0].isdigit() or not 1 <= int(values[0]) <= maximum:
+            raise FederalRegisterSourceError(f"Federal Register cursor {key} is invalid")
+    if "format" in parameters and parameters["format"] != ["json"]:
+        raise FederalRegisterSourceError("Federal Register cursor format is invalid")
+    if "search_after_cursor" in parameters and (
+        len(parameters["search_after_cursor"]) != 1 or not parameters["search_after_cursor"][0]
+    ):
+        raise FederalRegisterSourceError("Federal Register search cursor is invalid")
 
 
 def federal_register_acquisition_policy(
@@ -548,6 +619,7 @@ def iter_federal_register_pages(
         def window_pages(window_start: date, window_end: date) -> Iterator[FederalRegisterPage]:
             nonlocal emitted_pages, emitted_windows
             window_scope = {
+                **scope,
                 "publishedFrom": window_start.isoformat(),
                 "publishedThrough": window_end.isoformat(),
             }
@@ -558,6 +630,8 @@ def iter_federal_register_pages(
                 response_bytes = fetch_bytes(initial_url)
                 first_bytes = response_bytes
                 first_response = parse_page_response(first_bytes)
+                page_window = federal_register_request_window(initial_url)
+                federal_register_records_included(first_response, query_scope=scope, page_window=page_window)
                 declared_count = first_response["count"]
                 if emitted_pages >= max_pages_per_traversal:
                     raise FederalRegisterSourceError("Federal Register acquisition exceeded its evidence-page bound")
@@ -596,6 +670,7 @@ def iter_federal_register_pages(
                             "Federal Register acquisition exceeded its evidence-page bound"
                         )
                     inventory.add(response, page_index=window_page_index)
+                    federal_register_records_included(response, query_scope=scope, page_window=page_window)
                     next_url = federal_register_next_page_url(response, seen_urls=seen_urls)
                     yield FederalRegisterPage(
                         # window_pages is drained via `yield from` before traversal_index advances
@@ -774,6 +849,9 @@ def classify_document(value: object) -> dict[str, Any]:
                         f"Federal Register {field_name}.{nested_name} has an unsupported type"
                     )
     _check_regulations_dot_gov_info(source.get("regulations_dot_gov_info"))
+    president = source.get("president")
+    if president is not None and not _is_text_object(president, _PRESIDENT_FIELDS):
+        raise FederalRegisterSourceError("Federal Register president must be a closed text object or null")
     record = dict(source)
     canonical_json_bytes(record)
     return record
@@ -905,7 +983,7 @@ _REGULATIONS_DOT_GOV_INFO_SCHEMA: Final = {
 }
 
 FEDERAL_REGISTER_DOCUMENT_SCHEMA: Final[dict[str, Any]] = {
-    "$id": "urn:spicy-regs:schema:federal-register-document:1.2",
+    "$id": "urn:spicy-regs:schema:federal-register-document:1.3",
     "$schema": "https://json-schema.org/draft/2020-12/schema",
     "additionalProperties": False,
     "properties": {
@@ -934,14 +1012,17 @@ FEDERAL_REGISTER_DOCUMENT_SCHEMA: Final[dict[str, Any]] = {
         "comments_close_on": _NULLABLE_TEXT_SCHEMA,
         "correction_of": _NULLABLE_TEXT_SCHEMA,
         "corrections": _TEXT_ARRAY_SCHEMA,
+        "disposition_notes": _NULLABLE_TEXT_SCHEMA,
         "docket_ids": _TEXT_ARRAY_SCHEMA,
         "document_number": {"minLength": 1, "type": "string"},
         "effective_on": _NULLABLE_TEXT_SCHEMA,
         "end_page": {"type": ["integer", "null"]},
         "executive_order_number": _NULLABLE_TEXT_SCHEMA,
+        "executive_order_notes": _NULLABLE_TEXT_SCHEMA,
         "full_text_xml_url": {"minLength": 1, "type": ["string", "null"]},
         "html_url": _NULLABLE_TEXT_SCHEMA,
         "pdf_url": _NULLABLE_TEXT_SCHEMA,
+        "president": {"anyOf": [{"type": "null"}, _text_object_schema(_PRESIDENT_FIELDS)]},
         "publication_date": {"format": "date", "type": "string"},
         # The source has emitted malformed containers and members. Preserve the
         # exact JSON value and attach nonfatal field diagnostics instead of
@@ -1017,6 +1098,7 @@ __all__ = [
     "FederalRegisterPage",
     "FederalRegisterSourceError",
     "FederalRegisterTraversalCheck",
+    "FederalRegisterWindow",
     "classify_document",
     "federal_register_acquisition_policy",
     "federal_register_documents_url",

@@ -1,0 +1,1488 @@
+[
+  {
+    "series": {
+      "@id": "https://data.cms.gov/data-api/v1/dataset/7e0b4365-fd63-4a29-8f5e-e0ac9f66a81b/data",
+      "title": "Medicare Part D Spending by Drug",
+      "last": {
+        "@id": "https://data.cms.gov/data-api/v1/dataset/7e0b4365-fd63-4a29-8f5e-e0ac9f66a81b/data-viewer",
+        "@type": "Dataset",
+        "title": "Medicare Part D Spending by Drug : 2024-01-01",
+        "description": "The Medicare Part D by Drug dataset presents information on spending for drugs prescribed to Medicare beneficiaries enrolled in Part D by physicians and other healthcare providers. Drugs prescribed in the Medicare Part D program are drugs patients generally administer themselves. The dataset focuses on average spending per dosage unit and change in average spending per dosage unit over time. It also includes spending information for manufacturer(s) of the drugs as well as consumer-friendly information of drug uses and clinical indications. Drug spending metrics for Part D drugs are based on the gross drug cost, which represents total spending for the prescription claim, including Medicare, plan, and beneficiary payments. The Part D spending metrics do not reflect any manufacturers\u2019 rebates or other price concessions as CMS is prohibited from publicly disclosing such information.",
+        "publisher": {
+          "@type": "Organization",
+          "name": "Office of Enterprise Data and Analytics (OEDA)",
+          "subOrganizationOf": [
+            {
+              "@type": "Organization",
+              "name": "Centers for Medicare and Medicaid Services (CMS)"
+            }
+          ]
+        },
+        "contactPoint": {
+          "@type": "Kind",
+          "fn": "CMS Drug Spending - OEDA",
+          "hasEmail": "mailto:IPAG_Data_Products@cms.hhs.gov"
+        },
+        "identifier": "https://data.cms.gov/data-api/v1/dataset/7e0b4365-fd63-4a29-8f5e-e0ac9f66a81b/data-viewer"
+      }
+    },
+    "dataset": {
+      "@id": "https://data.cms.gov/data-api/v1/dataset/7e0b4365-fd63-4a29-8f5e-e0ac9f66a81b/data-viewer",
+      "inSeries": [
+        {
+          "@id": "https://data.cms.gov/data-api/v1/dataset/7e0b4365-fd63-4a29-8f5e-e0ac9f66a81b/data",
+          "@type": "DatasetSeries",
+          "title": "Medicare Part D Spending by Drug",
+          "description": "The Medicare Part D by Drug dataset presents information on spending for drugs prescribed to Medicare beneficiaries enrolled in Part D by physicians and other healthcare providers. Drugs prescribed in the Medicare Part D program are drugs patients generally administer themselves. The dataset focuses on average spending per dosage unit and change in average spending per dosage unit over time. It also includes spending information for manufacturer(s) of the drugs as well as consumer-friendly information of drug uses and clinical indications. Drug spending metrics for Part D drugs are based on the gross drug cost, which represents total spending for the prescription claim, including Medicare, plan, and beneficiary payments. The Part D spending metrics do not reflect any manufacturers\u2019 rebates or other price concessions as CMS is prohibited from publicly disclosing such information.",
+          "publisher": {
+            "@type": "Organization",
+            "name": "Office of Enterprise Data and Analytics (OEDA)",
+            "subOrganizationOf": [
+              {
+                "@type": "Organization",
+                "name": "Centers for Medicare and Medicaid Services (CMS)"
+              }
+            ]
+          },
+          "contactPoint": [
+            {
+              "@type": "Kind",
+              "fn": "CMS Drug Spending - OEDA",
+              "hasEmail": "mailto:IPAG_Data_Products@cms.hhs.gov"
+            }
+          ],
+          "identifier": "https://data.cms.gov/data-api/v1/dataset/7e0b4365-fd63-4a29-8f5e-e0ac9f66a81b/data"
+        }
+      ],
+      "modified": "2026-06-25",
+      "temporal": [
+        {
+          "@type": "PeriodOfTime",
+          "startDate": "2024-01-01",
+          "endDate": "2024-12-31"
+        }
+      ],
+      "distribution": [
+        {
+          "@type": "Distribution",
+          "format": "API",
+          "accessURL": "https://data.cms.gov/data-api/v1/dataset/7e0b4365-fd63-4a29-8f5e-e0ac9f66a81b/data",
+          "resourcesAPI": "https://data.cms.gov/data-api/v1/dataset-resources/7e0b4365-fd63-4a29-8f5e-e0ac9f66a81b",
+          "description": "latest",
+          "title": "Medicare Part D Spending by Drug : 2024-01-01",
+          "describedBy": {
+            "@type": "Distribution",
+            "title": "Data dictionary for Medicare Part D Spending by Drug : 2024-01-01",
+            "downloadURL": "https://data.cms.gov/data-api/v1/dataset/7e0b4365-fd63-4a29-8f5e-e0ac9f66a81b/dictionary",
+            "mediaType": "application/json"
+          },
+          "modified": "2026-06-25",
+          "temporal": [
+            {
+              "@type": "PeriodOfTime",
+              "startDate": "2024-01-01",
+              "endDate": "2024-12-31"
+            }
+          ],
+          "license": "https://www.usa.gov/government-works"
+        },
+        {
+          "@type": "Distribution",
+          "downloadURL": "https://data.cms.gov/sites/default/files/2026-06/98218f98-166c-4723-8438-c344a4ef96a6/DSD_PTD_RY26_P04_V10_DY24_BGM.csv",
+          "mediaType": "text/csv",
+          "format": "CSV",
+          "resourcesAPI": "https://data.cms.gov/data-api/v1/dataset-resources/da5ff50b-e5da-42de-b68b-6cfac1f64f35",
+          "title": "Medicare Part D Spending by Drug : 2024-01-01",
+          "describedBy": {
+            "@type": "Distribution",
+            "title": "Data dictionary for Medicare Part D Spending by Drug : 2024-01-01",
+            "downloadURL": "https://data.cms.gov/data-api/v1/dataset/da5ff50b-e5da-42de-b68b-6cfac1f64f35/dictionary",
+            "mediaType": "application/json"
+          },
+          "modified": "2026-06-25",
+          "temporal": [
+            {
+              "@type": "PeriodOfTime",
+              "startDate": "2024-01-01",
+              "endDate": "2024-12-31"
+            }
+          ],
+          "license": "https://www.usa.gov/government-works"
+        },
+        {
+          "@type": "Distribution",
+          "format": "API",
+          "accessURL": "https://data.cms.gov/data-api/v1/dataset/da5ff50b-e5da-42de-b68b-6cfac1f64f35/data",
+          "resourcesAPI": "https://data.cms.gov/data-api/v1/dataset-resources/da5ff50b-e5da-42de-b68b-6cfac1f64f35",
+          "title": "Medicare Part D Spending by Drug : 2024-01-01",
+          "describedBy": {
+            "@type": "Distribution",
+            "title": "Data dictionary for Medicare Part D Spending by Drug : 2024-01-01",
+            "downloadURL": "https://data.cms.gov/data-api/v1/dataset/da5ff50b-e5da-42de-b68b-6cfac1f64f35/dictionary",
+            "mediaType": "application/json"
+          },
+          "modified": "2026-06-25",
+          "temporal": [
+            {
+              "@type": "PeriodOfTime",
+              "startDate": "2024-01-01",
+              "endDate": "2024-12-31"
+            }
+          ],
+          "license": "https://www.usa.gov/government-works"
+        }
+      ]
+    },
+    "dictionary": {
+      "identifier": "6194921a-09ac-4945-8c67-8f63c847d037",
+      "data": {
+        "title": "Medicare Part D Spending by Drug Data Dictionary",
+        "fields": [
+          {
+            "name": "Brnd_Name",
+            "label": "Brand Name",
+            "description": "The name of the drug filled. This includes both brand names (drugs that have a trademarked name) and generic names (drugs that do not have a trademarked name). ' * ' indicates that the average spending per dosage unit reflects multiple routes of administration of the drug (e.g., intravenous, subcutaneous) which individually may have different unit pricing. Additional information regarding calculation of spending per unit can be found in the methodology document."
+          },
+          {
+            "name": "Gnrc_Name",
+            "label": "Generic Name",
+            "description": "A term referring to the chemical ingredient of a drug rather than the trademarked brand name under which the drug is sold."
+          },
+          {
+            "name": "Tot_Mftr",
+            "label": "Number of Manufacturers",
+            "description": "Number of manufacturers for each drug."
+          },
+          {
+            "name": "Mftr_Name",
+            "label": "Manufacturer",
+            "description": "Name of the manufacturer of the drug."
+          },
+          {
+            "name": "Tot_Spndng_2020",
+            "label": "2020 Total Spending",
+            "description": "Aggregate drug spending for the Medicare Part D program during the benefit year."
+          },
+          {
+            "name": "Tot_Dsg_Unts_2020",
+            "label": "2020 Total Dosage Units",
+            "description": "The sum of the dosage units of medication dispensed across the calendar year (e.g. number of tablets, grams, milliliters or other units). Unit refers to the drug unit in the lowest dispensable amount."
+          },
+          {
+            "name": "Tot_Clms_2020",
+            "label": "2020 Total Claims",
+            "description": "Number of prescription fills for each drug. Includes original prescriptions and refills."
+          },
+          {
+            "name": "Tot_Benes_2020",
+            "label": "2020 Total Beneficiaries",
+            "description": "Number of Part D beneficiaries utilizing the drug during the benefit year."
+          },
+          {
+            "name": "Avg_Spnd_Per_Dsg_Unt_Wghtd_2020",
+            "label": "2020 Average Total Spending Per Dosage Unit (Weighted)",
+            "description": "Medicare Part D drug spending divided by the number of dosage units, which is weighted by the proportion of total claims."
+          },
+          {
+            "name": "Avg_Spnd_Per_Clm_2020",
+            "label": "2020 Average Total Spending Per Claim",
+            "description": "Part D drug spending divided by the number of prescription fills."
+          },
+          {
+            "name": "Avg_Spnd_Per_Bene_2020",
+            "label": "2020 Average Spending Per Beneficiary",
+            "description": "Total Part D drug spending divided by the number of unique beneficiaries utilizing the drug during the benefit year."
+          },
+          {
+            "name": "Outlier_Flag_2020",
+            "label": "2020 Outlier Flag",
+            "description": "Yearly outlier flag variable, which is set to \u201c1\u201d when a drug\u2019s Average Spending per Dosage Unit is substantially impacted by outlier records in a given year. These potentially anomalous drugs are identified as outliers so that users can exercise caution when interpreting results. See the methodology document for additional details."
+          },
+          {
+            "name": "Tot_Spndng_2021",
+            "label": "2021 Total Spending",
+            "description": "Aggregate drug spending for the Medicare Part D program during the benefit year."
+          },
+          {
+            "name": "Tot_Dsg_Unts_2021",
+            "label": "2021 Total Dosage Units",
+            "description": "The sum of the dosage units of medication dispensed across the calendar year (e.g. number of tablets, grams, milliliters or other units). Unit refers to the drug unit in the lowest dispensable amount."
+          },
+          {
+            "name": "Tot_Clms_2021",
+            "label": "2021 Total Claims",
+            "description": "Number of prescription fills for each drug. Includes original prescriptions and refills."
+          },
+          {
+            "name": "Tot_Benes_2021",
+            "label": "2021 Total Beneficiaries",
+            "description": "Number of Part D beneficiaries utilizing the drug during the benefit year."
+          },
+          {
+            "name": "Avg_Spnd_Per_Dsg_Unt_Wghtd_2021",
+            "label": "2021 Average Total Spending Per Dosage Unit (Weighted)",
+            "description": "Medicare Part D drug spending divided by the number of dosage units, which is weighted by the proportion of total claims."
+          },
+          {
+            "name": "Avg_Spnd_Per_Clm_2021",
+            "label": "2021 Average Total Spending Per Claim",
+            "description": "Part D drug spending divided by the number of prescription fills."
+          },
+          {
+            "name": "Avg_Spnd_Per_Bene_2021",
+            "label": "2021 Average Spending Per Beneficiary",
+            "description": "Total Part D drug spending divided by the number of unique beneficiaries utilizing the drug during the benefit year."
+          },
+          {
+            "name": "Outlier_Flag_2021",
+            "label": "2021 Outlier Flag",
+            "description": "Yearly outlier flag variable, which is set to \u201c1\u201d when a drug\u2019s Average Spending per Dosage Unit is substantially impacted by outlier records in a given year. These potentially anomalous drugs are identified as outliers so that users can exercise caution when interpreting results. See the methodology document for additional details."
+          },
+          {
+            "name": "Tot_Spndng_2022",
+            "label": "2022 Total Spending",
+            "description": "Aggregate drug spending for the Medicare Part D program during the benefit year."
+          },
+          {
+            "name": "Tot_Dsg_Unts_2022",
+            "label": "2022 Total Dosage Units",
+            "description": "The sum of the dosage units of medication dispensed across the calendar year (e.g. number of tablets, grams, milliliters or other units). Unit refers to the drug unit in the lowest dispensable amount."
+          },
+          {
+            "name": "Tot_Clms_2022",
+            "label": "2022 Total Claims",
+            "description": "Number of prescription fills for each drug. Includes original prescriptions and refills."
+          },
+          {
+            "name": "Tot_Benes_2022",
+            "label": "2022 Total Beneficiaries",
+            "description": "Number of Part D beneficiaries utilizing the drug during the benefit year."
+          },
+          {
+            "name": "Avg_Spnd_Per_Dsg_Unt_Wghtd_2022",
+            "label": "2022 Average Total Spending Per Dosage Unit (Weighted)",
+            "description": "Medicare Part D drug spending divided by the number of dosage units, which is weighted by the proportion of total claims."
+          },
+          {
+            "name": "Avg_Spnd_Per_Clm_2022",
+            "label": "2022 Average Total Spending Per Claim",
+            "description": "Part D drug spending divided by the number of prescription fills."
+          },
+          {
+            "name": "Avg_Spnd_Per_Bene_2022",
+            "label": "2022 Average Spending Per Beneficiary",
+            "description": "Total Part D drug spending divided by the number of unique beneficiaries utilizing the drug during the benefit year."
+          },
+          {
+            "name": "Outlier_Flag_2022",
+            "label": "2022 Outlier Flag",
+            "description": "Yearly outlier flag variable, which is set to \u201c1\u201d when a drug\u2019s Average Spending per Dosage Unit is substantially impacted by outlier records in a given year. These potentially anomalous drugs are identified as outliers so that users can exercise caution when interpreting results. See the methodology document for additional details."
+          },
+          {
+            "name": "Tot_Spndng_2023",
+            "label": "2023 Total Spending",
+            "description": "Aggregate drug spending for the Medicare Part D program during the benefit year."
+          },
+          {
+            "name": "Tot_Dsg_Unts_2023",
+            "label": "2023 Total Dosage Units",
+            "description": "The sum of the dosage units of medication dispensed across the calendar year (e.g. number of tablets, grams, milliliters or other units). Unit refers to the drug unit in the lowest dispensable amount."
+          },
+          {
+            "name": "Tot_Clms_2023",
+            "label": "2023 Total Claims",
+            "description": "Number of prescription fills for each drug. Includes original prescriptions and refills."
+          },
+          {
+            "name": "Tot_Benes_2023",
+            "label": "2023 Total Beneficiaries",
+            "description": "Number of Part D beneficiaries utilizing the drug during the benefit year."
+          },
+          {
+            "name": "Avg_Spnd_Per_Dsg_Unt_Wghtd_2023",
+            "label": "2023 Average Total Spending Per Dosage Unit (Weighted)",
+            "description": "Medicare Part D drug spending divided by the number of dosage units, which is weighted by the proportion of total claims."
+          },
+          {
+            "name": "Avg_Spnd_Per_Clm_2023",
+            "label": "2023 Average Total Spending Per Claim",
+            "description": "Part D drug spending divided by the number of prescription fills."
+          },
+          {
+            "name": "Avg_Spnd_Per_Bene_2023",
+            "label": "2023 Average Spending Per Beneficiary",
+            "description": "Total Part D drug spending divided by the number of unique beneficiaries utilizing the drug during the benefit year."
+          },
+          {
+            "name": "Outlier_Flag_2023",
+            "label": "2023 Outlier Flag",
+            "description": "Yearly outlier flag variable, which is set to \u201c1\u201d when a drug\u2019s Average Spending per Dosage Unit is substantially impacted by outlier records in a given year. These potentially anomalous drugs are identified as outliers so that users can exercise caution when interpreting results. See the methodology document for additional details."
+          },
+          {
+            "name": "Tot_Spndng_2024",
+            "label": "2024 Total Spending",
+            "description": "Aggregate drug spending for the Medicare Part D program during the benefit year."
+          },
+          {
+            "name": "Tot_Dsg_Unts_2024",
+            "label": "2024 Total Dosage Units",
+            "description": "The sum of the dosage units of medication dispensed across the calendar year (e.g. number of tablets, grams, milliliters or other units). Unit refers to the drug unit in the lowest dispensable amount."
+          },
+          {
+            "name": "Tot_Clms_2024",
+            "label": "2024 Total Claims",
+            "description": "Number of prescription fills for each drug. Includes original prescriptions and refills."
+          },
+          {
+            "name": "Tot_Benes_2024",
+            "label": "2024 Total Beneficiaries",
+            "description": "Number of Part D beneficiaries utilizing the drug during the benefit year."
+          },
+          {
+            "name": "Avg_Spnd_Per_Dsg_Unt_Wghtd_2024",
+            "label": "2024 Average Total Spending Per Dosage Unit (Weighted)",
+            "description": "Medicare Part D drug spending divided by the number of dosage units, which is weighted by the proportion of total claims."
+          },
+          {
+            "name": "Avg_Spnd_Per_Clm_2024",
+            "label": "2024 Average Total Spending Per Claim",
+            "description": "Part D drug spending divided by the number of prescription fills."
+          },
+          {
+            "name": "Avg_Spnd_Per_Bene_2024",
+            "label": "2024 Average Spending Per Beneficiary",
+            "description": "Total Part D drug spending divided by the number of unique beneficiaries utilizing the drug during the benefit year."
+          },
+          {
+            "name": "Outlier_Flag_2024",
+            "label": "2024 Outlier Flag",
+            "description": "Yearly outlier flag variable, which is set to \u201c1\u201d when a drug\u2019s Average Spending per Dosage Unit is substantially impacted by outlier records in a given year. These potentially anomalous drugs are identified as outliers so that users can exercise caution when interpreting results. See the methodology document for additional details."
+          },
+          {
+            "name": "Chg_Avg_Spnd_Per_Dsg_Unt_23_24",
+            "label": "Change in Average Total Spending Per Dosage Unit (2023-2024)",
+            "description": "The percent change in average spending per dosage unit from the prior year."
+          }
+        ]
+      }
+    },
+    "rows": [
+      {
+        "Brnd_Name": "1st Tier Unifine Pentips",
+        "Gnrc_Name": "Pen Needle, Diabetic",
+        "Tot_Mftr": "1",
+        "Mftr_Name": "Overall",
+        "Tot_Spndng_2020": "118923.24",
+        "Tot_Dsg_Unts_2020": "547006",
+        "Tot_Clms_2020": "4457",
+        "Tot_Benes_2020": "1595",
+        "Avg_Spnd_Per_Dsg_Unt_Wghtd_2020": "0.217701046",
+        "Avg_Spnd_Per_Clm_2020": "26.682351357",
+        "Avg_Spnd_Per_Bene_2020": "74.560025078",
+        "Outlier_Flag_2020": "0",
+        "Tot_Spndng_2021": "102280.76",
+        "Tot_Dsg_Unts_2021": "459384",
+        "Tot_Clms_2021": "3708",
+        "Tot_Benes_2021": "1313",
+        "Avg_Spnd_Per_Dsg_Unt_Wghtd_2021": "0.2230012539",
+        "Avg_Spnd_Per_Clm_2021": "27.583807983",
+        "Avg_Spnd_Per_Bene_2021": "77.898522468",
+        "Outlier_Flag_2021": "0",
+        "Tot_Spndng_2022": "70039.61",
+        "Tot_Dsg_Unts_2022": "310304",
+        "Tot_Clms_2022": "2501",
+        "Tot_Benes_2022": "1147",
+        "Avg_Spnd_Per_Dsg_Unt_Wghtd_2022": "0.225873987",
+        "Avg_Spnd_Per_Clm_2022": "28.004642143",
+        "Avg_Spnd_Per_Bene_2022": "61.063304272",
+        "Outlier_Flag_2022": "0",
+        "Tot_Spndng_2023": "44355.04",
+        "Tot_Dsg_Unts_2023": "195672",
+        "Tot_Clms_2023": "1613",
+        "Tot_Benes_2023": "699",
+        "Avg_Spnd_Per_Dsg_Unt_Wghtd_2023": "0.2271618646",
+        "Avg_Spnd_Per_Clm_2023": "27.498474892",
+        "Avg_Spnd_Per_Bene_2023": "63.454992847",
+        "Outlier_Flag_2023": "0",
+        "Tot_Spndng_2024": "10454.6",
+        "Tot_Dsg_Unts_2024": "50740",
+        "Tot_Clms_2024": "378",
+        "Tot_Benes_2024": "213",
+        "Avg_Spnd_Per_Dsg_Unt_Wghtd_2024": "0.2059251004",
+        "Avg_Spnd_Per_Clm_2024": "27.657671958",
+        "Avg_Spnd_Per_Bene_2024": "49.082629108",
+        "Outlier_Flag_2024": "0",
+        "Chg_Avg_Spnd_Per_Dsg_Unt_23_24": "-0.093487366",
+        "CAGR_Avg_Spnd_Per_Dsg_Unt_20_24": "-0.013806371"
+      },
+      {
+        "Brnd_Name": "1st Tier Unifine Pentips",
+        "Gnrc_Name": "Pen Needle, Diabetic",
+        "Tot_Mftr": "1",
+        "Mftr_Name": "Owen Mumford Us",
+        "Tot_Spndng_2020": "118923.24",
+        "Tot_Dsg_Unts_2020": "547006",
+        "Tot_Clms_2020": "4457",
+        "Tot_Benes_2020": "1595",
+        "Avg_Spnd_Per_Dsg_Unt_Wghtd_2020": "0.217701046",
+        "Avg_Spnd_Per_Clm_2020": "26.682351357",
+        "Avg_Spnd_Per_Bene_2020": "74.560025078",
+        "Outlier_Flag_2020": "0",
+        "Tot_Spndng_2021": "102280.76",
+        "Tot_Dsg_Unts_2021": "459384",
+        "Tot_Clms_2021": "3708",
+        "Tot_Benes_2021": "1313",
+        "Avg_Spnd_Per_Dsg_Unt_Wghtd_2021": "0.2230012539",
+        "Avg_Spnd_Per_Clm_2021": "27.583807983",
+        "Avg_Spnd_Per_Bene_2021": "77.898522468",
+        "Outlier_Flag_2021": "0",
+        "Tot_Spndng_2022": "70039.61",
+        "Tot_Dsg_Unts_2022": "310304",
+        "Tot_Clms_2022": "2501",
+        "Tot_Benes_2022": "1147",
+        "Avg_Spnd_Per_Dsg_Unt_Wghtd_2022": "0.225873987",
+        "Avg_Spnd_Per_Clm_2022": "28.004642143",
+        "Avg_Spnd_Per_Bene_2022": "61.063304272",
+        "Outlier_Flag_2022": "0",
+        "Tot_Spndng_2023": "44355.04",
+        "Tot_Dsg_Unts_2023": "195672",
+        "Tot_Clms_2023": "1613",
+        "Tot_Benes_2023": "699",
+        "Avg_Spnd_Per_Dsg_Unt_Wghtd_2023": "0.2271618646",
+        "Avg_Spnd_Per_Clm_2023": "27.498474892",
+        "Avg_Spnd_Per_Bene_2023": "63.454992847",
+        "Outlier_Flag_2023": "0",
+        "Tot_Spndng_2024": "10454.6",
+        "Tot_Dsg_Unts_2024": "50740",
+        "Tot_Clms_2024": "378",
+        "Tot_Benes_2024": "213",
+        "Avg_Spnd_Per_Dsg_Unt_Wghtd_2024": "0.2059251004",
+        "Avg_Spnd_Per_Clm_2024": "27.657671958",
+        "Avg_Spnd_Per_Bene_2024": "49.082629108",
+        "Outlier_Flag_2024": "0",
+        "Chg_Avg_Spnd_Per_Dsg_Unt_23_24": "-0.093487366",
+        "CAGR_Avg_Spnd_Per_Dsg_Unt_20_24": "-0.013806371"
+      }
+    ],
+    "original_sha256": {
+      "dictionary": "sha256:e6e41a3fec6b5dd1981b56472b04ec5b0961f87fd1d0371898178837466fd2c2",
+      "sample": "sha256:5358e9199de91cf63d5fc6c768566eef3b11778dbeccb27d009935dd734b3b61"
+    }
+  },
+  {
+    "series": {
+      "@id": "https://data.cms.gov/data-api/v1/dataset/be64fce3-e835-4589-b46b-024198e524a6/data",
+      "title": "Medicaid Spending by Drug",
+      "last": {
+        "@id": "https://data.cms.gov/data-api/v1/dataset/be64fce3-e835-4589-b46b-024198e524a6/data-viewer",
+        "@type": "Dataset",
+        "title": "Medicaid Spending by Drug : 2024-01-01",
+        "description": "The Medicaid by Drug dataset presents information on spending for covered outpatient drugs prescribed to beneficiaries enrolled in Medicaid by physicians and other healthcare professionals. The dataset focuses on average spending per dosage unit and change in average spending per dosage unit over time. Units refer to the drug unit in the lowest dispensable amount. It also includes spending information for manufacturer(s) of the drugs as well as consumer-friendly information of drug uses and clinical indications. Drug spending metrics for Medicaid represent the total amount reimbursed by both Medicaid and non-Medicaid entities to pharmacies for the drug. Medicaid drug spending contains both the Federal and State reimbursement and is inclusive of any applicable dispensing fees. In addition, this total is not reduced or affected by Medicaid rebates paid to the states.",
+        "publisher": {
+          "@type": "Organization",
+          "name": "Office of Enterprise Data and Analytics (OEDA)",
+          "subOrganizationOf": [
+            {
+              "@type": "Organization",
+              "name": "Centers for Medicare and Medicaid Services (CMS)"
+            }
+          ]
+        },
+        "contactPoint": {
+          "@type": "Kind",
+          "fn": "CMS Drug Spending - OEDA",
+          "hasEmail": "mailto:IPAG_Data_Products@cms.hhs.gov"
+        },
+        "identifier": "https://data.cms.gov/data-api/v1/dataset/be64fce3-e835-4589-b46b-024198e524a6/data-viewer"
+      }
+    },
+    "dataset": {
+      "@id": "https://data.cms.gov/data-api/v1/dataset/be64fce3-e835-4589-b46b-024198e524a6/data-viewer",
+      "inSeries": [
+        {
+          "@id": "https://data.cms.gov/data-api/v1/dataset/be64fce3-e835-4589-b46b-024198e524a6/data",
+          "@type": "DatasetSeries",
+          "title": "Medicaid Spending by Drug",
+          "description": "The Medicaid by Drug dataset presents information on spending for covered outpatient drugs prescribed to beneficiaries enrolled in Medicaid by physicians and other healthcare professionals. The dataset focuses on average spending per dosage unit and change in average spending per dosage unit over time. Units refer to the drug unit in the lowest dispensable amount. It also includes spending information for manufacturer(s) of the drugs as well as consumer-friendly information of drug uses and clinical indications. Drug spending metrics for Medicaid represent the total amount reimbursed by both Medicaid and non-Medicaid entities to pharmacies for the drug. Medicaid drug spending contains both the Federal and State reimbursement and is inclusive of any applicable dispensing fees. In addition, this total is not reduced or affected by Medicaid rebates paid to the states.",
+          "publisher": {
+            "@type": "Organization",
+            "name": "Office of Enterprise Data and Analytics (OEDA)",
+            "subOrganizationOf": [
+              {
+                "@type": "Organization",
+                "name": "Centers for Medicare and Medicaid Services (CMS)"
+              }
+            ]
+          },
+          "contactPoint": [
+            {
+              "@type": "Kind",
+              "fn": "CMS Drug Spending - OEDA",
+              "hasEmail": "mailto:IPAG_Data_Products@cms.hhs.gov"
+            }
+          ],
+          "identifier": "https://data.cms.gov/data-api/v1/dataset/be64fce3-e835-4589-b46b-024198e524a6/data"
+        }
+      ],
+      "modified": "2026-06-25",
+      "temporal": [
+        {
+          "@type": "PeriodOfTime",
+          "startDate": "2024-01-01",
+          "endDate": "2024-12-31"
+        }
+      ],
+      "distribution": [
+        {
+          "@type": "Distribution",
+          "format": "API",
+          "accessURL": "https://data.cms.gov/data-api/v1/dataset/be64fce3-e835-4589-b46b-024198e524a6/data",
+          "resourcesAPI": "https://data.cms.gov/data-api/v1/dataset-resources/be64fce3-e835-4589-b46b-024198e524a6",
+          "description": "latest",
+          "title": "Medicaid Spending by Drug : 2024-01-01",
+          "describedBy": {
+            "@type": "Distribution",
+            "title": "Data dictionary for Medicaid Spending by Drug : 2024-01-01",
+            "downloadURL": "https://data.cms.gov/data-api/v1/dataset/be64fce3-e835-4589-b46b-024198e524a6/dictionary",
+            "mediaType": "application/json"
+          },
+          "modified": "2026-06-25",
+          "temporal": [
+            {
+              "@type": "PeriodOfTime",
+              "startDate": "2024-01-01",
+              "endDate": "2024-12-31"
+            }
+          ],
+          "license": "https://www.usa.gov/government-works"
+        },
+        {
+          "@type": "Distribution",
+          "downloadURL": "https://data.cms.gov/sites/default/files/2026-06/ae1c5e06-957d-42dd-b783-e7fe598c01c9/DSD_MCD_RY26_P06_V20_D24_BGM.csv",
+          "mediaType": "text/csv",
+          "format": "CSV",
+          "resourcesAPI": "https://data.cms.gov/data-api/v1/dataset-resources/98aa468b-130b-4c3d-897a-552a94f85750",
+          "title": "Medicaid Spending by Drug : 2024-01-01",
+          "describedBy": {
+            "@type": "Distribution",
+            "title": "Data dictionary for Medicaid Spending by Drug : 2024-01-01",
+            "downloadURL": "https://data.cms.gov/data-api/v1/dataset/98aa468b-130b-4c3d-897a-552a94f85750/dictionary",
+            "mediaType": "application/json"
+          },
+          "modified": "2026-06-25",
+          "temporal": [
+            {
+              "@type": "PeriodOfTime",
+              "startDate": "2024-01-01",
+              "endDate": "2024-12-31"
+            }
+          ],
+          "license": "https://www.usa.gov/government-works"
+        },
+        {
+          "@type": "Distribution",
+          "format": "API",
+          "accessURL": "https://data.cms.gov/data-api/v1/dataset/98aa468b-130b-4c3d-897a-552a94f85750/data",
+          "resourcesAPI": "https://data.cms.gov/data-api/v1/dataset-resources/98aa468b-130b-4c3d-897a-552a94f85750",
+          "title": "Medicaid Spending by Drug : 2024-01-01",
+          "describedBy": {
+            "@type": "Distribution",
+            "title": "Data dictionary for Medicaid Spending by Drug : 2024-01-01",
+            "downloadURL": "https://data.cms.gov/data-api/v1/dataset/98aa468b-130b-4c3d-897a-552a94f85750/dictionary",
+            "mediaType": "application/json"
+          },
+          "modified": "2026-06-25",
+          "temporal": [
+            {
+              "@type": "PeriodOfTime",
+              "startDate": "2024-01-01",
+              "endDate": "2024-12-31"
+            }
+          ],
+          "license": "https://www.usa.gov/government-works"
+        }
+      ]
+    },
+    "dictionary": {
+      "identifier": "42444551-d2eb-4c41-8391-f9183cd14f24",
+      "data": {
+        "title": "Medicaid Spending by Drug Data Dictionary",
+        "fields": [
+          {
+            "name": "Brnd_Name",
+            "label": "Brand Name",
+            "description": "The name of the drug filled. This includes both brand names (drugs that have a trademarked name) and generic names (drugs that do not have a trademarked name). *Average spending per dosage unit reflects multiple routes of administration of the drug (e.g., intravenous, subcutaneous) which individually may have different unit pricing. Additional information regarding calculation of spending per unit can be found in the methodology document. ^Drug identified as outlier; use measures based on Average Spending per Dosage Unit with caution. See methodology document for additional details."
+          },
+          {
+            "name": "Gnrc_Name",
+            "label": "Generic Name",
+            "description": "A term referring to the chemical ingredient of a drug rather than the trademarked brand name under which the drug is sold."
+          },
+          {
+            "name": "Tot_Mftr",
+            "label": "Number of Manufacturers",
+            "description": "Number of manufacturers for each drug."
+          },
+          {
+            "name": "Mftr_Name",
+            "label": "Manufacturer",
+            "description": "Name of the manufacturer of the drug."
+          },
+          {
+            "name": "Tot_Spndng_2020",
+            "label": "2020 Total Spending",
+            "description": "Aggregate drug spending for the Medicaid program during the benefit year."
+          },
+          {
+            "name": "Tot_Dsg_Unts_2020",
+            "label": "2020 Total Dosage Units",
+            "description": "The sum of the dosage units of medication dispensed across the calendar year (e.g. number of tablets, grams, milliliters or other units). Unit refers to the drug unit in the lowest dispensable amount."
+          },
+          {
+            "name": "Tot_Clms_2020",
+            "label": "2020 Total Claims",
+            "description": "Number of prescription fills for each drug. Includes original prescriptions and refills."
+          },
+          {
+            "name": "Avg_Spnd_Per_Dsg_Unt_Wghtd_2020",
+            "label": "2020 Average Total Spending Per Dosage Unit (Weighted)",
+            "description": "Medicaid drug spending divided by the number of dosage units, which is weighted by the proportion of total claims."
+          },
+          {
+            "name": "Avg_Spnd_Per_Clm_2020",
+            "label": "2020 Average Total Spending Per Claim",
+            "description": "Medicaid drug spending divided by the number of prescription fills."
+          },
+          {
+            "name": "Outlier_Flag_2020",
+            "label": "2020 Outlier Flag",
+            "description": "Yearly outlier flag variable, which is set to \u201c1\u201d when a drug\u2019s Average Spending per Dosage Unit is substantially impacted by outlier records in a given year. These potentially anomalous drugs are identified as outliers so that users can exercise caution when interpreting results. See the methodology document for additional details."
+          },
+          {
+            "name": "Tot_Spndng_2021",
+            "label": "2021 Total Spending",
+            "description": "Aggregate drug spending for the Medicaid program during the benefit year."
+          },
+          {
+            "name": "Tot_Dsg_Unts_2021",
+            "label": "2021 Total Dosage Units",
+            "description": "The sum of the dosage units of medication dispensed across the calendar year (e.g. number of tablets, grams, milliliters or other units). Unit refers to the drug unit in the lowest dispensable amount."
+          },
+          {
+            "name": "Tot_Clms_2021",
+            "label": "2021 Total Claims",
+            "description": "Number of prescription fills for each drug. Includes original prescriptions and refills."
+          },
+          {
+            "name": "Avg_Spnd_Per_Dsg_Unt_Wghtd_2021",
+            "label": "2021 Average Total Spending Per Dosage Unit (Weighted)",
+            "description": "Medicaid drug spending divided by the number of dosage units, which is weighted by the proportion of total claims."
+          },
+          {
+            "name": "Avg_Spnd_Per_Clm_2021",
+            "label": "2021 Average Total Spending Per Claim",
+            "description": "Medicaid drug spending divided by the number of prescription fills."
+          },
+          {
+            "name": "Tot_Spndng_2022",
+            "label": "2022 Total Spending",
+            "description": "Aggregate drug spending for the Medicaid program during the benefit year."
+          },
+          {
+            "name": "Tot_Dsg_Unts_2022",
+            "label": "2022 Total Dosage Units",
+            "description": "The sum of the dosage units of medication dispensed across the calendar year (e.g. number of tablets, grams, milliliters or other units). Unit refers to the drug unit in the lowest dispensable amount."
+          },
+          {
+            "name": "Tot_Clms_2022",
+            "label": "2022 Total Claims",
+            "description": "Number of prescription fills for each drug. Includes original prescriptions and refills."
+          },
+          {
+            "name": "Avg_Spnd_Per_Dsg_Unt_Wghtd_2022",
+            "label": "2022 Average Total Spending Per Dosage Unit (Weighted)",
+            "description": "Medicaid drug spending divided by the number of dosage units, which is weighted by the proportion of total claims."
+          },
+          {
+            "name": "Avg_Spnd_Per_Clm_2022",
+            "label": "2022 Average Total Spending Per Claim",
+            "description": "Medicaid drug spending divided by the number of prescription fills."
+          },
+          {
+            "name": "Outlier_Flag_2022",
+            "label": "2022 Outlier Flag",
+            "description": "Yearly outlier flag variable, which is set to \u201c1\u201d when a drug\u2019s Average Spending per Dosage Unit is substantially impacted by outlier records in a given year. These potentially anomalous drugs are identified as outliers so that users can exercise caution when interpreting results. See the methodology document for additional details."
+          },
+          {
+            "name": "Tot_Spndng_2023",
+            "label": "2023 Total Spending",
+            "description": "Aggregate drug spending for the Medicaid program during the benefit year."
+          },
+          {
+            "name": "Tot_Dsg_Unts_2023",
+            "label": "2023 Total Dosage Units",
+            "description": "The sum of the dosage units of medication dispensed across the calendar year (e.g. number of tablets, grams, milliliters or other units). Unit refers to the drug unit in the lowest dispensable amount."
+          },
+          {
+            "name": "Tot_Clms_2023",
+            "label": "2023 Total Claims",
+            "description": "Number of prescription fills for each drug. Includes original prescriptions and refills."
+          },
+          {
+            "name": "Avg_Spnd_Per_Dsg_Unt_Wghtd_2023",
+            "label": "2023 Average Total Spending Per Dosage Unit (Weighted)",
+            "description": "Medicaid drug spending divided by the number of dosage units, which is weighted by the proportion of total claims."
+          },
+          {
+            "name": "Avg_Spnd_Per_Clm_2023",
+            "label": "2023 Average Total Spending Per Claim",
+            "description": "Medicaid drug spending divided by the number of prescription fills."
+          },
+          {
+            "name": "Outlier_Flag_2023",
+            "label": "2023 Outlier Flag",
+            "description": "Yearly outlier flag variable, which is set to \u201c1\u201d when a drug\u2019s Average Spending per Dosage Unit is substantially impacted by outlier records in a given year. These potentially anomalous drugs are identified as outliers so that users can exercise caution when interpreting results. See the methodology document for additional details."
+          },
+          {
+            "name": "Tot_Spndng_2024",
+            "label": "2024 Total Spending",
+            "description": "Aggregate drug spending for the Medicaid program during the benefit year."
+          },
+          {
+            "name": "Tot_Dsg_Unts_2024",
+            "label": "2024 Total Dosage Units",
+            "description": "The sum of the dosage units of medication dispensed across the calendar year (e.g. number of tablets, grams, milliliters or other units). Unit refers to the drug unit in the lowest dispensable amount."
+          },
+          {
+            "name": "Tot_Clms_2024",
+            "label": "2024 Total Claims",
+            "description": "Number of prescription fills for each drug. Includes original prescriptions and refills."
+          },
+          {
+            "name": "Avg_Spnd_Per_Dsg_Unt_Wghtd_2024",
+            "label": "2024 Average Total Spending Per Dosage Unit (Weighted)",
+            "description": "Medicaid drug spending divided by the number of dosage units, which is weighted by the proportion of total claims."
+          },
+          {
+            "name": "Avg_Spnd_Per_Clm_2024",
+            "label": "2024 Average Total Spending Per Claim",
+            "description": "Medicaid drug spending divided by the number of prescription fills."
+          },
+          {
+            "name": "Outlier_Flag_2024",
+            "label": "2024 Outlier Flag",
+            "description": "Yearly outlier flag variable, which is set to \u201c1\u201d when a drug\u2019s Average Spending per Dosage Unit is substantially impacted by outlier records in a given year. These potentially anomalous drugs are identified as outliers so that users can exercise caution when interpreting results.See the methodology document for additional details."
+          },
+          {
+            "name": "Chg_Avg_Spnd_Per_Dsg_Unt_23_24",
+            "label": "Change in Average Total Spending Per Dosage Unit (2023-2024)",
+            "description": "The percent change in average spending per dosage unit from the prior year."
+          },
+          {
+            "name": "CAGR_Avg_Spnd_Per_Dsg_Unt_20_24",
+            "label": "Annual Growth Rate in Average Total Spending Per Dosage Unit (2020-2024)",
+            "description": "The constant average change in spending per dosage unit over the most recent five years of data availability, calculated using the compound annual growth rate (CAGR)."
+          }
+        ]
+      }
+    },
+    "rows": [
+      {
+        "Brnd_Name": "12 Hour Nasal Decongestant",
+        "Gnrc_Name": "Pseudoephedrine HCl",
+        "Tot_Mftr": "2",
+        "Mftr_Name": "Overall",
+        "Tot_Spndng_2020": "6249.21",
+        "Tot_Dsg_Unts_2020": "18225",
+        "Tot_Clms_2020": "703",
+        "Avg_Spnd_Per_Dsg_Unt_Wghtd_2020": "0.3411897028",
+        "Avg_Spnd_Per_Clm_2020": "8.8893456615",
+        "Outlier_Flag_2020": "0",
+        "Tot_Spndng_2021": "6021.91",
+        "Tot_Dsg_Unts_2021": "17372",
+        "Tot_Clms_2021": "627",
+        "Avg_Spnd_Per_Dsg_Unt_Wghtd_2021": "0.3471282505",
+        "Avg_Spnd_Per_Clm_2021": "9.6043221691",
+        "Outlier_Flag_2021": "0",
+        "Tot_Spndng_2022": "5355.45",
+        "Tot_Dsg_Unts_2022": "15771",
+        "Tot_Clms_2022": "566",
+        "Avg_Spnd_Per_Dsg_Unt_Wghtd_2022": "0.3432597161",
+        "Avg_Spnd_Per_Clm_2022": "9.4619257951",
+        "Outlier_Flag_2022": "0",
+        "Tot_Spndng_2023": "12477.27",
+        "Tot_Dsg_Unts_2023": "12928",
+        "Tot_Clms_2023": "515",
+        "Avg_Spnd_Per_Dsg_Unt_Wghtd_2023": "0.943539855",
+        "Avg_Spnd_Per_Clm_2023": "24.227708738",
+        "Outlier_Flag_2023": "0",
+        "Tot_Spndng_2024": "5918.97",
+        "Tot_Dsg_Unts_2024": "12810",
+        "Tot_Clms_2024": "497",
+        "Avg_Spnd_Per_Dsg_Unt_Wghtd_2024": "0.4664236761",
+        "Avg_Spnd_Per_Clm_2024": "11.909396378",
+        "Outlier_Flag_2024": "0",
+        "Chg_Avg_Spnd_Per_Dsg_Unt_23_24": "1.7487637224",
+        "CAGR_Avg_Spnd_Per_Dsg_Unt_20_24": "0.0812999128"
+      },
+      {
+        "Brnd_Name": "12 Hour Nasal Decongestant",
+        "Gnrc_Name": "Pseudoephedrine HCl",
+        "Tot_Mftr": "1",
+        "Mftr_Name": "Amerisource-Gnp",
+        "Tot_Spndng_2020": "2872.92",
+        "Tot_Dsg_Unts_2020": "9184",
+        "Tot_Clms_2020": "374",
+        "Avg_Spnd_Per_Dsg_Unt_Wghtd_2020": "0.3128179443",
+        "Avg_Spnd_Per_Clm_2020": "7.6816042781",
+        "Outlier_Flag_2020": "0",
+        "Tot_Spndng_2021": "2211.27",
+        "Tot_Dsg_Unts_2021": "6205",
+        "Tot_Clms_2021": "244",
+        "Avg_Spnd_Per_Dsg_Unt_Wghtd_2021": "0.3563690572",
+        "Avg_Spnd_Per_Clm_2021": "9.0625819672",
+        "Outlier_Flag_2021": "0",
+        "Tot_Spndng_2022": "1993.78",
+        "Tot_Dsg_Unts_2022": "5037",
+        "Tot_Clms_2022": "206",
+        "Avg_Spnd_Per_Dsg_Unt_Wghtd_2022": "0.3958268811",
+        "Avg_Spnd_Per_Clm_2022": "9.6785436893",
+        "Outlier_Flag_2022": "0",
+        "Tot_Spndng_2023": "1967.44",
+        "Tot_Dsg_Unts_2023": "4695",
+        "Tot_Clms_2023": "200",
+        "Avg_Spnd_Per_Dsg_Unt_Wghtd_2023": "0.4190500532",
+        "Avg_Spnd_Per_Clm_2023": "9.8372",
+        "Outlier_Flag_2023": "0",
+        "Tot_Spndng_2024": "2686.17",
+        "Tot_Dsg_Unts_2024": "5320",
+        "Tot_Clms_2024": "236",
+        "Avg_Spnd_Per_Dsg_Unt_Wghtd_2024": "0.5049191729",
+        "Avg_Spnd_Per_Clm_2024": "11.382076271",
+        "Outlier_Flag_2024": "0",
+        "Chg_Avg_Spnd_Per_Dsg_Unt_23_24": "0.2049137544",
+        "CAGR_Avg_Spnd_Per_Dsg_Unt_20_24": "0.1271521691"
+      }
+    ],
+    "original_sha256": {
+      "dictionary": "sha256:40224d872892a3bd234fe9c21ea8a3372c2689f78a5a70568a05ee2d6ed61a5f",
+      "sample": "sha256:741efd11c66e5554562778978cc6f87c39e3965b1760bdf841abc6472961bb1a"
+    }
+  },
+  {
+    "series": {
+      "@id": "https://data.cms.gov/data-api/v1/dataset/76a714ad-3a2c-43ac-b76d-9dadf8f7d890/data",
+      "@type": "DatasetSeries",
+      "title": "Medicare Part B Spending by Drug",
+      "description": "The Medicare Part B by Drug dataset presents information on spending for drugs administered in doctors\u2019 offices and other outpatient settings by physicians and other healthcare providers to Medicare Part B enrollees. The dataset focuses on average spending per dosage unit and change in average spending per dosage unit over time. It also includes consumer-friendly descriptions of the drug uses, clinical indications, and manufacturer(s). Drug spending metrics for Part B drugs represent the full value of the product, including the Medicare payment and beneficiary liability. All Part B drug spending metrics are calculated at the HCPCS level.",
+      "publisher": {
+        "@type": "Organization",
+        "name": "Office of Enterprise Data and Analytics (OEDA)",
+        "subOrganizationOf": [
+          {
+            "@type": "Organization",
+            "name": "Centers for Medicare and Medicaid Services (CMS)"
+          }
+        ]
+      },
+      "contactPoint": [
+        {
+          "@type": "Kind",
+          "fn": "CMS Drug Spending - OEDA",
+          "hasEmail": "mailto:IPAG_Data_Products@cms.hhs.gov"
+        }
+      ],
+      "identifier": "https://data.cms.gov/data-api/v1/dataset/76a714ad-3a2c-43ac-b76d-9dadf8f7d890/data",
+      "accessRights": "public",
+      "sourceSite": "data.cms.gov",
+      "sourceCatalog": "https://data.cms.gov/data.json",
+      "language": [
+        "en"
+      ],
+      "temporal": [
+        {
+          "@type": "PeriodOfTime",
+          "startDate": "2024-01-01",
+          "endDate": "2024-12-31"
+        }
+      ],
+      "landingPage": {
+        "@type": "Document",
+        "title": "Medicare Part B Spending by Drug landing page",
+        "accessURL": "https://data.cms.gov/summary-statistics-on-use-and-payments/medicare-medicaid-spending-by-drug/medicare-part-b-spending-by-drug"
+      },
+      "describedBy": {
+        "@type": "Distribution",
+        "title": "Medicare Part B Spending by Drug data dictionary",
+        "downloadURL": "https://data.cms.gov/resources/medicare-part-b-spending-by-drug-data-dictionary"
+      },
+      "keyword": [
+        "Medicare",
+        "Original Medicare",
+        "Drugs"
+      ],
+      "theme": [
+        "Medicare"
+      ],
+      "accrualPeriodicity": "annually",
+      "accessLevel": "public",
+      "bureauCode": [
+        "009:38"
+      ],
+      "programCode": [
+        "009:000"
+      ],
+      "references": [
+        "https://data.cms.gov/resources/medicare-part-b-spending-by-drug-methodology"
+      ],
+      "first": {
+        "@id": "https://data.cms.gov/data-api/v1/dataset/76a714ad-3a2c-43ac-b76d-9dadf8f7d890/data-viewer",
+        "@type": "Dataset",
+        "title": "Medicare Part B Spending by Drug : 2024-01-01",
+        "description": "The Medicare Part B by Drug dataset presents information on spending for drugs administered in doctors\u2019 offices and other outpatient settings by physicians and other healthcare providers to Medicare Part B enrollees. The dataset focuses on average spending per dosage unit and change in average spending per dosage unit over time. It also includes consumer-friendly descriptions of the drug uses, clinical indications, and manufacturer(s). Drug spending metrics for Part B drugs represent the full value of the product, including the Medicare payment and beneficiary liability. All Part B drug spending metrics are calculated at the HCPCS level.",
+        "publisher": {
+          "@type": "Organization",
+          "name": "Office of Enterprise Data and Analytics (OEDA)",
+          "subOrganizationOf": [
+            {
+              "@type": "Organization",
+              "name": "Centers for Medicare and Medicaid Services (CMS)"
+            }
+          ]
+        },
+        "contactPoint": {
+          "@type": "Kind",
+          "fn": "CMS Drug Spending - OEDA",
+          "hasEmail": "mailto:IPAG_Data_Products@cms.hhs.gov"
+        },
+        "identifier": "https://data.cms.gov/data-api/v1/dataset/76a714ad-3a2c-43ac-b76d-9dadf8f7d890/data-viewer"
+      },
+      "last": {
+        "@id": "https://data.cms.gov/data-api/v1/dataset/76a714ad-3a2c-43ac-b76d-9dadf8f7d890/data-viewer",
+        "@type": "Dataset",
+        "title": "Medicare Part B Spending by Drug : 2024-01-01",
+        "description": "The Medicare Part B by Drug dataset presents information on spending for drugs administered in doctors\u2019 offices and other outpatient settings by physicians and other healthcare providers to Medicare Part B enrollees. The dataset focuses on average spending per dosage unit and change in average spending per dosage unit over time. It also includes consumer-friendly descriptions of the drug uses, clinical indications, and manufacturer(s). Drug spending metrics for Part B drugs represent the full value of the product, including the Medicare payment and beneficiary liability. All Part B drug spending metrics are calculated at the HCPCS level.",
+        "publisher": {
+          "@type": "Organization",
+          "name": "Office of Enterprise Data and Analytics (OEDA)",
+          "subOrganizationOf": [
+            {
+              "@type": "Organization",
+              "name": "Centers for Medicare and Medicaid Services (CMS)"
+            }
+          ]
+        },
+        "contactPoint": {
+          "@type": "Kind",
+          "fn": "CMS Drug Spending - OEDA",
+          "hasEmail": "mailto:IPAG_Data_Products@cms.hhs.gov"
+        },
+        "identifier": "https://data.cms.gov/data-api/v1/dataset/76a714ad-3a2c-43ac-b76d-9dadf8f7d890/data-viewer"
+      }
+    },
+    "dataset": {
+      "@id": "https://data.cms.gov/data-api/v1/dataset/76a714ad-3a2c-43ac-b76d-9dadf8f7d890/data-viewer",
+      "@type": "Dataset",
+      "title": "Medicare Part B Spending by Drug : 2024-01-01",
+      "description": "The Medicare Part B by Drug dataset presents information on spending for drugs administered in doctors\u2019 offices and other outpatient settings by physicians and other healthcare providers to Medicare Part B enrollees. The dataset focuses on average spending per dosage unit and change in average spending per dosage unit over time. It also includes consumer-friendly descriptions of the drug uses, clinical indications, and manufacturer(s). Drug spending metrics for Part B drugs represent the full value of the product, including the Medicare payment and beneficiary liability. All Part B drug spending metrics are calculated at the HCPCS level.",
+      "publisher": {
+        "@type": "Organization",
+        "name": "Office of Enterprise Data and Analytics (OEDA)",
+        "subOrganizationOf": [
+          {
+            "@type": "Organization",
+            "name": "Centers for Medicare and Medicaid Services (CMS)"
+          }
+        ]
+      },
+      "contactPoint": {
+        "@type": "Kind",
+        "fn": "CMS Drug Spending - OEDA",
+        "hasEmail": "mailto:IPAG_Data_Products@cms.hhs.gov"
+      },
+      "identifier": "https://data.cms.gov/data-api/v1/dataset/76a714ad-3a2c-43ac-b76d-9dadf8f7d890/data-viewer",
+      "accessRights": "public",
+      "sourceSite": "data.cms.gov",
+      "sourceCatalog": "https://data.cms.gov/data.json",
+      "modified": "2026-06-25",
+      "language": [
+        "en"
+      ],
+      "temporal": [
+        {
+          "@type": "PeriodOfTime",
+          "startDate": "2024-01-01",
+          "endDate": "2024-12-31"
+        }
+      ],
+      "landingPage": {
+        "@type": "Document",
+        "title": "Medicare Part B Spending by Drug",
+        "accessURL": "https://data.cms.gov/summary-statistics-on-use-and-payments/medicare-medicaid-spending-by-drug/medicare-part-b-spending-by-drug"
+      },
+      "describedBy": {
+        "@type": "Distribution",
+        "title": "Medicare Part B Spending by Drug : 2024-01-01 data dictionary",
+        "downloadURL": "https://data.cms.gov/resources/medicare-part-b-spending-by-drug-data-dictionary"
+      },
+      "keyword": [
+        "Medicare",
+        "Original Medicare",
+        "Drugs"
+      ],
+      "theme": [
+        "Medicare"
+      ],
+      "accrualPeriodicity": "annually",
+      "accessLevel": "public",
+      "bureauCode": [
+        "009:38"
+      ],
+      "programCode": [
+        "009:000"
+      ],
+      "references": [
+        "https://data.cms.gov/resources/medicare-part-b-spending-by-drug-methodology"
+      ],
+      "distribution": [
+        {
+          "@type": "Distribution",
+          "format": "API",
+          "accessURL": "https://data.cms.gov/data-api/v1/dataset/76a714ad-3a2c-43ac-b76d-9dadf8f7d890/data",
+          "resourcesAPI": "https://data.cms.gov/data-api/v1/dataset-resources/76a714ad-3a2c-43ac-b76d-9dadf8f7d890",
+          "description": "latest",
+          "title": "Medicare Part B Spending by Drug : 2024-01-01",
+          "describedBy": {
+            "@type": "Distribution",
+            "title": "Data dictionary for Medicare Part B Spending by Drug : 2024-01-01",
+            "downloadURL": "https://data.cms.gov/data-api/v1/dataset/76a714ad-3a2c-43ac-b76d-9dadf8f7d890/dictionary",
+            "mediaType": "application/json"
+          },
+          "modified": "2026-06-25",
+          "temporal": [
+            {
+              "@type": "PeriodOfTime",
+              "startDate": "2024-01-01",
+              "endDate": "2024-12-31"
+            }
+          ],
+          "license": "https://www.usa.gov/government-works"
+        },
+        {
+          "@type": "Distribution",
+          "downloadURL": "https://data.cms.gov/sites/default/files/2026-06/6616fc91-eb70-404c-9f27-1448e47a3a73/DSD_PTB_RY26_P06_V10_DYT24_HCPCS-%20260602.csv",
+          "mediaType": "text/csv",
+          "format": "CSV",
+          "resourcesAPI": "https://data.cms.gov/data-api/v1/dataset-resources/f48ced88-541a-4c51-947b-149197e5eaf3",
+          "title": "Medicare Part B Spending by Drug : 2024-01-01",
+          "describedBy": {
+            "@type": "Distribution",
+            "title": "Data dictionary for Medicare Part B Spending by Drug : 2024-01-01",
+            "downloadURL": "https://data.cms.gov/data-api/v1/dataset/f48ced88-541a-4c51-947b-149197e5eaf3/dictionary",
+            "mediaType": "application/json"
+          },
+          "modified": "2026-06-25",
+          "temporal": [
+            {
+              "@type": "PeriodOfTime",
+              "startDate": "2024-01-01",
+              "endDate": "2024-12-31"
+            }
+          ],
+          "license": "https://www.usa.gov/government-works"
+        },
+        {
+          "@type": "Distribution",
+          "format": "API",
+          "accessURL": "https://data.cms.gov/data-api/v1/dataset/f48ced88-541a-4c51-947b-149197e5eaf3/data",
+          "resourcesAPI": "https://data.cms.gov/data-api/v1/dataset-resources/f48ced88-541a-4c51-947b-149197e5eaf3",
+          "title": "Medicare Part B Spending by Drug : 2024-01-01",
+          "describedBy": {
+            "@type": "Distribution",
+            "title": "Data dictionary for Medicare Part B Spending by Drug : 2024-01-01",
+            "downloadURL": "https://data.cms.gov/data-api/v1/dataset/f48ced88-541a-4c51-947b-149197e5eaf3/dictionary",
+            "mediaType": "application/json"
+          },
+          "modified": "2026-06-25",
+          "temporal": [
+            {
+              "@type": "PeriodOfTime",
+              "startDate": "2024-01-01",
+              "endDate": "2024-12-31"
+            }
+          ],
+          "license": "https://www.usa.gov/government-works"
+        }
+      ],
+      "inSeries": [
+        {
+          "@id": "https://data.cms.gov/data-api/v1/dataset/76a714ad-3a2c-43ac-b76d-9dadf8f7d890/data",
+          "@type": "DatasetSeries",
+          "title": "Medicare Part B Spending by Drug",
+          "description": "The Medicare Part B by Drug dataset presents information on spending for drugs administered in doctors\u2019 offices and other outpatient settings by physicians and other healthcare providers to Medicare Part B enrollees. The dataset focuses on average spending per dosage unit and change in average spending per dosage unit over time. It also includes consumer-friendly descriptions of the drug uses, clinical indications, and manufacturer(s). Drug spending metrics for Part B drugs represent the full value of the product, including the Medicare payment and beneficiary liability. All Part B drug spending metrics are calculated at the HCPCS level.",
+          "publisher": {
+            "@type": "Organization",
+            "name": "Office of Enterprise Data and Analytics (OEDA)",
+            "subOrganizationOf": [
+              {
+                "@type": "Organization",
+                "name": "Centers for Medicare and Medicaid Services (CMS)"
+              }
+            ]
+          },
+          "contactPoint": [
+            {
+              "@type": "Kind",
+              "fn": "CMS Drug Spending - OEDA",
+              "hasEmail": "mailto:IPAG_Data_Products@cms.hhs.gov"
+            }
+          ],
+          "identifier": "https://data.cms.gov/data-api/v1/dataset/76a714ad-3a2c-43ac-b76d-9dadf8f7d890/data"
+        }
+      ]
+    },
+    "dictionary": {
+      "identifier": "7eed2f24-085d-4be4-9621-d20e60810419",
+      "data": {
+        "title": "Medicare Part B Spending by Drug Data Dictionary",
+        "fields": [
+          {
+            "name": "HCPCS_Cd",
+            "label": "Medicare Billing Code (HCPCS Code)",
+            "description": "Healthcare Common Procedure Coding System (HCPCS) code used to identify the drug furnished by the provider."
+          },
+          {
+            "name": "HCPCS_Desc",
+            "label": "Drug Description",
+            "description": "Description of the HCPCS code for the drug furnished by the provider."
+          },
+          {
+            "name": "Brnd_Name",
+            "label": "Brand Name",
+            "description": "Name of the drug furnished by the provider. This includes both brand names (drugs that have a trademarked name) and generic names (drugs that do not have a trademarked name). ' * ' Indicates multiple brand and/or generic names for a specific HCPCS code. See \u201cMedicare Part B Spending by Drug-Manufacturer and Drug Use Information\u201d supporting document for additional names. ' ** ' Indicates brand/generic names unavailable. Name reflects the HCPCS short description."
+          },
+          {
+            "name": "Gnrc_Name",
+            "label": "Generic Name",
+            "description": "A term referring to the chemical ingredient of a drug rather than the trademarked brand name under which the drug is sold. ' * ' Indicates multiple brand and/or generic names for a specific HCPCS code. See \u201cMedicare Part B Spending by Drug-Manufacturer and Drug Use Information\u201d supporting document for additional names. ' ** ' Indicates brand/generic names unavailable. Name reflects the HCPCS short description."
+          },
+          {
+            "name": "Tot_Spndng_2020",
+            "label": "2020 Total Spending",
+            "description": "Aggregate drug spending for the Part B program during 2020."
+          },
+          {
+            "name": "Tot_Dsg_Unts_2020",
+            "label": "2020 Total Dosage Units",
+            "description": "The sum of the dosage units of medication dispensed in 2020 (e.g. number of tablets, grams, milliliters or other units). For Part B, the quantity of a drug in a dosage unit is the same as the quantity of the drug in a HCPCS billing unit."
+          },
+          {
+            "name": "Tot_Clms_2020",
+            "label": "2020 Total Claims",
+            "description": "Number of claims for each drug in 2020."
+          },
+          {
+            "name": "Tot_Benes_2020",
+            "label": "2020 Total Beneficiaries",
+            "description": "Number of Medicare Part B fee-for-service beneficiaries utilizing the drug during 2020."
+          },
+          {
+            "name": "Avg_Spndng_Per_Dsg_Unt_2020",
+            "label": "2020 Average Spending Per Dosage Unit",
+            "description": "Part B drug spending in 2020 divided by the number of dosage units in 2020."
+          },
+          {
+            "name": "Avg_Spndng_Per_Clm_2020",
+            "label": "2020 Average Spending Per Claim",
+            "description": "Part B drug spending in 2020 divided by the number of claims in 2020."
+          },
+          {
+            "name": "Avg_Spndng_Per_Bene_2020",
+            "label": "2020 Average Spending Per Beneficiary",
+            "description": "Total Part B drug costs in 2020 divided by the number of unique beneficiaries utilizing the drug during 2020."
+          },
+          {
+            "name": "Outlier_Flag_2020",
+            "label": "2020 Outlier Flag",
+            "description": "Yearly outlier flag variable, which is set to \u201c1\u201d when a drug\u2019s Average Spending per Dosage Unit is substantially impacted by outlier records in a given year. These potentially anomalous drugs are identified as outliers so that users can exercise caution when interpreting results. See the methodology document for additional details."
+          },
+          {
+            "name": "Tot_Spndng_2021",
+            "label": "2021 Total Spending",
+            "description": "Aggregate drug spending for the Part B program during 2021."
+          },
+          {
+            "name": "Tot_Dsg_Unts_2021",
+            "label": "2021 Total Dosage Units",
+            "description": "The sum of the dosage units of medication dispensed in 2021 (e.g. number of tablets, grams, milliliters or other units). For Part B, the quantity of a drug in a dosage unit is the same as the quantity of the drug in a HCPCS billing unit."
+          },
+          {
+            "name": "Tot_Clms_2021",
+            "label": "2021 Total Claims",
+            "description": "Number of claims for each drug in 2021."
+          },
+          {
+            "name": "Tot_Benes_2021",
+            "label": "2021 Total Beneficiaries",
+            "description": "Number of Medicare Part B fee-for-service beneficiaries utilizing the drug during 2021."
+          },
+          {
+            "name": "Avg_Spndng_Per_Dsg_Unt_2021",
+            "label": "2021 Average Spending Per Dosage Unit",
+            "description": "Part B drug spending in 2021 divided by the number of dosage units in 2021."
+          },
+          {
+            "name": "Avg_Spndng_Per_Clm_2021",
+            "label": "2021 Average Spending Per Claim",
+            "description": "Part B drug spending in 2021 divided by the number of claims in 2021."
+          },
+          {
+            "name": "Avg_Spndng_Per_Bene_2021",
+            "label": "2021 Average Spending Per Beneficiary",
+            "description": "Total Part B drug costs in 2021 divided by the number of unique beneficiaries utilizing the drug during 2021."
+          },
+          {
+            "name": "Outlier_Flag_2021",
+            "label": "2021 Outlier Flag",
+            "description": "Yearly outlier flag variable, which is set to \u201c1\u201d when a drug\u2019s Average Spending per Dosage Unit is substantially impacted by outlier records in a given year. These potentially anomalous drugs are identified as outliers so that users can exercise caution when interpreting results. See the methodology document for additional details."
+          },
+          {
+            "name": "Tot_Spndng_2022",
+            "label": "2022 Total Spending",
+            "description": "Aggregate drug spending for the Part B program during 2022."
+          },
+          {
+            "name": "Tot_Dsg_Unts_2022",
+            "label": "2022 Total Dosage Units",
+            "description": "The sum of the dosage units of medication dispensed in 2022 (e.g. number of tablets, grams, milliliters or other units). For Part B, the quantity of a drug in a dosage unit is the same as the quantity of the drug in a HCPCS billing unit."
+          },
+          {
+            "name": "Tot_Clms_2022",
+            "label": "2022 Total Claims",
+            "description": "Number of claims for each drug in 2022."
+          },
+          {
+            "name": "Tot_Benes_2022",
+            "label": "2022 Total Beneficiaries",
+            "description": "Number of Medicare Part B fee-for-service beneficiaries utilizing the drug during 2022."
+          },
+          {
+            "name": "Avg_Spndng_Per_Dsg_Unt_2022",
+            "label": "2022 Average Spending Per Dosage Unit",
+            "description": "Part B drug spending in 2022 divided by the number of dosage units in 2022."
+          },
+          {
+            "name": "Avg_Spndng_Per_Clm_2022",
+            "label": "2022 Average Spending Per Claim",
+            "description": "Part B drug spending in 2022 divided by the number of claims in 2022."
+          },
+          {
+            "name": "Avg_Spndng_Per_Bene_2022",
+            "label": "2022 Average Spending Per Beneficiary",
+            "description": "Total Part B drug costs in 2022 divided by the number of unique beneficiaries utilizing the drug during 2022."
+          },
+          {
+            "name": "Outlier_Flag_2022",
+            "label": "2022 Outlier Flag",
+            "description": "Yearly outlier flag variable, which is set to \u201c1\u201d when a drug\u2019s Average Spending per Dosage Unit is substantially impacted by outlier records in a given year. These potentially anomalous drugs are identified as outliers so that users can exercise caution when interpreting results. See the methodology document for additional details."
+          },
+          {
+            "name": "Tot_Spndng_2023",
+            "label": "2023 Total Spending",
+            "description": "Aggregate drug spending for the Part B program during 2023."
+          },
+          {
+            "name": "Tot_Dsg_Unts_2023",
+            "label": "2023 Total Dosage Units",
+            "description": "The sum of the dosage units of medication dispensed in 2023 (e.g. number of tablets, grams, milliliters or other units). For Part B, the quantity of a drug in a dosage unit is the same as the quantity of the drug in a HCPCS billing unit."
+          },
+          {
+            "name": "Tot_Clms_2023",
+            "label": "2023 Total Claims",
+            "description": "Number of claims for each drug in 2023."
+          },
+          {
+            "name": "Tot_Benes_2023",
+            "label": "2023 Total Beneficiaries",
+            "description": "Number of Medicare Part B fee-for-service beneficiaries utilizing the drug during 2023."
+          },
+          {
+            "name": "Avg_Spndng_Per_Dsg_Unt_2023",
+            "label": "2023 Average Spending Per Dosage Unit",
+            "description": "Part B drug spending in 2023 divided by the number of dosage units in 2023."
+          },
+          {
+            "name": "Avg_Spndng_Per_Clm_2023",
+            "label": "2023 Average Spending Per Claim",
+            "description": "Part B drug spending in 2023 divided by the number of claims in 2023."
+          },
+          {
+            "name": "Avg_Spndng_Per_Bene_2023",
+            "label": "2023 Average Spending Per Beneficiary",
+            "description": "Total Part B drug costs in 2023 divided by the number of unique beneficiaries utilizing the drug during 2023."
+          },
+          {
+            "name": "Outlier_Flag_2023",
+            "label": "2023 Outlier Flag",
+            "description": "Yearly outlier flag variable, which is set to \u201c1\u201d when a drug\u2019s Average Spending per Dosage Unit is substantially impacted by outlier records in a given year. These potentially anomalous drugs are identified as outliers so that users can exercise caution when interpreting results. See the methodology document for additional details."
+          },
+          {
+            "name": "Tot_Spndng_2024",
+            "label": "2024 Total Spending",
+            "description": "Aggregate drug spending for the Part B program during 2024."
+          },
+          {
+            "name": "Tot_Dsg_Unts_2024",
+            "label": "2024 Total Dosage Units",
+            "description": "The sum of the dosage units of medication dispensed in 2024 (e.g. number of tablets, grams, milliliters or other units). For Part B, the quantity of a drug in a dosage unit is the same as the quantity of the drug in a HCPCS billing unit."
+          },
+          {
+            "name": "Tot_Clms_2024",
+            "label": "2024 Total Claims",
+            "description": "Number of claims for each drug in 2024."
+          },
+          {
+            "name": "Tot_Benes_2024",
+            "label": "2024 Total Beneficiaries",
+            "description": "Number of Medicare Part B fee-for-service beneficiaries utilizing the drug during 2024."
+          },
+          {
+            "name": "Avg_Spndng_Per_Dsg_Unt_2024",
+            "label": "2024 Average Spending Per Dosage Unit",
+            "description": "Part B drug spending in 2024 divided by the number of dosage units in 2024."
+          },
+          {
+            "name": "Avg_Spndng_Per_Clm_2024",
+            "label": "2024 Average Spending Per Claim",
+            "description": "Part B drug spending in 2024 divided by the number of claims in 2024."
+          },
+          {
+            "name": "Avg_Spndng_Per_Bene_2024",
+            "label": "2024 Average Spending Per Beneficiary",
+            "description": "Total Part B drug costs in 2024 divided by the number of unique beneficiaries utilizing the drug during 2024."
+          },
+          {
+            "name": "Outlier_Flag_2024",
+            "label": "2024 Outlier Flag",
+            "description": "Yearly outlier flag variable, which is set to \u201c1\u201d when a drug\u2019s Average Spending per Dosage Unit is substantially impacted by outlier records in a given year. These potentially anomalous drugs are identified as outliers so that users can exercise caution when interpreting results.See the methodology document for additional details."
+          },
+          {
+            "name": "Avg_DY24_ASP_Price",
+            "label": "Average Sales Price",
+            "description": "The average of the quarterly payment amount listed on the ASP Drug Pricing files for the most recent year, including the 6 percent or other applicable add-on."
+          },
+          {
+            "name": "Chg_Avg_Spndng_Per_Dsg_Unt_23_24",
+            "label": "Change in Average Spending Per Dosage Unit (2023-2024)",
+            "description": "The percent change in average spending per dosage unit from the prior year."
+          },
+          {
+            "name": "CAGR_Avg_Spnd_Per_Dsg_Unt_20_24",
+            "label": "Annual Growth Rate in Average Spending Per Dosage Unit  (2020-2024)",
+            "description": "The constant average change in spending per unit over the most recent five years of data availability, calculated using the compound annual growth rate (CAGR)."
+          }
+        ]
+      }
+    },
+    "rows": [
+      {
+        "HCPCS_Cd": "90371",
+        "HCPCS_Desc": "Hepatitis b immune globulin for injection into muscle",
+        "Brnd_Name": "HyperHEP B*",
+        "Gnrc_Name": "Hepatitis B Immune Globulin*",
+        "Tot_Spndng_2020": "82202.82",
+        "Tot_Dsg_Unts_2020": "856",
+        "Tot_Clms_2020": "147",
+        "Tot_Benes_2020": "83",
+        "Avg_Spndng_Per_Dsg_Unt_2020": "96.03133178",
+        "Avg_Spndng_Per_Clm_2020": "559.2028571",
+        "Avg_Spndng_Per_Bene_2020": "990.3954217",
+        "Outlier_Flag_2020": "0",
+        "Tot_Spndng_2021": "63082.52",
+        "Tot_Dsg_Unts_2021": "566",
+        "Tot_Clms_2021": "134",
+        "Tot_Benes_2021": "70",
+        "Avg_Spndng_Per_Dsg_Unt_2021": "111.4532156",
+        "Avg_Spndng_Per_Clm_2021": "470.7650746",
+        "Avg_Spndng_Per_Bene_2021": "901.1788571",
+        "Outlier_Flag_2021": "0",
+        "Tot_Spndng_2022": "76696.89",
+        "Tot_Dsg_Unts_2022": "565",
+        "Tot_Clms_2022": "149",
+        "Tot_Benes_2022": "69",
+        "Avg_Spndng_Per_Dsg_Unt_2022": "135.746708",
+        "Avg_Spndng_Per_Clm_2022": "514.7442282",
+        "Avg_Spndng_Per_Bene_2022": "1111.54913",
+        "Outlier_Flag_2022": "0",
+        "Tot_Spndng_2023": "71285.73",
+        "Tot_Dsg_Unts_2023": "550",
+        "Tot_Clms_2023": "142",
+        "Tot_Benes_2023": "59",
+        "Avg_Spndng_Per_Dsg_Unt_2023": "129.6104182",
+        "Avg_Spndng_Per_Clm_2023": "502.0121831",
+        "Avg_Spndng_Per_Bene_2023": "1208.232712",
+        "Outlier_Flag_2023": "0",
+        "Tot_Spndng_2024": "53811.85",
+        "Tot_Dsg_Unts_2024": "389",
+        "Tot_Clms_2024": "93",
+        "Tot_Benes_2024": "52",
+        "Avg_Spndng_Per_Dsg_Unt_2024": "138.3338046",
+        "Avg_Spndng_Per_Clm_2024": "578.622043",
+        "Avg_Spndng_Per_Bene_2024": "1034.843269",
+        "Outlier_Flag_2024": "0",
+        "Avg_DY24_ASP_Price": "140.67725",
+        "Chg_Avg_Spndng_Per_Dsg_Unt_23_24": "0.06730467",
+        "CAGR_Avg_Spnd_Per_Dsg_Unt_20_24": "0.095541522"
+      },
+      {
+        "HCPCS_Cd": "90375",
+        "HCPCS_Desc": "Rabies immune globulin for injection",
+        "Brnd_Name": "HyperRAB*",
+        "Gnrc_Name": "Rabies Immune Globulin/PF*",
+        "Tot_Spndng_2020": "8250491.09",
+        "Tot_Dsg_Unts_2020": "31501",
+        "Tot_Clms_2020": "3069",
+        "Tot_Benes_2020": "3021",
+        "Avg_Spndng_Per_Dsg_Unt_2020": "261.9120374",
+        "Avg_Spndng_Per_Clm_2020": "2688.332059",
+        "Avg_Spndng_Per_Bene_2020": "2731.046372",
+        "Outlier_Flag_2020": "0",
+        "Tot_Spndng_2021": "7771016.35",
+        "Tot_Dsg_Unts_2021": "28617",
+        "Tot_Clms_2021": "2887",
+        "Tot_Benes_2021": "2868",
+        "Avg_Spndng_Per_Dsg_Unt_2021": "271.5524461",
+        "Avg_Spndng_Per_Clm_2021": "2691.727174",
+        "Avg_Spndng_Per_Bene_2021": "2709.559397",
+        "Outlier_Flag_2021": "0",
+        "Tot_Spndng_2022": "8826899.47",
+        "Tot_Dsg_Unts_2022": "31812",
+        "Tot_Clms_2022": "3189",
+        "Tot_Benes_2022": "3154",
+        "Avg_Spndng_Per_Dsg_Unt_2022": "277.4707491",
+        "Avg_Spndng_Per_Clm_2022": "2767.920812",
+        "Avg_Spndng_Per_Bene_2022": "2798.636484",
+        "Outlier_Flag_2022": "0",
+        "Tot_Spndng_2023": "10115323.58",
+        "Tot_Dsg_Unts_2023": "34896",
+        "Tot_Clms_2023": "3388",
+        "Tot_Benes_2023": "3369",
+        "Avg_Spndng_Per_Dsg_Unt_2023": "289.8705749",
+        "Avg_Spndng_Per_Clm_2023": "2985.632698",
+        "Avg_Spndng_Per_Bene_2023": "3002.470638",
+        "Outlier_Flag_2023": "0",
+        "Tot_Spndng_2024": "10531197.21",
+        "Tot_Dsg_Unts_2024": "37341",
+        "Tot_Clms_2024": "3634",
+        "Tot_Benes_2024": "3618",
+        "Avg_Spndng_Per_Dsg_Unt_2024": "282.0277232",
+        "Avg_Spndng_Per_Clm_2024": "2897.962909",
+        "Avg_Spndng_Per_Bene_2024": "2910.778665",
+        "Outlier_Flag_2024": "0",
+        "Avg_DY24_ASP_Price": "287.9305",
+        "Chg_Avg_Spndng_Per_Dsg_Unt_23_24": "-0.027056391",
+        "CAGR_Avg_Spnd_Per_Dsg_Unt_20_24": "0.018671335"
+      }
+    ]
+  }
+]

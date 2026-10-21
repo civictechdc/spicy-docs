@@ -25,8 +25,15 @@ def test_cli_projects_current_native_identity_without_losing_reused_numbers(tmp_
     """The CLI projects current native identity while keeping reused document numbers distinct by publication date."""
     scope = {"publishedFrom": "2000-01-14", "publishedThrough": "2000-01-18"}
     documents = [
-        _document("00-111", publication_date="2000-01-14", title="Older rule"),
-        _document("00-111", publication_date="2000-01-18", title="Later notice"),
+        _document(
+            "00-111",
+            publication_date="2000-01-14",
+            title="Older rule",
+            president={"identifier": "fixture", "name": "Literal name"},
+            disposition_notes="Literal note\r\nSee: another notice",
+            executive_order_notes="",
+        ),
+        _document("00-111", publication_date="2000-01-18", title="Later notice", president=None),
     ]
     source = _publish(tmp_path, _stable_pages(*documents, window=scope), query_scope=scope)
     native = _reader(source.root, source.artifact.pin)
@@ -62,9 +69,13 @@ def test_cli_projects_current_native_identity_without_losing_reused_numbers(tmp_
         ("00-111", "2000-01-14", "Older rule"),
         ("00-111", "2000-01-18", "Later notice"),
     ]
+    assert json.loads(rows[0]["president_json"]) == documents[0]["president"]
+    assert rows[0]["disposition_notes"] == documents[0]["disposition_notes"]
+    assert rows[0]["executive_order_notes"] == ""
+    assert (rows[1]["president_json"], rows[1]["executive_order_notes"]) == ("null", None)
     spec = json.loads((destination / "artifact.json").read_bytes())["spec"]
     assert spec["primaryKey"] == ["document_number", "publication_date"]
-    assert spec["projectionVersion"] == "1.2"
+    assert spec["projectionVersion"] == "1.3"
 
 
 def test_current_projection_refuses_a_wrong_source_identity() -> None:
@@ -154,4 +165,4 @@ def test_the_public_table_carries_the_registers_regulations_gov_link(tmp_path: P
     )
     assert (rows["2026-19946"]["action"], rows["2026-19946"]["significant"]) == ("Final rule; correction.", "true")
     spec = json.loads((destination / "artifact.json").read_bytes())["spec"]
-    assert spec["projectionVersion"] == "1.2"
+    assert spec["projectionVersion"] == "1.3"

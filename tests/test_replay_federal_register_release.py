@@ -8,7 +8,7 @@ from __future__ import annotations
 
 import json
 import re
-from datetime import UTC, date, datetime
+from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
@@ -24,6 +24,7 @@ from spicy_docs.source_native import (
 from spicy_docs.source_native.profiles import FEDERAL_REGISTER_PROFILE
 from spicy_docs.sources.federal_register.native import (
     federal_register_documents_url,
+    federal_register_request_window,
     iter_federal_register_pages,
 )
 from spicy_docs.sources.federal_register.replay import (
@@ -189,9 +190,9 @@ def test_publisher_xml_links_absence_and_null_survive_admission_and_replay(tmp_p
         reader = _release_reader(root, blob_store)
         records = list(reader.iter_records())
         assert [row["record"] for row in records] == documents
-        assert {row["schemaVersion"] for row in records} == {"1.2"}
-        schema = json.loads((root / "schemas/federal-register-document-1.2.schema.json").read_bytes())
-        assert schema["$id"] == "urn:spicy-regs:schema:federal-register-document:1.2"
+        assert {row["schemaVersion"] for row in records} == {"1.3"}
+        schema = json.loads((root / "schemas/federal-register-document-1.3.schema.json").read_bytes())
+        assert schema["$id"] == "urn:spicy-regs:schema:federal-register-document:1.3"
         assert schema["properties"]["full_text_xml_url"] == {"minLength": 1, "type": ["string", "null"]}
         assert not (root / "schemas/federal-register-document-1.0.schema.json").exists()
         assert not (root / "schemas/federal-register-document-1.1.schema.json").exists()
@@ -273,16 +274,16 @@ def test_replay_uses_the_shared_source_profile() -> None:
 def test_record_scope_validator_refuses_a_record_outside_its_window() -> None:
     from spicy_docs.sources.federal_register.native import FederalRegisterSourceError
 
-    window = (date(2026, 8, 25), date(2026, 8, 25))
+    window = federal_register_request_window(federal_register_documents_url(QUERY_SCOPE))
     validate = FEDERAL_REGISTER_PROFILE.validate_record_scope
-    validate({"publication_date": "2026-08-25"}, query_scope={}, page_window=window)
+    validate({"publication_date": "2026-08-25"}, query_scope=QUERY_SCOPE, page_window=window)
     with pytest.raises(FederalRegisterSourceError, match="date window"):
-        validate({"publication_date": "2026-08-26"}, query_scope={}, page_window=window)
+        validate({"publication_date": "2026-08-26"}, query_scope=QUERY_SCOPE, page_window=window)
 
 
 def test_the_registers_regulations_gov_link_survives_admission_and_replay(tmp_path: Path) -> None:
-    """Real September 2026 records, each shape of ``regulations_dot_gov_info`` among them, admitted under schema 1.2
-    and replayed unchanged."""
+    """Retained September fields in a synthetic current response admit and replay unchanged;
+    fields not requested in the original capture remain absent."""
     fixtures = Path(__file__).parent / "fixtures" / "federal_register_documents"
     scope = {"publishedFrom": "2026-09-01", "publishedThrough": "2026-09-30"}
     documents = [

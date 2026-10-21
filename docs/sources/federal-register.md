@@ -6,8 +6,12 @@ that observation, not an authoritative publisher-wide snapshot.
 
 ## Scope and evidence
 
-- Python requires exactly `publishedFrom` and `publishedThrough`, as canonical
+- Python requires `publishedFrom` and `publishedThrough`, as canonical
   `YYYY-MM-DD` dates. The [CLI](../cli.md#publish) uses `--since` and `--until`.
+  Optional `presidentialDocumentType: "executive_order"` selects the publisher's
+  `PRESDOCU` and `executive_order` filters; the CLI flag is
+  `--presidential-document-type executive_order`. Without it, all document types
+  remain in scope.
 - Requests use the fixed HTTPS endpoint, declared fields, and bounded pages.
   Replay reconstructs the initial URL exactly. Cursor checks refuse off-host
   URLs, credentials, fragments, and unsafe shapes.
@@ -19,6 +23,10 @@ that observation, not an authoritative publisher-wide snapshot.
 - Parsing rejects duplicate JSON keys, floats, unknown response fields, and
   malformed inventory. Each record's date must match its actual request window.
   Exact bytes remain available for excluded probes and discarded observations.
+- EO predicates remain bound to every split window and cursor, including empty
+  observations. Returned records must literally state `Presidential Document`
+  and `Executive Order`; other subtypes become deterministic record failures.
+  A consumer claiming complete accepted EO coverage must check those failures.
 
 ## Identity, diagnostics, and output
 
@@ -44,18 +52,33 @@ request HTML explicitly. Plain-text helpers supply locators only.
 Stream admitted metadata with `SourceNativeReleaseReader` or export its public
 table. See [output choices](../source-workflows.md).
 
-Current policy `1.4` requests 28 fields and pins the rendition mappings; every
+Current policy `1.5` requests the fields in `native.DOCUMENT_FIELDS` and pins the rendition mappings; every
 other field the API documents is excluded by name, with its reason, in
 `native.EXCLUDED_DOCUMENT_FIELDS`, and a test holds the two lists to the API's
-own `DocumentField` list. Source schema `1.2` admits `action`, `correction_of`,
-`corrections`, `significant` and `regulations_dot_gov_info`, the last as a closed
-object. Admission and replay require these current versions and the canonical
-URL; earlier releases need an explicit fresh acquisition. The public Parquet
-table keeps its compound identity and adds the Register's regulations.gov link
-(verbatim and typed), `action`, the correction links and `significant`; the XML
-link is available in source records and rendition rows. Read the
+own `DocumentField` list. Source schema `1.3` adds `president` (a closed nullable
+object with `identifier` and `name`), `disposition_notes` and
+`executive_order_notes` (nullable literal text). Spelling, line breaks, empty
+values and later history remain as observed; these notes do not establish
+current legal effect. Publication-year selection does not imply signing year.
+
+Admission and replay require these current versions and the canonical URL.
+Earlier releases retain their original declarations and reader; the current
+reader requires fresh acquisition instead of relabelling old bytes. The public
+Parquet schema `1.2` / projection `1.3` keeps the compound identity and earlier
+columns, adding `president_json` and the two literal notes. `president_json`
+distinguishes a missing field (SQL NULL), JSON null and an empty object. The
+notes columns preserve empty text; missing and null both map to SQL NULL while
+the raw source record distinguishes them. The XML link remains in source
+records and rendition rows. Read the
 [identity and field decision](../decisions.md#federal-register-identity-and-fields-version-separately)
 before changing either.
+
+The retained [EO fixtures](../../tests/fixtures/federal_register_documents/README.md)
+ground the history types, publisher cursor and empty-window shape. They are
+bounded observations, not a complete year qualification. Proclamations and
+memoranda can appear in unfiltered metadata and the existing `PRESDOCU` body
+reader; this explicit filtered scope does not qualify those collections or
+acquire their separately excluded numbering fields.
 
 ## Change and check
 

@@ -33,9 +33,11 @@ docs/sources/agency-reports.md	Read retained agency reports	doc
 docs/sources/bill-stage.md	Read a bill's legislative stage	doc
 docs/sources/billstatus-guide.md	Read BILLSTATUS guide code tables	doc
 docs/sources/cbo.md	CBO cost estimates	doc
+docs/sources/census-acs.md	Retained ACS county observations	doc
 docs/sources/cfr-roster-index.md	Read CFR agency and subject metadata	doc
 docs/sources/cfr.md	Capture CFR and eCFR XML	doc
 docs/sources/cftc-comments.md	Capture CFTC comment-portal comments	doc
+docs/sources/cms-drug-spending.md	CMS drug spending releases	doc
 docs/sources/committee-rosters.md	Capture committee rosters and today's assignments	doc
 docs/sources/congress-bill-tree.md	Read a bill's sections and diff two versions	doc
 docs/sources/congress-bill-versions.md	Bill-version codes, format choice and bill PDFs	doc
@@ -64,10 +66,12 @@ docs/sources/gao.md	GAO product pages	doc
 docs/sources/govinfo-bodies.md	GovInfo package bodies and acquisition	doc
 docs/sources/govinfo-metadata.md	Read GovInfo metadata	doc
 docs/sources/govinfo-premis.md	Read GovInfo preservation metadata	doc
+docs/sources/grants-gov.md	Grants.gov opportunity snapshots	doc
 docs/sources/historical-regulations.md	Read retained regulatory history	doc
 docs/sources/inspectors-general-archive.md	Read archived inspector-general report metadata	doc
 docs/sources/legislators.md	Community legislators crosswalk	doc
 docs/sources/listings.md	Walk publisher list pages	doc
+docs/sources/ofac.md	OFAC enhanced sanctions snapshots	doc
 docs/sources/press-releases.md	Appropriations committee press releases	doc
 docs/sources/public-comments.md	Captured public comments	doc
 docs/sources/raw-readers.md	Raw readers and projections	doc
@@ -84,7 +88,7 @@ docs/sources/scorecards-afge-recent-pdf.md	AFGE recent annual score grids	doc
 docs/sources/scorecards-afge.md	AFGE federal voting records	doc
 docs/sources/scorecards-afscme.md	AFSCME legislative scorecard reader	doc
 docs/sources/scorecards-aft.md	AFT's original congressional voting record	doc
-docs/sources/scorecards-agc.md	AGC aggregate tables and selected key-vote detail	doc
+docs/sources/scorecards-agc.md	AGC aggregate tables and selected action renditions	doc
 docs/sources/scorecards-alaska-wilderness-action.md	Alaska Wilderness Action linked public score sheet	doc
 docs/sources/scorecards-american-bakers.md	American Bakers Association federal scorecards	doc
 docs/sources/scorecards-american-energy-alliance.md	American Energy Alliance scorecard	doc
@@ -147,6 +151,7 @@ docs/sources/scorecards-national-parks-action-api.md	National Parks Action Fund 
 docs/sources/scorecards-national-parks-action-pdf-2020.md	National Parks Action Fund 2020 PDF	doc
 docs/sources/scorecards-national-parks-action.md	National Parks Action Fund scorecards	doc
 docs/sources/scorecards-network.md	NETWORK congressional voting records	doc
+docs/sources/scorecards-new-american-conservative-2006.md	The New American: July 2006 Conservative Index Senate section	doc
 docs/sources/scorecards-new-american-print.md	The New American: named 2008 printed Freedom Index	doc
 docs/sources/scorecards-new-american-roster.md	Freedom Index: original congressional roster scores	doc
 docs/sources/scorecards-new-american.md	The New American: original Freedom Index application	doc
@@ -189,6 +194,7 @@ docs/sources/sec-comments.md	Capture SEC rulemaking comments	doc
 docs/sources/senate-secretary-report.md	Report of the Secretary of the Senate	doc
 docs/sources/source-catalog.md	Replay publisher catalog metadata	doc
 docs/sources/supreme-court.md	Capture Supreme Court slip opinions	doc
+docs/sources/treasury-fiscal.md	Treasury Fiscal Data	doc
 docs/sources/unified-agenda.md	Capture a Unified Agenda edition	doc
 docs/sources/usaspending-monthly-files.md	USAspending current monthly archive inventory	doc
 docs/sources/uscode-classification.md	Capture the OLRC classification tables	doc
@@ -383,6 +389,8 @@ src/spicy_docs/sources/agency_reports/report_blocks.py	Split committee-report te
 src/spicy_docs/sources/agency_reports/xml_elements.py	Literal XML element observations shared by agency report and document readers.	src
 src/spicy_docs/sources/base.py	Base interface for acquisition readers.	src
 src/spicy_docs/sources/cbo.py	CBO cost estimates: the per-Congress XML feeds, and what the bot wall refuses.	src
+src/spicy_docs/sources/census_acs.py	Literal ACS five-year county cells, metadata and bounded credentialed capture.	src
+src/spicy_docs/sources/census_acs_profile.py	Publish and independently replay one retained ACS county query with exact source bytes.	src
 src/spicy_docs/sources/cfr/__init__.py	Source identities, locators and offline CFR/eCFR response validation.	src
 src/spicy_docs/sources/cfr/_xml.py	CFR identity scans bind the shared bounded scanner to CFR refusals and limits.	src
 src/spicy_docs/sources/cfr/acquisition.py	Acquire explicit CFR/eCFR sources with exact bytes and bounded HTTP evidence.	src
@@ -400,6 +408,8 @@ src/spicy_docs/sources/cftc_comments/acquisition.py	Bounded capture of CFTC comm
 src/spicy_docs/sources/cftc_comments/attachments.py	Comment-letter PDFs from ``comments.cftc.gov/Handlers/PdfHandler.ashx``, one bounded capture at a time.	src
 src/spicy_docs/sources/cftc_comments/pages.py	CFTC comment-portal pages as comments.cftc.gov states them, read in one linear pass.	src
 src/spicy_docs/sources/cftc_comments/reader.py	The CFTC comments portal as a :class:`~spicy_docs.sources.base.Reader`.	src
+src/spicy_docs/sources/cms.py	Resolve CMS DCAT-US 3 releases and retain literal, bounded API pages.	src
+src/spicy_docs/sources/cms_profile.py	Original CMS catalog, dictionary, count and data pages in one admitted source release.	src
 src/spicy_docs/sources/congress/__init__.py	Congress.gov acquisition commands.	src
 src/spicy_docs/sources/congress/bill_acquisition.py	Capture one bill's status and explicitly selected XML text from GovInfo.	src
 src/spicy_docs/sources/congress/bill_pdf.py	Fetch one bill version's PDF as a GovInfo BILLS package body.	src
@@ -463,6 +473,7 @@ src/spicy_docs/sources/fec/retained.py	Bounded retained JSON pages shared by FEC
 src/spicy_docs/sources/fec/row_profile.py	Bounded positional rows from one pinned FEC original or selected ZIP member.	src
 src/spicy_docs/sources/federal_register/__init__.py	Federal Register acquisition policy and profile; imports no live transport.	src
 src/spicy_docs/sources/federal_register/body_acquisition.py	Acquire Federal Register XML first, with bounded GovInfo HTML fallback.	src
+src/spicy_docs/sources/federal_register/body_captures.py	Durable per-document body results using the maintained acquisition and blob owners.	src
 src/spicy_docs/sources/federal_register/body_sources.py	Derive Federal Register body locators and validate response identity offline.	src
 src/spicy_docs/sources/federal_register/body_text.py	Identify the publisher's text rendition, which may have an HTML pre wrapper.	src
 src/spicy_docs/sources/federal_register/body_xml.py	Validate a publisher XML document without rewriting its bytes.	src
@@ -509,9 +520,13 @@ src/spicy_docs/sources/govinfo/premis.py	Literal GovInfo PREMIS 2 preservation m
 src/spicy_docs/sources/govinfo/senate_expenditure_reports.py	Which GovInfo CDOC package is the Secretary of the Senate's semiannual expenditure report.	src
 src/spicy_docs/sources/govinfo/uslm.py	Explicit GovInfo USLM sources: public and private laws (PLAW) and statute compilations (COMPS).	src
 src/spicy_docs/sources/govinfo/uslm_acquisition.py	Acquire explicit GovInfo USLM sources with exact bytes and bounded HTTP evidence.	src
+src/spicy_docs/sources/grants_gov.py	Literal Grants.gov daily XML records using the maintained ZIP and XML readers.	src
+src/spicy_docs/sources/grants_gov_profile.py	One admitted Grants.gov daily export through the existing source-release file stream.	src
 src/spicy_docs/sources/lda.py	Senate Lobbying Disclosure Act filings from lda.gov, page by page with exact evidence.	src
 src/spicy_docs/sources/legislators.py	Community legislators crosswalk: bioguide, Senate LIS and FEC candidate ids.	src
 src/spicy_docs/sources/mirrulations.py	Reader connector for the Mirrulations S3 mirror of regulations.gov.	src
+src/spicy_docs/sources/ofac.py	Literal OFAC enhanced XML observations from one pinned official ZIP.	src
+src/spicy_docs/sources/ofac_profile.py	One pinned OFAC enhanced export through the maintained source-release stream.	src
 src/spicy_docs/sources/public_comments/__init__.py	Profile for exact captures of the community public-comment table.	src
 src/spicy_docs/sources/public_comments/native.py	Capture exact spicy-regs public comment partitions as source-native releases.	src
 src/spicy_docs/sources/public_comments/profile.py	Profile for exact captures of the community public-comment table.	src
@@ -543,7 +558,7 @@ src/spicy_docs/sources/scorecards/afl_cio.py	AFL-CIO's official 2025 workbooks a
 src/spicy_docs/sources/scorecards/afp.py	Americans for Prosperity's current federal scorecard; original public API literals.	src
 src/spicy_docs/sources/scorecards/afscme.py	AFSCME's original app data, read as literals without executing JavaScript.	src
 src/spicy_docs/sources/scorecards/aft.py	AFT's complete original 111th Congress voting record, without fabricated scores.	src
-src/spicy_docs/sources/scorecards/agc.py	AGC aggregate tables, key-vote indexes and one selected Senate action grid.	src
+src/spicy_docs/sources/scorecards/agc.py	AGC aggregate tables, one Senate action grid and selected profile observations.	src
 src/spicy_docs/sources/scorecards/ajp_action.py	AJP Action's original 2026 workbook, including each published worksheet metric.	src
 src/spicy_docs/sources/scorecards/alaska_wilderness_action.py	Alaska Wilderness Action's original linked public score sheet, with unknown period.	src
 src/spicy_docs/sources/scorecards/american_bakers.py	American Bakers' named federal VoterVoice editions and native source criteria.	src
@@ -620,6 +635,7 @@ src/spicy_docs/sources/scorecards/national_parks_action_pdf_2020.py	Original Par
 src/spicy_docs/sources/scorecards/nea.py	NEA's published 119th Congress (2025) grades and disclosed scored-vote list.	src
 src/spicy_docs/sources/scorecards/network.py	NETWORK's original 2025 voting-record PDF and reviewed semantic source facts.	src
 src/spicy_docs/sources/scorecards/new_american.py	The New American's original Freedom Index report pages and embedded native vote JSON.	src
+src/spicy_docs/sources/scorecards/new_american_conservative_2006.py	The New American's named July 2006 Conservative Index Senate section.	src
 src/spicy_docs/sources/scorecards/new_american_print.py	The New American's separately selected 2008 printed Freedom Index.	src
 src/spicy_docs/sources/scorecards/new_american_roster.py	Native Freedom Index congressional roster, cumulative and session scores, and issue JSON.	src
 src/spicy_docs/sources/scorecards/nfib.py	NFIB's original publisher-linked live federal Quorum JSON and CSV scorecards.	src
@@ -670,6 +686,8 @@ src/spicy_docs/sources/sec_comments/reader.py	SEC rule pages discover listings, 
 src/spicy_docs/sources/source_catalog.py	Replay bounded publisher metadata as facts, without selecting data or routes.	src
 src/spicy_docs/sources/source_domains.py	Compare published column values with pinned publisher documentation.	src
 src/spicy_docs/sources/supreme_court.py	Supreme Court slip opinions: one term index, then the exact PDFs that index names.	src
+src/spicy_docs/sources/treasury_fiscal.py	Literal Treasury debt and MTS pages through the maintained bounded JSON reader.	src
+src/spicy_docs/sources/treasury_fiscal_profile.py	Publish exact Treasury JSON captures with the existing source-release stream reader.	src
 src/spicy_docs/sources/unified_agenda/__init__.py	Unified Agenda editions from reginfo.gov: one XML file per semiannual edition, identity proved per record.	src
 src/spicy_docs/sources/unified_agenda/projection.py	One field-path projection of a Unified Agenda edition: citations, timetable and continued authorities.	src
 src/spicy_docs/sources/unified_agenda/records.py	Bounded source metadata from retained Unified Agenda XML editions.	src
@@ -769,6 +787,7 @@ tests/test_capture_access_refusals.py	A known access refusal stops immediately, 
 tests/test_capture_byte_bound.py	A body refused at the byte bound carries the Content-Length its response stated.	test
 tests/test_cbo.py	CBO's per-Congress feed read as an observation whose Links name publications.	test
 tests/test_cbo_estimates.py	The CBO letter rule: the recital gate, the located span, the publisher's reason, and the version.	test
+tests/test_census_acs.py	ACS cells and geography membership survive capture, release and exact offline replay.	test
 tests/test_cfr_acquisition.py	CFR source requests preserve exact responses, bounds and refusal evidence.	test
 tests/test_cfr_agencies.py	Source values survive without census, identifier or legal policy.	test
 tests/test_cfr_capture_example.py	The runnable capture example retains exact bytes and truthful failure evidence.	test
@@ -784,6 +803,7 @@ tests/test_citation_context_qualification.py	Retained historical context and exp
 tests/test_citation_grammar.py	The single citation grammar, and the two defects the port fixed.	test
 tests/test_citations.py	The citation rules and the two activity reports they are pinned on.	test
 tests/test_cli_list_pages.py	One command walks any registered list route: exact page blobs, receipt rows, and refusals that exit non-zero.	test
+tests/test_cms.py	Real CMS shapes exercise the ordinary capture, publication and replay boundary.	test
 tests/test_comment_attachments.py	Every attachment a comment's record lists reaches attachments_json, a restricted one with no file included.	test
 tests/test_comment_attributes.py	comment_attributes: document_attributes' rules applied to comments, less the owner's email, phone and fax ruling.	test
 tests/test_comment_reference_projection.py	Native parent-document evidence stays distinct from docket and object IDs.	test
@@ -854,10 +874,12 @@ tests/test_fec_postgres.py	Native PostgreSQL COPY fidelity, deterministic decode
 tests/test_fec_release.py	A retained census releases only replayable, explicitly pinned observations.	test
 tests/test_fec_retained_numbers.py	FEC identifiers retain exact digits across the artifact JSON number boundary.	test
 tests/test_fec_row_release.py	Whole-stream replay, exact positional values, bounded pages and stream lifetime.	test
+tests/test_federal_register_body_captures.py	Per-record retained bodies: actual acquisition, offline replay, and explicit retry.	test
 tests/test_federal_register_body_example.py	The offline example keeps exact XML and every response used for fallback.	test
 tests/test_federal_register_body_sources.py	Source-specific Federal Register body locator and identity rules.	test
 tests/test_federal_register_body_text.py	Publisher text keeps exact bytes and uses the same bounded capture as XML.	test
 tests/test_federal_register_body_xml.py	Authored XML fixtures isolate body identity checks from live availability.	test
+tests/test_federal_register_executive_orders.py	Literal EO history and scoped acquisition through the ordinary FR publisher.	test
 tests/test_federal_register_fields.py	The Register's regulations.gov link, action line, correction links and significance, read from real API records.	test
 tests/test_federal_register_public_table.py	Current Federal Register identity survives native-to-public publication.	test
 tests/test_federal_register_reference_data.py	Source rows remain literal while receivers decide whether to accept them.	test
@@ -903,6 +925,7 @@ tests/test_govinfo_premis.py	Whole retained PREMIS XML and mutations preserve ra
 tests/test_govinfo_premis_fixity.py	Fixity comparison requires an exact URL, supported source layer and one digest.	test
 tests/test_govinfo_resolve_unmatched.py	The keyed diagnostic records evidence without turning missing evidence into absence.	test
 tests/test_govinfo_uslm.py	USLM requests and response checks prove native identity and keep publisher spellings.	test
+tests/test_grants_gov.py	Literal snapshot records, bounded source release replay and refusal before publication.	test
 tests/test_hearing_bill_links.py	The two hearing-to-bill link rules, over the records the measurement retained.	test
 tests/test_hearing_dates_repair.py	Native date conservation and bounded historical package grammar.	test
 tests/test_hearing_detail_and_report_selection.py	Two publisher-record reads a host used to restate: a hearing's meeting event id, and the Senate's expenditure report.	test
@@ -922,7 +945,7 @@ tests/test_json_records.py	The shared JSON record reader: frozen-parser parity, 
 tests/test_law_native_references.py	Complete retained law references use distinct law scope and literal namespace.	test
 tests/test_law_tables.py	Enacted-law rows: the citation reaches the row only through a proved join.	test
 tests/test_law_text.py	Native law sections keep their own identities and never borrow enrolled text.	test
-tests/test_lda_and_courtlistener_search.py	LDA and CourtListener list routes: URL builders, optional token credentials, and page continuations.	test
+tests/test_lda_and_courtlistener_search.py	LDA and CourtListener list routes: URL selection, credentials, and page continuations.	test
 tests/test_legislative_data_map_tool.py	The legislative data map tool: table rendering, evidence checks, and floor/requirement probes.	test
 tests/test_legislators.py	Community legislators crosswalk: shape rules, indexes, bounds and mocked acquisition.	test
 tests/test_markup_events.py	Markup reading: source text, byte spans, callback independence and refusal bounds.	test
@@ -933,6 +956,7 @@ tests/test_native_table_types.py	Native repeated values and exact money pass sou
 tests/test_native_vote_relationships.py	Native positive amendment/treaty blocks stay independent and publisher-spelled.	test
 tests/test_observation_census.py	Fixture coverage for the ``tools/analysis/observation_census.py`` receipt helper.	test
 tests/test_ocr_qualification.py	The qualification gate detects omissions, reordered text, wrong cells and incomplete reads.	test
+tests/test_ofac.py	Source fidelity, exact selected-list admission and ordinary signed-redirect transport.	test
 tests/test_optional_dependencies.py	Core operations and setup failures with optional imports unavailable.	test
 tests/test_paged_json.py	The shared paged-JSON reader: exact page capture, credential handling, traversal refusals and pooled walks.	test
 tests/test_pdf_family_rollup_tool.py	The PDF-family rollup's rules and the sidecar the report is written from.	test
@@ -1042,6 +1066,7 @@ tests/test_scorecards_national_parks_action_api_details.py	Native detail arrays 
 tests/test_scorecards_national_parks_action_pdf_2020.py	Historical source roster, distinct eligibility colors, source double weights and original nominations.	test
 tests/test_scorecards_network.py	Complete PDF shape, literal conflicts, original symbols and refusal boundaries.	test
 tests/test_scorecards_new_american.py	Source report boundaries, independent native views, source conflicts and stable identities.	test
+tests/test_scorecards_new_american_conservative_2006.py	Small invented observations exercise the named Senate reader's failure boundary.	test
 tests/test_scorecards_new_american_print.py	Bounded invented printed-index observations and source/refusal boundaries.	test
 tests/test_scorecards_new_american_roster.py	Native Congress filters, declared completeness, unknown labels and source score periods.	test
 tests/test_scorecards_nfib.py	Synthetic public sheets verify NFIB's source-specific semantics and refusals.	test
@@ -1113,6 +1138,7 @@ tests/test_supreme_court.py	A Supreme Court term index is one render that must s
 tests/test_table_contracts.py	Four loops over every registered contract, and the shaped rows they run against.	test
 tests/test_table_json.py	The shared JSON spelling refuses values JSON cannot represent.	test
 tests/test_transport_resume.py	Continuity, interruption and native-reader replay regressions.	test
+tests/test_treasury_fiscal.py	Treasury literals, selection and complete page evidence survive ordinary publication.	test
 tests/test_unified_agenda.py	Unified Agenda editions prove themselves from every record, not from their file name.	test
 tests/test_unified_agenda_projection.py	The one Unified Agenda field-path projection: RefSpec's rules, on publisher excerpts.	test
 tests/test_unified_agenda_records.py	Literal Unified Agenda fields remain separate from receiver interpretation.	test

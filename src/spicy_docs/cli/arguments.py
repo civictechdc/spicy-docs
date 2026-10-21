@@ -62,6 +62,11 @@ def parser() -> argparse.ArgumentParser:
         action="append",
         help="Closed GAO product ID; repeat for multiple product pages",
     )
+    publish.add_argument(
+        "--presidential-document-type",
+        choices=("executive_order",),
+        help="Federal Register only: restrict the publication window to executive orders",
+    )
     publish.add_argument("--destination", type=Path, required=True)
     publish.add_argument(
         "--blob-store",

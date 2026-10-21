@@ -200,3 +200,37 @@ DocSpec D44 still owns its adapter: dataset candidate choice, experiment bounds,
 passing captured bytes into its fetch stream, and retaining identity/MODS proof. Current
 fetcher metadata has no general slot for those proof facts; that integration
 must qualify their retention. S19 supplies the source operation, not D44 adoption.
+
+## Resume selected body captures
+
+`federal_register.body_captures.capture_body` stores one dated document's result
+and original response blobs, using the existing body acquirer and immutable blob
+writer. Supply the admitted metadata release's `logicalId` and `artifactDigest`
+as `source_pin`, plus an exclusive per-document result path. Each call reads only
+that record; a batch does not repeatedly load a shared index.
+
+```python
+from spicy_docs.sources.federal_register.body_captures import capture_body, load_body_capture
+
+result = capture_body(
+    result_path, record=record, source_pin=source_pin, acquirer=client,
+)
+# Offline downstream use; never fetches or retries:
+result = load_body_capture(result_path, record=record)
+```
+
+The default request remains `prefer-xml` with the ordinary GovInfo granule HTML
+fallback. Explicit format/route/start-page changes refuse reuse and require a
+different result path. Successful reuse verifies the selected original bytes and
+replays them through the same acquisition validators without network access.
+The capture's observation time and input metadata release remain original; reuse
+against a later metadata release does not establish refreshed body content.
+
+A failed attempt retains its source identity, request limits, completion time,
+safe reason and available refusal bytes. `retry_failed=True` explicitly permits
+another acquisition attempt; its previous result stays in a sibling
+`previous-<digest>.json`, using the same content-addressed originals. Ordinary
+loads do not retry. A credential refusal records a safe status/reason without
+401/403 response bytes and then aborts; reuse continues to refuse until explicit
+retry. Filesystem or evidence-retention failures propagate instead of becoming
+source failures. Callers must serialize writes to a given result path.

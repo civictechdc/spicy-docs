@@ -111,10 +111,10 @@ def test_registered_routes_state_each_publisher_contract_as_data():
         "regulations-gov-documents",
     }
     assert FAMILIES["sam-entities"].env_var == "SAM_GOV"
-    # LDA, CourtListener and USAspending name no variable: two take an optional token, one takes none at all.
+    assert FAMILIES["courtlistener-search"].env_var == "COURTLISTENER_API_TOKEN"
+    # LDA takes an optional token; USAspending takes none.
     assert [name for name, route in FAMILIES.items() if route.env_var is None] == [
         "lda-filings",
-        "courtlistener-search",
         "usaspending-recipients",
     ]
     assert not FAMILIES["usaspending-recipients"].family.credential_header
@@ -144,6 +144,47 @@ def test_list_families_describes_every_route_offline(capsys):
     granules = next(row for row in rows if row["family"] == "govinfo-granules")
     assert granules["first_request"] == "url" and granules["credential"] == "required"
     assert granules["records_key"] == "granules" and granules["env_var"] == "API_GOV"
+    court = next(row for row in rows if row["family"] == "courtlistener-search")
+    assert court["credential"] == "required" and court["env_var"] == "COURTLISTENER_API_TOKEN"
+
+
+def test_court_cli_requires_token_before_dispatch(walk):
+    transport = Transport()
+    code, rows, blobs = walk(
+        "--family",
+        "courtlistener-search",
+        "--url",
+        "https://www.courtlistener.com/api/rest/v4/search/?type=o",
+        transport=transport,
+    )
+    assert code == 1 and rows[-1]["kind"] == "failed"
+    assert "requires an API token" in rows[-1]["error"]
+    assert transport.calls == [] and blobs == []
+
+
+@pytest.mark.parametrize("changed_selection", [False, True])
+def test_court_cli_uses_shared_cursor_policy_and_scrubs_token(walk, tmp_path, changed_selection):
+    first = "https://www.courtlistener.com/api/rest/v4/search/?type=o&stat_Unknown=on"
+    next_url = first + "&cursor=opaque"
+    if changed_selection:
+        next_url = next_url.replace("stat_Unknown=on", "stat_Unknown=off")
+    transport = Transport(
+        json.dumps({"count": 2, "next": next_url, "results": [{"cluster_id": 1}]}).encode(),
+        b'{"count":2,"next":null,"results":[{"cluster_id":2}]}',
+    )
+    credentials = tmp_path / "court.env"
+    credentials.write_text("COURTLISTENER_API_TOKEN=" + KEY + "\n")
+    code, rows, blobs = walk(
+        "--family", "courtlistener-search", "--url", first, "--env-file", str(credentials), transport=transport
+    )
+    assert code == int(changed_selection)
+    assert len(transport.calls) == (1 if changed_selection else 2)
+    assert all(request.headers["authorization"] == "Token " + KEY for request in transport.calls)
+    assert KEY not in json.dumps(rows)
+    if changed_selection:
+        assert rows[-1]["kind"] == "failed" and "changed its search selection" in rows[-1]["error"]
+    else:
+        assert rows[-1]["kind"] == "complete" and rows[-1]["records"] == 2 and len(blobs) == 2
 
 
 def test_two_page_get_walk_writes_one_row_and_one_blob_per_page(walk, env_file, store):
