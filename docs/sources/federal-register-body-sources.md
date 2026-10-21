@@ -213,7 +213,10 @@ that record; a batch does not repeatedly load a shared index.
 from spicy_docs.sources.federal_register.body_captures import capture_body, load_body_capture
 
 result = capture_body(
-    result_path, record=record, source_pin=source_pin, acquirer=client,
+    result_path,
+    record=record,
+    source_pin=source_pin,
+    acquirer=client,
 )
 # Offline downstream use; never fetches or retries:
 result = load_body_capture(result_path, record=record)
