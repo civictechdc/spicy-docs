@@ -160,6 +160,11 @@ def _schema_digest():
     return schema_bundle_digest({SCHEMA_KEY: _SCHEMA})
 
 
+def _records_included(response, **kwargs):
+    """An empty snapshot legitimately yields zero records; refuse nothing per page."""
+    return True
+
+
 GRANTS_GOV_PROFILE = SourceNativeProfile(
     name="Retained Grants.gov daily opportunity export",
     source_system_id="https://www.grants.gov/xml-extract.html",
@@ -209,7 +214,7 @@ GRANTS_GOV_PROFILE = SourceNativeProfile(
         "schemaVersion": "1.0",
     },
     validate_record_scope=_record_scope,
-    records_included=lambda response, **kwargs: True,
+    records_included=_records_included,
     acquisition_check=_Acquisition,
     page_window=_window,
 )

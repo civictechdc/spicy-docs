@@ -25,7 +25,6 @@ API = "https://data.cms.gov/data-api/v1/dataset/"
 SERIES = ("Medicare Part D Spending by Drug", "Medicaid Spending by Drug", "Medicare Part B Spending by Drug")
 MAX_CATALOG_BYTES = 64 * 1024 * 1024
 MAX_PAGE_BYTES = 16 * 1024 * 1024
-MAX_BYTES = MAX_CATALOG_BYTES  # Largest original evidence member, including the shared catalog.
 MAX_PAGES = 64
 CmsError = PagedJsonSourceError
 CMS = JsonPageFamily(
@@ -70,10 +69,23 @@ def resolve_release(catalog, *, series_title, release_date=None):
         d for d in catalog.get("dataset", []) if any(s.get("@id") == series.get("@id") for s in d.get("inSeries", []))
     ]
     if release_date is None:
-        releases = [d for d in releases if d.get("@id") == series.get("last", {}).get("@id")]
+        last = series.get("last")
+        if last is not None and not isinstance(last, dict):
+            raise CmsError("CMS catalog shape differs")
+        releases = [d for d in releases if d.get("@id") == (last or {}).get("@id")]
     else:
         date.fromisoformat(release_date)
-        releases = [d for d in releases if any(t.get("startDate") == release_date for t in d.get("temporal", []))]
+        selected_releases = []
+        for d in releases:
+            temporal = d.get("temporal", [])
+            if not isinstance(temporal, list):
+                raise CmsError("CMS catalog shape differs")
+            for t in temporal:
+                if not isinstance(t, dict):
+                    raise CmsError("CMS catalog shape differs")
+            if any(t.get("startDate") == release_date for t in temporal):
+                selected_releases.append(d)
+        releases = selected_releases
     dataset = _one(releases, "release")
     distribution = _one(
         [
@@ -83,9 +95,19 @@ def resolve_release(catalog, *, series_title, release_date=None):
         ],
         "versioned API distribution",
     )
-    temporal = _one(dataset.get("temporal", []), "release period")
+    temporal_nodes = dataset.get("temporal")
+    if not isinstance(temporal_nodes, list):
+        raise CmsError("CMS catalog shape differs")
+    temporal = _one(temporal_nodes, "release period")
+    if not isinstance(temporal, dict) or not isinstance(temporal.get("startDate"), str):
+        raise CmsError("CMS catalog shape differs")
     api_url = distribution.get("accessURL")
-    dictionary = distribution.get("describedBy", {}).get("downloadURL")
+    described_by = distribution.get("describedBy")
+    if described_by is not None and not isinstance(described_by, dict):
+        raise CmsError("CMS catalog shape differs")
+    dictionary = (described_by or {}).get("downloadURL")
+    if not isinstance(dataset.get("modified"), str):
+        raise CmsError("CMS catalog shape differs")
     if not isinstance(api_url, str) or re.fullmatch(re.escape(API) + _UUID + "/data", api_url) is None:
         raise CmsError("CMS versioned API route differs")
     if dictionary != api_url.removesuffix("/data") + "/dictionary":

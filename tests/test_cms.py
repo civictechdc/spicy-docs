@@ -134,6 +134,38 @@ def test_catalog_selection_refuses_missing_ambiguous_or_foreign_distribution(cha
 
 @pytest.mark.parametrize(
     "change",
+    [
+        "last-list",
+        "describedBy-list",
+        "temporal-not-dict",
+        "temporal-not-list",
+        "temporal-missing-startDate",
+        "modified-int",
+    ],
+)
+def test_wrong_typed_catalog_nodes_refuse(change):
+    selection, controls, _ = fixture()
+    value = json.loads(controls[0].body)
+    if change == "last-list":
+        value["datasetSeries"][0]["last"] = []
+    elif change == "describedBy-list":
+        for d in value["dataset"][0]["distribution"]:
+            if d.get("accessURL") == selection["api_url"]:
+                d["describedBy"] = []
+    elif change == "temporal-not-dict":
+        value["dataset"][0]["temporal"] = [7]
+    elif change == "temporal-not-list":
+        value["dataset"][0]["temporal"] = {"startDate": "2026-01-01"}
+    elif change == "temporal-missing-startDate":
+        value["dataset"][0]["temporal"] = [{}]
+    else:
+        value["dataset"][0]["modified"] = 20261020
+    with pytest.raises(CmsError):
+        resolve_release(value, series_title=selection["series_title"])
+
+
+@pytest.mark.parametrize(
+    "change",
     ["foreign", "filter", "duplicate-offset", "repeated-page", "missing-control", "wrong-count", "wrong-catalog"],
 )
 def test_wrong_request_or_incomplete_retained_membership_refuses(tmp_path, change):

@@ -230,11 +230,11 @@ def list_scorecards(context):
 
 
 def acquire_scorecard(selected, context):
-    if selected in tuple(profile_sponsorship_edition(*selection) for selection in PROFILE_SPONSORSHIP_COUNTS):
+    if selected in _PROFILE_SPONSORSHIP_EDITIONS:
         return _acquire_profile_sponsorships(selected, context)
-    if selected in tuple(profile_past_score_edition(*selection) for selection in PROFILE_VOTE_SELECTIONS):
+    if selected in _PROFILE_PAST_SCORE_EDITIONS:
         return _acquire_profile_past_scores(selected, context)
-    if selected in tuple(profile_vote_edition(*selection) for selection in PROFILE_VOTE_SELECTIONS):
+    if selected in _PROFILE_VOTE_EDITIONS:
         return _acquire_profile_votes(selected, context)
     if selected == key_vote_edition():
         return _acquire_key_vote(selected, context)
@@ -1233,6 +1233,14 @@ def _profile_sponsorships(document, member, selection):
             }
         )
     return {**identity, "items": items}
+
+
+# Edition membership resolved once at import; acquisitions only dispatch.
+_PROFILE_SPONSORSHIP_EDITIONS = tuple(
+    profile_sponsorship_edition(*selection) for selection in PROFILE_SPONSORSHIP_COUNTS
+)
+_PROFILE_PAST_SCORE_EDITIONS = tuple(profile_past_score_edition(*selection) for selection in PROFILE_VOTE_SELECTIONS)
+_PROFILE_VOTE_EDITIONS = tuple(profile_vote_edition(*selection) for selection in PROFILE_VOTE_SELECTIONS)
 
 
 def _acquire_profile_sponsorships(selected, context):

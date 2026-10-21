@@ -1,4 +1,4 @@
-# Federal Register document records (source schema 1.2)
+# Federal Register document records (source schemas 1.2 and 1.3)
 
 Exact complete responses from the keyless Federal Register API, captured
 2026-10-03 with a plain client. Each request asks for exactly the 28 fields the

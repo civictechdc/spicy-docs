@@ -21,6 +21,7 @@ from spicy_docs.sources.federal_register.profile import (
     FEDERAL_REGISTER_SOURCE_SCHEMA_KEY,
 )
 from spicy_docs.sources.gao.profile import GAO_PRODUCT_PAGE_PROFILE
+from spicy_docs.sources.grants_gov_profile import GRANTS_GOV_PROFILE
 from spicy_docs.sources.ofac_profile import OFAC_PROFILE
 from spicy_docs.sources.public_comments.profile import SPICY_REGS_PUBLIC_COMMENT_PROFILE
 from spicy_docs.sources.regulations_gov.profile import (
@@ -45,6 +46,7 @@ __all__ = [
     "FEDERAL_REGISTER_PROFILE",
     "FEDERAL_REGISTER_SOURCE_SCHEMA_KEY",
     "GAO_PRODUCT_PAGE_PROFILE",
+    "GRANTS_GOV_PROFILE",
     "OFAC_PROFILE",
     "REGULATIONS_GOV_COMMENT_PROFILE",
     "REGULATIONS_GOV_DOCKET_PROFILE",

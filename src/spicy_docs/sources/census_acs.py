@@ -45,6 +45,9 @@ class AcsSelection:
 
     def __post_init__(self) -> None:
         if type(self.vintage) is not int or not 2009 <= self.vintage <= 9999:
+            # The upper bound is not pre-checked beyond a well-formed year: ACS
+            # vintages are publisher-defined, and a nonexistent year refuses at
+            # request time as unavailable.
             raise AcsError("ACS5 vintage must be an explicit year from 2009 onward")
         if not isinstance(self.state, str) or re.fullmatch(r"[0-9]{2}", self.state) is None:
             raise AcsError("state must be its literal two-digit identifier")

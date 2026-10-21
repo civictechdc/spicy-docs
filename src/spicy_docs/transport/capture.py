@@ -106,6 +106,8 @@ class BoundedHttpCapture:
         self._closed = False
         self._traversal: _TraversalAllocation | None = None
         self._replay_response = getattr(transport, "replay_response", None)
+        if self._replay_response is not None and not callable(self._replay_response):
+            raise TypeError("replay_response must be callable")
         self._client = httpx.Client(
             transport=transport,
             timeout=httpx.Timeout(timeout_seconds),

@@ -69,7 +69,10 @@ completed nor accepted as a complete item. Retained profile samples expose
 individual grids, sponsorships and historical scores, but do not prove a
 complete profile cohort or historical roster. The selected Voting Record slices
 below qualify only their exact member/period pages. Other profile shapes and
-detail items remain separate qualification work.
+detail items remain separate qualification work. Member keys are
+rendition-scoped: vote rows key by chamber and member index identifier, while
+past-score and sponsorship rows key by profile page; joins fall back to the
+retained identifier fields.
 
 ## Selected profile Voting Records
 

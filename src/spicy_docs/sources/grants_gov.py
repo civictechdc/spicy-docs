@@ -70,7 +70,11 @@ def validate_scope(value):
 
 
 def acquire_snapshot(acquirer, snapshot_date, *, store, expected_size, etag, expected_sha256=None):
-    """Use the shared bounded downloader once; no archive extraction or requests on import."""
+    """Use the shared bounded downloader once; no archive extraction or requests on import.
+
+    Size and ETag are the mandatory minimum pins; ``expected_sha256`` is optional
+    because the retained-scope digest path verifies content identity later.
+    """
     stem = _stem(snapshot_date)
     if (
         type(expected_size) is not int

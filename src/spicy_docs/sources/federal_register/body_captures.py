@@ -91,15 +91,21 @@ def load_body_capture(path: Path, *, record: dict) -> RetainedBodyResult:
     if len(raw) > 64 * 1024:
         raise ValueError("Body result metadata exceeds its bound")
     manifest = json.loads(raw)
+    if not isinstance(manifest, dict):
+        raise TypeError("Body result is not a manifest")
+    request = manifest.get("request")
+    budget_manifest = manifest.get("budget")
     if (
         manifest.get("version") != 1
         or manifest.get("source_record_id") != federal_register_source_record_id(record)
-        or manifest.get("request", {}).get("document_number") != record["document_number"]
-        or manifest["request"].get("publication_date") != record["publication_date"]
+        or not isinstance(request, dict)
+        or request.get("document_number") != record["document_number"]
+        or request.get("publication_date") != record["publication_date"]
         or manifest.get("outcome") not in {"acquired", "source_failed"}
+        or not isinstance(budget_manifest, dict)
     ):
         raise ValueError("Body result differs from its selected source record")
-    budget = FederalRegisterBodyBudget(**manifest["budget"])
+    budget = FederalRegisterBodyBudget(**budget_manifest)
     bound = max(budget.max_body_bytes, budget.max_mods_bytes)
     receipts = manifest["captures"]
     if not isinstance(receipts, list) or len(receipts) > 3:

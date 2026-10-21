@@ -235,3 +235,27 @@ def test_late_malformed_page_refuses_after_prior_records_and_closes_parser(tmp_p
         _publish(tmp_path, _zip(xml[:-9]), profile=replace(GRANTS_GOV_PROFILE, parse_file_stream=parser))
     assert pages == [0] and closed == [True]
     assert not (tmp_path / "release").exists()
+
+
+def test_record_field_text_and_depth_bombs_refuse(tmp_path, monkeypatch):
+    from spicy_docs.sources import grants_gov
+
+    monkeypatch.setattr(grants_gov, "MAX_RECORDS", 2)
+    with pytest.raises(GrantsGovError, match="max_records"):
+        _publish(tmp_path, _zip(_xml(_record("001") + _record("002") + _record("003"))))
+
+    monkeypatch.setattr(grants_gov, "MAX_FIELDS", 1)
+    with pytest.raises(GrantsGovError, match="max_fields"):
+        _publish(tmp_path, _zip(_xml(_record(extra="<Description>x</Description><Title>t</Title>"))))
+
+    monkeypatch.setattr(grants_gov, "MAX_FIELDS", 100)
+    monkeypatch.setattr(grants_gov, "MAX_RECORD_TEXT", 5)
+    with pytest.raises(GrantsGovError, match="text bound"):
+        _publish(tmp_path, _zip(_xml(_record(extra="<Description>" + "x" * 10 + "</Description>"))))
+
+    stray = (
+        "<OpportunitySynopsisDetail_1_0>stray<OpportunityID>001</OpportunityID>"
+        "<LastUpdatedDate>10192026</LastUpdatedDate></OpportunitySynopsisDetail_1_0>"
+    )
+    with pytest.raises(GrantsGovError, match="outside a field"):
+        _publish(tmp_path, _zip(_xml(stray)))

@@ -61,6 +61,28 @@ def test_selected_capture_change_refuses(tmp_path, defect):
         load_body_capture(path, record=selected)
 
 
+def test_malformed_manifest_shapes_refuse(tmp_path):
+    path = tmp_path / "result.json"
+    with client(
+        lambda request: httpx.Response(200, headers={"Content-Type": "application/xml"}, stream=httpx.ByteStream(XML))
+    ) as acquirer:
+        capture_body(path, record=RECORD, source_pin=PIN, acquirer=acquirer)
+    for defect in ("request", "budget", "root"):
+        manifest = json.loads(path.read_text())
+        if defect == "request":
+            manifest["request"] = []
+        elif defect == "budget":
+            manifest["budget"] = "oversized"
+        else:
+            path.write_text(json.dumps(["not", "a", "dict"]))
+            with pytest.raises(TypeError):
+                load_body_capture(path, record=RECORD)
+            continue
+        path.write_text(json.dumps(manifest))
+        with pytest.raises(ValueError):
+            load_body_capture(path, record=RECORD)
+
+
 def test_failed_validation_keeps_original_and_requires_explicit_retry(tmp_path):
     path = tmp_path / "result.json"
     bad = b"<html><body>challenge</body></html>"

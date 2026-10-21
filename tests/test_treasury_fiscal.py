@@ -223,3 +223,43 @@ def test_revised_issue_remains_literal_and_different_identity():
         read_capture(first)["results"][0]["source_locator"]["response_sha256"]
         != read_capture(revised)["results"][0]["source_locator"]["response_sha256"]
     )
+
+
+DEBT_SELECTION = FiscalDataSelection("debt_to_penny", "2026-09-30", 1)
+
+
+def debt_row(**changes):
+    return {
+        "record_date": "2026-09-30",
+        "tot_pub_debt_out_amt": "35000000000000.00",
+        "debt_held_public_amt": "28000000000000.00",
+        "intragov_hold_amt": "7000000000000.00",
+        **changes,
+    }
+
+
+def test_debt_to_penny_rows_publish_literally(tmp_path):
+    reader = publish(tmp_path, DEBT_SELECTION, [capture(page([debt_row()], total=1), selection=DEBT_SELECTION)])
+    assert [item["record"]["raw"] for item in reader.iter_records()] == [debt_row()]
+
+
+def test_mts_table_2_qualifies_with_its_literal_rows(tmp_path):
+    selection = FiscalDataSelection("mts_table_2", "2026-09-30", 1)
+    rows = [row(1, table_nbr="2")]
+    reader = publish(tmp_path, selection, [capture(page(rows, total=1), selection=selection)])
+    assert [item["record"]["raw"] for item in reader.iter_records()] == rows
+
+
+def test_selection_and_budget_bounds_refuse():
+    with pytest.raises(FiscalDataError):
+        FiscalDataSelection("mts_table_1", "2026-02-30", 1)
+    with pytest.raises(FiscalDataError):
+        FiscalDataSelection("unknown_dataset", "2026-09-30", 1)
+    with pytest.raises(FiscalDataError):
+        FiscalDataSelection("mts_table_1", "2026-09-30", 0)
+    with pytest.raises(FiscalDataError):
+        FiscalDataReader(budget=PagedJsonBudget(1, 2 * 1024 * 1024 + 1, 5, 0))
+    with pytest.raises(FiscalDataError):
+        FiscalDataReader(budget=PagedJsonBudget(65, 65536, 5, 0))
+    with FiscalDataReader(budget=BUDGET) as reader, pytest.raises(FiscalDataError):
+        reader.read(SELECTION, max_pages=0)
