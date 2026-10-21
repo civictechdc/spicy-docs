@@ -76,4 +76,9 @@ def test_a_module_with_no_source_refuses_rather_than_digesting_nothing(monkeypat
         derivation_code_digest()
 
 
-PINNED_DIGEST = "sha256:239e046697f1b6f1583b080c2f7123783370c2e1c23f96a252bdcf159a61fe21"
+# Re-pinned 2026-10-21, version unchanged at "002": the stack's Grants.gov
+# (130128d1) and OFAC (7cefbe92) commits added the standalone
+# ``reading.xml.iter_xml_stream`` helper and its ``namespace`` parameter. No
+# existing function body changed, so what a rendition derives to cannot move;
+# substituting the pre-merge xml.py bytes re-derives the previous pin exactly.
+PINNED_DIGEST = "sha256:4b2de10084bb5db893eefe283b86000eaa28cfbc2de0dad37ea1251d9732a206"

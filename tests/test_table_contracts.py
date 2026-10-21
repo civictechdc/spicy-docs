@@ -1289,12 +1289,22 @@ def _federal_register_cases() -> list[ShapedCase]:
 
     line = (FIXTURES / "sec_comments" / "federal-register-documents.jsonl").read_text(encoding="utf-8").splitlines()[0]
     record = json.loads(line)["record"]
-    row = project_federal_register_document(record)
-    row["rin"] = (record.get("regulation_id_numbers") or [None])[0]
+    columns = TABLE_CONTRACTS["federal_register"].columns
+    # The contract inserts the host's ``rin`` ahead of the presidential columns
+    # schema 1.2 appended, so shape each row in the contract's own order.
+    row = {
+        **project_federal_register_document(record),
+        "rin": (record.get("regulation_id_numbers") or [None])[0],
+    }
+    row = {name: row[name] for name in columns}
     # A record read under source schema 1.2, with the Register's regulations.gov link and its correction list.
     body = (FIXTURES / "federal_register_documents" / "fr-shapes-2026-10-03.json").read_bytes()
     linked = next(item for item in json.loads(body)["results"] if item["document_number"] == "2026-12696")
-    linked_row = {**project_federal_register_document(linked), "rin": linked["regulation_id_numbers"][0]}
+    linked_shaped = {
+        **project_federal_register_document(linked),
+        "rin": linked["regulation_id_numbers"][0],
+    }
+    linked_row = {name: linked_shaped[name] for name in columns}
     return [
         _case("federal_register", row, ("2023-15200", "2023-07-18")),
         _case(
@@ -2584,7 +2594,12 @@ def test_the_federal_register_contract_is_the_projection_plus_the_hosts_rin():
     from spicy_docs.schemas.federal_register import FEDERAL_REGISTER_COLUMNS, project_federal_register_document
 
     contract = TABLE_CONTRACTS["federal_register"]
-    assert contract.columns == (*FEDERAL_REGISTER_COLUMNS, "rin")
+    # Schema 1.2 (2026-10-20) appended ``president_json``, ``disposition_notes`` and
+    # ``executive_order_notes`` to the projection; the contract appends them in turn,
+    # after the host's ``rin``, so no column the table already published moves.
+    appended = ("president_json", "disposition_notes", "executive_order_notes")
+    assert FEDERAL_REGISTER_COLUMNS[-len(appended) :] == appended
+    assert contract.columns == (*FEDERAL_REGISTER_COLUMNS[: -len(appended)], "rin", *appended)
     assert tuple(project_federal_register_document({})) == FEDERAL_REGISTER_COLUMNS
     assert contract.identity == ("document_number", "publication_date")
     # The spelling DocSpec's decision 0003 already sealed, so admitted Federal Register identities do not move.

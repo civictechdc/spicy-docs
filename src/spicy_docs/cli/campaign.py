@@ -181,7 +181,12 @@ def _admit_receipt(
 
     requested_scope = source_registration(source).query_scope(
         argparse.Namespace(
-            source=source, since=args.window_since, until=args.window_until, agency=[agency], product_id=[]
+            source=source,
+            since=args.window_since,
+            until=args.window_until,
+            agency=[agency],
+            product_id=[],
+            presidential_document_type=None,  # campaigns never select the EO scope
         )
     )
     if receipt["collectionOutcome"]["requestedScope"] != requested_scope:

@@ -39,6 +39,11 @@
 - [Public laws and statute compilations](sources/uslm-laws.md): keyless GovInfo USLM XML with native identity checks.
 - [Publisher list pages](sources/listings.md): Congress.gov, GovInfo, GAO feed, Month in Review, major-rule listing and old major-rule index, LDA, CourtListener search, SAM.gov, USAspending and FCC ECFS on one traversal rule; `spicy-docs-list` walks any of them from the [command line](cli.md).
 - [USAspending current monthly archive inventory](sources/usaspending-monthly-files.md): one selected POST metadata capture; no archive fetch or completeness claim.
+- [Treasury Fiscal Data](sources/treasury-fiscal.md): explicit-date Debt to the Penny and Monthly Treasury Statement table reads through the bounded paged JSON transport.
+- [CMS drug spending releases](sources/cms-drug-spending.md): versioned DCAT release selection, dictionary and stats capture, never the mutable latest API alias.
+- [Census ACS county observations](sources/census-acs.md): retained five-year estimates, margins of error and annotations for one vintage and one state's counties, source strings and JSON nulls preserved.
+- [Grants.gov opportunity snapshots](sources/grants-gov.md): one explicit dated v2 ZIP acquired with expected size and ETag, kept compressed in the blob store.
+- [OFAC enhanced sanctions snapshots](sources/ofac.md): explicitly selected `sdn` or `consolidated` enhanced ZIPs, every redirect hop checked against the selected official export.
 - [Unified Agenda](sources/unified-agenda.md): one reginfo.gov edition file, proved from every record.
 - [U.S. Code](sources/uscode.md): OLRC release-point USLM titles, annual archives, the Popular Name Tool and Table III · [structure](sources/uscode-structure.md) · [references and source credits](sources/uscode-references.md).
 - [U.S. Code section bodies](sources/uscode-section-bodies.md): read section text, source credits and notes from retained annual and release-point editions.
@@ -68,6 +73,7 @@
 - [The New American Freedom Index](sources/scorecards-new-american.md): separate report series, complete native member views and embedded vote JSON.
 - [The New American member rosters](sources/scorecards-new-american-roster.md): original issue grades and scores in independently complete chamber lists.
 - [The New American printed Freedom Index](sources/scorecards-new-american-print.md): reviewed native PDF scores, member actions and vacancy context from the named 2008 edition.
+- [The New American July 2006 Conservative Index Senate section](sources/scorecards-new-american-conservative-2006.md): the complete reviewed Senate grid and narratives from the named third installment of the 109th Congress.
 - [NumbersUSA gradecards](sources/scorecards-numbersusa.md): original Congress, category and member-action JSON.
 - [National Taxpayers Union](sources/scorecards-ntu.md): complete source catalog, PDF grades and workbook vote weights.
 - [NTU historical HTML](sources/scorecards-ntu-historical.md): literal annual scores, grades, weighted vote lists and source count conflicts.

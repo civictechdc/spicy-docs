@@ -42,10 +42,16 @@ _IMPLEMENTATION_ID = "pkg:pypi/spicy-regs@0.1.7?checksum=sha256:" + "a" * 64
 # body-xml rendition -- exactly the 93 extra renditions (279 -> 372) and the
 # one added field policy 1.3 introduced. Policy 1.4 (2026-10-03) requests five
 # more fields; the live re-run that day moved only the digest: 93 records, the
-# same first and last ids, 84 without topics and 372 renditions. Refresh this pin whenever
+# same first and last ids, 84 without topics and 372 renditions. Policy 1.5
+# (2026-10-20, commit 13653d20) requests president, disposition_notes and
+# executive_order_notes; the live re-run on 2026-10-21 moved only the digest:
+# 93 records, the same first and last ids, 84 without topics, 372 renditions,
+# 93 body-xml locators, and all 93 records now carry the three new fields.
+# The canary below moved with exactly those three fields and the version
+# bump, and _RENDITION_FIELDS is unchanged. Refresh this pin whenever
 # DOCUMENT_FIELDS or _RENDITION_FIELDS change; investigate any other
 # difference before updating this expectation.
-_SOURCE_STATE_DIGEST = "sha256:615297f0c5f1886e595b62f62d6155769deed805cb27296de388c4f0b5eada4d"
+_SOURCE_STATE_DIGEST = "sha256:83982996de23800139dbf0f20520b174d792fe64716e17a709127772016f41ce"
 # Non-network canary for the pin above. (FEDERAL_REGISTER_ACQUISITION_POLICY_VERSION,
 # DOCUMENT_FIELDS, _RENDITION_FIELDS) are exactly the inputs a live fetch's shape
 # depends on, and the September drift (see the comment above _SOURCE_STATE_DIGEST)
@@ -54,7 +60,7 @@ _SOURCE_STATE_DIGEST = "sha256:615297f0c5f1886e595b62f62d6155769deed805cb27296de
 # inputs changed: refresh _SOURCE_STATE_DIGEST -- and the record/rendition counts
 # asserted in the live test below -- by re-running the live test, in the SAME
 # change that updates this recorded value.
-_ACQUISITION_INPUTS_DIGEST = "sha256:49ee785f6c24a22721a6add43aaad06c122162ed71271895df5f9b3d01fa7cff"
+_ACQUISITION_INPUTS_DIGEST = "sha256:f40a73b5bad7c1a8f276c3f75944b395d39549dcf314028184eb4bebf8b1f71b"
 
 
 def _acquisition_inputs_digest() -> str:
