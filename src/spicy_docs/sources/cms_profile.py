@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import hashlib
 import re
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from datetime import datetime
 from functools import cache
 
@@ -258,3 +258,29 @@ CMS_PROFILE = SourceNativeProfile(
     acquisition_check=_Acquisition,
     page_window=lambda url: url,
 )
+
+
+def _historical_scope(scope):
+    scope = _scope(scope)
+    if scope["selection"]["series_title"] not in {"Medicare Part D Spending by Drug", "Medicaid Spending by Drug"}:
+        raise CmsError("CMS policy 1.0 does not include Part B")
+    return scope
+
+
+# Policy 1.0 predates Part B. Keep the original policy content and version so
+# an already admitted release is checked against its own immutable identity.
+CMS_PROFILE_1_0 = replace(
+    CMS_PROFILE,
+    acquisition_policy_version="1.0",
+    validate_query_scope=_historical_scope,
+    acquisition_policy=lambda scope: CMS_PROFILE.acquisition_policy(_historical_scope(scope)),
+)
+
+
+def cms_profile_for_policy(version):
+    """Select an explicitly declared CMS policy; never infer or relabel it."""
+    if version == "1.0":
+        return CMS_PROFILE_1_0
+    if version == "1.1":
+        return CMS_PROFILE
+    raise CmsError("Unsupported CMS acquisition policy version")

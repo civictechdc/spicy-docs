@@ -13,7 +13,7 @@ from rulespec_artifacts import LocalMemberSource, MemberNotFoundError
 from spicy_docs.reading.paged_json import PagedJsonBudget
 from spicy_docs.source_native import SourceNativeReleaseBuild, SourceNativeReleasePublisher, SourceNativeReleaseReader
 from spicy_docs.sources.cms import CATALOG_URL, CmsError, CmsReader, cms_selection, page_url, resolve_release
-from spicy_docs.sources.cms_profile import CMS_PROFILE, cms_scope, iter_retained_pages
+from spicy_docs.sources.cms_profile import CMS_PROFILE, cms_profile_for_policy, cms_scope, iter_retained_pages
 from spicy_docs.storage.blobs import LocalSourceNativeBlobStore
 from spicy_docs.transport.captured import CapturedBodyResponse
 from tests.releases.fixtures import IMPLEMENTATION_ID, PRODUCER
@@ -48,12 +48,12 @@ def fixture(number=0, *, empty=False):
     return selection, controls, pages
 
 
-def publish(tmp_path, selection, controls, pages, *, scope=None):
+def publish(tmp_path, selection, controls, pages, *, scope=None, profile=CMS_PROFILE):
     blobs = LocalSourceNativeBlobStore(tmp_path / "blobs")
     for c in [*controls, *pages]:
         blobs.put_blob(c.sha256, c.byte_size, [c.body])
     scope = scope or cms_scope(selection, controls, pages)
-    published = SourceNativeReleasePublisher(CMS_PROFILE, blob_store=blobs, clock=lambda: NOW).publish(
+    published = SourceNativeReleasePublisher(profile, blob_store=blobs, clock=lambda: NOW).publish(
         iter_retained_pages(scope, blob_source=blobs),
         destination=tmp_path / "release",
         build=SourceNativeReleaseBuild(
@@ -63,10 +63,35 @@ def publish(tmp_path, selection, controls, pages, *, scope=None):
     return SourceNativeReleaseReader(
         LocalMemberSource(published.root),
         blob_source=blobs,
-        profile=CMS_PROFILE,
+        profile=profile,
         expected_pin=published.artifact.pin,
         accepted_verifier_implementation_ids=frozenset({IMPLEMENTATION_ID}),
     )
+
+
+@pytest.mark.parametrize("number", [0, 1], ids=["part-d", "medicaid"])
+def test_explicit_historical_policy_preserves_admitted_identity(tmp_path, number):
+    selection, controls, pages = fixture(number)
+    reader = publish(tmp_path, selection, controls, pages, profile=cms_profile_for_policy("1.0"))
+    assert reader.collection_outcome["acquisitionPolicyVersion"] == "1.0"
+    assert [r["record"]["raw"] for r in reader.iter_records()] == FIXTURES[number]["rows"]
+    with pytest.raises(ValueError, match="policy version"):
+        SourceNativeReleaseReader(
+            LocalMemberSource(tmp_path / "release"),
+            blob_source=LocalSourceNativeBlobStore(tmp_path / "blobs", create=False),
+            profile=CMS_PROFILE,
+            expected_pin=reader.pin,
+            accepted_verifier_implementation_ids=frozenset({IMPLEMENTATION_ID}),
+        )
+
+
+def test_historical_policy_rejects_part_b_and_unknown_version():
+    selection, controls, pages = fixture(2)
+    scope = cms_scope(selection, controls, pages)
+    with pytest.raises(CmsError, match="does not include Part B"):
+        cms_profile_for_policy("1.0").acquisition_policy(scope)
+    with pytest.raises(CmsError, match="Unsupported"):
+        cms_profile_for_policy("1.2")
 
 
 @pytest.mark.parametrize("number", [0, 1, 2], ids=["part-d", "medicaid", "part-b"])

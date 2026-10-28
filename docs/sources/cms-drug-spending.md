@@ -52,6 +52,10 @@ carry Part D/Medicaid manufacturer identity fields. The source acquisition
 policy is version 1.1. Raw schema 1.0 and the unfiltered count-matching walk
 remain unchanged. Current releases use the current declared policy; retained
 older release bytes and their original policy are not relabelled.
+For an existing release, select its declared policy explicitly with
+`cms_profile_for_policy("1.0")` or `cms_profile_for_policy("1.1")` when
+opening the reader. Version 1.0 applies only to Part D and Medicaid; the
+reader still checks the release pin, verifier and original policy digest.
 
 The selected version's resources endpoint advertises a separate manufacturer
 and drug-use workbook. It is not part of the main API population. Preserve it
