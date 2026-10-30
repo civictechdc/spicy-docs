@@ -662,4 +662,3 @@ def test_nomination_id_canonicalizes_part_zero_and_partitioned_parts(congress, n
     )
     assert row["nomination_id"] == expected
     assert NOMINATIONS.identity == ("congress", "citation")
-

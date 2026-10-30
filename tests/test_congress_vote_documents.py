@@ -81,7 +81,6 @@ def test_document_nomination_id_derives_canonical_join_key_for_pn_documents(
     assert document_nomination_id(doc_type, number, doc_congress, vote_congress=vote_congress) == expected
 
 
-
 def test_single_document_compatibility_and_zero_document_absence():
     raw = (FIXTURES / "senate-vote-119-1-00001.xml").read_bytes()
     locator = VoteLocator("senate", 119, 1, 1)

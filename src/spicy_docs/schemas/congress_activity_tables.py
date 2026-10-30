@@ -10,8 +10,8 @@ ninety-nine voters on any one roll call do not resolve.
 
 from __future__ import annotations
 
-from collections.abc import Mapping
 import re
+from collections.abc import Mapping
 from types import MappingProxyType
 from typing import Any
 
@@ -55,6 +55,7 @@ def document_nomination_id(
     if len(parts) == 2:
         return nomination_id(effective_congress, parts[0], parts[1])
     return None
+
 
 AMENDMENTS = table_contract(
     "amendments",
@@ -519,18 +520,18 @@ def shape_roll_call_vote(
         return json_column(
             [
                 {
-                    "congress": getattr(record, "congress"),
-                    "type": getattr(record, "type"),
-                    "number": getattr(record, "number"),
+                    "congress": record.congress,
+                    "type": record.type,
+                    "number": record.number,
                     "nomination_id": document_nomination_id(
-                        getattr(record, "type"),
-                        getattr(record, "number"),
-                        getattr(record, "congress"),
+                        record.type,
+                        record.number,
+                        record.congress,
                         getattr(vote, "congress", None),
                     ),
-                    "name": getattr(record, "name"),
-                    "title": getattr(record, "title"),
-                    "short_title": getattr(record, "short_title"),
+                    "name": record.name,
+                    "title": record.title,
+                    "short_title": record.short_title,
                 }
                 for record in records
             ]
