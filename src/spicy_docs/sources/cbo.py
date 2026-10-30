@@ -42,6 +42,19 @@ pass every item as a ``cbo_feed_items`` row, a bill named or not. Congress.gov's
 bill record lists the same items, regrouped by the same ``Bill_Number``, so it
 is not a second route.
 
+**The archive route** (ticket ss-7ovu): public web archives captured the
+publication pages and PDFs the wall refuses us. ``sources/web_archive.py``
+finds and fetches those captures from Common Crawl (never cbo.gov), and
+:func:`parse_cbo_estimate_card` reads a page's "At A Glance" card from the
+publisher's own ``data-cbo-*`` attributes, behind a gate: the page's canonical
+link and the archived URL both name the publication, the card is present, and
+the body carries no wall marker (``walled_fetch.detect_wall``). The archived
+``x-datadome: protected`` header is never a marker: CBO sends it with genuine
+pages too. A page without a card -- a House suspension-calendar notice -- is
+:class:`CboCardAbsent`, not a refusal. :func:`select_estimate_pdf` picks the
+archived PDF the page links, or, flagged ``bill_month``, the one PDF named for
+the item's bill in the month of its ``Date``.
+
 Byte counts, digests and the measurements behind every claim:
 ``docs/sources/cbo.md`` and the receipts named above.
 """
@@ -49,7 +62,7 @@ Byte counts, digests and the measurements behind every claim:
 from __future__ import annotations
 
 import re
-from collections.abc import Callable, Mapping
+from collections.abc import Callable, Collection, Mapping
 from contextlib import AbstractContextManager
 from dataclasses import dataclass
 from datetime import UTC, datetime
@@ -701,3 +714,195 @@ class CboAcquirer(SourceAcquirer):
                 context={"operation": "estimate-document", "url": locator},
             )
         return CboDocumentAcquisition(capture, self.request_count, self.budget)
+
+
+# ---------------------------------------------------------------------------
+# The archive route: the "At A Glance" card of an archived publication page.
+
+#: The card's budget rows, as CBO's ``data-cbo-field`` names them, in the order the card lists them.
+CARD_MEASURES = (
+    "direct_spending_outlays",
+    "revenues",
+    "increase_or_decrease_in_the_deficit",
+    "spending_subject_to_appropriation_outlays",
+)
+#: The card's yes/no questions; each answer is the next cell's ``data-cbo-field-value``, kept verbatim.
+CARD_QUESTIONS = (
+    "pay_go",
+    "increase_net_spending",
+    "increase_budget_deficits",
+    "mandate_effect_intergovernmental",
+    "mandate_effect_private_sector",
+)
+_CARD_CAPTION_FIELDS = ("title", "at-a-glance-title", "at-a-glance-subtitle")
+CARD_UNIT = "millions-usd"
+_MILLIONS = re.compile(r"-?(?:[0-9]{1,3}(?:,[0-9]{3})+|[0-9]+)")
+_DOCUMENT_HREF = re.compile(r"/system/files/(?P<month>[0-9]{4}-[0-9]{2})/(?P<name>[^/?#]+\.pdf)", re.IGNORECASE)
+
+MATCH_PAGE_PDF = "page_pdf"
+MATCH_BILL_MONTH = "bill_month"
+
+
+class CboCardAbsent(CboSourceError):
+    """A genuine publication page that carries no "At A Glance" card (a suspension-calendar notice): no row, no error."""
+
+
+@dataclass(frozen=True, slots=True)
+class CboEstimateCard:
+    """One page's "At A Glance" card, every cell the literal CBO printed.
+
+    ``periods`` are the column headings in order (``2026``, ``2026-2031``,
+    ``2026-2036``); ``measures`` maps each :data:`CARD_MEASURES` name to one
+    literal per period, and ``answers`` each :data:`CARD_QUESTIONS` name present
+    to its answer. ``documents`` are the cbo.gov PDF paths the page links,
+    in page order.
+    """
+
+    publication_id: str
+    title: str
+    subtitle: str | None
+    periods: tuple[str, ...]
+    measures: Mapping[str, tuple[str, ...]]
+    answers: Mapping[str, str]
+    footnotes: tuple[str, ...]
+    documents: tuple[str, ...]
+
+
+def card_millions(literal: str | None) -> int | None:
+    """A card cell's whole millions where it states a number (``1,234``, ``-5``, ``0``); ``None`` for ``*``, blank, words."""
+    text = (literal or "").strip()
+    return int(text.replace(",", "")) if _MILLIONS.fullmatch(text) else None
+
+
+def _text(node: object) -> str:
+    return " ".join(node.get_text(" ").split())  # type: ignore[attr-defined]
+
+
+def archived_publication_id(url: str) -> str | None:
+    """The publication an archived URL names; scheme, a trailing slash and a query (``?utm_source=``) do not change it.
+
+    The one rule that joins an archive index to the feed's ``publication_id``s
+    and that the card gate checks a WARC-Target-URI with. A path that is not
+    ASCII digits (``/publication/%DB%B5...``, Arabic-Indic digits in
+    CC-MAIN-2026-43) names none.
+    """
+    parts = urlsplit(url)
+    if parts.hostname not in (CBO_HOST, "cbo.gov") or parts.scheme not in ("http", "https"):
+        return None
+    match = re.fullmatch(r"/publication/([1-9][0-9]{0,8})/?", parts.path)
+    return None if match is None else match[1]
+
+
+def parse_cbo_estimate_card(payload: bytes, *, publication_id: str, archived_url: str) -> CboEstimateCard:
+    """Read the card of one archived publication page, behind the gate; :class:`CboCardAbsent` where it has none.
+
+    Refuses (:class:`CboSourceError`) a page with a wall marker, a canonical
+    link or archived URL naming another publication, more than one card, an
+    unknown ``data-cbo-field``, a unit other than millions of dollars, or a
+    value cell whose period is not its column's heading.
+    """
+    from bs4 import BeautifulSoup
+
+    from spicy_docs.sources.walled_fetch import detect_wall
+
+    if not _PUBLICATION_ID.fullmatch(publication_id or ""):
+        raise CboSourceError("publication_id is not a CBO publication number")
+    wall = detect_wall(payload, refusal=False)
+    if wall is not None or b"var dd=" in payload:
+        raise CboSourceError(f"archived CBO page is a bot challenge ({wall or 'var dd='}), not the publication")
+    if archived_publication_id(archived_url) != publication_id:
+        raise CboSourceError("archived URL does not name the requested publication")
+    page = BeautifulSoup(payload, "html.parser")
+    canonical = page.find("link", rel="canonical")
+    if canonical is None or canonical.get("href") != CBO_PUBLICATION_URL_PREFIX + publication_id:
+        raise CboSourceError("archived CBO page's canonical link does not name the requested publication")
+    tables = page.find_all("table", attrs={"data-cbo-region": "estimate-table"})
+    if not tables:
+        raise CboCardAbsent(f"CBO publication {publication_id} carries no At A Glance card")
+    if len(tables) > 1:
+        raise CboSourceError("archived CBO page carries more than one At A Glance card")
+    table = tables[0]
+    title = table.find(attrs={"data-cbo-field": "at-a-glance-title"})
+    subtitle = table.find(attrs={"data-cbo-field": "at-a-glance-subtitle"})
+    if title is None:
+        raise CboSourceError("At A Glance card states no title")
+    head = table.find("thead")
+    periods = tuple(
+        _text(cell) for cell in (head.find_all(attrs={"data-cbo-cell-type": "column-heading"}) if head else ())
+    )
+    if not periods or len(set(periods)) != len(periods):
+        raise CboSourceError("At A Glance card states no distinct period headings")
+    measures: dict[str, tuple[str, ...]] = {}
+    answers: dict[str, str] = {}
+    for node in table.find_all(attrs={"data-cbo-field": True}):
+        field = node["data-cbo-field"]
+        if field in _CARD_CAPTION_FIELDS:
+            continue
+        if field in CARD_MEASURES:
+            if node.get("data-cbo-unit") != CARD_UNIT:
+                raise CboSourceError(f"At A Glance {field} is not stated in {CARD_UNIT}")
+            cells = node.find_all(attrs={"data-cbo-cell-type": "value"})
+            if tuple(cell.get("data-cbo-period") for cell in cells) != periods:
+                raise CboSourceError(f"At A Glance {field} cells do not follow the period headings")
+            if field in measures:
+                raise CboSourceError(f"At A Glance card repeats {field}")
+            measures[field] = tuple(_text(cell) for cell in cells)
+        elif field in CARD_QUESTIONS:
+            answer = node.find_next_sibling(attrs={"data-cbo-field-value": True})
+            if answer is None or field in answers:
+                raise CboSourceError(f"At A Glance question {field} has no single answer")
+            answers[field] = answer["data-cbo-field-value"].strip()
+        else:
+            raise CboSourceError(f"At A Glance card carries an unknown field {field}")
+    if not measures:
+        raise CboSourceError("At A Glance card states no budget measure")
+    footnotes = tuple(_text(row) for row in table.select("tr.subfooter") if _text(row))
+    documents = tuple(
+        dict.fromkeys(
+            urlsplit(link["href"]).path
+            for link in page.find_all("a", href=True)
+            if _DOCUMENT_HREF.fullmatch(urlsplit(link["href"]).path)
+            and urlsplit(link["href"]).hostname in (None, CBO_HOST)
+        )
+    )
+    return CboEstimateCard(
+        publication_id=publication_id,
+        title=_text(title),
+        subtitle=_text(subtitle) if subtitle is not None else None,
+        periods=periods,
+        measures=measures,
+        answers=answers,
+        footnotes=footnotes,
+        documents=documents,
+    )
+
+
+def bill_month_document_paths(item: CboEstimateItem, congress: int) -> tuple[str, ...]:
+    """The cbo.gov PDF paths CBO's naming would give the item's bill in its ``Date`` month (``/system/files/2026-09/s4429.pdf``).
+
+    The month is the feed's own local date; an item that names no bill names no path.
+    """
+    try:
+        bills = feed_item_bills(congress, item.bill_number)
+        month = parsedate_to_datetime(item.date).strftime("%Y-%m")
+    except (CboFeedBillError, TypeError, ValueError):
+        return ()
+    return tuple(f"/system/files/{month}/{bill.bill_type}{bill.number}.pdf" for bill in bills)
+
+
+def select_estimate_pdf(
+    card_documents: tuple[str, ...], item: CboEstimateItem, congress: int, archived_pdf_paths: Collection[str]
+) -> tuple[str, str] | None:
+    """``(path, match_rule)`` of the item's archived estimate PDF, or ``None``.
+
+    The page's own link wins (``page_pdf``) where exactly one linked PDF is
+    archived. Otherwise, flagged ``bill_month``, the single archived PDF the
+    item's bill and month name; two candidates, or none, choose nothing.
+    """
+    linked = [path for path in card_documents if path in archived_pdf_paths]
+    if len(linked) == 1:
+        return linked[0], MATCH_PAGE_PDF
+    if linked:
+        return None
+    named = [path for path in bill_month_document_paths(item, congress) if path in archived_pdf_paths]
+    return (named[0], MATCH_BILL_MONTH) if len(named) == 1 else None
