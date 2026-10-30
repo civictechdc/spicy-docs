@@ -15,8 +15,16 @@ continuation in `ADDITIONAL_INFO`. `record-200404-1084-AA00.xml` retains the
 publisher's XML-invalid `0x19` byte in an abstract; the source reader must refuse
 it. Neither fixture repairs or normalizes the publisher's text.
 
-Both fixtures combine the unchanged source prolog/root opening and one complete
+`record-202404-1904-AF61.xml` lists `1904-AF53` at the first (`Related to`) and
+third (`Previously reported as`) `RELATED_RIN` positions, so a related RIN is
+identified by its position, never deduplicated. `record-202004-1125-AB08.xml`
+states the related RIN `" 1615-NYD"` with a leading space and the publisher's
+cut-off relation `Related t`: the source reader keeps the space, the projection
+collapses it.
+
+Every record fixture combines the unchanged source prolog/root opening and one complete
 record with an appended closing root tag. `records-provenance.json` records
 their original URLs, byte spans, source and fixture pins, and transformations.
-Full retained editions remain in RefSpec's
-`output/registry-real-data-sources/unified-agenda-editions/`.
+The 1997 and 2004 editions remain in RefSpec's
+`output/registry-real-data-sources/unified-agenda-editions/`; the 2020 and 2024
+editions in the SpicyGov raw archive (`corpora/spicyregs/raw/objects/sha256/`).

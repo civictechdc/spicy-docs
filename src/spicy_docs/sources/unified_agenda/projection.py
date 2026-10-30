@@ -1,4 +1,4 @@
-"""One field-path projection of a Unified Agenda edition: citations, timetable and continued authorities.
+"""One field-path projection of a Unified Agenda edition: citations, timetable, related RINs, continued authorities.
 
 Moved from RefSpec's ``refspec.registry.unified_agenda_editions`` (file at ``d4a22979``, read at RefSpec
 ``4a680c81``): ``_leading`` (:682), the ``0x19`` repair (:74, :811), ``legal_authority_continuations`` and its
@@ -119,6 +119,21 @@ class UnifiedAgendaTimetableEntry:
 
 
 @dataclass(frozen=True, slots=True)
+class UnifiedAgendaRelatedRin:
+    """One ``RELATED_RIN``: its ``RIN`` and ``RIN_RELATION`` collapsed, ``None`` when absent or blank.
+
+    No RIN shape is checked: the 60 retained editions hold 20 values that are not RINs (" 1615-NYD",
+    "d as AF61") and the cut-off relations "Related t" and "Previously report", all kept as stated.
+    Self-references and repeated pairs stay at their source positions (1904-AF61 in 202404 lists 1904-AF53
+    first and third). SpicyRegs' table strips the ends instead of collapsing; the two agree on all 28,720
+    observed values only because none holds an internal whitespace run, not by construction.
+    """
+
+    rin: str | None
+    rin_relation: str | None
+
+
+@dataclass(frozen=True, slots=True)
 class UnifiedAgendaRecordProjection:
     """One proved record's projected fields beside the raw observation they were read from."""
 
@@ -129,6 +144,7 @@ class UnifiedAgendaRecordProjection:
     legal_authorities: tuple[str, ...]
     legal_authority_continuations: tuple[UnifiedAgendaAuthorityContinuation, ...]
     timetable: tuple[UnifiedAgendaTimetableEntry, ...]
+    related_rins: tuple[UnifiedAgendaRelatedRin, ...]
 
 
 @dataclass(frozen=True, slots=True)
@@ -226,6 +242,10 @@ def _project(record: UnifiedAgendaRecordObservation, rin: str, publication_id: s
                 _first_text(entry.children, "FR_CITATION"),
             )
             for entry in _items(fields, "TIMETABLE_LIST", "TIMETABLE")
+        ),
+        related_rins=tuple(
+            UnifiedAgendaRelatedRin(_first_text(entry.children, "RIN"), _first_text(entry.children, "RIN_RELATION"))
+            for entry in _items(fields, "RELATED_RIN_LIST", "RELATED_RIN")
         ),
     )
 

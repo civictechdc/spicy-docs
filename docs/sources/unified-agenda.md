@@ -43,7 +43,8 @@ scan = scan_unified_agenda_records(edition_xml, on_record=records.append)
 
 The fixed field set is `RIN`, `PUBLICATION`, `CFR_LIST`, `LEGAL_AUTHORITY_LIST`,
 `TIMETABLE_LIST`, `ADDITIONAL_INFO`, `AGENCY`, `PARENT_AGENCY`, `RULE_TITLE`,
-`ABSTRACT`, `PRIORITY_CATEGORY`, `RIN_STATUS`, `RULE_STAGE` and `MAJOR`. Other
+`ABSTRACT`, `PRIORITY_CATEGORY`, `RIN_STATUS`, `RULE_STAGE`, `MAJOR` and
+`RELATED_RIN_LIST`. Other
 record fields remain in the retained XML. Each selected field keeps its literal
 attributes, element-only XPath, children, descendant `text`, and `leading_text`
 before its first child. XML entities and newlines follow XML decoding rules;

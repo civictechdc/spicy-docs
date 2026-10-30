@@ -82,6 +82,30 @@ def test_retained_publisher_control_byte_is_not_repaired_by_source_reader():
     )
 
 
+@pytest.mark.parametrize(
+    ("name", "expected"),
+    [
+        (
+            "record-202404-1904-AF61.xml",
+            [("1904-AF53", "Related to"), ("1904-AF54", "Related to"), ("1904-AF53", "Previously reported as")],
+        ),
+        ("record-202004-1125-AB08.xml", [(" 1615-NYD", "Related t")]),
+    ],
+)
+def test_related_rin_list_is_read_literally_in_source_order(name, expected):
+    path = FIXTURE.parent / name
+    body = path.read_bytes()
+    result, [row] = read(body)
+    [related] = fields(row, "RELATED_RIN_LIST")
+    assert [child.element.tag for child in related.children] == ["RELATED_RIN"] * len(expected)
+    assert [
+        tuple(item.text for item in child.children if item.element.tag in ("RIN", "RIN_RELATION"))
+        for child in related.children
+    ] == expected  # the leading space of " 1615-NYD" is source text, kept here and collapsed by projection
+    provenance = json.loads((FIXTURE.parent / "records-provenance.json").read_text())
+    assert next(row for row in provenance if row["fixture"] == name)["fixture_sha256"] == result.input_sha256
+
+
 def test_missing_empty_repeated_and_unknown_children_survive_in_source_order():
     body = (
         b"""<REGINFO_RIN_DATA><RIN_INFO note="raw"><RIN/><RIN> second </RIN>

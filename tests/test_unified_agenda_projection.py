@@ -12,6 +12,7 @@ from spicy_docs.sources.unified_agenda.projection import (
     CONTINUATION_LABEL_FAMILIES,
     MANGLED_APOSTROPHE_EDITIONS,
     UnifiedAgendaAuthorityContinuation,
+    UnifiedAgendaRelatedRin,
     UnifiedAgendaTimetableEntry,
     legal_authority_continuations,
     project_unified_agenda_edition,
@@ -84,6 +85,29 @@ def test_whitespace_runs_and_lone_non_ascii_spaces_collapse_to_one_space():
         # An absent TTBL_DATE (3,818 entries in the retained editions) and a blank citation are both None.
         UnifiedAgendaTimetableEntry("Final Action", None, None),
     )
+
+
+def test_related_rins_keep_source_order_repeats_and_cut_off_values():
+    # 1904-AF61 (202404) lists 1904-AF53 at the first and third positions; 1125-AB08 (202004) states
+    # " 1615-NYD" with the publisher's cut-off "Related t". Neither is deduplicated or shape-checked.
+    [repeated] = project((FIXTURES / "record-202404-1904-AF61.xml").read_bytes(), "202404")[1]
+    assert repeated.related_rins == (
+        UnifiedAgendaRelatedRin("1904-AF53", "Related to"),
+        UnifiedAgendaRelatedRin("1904-AF54", "Related to"),
+        UnifiedAgendaRelatedRin("1904-AF53", "Previously reported as"),
+    )
+    [cut_off] = project((FIXTURES / "record-202004-1125-AB08.xml").read_bytes(), "202004")[1]
+    assert cut_off.related_rins == (UnifiedAgendaRelatedRin("1615-NYD", "Related t"),)
+    fields = (
+        "<RELATED_RIN_LIST><RELATED_RIN><RIN>0694-AC24</RIN><RIN_RELATION> Merged  with</RIN_RELATION>"
+        "</RELATED_RIN><RELATED_RIN><RIN_RELATION>Related to</RIN_RELATION></RELATED_RIN><OTHER/></RELATED_RIN_LIST>"
+    )
+    [self_reference, absent] = project(edition(("0694-AC24", fields), ("0694-AC25", "")))[1]
+    assert self_reference.related_rins == (
+        UnifiedAgendaRelatedRin("0694-AC24", "Merged with"),
+        UnifiedAgendaRelatedRin(None, "Related to"),
+    )
+    assert absent.related_rins == ()
 
 
 def test_every_list_is_read_and_only_its_named_items():

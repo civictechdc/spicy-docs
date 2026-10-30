@@ -30,6 +30,7 @@ _FIELDS = frozenset(
         "RIN_STATUS",
         "RULE_STAGE",
         "MAJOR",
+        "RELATED_RIN_LIST",
     }
 )
 
@@ -172,8 +173,8 @@ def scan_unified_agenda_records(
     """Read direct ``RIN_INFO`` records and their fixed selected metadata fields in one pass.
 
     RIN, PUBLICATION, CFR_LIST, LEGAL_AUTHORITY_LIST, TIMETABLE_LIST, ADDITIONAL_INFO, AGENCY,
-    PARENT_AGENCY, RULE_TITLE, ABSTRACT, PRIORITY_CATEGORY, RIN_STATUS, RULE_STAGE and MAJOR survive
-    in source order with all repetitions and unknown descendants, while other fields stay in the
+    PARENT_AGENCY, RULE_TITLE, ABSTRACT, PRIORITY_CATEGORY, RIN_STATUS, RULE_STAGE, MAJOR and
+    RELATED_RIN_LIST survive in source order with all repetitions and unknown descendants, while other fields stay in the
     retained input; selection uses exact unqualified publisher tag names, and selected descendants
     retain expanded names and literal attributes. No control-byte repair, whitespace collapse or
     citation interpretation runs; XML decoding and newline rules apply, and HTML within CDATA remains

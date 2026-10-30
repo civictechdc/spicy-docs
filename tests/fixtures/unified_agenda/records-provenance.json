@@ -38,5 +38,45 @@
     "transformation": "Concatenate unchanged prolog/root-open and record byte spans with newline separators; append root closing tag. No byte repair.",
     "fixture_bytes": 3568,
     "fixture_sha256": "a24515a42afabe2d4d0dff28238ffbde0e648848d6fa9bd09021b1a88c076515"
+  },
+  {
+    "fixture": "record-202404-1904-AF61.xml",
+    "source_path": "/Users/mikewolfd/Work/corpora/spicyregs/raw/objects/sha256/91/9152592ada59b07e3904ebc350847e15ad5c6f0a73fd43f086f8ee6949e55510",
+    "source_url": "https://www.reginfo.gov/public/do/XMLViewFileAction?f=REGINFO_RIN_DATA_202404.xml",
+    "source_sha256": "9152592ada59b07e3904ebc350847e15ad5c6f0a73fd43f086f8ee6949e55510",
+    "source_bytes": 16335809,
+    "retained_spans": [
+      [
+        0,
+        251
+      ],
+      [
+        3017591,
+        3022165
+      ]
+    ],
+    "transformation": "Concatenate unchanged prolog/root-open and record byte spans with newline separators; append root closing tag. No byte repair.",
+    "fixture_bytes": 4847,
+    "fixture_sha256": "64ad2e6218e83ee253fae213a79275e463c21dafd9f1a3f3121a3ebe77efd783"
+  },
+  {
+    "fixture": "record-202004-1125-AB08.xml",
+    "source_path": "/Users/mikewolfd/Work/corpora/spicyregs/raw/objects/sha256/f7/f779d0805f3b3d58a98f2992cf711cbc8b338156eb3080f99b6bd44a8c21afb9",
+    "source_url": "https://www.reginfo.gov/public/do/XMLViewFileAction?f=REGINFO_RIN_DATA_202004.xml",
+    "source_sha256": "f779d0805f3b3d58a98f2992cf711cbc8b338156eb3080f99b6bd44a8c21afb9",
+    "source_bytes": 17014639,
+    "retained_spans": [
+      [
+        0,
+        251
+      ],
+      [
+        7311051,
+        7315664
+      ]
+    ],
+    "transformation": "Concatenate unchanged prolog/root-open and record byte spans with newline separators; append root closing tag. No byte repair.",
+    "fixture_bytes": 4886,
+    "fixture_sha256": "1ae0f367e7845e7a9fae26c24e3dfaa2f24688db8ce9eb818da0ee652d356b8f"
   }
 ]

@@ -690,7 +690,7 @@ src/spicy_docs/sources/supreme_court.py	Supreme Court slip opinions: one term in
 src/spicy_docs/sources/treasury_fiscal.py	Literal Treasury debt and MTS pages through the maintained bounded JSON reader.	src
 src/spicy_docs/sources/treasury_fiscal_profile.py	Publish exact Treasury JSON captures with the existing source-release stream reader.	src
 src/spicy_docs/sources/unified_agenda/__init__.py	Unified Agenda editions from reginfo.gov: one XML file per semiannual edition, identity proved per record.	src
-src/spicy_docs/sources/unified_agenda/projection.py	One field-path projection of a Unified Agenda edition: citations, timetable and continued authorities.	src
+src/spicy_docs/sources/unified_agenda/projection.py	One field-path projection of a Unified Agenda edition: citations, timetable, related RINs, continued authorities.	src
 src/spicy_docs/sources/unified_agenda/records.py	Bounded source metadata from retained Unified Agenda XML editions.	src
 src/spicy_docs/sources/unified_agenda/repair.py	Exact, original-byte-qualified historical Unified Agenda XML repair.	src
 src/spicy_docs/sources/usaspending.py	USAspending recipients: a keyless POST list whose page metadata names the next page.	src
