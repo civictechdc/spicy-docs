@@ -109,14 +109,13 @@ def delimited_rows(
     lines = _Lines(stream, encoding, max_record_bytes)
     while True:
         lines.start = lines.end
-        fields = next(
+        fields = lines.record(
             csv.reader(
                 lines,
                 delimiter=delimiter,
                 quoting=csv.QUOTE_MINIMAL if quoting == "csv" else csv.QUOTE_NONE,
                 strict=True,
-            ),
-            None,
+            )
         )
         if fields is None:
             return

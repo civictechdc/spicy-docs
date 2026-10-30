@@ -9,7 +9,14 @@ from pathlib import Path
 import pytest
 from rulespec_artifacts import ArtifactVerificationError, LocalBlobWriter
 
-from spicy_docs.sources.fec.filings import _Lines, filing_body, filing_records
+from spicy_docs.sources.fec.delimited import delimited_rows
+from spicy_docs.sources.fec.filings import (
+    TruncatedRecordError,
+    _Lines,
+    filing_body,
+    filing_records,
+    filing_records_from_stream,
+)
 
 
 def captured(tmp_path, raw):
@@ -304,3 +311,49 @@ def test_body_coordinates_cannot_escape_retained_bytes(tmp_path):
     body = {"sha256": kwargs["sha256"], "encoding": "utf-8", "byte_offset": 999, "byte_length": 0}
     with pytest.raises(ValueError, match="beyond"):
         filing_body(store=tmp_path, body=body)
+
+
+def _delimited(raw, **options):
+    """Rows of one in-memory delimited stream."""
+    options = {
+        "sha256": "unused",
+        "encoding": "utf-8",
+        "delimiter": ",",
+        "quoting": "csv",
+        "max_record_bytes": 64,
+    } | options
+    return delimited_rows(io.BytesIO(raw), **options)
+
+
+def test_unterminated_delimited_tail_raises_typed_truncation():
+    """A stream ending inside a quoted record raises TruncatedRecordError with the record's byte range."""
+    rows = _delimited(b'a,b\n"c,d\n')
+    assert next(rows)["fields"] == ["a", "b"]
+    with pytest.raises(TruncatedRecordError) as truncated:
+        next(rows)
+    assert (truncated.value.byte_offset, truncated.value.byte_length) == (4, 5)
+    assert isinstance(truncated.value, csv.Error) and isinstance(truncated.value, ValueError)
+
+
+def test_complete_final_row_without_newline_and_midstream_errors_stay_untyped():
+    """A final row without a newline parses; a mid-stream strict quoting error is not a truncation."""
+    assert [row["fields"] for row in _delimited(b"a,b\nc,d")] == [["a", "b"], ["c", "d"]]
+    with pytest.raises(csv.Error) as malformed:
+        list(_delimited(b'"a"b,c\nx\n'))
+    assert not isinstance(malformed.value, TruncatedRecordError)
+
+
+def test_unterminated_quote_over_the_record_bound_keeps_the_byte_bound_error():
+    """An unterminated quote longer than the record bound still refuses by its byte bound."""
+    with pytest.raises(ValueError, match="byte bound") as refused:
+        list(_delimited(b'a,"' + b"x\n" * 40, max_record_bytes=16))
+    assert not isinstance(refused.value, TruncatedRecordError)
+
+
+def test_unterminated_fec_csv_filing_record_raises_typed_truncation():
+    """The FEC CSV filing path shares the typed truncation."""
+    records = filing_records_from_stream(io.BytesIO(b'HDR,FEC,5.2\nF3,"open\n'), sha256="unused")
+    assert next(records)["kind"] == "header"
+    with pytest.raises(TruncatedRecordError) as truncated:
+        next(records)
+    assert (truncated.value.byte_offset, truncated.value.byte_length) == (12, 9)

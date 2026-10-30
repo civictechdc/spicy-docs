@@ -17,10 +17,19 @@ END_TEXT = {"[ENDTEXT]", "[END TEXT]"}
 CSV_TEXT_FIELDS = dict.fromkeys(("5.0", "5.00", "5.1", "5.2", "5.3"), 3)
 
 
+class TruncatedRecordError(csv.Error, ValueError):
+    """The stream ended inside an unterminated quoted record, at ``byte_offset`` for ``byte_length`` bytes."""
+
+    def __init__(self, byte_offset: int, byte_length: int):
+        super().__init__(f"FEC stream ends inside an unterminated record at byte {byte_offset} ({byte_length} bytes)")
+        self.byte_offset, self.byte_length = byte_offset, byte_length
+
+
 class _Lines:
     def __init__(self, stream, encoding: str, limit: int):
         self.stream, self.encoding, self.limit = stream, encoding, limit
         self.start = self.end = 0
+        self.exhausted = False
 
     def __iter__(self):
         return self
@@ -28,11 +37,21 @@ class _Lines:
     def __next__(self) -> str:
         raw = self.stream.readline(self.limit - (self.end - self.start) + 1)
         if not raw:
+            self.exhausted = True
             raise StopIteration
         self.end += len(raw)
         if self.end - self.start > self.limit:
             raise ValueError("FEC record exceeds its byte bound")
         return raw.decode(self.encoding)
+
+    def record(self, reader):
+        """The reader's next record, or None at the end; a stream ending inside a quoted record is typed."""
+        try:
+            return next(reader, None)
+        except csv.Error as error:
+            if self.exhausted:
+                raise TruncatedRecordError(self.start, self.end - self.start) from error
+            raise
 
 
 def _validate_options(encoding, max_record_bytes):
@@ -121,7 +140,7 @@ def filing_records_from_stream(stream, *, sha256, encoding="utf-8", max_record_b
                 yield initial
                 yield from lines
 
-            fields = next(csv.reader(csv_lines(), strict=True))
+            fields = lines.record(csv.reader(csv_lines(), strict=True))
         row_source = reference(lines.start, lines.end)
         body_index = 5 if delimiter == "\x1c" else CSV_TEXT_FIELDS.get(version)
         body_fields = (
