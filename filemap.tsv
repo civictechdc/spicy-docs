@@ -432,7 +432,7 @@ src/spicy_docs/sources/congress/record_speeches.py	Read one Congressional Record
 src/spicy_docs/sources/congress/votes.py	House Clerk and Senate LIS roll-call vote XML: the tally source `roll_call_votes` and `member_votes` need.	src
 src/spicy_docs/sources/courtlistener/__init__.py	CourtListener raw readers: bulk PostgreSQL/CSV streams, parallel local decoding, S3 listings and search.	src
 src/spicy_docs/sources/courtlistener/bulk.py	Stream CourtListener's published CSV dumps for keyless opinion text.	src
-src/spicy_docs/sources/courtlistener/csv.py	Bounded decoding of CourtListener's PostgreSQL CSV export.	src
+src/spicy_docs/sources/courtlistener/csv.py	Bounded decoding of CourtListener's PostgreSQL CSV exports.	src
 src/spicy_docs/sources/courtlistener/http.py	HTTP admission for one CourtListener object and its conditional resumes.	src
 src/spicy_docs/sources/courtlistener/listing.py	Pure parsing of CourtListener's bulk-object listing and filename conventions.	src
 src/spicy_docs/sources/courtlistener/local.py	Decode a retained CourtListener export in record-aligned pieces, parsed by DuckDB in parallel.	src
