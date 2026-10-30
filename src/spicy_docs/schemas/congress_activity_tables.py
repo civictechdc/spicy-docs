@@ -11,9 +11,11 @@ ninety-nine voters on any one roll call do not resolve.
 from __future__ import annotations
 
 from collections.abc import Mapping
+import re
 from types import MappingProxyType
 from typing import Any
 
+from spicy_docs.schemas.congress_index_tables import nomination_id
 from spicy_docs.schemas.tables import (
     VALUE_KEY,
     Reference,
@@ -27,6 +29,31 @@ from spicy_docs.schemas.tables import (
     text,
 )
 from spicy_docs.schemas.tables import bill_id as bill_key
+
+_DOCUMENT_PART_SPLIT_RE = re.compile(r"[-/.]")
+
+
+def document_nomination_id(
+    doc_type: object,
+    number: object,
+    doc_congress: object,
+    vote_congress: object = None,
+) -> str | None:
+    """Canonical ``nomination_id`` for a Senate ``PN`` document entry, or ``None``."""
+    if not isinstance(doc_type, str) or doc_type.strip().upper() != "PN":
+        return None
+    if isinstance(number, bool) or number is None:
+        return None
+    raw_number = str(number).strip()
+    if not raw_number:
+        return None
+    effective_congress = doc_congress if doc_congress not in (None, "") else vote_congress
+    parts = _DOCUMENT_PART_SPLIT_RE.split(raw_number)
+    if len(parts) == 1:
+        return nomination_id(effective_congress, parts[0], None)
+    if len(parts) == 2:
+        return nomination_id(effective_congress, parts[0], parts[1])
+    return None
 
 AMENDMENTS = table_contract(
     "amendments",
@@ -176,7 +203,7 @@ ROLL_CALL_VOTES = table_contract(
         "match_url": "The reference URL the match was read from.",
         "conflict_count": "How many later references disagreed with the one that won; kept, never dropped.",
         "tally_kind": "positions for ordinary totals, candidates for native named-choice totals; NULL on legacy or linkage-only rows.",
-        "documents_json": "Ordered Senate document objects with native congress, type, number, name, title and short_title; [] for captured votes without documents, NULL for legacy or linkage-only rows. Numbers retain publisher spelling, including nomination suffixes; this does not assert a matched bill or nomination.",
+        "documents_json": "Ordered Senate document objects with native congress, type, number, nomination_id, name, title and short_title; [] for captured votes without documents, NULL for legacy or linkage-only rows. Numbers retain publisher spelling, including nomination suffixes; nomination_id carries {congress}-pn-{number}[-{part}] on PN documents and NULL otherwise.",
         "amendments_json": "Ordered Senate amendment objects with native number, to_amendment_number, to_amendment_to_amendment_number, to_document_number, to_document_short_title and purpose; [] for captured votes without amendments, NULL for legacy or linkage-only rows. Repeated empty-ID blocks remain separate observations; no document pairing is inferred.",
         "vote_day": (
             "The chamber's own printed vote date as an ISO day (YYYY-MM-DD) in Eastern local time, which sorts where "
@@ -481,9 +508,34 @@ def shape_roll_call_vote(
             records = (single,)
         return json_column([{field: getattr(record, field) for field in fields} for record in records])
 
-    documents_json = related_objects(
-        "documents", "document", ("congress", "type", "number", "name", "title", "short_title")
-    )
+    def senate_documents() -> str | None:
+        if not hasattr(vote, "documents") and not hasattr(vote, "document"):
+            return None
+        records = getattr(vote, "documents", ())
+        single = getattr(vote, "document", None)
+        if not records and single is not None:
+            records = (single,)
+        return json_column(
+            [
+                {
+                    "congress": getattr(record, "congress"),
+                    "type": getattr(record, "type"),
+                    "number": getattr(record, "number"),
+                    "nomination_id": document_nomination_id(
+                        getattr(record, "type"),
+                        getattr(record, "number"),
+                        getattr(record, "congress"),
+                        getattr(vote, "congress", None),
+                    ),
+                    "name": getattr(record, "name"),
+                    "title": getattr(record, "title"),
+                    "short_title": getattr(record, "short_title"),
+                }
+                for record in records
+            ]
+        )
+
+    documents_json = senate_documents()
     amendments_json = related_objects(
         "amendments",
         "amendment",
@@ -612,6 +664,7 @@ __all__ = [
     "PRESS_RELEASES",
     "ROLL_CALL_VOTES",
     "TALLY_COLUMNS",
+    "document_nomination_id",
     "folded_tally",
     "member_key",
     "press_release_id",

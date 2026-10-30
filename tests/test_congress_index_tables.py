@@ -29,6 +29,7 @@ from spicy_docs.schemas.congress_index_tables import (
     NOMINATIONS,
     PACKAGE_ID_RULE_RECORD,
     PACKAGE_ID_RULE_TREATY,
+    nomination_id,
     shape_committee_meeting,
     shape_house_communication,
     shape_nomination,
@@ -627,7 +628,36 @@ def test_nomination_reads_require_both_relationship_routes_even_when_empty():
     listed = {"congress": 119, "citation": "PN14-2"}
     unread = shape_nomination(listed)
     assert unread["committees_json"] is None and unread["detail_read"] == "false"
+    assert unread["nomination_id"] is None
     detail = {**listed, "committee_records": [], "hearing_records": []}
     read = shape_nomination(listed, detail)
     assert read["committees_json"] == read["hearings_json"] == "[]"
     assert read["detail_read"] == "true"
+
+
+@pytest.mark.parametrize(
+    ("congress", "number", "part_number", "expected"),
+    [
+        (119, 1, "00", "119-pn-1"),
+        (119, 730, "20", "119-pn-730-20"),
+        ("119", "730", "02", "119-pn-730-2"),
+        (119, 730, None, "119-pn-730"),
+        (119, 730, "", "119-pn-730"),
+        (None, 730, "00", None),
+        (119, None, "00", None),
+        (119, 730, "bad", None),
+    ],
+)
+def test_nomination_id_canonicalizes_part_zero_and_partitioned_parts(congress, number, part_number, expected):
+    assert nomination_id(congress, number, part_number) == expected
+    row = shape_nomination(
+        {
+            "citation": "PN730-20",
+            "congress": congress,
+            "number": number,
+            "partNumber": part_number,
+        }
+    )
+    assert row["nomination_id"] == expected
+    assert NOMINATIONS.identity == ("congress", "citation")
+

@@ -8,7 +8,7 @@ from xml.etree import ElementTree as ET
 import pytest
 
 from spicy_docs.interpretation.vote_matching import VoteKey
-from spicy_docs.schemas.congress_activity_tables import shape_roll_call_vote
+from spicy_docs.schemas.congress_activity_tables import document_nomination_id, shape_roll_call_vote
 from spicy_docs.sources.congress.votes import VoteLocator, VoteSourceError, parse_senate_vote
 
 FIXTURES = Path(__file__).parent / "fixtures" / "congress_votes"
@@ -52,8 +52,31 @@ def test_native_plural_documents_keep_every_field_and_source_order():
     ]
     assert len(vote.member_votes) == 100
     row = shape_roll_call_vote(vote, tally=vote.tallies)
-    assert json.loads(row["documents_json"]) == [document_fields(raw) for raw in raw_documents]
+    assert json.loads(row["documents_json"]) == [
+        {**document_fields(raw), "nomination_id": f"119-pn-{raw.findtext('document_number').strip()}"}
+        for raw in raw_documents
+    ]
     assert json.loads(row["amendments_json"]) == [asdict(amendment) for amendment in vote.amendments]
+
+
+@pytest.mark.parametrize(
+    ("doc_type", "number", "doc_congress", "vote_congress", "expected"),
+    [
+        ("PN", "55-25", 119, 119, "119-pn-55-25"),
+        ("PN", "45", 119, 119, "119-pn-45"),
+        ("PN", "45-00", None, 119, "119-pn-45"),
+        ("pn", "730/02", 119, None, "119-pn-730-2"),
+        ("S.", "5", 119, 119, None),
+        (None, "45", 119, 119, None),
+        ("PN", None, 119, 119, None),
+        ("PN", "55-25-1", 119, 119, None),
+    ],
+)
+def test_document_nomination_id_derives_canonical_join_key_for_pn_documents(
+    doc_type, number, doc_congress, vote_congress, expected
+):
+    assert document_nomination_id(doc_type, number, doc_congress, vote_congress=vote_congress) == expected
+
 
 
 def test_single_document_compatibility_and_zero_document_absence():
@@ -62,6 +85,7 @@ def test_single_document_compatibility_and_zero_document_absence():
     one = parse_senate_vote(raw, locator)
     assert one.documents == (one.document,)
     assert one.document.number == "5"
+    assert json.loads(shape_roll_call_vote(one)["documents_json"])[0]["nomination_id"] is None
     assert one.amendments == (one.amendment,)
     manual_legacy = replace(one, documents=(), amendments=())
     for field in ("documents_json", "amendments_json"):

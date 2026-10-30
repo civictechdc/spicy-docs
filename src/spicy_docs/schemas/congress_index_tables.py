@@ -318,6 +318,7 @@ NOMINATIONS = table_contract(
     identity=("congress", "citation"),
     version_column="update_date",
     columns={
+        "nomination_id": "Canonical nomination key ({congress}-pn-{number}, plus -{part} when part_number is non-zero).",
         "citation": "The publisher's citation, its own display key, with the part where one exists (PN730-20).",
         "congress": "The numbered Congress the nomination was received in.",
         "number": "The PN number.",
@@ -722,6 +723,33 @@ def _is_civilian(kind: object) -> bool | None:
     return from_civilian if from_military in (None, from_civilian) else None
 
 
+def _nonnegative_int(value: object) -> int | None:
+    if isinstance(value, bool) or value is None:
+        return None
+    if isinstance(value, int):
+        return value if value >= 0 else None
+    if isinstance(value, str):
+        stripped = value.strip()
+        if stripped.isdigit():
+            return int(stripped)
+    return None
+
+
+def nomination_id(congress: object, number: object, part_number: object = None) -> str | None:
+    """``{congress}-pn-{number}``, plus ``-{int(part)}`` unless the part is 0 or absent."""
+    parsed_congress = _nonnegative_int(congress)
+    parsed_number = _nonnegative_int(number)
+    if parsed_congress is None or parsed_number is None:
+        return None
+    base = f"{parsed_congress}-pn-{parsed_number}"
+    if part_number is None or (isinstance(part_number, str) and not part_number.strip()):
+        return base
+    parsed_part = _nonnegative_int(part_number)
+    if parsed_part is None:
+        return None
+    return base if parsed_part == 0 else f"{base}-{parsed_part}"
+
+
 def shape_nomination(record: Mapping[str, Any], detail: Mapping[str, Any] | None = None) -> Row:
     """One nomination with optional complete, independently walked relationship lists."""
     if not isinstance(record, Mapping):
@@ -731,6 +759,7 @@ def shape_nomination(record: Mapping[str, Any], detail: Mapping[str, Any] | None
     kind = record.get("nominationType")
     civilian = _mapping(kind).get("isCivilian")
     return {
+        "nomination_id": nomination_id(record.get("congress"), record.get("number"), record.get("partNumber")),
         "citation": text(record.get("citation")),
         "congress": text(record.get("congress")),
         "number": text(record.get("number")),
@@ -763,6 +792,7 @@ __all__ = [
     "RECORD_ISSUES",
     "SECTION_CHAMBERS",
     "TREATIES",
+    "nomination_id",
     "shape_committee_meeting",
     "shape_house_communication",
     "shape_nomination",
