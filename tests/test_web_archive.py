@@ -280,7 +280,7 @@ def test_the_budget_bounds_the_acquirers_life_not_each_call():
         client.acquire_cc_index("CC-MAIN-2026-42", "www.cbo.gov/publication/*")
         with pytest.raises(WebArchiveError, match="exhausted"):
             client.acquire_cc_index("CC-MAIN-2026-41", "www.cbo.gov/publication/*")
-        assert client.request_count == 2
+        assert (client.request_count, client.remaining_requests) == (2, 0)
     assert len(transport.calls) == 2
 
 

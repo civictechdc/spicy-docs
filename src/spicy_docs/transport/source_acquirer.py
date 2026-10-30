@@ -184,6 +184,11 @@ class SourceAcquirer:
     def request_count(self) -> int:
         return self._http.request_count
 
+    @property
+    def remaining_requests(self) -> int:
+        """Requests left in the current budget, so a caller can stop a sweep before it spends what later steps need."""
+        return self._http.max_requests - self._http.request_count
+
     def __enter__(self) -> Self:
         self._http.reset_budget()
         return self
