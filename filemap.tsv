@@ -718,6 +718,7 @@ src/spicy_docs/sources/usitc_edis/feed.py	The EDIS document notification feed: R
 src/spicy_docs/sources/usitc_edis/reader.py	One investigation's docket as records: identity proven first, every document with its attachments.	src
 src/spicy_docs/sources/usitc_edis/records.py	EDIS `/data` XML rows: one pass, publisher spellings, and the URL grammar each row states.	src
 src/spicy_docs/sources/walled_fetch.py	One fetch ladder for walled publishers, with one canonical wall vocabulary.	src
+src/spicy_docs/sources/web_archive.py	Archived copies of publisher pages, found and fetched from public web archives and never from the publisher.	src
 src/spicy_docs/sources/zyte.py	Bounded, secret-safe raw HTTP capture through Zyte.	src
 src/spicy_docs/storage/__init__.py	Local blob storage and immutable filesystem publication.	src
 src/spicy_docs/storage/blobs.py	Content-addressed blob read/write boundary for source-native publication, with bounded verified reads.	src
@@ -725,6 +726,7 @@ src/spicy_docs/storage/publication.py	Small durable-write primitives shared by i
 src/spicy_docs/transport/__init__.py	Live acquisition transports, imported only by callers that use them.	src
 src/spicy_docs/transport/acquisition.py	Live acquisition adapters with injected alternatives for offline commands.	src
 src/spicy_docs/transport/bounded.py	Bounded response iteration shared by HTTP acquisition adapters.	src
+src/spicy_docs/transport/byte_range.py	One reading of an HTTP ``Content-Range`` header, shared by every ranged transfer.	src
 src/spicy_docs/transport/capture.py	Bounded exact HTTP captures shared by source-specific acquisition clients.	src
 src/spicy_docs/transport/captured.py	The exact captured response and its refusal adapter, importable without an HTTP client.	src
 src/spicy_docs/transport/credentials.py	Credential-file reading and scrubbing shared by acquisition commands.	src
@@ -1166,6 +1168,7 @@ tests/test_uslm_bill_renditions.py	Pin the five-package USLM bill-rendition meas
 tests/test_uslm_capture_example.py	The runnable USLM capture example retains exact bytes and truthful failure evidence.	test
 tests/test_vote_file_statements.py	A roll call's link to a bill from its own file: the Clerk's legis-num, the Senate's document or amended document.	test
 tests/test_walled_fetch.py	The walled fetch ladder: rung order, wall escalation, absence short-circuit, and scrubbed exhaustion.	test
+tests/test_web_archive.py	Web archive captures: archive hosts only, one run budget, exact byte ranges, and digests recomputed here.	test
 tests/test_xml_observations.py	Current-element capture matches the ancestry snapshot without copying it.	test
 tests/test_yaml_input.py	YAML evidence parsing refuses silent data loss and preserves literal dates.	test
 tests/test_zip_archive.py	Expansion refusals happen before CRC decompression, even for ignored entries.	test

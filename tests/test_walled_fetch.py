@@ -296,6 +296,10 @@ def test_the_browser_rung_is_only_attempted_when_allow_browser_is_set(monkeypatc
         (b"please solve the captcha", "captcha"),
         (b"<results><investigations>", None),
         (b"%PDF-1.4", None),
+        # cbo.gov's DataDome challenge loads from DataDome's host; a genuine
+        # cbo.gov page carries only DataDome's ddjskey tag, never that host.
+        (b"<script src='https://ct.captcha-delivery.com/c.js'></script>", "captcha-delivery.com"),
+        (b"<script>window.ddjskey='A5C4';window.ddoptions={};</script>", None),
         # Measured 2026-09-24: the real FCC ECFS React shell carries Akamai Bot
         # Manager's script tag while being the publisher's page, so that
         # string alone is never a wall.

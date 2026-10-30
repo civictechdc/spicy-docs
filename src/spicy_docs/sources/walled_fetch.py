@@ -99,7 +99,7 @@ _MAX_RETRY_AFTER_SECONDS: Final = 10.0
 #: Only a body's head is read for walls: the measured block pages are under 6 KiB.
 _WALL_SCAN_BYTES: Final = 64 * 1024
 
-type WallFamily = Literal["akamai", "cloudflare", "generic"]
+type WallFamily = Literal["akamai", "cloudflare", "datadome", "generic"]
 
 #: Block-page chrome: strings a block page carries and a publisher's own text
 #: does not, so they mark a wall on any answer. Each family names the longer,
@@ -113,6 +113,12 @@ type WallFamily = Literal["akamai", "cloudflare", "generic"]
 _BLOCK_PAGE_MARKERS: Final[tuple[tuple[WallFamily, tuple[bytes, ...]], ...]] = (
     ("akamai", (b"You don't have permission to access", b"errors.edgesuite.net", b"AkamaiGHost")),
     ("cloudflare", (b"Attention Required! | Cloudflare", b"Sorry, you have been blocked", b"Cloudflare Ray ID")),
+    # DataDome's challenge loads from its own host; cbo.gov's 767-byte refusal
+    # (tests/fixtures/cbo/cbo-datadome-challenge.html) carries it twice. Genuine
+    # cbo.gov pages archived by Common Crawl (publications 62589 and 62720,
+    # CC-MAIN-2026-43) carry an ``x-datadome: protected`` header and a
+    # ``ddjskey`` tag but never this host, so the header is not a marker.
+    ("datadome", (b"captcha-delivery.com",)),
 )
 #: Generic words a block page also carries but a publisher's own text can
 #: quote, so they mark a wall only on a refusal (401/403/429). Measured

@@ -11,7 +11,7 @@ dependencies = [
 [project.optional-dependencies]
 # Live HTTP/S3 acquisition and raw readers. Injected fetchers and the core
 # reader, evidence access, and JSON/HTML parsers do not require these packages.
-acquisition = ["boto3", "httpx", "loguru", "tqdm"]
+acquisition = ["boto3", "httpx", "loguru", "tqdm", "warcio==1.7.5"]
 # Captured comment Parquet parsing/full replay and flat-table publication.
 public-table = ["polars", "pyarrow"]
 # A full pass over a retained CourtListener export: bzip2 decompressed on every core
