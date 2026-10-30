@@ -17,6 +17,7 @@ import httpx
 
 from spicy_docs.reading.refusals import RefusedResponse, attach_refused_response
 from spicy_docs.transport.bounded import bounded_response_chunks
+from spicy_docs.transport.byte_range import content_range
 from spicy_docs.transport.captured import CapturedBodyResponse, attach_capture, observed_instant, refused_capture
 from spicy_docs.transport.credentials import CredentialRefusedError
 from spicy_docs.transport.http import RetryableHTTPStatusError
@@ -47,6 +48,20 @@ def _stated_length(response: httpx.Response) -> int | None:
     """The response's ``Content-Length`` as an integer, or ``None`` when it states none or an invalid one."""
     stated = response.headers.get("content-length")
     return int(stated) if stated is not None and stated.isascii() and stated.isdigit() else None
+
+
+def _check_byte_range(
+    response: httpx.Response, requested: tuple[int, int], size: int, error_type: type[ValueError]
+) -> None:
+    """A ranged answer must be ``206`` stating exactly the requested positions, and carry exactly that many bytes."""
+    if response.status_code != 206:
+        raise error_type(f"Body source answered HTTP {response.status_code} to a byte-range request")
+    stated = content_range(response.headers.get("content-range"))
+    first, last = requested
+    if stated is None or stated[:2] != requested or stated[2] <= last:
+        raise error_type("Body source Content-Range differs from the requested byte range")
+    if size != last - first + 1:
+        raise error_type("Body source byte-range response size differs from the requested range")
 
 
 def _access_refusal(response: httpx.Response, url: str, max_bytes: int) -> RefusedResponse:
@@ -234,11 +249,19 @@ class BoundedHttpCapture:
         request_headers: Mapping[str, str] | None = None,
         retain_dropped_body: bool = False,
         max_attempts: int | None = None,
+        byte_range: tuple[int, int] | None = None,
     ) -> CapturedBodyResponse:
         """``POST`` sends ``content`` verbatim and records it on the capture; credentials never belong in it.
 
         ``max_attempts`` caps this call's retries below the remaining budget; a
         ladder rung passes ``1`` so its one attempt is recorded, not retried.
+
+        ``byte_range`` ``(first, last)``, inclusive, asks for exactly those bytes
+        of the resource (``Range: bytes=first-last``) and accepts only ``206``
+        whose ``Content-Range`` states the same positions within its total and
+        whose body is exactly that long: a web archive's record is a slice of a
+        much larger file, and a server that ignored the range and sent ``200``
+        with the whole file is refused, not truncated into evidence.
 
         ``retain_dropped_body`` keeps what a body delivered before any
         ``httpx.RequestError`` cut it short (a dropped connection, a reset, a read
@@ -258,7 +281,13 @@ class BoundedHttpCapture:
             isinstance(max_attempts, bool) or not isinstance(max_attempts, int) or max_attempts <= 0
         ):
             raise ValueError("max_attempts must be a positive integer")
+        if byte_range is not None:
+            first, last = byte_range
+            if any(isinstance(v, bool) or not isinstance(v, int) for v in byte_range) or not 0 <= first <= last:
+                raise ValueError("byte_range must be (first, last) with 0 <= first <= last")
         headers = {"Accept-Encoding": "gzip" if allow_gzip else "identity", **dict(request_headers or {})}
+        if byte_range is not None:
+            headers["Range"] = f"bytes={byte_range[0]}-{byte_range[1]}"
 
         def attempt() -> CapturedBodyResponse:
             try:
@@ -330,7 +359,11 @@ class BoundedHttpCapture:
                             raise self.error_type("Body source response size differs from Content-Length")
                         if capture.resolved_url != url:
                             raise self.error_type("Body source response final URL differs from its request")
-                        if response.status_code != 200 and not (
+                        if allow_unavailable and response.status_code in (404, 410):
+                            pass
+                        elif byte_range is not None:
+                            _check_byte_range(response, byte_range, capture.byte_size, self.error_type)
+                        elif response.status_code != 200 and not (
                             allow_unavailable and response.status_code in (404, 410)
                         ):
                             raise self.error_type(f"Body source answered HTTP {response.status_code}")

@@ -11,13 +11,13 @@ from dataclasses import dataclass
 
 from loguru import logger
 
+from spicy_docs.transport.byte_range import content_range
 from spicy_docs.transport.credentials import CredentialRefusedError
 
 USER_AGENT = "spicy-regs/0.1 (+https://spicy-regs.dev) courtlistener-bulk-ingest"
 MAX_ATTEMPTS = 5
 _TIMEOUT = 180.0
 _STRONG_ETAG = re.compile(r'"[\x21\x23-\x7e\x80-\xff]*"')
-_RANGE = re.compile(r"bytes ([0-9]+)-([0-9]+)/([0-9]+)")
 
 
 class BulkTransferError(RuntimeError):
@@ -131,14 +131,10 @@ class BulkIdentity:
             raise BulkTransferError("CourtListener bulk: resume resolved URL differs from the original object")
         if self.etag is None or _header(response, "ETag") != self.etag:
             raise BulkTransferError("CourtListener bulk: resume ETag differs from the original object")
-        value = _header(response, "Content-Range")
-        match = _RANGE.fullmatch(value or "")
-        if match is None:
+        stated = content_range(_header(response, "Content-Range"))
+        if stated is None:
             raise BulkTransferError("CourtListener bulk: resume requires a complete numeric Content-Range")
-        try:
-            start, end, total = map(int, match.groups())
-        except ValueError as exc:
-            raise BulkTransferError("CourtListener bulk: invalid Content-Range") from exc
+        start, end, total = stated
         if start != offset or end != total - 1 or total <= offset:
             raise BulkTransferError("CourtListener bulk: Content-Range does not cover the exact remaining bytes")
         if self.total is not None and total != self.total:

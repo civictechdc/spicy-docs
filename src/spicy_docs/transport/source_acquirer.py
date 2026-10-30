@@ -242,6 +242,8 @@ class SourceAcquirer:
         request_headers: Mapping[str, str] | None = None,
         reset_budget: bool = True,
         retain_dropped_body: bool = False,
+        max_attempts: int | None = None,
+        byte_range: tuple[int, int] | None = None,
     ) -> tuple[Result, CapturedBodyResponse]:
         """One request; 404/410 raise ``unavailable``; any failure carries its capture and context.
 
@@ -254,7 +256,10 @@ class SourceAcquirer:
         it separately, and ``request_count`` after the last call reports the
         true total. ``retain_dropped_body`` is passed to
         :meth:`~spicy_docs.transport.capture.BoundedHttpCapture.capture`, and
-        only a keyless acquirer may ask for it.
+        only a keyless acquirer may ask for it. ``max_attempts`` and
+        ``byte_range`` are passed to it unchanged: a route whose retries would
+        spend a shared run budget caps them, and a slice of a larger file (a
+        web archive's record) is requested and checked as exactly that slice.
         """
         if retain_dropped_body and not self._http.retain_refusal_bodies:
             raise ValueError("retain_dropped_body is for keyless routes: the bytes skip the credential-echo check")
@@ -271,6 +276,8 @@ class SourceAcquirer:
                 content=content,
                 request_headers=request_headers,
                 retain_dropped_body=retain_dropped_body,
+                max_attempts=max_attempts,
+                byte_range=byte_range,
             )
             result = self._checked(
                 capture, media_types=media_types, parse=parse, max_bytes=max_bytes, unavailable=unavailable

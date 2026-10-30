@@ -18,6 +18,7 @@ from urllib.parse import parse_qsl, urlsplit
 
 from rulespec_artifacts import LocalBlobWriter
 
+from spicy_docs.transport import byte_range
 from spicy_docs.transport.credentials import CredentialRefusedError, scrub_credential, scrub_record
 
 
@@ -185,10 +186,10 @@ class PartialDownload:
                 raise ResumeError("response locator differs from retained entity")
             if not state["etag"] or strong != state["etag"] or status != 206:
                 raise ResumeError("resume requires HTTP 206 and the original strong ETag")
-            match = re.fullmatch(r"bytes ([0-9]+)-([0-9]+)/([0-9]+)", content_range or "")
-            if match is None:
+            stated = byte_range.content_range(content_range)
+            if stated is None:
                 raise ResumeError("resume requires numeric Content-Range")
-            start, end, total = map(int, match.groups())
+            start, end, total = stated
             if (
                 start != state["bytes"]
                 or end != total - 1
