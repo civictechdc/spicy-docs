@@ -646,6 +646,8 @@ def test_nomination_reads_require_both_relationship_routes_even_when_empty():
         (None, 730, "00", None),
         (119, None, "00", None),
         (119, 730, "bad", None),
+        (119, "²", "00", None),
+        (119, 730, "²", None),
     ],
 )
 def test_nomination_id_canonicalizes_part_zero_and_partitioned_parts(congress, number, part_number, expected):

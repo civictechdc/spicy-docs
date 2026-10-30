@@ -31,6 +31,7 @@ from spicy_docs.schemas.tables import (
 from spicy_docs.schemas.tables import bill_id as bill_key
 
 _DOCUMENT_PART_SPLIT_RE = re.compile(r"[-/.]")
+_DOCUMENT_PN_PREFIX_RE = re.compile(r"^pn\s*", re.IGNORECASE)
 
 
 def document_nomination_id(
@@ -44,7 +45,7 @@ def document_nomination_id(
         return None
     if isinstance(number, bool) or number is None:
         return None
-    raw_number = str(number).strip()
+    raw_number = _DOCUMENT_PN_PREFIX_RE.sub("", str(number).strip())
     if not raw_number:
         return None
     effective_congress = doc_congress if doc_congress not in (None, "") else vote_congress

@@ -730,7 +730,7 @@ def _nonnegative_int(value: object) -> int | None:
         return value if value >= 0 else None
     if isinstance(value, str):
         stripped = value.strip()
-        if stripped.isdigit():
+        if stripped.isdecimal() and stripped.isascii():
             return int(stripped)
     return None
 
