@@ -22,6 +22,14 @@ accepts a quote in an unquoted field. So the opening ``canary_bytes`` of every p
 ``iter_postgres_csv`` too and must match DuckDB's rows; that samples the dialect through the whole
 file, not every record. Scanning sequentially, DuckDB also drops an unterminated last record without
 error, so every piece's row count must equal the dialect's count of record starts in it.
+
+The one-off bankruptcy export (``escape='"'``, PostgreSQL's CSV defaults) quotes values only where
+needed and doubles a quote inside a value, so its ids are unquoted and ``\n"<digit>`` never occurs.
+There a quote only opens, closes or doubles, and a backslash is never an escape, so a newline after
+an even number of quotes in a record-aligned text is outside every value: it ends a record. Pieces
+are cut at the first such newline, counting each quote once; the same parity rule counts records
+and refuses an export that ends inside a quoted value. The rule is unsound for ``escape='\\'``,
+where ``\"`` is a quote that does not toggle, so that dialect keeps the record-start rule.
 """
 
 from __future__ import annotations
@@ -39,13 +47,22 @@ from pathlib import Path
 from typing import TYPE_CHECKING
 
 from .bulk import check_whole_bzip2_file
-from .csv import MAX_COLUMNS, MAX_RECORD_CHARACTERS, CourtListenerCsvError, iter_postgres_csv
+from .csv import (
+    MAX_COLUMNS,
+    MAX_RECORD_CHARACTERS,
+    CourtListenerCsvError,
+    Escape,
+    iter_postgres_csv,
+    validate_escape,
+)
 
 if TYPE_CHECKING:
     import pyarrow as pa
 
 #: A record start: the newline, an unescaped quote and the first digit of the record's ``id``.
 _RECORD_START = re.compile(rb'\n"\d')
+#: A whole quoted value under ESCAPE '"'; a doubled quote inside it is two adjacent matches.
+_QUOTED_VALUE = re.compile(rb'"[^"]*"')
 #: Text read from the decompressor per step while looking for the next cut.
 _READ_BYTES = 16 << 20
 #: DuckDB's read buffer. Its documentation requires room for four lines (default: sixteen, 1 GiB at
@@ -58,7 +75,7 @@ _DONE = object()
 
 
 def _record_count(body: bytes) -> int:
-    """Records in a record-aligned piece under the publisher's dialect.
+    """Records in a record-aligned piece under the FORCE_QUOTE dialect (``escape='\\'``).
 
     Every record after the first begins with a newline, an unescaped quote and a digit. Any other
     newline-quote closes a value that ends in a newline, so a comma, newline or carriage return
@@ -68,6 +85,59 @@ def _record_count(body: bytes) -> int:
         return 0
     starts = body.count(b'\n"') - body.count(b'\n",') - body.count(b'\n"\n') - body.count(b'\n"\r')
     return 1 + starts - body.endswith(b'\n"')
+
+
+def _doubled_record_count(body: bytes) -> int:
+    """Records in a record-aligned piece under ESCAPE '"': the newlines outside quoted values.
+
+    Removing every quoted value leaves the record separators; a quote left over means the text ends
+    inside a value, which DuckDB would drop without error.
+    """
+    if not body:
+        return 0
+    separators = _QUOTED_VALUE.sub(b"", body)
+    if b'"' in separators:
+        raise CourtListenerCsvError("CourtListener CSV: the export ends inside a quoted value")
+    return separators.count(b"\n") + (not body.endswith(b"\n"))
+
+
+class _RecordStartCut:
+    """Cut before the first record start at or after ``start`` (FORCE_QUOTE dialect)."""
+
+    def find(self, text: bytes, start: int) -> int | None:
+        found = _RECORD_START.search(text, start)
+        return found.start() + 1 if found else None
+
+
+class _EvenQuoteCut:
+    """Cut after the first newline at or after ``start`` preceded by an even number of quotes (ESCAPE '"').
+
+    ``text`` begins at a record boundary and only grows between calls until a cut, so the quote parity
+    of the scanned prefix is carried and every byte is counted once per piece, however many newlines
+    lie inside quoted values.
+    """
+
+    def __init__(self) -> None:
+        self.scanned = 0
+        self.odd = 0
+
+    def find(self, text: bytes, start: int) -> int | None:
+        position = self.scanned
+        while True:
+            newline = text.find(b"\n", max(start, position))
+            end = len(text) if newline < 0 else newline
+            self.odd ^= text.count(b'"', position, end) & 1
+            if newline < 0:
+                self.scanned = end
+                return None
+            if not self.odd:
+                self.scanned = 0  # the caller drops the text before the cut
+                return newline + 1
+            position = newline + 1
+
+
+#: Per dialect: how pieces are cut and how a piece's records are counted.
+_SPLITTERS = {"\\": (_RecordStartCut, _record_count), '"': (_EvenQuoteCut, _doubled_record_count)}
 
 
 def _identifier(name: str) -> str:
@@ -85,7 +155,8 @@ class CourtListenerLocalDump:
     empty string. ``columns`` selects source columns in the order given (default: the header's).
     At most ``parse_workers`` pieces plus one being cut are on disk at once, in ``work_dir``
     (default: the system temporary directory). ``completed`` is set only once the whole file has
-    been read, cut, parsed and checked.
+    been read, cut, parsed and checked. ``escape`` names the export's PostgreSQL CSV ESCAPE (see
+    ``iter_postgres_csv``); the bulk exports use the default backslash.
     """
 
     def __init__(
@@ -98,7 +169,9 @@ class CourtListenerLocalDump:
         decompression_threads: int = 0,
         canary_bytes: int = 1 << 20,
         work_dir: Path | None = None,
+        escape: Escape = "\\",
     ) -> None:
+        validate_escape(escape)
         if piece_bytes <= 0 or parse_workers <= 0 or canary_bytes <= 0 or decompression_threads < 0:
             raise ValueError("piece_bytes, parse_workers and canary_bytes must be positive")
         self.local_file = Path(local_file)
@@ -108,6 +181,7 @@ class CourtListenerLocalDump:
         self.decompression_threads = decompression_threads
         self.canary_bytes = canary_bytes
         self.work_dir = work_dir
+        self.escape = escape
         self.header: tuple[str, ...] = ()
         self.rows = 0
         self.pieces = 0
@@ -122,7 +196,7 @@ class CourtListenerLocalDump:
         if end < 0:
             raise CourtListenerCsvError("CourtListener CSV record 1: missing header")
         line = start[:end].rstrip(b"\r")
-        header = next(iter_postgres_csv(io.BytesIO(line)), None) or []
+        header = next(iter_postgres_csv(io.BytesIO(line), escape=self.escape), None) or []
         if not header or any(name is None or name == "" for name in header) or len(set(header)) != len(header):
             raise CourtListenerCsvError("CourtListener CSV record 1: header names must be nonempty and unique")
         if len(header) > MAX_COLUMNS:
@@ -142,11 +216,11 @@ class CourtListenerLocalDump:
                 header_line, text = self._read_header(source)
                 limit = self.piece_bytes + MAX_RECORD_CHARACTERS + _READ_BYTES
                 number, ended = 0, False
+                finder = _SPLITTERS[self.escape][0]()
                 while not stop.is_set():
                     cut = None
                     if len(text) >= self.piece_bytes:
-                        found = _RECORD_START.search(text, self.piece_bytes - 1)
-                        cut = found.start() + 1 if found else None
+                        cut = finder.find(text, self.piece_bytes - 1)
                     if cut is None and ended:
                         cut = len(text)
                     if cut is None:
@@ -175,7 +249,7 @@ class CourtListenerLocalDump:
                         with path.open("wb") as sink:
                             sink.write(header_line)
                             sink.write(body)
-                        pieces.put((path, _record_count(text[:cut])))
+                        pieces.put(path)
                         number += 1
                     text = text[cut:]
                     if ended and not text:
@@ -190,16 +264,23 @@ class CourtListenerLocalDump:
         # The dialect is stated, never sniffed; each piece is scanned sequentially (see module notes).
         return (
             f"SELECT {selected} FROM read_csv({_literal(str(path))}, header = true, auto_detect = false, "
-            f"columns = {declared}, delim = ',', quote = '\"', escape = '\\', allow_quoted_nulls = false, "
+            f"columns = {declared}, delim = ',', quote = '\"', escape = {_literal(self.escape)}, allow_quoted_nulls = false, "
             f"strict_mode = true, parallel = false, max_line_size = {MAX_RECORD_CHARACTERS}, "
             f"buffer_size = {_BUFFER_BYTES})"
         )
 
-    def _parse(self, path: Path, expected_rows: int, number: int) -> tuple[pa.Table, int]:
+    def _count_records(self, path: Path) -> int:
+        """The dialect's record count for a written piece, off the cutter thread; the body is freed on return."""
+        with path.open("rb") as handle:
+            handle.readline()  # the header line this reader wrote; it holds no newline
+            return _SPLITTERS[self.escape][1](handle.read())
+
+    def _parse(self, path: Path, number: int) -> tuple[pa.Table, int]:
         """Parse one piece with DuckDB; hold its record count to the dialect and its opening to the reference."""
         import duckdb
 
         try:
+            expected_rows = self._count_records(path)
             with duckdb.connect() as connection:
                 connection.execute("SET threads = 1")
                 try:
@@ -222,7 +303,7 @@ class CourtListenerLocalDump:
             with path.open("rb") as handle:
                 prefix = handle.read(self.canary_bytes)
             truncated = len(prefix) == self.canary_bytes
-            records = iter_postgres_csv(io.BytesIO(prefix), is_truncated=lambda: truncated)
+            records = iter_postgres_csv(io.BytesIO(prefix), escape=self.escape, is_truncated=lambda: truncated)
             next(records)  # the header line this reader wrote
             positions = [self.header.index(name) for name in self.columns or self.header]
             expected = []
@@ -275,8 +356,7 @@ class CourtListenerLocalDump:
                     elif isinstance(item, BaseException):
                         raise item
                     else:
-                        path, expected_rows = item
-                        running.append(pool.submit(self._parse, path, expected_rows, self.pieces))
+                        running.append(pool.submit(self._parse, item, self.pieces))
                         self.pieces += 1
                 if running:
                     table, checked = running.popleft().result()
@@ -295,7 +375,7 @@ class CourtListenerLocalDump:
                     item = pieces.get(timeout=0.05)
                 except queue.Empty:
                     continue
-                if isinstance(item, tuple):
-                    item[0].unlink(missing_ok=True)
+                if isinstance(item, Path):
+                    item.unlink(missing_ok=True)
             pool.shutdown(wait=True, cancel_futures=True)
             shutil.rmtree(workspace, ignore_errors=True)

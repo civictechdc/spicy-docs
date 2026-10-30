@@ -8,6 +8,7 @@ one test pins that the canary covers only the opening of a piece.
 from __future__ import annotations
 
 import bz2
+import io
 import random
 import threading
 from pathlib import Path
@@ -19,7 +20,7 @@ pytest.importorskip("indexed_bzip2")
 
 from spicy_docs.sources.courtlistener import local
 from spicy_docs.sources.courtlistener.bulk import CourtListenerBulkReader
-from spicy_docs.sources.courtlistener.csv import CourtListenerCsvError
+from spicy_docs.sources.courtlistener.csv import CourtListenerCsvError, iter_postgres_csv
 from spicy_docs.sources.courtlistener.local import CourtListenerLocalDump
 
 
@@ -164,21 +165,28 @@ def test_stopping_early_releases_every_thread_and_removes_the_pieces(tmp_path):
 
 
 CASES = {
-    "one": b'"1","a"\n',
-    "value-ending-in-newline": b'"1","a\n"\n"2",\n',
-    "newline-before-comma-and-crlf": b'"1","x\n","y"\n"22","\n"\r\n',
-    "escaped-quote-after-newline": b'"1","a\n\\"12"\n"3",""\n',
-    "no-final-newline": b'"1",\n"2","b"',
+    "one": ("\\", b'"1","a"\n'),
+    "value-ending-in-newline": ("\\", b'"1","a\n"\n"2",\n'),
+    "newline-before-comma-and-crlf": ("\\", b'"1","x\n","y"\n"22","\n"\r\n'),
+    "escaped-quote-after-newline": ("\\", b'"1","a\n\\"12"\n"3",""\n'),
+    "no-final-newline": ("\\", b'"1",\n"2","b"'),
+    "doubled-one": ('"', b"1,a\n"),
+    "doubled-newlines-inside-quotes": ('"', b'1,"a\n""\n"",b"\n2,""\n3,\n'),
+    "doubled-crlf-and-backslash": ('"', b'1,"x\r\n",y\\\r\n22,"\n"\r\n'),
+    "doubled-no-final-newline": ('"', b'1,\n2,"b\n"'),
+    "doubled-empty": ('"', b""),
 }
 
 
-@pytest.mark.parametrize("body", CASES.values(), ids=CASES.keys())
-def test_the_dialect_count_of_records_matches_the_reference(body):
-    import io
+@pytest.mark.parametrize(("escape", "body"), CASES.values(), ids=CASES.keys())
+def test_the_dialect_count_of_records_matches_the_reference(escape, body):
+    count = local._SPLITTERS[escape][1]
+    assert count(body) == len(list(iter_postgres_csv(io.BytesIO(body), escape=escape)))
 
-    from spicy_docs.sources.courtlistener.csv import iter_postgres_csv
 
-    assert local._record_count(body) == len(list(iter_postgres_csv(io.BytesIO(body))))
+def test_the_doubled_count_refuses_text_ending_inside_a_quoted_value():
+    with pytest.raises(CourtListenerCsvError, match="ends inside a quoted value"):
+        local._doubled_record_count(b'1,"a\n2,b\n')
 
 
 def test_a_piece_spanning_read_buffers_is_scanned_sequentially(tmp_path, monkeypatch):
@@ -192,3 +200,116 @@ def test_a_piece_spanning_read_buffers_is_scanned_sequentially(tmp_path, monkeyp
     dump = CourtListenerLocalDump(path, piece_bytes=64 << 20)
     assert _rows(dump) == _reference(path)
     assert dump.pieces == 1
+
+
+# ESCAPE '"' (PostgreSQL's CSV defaults): the 2022 bankruptcy export's dialect.
+
+
+def _doubled_encode(value: str | None, rng: random.Random) -> str:
+    """NULL unquoted and empty; quoted where needed (and at random), with quotes doubled."""
+    if value is None:
+        return ""
+    if value == "" or any(char in value for char in ',"\r\n') or rng.random() < 0.3:
+        return '"' + value.replace('"', '""') + '"'
+    return value
+
+
+def _doubled_reference(path: Path) -> list[tuple]:
+    return [tuple(record) for record in iter_postgres_csv(io.BytesIO(bz2.decompress(path.read_bytes())), escape='"')][
+        1:
+    ]
+
+
+def _doubled_export(tmp_path: Path, records: int = 3000, seed: int = 20261030) -> Path:
+    # Values hold newlines after odd and even numbers of quotes, doubled quotes, backslashes and digits.
+    pieces = ['"', '""', "\\", '\\"', ",", "\n", "\r\n", "\n12,", '\n"3', "é", "\\N", "a,b\n", '<p id="x">', "7"]
+    rng = random.Random(seed)
+    lines = []
+    for number in range(records):
+        cells = [str(number)] + [
+            None
+            if rng.random() < 0.15
+            else ""
+            if rng.random() < 0.15
+            else "".join(rng.choices(pieces, k=rng.randint(1, 40)))
+            for _ in range(3)
+        ]
+        lines.append(",".join(_doubled_encode(cell, rng) for cell in cells))
+    return _export(tmp_path, ("id,text,maybe,note\n" + "\n".join(lines) + "\n").encode())
+
+
+FIXTURE = Path(__file__).parent / "fixtures" / "courtlistener" / "bankruptcy-dockets-2022-09-19-lines.csv"
+
+
+def test_doubled_pieces_decode_exactly_as_the_reference_decoder(tmp_path):
+    path = _doubled_export(tmp_path)
+    dump = CourtListenerLocalDump(path, piece_bytes=4096, parse_workers=3, canary_bytes=512, escape='"')
+    assert _rows(dump) == _doubled_reference(path)
+    assert dump.completed and dump.rows == 3000 and dump.pieces > 20
+    assert 0 < dump.canary_rows < dump.rows
+
+
+def test_the_real_bankruptcy_lines_cross_piece_boundaries_intact(tmp_path):
+    """The fixture's real lines, cut into several pieces, match the reference decoder value for value."""
+    body = FIXTURE.read_bytes()
+    path = _export(tmp_path, body)
+    dump = CourtListenerLocalDump(path, piece_bytes=512, parse_workers=2, canary_bytes=256, escape='"')
+    rows = _rows(dump)
+    assert rows == _doubled_reference(path)
+    assert dump.completed and dump.pieces > 3 and dump.rows == body.count(b"\n") - 1
+
+
+def test_odd_parity_spans_across_read_blocks(tmp_path, monkeypatch):
+    """Quoted values longer than a read block: the carried parity must not cut inside them.
+
+    The header read takes the first MiB at once, so the export is larger than that.
+    """
+    monkeypatch.setattr(local, "_READ_BYTES", 1000)
+    value = 'line "one"\n' * 2000
+    body = "id,body\n" + "".join(f"{n},{_doubled_encode(value, random.Random(n))}\n" for n in range(80))
+    assert len(body) > 1 << 20
+    path = _export(tmp_path, body.encode())
+    dump = CourtListenerLocalDump(path, piece_bytes=100, escape='"')
+    assert _rows(dump) == _doubled_reference(path)
+    assert dump.pieces == 80
+
+
+def test_the_parity_cut_counts_each_quote_once_and_cuts_only_at_even_parity():
+    """Growing text inside one long quoted value is scanned once; the cut is the first even-parity newline."""
+    finder = local._EvenQuoteCut()
+    text = b'1,"' + b'a""\n' * 1000
+    assert finder.find(text, 0) is None and finder.scanned == len(text) and finder.odd
+    text += b'end"\n2,x\n'
+    assert finder.find(text, 0) == text.index(b"2,x")
+    assert finder.scanned == 0 and not finder.odd
+
+
+def test_the_backslash_dialect_is_never_cut_by_quote_parity(tmp_path):
+    """``\\"`` does not toggle a quote: an even count before a newline inside a value is not a record end."""
+    body = b"id,text\n" + b'"1","a\\"b\\"\nc"\n' * 50
+    path = _export(tmp_path, body)
+    assert _rows(CourtListenerLocalDump(path, piece_bytes=1)) == [("1", 'a"b"\nc')] * 50
+
+
+def test_a_doubled_export_without_an_even_parity_newline_is_refused(tmp_path, monkeypatch):
+    """An unterminated quote leaves nothing to cut at; the piece may not grow forever."""
+    monkeypatch.setattr(local, "MAX_RECORD_CHARACTERS", 4096)
+    monkeypatch.setattr(local, "_READ_BYTES", 1024)
+    body = b'id,name\n1,"open\n' + b"2,row\n" * 5000
+    with pytest.raises(CourtListenerCsvError, match="not in the dialect"):
+        _rows(CourtListenerLocalDump(_export(tmp_path, body), piece_bytes=1024, escape='"'))
+
+
+def test_a_doubled_export_ending_inside_a_quoted_value_is_refused_past_the_canary(tmp_path):
+    """DuckDB would drop the unterminated last record; the parity count refuses it."""
+    body = b"id,name\n" + b"".join(b"%d,x\n" % n for n in range(500)) + b'500,"secret\n'
+    dump = CourtListenerLocalDump(_export(tmp_path, body), piece_bytes=1 << 20, canary_bytes=64, escape='"')
+    with pytest.raises(CourtListenerCsvError) as refused:
+        _rows(dump)
+    assert "secret" not in str(refused.value)
+    assert not dump.completed
+
+
+def test_unknown_escapes_are_refused_before_reading(tmp_path):
+    with pytest.raises(ValueError, match="ESCAPE"):
+        CourtListenerLocalDump(tmp_path / "missing.csv.bz2", escape="'")  # type: ignore[arg-type]
