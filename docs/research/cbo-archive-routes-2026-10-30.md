@@ -90,7 +90,7 @@ receipts name each refusal.
 | Step | Requests | Notes |
 |---|---|---|
 | Planner probes (2026-10-30) | 8 | outside this code |
-| Sweep, run 1 | 22 | stopped on an uncaught 502 (fixed: spicy-regs e42451be); 17 answers retained |
+| Sweep, run 1 | 22 | stopped on an uncaught 502 (fixed: spicy-regs 3c561b97); 17 answers retained |
 | Sweep, run 1b | 95 | reused run 1's retained answers from the raw store; 66 answered, 29 failed 5xx attempts; 481 s wall |
 | 20 publication pages (D12) | 20 | 38.8 s wall, 228,344 bytes |
 | 20 estimate PDFs (D12) | 20 | 38.7 s wall, 3,570,388 bytes |
