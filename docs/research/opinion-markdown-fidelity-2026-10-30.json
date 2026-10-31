@@ -29,9 +29,9 @@
     "only_in_html": 0,
     "only_in_marko": 0
   },
-  "convert_mb_s_single_core": 29.94,
+  "convert_mb_s_single_core": 26.64,
   "converter": {
-    "code_digest": "sha256:f75d00cecdd0ba9476734c8d55fe1d4091da915b2a2b9ad3612a2052f06e4820",
+    "code_digest": "sha256:8451a173fb24581e2e38bcb9e34df9d83c9dbfff409ea86e7a1249a8f5f6c001",
     "converter": "spicy_docs.sources.courtlistener.opinion_markdown",
     "converter_version": "001",
     "libxml2_version": "2.14.6",
@@ -59,17 +59,24 @@
     },
     "footnote_bodies": {
       "extra": 1,
-      "html": 400,
-      "lost": 6,
-      "lost_share": 0.015,
+      "html": 394,
+      "lost": 0,
+      "lost_share": 0.0,
       "md": 395
     },
     "footnote_markers": {
       "extra": 0,
-      "html": 406,
-      "lost": 2,
-      "lost_share": 0.0049,
+      "html": 404,
+      "lost": 0,
+      "lost_share": 0.0,
       "md": 404
+    },
+    "footnote_text_unreferenced": {
+      "extra": 0,
+      "html": 6,
+      "lost": 0,
+      "lost_share": 0.0,
+      "md": 6
     },
     "headings": {
       "extra": 0,
@@ -115,6 +122,7 @@
     }
   },
   "export": "/Users/mikewolfd/Work/corpora/spicyregs/raw/objects/sha256/65/65db4902a4ae42c48ef9958f52600dedca5401c194d3611d0b2672cfc6dd4d9c",
+  "footnote_markers_without_target": 2,
   "head_origins": {
     "html": 3765,
     "html_anon_2020": 29270,
@@ -158,11 +166,15 @@
         0
       ],
       "footnote_bodies": [
-        31,
-        2
+        29,
+        0
       ],
       "footnote_markers": [
         29,
+        0
+      ],
+      "footnote_text_unreferenced": [
+        2,
         0
       ],
       "headings": [
@@ -230,12 +242,16 @@
         0
       ],
       "footnote_bodies": [
-        75,
-        4
+        71,
+        0
       ],
       "footnote_markers": [
-        73,
-        2
+        71,
+        0
+      ],
+      "footnote_text_unreferenced": [
+        4,
+        0
       ],
       "headings": [
         3,
@@ -321,5 +337,20 @@
   "max_element_depth": 17,
   "opinions": 500,
   "seed": 20261030,
-  "wall_seconds": 121.1
+  "thresholds": {
+    "failed": [],
+    "max_lost_share": {
+      "blockquotes": 0.0,
+      "citation_anchors": 0.0,
+      "footnote_bodies": 0.005,
+      "footnote_markers": 0.005,
+      "footnote_text_unreferenced": 0.005,
+      "headings": 0.0,
+      "italic_chars": 0.005,
+      "italic_runs": 0.005,
+      "paragraphs": 0.0,
+      "tables": 0.01
+    }
+  },
+  "wall_seconds": 118.1
 }

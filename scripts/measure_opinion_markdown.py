@@ -14,7 +14,13 @@ dialect warning and is not a pass criterion. Preformatted renderings (a ``<pre>`
 by lines and leading whitespace, source text against marko's paragraphs split at hard breaks. Determinism converts each
 record twice here and once in spawned processes, and compares SHA-256 digests.
 
-    uv run --frozen python scripts/measure_opinion_markdown.py --export <opinions-*.csv.bz2> --out <result.json>
+Footnote bodies are found by markup and split by whether a source marker points at them (:func:`_referenced`, its own
+resolution rather than the converter's): a referenced body must read back as a footnote definition, an unreferenced
+one's letters and digits must appear in the Markdown's reader text. A ``#fn`` mark whose target the rendering lacks is
+counted apart. The run exits 1 when a lost share exceeds :data:`THRESHOLDS`, an opinion's citation multiset differs,
+or a digest is not reproduced.
+
+    uv run --frozen --all-extras python scripts/measure_opinion_markdown.py --export <opinions-*.csv.bz2> --out <x.json>
 """
 
 from __future__ import annotations
@@ -57,9 +63,24 @@ KEYS = (
     "italic_chars",
     "footnote_markers",
     "footnote_bodies",
+    "footnote_text_unreferenced",
     "citation_anchors",
     "images",
 )
+#: Largest lost share each element may show, accepted by the owner 2026-10-31 (Round 11 Q5); images are dropped and
+#: declared, so they have no bound. ``footnote_text_unreferenced`` is a footnote body no marker points at, read as text.
+THRESHOLDS = {
+    "citation_anchors": 0.0,
+    "headings": 0.0,
+    "blockquotes": 0.0,
+    "paragraphs": 0.0,
+    "footnote_markers": 0.005,
+    "footnote_bodies": 0.005,
+    "footnote_text_unreferenced": 0.005,
+    "italic_runs": 0.005,
+    "italic_chars": 0.005,
+    "tables": 0.01,
+}
 
 
 def _italic(el) -> bool:
@@ -78,11 +99,43 @@ def _footnote_body(el) -> bool:
     )
 
 
-def html_counts(doc: str) -> tuple[collections.Counter, list[tuple[int | None, str]]]:
-    """The source's structural elements by tag, and each outermost citation span with text as (data-id, text)."""
+def _letters(text: str) -> str:
+    """Letters and digits only, so escapes, entities, delimiters and spacing do not count as lost text."""
+    return "".join(ch for ch in text if ch.isalnum())
+
+
+def _referenced(root, bodies: list) -> set:
+    """The footnote bodies some marker in the source points at: an ``href="#x"`` or ``anchoridref`` whose target is
+    the body or inside it (a link from inside the body itself is a back-reference), or a Harvard ``<footnotemark>``
+    whose text is the ``<footnote>``'s label. A body nothing points at (an editor's note, a ``Notes:`` caption, a note
+    marked by a bare ``*`` in the text) has no reference to render as a footnote and is read as text in place."""
+    owner = {}
+    for body in bodies:
+        for el in body.iter():
+            for key in (el.get("id"), el.get("name")):
+                if key:
+                    owner.setdefault(key, body)
+    labels = {_WS.sub("", body.get("label") or ""): body for body in bodies if body.tag == "footnote"}
+    hit: set = set()
+    for el in root.iter("a", "footnotereference", "footnotemark"):
+        if el.tag == "footnotemark":
+            body = labels.get(_WS.sub("", el.text_content()))
+        else:
+            ref = (el.get("href") or "") if el.tag == "a" else "#" + (el.get("anchoridref") or "")
+            body = owner.get(ref[1:]) if ref.startswith("#") else None
+        if body is not None and not any(a is body for a in el.iterancestors()):
+            hit.add(body)
+    return hit
+
+
+def html_counts(doc: str) -> tuple[collections.Counter, list[tuple[int | None, str]], list[str]]:
+    """The source's structural elements by tag, each outermost citation span with text as (data-id, text), and the
+    text of each footnote body no marker points at."""
     c: collections.Counter = collections.Counter()
     anchors: list[tuple[int | None, str]] = []
+    bodies: list = []
     root = lxml.html.document_fromstring(doc.encode("utf-8", "replace"), parser=_PARSER)
+    targets = {key for el in root.iter() for key in (el.get("id"), el.get("name")) if key}
     for el in root.iter():
         tag = el.tag
         if not isinstance(tag, str):
@@ -116,10 +169,15 @@ def html_counts(doc: str) -> tuple[collections.Counter, list[tuple[int | None, s
         elif tag == "a":
             href = (el.get("href") or "").lower()
             if href.startswith("#fn") and not href.startswith("#fnr") and "ref" not in href:
-                c["footnote_markers"] += 1
+                # a mark whose target the publisher left out of the rendering has no note to reference
+                c["footnote_markers" if el.get("href")[1:] in targets else "footnote_markers_without_target"] += 1
         if has_text and _footnote_body(el) and not any(_footnote_body(a) for a in ancestors):
-            c["footnote_bodies"] += 1
-    return c, anchors
+            bodies.append(el)
+    referenced = _referenced(root, bodies)
+    c["footnote_bodies"] = len(referenced)
+    unreferenced = [_letters(body.text_content()) for body in bodies if body not in referenced]
+    c["footnote_text_unreferenced"] = len(unreferenced)
+    return c, anchors, unreferenced
 
 
 _MARKO = marko.Markdown(extensions=["footnote", "gfm"])
@@ -145,13 +203,18 @@ def _plain(el, hard: str = " ") -> str:
     return "" if name == "FootnoteRef" else "".join(_plain(k, hard) for k in kids)
 
 
-def md_counts(md: str) -> tuple[collections.Counter, list[tuple[int | None, str]]]:
-    """marko's count of the same elements, and its ``opinion:``/``cite:`` links as (id, text) in order."""
+def md_counts(md: str, unreferenced: list[str]) -> tuple[collections.Counter, list[tuple[int | None, str]]]:
+    """marko's count of the same elements, how many of the ``unreferenced`` footnote texts its reader text holds, and
+    its ``opinion:``/``cite:`` links as (id, text) in order."""
     c: collections.Counter = collections.Counter()
     links: list[tuple[int | None, str]] = []
     names = {"Heading": "headings", "SetextHeading": "headings", "Paragraph": "paragraphs", "Quote": "blockquotes"}
     names |= {"Table": "tables", "FootnoteRef": "footnote_markers", "FootnoteDef": "footnote_bodies"}
-    for el, parents in _walk(_MARKO.parse(md)):
+    document = _MARKO.parse(md)
+    if unreferenced:
+        read = _letters(_plain(document))
+        c["footnote_text_unreferenced"] = sum(text in read for text in unreferenced)
+    for el, parents in _walk(document):
         name = type(el).__name__
         if name in names:
             c[names[name]] += 1
@@ -268,7 +331,7 @@ def measure(rows: list[dict]) -> dict:
     pairs = {"html": set(), "md": set(), "mdit": set()}
     occurrences = collections.Counter()
     unequal: list[dict] = []
-    depth = 0
+    depth = without_target = 0
     layout: dict = collections.defaultdict(collections.Counter)
     classes: collections.Counter = collections.Counter()
     origins: collections.Counter = collections.Counter()
@@ -284,7 +347,9 @@ def measure(rows: list[dict]) -> dict:
             source_text = lxml.html.document_fromstring(doc.encode("utf-8", "replace"), parser=_PARSER).text_content()
             layout["pre"].update(layout_counts(source_text, text.markdown) | {"opinions": 1})
         depth = max(depth, _depth(doc))
-        (h, anchors), (m, links) = html_counts(doc), md_counts(text.markdown)
+        h, anchors, unreferenced = html_counts(doc)
+        without_target += h["footnote_markers_without_target"]
+        m, links = md_counts(text.markdown, unreferenced)
         oid = int(row["id"])
         pairs["html"].update((oid, x) for x, _ in anchors if x is not None)
         pairs["md"].update((oid, x) for x, _ in links if x is not None)
@@ -310,7 +375,18 @@ def measure(rows: list[dict]) -> dict:
             by_source[row["origin"]][k][1] += max(0, h[k] - m[k])
     for v in totals.values():
         v["lost_share"] = round(v["lost"] / v["html"], 4) if v["html"] else None
+    failed = [
+        k for k, bound in THRESHOLDS.items() if totals[k]["html"] and totals[k]["lost"] / totals[k]["html"] > bound
+    ]
+    failed += ["citation_occurrences"] if unequal else []
+    failed += (
+        ["determinism"]
+        if not len(rows) == sum(map(str.__eq__, digests, second)) == sum(map(str.__eq__, digests, spawned))
+        else []
+    )
     return {
+        "thresholds": {"max_lost_share": THRESHOLDS, "failed": failed},
+        "footnote_markers_without_target": without_target,
         "opinions": len(rows),
         "by_text_source": dict(classes),
         "by_origin": dict(origins),
@@ -356,9 +432,9 @@ def main(argv: list[str] | None = None) -> int:
     result = {"export": str(args.export), "seed": SEED, **population, **measure(rows)}
     result["wall_seconds"] = round(time.perf_counter() - t0, 1)
     args.out.write_text(json.dumps(result, indent=2, sort_keys=True) + "\n")
-    summary = ("by_origin", "determinism", "citation_pairs", "citation_occurrences", "layout")
+    summary = ("thresholds", "by_origin", "determinism", "citation_pairs", "citation_occurrences", "layout")
     print(json.dumps({k: result[k] for k in summary}, indent=2))
-    return 0
+    return 1 if result["thresholds"]["failed"] else 0
 
 
 if __name__ == "__main__":
