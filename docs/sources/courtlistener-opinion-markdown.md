@@ -20,6 +20,8 @@ converter_identity()  # version, code digest, lxml and libxml2 versions: keep th
 | Citations | `<span class="citation" data-id="N">` becomes `[text](opinion:N)`; a span without a numeric `data-id` becomes `[text](cite:<path>)` with its `/c/` lookup path, or bare `cite:`. |
 | Source order | `html_with_citations`, else `html`, else `plain_text` (escaped as text), else `text_source` `none` with empty Markdown. Whitespace-only counts as empty. |
 | Escapes | A backtick is written `&#96;`; a line start CommonMark reads as a list, heading, quote, rule or table marker is backslash-escaped. |
+| Layout | Preformatted text (a `<pre>` body, a fifth of the export, or the `plain_text` fallback) keeps its lines and indentation: each line ends in a hard break (`\`), its first indenting space is written `&#32;` so a reader keeps the rest, and page feeds are dropped. It is not fenced, so its citation links stay links. Flowing HTML text joins its lines. |
+| Emphasis | `*`/`**` around text a CommonMark reader could not close or open there (`<em>A.</em>2d`, punctuation against a letter or digit) is dropped and the text kept, so no literal asterisks appear in the text or a citation link's text. |
 | Dropped | Images, scripts, styles and the document head. |
 | Refusals | `OpinionMarkdownError` for a rendering lxml cannot parse or one nested too deep for the walk; never empty text. |
 | Determinism | Same input bytes, version and lxml/libxml2 build give the same bytes, in any process. |
@@ -41,17 +43,31 @@ converter_identity()  # version, code digest, lxml and libxml2 versions: keep th
 
 ## Measured
 
-`scripts/measure_opinion_markdown.py` reads a seeded sample of an export's head
-and writes element survival (lxml count of the source against marko's count of
-the Markdown), citation pairs against the HTML `data-id` anchors, the markdown-it
-gap, and determinism across processes. It is not part of the gate. On 500 records
-of the first 100,000 of the 2026-06-30 export (every `html`, `plain_text` and
-no-text record plus a seeded draw of the rest; seed 20261030) the citation pair
-sets were equal (2,286 pairs, none only on one side), every heading, blockquote,
-table, footnote marker and body and citation anchor survived, 0.28% of italic
-characters were lost, and all 500 were byte-identical in process and in spawned
-processes; the two images were dropped by design. The deepest record nested 17
-elements (58 in all of the first 100,000). The result is
+`scripts/measure_opinion_markdown.py` reads a seeded sample of an export's head,
+stratified by the rendering each text was made from, and writes element survival
+(lxml count of the source against marko's count of the Markdown), citation
+occurrences per opinion as (cited id, text) multisets against the HTML citation
+spans with every unequal opinion listed, distinct pairs, the markdown-it gap, line
+and indentation survival of preformatted text, and determinism across processes.
+It is not part of the gate. On 500 records of the first 100,000 of the 2026-06-30
+export (seed 20261030: every `html`, `plain_text` and no-text record, then an equal
+draw per origin, 45 to 222 each):
+
+- citations: 5,539 of 5,539 occurrences read back with the source's id and text,
+  in 318 of 318 opinions; 2,311 distinct pairs, none on one side only; markdown-it
+  missed 5;
+- no heading, blockquote, paragraph, table or citation anchor lost; footnote
+  markers 2 of 406 and bodies 6 of 400 lost; 0.28% of italic characters lost;
+- preformatted text: the 175 `plain_text` fallbacks kept 113,912 of 113,912 lines
+  and all their indentation, the 49 `<pre>` bodies 15,086 of 15,313 lines and
+  62,532 of 62,657 indenting characters (a line break inside a citation span,
+  which sits outside the `<pre>`, becomes a space);
+- 500 of 500 byte-identical in process and in spawned processes; 29.9 MB/s on
+  one core; the deepest record nested 17 elements (58 in all of the first 100,000).
+
+Before the layout and emphasis rules, a 907-record sample of the same head kept
+24,118 of 47,972 `<pre>` lines and none of their indentation, and 5 opinions'
+citation texts gained literal asterisks; Markdown bytes grew 2.6%. The result is
 [`docs/research/opinion-markdown-fidelity-2026-10-30.json`](../research/opinion-markdown-fidelity-2026-10-30.json).
 
 A bounded comparison with markdownify 1.2.3 (BeautifulSoup), subclassed for
