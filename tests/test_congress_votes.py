@@ -63,6 +63,8 @@ SENATE_FIXTURE = (FIXTURES / "senate-vote-119-1-00001.xml").read_bytes()
 SENATE_MENU_FIXTURE = (FIXTURES / "senate-vote-menu-119-1.xml").read_bytes()
 #: The Clerk's answer for a roll it does not serve, as captured for roll315.xml of 2026 (README provenance).
 CLERK_NOT_SERVED_FIXTURE = (FIXTURES / "clerk-2026-roll315-not-served.xml").read_bytes()
+#: A synthetic ``<xml>`` envelope naming no roll file: an outage or reworded page, never proof of absence (README).
+CLERK_UNNAMED_ENVELOPE_FIXTURE = (FIXTURES / "clerk-unnamed-envelope.xml").read_bytes()
 
 LEGISLATORS_FIXTURE = Path(__file__).parent / "fixtures" / "legislators" / "legislators-current-excerpt.json"
 CURRENT_LEGISLATORS = parse_legislators(LEGISLATORS_FIXTURE.read_bytes(), max_bytes=DEFAULT_MAX_BYTES)
@@ -921,18 +923,19 @@ def test_the_not_served_envelope_is_read_by_content_as_an_unavailable_roll():
     assert raised.value.locator == VoteLocator("house", 119, 2, 315)
 
 
-@pytest.mark.parametrize(
-    "body",
-    [
-        b'\n  <xml>Error sanitizing file "roll315.xml".\n Please try again.</xml>\n',
-        b"<xml>The service is unavailable.</xml>",
-        b'<?xml version="1.0"?><xml/>',
-    ],
-)
-def test_an_xml_envelope_is_not_served_whatever_its_wording_or_length(body):
-    """Classified by its root, not its 65 bytes: a re-spaced or reworded ``<xml>`` envelope is still no roll file."""
+def test_a_re_spaced_envelope_naming_the_roll_is_not_served():
+    """Classified by its content, not its 65 bytes: a re-spaced envelope naming this roll still proves it unserved."""
+    body = b'\n  <xml>Error sanitizing file "roll315.xml".\n Please try again.</xml>\n'
     with pytest.raises(ClerkRollNotServedError):
         parse_clerk_vote(body, VoteLocator("house", 119, 2, 315))
+
+
+@pytest.mark.parametrize("body", [CLERK_UNNAMED_ENVELOPE_FIXTURE, b'<?xml version="1.0"?><xml/>'])
+def test_an_envelope_naming_no_roll_refuses_rather_than_proving_it_unserved(body):
+    """An ``<xml>`` envelope that names no file (an outage page) is a refusal, never this roll's absence."""
+    with pytest.raises(VoteSourceError, match="does not name the requested file") as raised:
+        parse_clerk_vote(body, VoteLocator("house", 119, 2, 315))
+    assert not isinstance(raised.value, VoteUnavailableError)
 
 
 def test_an_envelope_naming_another_roll_is_an_identity_refusal():
@@ -1123,6 +1126,7 @@ def test_a_session_serving_nothing_from_the_first_probe_refuses_rather_than_read
     [
         (response(b"gone", 404, content_type="text/html"), VoteUnavailableError),
         (response(clerk_not_served(9), content_type=XML), VoteIdentityError),
+        (response(CLERK_UNNAMED_ENVELOPE_FIXTURE, content_type=XML), VoteSourceError),
     ],
 )
 def test_any_other_failure_mid_walk_propagates(answer, error):
@@ -1132,6 +1136,16 @@ def test_any_other_failure_mid_walk_propagates(answer, error):
         source.list_house_votes(119, 2)
     assert not isinstance(raised.value, ClerkRollNotServedError)
     assert transport.rolls() == [1, 2, 3, 4, 5]
+
+
+def test_unnamed_envelopes_past_the_last_roll_never_end_the_session():
+    """Outage pages where the closing run would be refuse on the first one; they are not counted as unserved rolls."""
+    unnamed = response(CLERK_UNNAMED_ENVELOPE_FIXTURE, content_type=XML)
+    transport = ClerkSession(119, 2, served=range(1, 315), answers={roll: unnamed for roll in (315, 316, 317)})
+    with VoteAcquirer(budget=BUDGET, transport=transport) as source, pytest.raises(VoteSourceError) as raised:
+        source.list_house_votes(119, 2, start_roll=314)
+    assert not isinstance(raised.value, ClerkRollNotServedError)
+    assert transport.rolls() == [314, 315]
 
 
 def test_a_walk_past_the_session_cap_refuses(monkeypatch):

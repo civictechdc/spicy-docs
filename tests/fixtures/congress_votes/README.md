@@ -108,6 +108,13 @@ The Clerk's EVS index pages this directory used to hold (`clerk-index-2020/`)
 answer 404 for every year since October 2, 2026; the lister that read them was
 removed (`docs/decisions.md`, 0.54.0).
 
+`clerk-unnamed-envelope.xml` is **synthetic**, not a capture: an `<xml>`
+envelope whose text names no roll file (38 bytes, SHA-256
+`066e29e14699ddb65b536b8ba5488481585d36a7b3894d603aa9e8dccff8e817`), standing
+for an outage or reworded error page. Only an envelope naming the requested
+file proves a roll unserved; this one must refuse and never end a session's
+forward probe (ss-xus7).
+
 ## Rarer Senate spellings
 
 Two complete, unchanged Senate LIS responses, captured keyless on September

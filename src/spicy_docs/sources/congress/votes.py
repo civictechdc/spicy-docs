@@ -135,7 +135,8 @@ _SENATE_MENU_TALLY_FIELDS = ("yeas", "nays")
 # requested file, e.g. ``<xml>Error sanitizing file "roll315.xml". Please try again.</xml>`` for every roll past a
 # session's last (2026 rolls 315, 316, 318, 320, 330 and 999; 2025 roll 363 after the 362 the session held), captured
 # 2026-10-03 07:36Z and 08:01Z (receipts under ~/Work/spicy-stack/corpora/mcp-chaos-2026-10-02/round4/: audit-emeka/
-# and scoutD-receipts/clerk/). Read by content, never by its 65-byte length: a reworded envelope is still no roll.
+# and scoutD-receipts/clerk/). Read by content, never by its 65-byte length; an envelope this pattern does not match
+# names no roll, so it refuses rather than proving the roll unserved.
 _CLERK_NOT_SERVED_RE = re.compile(r'Error sanitizing file "roll(?P<roll>\d+)\.xml"\. Please try again\.')
 #: Consecutive unserved rolls that end a forward probe. One unserved roll between served ones is a roll not yet
 #: disseminated, not the session's end, so it never truncates the listing; three is the round-4 review's choice,
@@ -771,8 +772,12 @@ def parse_clerk_vote(body: bytes, locator: VoteLocator) -> RollCallVote:
         # The Clerk's not-served envelope. It names the file it answers for, and that name is proven like a roll
         # file's own <rollcall-num>: an envelope for another roll is an identity refusal, not this roll's absence.
         statement = " ".join("".join(root.itertext()).split())
+        # Only an envelope naming this roll proves it is not served; an unnamed one (an outage page, a reworded
+        # error) proves nothing and refuses, so it can never close a session's forward probe.
         named = _CLERK_NOT_SERVED_RE.fullmatch(statement)
-        if named is not None and int(named["roll"]) != locator.roll_number:
+        if named is None:
+            raise VoteSourceError(f"{label} <xml> envelope does not name the requested file: {statement[:200]!r}")
+        if int(named["roll"]) != locator.roll_number:
             raise VoteIdentityError(locator, parsed=(locator.congress, locator.session, int(named["roll"])))
         raise ClerkRollNotServedError(locator, statement)
     if root.tag != "rollcall-vote":
