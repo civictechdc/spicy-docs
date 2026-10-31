@@ -63,6 +63,8 @@ if TYPE_CHECKING:
 _RECORD_START = re.compile(rb'\n"\d')
 #: A whole quoted value under ESCAPE '"'; a doubled quote inside it is two adjacent matches.
 _QUOTED_VALUE = re.compile(rb'"[^"]*"')
+#: From a position outside every quoted value under ESCAPE '"', through the first newline outside one.
+_TO_RECORD_END = re.compile(rb'(?:[^"\n]++|"[^"]*+")*+\n')
 #: Text read from the decompressor per step while looking for the next cut.
 _READ_BYTES = 16 << 20
 #: DuckDB's read buffer. Its documentation requires room for four lines (default: sixteen, 1 GiB at
@@ -113,8 +115,9 @@ class _EvenQuoteCut:
     """Cut after the first newline at or after ``start`` preceded by an even number of quotes (ESCAPE '"').
 
     ``text`` begins at a record boundary and only grows between calls until a cut, so the quote parity
-    of the scanned prefix is carried and every byte is counted once per piece, however many newlines
-    lie inside quoted values.
+    of the scanned prefix is carried and every byte is scanned once per piece. From an even position
+    one possessive match (no backtracking) runs to the first newline outside a quoted value, so
+    newlines inside values cost no Python iteration each.
     """
 
     def __init__(self) -> None:
@@ -122,18 +125,22 @@ class _EvenQuoteCut:
         self.odd = 0
 
     def find(self, text: bytes, start: int) -> int | None:
+        if self.scanned < start:
+            self.odd ^= text.count(b'"', self.scanned, start) & 1
+            self.scanned = start
         position = self.scanned
-        while True:
-            newline = text.find(b"\n", max(start, position))
-            end = len(text) if newline < 0 else newline
-            self.odd ^= text.count(b'"', position, end) & 1
-            if newline < 0:
-                self.scanned = end
+        if self.odd:
+            closing = text.find(b'"', position)
+            if closing < 0:
+                self.scanned = len(text)
                 return None
-            if not self.odd:
-                self.scanned = 0  # the caller drops the text before the cut
-                return newline + 1
-            position = newline + 1
+            position, self.odd = closing + 1, 0
+        if found := _TO_RECORD_END.match(text, position):
+            self.scanned = 0  # the caller drops the text before the cut
+            return found.end()
+        self.odd = text.count(b'"', position) & 1
+        self.scanned = len(text)
+        return None
 
 
 #: Per dialect: how pieces are cut and how a piece's records are counted.

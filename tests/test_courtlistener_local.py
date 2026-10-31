@@ -284,6 +284,31 @@ def test_the_parity_cut_counts_each_quote_once_and_cuts_only_at_even_parity():
     assert finder.scanned == 0 and not finder.odd
 
 
+def _naive_even_cut(text: bytes, start: int) -> int | None:
+    """The definition: the first newline at or after ``start`` with an even number of quotes before it."""
+    for newline in range(start, len(text)):
+        if text[newline] == 10 and not text.count(b'"', 0, newline) & 1:
+            return newline + 1
+    return None
+
+
+@pytest.mark.parametrize("seed", range(40))
+def test_the_parity_cut_matches_its_definition_as_text_grows(seed):
+    """Random quotes, doubled quotes and newlines, grown in random steps from a random start."""
+    rng = random.Random(seed)
+    full = b"".join(rng.choice([b'"', b'""', b"\n", b"a", b",", b"\\"]) for _ in range(400))
+    start = rng.randrange(0, 200)
+    finder, end = local._EvenQuoteCut(), start
+    while True:
+        end = min(len(full), end + rng.randint(1, 40))
+        found = finder.find(full[:end], start)
+        if found is not None or end == len(full):
+            break
+    assert found == _naive_even_cut(full[:end], start)
+    if found is not None:
+        assert _naive_even_cut(full[: found - 1], start) is None
+
+
 def test_the_backslash_dialect_is_never_cut_by_quote_parity(tmp_path):
     """``\\"`` does not toggle a quote: an even count before a newline inside a value is not a record end."""
     body = b"id,text\n" + b'"1","a\\"b\\"\nc"\n' * 50
