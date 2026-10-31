@@ -220,5 +220,6 @@ def test_the_version_is_pinned_to_the_code_it_names() -> None:
 
 
 # Pinned 2026-10-30 with version "001", the first release of the converter (unreleased until then, so the <pre> layout
-# and emphasis-flanking changes made before it shipped did not move the version).
-PINNED_DIGEST = "sha256:b30e51ac8f37d1bdb0dc714a19784e9cfd2581500007179bf0fbcb872c3e0251"
+# and emphasis-flanking changes made before it shipped did not move the version). Re-pinned 2026-10-31 for a docstring
+# that names the dialect; the 500-record sample's Markdown digest is unchanged.
+PINNED_DIGEST = "sha256:8451a173fb24581e2e38bcb9e34df9d83c9dbfff409ea86e7a1249a8f5f6c001"

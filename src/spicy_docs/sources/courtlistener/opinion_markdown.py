@@ -1,10 +1,11 @@
 """CourtListener opinion bodies as Markdown with inline citation links, one deterministic lxml walk per opinion.
 
-Dialect: CommonMark plus GFM pipe tables plus reference-style footnotes (``[^label]`` and ``[^label]: body``), the
-dialect marko reads with its ``gfm`` and ``footnote`` extensions. A plain CommonMark reader takes a footnote definition
-for a link reference definition: on 2026-10-30, markdown-it's CommonMark preset found 1,677 fewer citation pairs than
-marko in the same 362,517 (``work/court-text-measure-20261030/markdown/roundtrip.json``). So consumers must be told the
-dialect; ``docs/sources/courtlistener-opinion-markdown.md`` states it.
+Dialect: GFM plus footnotes (owner, 2026-10-31): CommonMark, GFM pipe tables (the one GFM extension written) and
+reference-style footnotes (``[^label]`` and ``[^label]: body``), as marko reads it with its ``gfm`` and ``footnote``
+extensions. A plain CommonMark reader takes a footnote definition for a link reference definition: on 2026-10-30,
+markdown-it's CommonMark preset found 1,677 fewer citation pairs than marko in the same 362,517
+(``work/court-text-measure-20261030/markdown/roundtrip.json``). So consumers must be told the dialect;
+``docs/sources/courtlistener-opinion-markdown.md`` states it.
 
 A ``<span class="citation" data-id="N">`` becomes ``[text](opinion:N)``; one without a numeric ``data-id`` becomes
 ``[text](cite:<path>)`` with the ``/c/`` lookup path its link carries, else bare ``cite:``. Every source backtick is
