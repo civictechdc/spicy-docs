@@ -1,6 +1,6 @@
 # CBO cost-estimate letter fixtures
 
-Seven bounded excerpts of the normalized text of real GovInfo `CRPT` bodies,
+Eight bounded excerpts of the normalized text of real GovInfo `CRPT` bodies,
 derived from the bytes the
 [CBO routes measurement](../../../docs/research/cbo-cost-estimate-routes-2026-09-20.md)
 retained keyless on 2026-09-20 (receipt
@@ -25,10 +25,12 @@ checked against a source it does not contain.
 | `CRPT-118hrpt18.txt` | No recital, a CBO heading, and the publisher's own reason: the estimate was not available. A heading gate would publish this as an estimate. |
 | `CRPT-118hrpt111.txt` | No recital; the reason sits under `C. Cost Estimate Prepared by the Congressional Budget Office`, a heading the routes measurement's five patterns missed. |
 | `CRPT-118srpt99.txt` | No recital, and two markers that look like a letter outside the gate: a `Washington, DC, March 1, 2023.` dateline on the committee's own transmittal, and `Director, Congressional Budget Office.` in a witness list. |
+| `CRPT-111hrpt385-pt1.txt` | Recital present; a 2009 letter with **no heading above it**: it opens on its centered `U.S. Congress,` / `Congressional Budget Office,` letterhead, closes `(For Douglas W. Elmendorf, Director).`, runs through `Enclosure.` to the estimate's `Estimate approved by:` line, and the committee's `Committee Cost Estimate` heading prints after it. Cut from the live `committee_reports` body (raw object `8db877de…`, retained under `~/Work/corpora/spicyregs/raw/`) on 2026-10-30. |
 
 Each excerpt reproduces the whole body's finding exactly — same heading rule,
 same end rule, same span length, same signatory — which is checked against the
 full bodies in
 [the build measurement](../../../docs/research/cbo-cost-estimates-build-2026-09-20.md),
-not here. Offline tests establish behavior for these shapes; they establish
+not here; for `CRPT-111hrpt385-pt1` in the ss-uep5 receipt, whose cutter
+reproduces `CRPT-118hrpt53.txt` byte for byte from its full text. Offline tests establish behavior for these shapes; they establish
 nothing about coverage or continuing live availability.

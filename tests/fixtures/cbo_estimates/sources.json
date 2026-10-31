@@ -1,4 +1,31 @@
 {
+  "CRPT-111hrpt385-pt1": {
+    "derivation": "extraction.body_text.rendition_text(rendition='htm')",
+    "excerptChars": 10548,
+    "excerptSha256": "c1e2af36398ecc24d85cf2d283219f76894154fc065b643f36868d34292ba977",
+    "fullTextChars": 172439,
+    "fullTextSha256": "0b77d6c7e47edbe969c0524e9b56300b96a2338a937eeba75e4493174a7faf9c",
+    "keptRanges": [
+      [
+        0,
+        828
+      ],
+      [
+        94882,
+        104032
+      ],
+      [
+        104783,
+        105108
+      ]
+    ],
+    "observedAt": "2026-10-30",
+    "retainedIn": "~/Work/corpora/spicyregs/raw/objects/sha256/8d/ (provisional receipt; committee_reports receipt sha256 of CRPT-111hrpt385-pt1)",
+    "sourceBytes": 175601,
+    "sourceSha256": "8db877dea6471fd9cffcefc644c0030b82f1e8ac4fcd3cccb79e68ec9481097f",
+    "url": "https://www.govinfo.gov/content/pkg/CRPT-111hrpt385/html/CRPT-111hrpt385-pt1.htm",
+    "why": "Recital present; the 2009 letter opens on its centered CBO letterhead with no heading above it, closes (For Douglas W. Elmendorf, Director)., encloses an estimate ending at its approval line, and the committee's own Committee Cost Estimate heading prints after the letter."
+  },
   "CRPT-118hrpt111": {
     "derivation": "extraction.body_text.rendition_text(rendition='htm')",
     "excerptChars": 2281,

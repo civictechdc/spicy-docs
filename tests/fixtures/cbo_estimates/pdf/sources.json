@@ -1,4 +1,43 @@
 {
+  "CRPT-105hrpt149": {
+    "derivation": "extraction.body_text.rendition_text(rendition='pdf', media_type='application/pdf')",
+    "excerptChars": 43706,
+    "excerptSha256": "2b3d004d693075080c4f9904b2a2709310ccc4acfe9bffe314bde34ab5d39c67",
+    "fullTextChars": 4699901,
+    "fullTextSha256": "b295a021984c7936e5cdbe7270b8bcc4830d45fcb98fdd3e56a3dbd36fec4edf",
+    "keptRanges": [
+      [
+        0,
+        5284
+      ],
+      [
+        1360736,
+        1371710
+      ],
+      [
+        1392236,
+        1402117
+      ],
+      [
+        3041965,
+        3058762
+      ],
+      [
+        4658377,
+        4658653
+      ],
+      [
+        4666479,
+        4666520
+      ]
+    ],
+    "observedAt": "2026-10-30",
+    "retainedIn": "~/Work/corpora/spicyregs/raw/objects/sha256/0b/ (provisional receipt)",
+    "sourceBytes": 7386359,
+    "sourceSha256": "0bcbbd65b4a88386cbce577df38ee641c25b5382bd755683a671aed8fb4cdf3c",
+    "url": "https://www.govinfo.gov/content/pkg/CRPT-105hrpt149/pdf/CRPT-105hrpt149.pdf",
+    "why": "The 1997 omnibus reconciliation report: 11 CBO letters; the excerpt keeps letters 1, 2 and 7 (three closes: NAME, Director.; (For NAME, Director).; (for NAME).) and the OMB letter's FRANKLIN D. RAINES, Director. close as a negative control."
+  },
   "CRPT-118hrpt276": {
     "letterSha256": "sha256:0e78c4e73cfb4897638209e313114b877ef931a43bed1a84e119ab29739c7db9",
     "letterSpan": [

@@ -1066,9 +1066,29 @@ publisher's own reason where there is no letter.
   `estimate_absence_reason` carries the paragraph whole.
 - **NULL throughout means no rule was run**, which is a different answer from
   `false`.
+- **Each letter is anchored on its close, and every letter is read**
+  (`read_cbo_letters`; ss-uep5). A close is the 118th-Congress attribution or
+  one of the 1997-2011 closes: `(For NAME, Director).`, `(for NAME).`,
+  `NAME, Director.` and `Sincerely,` / `NAME.`; the last three count only
+  under a CBO letterhead, because agency heads sign the same way (the OMB
+  letter in `CRPT-105hrpt149`). A transmittal followed by `Enclosure.` runs on
+  to its enclosed estimates' last `Estimate approved by` line before the next
+  letter, so `letter_end_rule` ends `+estimate_approval`; a bare transmittal
+  close reads as a span without the estimate. A letter starts at the last
+  heading between the previous letter and its own letterhead, else at the
+  letterhead; with neither it is not located. Over the 202 retained
+  105th-119th PDF bodies this locates 106 of 111 declared reports (base: 20),
+  117 letters, none on an undeclared report and no base span lost; the
+  omnibus `CRPT-105hrpt149` has 11.
 - **The heading vocabulary is a floor** and is used only to locate a span the
-  recital has already declared. A declared letter the vocabulary misses
-  publishes a NULL span, which reads as a shortfall rather than as an absence.
+  recital has already declared. A declared letter neither a heading nor a
+  letterhead opens publishes a NULL span, which reads as a shortfall rather
+  than as an absence. The action list's "pick the numbered heading" is
+  replaced by the close anchor: only 1 of the 19 vocabulary headings in
+  `CRPT-105hrpt149` is numbered, and `CRPT-111hrpt385-pt1` prints its heading
+  after the letter.
+- **`committee_reports` still holds one letter per part**: its letter columns
+  are the first letter's until that table moves to one row per letter.
 - **HTM and PDF text are supported.** Four retained PDFs now yield exact
   pinned spans after `rendition_text`; uppercase whole-line headings handle
   lost indentation, while dot leaders, prose and missing recitals still fail.
@@ -1078,9 +1098,11 @@ publisher's own reason where there is no letter.
 - **`estimate_rule_version` digests every rule input.** Named and auxiliary
   patterns, flags, rejects, heading thresholds, punctuation and a control-flow
   revision are pinned together; mutation tests prove each moves the version.
-- **No letter date is published.** No retained body states a CBO letterhead
-  dateline; the estimate's date is CBO's own `pubDate` on the index row, and
-  re-deriving it from prose would recreate what the index states.
+- **No letter date is published.** No retained 118th-Congress body states a
+  CBO letterhead dateline and the estimate's date is CBO's own `pubDate` on
+  the index row. That basis held for the 118th only: 1997-2011 letters print
+  `Washington, DC, June 16, 1997.` under the letterhead, which the reader uses
+  as a gate and does not yet publish.
 - **No cost figures are published by either table.** The summary card is a
   raster in every rendition and no extraction was attempted over it.
 

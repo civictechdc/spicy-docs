@@ -253,7 +253,7 @@ src/spicy_docs/interpretation/bill_family.py	One pass over one bill: related tab
 src/spicy_docs/interpretation/bill_signals.py	Identify which catalog bill a loose document is, from the text alone.	src
 src/spicy_docs/interpretation/bill_stage.py	Legislative stage and signing date from a bill's retained actions.	src
 src/spicy_docs/interpretation/bill_summaries.py	Plain-language summaries: one bill version, and one section diff between two versions.	src
-src/spicy_docs/interpretation/cbo_estimates.py	Whether a committee report reprints the CBO cost-estimate letter, where it is, and why it is not.	src
+src/spicy_docs/interpretation/cbo_estimates.py	Whether a committee report reprints CBO cost-estimate letters, where each one is, and why there is none.	src
 src/spicy_docs/interpretation/citation_grammar.py	One home for CFR and legal-authority citation grammars.	src
 src/spicy_docs/interpretation/citations.py	What one document's text cites, as named rules over the normalized text.	src
 src/spicy_docs/interpretation/communication_rin.py	Read the RINs a House executive communication states in its report nature.	src

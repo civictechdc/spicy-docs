@@ -10,6 +10,7 @@ import hashlib
 import json
 import re
 from dataclasses import replace
+from itertools import pairwise
 from pathlib import Path
 
 import pytest
@@ -22,6 +23,7 @@ from spicy_docs.interpretation.cbo_estimates import (
     CBO_ESTIMATE_RULE_VERSION,
     COVER_RECITAL,
     DIRECTOR_ATTRIBUTION,
+    ESTIMATE_APPROVAL,
     HEADINGS,
     LETTER_PATTERNS,
     CboEstimateError,
@@ -29,6 +31,7 @@ from spicy_docs.interpretation.cbo_estimates import (
     _rule_version,
     heading_blocks,
     read_cbo_estimate,
+    read_cbo_letters,
     recital_bill_id,
 )
 from spicy_docs.schemas import COMMITTEE_REPORTS, DOCUMENT_CITATIONS, HEARING_TRANSCRIPTS
@@ -263,13 +266,29 @@ def test_the_rule_version_moves_when_a_reject_is_deleted() -> None:
 
 def test_the_rule_version_is_pinned() -> None:
     """The rule version is pinned to its digest."""
-    assert CBO_ESTIMATE_RULE_VERSION == "cf790f0f814a"
-    assert _rule_version() == "cf790f0f814a"
+    assert CBO_ESTIMATE_RULE_VERSION == "46a320d155b0"
+    assert _rule_version() == "46a320d155b0"
 
 
 @pytest.mark.parametrize(
     ("name", "index"),
-    [(name, None) for name in ("COVER_RECITAL", "ACCOMPANIES", "DIRECTOR_ATTRIBUTION", "SIGNATORY")]
+    [
+        (name, None)
+        for name in (
+            "COVER_RECITAL",
+            "ACCOMPANIES",
+            "DIRECTOR_ATTRIBUTION",
+            "FOR_DIRECTOR",
+            "FOR_DIRECTOR_UNNAMED_TITLE",
+            "NAMED_DIRECTOR",
+            "NAMED_SIGNATURE",
+            "ENCLOSURE",
+            "ESTIMATE_APPROVAL",
+            "LETTERHEAD",
+            "DATELINE",
+            "SIGNATORY",
+        )
+    ]
     + [("HEADINGS", index) for index in range(len(HEADINGS))]
     + [("ABSENCE_REASONS", index) for index in range(len(ABSENCE_REASONS))],
 )
@@ -382,9 +401,10 @@ def test_a_flush_uppercase_heading_and_signature_cannot_replace_the_recital() ->
 
 
 def test_the_heading_vocabulary_is_a_floor_and_says_so() -> None:
-    """Six spellings, and the set exists only to locate a span the recital already declared."""
-    assert len(HEADINGS) == 6
+    """Seven spellings, and the set exists only to locate a span the recital already declared."""
+    assert len(HEADINGS) == 7
     assert {p.name for p in HEADINGS} == {
+        "statement_of_cbo_cost_estimate",
         "cbo_cost_estimate",
         "cbo_estimate",
         "cost_estimate_prepared_by_cbo",
@@ -430,16 +450,27 @@ def test_the_recital_pattern_is_the_statutory_line_and_not_a_substring() -> None
 # --- the fixtures' own provenance ---------------------------------------------------
 
 
-def test_retained_fixture_pins() -> None:
-    """Each excerpt is what its manifest says it is, and names the source it was cut from."""
-    manifest = json.loads((FIXTURES / "sources.json").read_text())
-    assert set(manifest) == {path.stem for path in FIXTURES.glob("*.txt")}
-    for package, pins in manifest.items():
-        excerpt = body(package)
+@pytest.mark.parametrize(("directory", "suffix"), [(FIXTURES, ".htm"), (FIXTURES / "pdf", ".pdf")])
+def test_retained_fixture_pins(directory: Path, suffix: str) -> None:
+    """Each excerpt is what its manifest says it is, and names the source it was cut from.
+
+    The PDF directory also holds four whole texts, pinned by ``textChars`` and
+    read by ``test_four_retained_pdf_texts_locate_the_declared_letter``; only
+    its excerpts carry ``keptRanges``.
+    """
+    manifest = json.loads((directory / "sources.json").read_text())
+    assert set(manifest) == {path.stem for path in directory.glob("*.txt")}
+    excerpts = {package: pins for package, pins in manifest.items() if "keptRanges" in pins}
+    assert excerpts
+    for package, pins in excerpts.items():
+        excerpt = (directory / f"{package}.txt").read_text(encoding="utf-8")
         assert len(excerpt) == pins["excerptChars"]
         assert hashlib.sha256(excerpt.encode("utf-8")).hexdigest() == pins["excerptSha256"]
         assert pins["excerptChars"] < pins["fullTextChars"]
-        assert pins["url"].endswith(f"/{package}.htm")
+        kept = pins["keptRanges"]
+        assert all(a < b for a, b in kept) and all(b <= c for (_, b), (c, _) in pairwise(kept))
+        assert f"[omitted: characters {kept[-1][1]}-{pins['fullTextChars']} of the full extracted text]" in excerpt
+        assert pins["url"].endswith(f"/{package}{suffix}")
         assert len(pins["sourceSha256"]) == 64
         assert pins["why"].strip()
 
@@ -601,3 +632,241 @@ def test_no_citation_kind_was_added_for_the_estimate() -> None:
     assert "cbo_cost_estimate" not in DOCUMENT_CITATIONS.descriptions["cite_kind"]
     for package in sorted(json.loads((FIXTURES / "sources.json").read_text())):
         assert "cbo.gov/publication/" not in body(package)
+
+
+# --- every letter, every signature: the 1997-2011 closes (ss-uep5) -------------------
+
+
+def pdf_body(package: str) -> str:
+    """The text of one PDF-rendition fixture."""
+    return (FIXTURES / "pdf" / f"{package}.txt").read_text(encoding="utf-8")
+
+
+#: CRPT-105hrpt149 letters 1, 2 and 7 of 11, each excerpt letter measured
+#: identical (rules, length, signatory, digest) to the whole body's.
+OMNIBUS_LETTERS = [
+    (
+        "COMMITTEE COST ESTIMATE",
+        "committee_cost_estimate",
+        "named_director+estimate_approval",
+        10974,
+        "JUNE E. O'NEILL",
+    ),
+    (
+        "CONGRESSIONAL BUDGET OFFICE COST ESTIMATES",
+        "cbo_cost_estimate",
+        "for_director+estimate_approval",
+        9881,
+        "June E. O'Neill",
+    ),
+    (
+        "VII. STATEMENT OF CBO COST ESTIMATE",
+        "statement_of_cbo_cost_estimate",
+        "for_director_unnamed_title+estimate_approval",
+        16797,
+        "June E. O'Neill",
+    ),
+]
+
+
+def test_an_omnibus_report_returns_every_letter() -> None:
+    """CRPT-105hrpt149's excerpt keeps three of its eleven letters, and the reader returns all three in order."""
+    text = pdf_body("CRPT-105hrpt149")
+    finding = read_cbo_estimate(text)
+    assert finding.report_states_estimate is True
+    assert read_cbo_letters(text) == finding.letters
+    assert len(finding.letters) == len(OMNIBUS_LETTERS)
+    for letter, (opening, heading_rule, end_rule, chars, signatory) in zip(
+        finding.letters, OMNIBUS_LETTERS, strict=True
+    ):
+        start, end = letter.span
+        assert text[start:end].startswith(opening)
+        assert letter.heading_rule == heading_rule
+        assert letter.end_rule == end_rule
+        assert end - start == chars
+        assert letter.signatory == signatory
+        assert letter.sha256 == digest(text[start:end])
+        assert re.search(r"Analysis\.$", text[start:end])
+
+
+def test_the_numbered_heading_opens_its_own_letter() -> None:
+    """Letter 7 opens on the one numbered heading, ``VII. STATEMENT OF CBO COST ESTIMATE``.
+
+    The action list asked to "pick the numbered heading"; of the 19 vocabulary
+    headings in the whole CRPT-105hrpt149 body only this one is numbered, so a
+    letter starts at the last heading before its own letterhead instead, which
+    picks it here and the unnumbered ones elsewhere.
+    """
+    letter = read_cbo_estimate(pdf_body("CRPT-105hrpt149")).letters[2]
+    assert letter.heading == "STATEMENT OF CBO COST ESTIMATE"
+
+
+def test_the_scalar_columns_are_the_first_letter() -> None:
+    """The one-row-per-part columns still read as the first letter until the table moves to one row per letter."""
+    finding = read_cbo_estimate(pdf_body("CRPT-105hrpt149"))
+    first = finding.letters[0]
+    assert (finding.letter_span, finding.letter_sha256, finding.heading_rule, finding.letter_end_rule) == (
+        first.span,
+        first.sha256,
+        first.heading_rule,
+        first.end_rule,
+    )
+    assert finding.signatory == first.signatory == "JUNE E. O'NEILL"
+
+
+def test_an_agency_heads_close_outside_a_cbo_letterhead_is_not_a_letter() -> None:
+    """The OMB letter in CRPT-105hrpt149 closes ``FRANKLIN D. RAINES, Director.`` under an OMB dateline."""
+    text = pdf_body("CRPT-105hrpt149")
+    assert "FRANKLIN D. RAINES, Director." in text
+    assert all("RAINES" not in (letter.signatory or "") for letter in read_cbo_letters(text))
+    assert all("RAINES" not in text[slice(*letter.span)] for letter in read_cbo_letters(text))
+
+
+def test_a_letter_with_no_heading_above_it_opens_on_its_letterhead() -> None:
+    """CRPT-111hrpt385-pt1 prints the letter first and its ``Committee Cost Estimate`` heading after it."""
+    text = body("CRPT-111hrpt385-pt1")
+    (letter,) = read_cbo_letters(text)
+    start, end = letter.span
+    assert letter.heading_rule == "letterhead"
+    assert letter.heading is None
+    assert text[start:end].lstrip().startswith("U.S. Congress,\n")
+    assert "(For Douglas W. Elmendorf, Director)." in text[start:end]
+    assert text[start:end].endswith("Assistant Director\nfor Budget Analysis.")
+    assert letter.end_rule == "for_director+estimate_approval"
+    assert letter.signatory == "Douglas W. Elmendorf"
+    assert end - start == 8422
+    assert text.index("Committee Cost Estimate\n") > end
+
+
+@pytest.mark.parametrize("package", ["CRPT-118hrpt53", "CRPT-118hrpt780", "CRPT-118hrpt951"])
+def test_a_118th_letter_is_still_one_letter_closed_by_the_attribution(package: str) -> None:
+    """The 118th HTM letters keep exactly one letter, closed by the unchanged attribution."""
+    (letter,) = read_cbo_letters(body(package))
+    assert letter.end_rule == "director_attribution"
+
+
+@pytest.mark.parametrize("package", ["CRPT-118hrpt53", "CRPT-118hrpt276", "CRPT-118hrpt930", "CRPT-118srpt289"])
+def test_a_118th_estimate_approved_by_the_director_stays_the_attribution(package: str) -> None:
+    """``Estimate approved by: Phillip L. Swagel, Director, Congressional Budget Office.`` is the attribution's."""
+    (letter,) = read_cbo_letters(pdf_body(package))
+    assert letter.end_rule == "director_attribution"
+
+
+def test_the_118th_summary_table_keeps_its_series_fallback() -> None:
+    """CRPT-118srpt298 prints no close at all, so the one letter still ends at the next heading in its series."""
+    (letter,) = read_cbo_letters(body("CRPT-118srpt298"))
+    assert letter.end_rule == "next_heading_in_series"
+
+
+RECITAL = "\n      [Including cost estimate of the Congressional Budget Office]\n\n"
+LETTERHEAD_LINES = "U.S. CONGRESS,\nCONGRESSIONAL BUDGET OFFICE,\nWashington, DC, June 16, 1997.\nHon. A. CHAIR,\n"
+
+
+def test_an_addressee_block_naming_the_director_is_not_a_close() -> None:
+    """CRPT-105hrpt148 reprints a Joint Committee on Taxation letter *to* the Director; the base reader ended there."""
+    text = (
+        RECITAL
+        + "COST ESTIMATE PREPARED BY THE CONGRESSIONAL BUDGET OFFICE\n"
+        + "Mrs. JUNE O'NEILL,\nDirector, Congressional Budget Office, U.S. Congress, Washington, DC.\n"
+        + "DEAR MRS. O'NEILL: The staff of the Joint Committee on Taxation has estimated.\n"
+    )
+    assert read_cbo_letters(text) == ()
+
+
+def test_an_approval_line_alone_never_opens_a_letter() -> None:
+    """An approval line with no transmittal above it is no close: no letter is invented."""
+    text = (
+        RECITAL
+        + "CONGRESSIONAL BUDGET OFFICE COST ESTIMATE\nSummary: no budgetary effect.\n"
+        + "Estimate approved by: Paul N. Van de Water, Assistant Director\nfor Budget Analysis.\n"
+    )
+    assert read_cbo_letters(text) == ()
+
+
+def test_a_transmittal_with_no_enclosure_line_ends_at_its_close() -> None:
+    """Without ``Enclosure.`` the approval that follows is not bridged to, and the end rule says so."""
+    letter = LETTERHEAD_LINES + "Sincerely,\nJUNE E. O'NEILL, Director.\n1198\nTABLE\n"
+    approval = "Estimate approved by: Paul N. Van de Water, Assistant Director\nfor Budget Analysis.\n"
+    (found,) = read_cbo_letters(RECITAL + letter + approval)
+    assert found.end_rule == "named_director"
+    assert found.heading_rule == "letterhead"
+
+
+def test_every_enclosed_estimate_runs_to_its_last_approval_before_the_next_letter() -> None:
+    """CRPT-105hrpt149's Ways and Means letter encloses three statements, each with its own approval line."""
+    first = LETTERHEAD_LINES + "Sincerely,\nJUNE E. O'NEILL, Director.\nEnclosures.\nEstimate one.\n"
+    approvals = (
+        "Estimate approved by: Paul N. Van de Water, Assistant Director\nfor Budget Analysis.\nStatement two.\n"
+        "Estimate approved by.\u2014Joseph Antos, Assistant Director for\nHealth and Human Resources.\n"
+    )
+    second = LETTERHEAD_LINES + "Sincerely,\nPAUL VAN DE WATER\n(For June E. O'Neill, Director).\n"
+    text = RECITAL + first + approvals + second
+    one, two = read_cbo_letters(text)
+    assert text[slice(*one.span)].endswith("Health and Human Resources.")
+    assert one.end_rule == "named_director+estimate_approval"
+    assert two.end_rule == "for_director"
+    assert two.span[0] == text.rindex("U.S. CONGRESS,")
+
+
+@pytest.mark.parametrize(
+    ("lines", "ends"),
+    [
+        ("Estimate approved by: Paul N. Van de Water, Assistant Director\nfor Budget Analysis.", "Analysis."),
+        ("Estimate approved by.\u2014Joseph Antos, Assistant Director for\nHealth and Human Resources.", "Resources."),
+        ("Estimate approved by: Robert A. Sunshine, Deputy Assistant Di-\nrector for Budget Analysis.", "Analysis."),
+        (
+            (
+                "The CBO staff contact is Robin Rudowitz. This\nestimate was approved by Paul N. Van de Water, "
+                "Assistant Direc-\ntor for Budget Analysis."
+            ),
+            "Analysis.",
+        ),
+        ("Estimated approved by: Joseph Antos, Assistant Director for\nHealth and Human Resources.", "Resources."),
+        ("Estimate Approved by: Peter H. Fontaine, Deputy Assistant Di-\nrector for Budget Analysis.", "Analysis."),
+        (
+            (
+                "The CBO staff contact is James Horney. This estimate was ap-\nproved by Paul N. Van de Water, Assistant "
+                "Director for Budget\nAnalysis."
+            ),
+            "Analysis.",
+        ),
+        (
+            (
+                "This estimate was prepared by Hester Grippando and approved by G. Thomas Woodward, Assistant\n"
+                "Director for Tax Analysis."
+            ),
+            "Analysis.",
+        ),
+    ],
+)
+def test_the_approval_line_ends_at_the_period_that_ends_its_title(lines: str, ends: str) -> None:
+    """The approval spellings measured in the 202 retained 105th-119th PDF bodies, wrapped as GPO printed them."""
+    found = ESTIMATE_APPROVAL.compiled().search(lines + "\nNEXT HEADING\n")
+    assert found is not None
+    assert found.group(0).endswith(ends)
+
+
+def test_a_curly_apostrophe_name_is_kept_as_printed() -> None:
+    """``pdftotext`` prints U+2019 where the pipeline prints ASCII; either is part of the name."""
+    text = RECITAL + LETTERHEAD_LINES + "Sincerely,\nJUNE E. O\u2019NEILL, Director.\n"
+    (letter,) = read_cbo_letters(text)
+    assert letter.signatory == "JUNE E. O\u2019NEILL"
+
+
+def test_a_name_only_close_needs_the_cbo_letterhead() -> None:
+    """CRPT-112hrpt80 closes ``DOUGLAS W. ELMENDORF.``; CRPT-106hrpt238's IRS letter closes the same way."""
+    close = "Sincerely,\nDOUGLAS W. ELMENDORF.\n"
+    (letter,) = read_cbo_letters(RECITAL + LETTERHEAD_LINES + close)
+    assert (letter.end_rule, letter.signatory) == ("named_signature", "DOUGLAS W. ELMENDORF")
+    irs = "Washington, DC, June 1, 1999.\nHon. A. CHAIR,\nSincerely,\nCHARLES O. ROSSOTTI.\n"
+    assert read_cbo_letters(RECITAL + irs) == ()
+
+
+def test_a_close_with_neither_heading_nor_letterhead_emits_no_letter() -> None:
+    """A delegated close with nothing above it to start from is left unlocated, never given an invented start."""
+    assert read_cbo_letters(RECITAL + "Sincerely,\nPAUL VAN DE WATER\n(For June E. O'Neill, Director).\n") == ()
+
+
+def test_no_recital_means_no_letters_whatever_the_closes() -> None:
+    """The recital stays the only gate: a letterhead and a close without it are not a letter."""
+    assert read_cbo_letters(LETTERHEAD_LINES + "Sincerely,\nJUNE E. O'NEILL, Director.\n") == ()
