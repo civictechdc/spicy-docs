@@ -354,7 +354,8 @@ cp1252, else `FilingEncodingError`. Latin-1 is never automatic: it is a recorded
 override for bytes cp1252 leaves undefined, because reading Windows punctuation
 as Latin-1 publishes C1 controls (FEC-1981885 read U+0092 for an apostrophe).
 At natural exhaustion the reader refuses a declaration that would read different
-text from that choice. Undefined CP1252 bytes and malformed UTF-8 fail without
+text from that choice; `filing_body` applies the same rule to each referenced
+range, so a Latin-1 reference over 0x80-0x9F refuses where text is resolved. Undefined CP1252 bytes and malformed UTF-8 fail without
 replacement or restarting previously emitted rows. Each reference records the
 selection.
 The configurable record bound defaults to

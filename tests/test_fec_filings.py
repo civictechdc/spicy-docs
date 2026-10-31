@@ -371,6 +371,28 @@ def test_latin1_declaration_refuses_where_cp1252_reads_the_intended_text(tmp_pat
     assert refused.value.utf8_offset == 376 and refused.value.cp1252_offset is None
 
 
+@pytest.mark.parametrize(
+    "fixture,decided,declared,expected",
+    [("1981885.fec", "cp1252", "latin-1", "PAC’s"), ("1987636.fec", "utf-8", "cp1252", "Committee’s")],
+)
+def test_body_reference_that_changes_the_text_refuses(tmp_path, fixture, decided, declared, expected):
+    """filing_body refuses a reference whose declaration reads other text than its bytes' decision (B1 text path)."""
+    raw = (ENCODING_FIXTURES / fixture).read_bytes()
+    rows = list(filing_records(**captured(tmp_path, raw), encoding=decided))
+    bodies = [body for row in rows for body in row.get("embedded_bodies", [])]
+    texts = [filing_body(store=tmp_path, body=body) for body in bodies]
+    index = next(i for i, text in enumerate(texts) if expected in text)
+    with pytest.raises(FilingEncodingError, match=f"declares {declared}"):
+        filing_body(store=tmp_path, body={**bodies[index], "encoding": declared})
+
+
+def test_latin1_body_reference_over_nbsp_alone_still_reads(tmp_path):
+    """A latin-1 reference whose only high byte is 0xA0 (the senate 64/72/82.fec shape) reads as before."""
+    raw = b"HDR\x1cFEC\x1c8.5\n[BEGINTEXT]\nA\xa0B\n[ENDTEXT]\n"
+    rows = list(filing_records(**captured(tmp_path, raw), encoding="latin-1"))
+    assert filing_body(store=tmp_path, body=rows[1]["embedded_bodies"][0]) == "A\u00a0B\n"
+
+
 def test_undefined_cp1252_byte_needs_the_recorded_latin1_override():
     """Every byte cp1252 leaves undefined refuses automatically and reads only through the latin-1 override."""
     undefined = _cp1252_undefined_bytes()

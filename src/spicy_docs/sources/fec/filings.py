@@ -277,6 +277,7 @@ def filing_body(*, store: Path, body: dict, max_bytes: int = 8 * 1024**2) -> str
 
     For many references, open the original once with LocalBlobSource and read
     their byte ranges; calling this helper per body repeats whole-file hashing.
+    The declared encoding is checked against the range's own bytes (see _ByteEvidence).
     """
     start, length = body["byte_offset"], body["byte_length"]
     if any(type(value) is not int or value < 0 for value in (start, length)):
@@ -290,7 +291,11 @@ def filing_body(*, store: Path, body: dict, max_bytes: int = 8 * 1024**2) -> str
         raw = stream.read(length)
     if len(raw) != length:
         raise ValueError("FEC body extends beyond its retained original")
-    text = raw.decode(body["encoding"])
+    # The range must read the same text under its declaration as under the decision for these bytes, so a latin-1
+    # reference over 0x80-0x9F or a cp1252 reference over valid UTF-8 refuses here, not as published C1 or mojibake.
+    evidence = _ByteEvidence()
+    evidence.update(raw)
+    text = raw.decode(evidence.encoding(body["encoding"]))
     if "field_index" in body:
         if type(body["field_index"]) is not int or body["field_index"] < 0:
             raise ValueError("FEC body field index must be a nonnegative integer")
