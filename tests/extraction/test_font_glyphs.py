@@ -7,7 +7,6 @@ sha256 and the visual check behind each table entry are in ``fixtures/gpo_symbol
 from __future__ import annotations
 
 import json
-import re
 from collections import Counter
 from pathlib import Path
 
@@ -63,9 +62,9 @@ def test_the_raw_spans_keep_the_literal_glyph_and_the_issue_names_rule_and_count
             "CHRG-111hhrg48030.pdf",
             0,
             "1 http://science.house.gov/publications/hearings_markups_details.aspx?NewsID=2134",
-            ["gpo-sdd-url-underscore: BGsddV01 '¥' -> '_' x2"],
+            ["gpo-sdd-underscore: BGsddV01 '¥' -> '_' x2"],
         ),
-        ("CHRG-109hhrg28627.pdf", 0, None, ["gpo-sdd-url-underscore: BGsddV01 '¥' -> '_' x13"]),
+        ("CHRG-109hhrg28627.pdf", 0, None, ["gpo-sdd-underscore: BGsddV01 '¥' -> '_' x13"]),
         (
             "CRPT-105hrpt149.pdf",
             1,
@@ -124,41 +123,52 @@ def test_a_yen_from_any_other_font_passes_through() -> None:
     assert result.content.observations[0].issues == ()
 
 
-#: Every BGsddV01 ``¥`` with both neighbours alphanumeric or ``/`` in the 414 retained GPO PDFs that carry a GPO
-#: symbol font, its line, and the printed character read from the line by a person (rendered and checked where
-#: the token alone was ambiguous; see the fixture README). Not derived from the rule under test.
+#: Reviewed BGsddV01 ``¥`` decisions from the 414 retained GPO PDFs that carry a GPO symbol font: every one
+#: with both neighbours alphanumeric or ``/`` (read from the line; identifier, exponent and arithmetic lines
+#: rendered) plus the URL edges and minus controls rendered on their own (fixture README). Each keeps the
+#: measured size and baseline of the ``¥`` span and its neighbours. The printed character is not derived
+#: from the rule under test.
 DECISIONS = json.loads((FIXTURES / "yen_decisions.json").read_text(encoding="utf-8"))
+
+
+def _spans(case) -> list[dict]:
+    """The ``¥`` span and its neighbours as PyMuPDF reports them, text split at the ``¥``."""
+    line, index = case["line"], case["index"]
+    parts = [
+        (case["before"], line[:index]),
+        (case["yen"] | {"font": "BGsddV01"}, "¥"),
+        (case["after"], line[index + 1 :]),
+    ]
+    return [
+        {"font": span["font"], "size": span["size"], "origin": (0.0, span["origin_y"]), "text": text}
+        for span, text in parts
+        if span is not None and text
+    ]
 
 
 def test_the_underscore_rule_agrees_with_every_reviewed_decision() -> None:
     wrong = []
     for case in DECISIONS:
-        line, index, printed = case["line"], case["index"], case["printed"]
-        tally: Counter = Counter()
-        got = map_line([{"font": "BGsddV01", "text": line}], tally)[index]
-        if got != printed:
-            wrong.append((line, index, got, printed))
+        got = map_line(_spans(case), Counter())[case["index"]]
+        if got != case["printed"]:
+            wrong.append((case["package"], case["page"], case["line"], got, case["printed"]))
     assert wrong == []
-    assert Counter(case["printed"] for case in DECISIONS) == {"_": 177, "-": 17}
+    assert Counter(case["printed"] for case in DECISIONS) == {"_": 182, "-": 20}
 
 
-@pytest.mark.parametrize(
-    ("line", "expected"),
-    [
-        ("(+/¥)", "(+/-)"),
-        ("¥.9.6", "-.9.6"),
-        ("1 ¥ the", "1 - the"),
-        ("http://www.nafsa.org/¥/Document/¥/pro-", "http://www.nafsa.org/_/Document/_/pro-"),
-        ("http://niflheim.nilu.no/spac/QuinnEtAl¥", "http://niflheim.nilu.no/spac/QuinnEtAl_"),
-        ("cm¥2 sec¥1.", "cm-2 sec-1."),
-    ],
-)
-def test_the_underscore_rule_on_named_shapes(line, expected) -> None:
-    """Each ``¥`` in its own BGsddV01 span, the rest in a text font, as GPO sets them."""
-    spans = [
-        {"font": "BGsddV01" if part == "\u00a5" else "Times-Roman", "text": part} for part in re.split("(\u00a5)", line)
+def test_a_letter_minus_letter_at_text_size_stays_a_minus() -> None:
+    """The underscore is read from GPO's drawing (small, below the baseline), never from the letters around it."""
+    text = {"font": "Times-Roman", "size": 8.0, "origin": (0.0, 100.0)}
+    line = [
+        text | {"text": "A"},
+        {"font": "BGsddV01", "size": 8.0, "origin": (0.0, 100.0), "text": "¥"},
+        text | {"text": "B"},
     ]
-    assert map_line([span for span in spans if span["text"]], Counter()) == expected
+    assert map_line(line, Counter()) == "A-B"
+    lowered = {"font": "BGsddV01", "size": 5.7, "origin": (0.0, 101.14), "text": "¥"}
+    assert map_line([line[0], lowered, line[2]], Counter()) == "A_B"
+    raised = lowered | {"origin": (0.0, 97.6)}  # an exponent: small but above the baseline
+    assert map_line([line[0], raised, line[2]], Counter()) == "A-B"
 
 
 def test_the_ordinary_consumer_keeps_the_mapping_record() -> None:

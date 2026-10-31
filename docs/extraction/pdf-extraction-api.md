@@ -287,7 +287,9 @@ provider does not state it. Native PyMuPDF observations retain their style reade
 Native text maps GPO's symbol-font glyphs by font (`extraction.font_glyphs`): `BGsddV01`
 names a printed minus `¥`, its black brackets `ø`/`¿`, and more; two sibling fonts misname a
 fraction, the euro sign and `æ`. The table is keyed on the subset-stripped span font, so a `¥`
-from any other font passes through. The raw PyMuPDF spans keep the literal glyph; each page
+from any other font passes through. GPO set its underscore with the same glyph as its minus,
+smaller and below the baseline; that drawing, not the surrounding text, decides `_`. The raw
+PyMuPDF spans keep the literal glyph; each page
 records a `font-glyph-mapped` issue per rule and count, and `font-glyph-unresolved` for the
 glyphs left as extracted (`Ø`, `◊`). `rendition_text(rendition="pdf")` carries the same counts,
 per page, in `GpoCleanupRecord.font_glyphs`. A character whose code its simple font draws but

@@ -32,7 +32,7 @@ of 751 retained GPO "PDF" objects), by font, glyph and documents:
 
 | Font | Glyph | Occurrences (docs) | Printed | Visual check |
 | --- | --- | --- | --- | --- |
-| BGsddV01 | `¥` | 7,354 (85): 6,279 without a ToUnicode map, 1,075 with one | minus; `_` in URLs and identifiers | CBO table p525; URL and identifier lines below |
+| BGsddV01 | `¥` | 7,354 (85): 6,279 without a ToUnicode map, 1,075 with one | minus; `_` where set small below the baseline | CBO table p525; URL and identifier lines below |
 | BGsddV01 | `ø` / `¿` | 10,874 / 3,660 (83) | black brackets `[` `]` (matter to be omitted) | CRPT-106hrpt436-pt1 p96 |
 | BGsddV01 | `ƒ` / `≈` | 10 / 7 (1) | italic brackets `[` `]` | CRPT-105hrpt149 p938, p1474 |
 | BGsddV01 | `∂` | 2 (2) | `+` | both: CRPT-106hrpt479 p527, CHRG-110hhrg44269 p65 `(+ ~ $60,000,000)` |
@@ -52,9 +52,16 @@ as `[In the case]`. `¥` from any other font is real or an OCR misread and passe
 47 occurrences (Times-Roman 23, HiddenHorzOCR 14, Helvetica 3, Helvetica-Oblique 3,
 Times-Bold 2, Times-Italic 2), of which only 14 come from an OCR layer font.
 
-`yen_decisions.json` lists every BGsddV01 `¥` in that scan whose neighbours are both
-alphanumeric or `/` (194 line positions), with the character a reader of the line sees there:
-177 underscores (URLs, file paths, and code identifiers such as `STAT_UNUSED`, `CTR_TOTAL` and
-`P25–CAB_ISSI_REQ`) and 17 minus signs (`10¥7` exponents, `cm¥2 sec¥1`, `yr¥1`,
-`benefit¥0.3`). The identifier, exponent and arithmetic lines were rendered and read; the URL
-tokens are unambiguous as text. A `¥` whose neighbours do not qualify is always a minus.
+GPO composes its underscore from the minus glyph (same glyph id), set at about 0.71 of the text
+size and dropped below the text's baseline, so `font_glyphs` reads `_` from that drawing, not from
+the characters around it. Over all 7,354 BGsddV01 `¥` (scan in the evidence directory,
+`geom/yen_all.json`), 182 are small and lowered: every one prints `_` (URLs, file names, and code
+identifiers such as `STAT_UNUSED`, `CTR_TOTAL` and `P25–CAB_ISSI_REQ`). The rest are full size on
+the baseline or raised as an exponent and print as minus.
+
+`yen_decisions.json` holds the reviewed decisions with the measured size and baseline of each `¥`
+span and its neighbours: every `¥` whose neighbours are both alphanumeric or `/` (194, read from
+the line; the identifier, exponent and arithmetic lines rendered and read), plus the URL edges a
+neighbour test misses, rendered and read (`_Mission_at_EPA.html`, `guidelines_—book.pdf`,
+`vvsg_%20vol`, `Warm _home.html`, `RegionalDraft7-06_—revised.pdf`), and minus controls
+(`(+/−)`, `+3% and −7%` on a rotated table page). 182 underscores and 20 minus signs.

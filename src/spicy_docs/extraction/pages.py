@@ -134,7 +134,7 @@ class _PDFPage:
         width, height = self.page.rect.width, self.page.rect.height
         for block in raw["blocks"]:
             for line in block.get("lines", []):
-                text = map_line(line["spans"], tally)
+                text = map_line(line["spans"], tally, line["dir"])
                 box = _display_box(self.page, line["bbox"], width, height)
                 if box is None:
                     if text.strip():

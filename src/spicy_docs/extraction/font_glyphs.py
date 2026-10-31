@@ -15,7 +15,10 @@ inside a span set in a listed font.
 
 :func:`unmapped_codes` is the second, independent check: a code a simple font's widths say is drawn
 but its ToUnicode map omits, which MuPDF then emits as the code itself (a Calibri "ti" ligature
-printed as ``#``). PyMuPDF has no flag for that, so it is read from the font dictionary.
+printed as ``#``). PyMuPDF has no flag for that, so it is read from the font dictionary. It runs in
+every ``native()`` call rather than behind an option because it costs one ``get_fonts`` per page and one
+parse per font object per document (about 0.3 s of 21.6 s over 1,727 pages), and it adds an issue only
+where it fires (one line in 515 measured PDFs), so an unaffected page's output is unchanged.
 """
 
 from __future__ import annotations
@@ -28,7 +31,7 @@ from typing import Any
 
 #: Rule ids are part of the retained record; rename one only with a derivation version move.
 MINUS = "gpo-sdd-minus"
-URL_UNDERSCORE = "gpo-sdd-url-underscore"
+UNDERSCORE = "gpo-sdd-underscore"
 
 #: font -> extracted character -> (printed character, rule); ``None`` keeps the glyph, flagged.
 FONT_GLYPHS: Mapping[str, Mapping[str, tuple[str | None, str]]] = {
@@ -54,8 +57,6 @@ FONT_GLYPHS: Mapping[str, Mapping[str, tuple[str | None, str]]] = {
     },
 }
 
-_URL_TOKEN = re.compile(r"://|www\.|/|\.(?:pdf|html?|aspx?|cfm|php|shtml?|jsp|txt)\b", re.IGNORECASE)
-
 
 @dataclass(frozen=True, slots=True)
 class FontGlyphCount:
@@ -69,37 +70,46 @@ class FontGlyphCount:
     count: int
 
 
-def _url_underscore(text: str, i: int) -> bool:
-    """Whether the ``¥`` at ``text[i]`` is GPO's underscore: inside a URL, path or identifier.
+def _underscore(spans: Sequence[Mapping[str, Any]], k: int, direction: Sequence[float]) -> bool:
+    """Whether GPO drew the ``¥`` span ``spans[k]`` as an underscore rather than a minus.
 
-    Both neighbours must be alphanumeric or ``/`` (the end of a line counts after a URL that wraps);
-    then either both are letters (``STAT¥UNUSED``) or the whitespace token is URL- or path-shaped.
-    ``(+/¥)``, ``10¥7`` and ``cm¥2`` stay a minus. A URL continued on a line with no ``/`` or file
-    extension stays a minus: a known limit.
+    GPO composes its underscore from the same glyph as its minus, set at about 0.71 of the text size
+    and dropped below the text's baseline. So it is one exactly when every adjacent span in a text
+    font is larger (by more than a fifth) and sits on a higher baseline. Measured over all 7,354
+    ``BGsddV01`` ``¥`` in the retained GPO corpus: 182 match and every one prints as ``_`` (URLs, file
+    names, ``STAT_UNUSED``); every other one is full size on the text's baseline or raised as an
+    exponent, and prints as a minus. Read from the publisher's drawing, so it needs no guess about
+    what a URL looks like (``guidelines_—book.pdf``, ``vvsg_%20vol`` and a wrapped ``_Mission`` included).
     """
-    before = text[i - 1] if i else " "
-    after = text[i + 1] if i + 1 < len(text) else ""
-    if not (before.isalnum() or before == "/") or not (after == "" or after.isalnum() or after == "/"):
+    span, (cos, sin) = spans[k], direction
+    neighbours = [n for n in (spans[k - 1] if k else None, spans[k + 1] if k + 1 < len(spans) else None) if n]
+    neighbours = [n for n in neighbours if n["font"] not in FONT_GLYPHS]
+    if not neighbours:
         return False
-    if before.isalpha() and after.isalpha():
-        return True
-    start = max(text.rfind(" ", 0, i), text.rfind("\t", 0, i)) + 1
-    end = min((j for j in (text.find(" ", i), text.find("\t", i)) if j >= 0), default=len(text))
-    return bool(_URL_TOKEN.search(text, start, end))
+    x, y = span["origin"]
+    return all(
+        span["size"] < 0.8 * n["size"] and (y - n["origin"][1]) * cos - (x - n["origin"][0]) * sin > 0
+        for n in neighbours
+    )
 
 
-def map_line(spans: Sequence[Mapping[str, Any]], tally: Counter[tuple[str, str, str | None, str]]) -> str:
+def map_line(
+    spans: Sequence[Mapping[str, Any]],
+    tally: Counter[tuple[str, str, str | None, str]],
+    direction: Sequence[float] = (1.0, 0.0),
+) -> str:
     """One native line's text with listed-font glyphs mapped, counting each mapping into ``tally``.
 
-    ``spans`` are PyMuPDF ``dict`` spans; they are read, never changed, so the raw output keeps the
-    literal glyph. A line with no span in a listed font is the plain join.
+    ``spans`` are PyMuPDF ``dict`` spans of one line and ``direction`` its ``dir``; they are read,
+    never changed, so the raw output keeps the literal glyph. A line with no span in a listed font is
+    the plain join.
     """
     text = "".join(span["text"] for span in spans)
     if not any(span["font"] in FONT_GLYPHS for span in spans):
         return text
     out = list(text)
     position = 0
-    for span in spans:
+    for k, span in enumerate(spans):
         table = FONT_GLYPHS.get(span["font"])
         if table:
             for i, char in enumerate(span["text"], position):
@@ -107,8 +117,8 @@ def map_line(spans: Sequence[Mapping[str, Any]], tally: Counter[tuple[str, str, 
                 if entry is None:
                     continue
                 replacement, rule = entry
-                if rule == MINUS and _url_underscore(text, i):
-                    replacement, rule = "_", URL_UNDERSCORE
+                if rule == MINUS and _underscore(spans, k, direction):
+                    replacement, rule = "_", UNDERSCORE
                 if replacement is not None:
                     out[i] = replacement
                 tally[(span["font"], char, replacement, rule)] += 1
@@ -126,7 +136,7 @@ def page_counts(page: int, raw: Mapping[str, Any]) -> tuple[FontGlyphCount, ...]
     tally: Counter[tuple[str, str, str | None, str]] = Counter()
     for block in raw.get("blocks", ()):
         for line in block.get("lines", ()):
-            map_line(line["spans"], tally)
+            map_line(line["spans"], tally, line["dir"])
     return counts(page, tally)
 
 
@@ -255,7 +265,7 @@ def unmapped_by_font(
 __all__ = [
     "FONT_GLYPHS",
     "MINUS",
-    "URL_UNDERSCORE",
+    "UNDERSCORE",
     "FontGlyphCount",
     "map_line",
     "page_counts",
