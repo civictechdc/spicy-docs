@@ -1067,7 +1067,7 @@ publisher's own reason where there is no letter.
 - **NULL throughout means no rule was run**, which is a different answer from
   `false`.
 - **Each letter is anchored on its close, and every letter is read**
-  (`read_cbo_letters`; ss-uep5). A close is the 118th-Congress attribution or
+  (`read_cbo_estimate(text).letters`; ss-uep5). A close is the 118th-Congress attribution or
   one of the 1997-2011 closes: `(For NAME, Director).`, `(for NAME).`,
   `NAME, Director.` and `Sincerely,` / `NAME.`; the last three count only
   under a CBO letterhead, because agency heads sign the same way (the OMB

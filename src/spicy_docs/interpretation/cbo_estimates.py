@@ -433,10 +433,12 @@ class CboEstimateFinding:
     boundary; ``absence_reason`` is the publisher's paragraph, verbatim, read
     whether or not a heading precedes it.
 
-    ``heading`` through ``signatory`` are ``letters[0]``, kept for the
-    one-row-per-part ``committee_reports`` columns spicy-regs publishes; they
-    go when that table moves its letter columns to one row per letter (ss-uep5
-    D15b).
+    ``heading`` is the first letter's heading, else the first vocabulary
+    heading, so a declared report with no located letter still names where its
+    estimate was announced.  ``letter_span`` through ``signatory`` are
+    properties of ``letters[0]``, one authority, kept for the one-row-per-part
+    ``committee_reports`` columns spicy-regs publishes; they go when that table
+    moves its letter columns to one row per letter (ss-uep5 D15b, question Q2).
     """
 
     rule: str
@@ -446,14 +448,26 @@ class CboEstimateFinding:
     accompanies: str | None
     heading: str | None
     heading_rule: str | None
-    letter_span: tuple[int, int] | None
-    letter_sha256: str | None
-    letter_end_rule: str | None
-    signatory: str | None
     absence_reason: str | None
     absence_span: tuple[int, int] | None
     absence_rule: str | None
     letters: tuple[CboLetter, ...] = ()
+
+    @property
+    def letter_span(self) -> tuple[int, int] | None:
+        return self.letters[0].span if self.letters else None
+
+    @property
+    def letter_sha256(self) -> str | None:
+        return self.letters[0].sha256 if self.letters else None
+
+    @property
+    def letter_end_rule(self) -> str | None:
+        return self.letters[0].end_rule if self.letters else None
+
+    @property
+    def signatory(self) -> str | None:
+        return self.letters[0].signatory if self.letters else None
 
 
 def _rule_version(patterns: Sequence[LetterPattern] | None = None) -> str:
@@ -656,11 +670,6 @@ def _locate_letters(text: str, recital_end: int, headings: Sequence[tuple[Headin
     return tuple(letters)
 
 
-def read_cbo_letters(text: str) -> tuple[CboLetter, ...]:
-    """Every CBO letter one CRPT body reprints, in document order; empty where the cover declares none."""
-    return read_cbo_estimate(text).letters
-
-
 def read_cbo_estimate(text: str) -> CboEstimateFinding:
     """What one CRPT body states about its CBO cost estimate.
 
@@ -701,10 +710,6 @@ def read_cbo_estimate(text: str) -> CboEstimateFinding:
         accompanies=None if accompanies is None else accompanies.group(1).strip(),
         heading=first.heading if first is not None else None if heading is None else heading.text,
         heading_rule=first.heading_rule if first is not None else heading_rule,
-        letter_span=None if first is None else first.span,
-        letter_sha256=None if first is None else first.sha256,
-        letter_end_rule=None if first is None else first.end_rule,
-        signatory=None if first is None else first.signatory,
         absence_reason=reason,
         absence_span=reason_span,
         absence_rule=reason_rule,
@@ -752,6 +757,5 @@ __all__ = [
     "LetterPattern",
     "heading_blocks",
     "read_cbo_estimate",
-    "read_cbo_letters",
     "recital_bill_id",
 ]
