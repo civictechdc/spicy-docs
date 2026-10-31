@@ -510,7 +510,10 @@ upstream's own authoritative govinfo code list
 (`civictechdc/DeltaTrack:tools/fetch_govinfo.py`) and extended with the 30
 further codes it carries that neither BillTrax nor the 119th measurement
 produced, each marked `measured_119th=False` and cited to that source.
-`VERSION_CODES` now holds 72 entries.
+`VERSION_CODES` now holds 72 entries. `private-law` was added on 2026-10-30 as an additions-only entry: the
+module already treated it as a law listing (`AFTER_ENROLLMENT_SLUGS`,
+`bill_pdf_target`) and 16 published rows carried it, so the vocabulary had
+named it everywhere except in itself.
 
 **The package id is the identity; a name-derived slug is a flagged
 fallback.** A version-type name is not unique per version — a numbered

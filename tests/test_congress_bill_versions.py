@@ -17,7 +17,9 @@ import pytest
 from spicy_docs.interpretation.version_kind import VersionKindFinding, version_kind, version_kind_finding
 from spicy_docs.sources.congress.bill_status import BillIdentity, BillTextFormat, BillTextVersion, parse_bill_status
 from spicy_docs.sources.congress.bill_versions import (
+    AFTER_ENROLLMENT_SLUGS,
     DEFAULT_FORMAT_PREFERENCE,
+    ENROLLED_SLUGS,
     VERSION_CODES,
     VERSION_CODES_BY_SLUG,
     VersionCodeError,
@@ -171,9 +173,18 @@ def test_vocabulary_is_the_union_of_both_billtrax_copies() -> None:
     # caught the drift. Every slug this module additionally carries is either
     # a passthrough for the corrected returned-to-the-house-by-unanimous-consent
     # target, a measured 119th addition, or an unmeasured DeltaTrack-upstream
-    # addition -- never a silent rename.
+    # addition, or the private-law listing the module's own stage sets already
+    # named -- never a silent rename.
     additions = slugs - _GOVINFO_PDF_FETCH_KEYS
-    assert additions == (_MEASURED_119TH_CODES - _GOVINFO_PDF_FETCH_KEYS) | _UPSTREAM_ONLY_CODES
+    assert additions == (_MEASURED_119TH_CODES - _GOVINFO_PDF_FETCH_KEYS) | _UPSTREAM_ONLY_CODES | {"private-law"}
+
+
+def test_every_slug_the_stage_sets_name_is_in_the_vocabulary() -> None:
+    """``private-law`` was named by ``AFTER_ENROLLMENT_SLUGS`` and missing from ``VERSION_CODES`` (16 live rows)."""
+    assert ENROLLED_SLUGS <= set(VERSION_CODES_BY_SLUG)
+    assert AFTER_ENROLLMENT_SLUGS <= set(VERSION_CODES_BY_SLUG)
+    assert version_slug("Private Law") == "private-law"
+    assert VERSION_CODES_BY_SLUG["private-law"].govinfo_suffix is None
 
 
 def test_billtrax_suffixes_keep_only_source_supported_targets() -> None:

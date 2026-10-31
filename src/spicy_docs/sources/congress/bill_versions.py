@@ -92,6 +92,16 @@ VERSION_CODES: tuple[VersionCode, ...] = (
             "resources; enrollment cannot substitute for their law resource."
         ),
     ),
+    VersionCode(
+        "private-law",
+        None,
+        ("Private Law",),
+        note=(
+            "The private-law counterpart of public-law: a law listing, not a BILLS "
+            "target. AFTER_ENROLLMENT_SLUGS and bill_pdf_target already named it; "
+            "16 published bill_versions rows carry it (bill family f719442c)."
+        ),
+    ),
     VersionCode("placed-on-calendar-senate", "pcs", ("Placed on Calendar Senate",), "Placed-on-Calendar-Senate", True),
     VersionCode(
         "placed-on-calendar-house",
