@@ -43,12 +43,12 @@ def _source(module: str) -> Traversable | None:
     return candidate if candidate.is_file() else None
 
 
-def _inside(module: str) -> bool:
-    return any(module == package or module.startswith(package + ".") for package in DERIVATION_PACKAGES)
+def _inside(module: str, packages: tuple[str, ...]) -> bool:
+    return any(module == package or module.startswith(package + ".") for package in packages)
 
 
-def _imported(module: str, source: Traversable) -> set[str]:
-    """Every module inside :data:`DERIVATION_PACKAGES` that ``module``'s import statements name, anywhere in it."""
+def _imported(module: str, source: Traversable, packages: tuple[str, ...]) -> set[str]:
+    """Every module inside ``packages`` that ``module``'s import statements name, anywhere in it."""
     package = module if source.name == "__init__.py" else module.rsplit(".", 1)[0]
     found: set[str] = set()
     for node in ast.walk(ast.parse(source.read_text(encoding="utf-8"))):
@@ -62,32 +62,36 @@ def _imported(module: str, source: Traversable) -> set[str]:
                 origin = node.module or ""
             found.add(origin)
             found |= {f"{origin}.{alias.name}" for alias in node.names}
-    return {name for name in found if _inside(name) and _source(name) is not None}
+    return {name for name in found if _inside(name, packages) and _source(name) is not None}
 
 
-def derivation_modules() -> tuple[str, ...]:
-    """The modules the derivation reads: :data:`DERIVATION_ROOT` and its import closure inside the packages."""
+def derivation_modules(root: str = DERIVATION_ROOT, packages: tuple[str, ...] = DERIVATION_PACKAGES) -> tuple[str, ...]:
+    """The modules a derivation reads: ``root`` and its import closure inside ``packages``.
+
+    The defaults are the body-text derivation; another versioned derivation (the CourtListener opinion Markdown)
+    names its own root and packages.
+    """
     seen: set[str] = set()
-    pending = [DERIVATION_ROOT]
+    pending = [root]
     while pending:
         module = pending.pop()
         if module in seen:
             continue
         source = _source(module)
         if source is None:
-            raise RuntimeError(f"{module} has no source file, so the body-text derivation cannot be digested")
+            raise RuntimeError(f"{module} has no source file, so the derivation of {root} cannot be digested")
         seen.add(module)
-        pending.extend(_imported(module, source) - seen)
+        pending.extend(_imported(module, source, packages) - seen)
     return tuple(sorted(seen))
 
 
-def derivation_code_digest() -> str:
+def derivation_code_digest(root: str = DERIVATION_ROOT, packages: tuple[str, ...] = DERIVATION_PACKAGES) -> str:
     """``sha256:`` over each module of :func:`derivation_modules`, by module name then the digest of its bytes.
 
     Read through the installed package, so a checkout and a built wheel of the same source agree.
     """
     hasher = hashlib.sha256()
-    for module in derivation_modules():
+    for module in derivation_modules(root, packages):
         source = _source(module)
         assert source is not None  # derivation_modules refused a module with no source
         hasher.update(module.encode() + b"\0" + hashlib.sha256(source.read_bytes()).digest())

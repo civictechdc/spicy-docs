@@ -63,8 +63,8 @@ def test_the_digest_moves_with_a_derivation_module_and_not_with_another(monkeypa
 def test_a_new_import_widens_the_derivation_without_a_list_to_update(monkeypatch) -> None:
     real = derivation._imported
 
-    def with_rss(module, source):
-        found = real(module, source)
+    def with_rss(module, source, packages):
+        found = real(module, source, packages)
         return found | {"spicy_docs.reading.rss"} if module == derivation.DERIVATION_ROOT else found
 
     monkeypatch.setattr(derivation, "_imported", with_rss)
