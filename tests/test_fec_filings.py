@@ -386,6 +386,14 @@ def test_latin1_body_reference_over_nbsp_alone_still_reads(tmp_path):
     assert filing_body(store=tmp_path, body=rows[1]["embedded_bodies"][0]) == "A\u00a0B\n"
 
 
+def test_latin1_override_body_reads_an_undefined_cp1252_byte_as_its_c1_control(tmp_path):
+    """Over a byte cp1252 leaves undefined, a latin-1 range reads; the C1 control is the consumer's to refuse."""
+    raw = b"HDR\x1cFEC\x1c8.5\n[BEGINTEXT]\nA\x81B\n[ENDTEXT]\n"
+    assert filing_encoding(io.BytesIO(raw), override="latin-1") == "latin-1"
+    rows = list(filing_records(**captured(tmp_path, raw), encoding="latin-1"))
+    assert filing_body(store=tmp_path, body=rows[1]["embedded_bodies"][0]) == "A\x81B\n"
+
+
 def test_undefined_cp1252_byte_needs_the_recorded_latin1_override():
     """Exactly the bytes cp1252 leaves undefined refuse automatically and read only through the latin-1 override."""
     for byte in range(0x80, 0x100):

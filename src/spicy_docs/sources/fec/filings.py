@@ -92,9 +92,9 @@ class _ByteEvidence:
                 self.utf8_offset = self.size - pending
 
     def _same_text(self, declared: str, decided: str) -> bool:
-        # The one switchable latin-1 rule (owner question 1, 2026-10-30): a declaration that reads the same text
-        # as the decided encoding agrees. ASCII reads alike everywhere; latin-1 and cp1252 differ only on 0x80-0x9F.
-        # The strict alternative is ``return False``: then only the decided encoding itself agrees.
+        # Owner decision 2026-10-31: a declaration that reads the same text as the decided encoding agrees, so the
+        # retained senate 64/72/82.fec latin-1 declarations (only non-ASCII byte 0xA0) keep their record_ids. ASCII
+        # reads alike everywhere; latin-1 and cp1252 differ only on 0x80-0x9F, which a cp1252 decision defines.
         return not self.non_ascii or ({declared, decided} == {"latin-1", "cp1252"} and not self.c1)
 
     def decided(self) -> str | None:
@@ -127,9 +127,10 @@ def filing_encoding(stream, *, override: str | None = None, chunk_bytes: int = 1
     """Choose a whole filing's encoding: strict UTF-8, then strict cp1252, else refuse with FilingEncodingError.
 
     ``override="latin-1"`` reads bytes cp1252 refuses and must be recorded with the choice. It applies only there:
-    on bytes UTF-8 or cp1252 decide it refuses, so an unneeded override cannot be recorded. (A latin-1 *declaration*
-    already on record is checked by ``_Lines`` for text equivalence instead; owner question 1.) One pass in bounded
-    chunks from the stream's current position; the caller owns seeking back.
+    on bytes UTF-8 or cp1252 decide it refuses, so an unneeded override cannot be recorded. Record its reason in the
+    qualification entry's ``encoding_basis``; the scope carries only the encoding. A latin-1 *declaration* already on
+    record is checked by ``_Lines`` for text equivalence instead. One pass in bounded chunks from the stream's current
+    position; the caller owns seeking back.
     """
     if override not in {None, "latin-1"}:
         raise ValueError("only a latin-1 override is supported")
@@ -296,7 +297,9 @@ def filing_body(*, store: Path, body: dict, max_bytes: int = 8 * 1024**2) -> str
     their byte ranges; calling this helper per body repeats whole-file hashing.
     The declared encoding is checked against the range's own bytes (see _ByteEvidence), not against the whole
     file's decision: a cp1252 file whose range alone is valid non-ASCII UTF-8 refuses here, and so does a latin-1
-    override file's range over a C1 byte (owner question 3: whether the latin-1 override should stay at all).
+    range over a byte cp1252 defines in 0x80-0x9F. A latin-1 range over a byte cp1252 leaves undefined (0x81, 0x8D,
+    0x8F, 0x90, 0x9D) is the recorded override's case and reads that byte as its C1 control; consumers refuse C1
+    text at release (spicy-regs fec_native_subjects).
     """
     start, length = body["byte_offset"], body["byte_length"]
     if any(type(value) is not int or value < 0 for value in (start, length)):
@@ -311,7 +314,7 @@ def filing_body(*, store: Path, body: dict, max_bytes: int = 8 * 1024**2) -> str
     if len(raw) != length:
         raise ValueError("FEC body extends beyond its retained original")
     # The range must read the same text under its declaration as under the decision for these bytes, so a latin-1
-    # reference over 0x80-0x9F or a cp1252 reference over valid UTF-8 refuses here, not as published C1 or mojibake.
+    # reference over a cp1252-defined 0x80-0x9F byte or a cp1252 reference over valid UTF-8 refuses here.
     evidence = _ByteEvidence()
     evidence.update(raw)
     text = raw.decode(evidence.encoding(body["encoding"]))

@@ -357,11 +357,14 @@ publishes C1 controls (FEC-1981885 read U+0092 for an apostrophe). At natural
 exhaustion, after every row is yielded, the reader refuses a declaration that
 would read different text from that choice, so a caller writing while streaming
 must abort on it; `filing_body` applies the same rule to each referenced range on
-its own bytes, so a Latin-1 reference over 0x80-0x9F refuses where text is
-resolved. Undefined CP1252 bytes and malformed UTF-8 fail without replacement or
-restarting previously emitted rows. Each reference records the
-selection.
-The configurable record bound defaults to
+its own bytes, so a Latin-1 reference over a byte CP1252 defines in 0x80-0x9F
+refuses where text is resolved. Over a byte CP1252 leaves undefined (0x81, 0x8D,
+0x8F, 0x90, 0x9D) the recorded override reads a C1 control, which consumers
+refuse at release. A Latin-1 declaration with no byte in 0x80-0x9F reads the same
+text as CP1252 and is kept (the senate 64/72/82.fec declarations). Record an
+override's reason in the qualification entry's `encoding_basis`. Undefined CP1252
+bytes and malformed UTF-8 fail without replacement or restarting previously
+emitted rows. Each reference records the selection. The configurable record bound defaults to
 1 MiB and applies across quoted CSV lines and legacy headers. Python's CSV field
 limit also applies. Bracketed text is scanned one bounded line at a time without
 joining the body in memory. Invalid headers, malformed CSV, unclosed text and
