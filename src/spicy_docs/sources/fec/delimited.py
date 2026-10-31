@@ -10,6 +10,7 @@ import csv
 from collections.abc import Iterator, Mapping
 from contextlib import contextmanager
 from contextvars import ContextVar
+from tempfile import TemporaryFile
 from zipfile import ZipFile
 
 from spicy_docs.reading.zip_archive import inspect_archive_stream, seekable_stream
@@ -20,19 +21,66 @@ from spicy_docs.storage.blobs import iter_verified_blob
 _ARCHIVE_SESSION = ContextVar("fec_verified_archive_session", default=None)
 
 
+class _Session:
+    def __init__(self):
+        self.inventories = {}
+        self.held = None  # ((digest, size), spool) for the one held original
+
+    def release(self):
+        if self.held is not None:
+            self.held[1].close()
+            self.held = None
+
+    def holds(self, stream, capture) -> bool:
+        key = (capture["responseSha256"], capture["byteSize"])
+        return self.held is not None and self.held[0] == key and self.held[1] is stream
+
+
 @contextmanager
 def verified_archive_session():
     """Reuse complete ZIP inspections within one operation, checking every opened original.
 
-    The bounded cache stores only verified member metadata. Every use hashes the
-    complete opened bytes before and after parsing, so a claimed digest or a
-    mutable path cannot grant trust. Outside the context no inventory is cached.
+    The bounded cache stores only verified member metadata. Every use of a caller's
+    stream hashes the complete opened bytes before and after parsing, so a claimed
+    digest or a mutable path cannot grant trust. The one exception is the session's
+    own spool from ``held_original``. Outside the context nothing is cached or held.
     """
-    token = _ARCHIVE_SESSION.set({})
+    session = _Session()
+    token = _ARCHIVE_SESSION.set(session)
     try:
         yield
     finally:
         _ARCHIVE_SESSION.reset(token)
+        session.release()
+
+
+def held_original(blob_source, blob_ref: str, byte_size: int):
+    """Return the session's private spool of one stored original, hashed once as it is written.
+
+    Consecutive selections from the same original (the members of one ZIP) reuse the
+    spool, so a ZIP is read and hashed once per contiguous run instead of once per
+    member plus twice in ``selected_stream``. Another original replaces it: the session
+    holds at most one. ``selected_stream`` trusts this spool without rehashing because
+    SpicyDocs wrote it from bytes it verified, and an anonymous temporary file has no
+    path another writer could open. Requires an open ``verified_archive_session``.
+    """
+    session = _ARCHIVE_SESSION.get()
+    if session is None:
+        raise RuntimeError("a held original requires a verified archive session")
+    key = (blob_ref, byte_size)
+    if session.held is None or session.held[0] != key:
+        session.release()
+        spool = TemporaryFile()  # noqa: SIM115 - held past this call; release() closes it
+        try:
+            for chunk in iter_verified_blob(blob_source, blob_ref, byte_size):
+                spool.write(chunk)
+        except BaseException:
+            spool.close()
+            raise
+        session.held = (key, spool)
+    spool = session.held[1]
+    spool.seek(0)
+    return spool
 
 
 class _BorrowedOriginal:
@@ -67,9 +115,10 @@ def selected_stream(stream, *, capture: Mapping, member: Mapping | None, max_mem
     with seekable_stream(stream, byte_size=capture["byteSize"]) as original:
         session = _ARCHIVE_SESSION.get()
         key = (capture["responseSha256"], capture["byteSize"], max_members, max_decoded_bytes)
-        if session is not None:
+        recheck = session is not None and not session.holds(original, capture)
+        if recheck:
             _verify_original(original, capture)
-        inventory = None if session is None else session.get(key)
+        inventory = None if session is None else session.inventories.get(key)
         if inventory is None:
             inventory = inspect_archive_stream(
                 original,
@@ -79,9 +128,9 @@ def selected_stream(stream, *, capture: Mapping, member: Mapping | None, max_mem
                 max_metadata_bytes=MAX_INVENTORY_BYTES,
             )
             if session is not None:
-                if len(session) == 8:
-                    session.pop(next(iter(session)))
-                session[key] = inventory
+                if len(session.inventories) == 8:
+                    session.inventories.pop(next(iter(session.inventories)))
+                session.inventories[key] = inventory
         ordinal = member["ordinal"]
         if ordinal >= len(inventory["members"]):
             raise ValueError("FEC selected ZIP member is missing")
@@ -94,7 +143,7 @@ def selected_stream(stream, *, capture: Mapping, member: Mapping | None, max_mem
             try:
                 yield decoded, member, selected["sha256"]
             finally:
-                if session is not None:
+                if recheck:
                     _verify_original(original, capture)
 
 
