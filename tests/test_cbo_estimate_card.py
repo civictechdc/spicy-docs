@@ -112,8 +112,18 @@ def test_a_genuine_page_without_a_card_is_absent_not_refused():
         (page(rows=[row("revenues", ["0", "0", "0"], unit="billions-usd")]), URL, "millions-usd"),
         (page(rows=[row("outlays_new", ["0", "0", "0"])]), URL, "unknown field"),
         (page(rows=[row("revenues", ["0", "0", "0"], periods=("2026", "2027", "2026-2036"))]), URL, "period"),
+        (page(rows=['<tr><td data-cbo-field="pay_go"><p>q</p></td></tr>']), URL, "no single answer"),
     ],
-    ids=["challenge", "other-url", "other-canonical", "two-cards", "unit", "unknown-field", "period-mismatch"],
+    ids=[
+        "challenge",
+        "other-url",
+        "other-canonical",
+        "two-cards",
+        "unit",
+        "unknown-field",
+        "period-mismatch",
+        "question-without-answer",
+    ],
 )
 def test_the_gate_refuses_what_is_not_this_publications_card(body, url, message):
     with pytest.raises(CboSourceError, match=message) as raised:
@@ -225,3 +235,22 @@ def test_both_card_markups_read_to_the_same_fields(publication_id, markup, perio
     stars = any("*" in value for values in card.measures.values() for value in values)
     assert bool(card.footnotes) == stars and all(note.startswith("* = between") for note in card.footnotes)
     assert card.documents and all(path.endswith(".pdf") for path in card.documents)
+
+
+@pytest.mark.parametrize(
+    ("damage", "message"),
+    [
+        (lambda body: body.replace(b"<tbody>", b"").replace(b"</tbody>", b""), "no table body"),
+        (lambda body: body.replace(b"<tbody>", b'<tbody><tr class="main-row"></tr>', 1), "no cells"),
+    ],
+    ids=["no-tbody", "empty-row"],
+)
+def test_a_malformed_untagged_card_is_a_refusal_not_an_exception(damage, message):
+    from spicy_docs.sources.web_archive import read_warc_response
+
+    record = read_warc_response((ARCHIVE / "cc-publication-61780.warc.gz").read_bytes())
+    body = damage(record.payload)
+    assert body != record.payload
+    with pytest.raises(CboSourceError, match=message) as raised:
+        parse_cbo_estimate_card(body, publication_id="61780", archived_url=record.target_uri)
+    assert not isinstance(raised.value, CboCardAbsent)

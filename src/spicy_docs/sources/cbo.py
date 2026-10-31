@@ -941,7 +941,9 @@ def _legacy_card(table: Any) -> _CardFields:
 
     Measured 2026-10-30 on 20 pages of the 119th sampled by month: 18 carried
     this markup, the 2026 captures of newer estimates the tagged one. A label
-    this map does not know refuses, as an unknown ``data-cbo-field`` does.
+    this map does not know refuses, as an unknown ``data-cbo-field`` does; so
+    does a missing body or an empty row, so one odd capture is a refusal the
+    reader records, not an exception that stops a run.
     """
     head = table.find("thead")
     title = head.find("h4") if head is not None else None
@@ -951,13 +953,18 @@ def _legacy_card(table: Any) -> _CardFields:
     periods: tuple[str, ...] = ()
     measures: dict[str, tuple[str, ...]] = {}
     answers: dict[str, str] = {}
-    for row in table.find("tbody").find_all("tr", recursive=False):
+    body = table.find("tbody")
+    if body is None:
+        raise CboSourceError("At A Glance card has no table body")
+    for row in body.find_all("tr", recursive=False):
         classes = row.get("class") or []
         cells = [_text(cell) for cell in row.find_all("td", recursive=False)]
         if "subfooter" in classes or "footer" in classes:
             # The footnote, read by the caller, and the prose summary some cards print under it (publication 62049).
             continue
         if "main-row" in classes:
+            if not cells:
+                raise CboSourceError("At A Glance card carries a row with no cells")
             label, values = cells[0], tuple(cells[1:])
             if not periods:
                 if label != _LEGACY_UNIT_LABEL:
