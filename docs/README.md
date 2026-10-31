@@ -167,6 +167,7 @@
 - [Appropriations press releases](sources/press-releases.md): the House and Senate Appropriations Committees' RSS feeds at their two live URLs, every channel and item field kept, identity proved from the channel body.
 - [Roll-call votes](sources/congress-votes.md): House Clerk and Senate LIS vote XML by locator, identity proved against the file, tallies and every member's vote with bioguide ids through the legislators crosswalk.
 - [Committee rosters](sources/committee-rosters.md): the Congress.gov committee route beside the House Clerk's and Senate's roster files, whose assignments are proved from each file's own Congress statement.
+- [Party divisions and session dates](sources/party-divisions.md): the House and Senate history pages for session dates and chamber party control, one row per change, majority by caucus as the Senate lists it and by seats as the House states them.
 - [Agency report blocks](sources/agency-report-blocks.md): the committee-report heading splitter over extracted page text and the two report-section aggregates, measured on real reports · [agency report readers](sources/agency-reports.md): native FOIA XML and Oversight.gov HTML for agency-report inputs.
 - [Inspector General archives](sources/inspectors-general-archive.md): retained community report metadata and source-declared original-file links.
 - [Bill versions](sources/congress-bill-versions.md): the sealed version-code vocabulary against the publisher's measured codes, format choice by rendition folder, and bill PDFs through the GovInfo body acquirer.
