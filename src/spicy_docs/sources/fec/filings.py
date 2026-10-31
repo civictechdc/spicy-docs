@@ -97,10 +97,14 @@ class _ByteEvidence:
         # The strict alternative is ``return False``: then only the decided encoding itself agrees.
         return not self.non_ascii or ({declared, decided} == {"latin-1", "cp1252"} and not self.c1)
 
+    def decided(self) -> str | None:
+        """The automatic decision at end of input: utf-8, then cp1252, or None when both refuse."""
+        self._finish()
+        return "utf-8" if self.utf8_offset is None else "cp1252" if self.cp1252_offset is None else None
+
     def encoding(self, declared: str | None = None) -> str:
         """Return the encoding these bytes support, or ``declared`` when it agrees; otherwise refuse."""
-        self._finish()
-        decided = "utf-8" if self.utf8_offset is None else "cp1252" if self.cp1252_offset is None else None
+        decided = self.decided()
         if declared is None:
             if decided is not None:
                 return decided
@@ -122,7 +126,9 @@ class _ByteEvidence:
 def filing_encoding(stream, *, override: str | None = None, chunk_bytes: int = 1024**2) -> str:
     """Choose a whole filing's encoding: strict UTF-8, then strict cp1252, else refuse with FilingEncodingError.
 
-    ``override="latin-1"`` reads bytes cp1252 refuses and must be recorded with the choice. One pass in bounded
+    ``override="latin-1"`` reads bytes cp1252 refuses and must be recorded with the choice. It applies only there:
+    on bytes UTF-8 or cp1252 decide it refuses, so an unneeded override cannot be recorded. (A latin-1 *declaration*
+    already on record is checked by ``_Lines`` for text equivalence instead; owner question 1.) One pass in bounded
     chunks from the stream's current position; the caller owns seeking back.
     """
     if override not in {None, "latin-1"}:
@@ -130,6 +136,13 @@ def filing_encoding(stream, *, override: str | None = None, chunk_bytes: int = 1
     evidence = _ByteEvidence()
     while chunk := stream.read(chunk_bytes):
         evidence.update(chunk)
+    if override is not None and (decided := evidence.decided()) is not None:
+        raise FilingEncodingError(
+            f"FEC filing bytes read as {decided}; a latin-1 override applies only where cp1252 refuses",
+            declared=override,
+            utf8_offset=evidence.utf8_offset,
+            cp1252_offset=evidence.cp1252_offset,
+        )
     return evidence.encoding(override)
 
 
@@ -198,6 +211,10 @@ def filing_records_from_stream(stream, *, sha256, encoding="utf-8", max_record_b
 
     The caller owns verification and closure; source ranges refer to this decoded
     stream. For ZIP members retain the container pin and member ordinal separately.
+    A non-UTF-8 declaration is checked against the whole stream only at natural
+    exhaustion, after every row is yielded: a refusal there invalidates the rows
+    already yielded, so a caller writing while streaming must abort on it, and a
+    caller that stops early never gets the check.
     """
     _validate_options(encoding, max_record_bytes)
     lines = _Lines(stream, encoding, max_record_bytes)
@@ -277,7 +294,9 @@ def filing_body(*, store: Path, body: dict, max_bytes: int = 8 * 1024**2) -> str
 
     For many references, open the original once with LocalBlobSource and read
     their byte ranges; calling this helper per body repeats whole-file hashing.
-    The declared encoding is checked against the range's own bytes (see _ByteEvidence).
+    The declared encoding is checked against the range's own bytes (see _ByteEvidence), not against the whole
+    file's decision: a cp1252 file whose range alone is valid non-ASCII UTF-8 refuses here, and so does a latin-1
+    override file's range over a C1 byte (owner question 3: whether the latin-1 override should stay at all).
     """
     start, length = body["byte_offset"], body["byte_length"]
     if any(type(value) is not int or value < 0 for value in (start, length)):

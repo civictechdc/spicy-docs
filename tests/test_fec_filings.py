@@ -317,15 +317,8 @@ def test_body_coordinates_cannot_escape_retained_bytes(tmp_path):
         filing_body(store=tmp_path, body=body)
 
 
-def _cp1252_undefined_bytes():
-    """Bytes Python's cp1252 codec refuses, derived from the codec itself."""
-    undefined = []
-    for byte in range(256):
-        try:
-            bytes([byte]).decode("cp1252")
-        except UnicodeDecodeError:
-            undefined.append(byte)
-    return undefined
+# Pinned fact about the codec, written out so the test does not re-derive the implementation's set the same way.
+CP1252_UNDEFINED = (0x81, 0x8D, 0x8F, 0x90, 0x9D)
 
 
 @pytest.mark.parametrize(
@@ -394,11 +387,12 @@ def test_latin1_body_reference_over_nbsp_alone_still_reads(tmp_path):
 
 
 def test_undefined_cp1252_byte_needs_the_recorded_latin1_override():
-    """Every byte cp1252 leaves undefined refuses automatically and reads only through the latin-1 override."""
-    undefined = _cp1252_undefined_bytes()
-    assert undefined  # the codec itself, not a copied table, says which bytes need the override
-    for byte in undefined:
+    """Exactly the bytes cp1252 leaves undefined refuse automatically and read only through the latin-1 override."""
+    for byte in range(0x80, 0x100):
         raw = b"HDR\x1cFEC\x1c8.5\nTEXT\x1c" + bytes([byte]) + b"\n"
+        if byte not in CP1252_UNDEFINED:
+            assert filing_encoding(io.BytesIO(raw)) == "cp1252"
+            continue
         with pytest.raises(FilingEncodingError) as refused:
             filing_encoding(io.BytesIO(raw))
         assert refused.value.cp1252_offset == len(raw) - 2
@@ -408,25 +402,22 @@ def test_undefined_cp1252_byte_needs_the_recorded_latin1_override():
 
 
 @pytest.mark.parametrize(
-    "raw,override,expected",
+    "raw,expected",
     [
-        (b"plain ascii\n", None, "utf-8"),
-        ("caf\u00e9 \u2019\n".encode(), None, "utf-8"),
-        (b"caf\xe9\n", None, "cp1252"),
-        # Text-equivalent: latin-1 and cp1252 read 0xA0-0xFF alike, so a recorded latin-1 still agrees.
-        (b"caf\xe9\xa0\n", "latin-1", "latin-1"),
-        (b"plain ascii\n", "latin-1", "latin-1"),
+        (b"plain ascii\n", "utf-8"),
+        ("caf\u00e9 \u2019\n".encode(), "utf-8"),
+        (b"caf\xe9\n", "cp1252"),
     ],
 )
-def test_filing_encoding_decision(raw, override, expected):
-    """The decision is strict UTF-8, then strict cp1252; a latin-1 override agrees only where text is unchanged."""
-    assert filing_encoding(io.BytesIO(raw), override=override, chunk_bytes=3) == expected
+def test_filing_encoding_decision(raw, expected):
+    """The decision is strict UTF-8, then strict cp1252."""
+    assert filing_encoding(io.BytesIO(raw), chunk_bytes=3) == expected
 
 
-@pytest.mark.parametrize("raw", ["\u2019".encode(), b"\x92"])
-def test_latin1_override_refuses_where_text_would_differ(raw):
-    """A latin-1 override on UTF-8 or on a cp1252-defined C1 byte would change the text and refuses."""
-    with pytest.raises(FilingEncodingError, match="text would differ"):
+@pytest.mark.parametrize("raw", [b"abc", b"a\xa0", b"caf\xe9\xa0", "\u2019".encode(), b"\x92"])
+def test_latin1_override_refuses_where_the_bytes_decide(raw):
+    """An override applies only where cp1252 refuses; on bytes UTF-8 or cp1252 decide it is never recorded."""
+    with pytest.raises(FilingEncodingError, match="applies only where cp1252 refuses"):
         filing_encoding(io.BytesIO(b"x" + raw + b"\n"), override="latin-1")
 
 
