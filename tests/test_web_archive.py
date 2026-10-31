@@ -21,11 +21,8 @@ from spicy_docs.sources.web_archive import (
     cc_index_locator,
     cc_record_locator,
     parse_cc_index,
-    parse_wayback_cdx,
     payload_sha1,
     read_warc_response,
-    wayback_replay_locator,
-    wayback_replay_original,
 )
 from spicy_docs.transport import retry
 from spicy_docs.transport.byte_range import content_range
@@ -117,7 +114,7 @@ def test_content_range_reads_only_a_complete_numeric_range(value, expected):
 # --- locators: the archives, and nothing else --------------------------------------------------
 
 
-def test_locators_name_only_the_archives_and_round_trip_a_wayback_replay():
+def test_locators_name_only_the_common_crawl_hosts():
     assert cc_index_locator("CC-MAIN-2026-43", "www.cbo.gov/publication/*") == (
         "https://index.commoncrawl.org/CC-MAIN-2026-43-index?url=www.cbo.gov/publication/*&output=json"
     )
@@ -125,10 +122,6 @@ def test_locators_name_only_the_archives_and_round_trip_a_wayback_replay():
         "&showNumPages=true"
     )
     assert cc_record_locator(FILENAME) == "https://data.commoncrawl.org/" + FILENAME
-    replay = wayback_replay_locator("20260917000000", "https://www.cbo.gov/system/files/2026-09/s4429.pdf")
-    assert replay == "https://web.archive.org/web/20260917000000id_/https://www.cbo.gov/system/files/2026-09/s4429.pdf"
-    assert wayback_replay_original(replay) == ("20260917000000", "https://www.cbo.gov/system/files/2026-09/s4429.pdf")
-    assert wayback_replay_original("https://web.archive.org/web/20260917000000/https://x") is None
     for bad in ("../etc/passwd.warc.gz", "crawl-data/CC-MAIN-2026-43/../../x.warc.gz", "https://www.cbo.gov/x"):
         with pytest.raises(WebArchiveError):
             cc_record_locator(bad)
@@ -169,26 +162,6 @@ def test_cc_index_rows_keep_every_status_and_their_warc_location():
     assert rows[0].byte_range == (593181977, 593181977 + 12341 - 1)
     with pytest.raises(WebArchiveError, match="no WARC location"):
         parse_cc_index(b'{"url": "u", "timestamp": "20261017051839"}', crawl_id="CC-MAIN-2026-43")
-
-
-def test_wayback_cdx_rows_are_read_by_their_header_names():
-    body = json.dumps(
-        [
-            ["urlkey", "timestamp", "original", "mimetype", "statuscode", "digest", "length"],
-            [
-                "gov,cbo)/system/files/2026-09/s4429.pdf",
-                "20260917000000",
-                "https://www.cbo.gov/system/files/2026-09/s4429.pdf",
-                "application/pdf",
-                "200",
-                "ABCDEFGHABCDEFGHABCDEFGHABCDEFGH",
-                "1000",
-            ],
-        ]
-    ).encode()
-    (row,) = parse_wayback_cdx(body)
-    assert (row.operator, row.timestamp, row.status, row.filename) == ("Internet Archive", "20260917000000", 200, None)
-    assert parse_wayback_cdx(b"") == ()
 
 
 # --- WARC records: the payload digest is recomputed, never trusted ------------------------------
@@ -284,19 +257,28 @@ def test_the_budget_bounds_the_acquirers_life_not_each_call():
     assert len(transport.calls) == 2
 
 
-def test_a_wayback_503_spends_one_request_and_is_not_retried():
-    transport = Transport(*(httpx.Response(503, stream=httpx.ByteStream(b"offline")) for _ in range(3)))
+def test_an_index_5xx_spends_at_most_index_attempts_of_the_run_budget():
+    transport = Transport(*(httpx.Response(504, stream=httpx.ByteStream(b"timeout")) for _ in range(3)))
     with acquirer(transport, max_requests=3) as client:
         with pytest.raises(RetryableHTTPStatusError):
-            client.acquire_wayback_cdx("cbo.gov/system/files/2026-")
-        assert client.request_count == 1
+            client.acquire_cc_index("CC-MAIN-2026-43", "www.cbo.gov/publication/*")
+        assert (client.request_count, client.remaining_requests) == (2, 1)
 
 
-def test_a_host_outside_the_archives_is_refused_before_any_request():
+@pytest.mark.parametrize(
+    "url",
+    [
+        "https://www.cbo.gov/publication/62720",
+        # Wayback stays off the allowlist until one of its answers has been retained and reviewed.
+        "https://web.archive.org/web/20260917000000id_/https://www.cbo.gov/publication/62720",
+        "http://data.commoncrawl.org/" + FILENAME,
+    ],
+)
+def test_a_host_outside_the_archives_is_refused_before_any_request(url):
     transport = Transport()
     with acquirer(transport) as client, pytest.raises(WebArchiveError, match="outside the web archives"):
         client._get(
-            "https://www.cbo.gov/publication/62720",
+            url,
             media_types=("text/html",),
             parse=lambda response, _: response,
             max_bytes=1024,

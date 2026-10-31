@@ -363,9 +363,7 @@ class BoundedHttpCapture:
                             pass
                         elif byte_range is not None:
                             _check_byte_range(response, byte_range, capture.byte_size, self.error_type)
-                        elif response.status_code != 200 and not (
-                            allow_unavailable and response.status_code in (404, 410)
-                        ):
+                        elif response.status_code != 200:
                             raise self.error_type(f"Body source answered HTTP {response.status_code}")
                     except self.error_type as error:
                         attach_capture(error, capture)

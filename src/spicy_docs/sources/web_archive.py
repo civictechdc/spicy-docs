@@ -4,10 +4,11 @@ A publisher that walls its own pages (cbo.gov behind DataDome, ``sources/cbo.py`
 can still be read where a public archive captured it: Common Crawl's per-crawl
 URL index names every capture's WARC file, offset and length, and one ranged GET
 on ``data.commoncrawl.org`` returns that capture's gzip member -- the archive's
-own bytes, retained as the original. The Wayback Machine's CDX and ``id_``
-replay are the second archive; its CDX answered ``503 Temporarily Offline`` on
-every attempt so far (2026-09-20, 2026-10-30), so it is located here but no
-replay is fetched until one answers and is reviewed.
+own bytes, retained as the original. The Wayback Machine is not read here:
+its CDX answered ``503 Temporarily Offline`` on every attempt (2026-09-20,
+2026-10-30), so no answer of it has ever been seen, parsed or reviewed. Its
+host stays off the allowlist until one is, and its CDX and ``id_`` replay
+helpers are written against a retained answer then, not guessed now.
 
 :class:`WebArchiveAcquirer` owns the archive-host allowlist, a fixed project
 user agent and **one** request budget for its whole life: every capture chains
@@ -23,12 +24,8 @@ pacing and the retained index bytes a receipt's ``index_sha256`` names.
 the stored payload bytes -- the bytes Common Crawl hashed, measured on
 publications 62589 and 62720 -- and must equal both the record's
 ``WARC-Payload-Digest`` and the index row's ``digest``; those two are the
-archive's statements about itself, the recomputation is the check.
-
-The scorecard modules that read Wayback captures (``scorecards/us_chamber_*.py``,
-``scorecards/dav.py``, ``scorecards/bipac.py``) each build or split ``id_`` URLs
-inline; :func:`wayback_replay_locator` and :func:`wayback_replay_original` are the
-shared helpers they can move to.
+archive's statements about itself, so the recomputation (stdlib ``hashlib``,
+not warcio) is the one independent check and their agreement is not a second.
 """
 
 from __future__ import annotations
@@ -42,7 +39,7 @@ from collections.abc import Callable
 from dataclasses import dataclass
 from datetime import datetime
 from typing import TYPE_CHECKING
-from urllib.parse import quote, urlencode, urlsplit
+from urllib.parse import urlencode, urlsplit
 
 from spicy_docs.transport.captured import CapturedBodyResponse
 from spicy_docs.transport.source_acquirer import SourceAcquirer, check_byte_bound, check_timing, utc_now
@@ -51,12 +48,10 @@ if TYPE_CHECKING:
     import httpx
 
 COMMON_CRAWL = "Common Crawl"
-INTERNET_ARCHIVE = "Internet Archive"
 CC_INDEX_HOST = "index.commoncrawl.org"
 CC_DATA_HOST = "data.commoncrawl.org"
-WAYBACK_HOST = "web.archive.org"
 #: Every host this module may request. A locator naming any other host refuses before a request is made.
-ARCHIVE_HOSTS = frozenset({CC_INDEX_HOST, CC_DATA_HOST, WAYBACK_HOST})
+ARCHIVE_HOSTS = frozenset({CC_INDEX_HOST, CC_DATA_HOST})
 ARCHIVE_USER_AGENT = "spicy-docs-web-archive/1.0 (+https://github.com/civictechdc/spicy-docs)"
 
 #: One crawl's index of www.cbo.gov/publication/* was 993,125 bytes on 2026-10-30; 32 MiB bounds any page.
@@ -71,7 +66,6 @@ _CRAWL_ID = re.compile(r"CC-MAIN-[0-9]{4}-[0-9]{2}")
 _TIMESTAMP = re.compile(r"[0-9]{14}")
 _DIGEST = re.compile(r"(?:sha1:)?([A-Z2-7]{32})")
 _WARC_FILENAME = re.compile(r"crawl-data/CC-MAIN-[0-9]{4}-[0-9]{2}/[A-Za-z0-9._/-]+\.warc\.gz")
-_WAYBACK_REPLAY = re.compile(r"https://web\.archive\.org/web/([0-9]{14})id_/(https?://[^#]+)")
 
 
 class WebArchiveError(ValueError):
@@ -88,9 +82,8 @@ class WebArchiveUnavailableError(WebArchiveError):
 class ArchiveCandidate:
     """One archived capture as an archive's index lists it, every value as the index spelled it.
 
-    ``digest`` is the index's base32 SHA-1 of the payload. ``filename``,
-    ``offset`` and ``length`` locate a Common Crawl record; a Wayback row has
-    none, and is fetched by ``timestamp`` and ``original_url``.
+    ``digest`` is the index's base32 SHA-1 of the payload; ``filename``,
+    ``offset`` and ``length`` locate the record in its WARC file.
     """
 
     operator: str
@@ -137,33 +130,6 @@ def cc_record_locator(filename: str) -> str:
     if not isinstance(filename, str) or not _WARC_FILENAME.fullmatch(filename) or ".." in filename:
         raise WebArchiveError("Common Crawl filename is not a crawl-data WARC path")
     return f"https://{CC_DATA_HOST}/{filename}"
-
-
-def wayback_cdx_locator(url_prefix: str) -> str:
-    """Status-200 captures under a prefix, one row per URL (``collapse=urlkey``), JSON."""
-    query = [
-        ("url", url_prefix),
-        ("matchType", "prefix"),
-        ("filter", "statuscode:200"),
-        ("collapse", "urlkey"),
-        ("output", "json"),
-    ]
-    return f"https://{WAYBACK_HOST}/cdx/search/cdx?" + urlencode(query, safe="/:")
-
-
-def wayback_replay_locator(timestamp: str, original_url: str) -> str:
-    """The ``id_`` replay of one capture: the archived bytes without Wayback's rewriting."""
-    if not _TIMESTAMP.fullmatch(timestamp or ""):
-        raise WebArchiveError("Wayback timestamp must be 14 digits")
-    if urlsplit(original_url).scheme not in ("http", "https"):
-        raise WebArchiveError("Wayback original must be an http(s) URL")
-    return f"https://{WAYBACK_HOST}/web/{timestamp}id_/{quote(original_url, safe=':/?&=%#~+,;@!$*()')}"
-
-
-def wayback_replay_original(url: str) -> tuple[str, str] | None:
-    """``(timestamp, original_url)`` an ``id_`` replay URL names, or ``None`` for any other URL."""
-    match = _WAYBACK_REPLAY.fullmatch(url) if isinstance(url, str) else None
-    return None if match is None else (match[1], match[2])
 
 
 def _int(value: object) -> int | None:
@@ -213,32 +179,6 @@ def parse_cc_index(body: bytes, *, crawl_id: str) -> tuple[ArchiveCandidate, ...
             )
         )
     return tuple(rows)
-
-
-def parse_wayback_cdx(body: bytes) -> tuple[ArchiveCandidate, ...]:
-    """Wayback CDX JSON output: a header row of field names, then one row per capture."""
-    try:
-        table = json.loads(body) if body.strip() else []
-    except ValueError as error:
-        raise WebArchiveError("Wayback CDX answer is not JSON") from error
-    if not table:
-        return ()
-    header, *rows = table
-    needed = ("timestamp", "original", "statuscode", "mimetype", "digest")
-    if not isinstance(header, list) or any(name not in header for name in needed):
-        raise WebArchiveError("Wayback CDX header lacks timestamp, original, statuscode, mimetype or digest")
-    at = {name: header.index(name) for name in needed}
-    return tuple(
-        ArchiveCandidate(
-            operator=INTERNET_ARCHIVE,
-            original_url=row[at["original"]],
-            timestamp=row[at["timestamp"]],
-            status=_int(row[at["statuscode"]]),
-            mime=row[at["mimetype"]],
-            digest=row[at["digest"]],
-        )
-        for row in rows
-    )
 
 
 @dataclass(frozen=True, slots=True)
@@ -432,18 +372,6 @@ class WebArchiveAcquirer(SourceAcquirer):
         )
         return IndexRead(candidates, capture)
 
-    def acquire_wayback_cdx(self, url_prefix: str) -> IndexRead:
-        """One attempt only: the CDX has answered 503 on every attempt so far, and a retry spends the run budget."""
-        candidates, capture = self._get(
-            wayback_cdx_locator(url_prefix),
-            media_types=INDEX_MEDIA_TYPES,
-            parse=lambda response, _: parse_wayback_cdx(response.body),
-            max_bytes=self.max_index_bytes,
-            operation="wayback-cdx",
-            max_attempts=1,
-        )
-        return IndexRead(candidates, capture)
-
     def acquire_cc_record(self, candidate: ArchiveCandidate) -> ArchivedRecord:
         """One ranged GET of a Common Crawl record; its recomputed payload SHA-1 must equal the index's digest."""
         if candidate.operator != COMMON_CRAWL or candidate.filename is None:
@@ -472,7 +400,6 @@ __all__ = [
     "ARCHIVE_HOSTS",
     "ARCHIVE_USER_AGENT",
     "COMMON_CRAWL",
-    "INTERNET_ARCHIVE",
     "ArchiveCandidate",
     "ArchivedRecord",
     "IndexRead",
@@ -484,10 +411,6 @@ __all__ = [
     "cc_record_locator",
     "parse_cc_index",
     "parse_cc_num_pages",
-    "parse_wayback_cdx",
     "payload_sha1",
     "read_warc_response",
-    "wayback_cdx_locator",
-    "wayback_replay_locator",
-    "wayback_replay_original",
 ]
