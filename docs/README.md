@@ -19,6 +19,7 @@
 - [Commands](cli.md): publish, verify, replay and run campaigns.
 - [Collection outcomes](source-native-outcomes.md): scope, failures and evidence.
 - [Raw readers](sources/raw-readers.md): Mirrulations, CourtListener and FEC acquisition.
+- [Central raw archive](raw-source-archive.md): retain original bytes and acquisition receipts for verified replay.
 - [Publisher catalog metadata](sources/source-catalog.md): retained DCAT, GovInfo, sitemap, S3 and eCFR discovery facts, with explicit refresh and replay.
 - [Resumable acquisition](sources/resumable-acquisition.md): retain verified partial downloads and traversal progress with explicit completion evidence.
 

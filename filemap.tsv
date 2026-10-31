@@ -18,6 +18,7 @@ docs/interpretation.md		doc
 docs/json-reading.md	JSON source values and record positions	doc
 docs/markup-reading.md	XML and HTML source events	doc
 docs/pdf-page-text.md	Read embedded PDF page text	doc
+docs/raw-source-archive.md	Retain original source bytes in one archive	doc
 docs/reconstruction.md		doc
 docs/releases.md	Release lifecycle and extension	doc
 docs/remaining-source-prework.md	Reuse for the remaining source tasks	doc
@@ -725,6 +726,7 @@ src/spicy_docs/sources/zyte.py	Bounded, secret-safe raw HTTP capture through Zyt
 src/spicy_docs/storage/__init__.py	Local blob storage and immutable filesystem publication.	src
 src/spicy_docs/storage/blobs.py	Content-addressed blob read/write boundary for source-native publication, with bounded verified reads.	src
 src/spicy_docs/storage/publication.py	Small durable-write primitives shared by immutable SpicyRegs publishers.	src
+src/spicy_docs/storage/raw_archive.py	One raw-source archive: immutable original bytes and acquisition receipts.	src
 src/spicy_docs/transport/__init__.py	Live acquisition transports, imported only by callers that use them.	src
 src/spicy_docs/transport/acquisition.py	Live acquisition adapters with injected alternatives for offline commands.	src
 src/spicy_docs/transport/bounded.py	Bounded response iteration shared by HTTP acquisition adapters.	src
@@ -977,6 +979,7 @@ tests/test_pdf_yield_mods_recheck_tool.py	The MODS recheck's readings and the si
 tests/test_provider_api.py	Provider-client refusals never chain to an exception that holds the credential or the provider payload.	test
 tests/test_proxy_client_smoke.py	The proxy client smoke harness: one bounded fetch per target, one fallback retry, scrubbed dated receipts.	test
 tests/test_public_table.py	Source-native-backed public Parquet and DuckDB behavior.	test
+tests/test_raw_archive.py	Central original-byte retention, streamed capture, bounded verification, receipts and frozen-base replay.	test
 tests/test_reader_closure.py	Reader imports stay independent of acquisition and optional table libraries.	test
 tests/test_reconstruction.py	Reconstruction: the profile registry, the evidence model, the parser, the serializer, and the five findings.	test
 tests/test_reconstruction_benchmark_tool.py	The CFR benchmark renders its report from the saved sidecar, and reads a granule the way the publisher spells it.	test
