@@ -252,11 +252,11 @@ per crawl) and fetches a capture by one ranged GET of its WARC member, which is
 retained as the original; `parse_cbo_estimate_card` reads the card behind a gate
 (canonical link and archived URL name the publication, a card is present, no
 wall marker in the body). The archived `x-datadome: protected` header appears on
-genuine pages and is never a marker. On 2026-10-30, 945 of the 1,196 items of
-the 119th feed (79.0%) had an archived page; see
+genuine pages and is never a marker. On 2026-10-30, at least 946 of the 1,196
+items of the 119th feed (79.1%) had an archived page; see
 [the coverage measurement](../research/cbo-archive-routes-2026-10-30.md) and
 [the visual review](../research/cbo-archive-visual-review-2026-10-30.md). The
-Wayback CDX answered 503 on every attempt and is not used.
+Wayback CDX answered 503 on every attempt; web.archive.org is not requested.
 
 ## Read the document shape correctly
 

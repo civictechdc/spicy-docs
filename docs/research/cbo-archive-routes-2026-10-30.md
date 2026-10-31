@@ -18,7 +18,8 @@ replaces the "about 82 percent" figure, which no retained measurement backed.
   publisher binding `cbo-web-archive`, policy `cbo-archive-route-q21/1`).
 * Wayback CDX: one attempt (`cbo.gov/system/files/2026-`), answered
   `503 Temporarily Offline`, as on every attempt since 2026-09-20. Wayback adds
-  nothing here.
+  nothing here, and its helpers were removed from `web_archive.py` until one of
+  its answers has been retained and reviewed.
 
 Nothing was requested from cbo.gov.
 
@@ -36,14 +37,18 @@ query captures, 145 keeps them; this measurement keeps them (145).
 
 | Measure | Count | Share of 1,196 |
 |---|---|---|
-| Items with a status-200 archived page in any swept crawl | 945 | 79.0% |
+| Items with a status-200 archived page in any swept crawl | 946 | 79.1% |
 | Items whose bill-plus-month PDF path is archived (status 200) | 239 | 20.0% |
-| Union (page or bill-month PDF) | 950 | 79.4% |
+| Union (page or bill-month PDF) | 951 | 79.5% |
 | Items with a bill-month PDF but no page | 5 | 0.4% |
 
-Re-derived with DuckDB `read_json` over the 20 retained publication index answers
-and a regex over the raw feed bytes (not the spicy-docs feed parser): 945
-covered of 1,196, 7,588 distinct archived publication ids, 16 status-403 rows.
+These counts include the second gap pass (below), which read CC-MAIN-2025-18's
+publication pages (1,159 rows, one more covered item) and CC-MAIN-2025-08's
+PDFs; the tables by month and crawl further down are from the first pass (945).
+Bill-month paths name the item's bills as `cbo_feed_bills` reads them.
+Re-derived with DuckDB `read_json` over the retained index answers and a regex
+over the raw feed bytes (not the spicy-docs feed parser): 946 covered of 1,196
+and 1,993 status-200 page captures of them.
 
 By feed month (items, page covered, union):
 
@@ -72,10 +77,13 @@ Publication-index rows by status: 200: 23,604; 301: 600; 404: 60; 406: 30;
 DataDome challenges; the status filter and the card gate's body check are kept
 as two separate checks. 1,938 distinct PDF paths are archived with status 200.
 
-**Gaps.** Seven crawl-prefix answers stayed unread after the index's own errors
-(502/504 twice, or 400 "connection aborted"): publication pages of CC-MAIN-2025-18
-and 2025-05, and PDFs of 2026-25, 2026-21, 2026-12, 2025-21 and 2025-08. The
-counts above are a floor; the receipts name each refusal.
+**Gaps.** Seven crawl-prefix answers stayed unread after the first pass's index
+errors (502/504 twice, or 400 "connection aborted"). A second pass re-requested
+only those seven (22 requests, 225 s): it read publication pages of
+CC-MAIN-2025-18 and PDFs of CC-MAIN-2025-08; the other five answered 504 twice
+again. Still unread: publication pages of CC-MAIN-2025-05, and PDFs of
+2026-25, 2026-21, 2026-12 and 2025-21. The counts above are a floor; the
+receipts name each refusal.
 
 ## Requests, bytes and time
 
@@ -86,7 +94,14 @@ counts above are a floor; the receipts name each refusal.
 | Sweep, run 1b | 95 | reused run 1's retained answers from the raw store; 66 answered, 29 failed 5xx attempts; 481 s wall |
 | 20 publication pages (D12) | 20 | 38.8 s wall, 228,344 bytes |
 | 20 estimate PDFs (D12) | 20 | 38.7 s wall, 3,570,388 bytes |
-| **Total** | **165** | cluster cap 200 |
+| Gap re-read (seven crawl-prefixes) | 22 | 2 read, 5 still 504; 225 s wall |
+| Revision check (second captures) | 6 | 6 pages, 10.5 s wall |
+| **Total** | **193** | cluster cap 200 |
+
+Each count is the run's own `acquirer.request_count`. The evidence journals
+cannot reproduce it: they hold every retained answer (123 in the first runs)
+and one refusal per failed call, but not the attempts a successful retry
+replaced, so a tally of journal events undercounts by the retries.
 
 Retained in the raw store: 16,562,957 bytes in 123 captures, 82 distinct
 objects (identical `showNumPages` answers share one). Peak memory of the sweep:
@@ -102,26 +117,51 @@ can drop it for prefixes whose earlier crawls were one page, saving 44 requests.
 
 * Common Crawl first: index rows name the WARC file, offset and length; a ranged
   GET returns the archive's own gzip member, which is retained as the original.
-  The payload SHA-1 recomputed over the stored payload equalled both the index
-  row's digest and `WARC-Payload-Digest` on all 40 records fetched.
+  The payload SHA-1 recomputed with stdlib `hashlib` over the stored payload
+  equalled the archive's stated digest on all 46 records fetched. That is one
+  independent check: the index row's digest and `WARC-Payload-Digest` are both
+  Common Crawl's statements, so their agreement with each other is not a second.
 * `cdx_toolkit` (named in the ticket) was not used: it makes its own `requests`
   calls, so its index answers would escape the run budget, pacing and the
   retained index bytes each receipt's `index_sha256` names. Direct GETs through
   `WebArchiveAcquirer` replace it; `warcio` 1.7.5 parses the WARC members.
-* Wayback stays optional: its CDX has answered 503 on every attempt; no replay
-  is fetched until one answers and is reviewed.
+* Wayback is not read: its CDX has answered 503 on every attempt, so no shape
+  of its answer has been seen; its host is off the allowlist until one is
+  retained and reviewed.
+* The bill-plus-month fallback adds 5 items (0.4%) that have a PDF but no page.
+  Rows come from the page's card, so those 5 are a counted gap here, not table
+  rows; `match_rule` stays on the D12 review captures and is not a table column.
+
+## Captures per publication, and whether they differ
+
+Of the 946 covered items, 554 have status-200 captures in two or more crawls
+(1,993 captures; median 2, most 28). Every one of those 554 has more than one
+payload digest, so a digest cannot tell a revised estimate from a changed page
+chrome. A bounded check fetched, for each gated card of the D12 sample with a
+capture in another crawl, the earliest such capture (6 of 12 cards; the other
+6 were captured in one crawl only) and compared every card cell: all 6 equal
+the retained latest capture (17 cells each, 102 in all; gaps of 4 to 17
+months, e.g. 61232 CC-MAIN-2025-13 against CC-MAIN-2026-34). No revision was
+seen; the table reads the latest capture and records how many existed.
 
 ## A full run for the table (D13), not yet approved
 
-The table needs every covered page, far past the 200-request cap:
+The card columns come from the page alone: `pdf_url` is the page's own link,
+and `pdf_archive_url` the index row already retained for that path, so no PDF
+is fetched for the table.
 
-* Index: the 22 retained crawls need no new index request; the seven gaps need
-  about 14-28 (with retries).
-* Pages: 945 ranged GETs, about 10.8 MB (11.4 KB mean member).
-* PDFs: 6 of 12 sampled cards had their linked PDF archived; at that rate about
-  470 PDF GETs, about 84 MB.
-* About 1,450 requests. The sample ran at 1.94 s a request (40 in 77.5 s), set
-  by the 2 s pacing: about 47 minutes, about 95 MB retained, plus retries.
+* Index: a page-only run needs the publication prefix alone, read for 21 of
+  the 22 crawls; CC-MAIN-2025-05's needs 2-4 more requests (with retries), or
+  stays a stated gap. The four unread PDF prefixes do not block the table.
+* Pages: 946 ranged GETs of the latest capture, 11.1 MB of members
+  (sum of the latest capture's index length per item).
+* About 950 requests: at the 1.94 s a request the sample ran at, about 31
+  minutes, plus retries. Fetching PDFs too (the earlier estimate of about
+  1,450 requests and 95 MB) is only needed to review cards against PDFs, which
+  D12 did on a sample.
+* A full run must look up each (WARC file, offset, length) in the raw store's
+  receipts before requesting it, so an interrupted run resumes without
+  fetching a retained capture again.
 
 That run needs an owner-approved request budget above this cluster's 200. Until
 then `cbo_estimate_cards` is designed (D13) but not built.

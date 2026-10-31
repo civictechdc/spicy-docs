@@ -12,8 +12,9 @@ route is accepted as a source. Coverage and request accounting are in
   The receipt of each names authority `archive`, operator Common Crawl, the
   publisher URL, the archive timestamp, the index answer's SHA-256 and the row's
   digest, crawl, WARC file, offset, length, record id and the archived publisher
-  headers. Every record's recomputed payload SHA-1 equalled the index digest and
-  `WARC-Payload-Digest`.
+  headers. Every record's payload SHA-1, recomputed with stdlib `hashlib`,
+  equalled the archive's stated digest (one independent check: the index digest
+  and `WARC-Payload-Digest` are both Common Crawl's own statements).
 * **Sample.** Pages: 20 of the 945 covered 119th items, one or more per feed month
   from 2025-01 to 2026-09, bill types spread (hr, s, hconres, sconres, none),
   with the planner's two probe shapes forced in (62720 bill estimate, 62589
@@ -103,7 +104,13 @@ route is accepted as a source. Coverage and request accounting are in
     **Unresolved issue:** a PDF is optional per row; measure its rate on the full
     run.
 11. **Wayback.** CDX answered 503. **Unresolved issue:** no Wayback capture was
-    reviewed; the route stays Common Crawl only.
+    reviewed; the route stays Common Crawl only and `web_archive.py` does not
+    request web.archive.org.
+12. **Revisions between crawls.** For 6 cards with a capture in another crawl,
+    the earliest other capture was fetched and every cell compared (102 cells):
+    all equal. **Determination:** the latest capture is valid for those 6; a
+    revision elsewhere stays possible and the row records its capture count
+    ([coverage doc](cbo-archive-routes-2026-10-30.md), "Captures per publication").
 
 ## PDFs
 
