@@ -63,7 +63,7 @@ Byte counts, digests and the measurements behind every claim:
 from __future__ import annotations
 
 import re
-from collections.abc import Callable, Collection, Mapping
+from collections.abc import Callable, Collection, Iterable, Mapping
 from contextlib import AbstractContextManager
 from dataclasses import dataclass
 from datetime import UTC, datetime
@@ -493,6 +493,14 @@ class CboFeedBills:
     unnamed: int
     refused: tuple[tuple[str, str, str], ...]
     public_law: int = 0
+
+    def by_publication(self) -> dict[str, tuple[BillIdentity, ...]]:
+        """Each item's bills, keyed by publication id; an item that named none is absent."""
+        named: dict[str, list[BillIdentity]] = {}
+        for bill in self.bills:
+            for publication_id in bill.publication_ids:
+                named.setdefault(publication_id, []).append(bill.identity)
+        return {publication_id: tuple(bills) for publication_id, bills in named.items()}
 
 
 def cbo_feed_bills(feed: CboCostEstimatesFeed, congress: int, *, law_bills: LawBills | None = None) -> CboFeedBills:
@@ -978,32 +986,37 @@ def _legacy_card(table: Any) -> _CardFields:
     return _text(title), lines[0] if lines else None, periods, measures, answers
 
 
-def bill_month_document_paths(item: CboEstimateItem, congress: int) -> tuple[str, ...]:
-    """The cbo.gov PDF paths CBO's naming would give the item's bill in its ``Date`` month (``/system/files/2026-09/s4429.pdf``).
+def bill_month_document_paths(item: CboEstimateItem, bills: Iterable[BillIdentity]) -> tuple[str, ...]:
+    """The cbo.gov PDF paths CBO's naming would give the item's bills in its ``Date`` month (``/system/files/2026-09/s4429.pdf``).
 
-    The month is the feed's own local date; an item that names no bill names no path.
+    ``bills`` are the item's bills as :func:`cbo_feed_bills` named them
+    (:meth:`CboFeedBills.by_publication`), so feed-to-bill reading keeps one
+    owner. The month is the feed's own local date; no bill, or an unreadable
+    date, names no path.
     """
     try:
-        bills = feed_item_bills(congress, item.bill_number)
         month = parsedate_to_datetime(item.date).strftime("%Y-%m")
-    except (CboFeedBillError, TypeError, ValueError):
+    except (TypeError, ValueError):
         return ()
     return tuple(f"/system/files/{month}/{bill.bill_type}{bill.number}.pdf" for bill in bills)
 
 
 def select_estimate_pdf(
-    card_documents: tuple[str, ...], item: CboEstimateItem, congress: int, archived_pdf_paths: Collection[str]
+    card_documents: tuple[str, ...],
+    item: CboEstimateItem,
+    bills: Iterable[BillIdentity],
+    archived_pdf_paths: Collection[str],
 ) -> tuple[str, str] | None:
     """``(path, match_rule)`` of the item's archived estimate PDF, or ``None``.
 
     The page's own link wins (``page_pdf``) where exactly one linked PDF is
     archived. Otherwise, flagged ``bill_month``, the single archived PDF the
-    item's bill and month name; two candidates, or none, choose nothing.
+    item's bills and month name; two candidates, or none, choose nothing.
     """
     linked = [path for path in card_documents if path in archived_pdf_paths]
     if len(linked) == 1:
         return linked[0], MATCH_PAGE_PDF
     if linked:
         return None
-    named = [path for path in bill_month_document_paths(item, congress) if path in archived_pdf_paths]
+    named = [path for path in bill_month_document_paths(item, bills) if path in archived_pdf_paths]
     return (named[0], MATCH_BILL_MONTH) if len(named) == 1 else None

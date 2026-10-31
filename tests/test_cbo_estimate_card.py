@@ -17,14 +17,17 @@ from spicy_docs.sources.cbo import (
     MATCH_BILL_MONTH,
     MATCH_PAGE_PDF,
     CboCardAbsent,
+    CboCostEstimatesFeed,
     CboEstimateItem,
     CboSourceError,
     archived_publication_id,
     bill_month_document_paths,
     card_millions,
+    cbo_feed_bills,
     parse_cbo_estimate_card,
     select_estimate_pdf,
 )
+from spicy_docs.sources.congress.bill_status import BillIdentity
 
 CHALLENGE = (Path(__file__).parent / "fixtures" / "cbo" / "cbo-datadome-challenge.html").read_bytes()
 URL = "https://www.cbo.gov/publication/62720"
@@ -138,15 +141,18 @@ ITEM = CboEstimateItem(0, "62720", "S. 4429", "Wed, 16 Sep 2026 17:00:00 -0400",
 
 def test_the_pages_own_pdf_link_wins_and_bill_month_is_a_flagged_single_match_fallback():
     archived = {"/system/files/2026-09/s4429.pdf", "/system/files/2026-09/hr1.pdf"}
-    assert bill_month_document_paths(ITEM, 119) == ("/system/files/2026-09/s4429.pdf",)
-    assert select_estimate_pdf(("/system/files/2026-09/s4429.pdf",), ITEM, 119, archived) == (
+    bills = cbo_feed_bills(CboCostEstimatesFeed((ITEM,)), 119).by_publication()["62720"]
+    assert bills == (BillIdentity(119, "s", 4429),)
+    assert bill_month_document_paths(ITEM, bills) == ("/system/files/2026-09/s4429.pdf",)
+    assert bill_month_document_paths(ITEM, ()) == ()
+    assert select_estimate_pdf(("/system/files/2026-09/s4429.pdf",), ITEM, bills, archived) == (
         "/system/files/2026-09/s4429.pdf",
         MATCH_PAGE_PDF,
     )
-    assert select_estimate_pdf((), ITEM, 119, archived) == ("/system/files/2026-09/s4429.pdf", MATCH_BILL_MONTH)
-    assert select_estimate_pdf((), ITEM, 119, {"/system/files/2026-09/hr1.pdf"}) is None
+    assert select_estimate_pdf((), ITEM, bills, archived) == ("/system/files/2026-09/s4429.pdf", MATCH_BILL_MONTH)
+    assert select_estimate_pdf((), ITEM, bills, {"/system/files/2026-09/hr1.pdf"}) is None
     two_linked = ("/system/files/2026-09/s4429.pdf", "/system/files/2026-09/hr1.pdf")
-    assert select_estimate_pdf(two_linked, ITEM, 119, archived) is None
+    assert select_estimate_pdf(two_linked, ITEM, bills, archived) is None
 
 
 # --- the retained Common Crawl captures (tests/fixtures/cbo/archive/README.md) ----------------------------------------
