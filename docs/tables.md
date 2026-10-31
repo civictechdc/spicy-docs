@@ -1073,13 +1073,21 @@ publisher's own reason where there is no letter.
   under a CBO letterhead, because agency heads sign the same way (the OMB
   letter in `CRPT-105hrpt149`). A transmittal followed by `Enclosure.` runs on
   to its enclosed estimates' last `Estimate approved by` line before the next
-  letter, so `letter_end_rule` ends `+estimate_approval`; a bare transmittal
-  close reads as a span without the estimate. A letter starts at the last
-  heading between the previous letter and its own letterhead, else at the
-  letterhead; with neither it is not located. Over the 202 retained
-  105th-119th PDF bodies this locates 106 of 111 declared reports (base: 20),
-  117 letters, none on an undeclared report and no base span lost; the
-  omnibus `CRPT-105hrpt149` has 11.
+  close, letterhead or dateline, so `letter_end_rule` ends
+  `+estimate_approval`; where the estimate prints no approval line and the
+  letter opened on a numbered heading, it runs to the next heading of that
+  series instead (`+next_heading_in_series`, `CRPT-106hrpt262`). A bare
+  transmittal close reads as a span without the estimate. A letter starts at
+  the last heading between the previous letter and its own letterhead, else at
+  the letterhead (`estimate_heading_rule = letterhead`, `estimate_heading`
+  NULL); with neither it is not located. Over the 202 retained 105th-119th PDF
+  bodies this locates 106 of 111 declared reports (base: 20), 117 letters,
+  none on an undeclared report and no base span lost. 15 base spans move, all
+  keeping their start: 6 drop the next section's heading (and a page number)
+  after the close, 8 drop one trailing newline, and
+  `CRPT-105hrpt148` ends at its approval line instead of running through the
+  Joint Committee on Taxation table that follows it. The omnibus
+  `CRPT-105hrpt149` has 11.
 - **The heading vocabulary is a floor** and is used only to locate a span the
   recital has already declared. A declared letter neither a heading nor a
   letterhead opens publishes a NULL span, which reads as a shortfall rather

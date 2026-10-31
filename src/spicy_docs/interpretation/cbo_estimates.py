@@ -10,8 +10,10 @@ section saying the estimate was not received, and one writes an estimate under
 a heading no pattern knows. Each letter is anchored on its close -- the
 signature CBO printed -- and opens at the last heading or CBO letterhead above
 it, so an omnibus report's letters are each found (CRPT-105hrpt149 has 11). No
-letter date is read: the estimate's date is CBO's own ``pubDate``, already
-published. Absence reasons are read whether or not a heading precedes them.
+letter date is published: for the 118th Congress the estimate's date is CBO's
+own ``pubDate``, already published, while the 1997-2011 letters' datelines
+are read only to admit a close and await a decision on publishing them.
+Absence reasons are read whether or not a heading precedes them.
 """
 
 from __future__ import annotations
@@ -409,8 +411,9 @@ class CboLetter:
     ``heading_rule`` is a ``HEADINGS`` name, or ``letterhead`` where the letter
     opens on its CBO letterhead because no heading precedes it.  ``end_rule``
     is the close's pattern name; ``<close>+estimate_approval`` where a
-    transmittal's enclosed estimate runs on to its approval line, so a span
-    ending at a bare transmittal close is visibly one without the estimate.
+    transmittal's enclosed estimate runs on to its approval line, or
+    ``<close>+next_heading_in_series`` where it prints none, so a span ending
+    at a bare transmittal close is visibly one without the estimate.
     """
 
     span: tuple[int, int]
@@ -553,6 +556,10 @@ def _absence(text: str) -> tuple[str | None, tuple[int, int] | None, str | None]
     return None, None, None
 
 
+#: The end rule of a span bounded by the next heading of its opening heading's numbering series.
+_NEXT_HEADING_IN_SERIES = "next_heading_in_series"
+
+
 def _letter_end(heading: HeadingBlock, blocks: Sequence[HeadingBlock]) -> tuple[int, str] | None:
     """Where a heading-opened letter with no recognized close ends: the next heading in the same series.
 
@@ -566,7 +573,7 @@ def _letter_end(heading: HeadingBlock, blocks: Sequence[HeadingBlock]) -> tuple[
         return None
     for block in blocks:
         if block.span[0] > heading.span[1] and block.series == heading.series:
-            return block.span[0], "next_heading_in_series"
+            return block.span[0], _NEXT_HEADING_IN_SERIES
     return None
 
 
@@ -578,21 +585,20 @@ class _Close:
     name: str | None
 
 
-def _closes(text: str, after: int) -> list[_Close]:
+def _closes(text: str, after: int, letterheads: Sequence[re.Match[str]], datelines: Sequence[int]) -> list[_Close]:
     """Every transmittal close after the recital, in document order, overlaps resolved by precedence.
 
     A ``NAME, Director.`` or ``(for NAME).`` close is kept only where the
-    nearest dateline above it is a CBO letterhead's; the datelines are found
-    once and looked up by bisection, so this is linear in the text plus
-    ``k log k`` in the closes.
+    nearest dateline above it is a CBO letterhead's.  The caller scans the
+    letterheads and datelines once and passes them in; closes look them up
+    by bisection, so this is linear in the text plus ``k log k`` in the closes.
     """
-    letterhead_datelines: set[int] = set()
     dateline = DATELINE.compiled()
-    for head in LETTERHEAD.compiled().finditer(text, after):
+    letterhead_datelines: set[int] = set()
+    for head in letterheads:
         found = dateline.search(text, text.rfind("\n", 0, head.end()) + 1, head.end())
         if found is not None:
             letterhead_datelines.add(found.start())
-    datelines = [m.start() for m in dateline.finditer(text, after)]
     found_closes: list[tuple[int, int, int, _Close]] = []
     for precedence, pattern in enumerate(_transmittals()):
         for match in pattern.compiled().finditer(text, after):
@@ -618,23 +624,36 @@ def _attributed_signatory(text: str, span: tuple[int, int]) -> str | None:
     return None if found is None else found["name"]
 
 
-def _locate_letters(text: str, recital_end: int, headings: Sequence[tuple[HeadingBlock, str]]) -> tuple[CboLetter, ...]:
+def _locate_letters(
+    text: str, recital_end: int, blocks: Sequence[HeadingBlock], headings: Sequence[tuple[HeadingBlock, str]]
+) -> tuple[CboLetter, ...]:
     """Every letter after the recital, each anchored on its close.
 
     A close ends one letter.  A transmittal close followed by ``Enclosure.``
     runs on through the enclosed estimates' approval lines, up to the next
-    close or letterhead.  The letter starts at the last vocabulary heading
+    close, letterhead or dateline -- a dateline bounds the bridge so an
+    unrecognized next letter is not absorbed (none prints after an
+    ``Enclosure.`` inside a measured letter).  Where the enclosed estimate
+    prints no approval line and the letter opened on a numbered heading, it
+    runs to the next heading of that series instead (CRPT-106hrpt262), as the
+    close-less fallback does.  The letter starts at the last vocabulary heading
     between the previous letter's end and this letter's letterhead (or close,
     where it prints none), else at the letterhead itself; with neither, no
-    letter is emitted rather than a start invented.  Headings, letterheads and
-    approvals are sorted offsets looked up by bisection: linear in the text.
+    letter is emitted rather than a start invented.  Headings, letterheads,
+    datelines and approvals are sorted offsets looked up by bisection: linear in the text.
     """
-    closes = _closes(text, recital_end)
+    letterhead_matches = list(LETTERHEAD.compiled().finditer(text, recital_end))
+    datelines = [m.start() for m in DATELINE.compiled().finditer(text, recital_end)]
+    closes = _closes(text, recital_end, letterhead_matches, datelines)
     if not closes:
         return ()
     headings = [(block, rule) for block, rule in headings if block.span[0] >= recital_end]
     heading_starts = [block.span[0] for block, _ in headings]
-    letterheads = [m.start() for m in LETTERHEAD.compiled().finditer(text, recital_end)]
+    letterheads = [m.start() for m in letterhead_matches]
+    series_starts: dict[str, list[int]] = {}
+    for block in blocks:
+        if block.series is not None and block.span[0] >= recital_end:
+            series_starts.setdefault(block.series, []).append(block.span[0])
     approvals = [(m.start(), m.end()) for m in ESTIMATE_APPROVAL.compiled().finditer(text, recital_end)]
     approval_starts = [start for start, _ in approvals]
     enclosure = ENCLOSURE.compiled()
@@ -649,21 +668,27 @@ def _locate_letters(text: str, recital_end: int, headings: Sequence[tuple[Headin
         cutoff = close.start if letterhead is None else letterhead
         heading_index = bisect_left(heading_starts, cutoff) - 1
         if heading_index >= 0 and heading_starts[heading_index] >= previous_end:
-            block, heading_rule = headings[heading_index]
-            start, heading = block.span[0], block.text
+            opening, heading_rule = headings[heading_index]
+            start, heading = opening.span[0], opening.text
         elif letterhead is not None:
-            start, heading, heading_rule = letterhead, None, LETTERHEAD.name
+            opening, start, heading, heading_rule = None, letterhead, None, LETTERHEAD.name
         else:
             continue
         end, end_rule = close.end, close.rule
         if close.rule != DIRECTOR_ATTRIBUTION.name and enclosure.match(text, close.end):
             limit = closes[index + 1].start if index + 1 < len(closes) else len(text)
-            next_head = bisect_right(letterheads, close.end)
-            if next_head < len(letterheads):
-                limit = min(limit, letterheads[next_head])
+            for bounds in (letterheads, datelines):
+                following = bisect_right(bounds, close.end)
+                if following < len(bounds):
+                    limit = min(limit, bounds[following])
             last = bisect_left(approval_starts, limit) - 1
             if last >= 0 and approval_starts[last] >= close.end:
                 end, end_rule = approvals[last][1], f"{close.rule}+{ESTIMATE_APPROVAL.name}"
+            elif opening is not None and opening.series is not None:
+                series = series_starts[opening.series]
+                following = bisect_right(series, close.end)
+                if following < len(series) and series[following] < limit:
+                    end, end_rule = series[following], f"{close.rule}+{_NEXT_HEADING_IN_SERIES}"
         signatory = _attributed_signatory(text, (start, end)) if close.name is None else close.name
         letters.append(CboLetter((start, end), digest(text[start:end]), heading, heading_rule, end_rule, signatory))
         previous_end = end
@@ -686,7 +711,7 @@ def read_cbo_estimate(text: str) -> CboEstimateFinding:
     heading, heading_rule = headings[0] if headings else (None, None)
     letters: tuple[CboLetter, ...] = ()
     if recital is not None:
-        letters = _locate_letters(text, recital.end(), headings)
+        letters = _locate_letters(text, recital.end(), blocks, headings)
         located = None if letters or heading is None else _letter_end(heading, blocks)
         if heading is not None and heading_rule is not None and located is not None:
             span = (heading.span[0], located[0])

@@ -138,11 +138,15 @@ COMMITTEE_REPORTS = table_contract(
             "against; bill_id beside it stays whatever index record the caller read."
         ),
         "estimate_heading": (
-            "The section heading the located span opens on, as the committee spelled it, collapsed to one "
-            "line where GPO wrapped it across two.  Committee-specific prose no index states."
+            "The section heading the first located letter opens on, as the committee spelled it, collapsed to "
+            "one line where GPO wrapped it across two.  Committee-specific prose no index states.  NULL with a "
+            "span where that letter opens on its CBO letterhead because no vocabulary heading precedes it "
+            "(CRPT-111hrpt385-pt1 prints its heading after the letter); with no span, the first vocabulary "
+            "heading in the report, if any."
         ),
         "estimate_heading_rule": (
-            "Which entry of the heading vocabulary matched.  **That vocabulary is a floor**: it only ever "
+            "Which entry of the heading vocabulary matched, or `letterhead` where the first letter opens on "
+            "the CBO letterhead itself rather than a heading.  **That vocabulary is a floor**: it only ever "
             "locates a span the recital already declared, and one retained report uses a spelling the routes "
             "measurement's five patterns missed."
         ),
@@ -157,10 +161,13 @@ COMMITTEE_REPORTS = table_contract(
             "why text_sha256 says which text these offsets index into."
         ),
         "letter_end_rule": (
-            "How the end was found: `director_attribution` on the letter's own close, or "
-            "`next_heading_in_series` where the report prints a summary table with no attribution at all.  A "
-            "declared letter whose end could not be found publishes a NULL span rather than a guessed "
-            "boundary."
+            "How the first letter's end was found: the close CBO printed -- `director_attribution` (118th), "
+            "`for_director`, `named_director`, `named_signature` or `for_director_unnamed_title` (1997-2011) "
+            "-- or `next_heading_in_series` where the report prints a summary table with no close at all.  A "
+            "transmittal followed by `Enclosure.` runs on as `<close>+estimate_approval` to the enclosed "
+            "estimate's last approval line, or `<close>+next_heading_in_series` where that estimate prints "
+            "none, so a bare close name marks a span without its estimate.  A declared letter whose end "
+            "could not be found publishes a NULL span rather than a guessed boundary."
         ),
         "letter_signatory": (
             "The Director as the letter names them; NULL where the attribution states no name, which the one "

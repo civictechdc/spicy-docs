@@ -888,3 +888,41 @@ def test_a_located_close_outranks_the_numbered_series_fallback() -> None:
     (fallback,) = read_cbo_estimate(text).letters
     assert fallback.end_rule == "next_heading_in_series"
     assert text[fallback.span[1] :].lstrip().startswith("VIII. OVERSIGHT FINDINGS")
+
+
+def test_an_enclosure_with_no_approval_line_runs_to_the_next_heading_in_series() -> None:
+    """CRPT-106hrpt262: ``(For Dan L. Crippen, Director).`` then ``Enclosure.``, an estimate with no approval line.
+
+    Ending at the transmittal would drop the enclosed estimate the series
+    fallback used to capture; the bridge falls back to that series instead.
+    An unnumbered heading has no series, so the letter stays at its close.
+    """
+    close = "Sincerely,\nBARRY B. ANDERSON\n(For Dan L. Crippen, Director).\nEnclosure.\n"
+    estimate = "H.J. Res. 57: Disapproving.\nEstimate prepared by: Hester Grippando.\n"
+    trailer = "\n    D. COMMITTEE OVERSIGHT FINDINGS\n\nText.\n"
+    text = RECITAL + "    C. COST ESTIMATE PREPARED BY THE CONGRESSIONAL BUDGET OFFICE\n\n" + LETTERHEAD_LINES
+    (letter,) = read_cbo_estimate(text + close + estimate + trailer).letters
+    assert letter.end_rule == "for_director+next_heading_in_series"
+    assert (text + close + estimate + trailer)[letter.span[1] :].lstrip().startswith("D. COMMITTEE OVERSIGHT")
+    unnumbered = RECITAL + "    COST ESTIMATE PREPARED BY THE CONGRESSIONAL BUDGET OFFICE\n\n" + LETTERHEAD_LINES
+    (bare,) = read_cbo_estimate(unnumbered + close + estimate + trailer).letters
+    assert bare.end_rule == "for_director"
+    assert (unnumbered + close + estimate + trailer)[bare.span[1] :].startswith("\nEnclosure.")
+
+
+def test_a_dateline_bounds_the_bridge_to_the_approval_lines() -> None:
+    """A next letter whose letterhead and close go unrecognized still prints a dateline; the bridge stops there.
+
+    Without the bound the first letter would absorb the second's approval
+    line; with it the first ends at its own.
+    """
+    close = "Sincerely,\nJAMES L. BLUM\n(For June E. O'Neill, Director).\nEnclosure.\n"
+    first = "Estimate approved by: Paul N. Van de Water, Assistant Director for Budget Analysis.\n"
+    second = (
+        "\nCONGRESSIONAL BUDGET 0FFICE\nWashington, DC, June 20, 1997.\nHon. B. CHAIR,\nUnread close.\n"
+        "Estimate approved by: Robert A. Sunshine, Deputy Assistant Director for Budget Analysis.\n"
+    )
+    text = RECITAL + LETTERHEAD_LINES + close + first + second
+    (letter,) = read_cbo_estimate(text).letters
+    assert letter.end_rule == "for_director+estimate_approval"
+    assert text[: letter.span[1]].endswith("for Budget Analysis.") and "June 20" not in text[slice(*letter.span)]
