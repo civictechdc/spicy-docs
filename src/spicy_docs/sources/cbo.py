@@ -748,6 +748,9 @@ _CARD_CAPTION_FIELDS = ("title", "at-a-glance-heading", "at-a-glance-title", "at
 MARKUP_TAGGED = "data-cbo"
 MARKUP_LEGACY = "legacy"
 CARD_UNIT = "millions-usd"
+#: Every card states three windows, by position: the budget year, about 5 years and about 10 years. Their spans
+#: differ between cards, so each window keeps the card's own heading (visual review 2026-10-30; owner Q2, 2026-10-31).
+CARD_WINDOWS = 3
 _MILLIONS = re.compile(r"-?(?:[0-9]{1,3}(?:,[0-9]{3})+|[0-9]+)")
 _DOCUMENT_HREF = re.compile(r"/system/files/(?P<month>[0-9]{4}-[0-9]{2})/(?P<name>[^/?#]+\.pdf)", re.IGNORECASE)
 
@@ -763,8 +766,8 @@ class CboCardAbsent(CboSourceError):
 class CboEstimateCard:
     """One page's "At A Glance" card, every cell the literal CBO printed.
 
-    ``periods`` are the column headings in order (``2026``, ``2026-2031``,
-    ``2026-2036``); ``measures`` maps each :data:`CARD_MEASURES` name to one
+    ``periods`` are the :data:`CARD_WINDOWS` column headings in order, each the
+    literal CBO printed (``2026``, ``2026-2031``, ``2026-2036``); ``measures`` maps each :data:`CARD_MEASURES` name to one
     literal per period, and ``answers`` each :data:`CARD_QUESTIONS` name present
     to its answer. ``documents`` are the cbo.gov PDF paths the page links,
     in page order.
@@ -798,9 +801,12 @@ def archived_publication_id(url: str) -> str | None:
     The one rule that joins an archive index to the feed's ``publication_id``s
     and that the card gate checks a WARC-Target-URI with. A path that is not
     ASCII digits (``/publication/%DB%B5...``, Arabic-Indic digits in
-    CC-MAIN-2026-43) names none.
+    CC-MAIN-2026-43), or a URL ``urlsplit`` cannot parse, names none.
     """
-    parts = urlsplit(url)
+    try:
+        parts = urlsplit(url)
+    except ValueError:
+        return None
     if parts.hostname not in (CBO_HOST, "cbo.gov") or parts.scheme not in ("http", "https"):
         return None
     match = re.fullmatch(r"/publication/([1-9][0-9]{0,8})/?", parts.path)
@@ -812,8 +818,10 @@ def parse_cbo_estimate_card(payload: bytes, *, publication_id: str, archived_url
 
     Refuses (:class:`CboSourceError`) a page with a wall marker, a canonical
     link or archived URL naming another publication, more than one card, an
-    unknown ``data-cbo-field``, a unit other than millions of dollars, or a
-    value cell whose period is not its column's heading.
+    unknown ``data-cbo-field``, a unit other than millions of dollars, a value
+    cell whose period is not its column's heading, other than
+    :data:`CARD_WINDOWS` period headings, or a link ``href`` that is not a
+    parseable URL.
     """
     from bs4 import BeautifulSoup
 
@@ -844,18 +852,19 @@ def parse_cbo_estimate_card(payload: bytes, *, publication_id: str, archived_url
         raise CboSourceError("archived CBO page carries more than one At A Glance card")
     reader = _tagged_card if tagged else _legacy_card
     title, subtitle, periods, measures, answers = reader((tagged or legacy)[0])
-    if not periods or len(set(periods)) != len(periods):
-        raise CboSourceError("At A Glance card states no distinct period headings")
+    if len(periods) != CARD_WINDOWS or len(set(periods)) != CARD_WINDOWS:
+        raise CboSourceError(f"At A Glance card does not state {CARD_WINDOWS} distinct period headings")
     if not measures:
         raise CboSourceError("At A Glance card states no budget measure")
     table = (tagged or legacy)[0]
     footnotes = tuple(_text(row) for row in table.select("tr.subfooter") if _text(row))
+    try:
+        links = [urlsplit(link["href"]) for link in page.find_all("a", href=True)]
+    except ValueError as error:
+        raise CboSourceError(f"archived CBO page carries a link href that is not a URL: {error}") from error
     documents = tuple(
         dict.fromkeys(
-            urlsplit(link["href"]).path
-            for link in page.find_all("a", href=True)
-            if _DOCUMENT_HREF.fullmatch(urlsplit(link["href"]).path)
-            and urlsplit(link["href"]).hostname in (None, CBO_HOST)
+            link.path for link in links if _DOCUMENT_HREF.fullmatch(link.path) and link.hostname in (None, CBO_HOST)
         )
     )
     return CboEstimateCard(

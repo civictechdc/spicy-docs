@@ -46,14 +46,14 @@ def question(field, answer):
     return f'<td data-cbo-field="{field}"><p>q</p></td><td data-cbo-field-value="{answer}"><p>{answer}</p></td>'
 
 
-def page(*, rows=None, extra="", canonical=URL, card=True):
+def page(*, rows=None, extra="", canonical=URL, card=True, periods=PERIODS):
     rows = rows or [
         row("direct_spending_outlays", ["0", "*", "*"]),
         row("revenues", ["0", "1,234", "-5"]),
         row("increase_or_decrease_in_the_deficit", ["0", "*", "*"]),
         row("spending_subject_to_appropriation_outlays", ["0", "*", "not estimated"]),
     ]
-    head = "".join(f'<th data-cbo-cell-type="column-heading"><p>{p}</p></th>' for p in PERIODS)
+    head = "".join(f'<th data-cbo-cell-type="column-heading"><p>{p}</p></th>' for p in periods)
     table = (
         '<table class="aag-table" data-cbo-region="estimate-table"><caption data-cbo-field="title">'
         '<span data-cbo-field="at-a-glance-title">S. 4429, Connected Vehicle Security Act of 2026</span>'
@@ -113,6 +113,8 @@ def test_a_genuine_page_without_a_card_is_absent_not_refused():
         (page(rows=[row("outlays_new", ["0", "0", "0"])]), URL, "unknown field"),
         (page(rows=[row("revenues", ["0", "0", "0"], periods=("2026", "2027", "2026-2036"))]), URL, "period"),
         (page(rows=['<tr><td data-cbo-field="pay_go"><p>q</p></td></tr>']), URL, "no single answer"),
+        (page(rows=[row("revenues", ["0", "0"], periods=PERIODS[:2])], periods=PERIODS[:2]), URL, "3 distinct"),
+        (page(extra='<a href="http://[www.cbo.gov/system/files/2026-09/s4429.pdf">x</a>'), URL, "not a URL"),
     ],
     ids=[
         "challenge",
@@ -123,6 +125,8 @@ def test_a_genuine_page_without_a_card_is_absent_not_refused():
         "unknown-field",
         "period-mismatch",
         "question-without-answer",
+        "two-windows",
+        "unparseable-href",
     ],
 )
 def test_the_gate_refuses_what_is_not_this_publications_card(body, url, message):
@@ -140,6 +144,7 @@ def test_the_gate_refuses_what_is_not_this_publications_card(body, url, message)
         ("https://www.cbo.gov/publication/%DB%B5%DB%B8", None),
         ("https://www.cbo.gov/publication/62720/print", None),
         ("https://example.org/publication/62720", None),
+        ("http://[www.cbo.gov/publication/62720", None),
     ],
 )
 def test_an_archived_url_names_a_publication_by_its_path_digits_only(url, expected):

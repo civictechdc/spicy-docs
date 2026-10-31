@@ -251,7 +251,10 @@ estimate's "At A Glance" figures are readable without any request to cbo.gov
 per crawl) and fetches a capture by one ranged GET of its WARC member, which is
 retained as the original; `parse_cbo_estimate_card` reads the card behind a gate
 (canonical link and archived URL name the publication, a card is present, no
-wall marker in the body). The archived `x-datadome: protected` header appears on
+wall marker in the body). A card yields three positional windows (budget year,
+about 5 and about 10 years), each with the heading CBO printed, since the spans
+differ between cards; a card with another window count, or a link that is not a
+parseable URL, refuses. The archived `x-datadome: protected` header appears on
 genuine pages and is never a marker. On 2026-10-30, at least 946 of the 1,196
 items of the 119th feed (79.1%) had an archived page; see
 [the coverage measurement](../research/cbo-archive-routes-2026-10-30.md) and
