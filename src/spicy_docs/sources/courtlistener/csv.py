@@ -5,7 +5,8 @@ https://github.com/freelawproject/courtlistener/blob/main/scripts/make_bulk_data
 The one-off ``randoms/bankruptcy-dockets-2022-09-19.csv.bz2`` export is not made by that script and
 uses PostgreSQL's CSV defaults instead: ESCAPE '"' (a quote inside a value is doubled, a backslash is
 an ordinary character) and values quoted only where needed. Callers name the ESCAPE they read;
-nothing is sniffed. In both, unquoted empty fields are NULL and quoted empty fields are empty
+nothing is sniffed. ``CourtListenerLocalDump`` reads that export; ``CourtListenerBulkReader``
+addresses the bulk exports by dataset and date, so it reads only their backslash dialect. In both, unquoted empty fields are NULL and quoted empty fields are empty
 strings. Python 3.12's csv.QUOTE_NOTNULL reader does not preserve that distinction.
 """
 

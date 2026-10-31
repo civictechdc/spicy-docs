@@ -138,9 +138,9 @@ def test_the_default_dialect_still_reads_a_backslash_quote_as_a_quote():
 
 DOUBLED = {
     "null-and-empty": (b'1,"",,x\n', [["1", "", None, "x"]]),
-    "doubled-quote": (b'1,"Benjamin ""NM"" Jones, Jr."\n', [["1", 'Benjamin "NM" Jones, Jr.']]),
+    "doubled-quote": (b'1,"Xxxxxxxx ""XX"" Xxxxx, Xx."\n', [["1", 'Xxxxxxxx "XX" Xxxxx, Xx.']]),
     "only-a-quote": (b'1,""""\n', [["1", '"']]),
-    "backslash-unquoted": (b"1,Elouis ]\\\\ Gardner,a\\\n", [["1", "Elouis ]\\\\ Gardner", "a\\"]]),
+    "backslash-unquoted": (b"1,Xxxxxx ]\\\\ Xxxxxxx,a\\\n", [["1", "Xxxxxx ]\\\\ Xxxxxxx", "a\\"]]),
     "backslash-before-closing-quote": (b'1,"a\\",b\n', [["1", "a\\", "b"]]),
     "backslash-before-doubled-quote": (b'1,"a\\""b"\n', [["1", 'a\\"b']]),
     "newline-and-crlf-inside-quotes": (b'1,"a\nb\r\nc"\r\n2,\n', [["1", "a\nb\r\nc"], ["2", None]]),
