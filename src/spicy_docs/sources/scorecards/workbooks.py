@@ -74,25 +74,33 @@ class WorkbookCell:
     kind: str = "n"
     number_format: str | None = None
     is_date: bool = False
-    # Calendar date of a date-formatted serial (time of day dropped). None for serials
-    # before 1900-03-01 in the 1900 system, where Excel's fictitious leap day applies.
+    # Calendar date of a serial whose format shows a day or year (time of day dropped).
+    # None for pure time or duration formats (is_date still holds), for serials outside
+    # Python's calendar, and for serials before 1900-03-01 in the 1900 system, where
+    # Excel's fictitious leap day applies.
     date_value: date | None = None
+
+
+def _format_tokens(code: str | None) -> str:
+    """The format code's own tokens: quoted literals, [..] sections and escapes removed."""
+    return re.sub(r'"[^"]*"|\[[^\]]*\]|\\.', "", code or "")
 
 
 def is_date_format(code: str | None) -> bool:
     """A format code shows a date or time once literals, [..] sections and escapes are removed."""
-    stripped = re.sub(r'"[^"]*"|\[[^\]]*\]|\\.', "", code or "")
+    stripped = _format_tokens(code)
     return "General" not in stripped and re.search(r"[dmyhs]", stripped, re.IGNORECASE) is not None
 
 
 def _serial_date(text: str, date1904: bool) -> date | None:
     try:
         days = int(float(text))
-    except ValueError:
+        if date1904:
+            return date(1904, 1, 1) + timedelta(days=days)
+        return date(1899, 12, 30) + timedelta(days=days) if days >= 61 else None
+    except (ValueError, OverflowError):
+        # Not a number, infinite, or beyond the calendar Python (and Excel, year 9999) can hold.
         return None
-    if date1904:
-        return date(1904, 1, 1) + timedelta(days=days)
-    return date(1899, 12, 30) + timedelta(days=days) if days >= 61 else None
 
 
 def literal_sheets(body: bytes) -> dict[str, dict[str, WorkbookCell]]:
@@ -171,7 +179,10 @@ def literal_sheets(body: bytes) -> dict[str, dict[str, WorkbookCell]]:
                     elif kind not in {"n", "str", "e"}:
                         raise ScorecardSourceError("Workbook introduces an unsupported cell value encoding")
                     # A cell without s uses cellXfs[0]; without styles there is no format.
-                    format_id = style_formats[int(node.get("s", "0"))] if style_formats else None
+                    style = node.get("s", "0")
+                    if style_formats and (not re.fullmatch(r"[0-9]+", style) or int(style) >= len(style_formats)):
+                        raise ScorecardSourceError("Workbook cell style is not an index into its cell formats")
+                    format_id = style_formats[int(style)] if style_formats else None
                     number_format = formats.get(format_id) if format_id is not None else None
                     is_date = (
                         kind == "n"
@@ -186,7 +197,9 @@ def literal_sheets(body: bytes) -> dict[str, dict[str, WorkbookCell]]:
                         kind,
                         number_format,
                         is_date,
-                        _serial_date(text, date1904) if is_date else None,
+                        _serial_date(text, date1904)
+                        if is_date and re.search(r"[dy]", _format_tokens(number_format), re.IGNORECASE)
+                        else None,
                     )
                 result[name] = cells
             return result

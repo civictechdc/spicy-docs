@@ -76,7 +76,8 @@ def test_absent_formula_remains_distinct_from_an_empty_formula_node():
 
 
 def styled_workbook(cells, *, styles=True, date1904=False):
-    """Fixture: one sheet of number cells; cellXfs 0 General, 1 custom currency, 2 built-in 14, 3 custom date."""
+    """Fixture: one sheet of number cells; cellXfs 0 General, 1 custom currency, 2 built-in 14, 3 custom date,
+    4 built-in 46 duration."""
     namespace = "http://schemas.openxmlformats.org/spreadsheetml/2006/main"
     buffer = BytesIO()
     with ZipFile(buffer, "w") as archive:
@@ -86,7 +87,7 @@ def styled_workbook(cells, *, styles=True, date1904=False):
                 f'<styleSheet xmlns="{namespace}"><numFmts count="2">'
                 '<numFmt numFmtId="164" formatCode="&quot;$&quot;#,##0.00"/>'
                 '<numFmt numFmtId="165" formatCode="[$-409]mmmm\\ d\\,\\ yyyy;@"/></numFmts>'
-                '<cellXfs count="4"><xf numFmtId="0"/><xf numFmtId="164"/><xf numFmtId="14"/><xf numFmtId="165"/>'
+                '<cellXfs count="5"><xf numFmtId="0"/><xf numFmtId="164"/><xf numFmtId="14"/><xf numFmtId="165"/><xf numFmtId="46"/>'
                 "</cellXfs></styleSheet>",
             )
         properties = '<workbookPr date1904="1"/>' if date1904 else ""
@@ -139,6 +140,24 @@ def test_workbook_without_styles_has_no_formats_and_does_not_raise():
 def test_style_index_outside_cell_formats_refuses():
     with pytest.raises(ScorecardSourceError):
         literal_sheets(styled_workbook('<c r="A1" s="9"><v>1</v></c>'))
+
+
+@pytest.mark.parametrize("style", ["-1", "x", "5"])
+def test_style_attribute_that_is_not_an_index_refuses(style):
+    # A negative index would otherwise pick the last cell format through Python indexing.
+    with pytest.raises(ScorecardSourceError):
+        literal_sheets(styled_workbook(f'<c r="A1" s="{style}"><v>1</v></c>'))
+
+
+@pytest.mark.parametrize("serial", ["99999999", "1e400", "-99999999"])
+def test_date_serial_outside_the_calendar_keeps_its_value_without_a_date(serial):
+    cell = literal_sheets(styled_workbook(f'<c r="A1" s="2"><v>{serial}</v></c>'))["Data"]["A1"]
+    assert (cell.value, cell.is_date, cell.date_value) == (serial, True, None)
+
+
+def test_duration_format_is_a_time_but_not_a_calendar_date():
+    cell = literal_sheets(styled_workbook('<c r="A1" s="4"><v>100</v></c>'))["Data"]["A1"]
+    assert (cell.value, cell.number_format, cell.is_date, cell.date_value) == ("100", "[h]:mm:ss", True, None)
 
 
 def test_styles_with_declarations_refuse():
