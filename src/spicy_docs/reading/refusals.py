@@ -12,6 +12,10 @@ from __future__ import annotations
 
 from dataclasses import dataclass, field
 from pathlib import Path
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:
+    from spicy_docs.storage.blobs import SourceNativeBlobStore
 
 
 @dataclass(frozen=True)
@@ -31,10 +35,15 @@ def attach_refused_response(error: Exception, response: RefusedResponse) -> None
         error.__dict__["refused_response"] = response
 
 
-def retain_refused_response(error: Exception, *, store: Path, max_bytes: int, credential: str = "") -> dict | None:
+def retain_refused_response(
+    error: Exception, *, store: Path | SourceNativeBlobStore, max_bytes: int, credential: str = ""
+) -> dict | None:
     """Keep bounded source-validation evidence when parsing fails before storage."""
-    from rulespec_artifacts import LocalBlobWriter
+    import hashlib
 
+    from rulespec_artifacts import BlobLimitError, LocalBlobWriter
+
+    from spicy_docs.storage.blobs import SourceNativeBlobStore
     from spicy_docs.transport.credentials import scrub_credential
 
     response = getattr(error, "refused_response", None)
@@ -53,6 +62,16 @@ def retain_refused_response(error: Exception, *, store: Path, max_bytes: int, cr
         if credential and credential.encode() in response.response_bytes:
             result["unavailable_reason"] = "credential echoed in response; bytes not retained"
         else:
-            written = LocalBlobWriter(store).put([response.response_bytes], max_bytes=max_bytes)
-            result.update(sha256=written.digest, bytes=written.byte_size)
+            if isinstance(store, SourceNativeBlobStore):
+                if type(max_bytes) is not int or max_bytes < 0:
+                    raise ValueError("max_bytes must be a non-negative integer")
+                size = len(response.response_bytes)
+                if size > max_bytes:
+                    raise BlobLimitError("refused response exceeds the byte limit")
+                digest = "sha256:" + hashlib.sha256(response.response_bytes).hexdigest()
+                written = store.put_blob(digest, size, [response.response_bytes])
+                result.update(sha256=written.blob_ref, bytes=written.byte_size)
+            else:
+                written = LocalBlobWriter(store).put([response.response_bytes], max_bytes=max_bytes)
+                result.update(sha256=written.digest, bytes=written.byte_size)
     return result

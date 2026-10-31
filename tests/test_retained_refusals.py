@@ -4,9 +4,10 @@ Request keys are credential-scrubbed before writing, empty bodies are still stor
 captured is distinct from one with unavailable bytes."""
 
 import pytest
-from rulespec_artifacts import LocalBlobSource
+from rulespec_artifacts import BlobLimitError, LocalBlobSource
 
 from spicy_docs.reading.refusals import RefusedResponse, attach_refused_response, retain_refused_response
+from spicy_docs.storage.raw_archive import CentralRawArchiveStore
 
 
 @pytest.mark.parametrize("body", [b"", b"<broken>"])
@@ -41,3 +42,28 @@ def test_no_attached_response_is_distinct_from_unavailable_bytes(tmp_path):
     )
     result = retain_refused_response(error, store=tmp_path, max_bytes=100)
     assert result["unavailable_reason"] == "not captured" and "sha256" not in result
+
+
+@pytest.mark.parametrize("body", [b"", b"<broken>"])
+def test_injected_archive_keeps_same_refusal_facts(tmp_path, body):
+    error = ValueError("invalid source")
+    attach_refused_response(
+        error, RefusedResponse("https://example.test?api_key=secret", "source-validation", body, "text/xml")
+    )
+    archive = CentralRawArchiveStore(tmp_path / "raw")
+    actual = retain_refused_response(error, store=archive, max_bytes=100)
+    expected = retain_refused_response(error, store=tmp_path / "legacy", max_bytes=100)
+    assert actual == expected
+    with archive.open(actual["sha256"]) as stream:
+        assert stream.read() == body
+
+
+def test_injected_archive_preserves_bound_and_credential_refusals(tmp_path):
+    archive = CentralRawArchiveStore(tmp_path)
+    error = ValueError("invalid source")
+    attach_refused_response(error, RefusedResponse("safe-request", "source-validation", b"credential", "text/plain"))
+    result = retain_refused_response(error, store=archive, max_bytes=100, credential="credential")
+    assert "sha256" not in result and "credential" in result["unavailable_reason"]
+    with pytest.raises(BlobLimitError):
+        retain_refused_response(error, store=archive, max_bytes=1)
+    assert list(tmp_path.iterdir()) == []
