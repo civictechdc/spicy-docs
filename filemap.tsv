@@ -46,6 +46,7 @@ docs/sources/congress-bulk-bills.md	Read bill text in bulk, one Congress, sessio
 docs/sources/congress-bulk-status.md	Back-fill BILLSTATUS one Congress and one bill type at a time	doc
 docs/sources/congress-votes.md	House Clerk and Senate LIS roll-call votes	doc
 docs/sources/congressional-record-speeches.md	Read speech turns from a Congressional Record granule	doc
+docs/sources/courtlistener-opinion-markdown.md	Read CourtListener opinion bodies as Markdown	doc
 docs/sources/crs-files.md	Capture a CRS report file	doc
 docs/sources/ecfr-authority.md	eCFR authority metadata	doc
 docs/sources/fcc-ecfs-attachments.md	Capture FCC ECFS filing documents, and backfill the filings that declare them	doc
@@ -220,6 +221,7 @@ pyproject.toml	Faithful acquisition from government sources and immutable source
 scripts/README.md	Repository maintenance	doc
 scripts/check_source_domain_drift.py	Offline diagnostic: compare retained table values with pinned publisher documentation.	src
 scripts/generate_filemap.py	Extract per-file descriptions and build filemap.tsv for agent navigation.	src
+scripts/measure_opinion_markdown.py	Measure the opinion Markdown converter on a seeded sample of a retained CourtListener opinions export.	src
 src/spicy_docs/__init__.py		src
 src/spicy_docs/cli/__init__.py	Operator command composition; source modules do not import this package.	src
 src/spicy_docs/cli/arguments.py	Argument syntax for the source-native operator commands.	src
@@ -437,6 +439,7 @@ src/spicy_docs/sources/courtlistener/csv.py	Bounded decoding of CourtListener's 
 src/spicy_docs/sources/courtlistener/http.py	HTTP admission for one CourtListener object and its conditional resumes.	src
 src/spicy_docs/sources/courtlistener/listing.py	Pure parsing of CourtListener's bulk-object listing and filename conventions.	src
 src/spicy_docs/sources/courtlistener/local.py	Decode a retained CourtListener export in record-aligned pieces, parsed by DuckDB in parallel.	src
+src/spicy_docs/sources/courtlistener/opinion_markdown.py	CourtListener opinion bodies as Markdown with inline citation links, one deterministic lxml walk per opinion.	src
 src/spicy_docs/sources/courtlistener/search.py	CourtListener v4 search: RECAP dockets and opinion clusters, page by page with exact evidence.	src
 src/spicy_docs/sources/fcc_ecfs.py	FCC ECFS proceedings and filings: explicit date selections with exact page evidence.	src
 src/spicy_docs/sources/fcc_ecfs_attachments.py	FCC ECFS filing documents: one bounded file per publisher-declared download URL.	src
@@ -960,6 +963,7 @@ tests/test_native_vote_relationships.py	Native positive amendment/treaty blocks 
 tests/test_observation_census.py	Fixture coverage for the ``tools/analysis/observation_census.py`` receipt helper.	test
 tests/test_ocr_qualification.py	The qualification gate detects omissions, reordered text, wrong cells and incomplete reads.	test
 tests/test_ofac.py	Source fidelity, exact selected-list admission and ordinary signed-redirect transport.	test
+tests/test_opinion_markdown.py	CourtListener opinion bodies as Markdown, read back by an independent parser (marko, GFM + footnotes).	test
 tests/test_optional_dependencies.py	Core operations and setup failures with optional imports unavailable.	test
 tests/test_paged_json.py	The shared paged-JSON reader: exact page capture, credential handling, traversal refusals and pooled walks.	test
 tests/test_pdf_family_rollup_tool.py	The PDF-family rollup's rules and the sidecar the report is written from.	test

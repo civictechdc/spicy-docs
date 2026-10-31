@@ -1,0 +1,44 @@
+{
+ "docs": 498,
+ "mb": 12.0,
+ "versions": {
+  "markdownify": "1.2.3",
+  "beautifulsoup4": "4.14.3"
+ },
+ "input": "seeded (20261030) draw of 500 of the first 100,000 records of the 2026-06-30 export with html_with_citations",
+ "command": "uv run --frozen --with markdownify python markdownify_cmp.py head.parquet 500 (script and input in ~/Work/worktrees/wf-opinion-text-work)",
+ "lxml_port": {
+  "mb_s_single_core": 23.69,
+  "deterministic_docs": 498,
+  "docs_citation_multiset_equal": 498,
+  "lost_share": {
+   "blockquotes": 0.0,
+   "citation_anchors": 0.0,
+   "footnote_bodies": 0.004,
+   "footnote_markers": 0.0,
+   "headings": 0.0,
+   "images": 1.0,
+   "italic_chars": 0.0034,
+   "italic_runs": 0.0106,
+   "paragraphs": 0.0,
+   "tables": 0.0032
+  }
+ },
+ "markdownify": {
+  "mb_s_single_core": 6.13,
+  "deterministic_docs": 498,
+  "docs_citation_multiset_equal": 93,
+  "lost_share": {
+   "blockquotes": 0.0,
+   "citation_anchors": 0.8472,
+   "footnote_bodies": 0.8083,
+   "footnote_markers": 0.8116,
+   "headings": 0.3957,
+   "images": 1.0,
+   "italic_chars": 0.4764,
+   "italic_runs": 0.4291,
+   "paragraphs": 0.0,
+   "tables": 0.0128
+  }
+ }
+}

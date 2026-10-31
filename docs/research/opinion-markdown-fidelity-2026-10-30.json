@@ -1,0 +1,184 @@
+{
+  "by_text_source": {
+    "html": 37,
+    "html_with_citations": 281,
+    "none": 7,
+    "plain_text": 175
+  },
+  "citation_pairs": {
+    "docs_anchor_multiset_equal": 318,
+    "html_anchors": 2286,
+    "markdown_it_commonmark": 2275,
+    "markdown_it_missing_vs_html": 11,
+    "marko": 2286,
+    "only_in_html": 0,
+    "only_in_marko": 0
+  },
+  "convert_mb_s_single_core": 29.2,
+  "converter": {
+    "code_digest": "sha256:ee12f49f2bc184e38af185428828fd17bcfdf320414c0546b3053365ae00e5fa",
+    "converter": "spicy_docs.sources.courtlistener.opinion_markdown",
+    "converter_version": "001",
+    "libxml2_version": "2.14.6",
+    "lxml_version": "6.1.3.0"
+  },
+  "determinism": {
+    "digest_of_all": "458a9c5f4c4d3d3b651a19e480b9186e11bf49dcecc905945a21ccefacee9fac",
+    "same_process_identical": 500,
+    "spawned_process_identical": 500
+  },
+  "elements": {
+    "blockquotes": {
+      "extra": 0,
+      "html": 657,
+      "lost": 0,
+      "lost_share": 0.0,
+      "md": 657
+    },
+    "citation_anchors": {
+      "extra": 0,
+      "html": 5509,
+      "lost": 0,
+      "lost_share": 0.0,
+      "md": 5509
+    },
+    "footnote_bodies": {
+      "extra": 3,
+      "html": 449,
+      "lost": 0,
+      "lost_share": 0.0,
+      "md": 452
+    },
+    "footnote_markers": {
+      "extra": 0,
+      "html": 465,
+      "lost": 0,
+      "lost_share": 0.0,
+      "md": 465
+    },
+    "headings": {
+      "extra": 0,
+      "html": 151,
+      "lost": 0,
+      "lost_share": 0.0,
+      "md": 151
+    },
+    "images": {
+      "extra": 0,
+      "html": 2,
+      "lost": 2,
+      "lost_share": 1.0,
+      "md": 0
+    },
+    "italic_chars": {
+      "extra": 0,
+      "html": 94353,
+      "lost": 265,
+      "lost_share": 0.0028,
+      "md": 94088
+    },
+    "italic_runs": {
+      "extra": 21,
+      "html": 5545,
+      "lost": 16,
+      "lost_share": 0.0029,
+      "md": 5550
+    },
+    "paragraphs": {
+      "extra": 12912,
+      "html": 8379,
+      "lost": 0,
+      "lost_share": 0.0,
+      "md": 21291
+    },
+    "tables": {
+      "extra": 0,
+      "html": 202,
+      "lost": 0,
+      "lost_share": 0.0,
+      "md": 202
+    }
+  },
+  "export": "/Users/mikewolfd/Work/corpora/spicyregs/raw/objects/sha256/65/65db4902a4ae42c48ef9958f52600dedca5401c194d3611d0b2672cfc6dd4d9c",
+  "head_population": {
+    "html": 37,
+    "html_with_citations": 99781,
+    "none": 7,
+    "plain_text": 175
+  },
+  "head_records": 100000,
+  "lost_by_text_source": {
+    "html": {
+      "blockquotes": [
+        327,
+        0
+      ],
+      "headings": [
+        44,
+        0
+      ],
+      "italic_chars": [
+        24163,
+        183
+      ],
+      "italic_runs": [
+        1320,
+        3
+      ],
+      "paragraphs": [
+        1729,
+        0
+      ],
+      "tables": [
+        42,
+        0
+      ]
+    },
+    "html_with_citations": {
+      "blockquotes": [
+        330,
+        0
+      ],
+      "citation_anchors": [
+        5509,
+        0
+      ],
+      "footnote_bodies": [
+        449,
+        0
+      ],
+      "footnote_markers": [
+        465,
+        0
+      ],
+      "headings": [
+        107,
+        0
+      ],
+      "images": [
+        2,
+        2
+      ],
+      "italic_chars": [
+        70190,
+        82
+      ],
+      "italic_runs": [
+        4225,
+        13
+      ],
+      "paragraphs": [
+        6650,
+        0
+      ],
+      "tables": [
+        160,
+        0
+      ]
+    }
+  },
+  "max_element_depth": 17,
+  "opinions": 500,
+  "seed": 20261030,
+  "wall_seconds": 69.2
+}
