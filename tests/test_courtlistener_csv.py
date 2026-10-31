@@ -138,9 +138,9 @@ def test_the_default_dialect_still_reads_a_backslash_quote_as_a_quote():
 
 DOUBLED = {
     "null-and-empty": (b'1,"",,x\n', [["1", "", None, "x"]]),
-    "doubled-quote": (b'1,"Xxxxxxxx ""XX"" Xxxxx, Xx."\n', [["1", 'Xxxxxxxx "XX" Xxxxx, Xx.']]),
+    "doubled-quote": (b'1,"Benjamin ""NM"" Trentini, Jr."\n', [["1", 'Benjamin "NM" Trentini, Jr.']]),
     "only-a-quote": (b'1,""""\n', [["1", '"']]),
-    "backslash-unquoted": (b"1,Xxxxxx ]\\\\ Xxxxxxx,a\\\n", [["1", "Xxxxxx ]\\\\ Xxxxxxx", "a\\"]]),
+    "backslash-unquoted": (b"1,Elouis ]\\\\ Gardner,a\\\n", [["1", "Elouis ]\\\\ Gardner", "a\\"]]),
     "backslash-before-closing-quote": (b'1,"a\\",b\n', [["1", "a\\", "b"]]),
     "backslash-before-doubled-quote": (b'1,"a\\""b"\n', [["1", 'a\\"b']]),
     "newline-and-crlf-inside-quotes": (b'1,"a\nb\r\nc"\r\n2,\n', [["1", "a\nb\r\nc"], ["2", None]]),
@@ -181,16 +181,15 @@ def test_unknown_escapes_are_refused(escape):
 #: Real lines of objects/sha256/cb/cbea8540ac7cfc668788a92faf1cf9a62e22e3dbeb0ba830fd16ed6fa518ff43
 #: (randoms/bankruptcy-dockets-2022-09-19.csv.bz2), by physical line: the header, 2 and 4 (NULL against
 #: ""), 8998 28192 28927 34455 49754 52569 59616 70680 70898 103073 (doubled quotes, HTML inside a value)
-#: and all 19 lines with a backslash, 115043 to 32348434. Where case_name_short, case_name or
-#: case_name_full names an individual, its letters are same-case X/x placeholders; every quote,
-#: backslash, comma, digit and length is as published. The raw visual review record names each line.
+#: and all 19 lines with a backslash, 115043 to 32348434, each byte-identical to the export. The raw
+#: visual review record names each line.
 BANKRUPTCY_LINES = Path(__file__).parent / "fixtures" / "courtlistener" / "bankruptcy-dockets-2022-09-19-lines.csv"
 #: id, case_name_short, case_name, date_terminated, assigned_to_id, referred_to_str, referred_to_id
 BANKRUPTCY_ANSWERS = [
-    ("28431070", "", "Xxxxx Xxxx XxXxxxx xxx Xxxx Xxxxx XxXxxxx", "2003-03-07", "8925", "", None),
-    ("26575090", "", "Xxxxxxx Xxxxxxxxx xxx Xxxxx Xxxxxxxxx", "2001-07-24", None, "", None),
-    ("27947140", "", 'Xxxxxxxx "XX" Xxxxxxxx, Xx.', "2015-07-15", None, "", None),
-    ("26619976", 'Xxxxxx "Xxxxxx&xx Xxxxx', 'Xxxxxx "Xxxxxx&xx Xxxxx', "2004-12-22", None, "", None),
+    ("28431070", "", "Byron Todd McGuire and Lisa Elena McGuire", "2003-03-07", "8925", "", None),
+    ("26575090", "", "Jeffrey Stevenson and Tammy Stevenson", "2001-07-24", None, "", None),
+    ("27947140", "", 'Benjamin "NM" Trentini, Jr.', "2015-07-15", None, "", None),
+    ("26619976", 'Freida "Arlene&qu Smith', 'Freida "Arlene&qu Smith', "2004-12-22", None, "", None),
     (
         "59981746",
         "",
@@ -204,32 +203,32 @@ BANKRUPTCY_ANSWERS = [
     ("26640590", "", 'Netrail, Inc. v. Inktomi, Inc. ("Inktomi")', "2003-02-18", "10071", "", None),
     ("27978639", "", 'Health Delivery Systems, Inc. and "O" Company', "1995-03-22", None, "", None),
     ("26646211", 'Executive "Sweet" Inc.', 'Executive "Sweet" Inc.', "1996-10-07", "8990", "", None),
-    ("26652593", "", 'Xxxxxx "X" Xxxxxxx xxx Xxxxxxx Xxxxx Xxxxxxx', "1998-02-27", None, "", None),
+    ("26652593", "", 'George "T" Jimison and Margret Maria Jimison', "1998-02-27", None, "", None),
     (
         "6960685",
         "",
-        'Xxxxx Xxxxx Xxxxxxxx xxx Xxxxxxx Xxxxxx Xxxxxxxx <x>XXXX XXXXXX. XXXXXX XXX <xxxx xxxxx="xxx">5:17XX-80596</xxxx>. XXXX XXXXXXXXXXX XXXXX XXXXXXXX XX XXXXXXXXXX XXXXXXXX.</x>',
+        'Derek Edwin Stephens and Kristen Mathis Stephens <b>CASE CLOSED. PLEASE SEE <font color="red">5:17BK-80596</font>. CASE TRANSFERRED INTRA DISTRICT TO SHREVEPORT DIVISION.</b>',
         "2019-11-13",
         "8820",
         "",
         None,
     ),
-    ("30258548", 'Xxxxxx "Xxx" Xxxx', 'Xxxxxx "Xxx" Xxxx', "1998-02-24", None, "", None),
+    ("30258548", 'Curtis "Ray" Fagg', 'Curtis "Ray" Fagg', "1998-02-24", None, "", None),
     ("26680892", "", "Carematrix Corporation v. Herman\\Turner Group, LLC", "2004-06-10", None, "", None),
-    ("36544161", "Xxxxxxxxxx", "Xxxxxxxxxx x. XXXXXXXXXX XXXXXXXX\\XXXXX XXXXXXX", "2014-11-10", "8966", "", None),
-    ("42623512", "Xxxxxx ]\\\\ Xxxxxxx", "Xxxxxx ]\\\\ Xxxxxxx", "2015-07-01", "8861", "", None),
-    ("43581386", "Xxxxxxx", "Xxxxxxx x. Xxxxxxxx\\Xxxxxxxx, Xxx.", "2017-11-07", "8905", "", None),
-    ("43810461", "\\ Xxxxxxxxx Xxxxxx", "\\ Xxxxxxxxx Xxxxxx", "2017-08-21", "8864", "", None),
-    ("45244669", "Xxxxxx x\\x\\x Xxxxxxx", "Xxxxxx x\\x\\x Xxxxxxx", "2014-04-16", "9881", "", None),
-    ("49526008", "Xxxx", "Xxxx x. XXX\\Xxxxxxxxxx", "2006-02-17", "10200", "", None),
-    ("55046985", "Xxxxxxx Xxxxxx\\ Xxxxxx", "Xxxxxxx Xxxxxx\\ Xxxxxx", "2005-01-04", "8742", "", None),
-    ("55830542", "Xxx\\x Xxxxxxx", "Xxx\\x Xxxxxxx", "2004-12-08", "8793", "", None),
-    ("55947365", "Xxxxxxx Xxxxxx\\ Xxxxxx", "Xxxxxxx Xxxxxx\\ Xxxxxx", "2006-04-14", "8747", "", None),
-    ("57351305", "", "Xxxxxxx Xxxx-Xxxxxxx xxx \\ X. Xxxx-Xxxxxxx", "2015-02-17", "8883", "", None),
-    ("6359027", "Xxxxxxx", "Xxxxxxx x. Xxxx Xxxx Xxxxxxxxxxx \\ Xxxxxx Xxxxxxxxxx Xxx", "2016-10-11", "8966", "", None),
+    ("36544161", "Perperidis", "Perperidis v. NATIONSTAR MORTGAGE\\FIRST HORIZON", "2014-11-10", "8966", "", None),
+    ("42623512", "Elouis ]\\\\ Gardner", "Elouis ]\\\\ Gardner", "2015-07-01", "8861", "", None),
+    ("43581386", "Kravitz", "Kravitz v. Surfline\\Wavetrak, Inc.", "2017-11-07", "8905", "", None),
+    ("43810461", "\\ Josephine Washer", "\\ Josephine Washer", "2017-08-21", "8864", "", None),
+    ("45244669", "Emilia n\\m\\n Holcomb", "Emilia n\\m\\n Holcomb", "2014-04-16", "9881", "", None),
+    ("49526008", "King", "King v. USA\\Docufinish", "2006-02-17", "10200", "", None),
+    ("55046985", "William Arthur\\ Cawley", "William Arthur\\ Cawley", "2005-01-04", "8742", "", None),
+    ("55830542", "Joy\\e Johnson", "Joy\\e Johnson", "2004-12-08", "8793", "", None),
+    ("55947365", "Melinda Ivette\\ Torres", "Melinda Ivette\\ Torres", "2006-04-14", "8747", "", None),
+    ("57351305", "", "Rousvel Jean-Charles and \\ J. Jean-Charles", "2015-02-17", "8883", "", None),
+    ("6359027", "Coffman", "Coffman v. Real Time Resolutions \\ Aurora Commerical Cor", "2016-10-11", "8966", "", None),
     ("17184572", "", "Briarcliff Utilities, Inc.\\Lake Kiowa Utilities, Inc.", None, None, "", None),
-    ("39533776", "Xxxx", "Xxxx x. Xxxxxx\\X.X. Xxx Xxxxxxxxxx", "2005-08-16", "9925", "", None),
-    ("7150565", "", "Xxxxxx X Xxxxxxxxx\\Xxxxxxxxxxxx Xxxxx Xxxxxx", "2019-05-02", "8938", "", None),
+    ("39533776", "Lain", "Lain v. Leeboy\\B.R. Lee Industries", "2005-08-16", "9925", "", None),
+    ("7150565", "", "Andrew J Ostrowski\\Pennsylvania Civil Rights", "2019-05-02", "8938", "", None),
     (
         "29141999",
         "",
@@ -240,8 +239,8 @@ BANKRUPTCY_ANSWERS = [
         None,
     ),
     ("57788087", "Urban Properties\\Orlando, Inc.", "Urban Properties\\Orlando, Inc.", "2011-04-26", "8742", "", None),
-    ("23966168", "", "Xxxx X. X. Xxxx Xxxxx Xxxxxxxxx XxXxxxxx\\", "1990-05-03", None, "", None),
-    ("28384475", "Xxxxx", "Xxxxx x. X\\X Xxxxxx Xxxxxxx", "2004-06-24", None, "", None),
+    ("23966168", "", "Anna M. N. Anna Maria Nicholson McNamara\\", "1990-05-03", None, "", None),
+    ("28384475", "Oakes", "Oakes v. C\\O Thomas Barnett", "2004-06-24", None, "", None),
 ]
 
 
