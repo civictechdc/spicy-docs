@@ -15,8 +15,9 @@ acquisition = ["boto3", "httpx", "loguru", "tqdm"]
 # Captured comment Parquet parsing/full replay and flat-table publication.
 public-table = ["polars", "pyarrow"]
 # A full pass over a retained CourtListener export: bzip2 decompressed on every core
-# (bulk.py), and record-aligned pieces parsed by DuckDB in parallel into Arrow (local.py).
-courtlistener-local = ["duckdb>=1.5.5,<2", "indexed-bzip2>=1.7,<2", "pyarrow"]
+# (bulk.py), record-aligned pieces parsed by DuckDB in parallel into Arrow (local.py), and
+# opinion renderings converted to Markdown by an lxml walk (opinion_markdown.py).
+courtlistener-local = ["duckdb>=1.5.5,<2", "indexed-bzip2>=1.7,<2", "lxml>=6,<7", "pyarrow"]
 # Retained publisher HTML whose source fields lack a structured representation.
 html = ["beautifulsoup4==4.14.3"]
 # Retained community YAML metadata, with literal dates and bounded parsing.

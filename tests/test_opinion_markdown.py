@@ -1,0 +1,164 @@
+"""CourtListener opinion bodies as Markdown, read back by an independent parser (marko, GFM + footnotes).
+
+The fixtures are whole opinions cut from the head of the retained 2026-06-30 export; their README names each one's
+record, source column and the construct it carries. Expected constructs come from the source HTML, not from this
+converter's output.
+"""
+
+from __future__ import annotations
+
+import hashlib
+import json
+import subprocess
+import sys
+from pathlib import Path
+
+import lxml.html
+import marko
+import pytest
+
+from spicy_docs.sources.courtlistener import opinion_markdown as om
+
+FIXTURES = Path(__file__).parent / "fixtures" / "courtlistener_opinions"
+ROWS = {path.stem: json.loads(path.read_text()) for path in sorted(FIXTURES.glob("*.json"))}
+_MARKO = marko.Markdown(extensions=["footnote", "gfm"])
+
+
+def _walk(el):
+    yield el
+    children = getattr(el, "children", None)
+    if isinstance(children, list):
+        for child in children:
+            yield from _walk(child)
+
+
+def _plain(el) -> str:
+    children = getattr(el, "children", "")
+    if isinstance(children, str):
+        return children
+    name = type(el).__name__
+    if name == "LineBreak":
+        return " "
+    return "" if name == "FootnoteRef" else "".join(_plain(child) for child in children)
+
+
+def _read_back(md: str) -> tuple[set[str], list[tuple[str, str]]]:
+    """The element kinds marko finds, and its ``opinion:``/``cite:`` links as (destination, text) in order."""
+    kinds, links = set(), []
+    for el in _walk(_MARKO.parse(md)):
+        kinds.add(type(el).__name__)
+        if type(el).__name__ == "Link" and el.dest.startswith(("opinion:", "cite:")):
+            links.append((el.dest, " ".join(_plain(el).split())))
+    return kinds, links
+
+
+def _source_kinds(html: str) -> set[str]:
+    """The marko element kinds the source HTML calls for, by tag."""
+    root = lxml.html.document_fromstring(html.encode())
+    tags = {el.tag for el in root.iter() if isinstance(el.tag, str) and el.text_content().strip()}
+    wanted = {
+        "Heading": {"h1", "h2", "h3", "h4", "h5", "h6"} & tags,
+        "Quote": {"blockquote"} & tags,
+        "Table": {"table"} & tags,
+        "Emphasis": {"em", "i"} & tags,
+        "StrongEmphasis": {"strong", "b"} & tags,
+        "FootnoteDef": {"footnote", "footnotemark"} & tags or ({"a"} & tags and 'href="#fn' in html),
+    }
+    return {kind for kind, present in wanted.items() if present}
+
+
+@pytest.mark.parametrize("name", sorted(ROWS))
+def test_every_source_construct_survives_a_marko_read_back(name: str) -> None:
+    row = ROWS[name]
+    text = om.select_source(row)
+    kinds, links = _read_back(text.markdown)
+    if text.text_source in ("html_with_citations", "html"):
+        assert _source_kinds(row[text.text_source]) <= kinds
+    assert [cite for _, cite in links] == [cite for _, cite, _ in text.cites]
+    for (dest, _), (_, _, target) in zip(links, text.cites, strict=True):
+        assert dest == f"opinion:{target}" if target is not None else dest.startswith("cite:")
+    assert [text.markdown[offset - 1] for offset, _, _ in text.cites] == ["["] * len(text.cites)
+
+
+def test_the_fixtures_cover_each_construct_and_source() -> None:
+    """A fixture swap that drops a construct fails here rather than shrinking the test above."""
+    seen: set[str] = set()
+    sources = set()
+    for row in ROWS.values():
+        text = om.select_source(row)
+        sources.add(text.text_source)
+        seen |= _read_back(text.markdown)[0]
+    assert sources == {"html_with_citations", "html", "plain_text", "none"}
+    assert {"Heading", "Quote", "Table", "Emphasis", "StrongEmphasis", "FootnoteDef", "FootnoteRef", "Link"} <= seen
+
+
+def test_citation_spans_become_opinion_links_and_unresolved_ones_cite_links() -> None:
+    md, cites = om.to_markdown(
+        '<p>See <span class="citation" data-id="123"><a href="/opinion/123/x/">1 U.S. 1</a></span> and '
+        '<span class="citation no-link"><a href="/c/U.S./2/3/">2 U.S. 3</a></span>.</p>'
+    )
+    assert md == "See [1 U.S. 1](opinion:123) and [2 U.S. 3](cite:U.S./2/3).\n"
+    assert cites == ((5, "1 U.S. 1", 123), (33, "2 U.S. 3", None))
+
+
+def test_every_source_backtick_is_an_entity_and_line_markers_are_escaped() -> None:
+    row = ROWS["backtick-6509750"]
+    source = lxml.html.document_fromstring(row["html_with_citations"].encode()).text_content()
+    md = om.select_source(row).markdown
+    assert "`" not in md
+    assert md.count("&#96;") == source.count("`") > 0
+    md, _ = om.to_markdown("<p>1. not a list</p><p># not a heading</p><p>- not an item</p>")
+    assert md == "1\\. not a list\n\n\\# not a heading\n\n\\- not an item\n"
+    assert _read_back(md)[0] >= {"Paragraph"} and not _read_back(md)[0] & {"List", "Heading"}
+
+
+def test_the_rendering_is_chosen_in_order_and_no_text_is_none() -> None:
+    both = {"html_with_citations": "<p>a</p>", "html": "<p>b</p>", "plain_text": "c"}
+    assert om.select_source(both) == om.OpinionText("a\n", "html_with_citations", ())
+    assert om.select_source({**both, "html_with_citations": " \n"}).text_source == "html"
+    assert om.select_source({"html": None, "plain_text": "x *y* <z>\n\n2. w"}) == om.OpinionText(
+        "x \\*y\\* \\<z>\n\n2\\. w\n", "plain_text", ()
+    )
+    assert om.select_source(ROWS["no_text-11209756"]) == om.OpinionText("", om.NO_TEXT, ())
+
+
+def test_an_unconvertible_rendering_refuses_rather_than_returning_empty_text() -> None:
+    with pytest.raises(om.OpinionMarkdownError, match="unparseable"):
+        om.to_markdown("<!-- only a comment -->")
+    deep = "<div>" * 5000 + "x" + "</div>" * 5000
+    with pytest.raises(om.OpinionMarkdownError, match="nests deeper"):
+        om.to_markdown(deep)
+
+
+def _digests() -> list[str]:
+    return [hashlib.sha256(om.select_source(row).markdown.encode()).hexdigest() for row in ROWS.values()]
+
+
+def test_conversion_is_byte_identical_in_process_and_in_a_fresh_process() -> None:
+    first, second = _digests(), _digests()
+    script = (
+        "import json, hashlib, sys; from pathlib import Path\n"
+        "from spicy_docs.sources.courtlistener.opinion_markdown import select_source\n"
+        "rows = [json.loads(p.read_text()) for p in sorted(Path(sys.argv[1]).glob('*.json'))]\n"
+        "print(json.dumps([hashlib.sha256(select_source(r).markdown.encode()).hexdigest() for r in rows]))\n"
+    )
+    spawned = subprocess.run(
+        [sys.executable, "-c", script, str(FIXTURES)],
+        check=True,
+        capture_output=True,
+        text=True,
+        env={"PYTHONHASHSEED": "12345"},
+    )
+    assert first == second == json.loads(spawned.stdout)
+
+
+def test_the_version_is_pinned_to_the_code_it_names() -> None:
+    """A change to the converter fails here. If what an opinion converts to can change, move
+    ``OPINION_MARKDOWN_VERSION``; if it cannot, re-pin the digest. Either way the commit says which."""
+    identity = om.converter_identity()
+    assert (identity["converter_version"], identity["code_digest"]) == ("001", PINNED_DIGEST)
+    assert identity["lxml_version"].startswith("6.")
+
+
+# Pinned 2026-10-30 with version "001", the first release of the converter.
+PINNED_DIGEST = "sha256:ee12f49f2bc184e38af185428828fd17bcfdf320414c0546b3053365ae00e5fa"

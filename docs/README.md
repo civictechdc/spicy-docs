@@ -49,6 +49,7 @@
 - [U.S. Code section bodies](sources/uscode-section-bodies.md): read section text, source credits and notes from retained annual and release-point editions.
 - [OLRC classification tables](sources/uscode-classification.md): the per-Congress table of which Code sections each new public law touched, proving the Congress and session its own caption states.
 - [Supreme Court](sources/supreme-court.md): slip-opinion term index and official opinion PDFs.
+- [CourtListener opinion Markdown](sources/courtlistener-opinion-markdown.md): opinion bodies from a retained bulk export as GFM + footnote Markdown with `opinion:` citation links, fallback order and fidelity measured.
 - [CRS report files](sources/crs-files.md): report PDFs by the publisher's stated URL, beside the CRS listing.
 - [GAO report files](sources/gao-files.md): keyless report PDFs and online-report index behind product pages.
 - [regulations.gov API](sources/regulations-gov-api.md): keyed document list and detail, attachment relationships, attachment PDFs.

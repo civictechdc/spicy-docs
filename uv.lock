@@ -2089,6 +2089,7 @@ bill-diff = [
 courtlistener-local = [
     { name = "duckdb" },
     { name = "indexed-bzip2" },
+    { name = "lxml" },
     { name = "pyarrow" },
 ]
 html = [
@@ -2154,6 +2155,7 @@ requires-dist = [
     { name = "indexed-bzip2", marker = "extra == 'courtlistener-local'", specifier = ">=1.7,<2" },
     { name = "jsonschema", specifier = ">=4.23" },
     { name = "loguru", marker = "extra == 'acquisition'" },
+    { name = "lxml", marker = "extra == 'courtlistener-local'", specifier = ">=6,<7" },
     { name = "lxml", marker = "extra == 'reconstruct'", specifier = ">=6,<7" },
     { name = "mlx-vlm", marker = "platform_machine == 'arm64' and sys_platform == 'darwin' and extra == 'pdf-mlx'", specifier = "==0.7.0" },
     { name = "ocrmac", marker = "sys_platform == 'darwin' and extra == 'pdf-apple'", specifier = ">=1.0.1,<2" },
