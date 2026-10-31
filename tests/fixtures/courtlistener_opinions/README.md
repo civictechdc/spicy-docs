@@ -31,6 +31,7 @@ by id on ties).
 | `line_ordinal-7882499.json` | 47339 | html_with_citations | paragraph starting `N.` |
 | `line_hash-4471174.json` | 12135 | html_with_citations | `#` in text, footnotes, blockquote |
 | `no_text-11209756.json` | 70273 | none | no rendering at all |
+| `pre_layout-4110679.json` | 40840 | html_with_citations | `plain_text` origin (`<pre>` body): indentation, page feed, citation links |
 
 The 2026-10-30 measurement's excerpt ids (3315310, 7505908) are not in the first
 100,000 records, so the head records above stand in for them.

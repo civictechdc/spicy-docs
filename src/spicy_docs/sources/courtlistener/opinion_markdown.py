@@ -9,7 +9,9 @@ dialect; ``docs/sources/courtlistener-opinion-markdown.md`` states it.
 A ``<span class="citation" data-id="N">`` becomes ``[text](opinion:N)``; one without a numeric ``data-id`` becomes
 ``[text](cite:<path>)`` with the ``/c/`` lookup path its link carries, else bare ``cite:``. Every source backtick is
 written as ``&#96;`` because marko opens a code span at an escaped backtick (CommonMark forbids that), and a line start
-that CommonMark would read as a block marker is escaped. Images and scripts are dropped.
+that CommonMark would read as a block marker is escaped. Images and scripts are dropped. Preformatted text keeps its
+lines and indentation (:func:`_paragraph`); emphasis a reader could not close where it stands loses its delimiters
+rather than printing them (``_Converter._flanks``).
 
 :func:`select_source` applies the publisher's renderings in a fixed order: ``html_with_citations``, else ``html``,
 else ``plain_text`` (escaped as text, not parsed as HTML), else nothing. The full 2026-06-30 export has 17,885 rows
@@ -30,6 +32,7 @@ process's recursion limit. Nested blockquotes re-prefix their inner text once pe
 from __future__ import annotations
 
 import re
+import unicodedata
 from collections import defaultdict, deque
 from typing import NamedTuple
 from urllib.parse import quote
@@ -48,7 +51,8 @@ _PARSER = lxml.html.HTMLParser(encoding="utf-8", remove_comments=True, remove_pi
 _SENTINEL = "\x00"  # marks each citation link's "[" until offsets are taken; libxml2 never returns NUL
 _WS = re.compile(r"\s+")
 _SPACES = re.compile(r"[ \t]{2,}")
-_BLANK = re.compile("\n[ \t\u00a0]*\n\\s*")  # a no-break space on a line leaves it blank
+_BLANK = re.compile("\n(?:[ \t\u00a0]*\n)+")  # a no-break space on a line leaves it blank; the next
+# line's indentation stays with it
 _ESC = re.compile(r"([\\*_\[\]<~])")
 _ENTITY = re.compile(r"&(?=#?\w+;)")
 _ORDINAL = re.compile(r"\d{1,9}(?=[.)])")
@@ -144,6 +148,43 @@ def esc_line(line: str) -> str:
         return "\\" + line
     m = _ORDINAL.match(line)
     return line[: m.end()] + "\\" + line[m.end() :] if m else line
+
+
+#: A laid-out line's first space or tab as a character reference, so CommonMark keeps the indentation it would strip.
+_INDENT = {" ": "&#32;", "\t": "&#9;"}
+#: Line-start controls a reader would not keep as indentation (a form feed marks a page in ``<pre>`` renderings).
+_PAGE_CONTROLS = dict.fromkeys(map(ord, "\x0b\x0c\x1c\x1d\x1e\x1f\x85\u2028\u2029"))
+
+
+def _layout_line(line: str) -> str:
+    """One line of preformatted text, indentation kept (see :func:`_paragraph`)."""
+    text = line.lstrip()
+    indent = line[: len(line) - len(text)].translate(_PAGE_CONTROLS)
+    if not indent:
+        return esc_line(text)
+    return _INDENT.get(indent[0], indent[0]) + indent[1:] + text
+
+
+def _paragraph(text: str, layout: bool) -> str:
+    """One paragraph's escaped lines as Markdown; empty when no line holds text.
+
+    Flowing text (``layout`` false) collapses runs of spaces and joins its lines with soft breaks. Preformatted text
+    (a ``<pre>`` rendering, or ``plain_text``) keeps its line structure: each line ends in a hard break (``\\``) and
+    keeps its leading whitespace, the first space written as ``&#32;`` so a CommonMark reader neither strips the
+    indentation nor reads four spaces as a code block (a fenced block would turn the citation links into text).
+    """
+    if layout:
+        lines = [_layout_line(line) for line in (raw.rstrip() for raw in text.split("\n")) if line.strip()]
+        return "\\\n".join(lines)
+    lines = [esc_line(line) for line in (_SPACES.sub(" ", raw.strip()) for raw in text.split("\n")) if line]
+    return "\n".join(lines)
+
+
+def _delimiter_class(char: str) -> str:
+    """CommonMark's flanking class of one character: ``space`` (or a line edge), ``punct`` or ``other``."""
+    if not char or char.isspace() or unicodedata.category(char) == "Zs":
+        return "space"
+    return "punct" if unicodedata.category(char)[0] in "PS" else "other"
 
 
 def _prefixed(text: str, first: str, rest: str) -> str:
@@ -253,16 +294,7 @@ class _Converter:
             return
         s, pre = "".join(self.buf), self.buf_pre
         self.buf, self.buf_pre = [], False
-        for para in _BLANK.split(s):
-            lines = []
-            for line in para.split("\n"):
-                line = line.strip()
-                if not pre:
-                    line = _SPACES.sub(" ", line)
-                if line:
-                    lines.append(esc_line(line))
-            if lines:
-                self.blocks.append("\n".join(lines))
+        self.blocks.extend(block for block in (_paragraph(para, pre) for para in _BLANK.split(s)) if block)
 
     def capture(self, el) -> str:
         saved, self.buf = self.buf, []
@@ -298,7 +330,7 @@ class _Converter:
             return self.citation(el)
         if tag == "a":
             return self.anchor(el)
-        delim = _DELIM.get(tag) or (_STYLE.get(el.get("typestyle") or "") if tag == "emphasis" else None)
+        delim = _delimiter(el)
         if delim:
             return self.emphasis(el, delim)
         if tag == "br":
@@ -391,6 +423,10 @@ class _Converter:
             self.buf.append(inner)
             return
         lead, trail = inner[: len(inner) - len(inner.lstrip())], inner[len(inner.rstrip()) :]
+        if not self._flanks(core, lead, trail, el):
+            self.buf.append(inner)  # delimiters a reader would print as literal asterisks: keep the text, drop them
+            self.last_emph = None
+            return
         last = self.last_emph
         if not lead and last and last[0] is self.buf and last[1:] == (len(self.buf), delim):
             self.buf[-1] = self.buf[-1][: -len(delim)]  # <em>a</em><em>b</em>: one run
@@ -398,6 +434,66 @@ class _Converter:
         else:
             self.buf.append(f"{lead}{delim}{core}{delim}{trail}")
         self.last_emph = (self.buf, len(self.buf), delim) if not trail else None
+
+    def _flanks(self, core: str, lead: str, trail: str, el) -> bool:
+        """Whether ``*`` delimiters around ``core`` open and close in CommonMark, which requires a delimiter between a
+        punctuation character and a letter or digit to sit on the punctuation's outer side: ``*A.*2d`` stays literal
+        text. The character before is the last one written; the one after comes from the source."""
+        before = "" if lead else next((part[-1] for part in reversed(self.buf) if part), "")
+        after = "" if trail else self._next_char(el)
+        opens = _delimiter_class(core[0]) != "punct" or _delimiter_class(before) != "other"
+        closes = _delimiter_class(core[-1]) != "punct" or _delimiter_class(after) != "other"
+        return opens and closes
+
+    def _opener(self, el) -> str | None:
+        """The syntax ``el`` opens with when it writes any: ``[`` for a link or footnote mark, ``*`` for emphasis."""
+        if el in self.marker or (el.tag == "span" and _CITE.match(el.get("class") or "")):
+            return "["
+        if el.tag == "a" and (el.get("href") or "").startswith(("http://", "https://")):
+            return "["
+        return "*" if _delimiter(el) else None
+
+    def _first_char(self, el) -> str:
+        """The first character ``el`` writes, its opening syntax included; empty when it writes nothing."""
+        if el.tag in _SKIP or el in self.label:
+            return ""
+        if (opener := self._opener(el)) is not None:
+            text = next((t for t in el.itertext() if t), "")
+            return text[0] if text[:1].isspace() else opener if text or opener == "[" else ""
+        if el.text:
+            return el.text[0]
+        for child in el:
+            if isinstance(child.tag, str) and (first := self._first_char(child)):
+                return first
+            if child.tail:
+                return child.tail[0]
+        return ""
+
+    def _next_char(self, el) -> str:
+        """The first character written after ``el``'s closing delimiter: the source text that follows within the
+        block, or the syntax a following link or emphasis opens with or an enclosing one closes with. Empty at a
+        block edge. A run of elements without text is walked past, so a long one costs its length."""
+        while el is not None:
+            if el.tail:
+                return el.tail[0]
+            sibling = el.getnext()
+            if sibling is not None and sibling.tag == el.tag and _delimiter(sibling) == _delimiter(el):
+                return ""  # an adjacent run of the same emphasis merges with this one; the merged run is checked
+            while sibling is not None:
+                if isinstance(sibling.tag, str):
+                    if sibling.tag in BLOCKS:
+                        return ""
+                    if first := self._first_char(sibling):
+                        return first
+                if sibling.tail:
+                    return sibling.tail[0]
+                sibling = sibling.getnext()
+            el = el.getparent()
+            if el is None or el.tag in BLOCKS:
+                return ""
+            if (opener := self._opener(el)) is not None:
+                return "]" if opener == "[" else opener
+        return ""
 
     def heading(self, el, level: int) -> None:
         self.flush()
@@ -479,6 +575,12 @@ class _Converter:
         return "".join(parts), tuple((o, c, t) for o, (c, t) in zip(offsets, self.cites, strict=True))
 
 
+def _delimiter(el) -> str | None:
+    """The emphasis delimiter ``el`` writes, if it is an emphasis element."""
+    tag = el.tag
+    return _DELIM.get(tag) or (_STYLE.get(el.get("typestyle") or "") if tag == "emphasis" else None)
+
+
 def to_markdown(doc: str | None) -> tuple[str, tuple[Cite, ...]]:
     """One HTML/XML rendering as Markdown and its citation links; empty for an empty or blank rendering."""
     if not doc or not doc.strip():
@@ -490,14 +592,12 @@ def to_markdown(doc: str | None) -> tuple[str, tuple[Cite, ...]]:
 
 
 def plain_text_markdown(text: str | None) -> str:
-    """``plain_text`` as Markdown paragraphs: blank lines separate them, every line escaped as text."""
+    """``plain_text`` as Markdown paragraphs laid out as a ``<pre>`` rendering is: blank lines separate them, every
+    line escaped as text, its line breaks and indentation kept."""
     if not text or not text.strip():
         return ""
-    paragraphs = []
-    for para in _BLANK.split(text.replace("\r\n", "\n").replace("\r", "\n")):
-        lines = [esc_line(esc(line)) for line in (_SPACES.sub(" ", raw.strip()) for raw in para.split("\n")) if line]
-        if lines:
-            paragraphs.append("\n".join(lines))
+    text = esc(text.replace("\r\n", "\n").replace("\r", "\n"))
+    paragraphs = [block for block in (_paragraph(para, True) for para in _BLANK.split(text)) if block]
     return "\n\n".join(paragraphs) + ("\n" if paragraphs else "")
 
 

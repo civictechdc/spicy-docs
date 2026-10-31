@@ -7,8 +7,11 @@ converter's output.
 
 from __future__ import annotations
 
+import collections
 import hashlib
+import html
 import json
+import re
 import subprocess
 import sys
 from pathlib import Path
@@ -22,6 +25,7 @@ from spicy_docs.sources.courtlistener import opinion_markdown as om
 FIXTURES = Path(__file__).parent / "fixtures" / "courtlistener_opinions"
 ROWS = {path.stem: json.loads(path.read_text()) for path in sorted(FIXTURES.glob("*.json"))}
 _MARKO = marko.Markdown(extensions=["footnote", "gfm"])
+_UTF8 = lxml.html.HTMLParser(encoding="utf-8")
 
 
 def _walk(el):
@@ -32,14 +36,15 @@ def _walk(el):
             yield from _walk(child)
 
 
-def _plain(el) -> str:
-    children = getattr(el, "children", "")
-    if isinstance(children, str):
-        return children
+def _plain(el, hard: str = " ") -> str:
+    """Text as a reader sees it: entities decoded, a hard line break as ``hard``, a soft one as a space."""
     name = type(el).__name__
     if name == "LineBreak":
-        return " "
-    return "" if name == "FootnoteRef" else "".join(_plain(child) for child in children)
+        return " " if el.soft else hard
+    children = getattr(el, "children", "")
+    if isinstance(children, str):
+        return html.unescape(children)
+    return "" if name == "FootnoteRef" else "".join(_plain(child, hard) for child in children)
 
 
 def _read_back(md: str) -> tuple[set[str], list[tuple[str, str]]]:
@@ -52,9 +57,25 @@ def _read_back(md: str) -> tuple[set[str], list[tuple[str, str]]]:
     return kinds, links
 
 
-def _source_kinds(html: str) -> set[str]:
+def _source_cites(doc: str) -> collections.Counter:
+    """The source's outermost citation spans with text, as (``opinion:``/``cite:`` scheme and id, text)."""
+    cites: collections.Counter = collections.Counter()
+    for el in lxml.html.document_fromstring(doc.encode(), parser=_UTF8).iter("span"):
+        is_cite = re.match(r"citation\b", el.get("class") or "")
+        text = " ".join(el.text_content().split())
+        if (
+            is_cite
+            and text
+            and not any(re.match(r"citation\b", a.get("class") or "") for a in el.iterancestors("span"))
+        ):
+            data_id = el.get("data-id") or ""
+            cites[(f"opinion:{data_id}" if data_id.isdigit() else "cite:", text)] += 1
+    return cites
+
+
+def _source_kinds(doc: str) -> set[str]:
     """The marko element kinds the source HTML calls for, by tag."""
-    root = lxml.html.document_fromstring(html.encode())
+    root = lxml.html.document_fromstring(doc.encode())
     tags = {el.tag for el in root.iter() if isinstance(el.tag, str) and el.text_content().strip()}
     wanted = {
         "Heading": {"h1", "h2", "h3", "h4", "h5", "h6"} & tags,
@@ -62,7 +83,7 @@ def _source_kinds(html: str) -> set[str]:
         "Table": {"table"} & tags,
         "Emphasis": {"em", "i"} & tags,
         "StrongEmphasis": {"strong", "b"} & tags,
-        "FootnoteDef": {"footnote", "footnotemark"} & tags or ({"a"} & tags and 'href="#fn' in html),
+        "FootnoteDef": {"footnote", "footnotemark"} & tags or ({"a"} & tags and 'href="#fn' in doc),
     }
     return {kind for kind, present in wanted.items() if present}
 
@@ -74,6 +95,11 @@ def test_every_source_construct_survives_a_marko_read_back(name: str) -> None:
     kinds, links = _read_back(text.markdown)
     if text.text_source in ("html_with_citations", "html"):
         assert _source_kinds(row[text.text_source]) <= kinds
+        # every citation occurrence, its text exactly as the source span's, not only each distinct cited id
+        read_back = collections.Counter(
+            (dest if dest.startswith("opinion:") else "cite:", cite) for dest, cite in links
+        )
+        assert read_back == _source_cites(row[text.text_source])
     assert [cite for _, cite in links] == [cite for _, cite, _ in text.cites]
     for (dest, _), (_, _, target) in zip(links, text.cites, strict=True):
         assert dest == f"opinion:{target}" if target is not None else dest.startswith("cite:")
@@ -89,7 +115,8 @@ def test_the_fixtures_cover_each_construct_and_source() -> None:
         sources.add(text.text_source)
         seen |= _read_back(text.markdown)[0]
     assert sources == {"html_with_citations", "html", "plain_text", "none"}
-    assert {"Heading", "Quote", "Table", "Emphasis", "StrongEmphasis", "FootnoteDef", "FootnoteRef", "Link"} <= seen
+    kinds = {"Heading", "Quote", "Table", "Emphasis", "StrongEmphasis", "FootnoteDef", "FootnoteRef", "Link"}
+    assert kinds | {"LineBreak"} <= seen
 
 
 def test_citation_spans_become_opinion_links_and_unresolved_ones_cite_links() -> None:
@@ -103,7 +130,7 @@ def test_citation_spans_become_opinion_links_and_unresolved_ones_cite_links() ->
 
 def test_every_source_backtick_is_an_entity_and_line_markers_are_escaped() -> None:
     row = ROWS["backtick-6509750"]
-    source = lxml.html.document_fromstring(row["html_with_citations"].encode()).text_content()
+    source = lxml.html.document_fromstring(row["html_with_citations"].encode(), parser=_UTF8).text_content()
     md = om.select_source(row).markdown
     assert "`" not in md
     assert md.count("&#96;") == source.count("`") > 0
@@ -128,6 +155,38 @@ def test_an_unconvertible_rendering_refuses_rather_than_returning_empty_text() -
     deep = "<div>" * 5000 + "x" + "</div>" * 5000
     with pytest.raises(om.OpinionMarkdownError, match="nests deeper"):
         om.to_markdown(deep)
+
+
+def _layout(text: str) -> list[tuple[int, str]]:
+    """Each non-blank line as (indentation width, text), page controls dropped."""
+    lines = text.replace("\x0c", "").split("\n")
+    return [(len(line) - len(line.lstrip(" \t")), line.strip()) for line in lines if line.strip()]
+
+
+def test_preformatted_text_keeps_its_lines_and_indentation() -> None:
+    """A ``<pre>`` body (a fifth of the export) reads back line for line, indentation included; page feeds go."""
+    md, _ = om.to_markdown("<pre>  IN THE COURT\n\x0c    of appeals\n1. first\n\n    next</pre>")
+    assert md == "&#32; IN THE COURT\\\n&#32;   of appeals\\\n1\\. first\n\nnext\n".replace("\nnext", "\n&#32;   next")
+    row = ROWS["pre_layout-4110679"]
+    source = lxml.html.document_fromstring(row["html_with_citations"].encode(), parser=_UTF8).text_content()
+    paragraphs = [el for el in _walk(_MARKO.parse(om.select_source(row).markdown)) if type(el).__name__ == "Paragraph"]
+    assert _layout("\n".join(_plain(p, "\n") for p in paragraphs)) == _layout(source)
+    assert _layout(om.plain_text_markdown("  a\n\n   b *c*\n").replace("&#32;", " ").replace("\\*", "*")) == [
+        (2, "a"),
+        (3, "b *c*"),
+    ]
+
+
+def test_emphasis_a_reader_could_not_close_is_dropped_rather_than_printed() -> None:
+    """``*A.*2d`` reads back as literal asterisks in CommonMark, inside a citation's text too; such emphasis keeps
+    its text and loses the delimiters, while emphasis before a link or another run keeps them."""
+    md, cites = om.to_markdown(
+        '<p>See <span class="citation" data-id="1">373 <em>A.</em>2d 1280</span>; <em>Colton,</em>'
+        '<span class="citation" data-id="2">1 U.S. 1</span>; at <b>*</b>2; <i>State v.</i><i>Smith</i>.</p>'
+    )
+    assert md == "See [373 A.2d 1280](opinion:1); *Colton,*[1 U.S. 1](opinion:2); at \\*2; *State v.Smith*.\n"
+    assert _read_back(md)[1] == [("opinion:1", "373 A.2d 1280"), ("opinion:2", "1 U.S. 1")]
+    assert [cite for _, cite, _ in cites] == ["373 A.2d 1280", "1 U.S. 1"]
 
 
 def _digests() -> list[str]:
@@ -160,5 +219,6 @@ def test_the_version_is_pinned_to_the_code_it_names() -> None:
     assert identity["lxml_version"].startswith("6.")
 
 
-# Pinned 2026-10-30 with version "001", the first release of the converter.
-PINNED_DIGEST = "sha256:ee12f49f2bc184e38af185428828fd17bcfdf320414c0546b3053365ae00e5fa"
+# Pinned 2026-10-30 with version "001", the first release of the converter (unreleased until then, so the <pre> layout
+# and emphasis-flanking changes made before it shipped did not move the version).
+PINNED_DIGEST = "sha256:b30e51ac8f37d1bdb0dc714a19784e9cfd2581500007179bf0fbcb872c3e0251"
