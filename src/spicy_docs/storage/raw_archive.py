@@ -41,8 +41,16 @@ _RECEIPT_LIMIT = 16 * 1024 * 1024
 
 
 def default_raw_archive_root() -> Path:
-    """Use the explicit archive setting or the shared local corpus location."""
-    return Path(os.environ.get("SPICYGOV_RAW_ROOT", Path.home() / "Work/corpora/spicyregs/raw")).expanduser()
+    """Use the explicit archive setting or the shared local corpus location.
+
+    Under pytest the shared location is refused unless ``SPICYGOV_RAW_ROOT``
+    names a root: before spicy-regs b8c55fc2 a test wrote synthetic receipts
+    into the real archive through this default (ss-m5bh).
+    """
+    explicit = os.environ.get("SPICYGOV_RAW_ROOT")
+    if explicit is None and "PYTEST_CURRENT_TEST" in os.environ:
+        raise RuntimeError("tests must set SPICYGOV_RAW_ROOT or pass a root; the shared raw archive is refused")
+    return Path(explicit or Path.home() / "Work/corpora/spicyregs/raw").expanduser()
 
 
 def _hex(value: str) -> str:

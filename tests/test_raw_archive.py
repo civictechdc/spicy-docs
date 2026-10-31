@@ -280,6 +280,17 @@ def test_read_only_open_and_environment_selection(tmp_path, monkeypatch):
     assert list(tmp_path.iterdir()) == []
 
 
+def test_tests_cannot_fall_back_to_the_shared_archive(monkeypatch):
+    """Under pytest (PYTEST_CURRENT_TEST is set) an unset SPICYGOV_RAW_ROOT refuses rather than naming the shared root."""
+    monkeypatch.delenv("SPICYGOV_RAW_ROOT", raising=False)
+    with pytest.raises(RuntimeError, match="SPICYGOV_RAW_ROOT"):
+        default_raw_archive_root()
+    with pytest.raises(RuntimeError, match="SPICYGOV_RAW_ROOT"):
+        CentralRawArchiveStore(create=False)
+    monkeypatch.delenv("PYTEST_CURRENT_TEST")
+    assert default_raw_archive_root() == Path.home() / "Work/corpora/spicyregs/raw"
+
+
 def test_corrupt_receipt_is_refused(tmp_path):
     store = CentralRawArchiveStore(tmp_path)
     put(store, b"x")

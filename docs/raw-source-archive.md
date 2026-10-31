@@ -3,7 +3,9 @@
 Use `spicy_docs.storage.raw_archive.CentralRawArchiveStore` wherever an
 acquisition needs the `SourceNativeBlobStore` interface. Select the root
 explicitly or set `SPICYGOV_RAW_ROOT`; the default is
-`~/Work/corpora/spicyregs/raw`.
+`~/Work/corpora/spicyregs/raw`. Under pytest the default is refused: a test
+must pass a root or set `SPICYGOV_RAW_ROOT`, so no test writes synthetic
+receipts into the shared archive.
 
 The archive contains original bytes and acquisition receipts. Keep parsed
 tables, run artifacts, indexes and application catalogs in their own output
