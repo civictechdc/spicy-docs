@@ -45,8 +45,9 @@ is not a second route.
 **The archive route** (ticket ss-7ovu): public web archives captured the
 publication pages and PDFs the wall refuses us. ``sources/web_archive.py``
 finds and fetches those captures from Common Crawl (never cbo.gov), and
-:func:`parse_cbo_estimate_card` reads a page's "At A Glance" card from the
-publisher's own ``data-cbo-*`` attributes, behind a gate: the page's canonical
+:func:`parse_cbo_estimate_card` reads a page's "At A Glance" card -- from the
+publisher's own ``data-cbo-*`` attributes where the page carries them, else from
+the older untagged table by CBO's own row labels -- behind a gate: the page's canonical
 link and the archived URL both name the publication, the card is present, and
 the body carries no wall marker (``walled_fetch.detect_wall``). The archived
 ``x-datadome: protected`` header is never a marker: CBO sends it with genuine
@@ -67,7 +68,7 @@ from contextlib import AbstractContextManager
 from dataclasses import dataclass
 from datetime import UTC, datetime
 from email.utils import parsedate_to_datetime
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Any
 from urllib.parse import urlsplit
 
 from spicy_docs.reading.pdf_bytes import check_pdf_bytes
@@ -734,7 +735,10 @@ CARD_QUESTIONS = (
     "mandate_effect_intergovernmental",
     "mandate_effect_private_sector",
 )
-_CARD_CAPTION_FIELDS = ("title", "at-a-glance-title", "at-a-glance-subtitle")
+#: Caption parts: a heading (``At a Glance``, on pages captured from July 2026), title and subtitle.
+_CARD_CAPTION_FIELDS = ("title", "at-a-glance-heading", "at-a-glance-title", "at-a-glance-subtitle")
+MARKUP_TAGGED = "data-cbo"
+MARKUP_LEGACY = "legacy"
 CARD_UNIT = "millions-usd"
 _MILLIONS = re.compile(r"-?(?:[0-9]{1,3}(?:,[0-9]{3})+|[0-9]+)")
 _DOCUMENT_HREF = re.compile(r"/system/files/(?P<month>[0-9]{4}-[0-9]{2})/(?P<name>[^/?#]+\.pdf)", re.IGNORECASE)
@@ -766,6 +770,8 @@ class CboEstimateCard:
     answers: Mapping[str, str]
     footnotes: tuple[str, ...]
     documents: tuple[str, ...]
+    #: Which of CBO's two card markups the values were read from (:data:`MARKUP_TAGGED` or :data:`MARKUP_LEGACY`).
+    markup: str = MARKUP_TAGGED
 
 
 def card_millions(literal: str | None) -> int | None:
@@ -816,12 +822,52 @@ def parse_cbo_estimate_card(payload: bytes, *, publication_id: str, archived_url
     canonical = page.find("link", rel="canonical")
     if canonical is None or canonical.get("href") != CBO_PUBLICATION_URL_PREFIX + publication_id:
         raise CboSourceError("archived CBO page's canonical link does not name the requested publication")
-    tables = page.find_all("table", attrs={"data-cbo-region": "estimate-table"})
-    if not tables:
+    tagged = page.find_all("table", attrs={"data-cbo-region": "estimate-table"})
+    # The Drupal field that holds the card is the one carrier every markup shares; ``cbo-data-region`` on its
+    # article is missing from some 2025 captures (publication 61780).
+    legacy = [
+        table
+        for field in page.find_all(class_="field--name-field-estimate-table")
+        for table in field.find_all("table", class_="at-a-glance")
+    ]
+    if not tagged and not legacy:
         raise CboCardAbsent(f"CBO publication {publication_id} carries no At A Glance card")
-    if len(tables) > 1:
+    if len(tagged) + len(legacy) > 1:
         raise CboSourceError("archived CBO page carries more than one At A Glance card")
-    table = tables[0]
+    reader = _tagged_card if tagged else _legacy_card
+    title, subtitle, periods, measures, answers = reader((tagged or legacy)[0])
+    if not periods or len(set(periods)) != len(periods):
+        raise CboSourceError("At A Glance card states no distinct period headings")
+    if not measures:
+        raise CboSourceError("At A Glance card states no budget measure")
+    table = (tagged or legacy)[0]
+    footnotes = tuple(_text(row) for row in table.select("tr.subfooter") if _text(row))
+    documents = tuple(
+        dict.fromkeys(
+            urlsplit(link["href"]).path
+            for link in page.find_all("a", href=True)
+            if _DOCUMENT_HREF.fullmatch(urlsplit(link["href"]).path)
+            and urlsplit(link["href"]).hostname in (None, CBO_HOST)
+        )
+    )
+    return CboEstimateCard(
+        publication_id=publication_id,
+        title=title,
+        subtitle=subtitle,
+        periods=periods,
+        measures=measures,
+        answers=answers,
+        footnotes=footnotes,
+        documents=documents,
+        markup=MARKUP_TAGGED if tagged else MARKUP_LEGACY,
+    )
+
+
+type _CardFields = tuple[str, str | None, tuple[str, ...], dict[str, tuple[str, ...]], dict[str, str]]
+
+
+def _tagged_card(table: Any) -> _CardFields:
+    """The card CBO marks with ``data-cbo-*`` attributes (pages captured from mid-2026 on): read by attribute only."""
     title = table.find(attrs={"data-cbo-field": "at-a-glance-title"})
     subtitle = table.find(attrs={"data-cbo-field": "at-a-glance-subtitle"})
     if title is None:
@@ -830,8 +876,6 @@ def parse_cbo_estimate_card(payload: bytes, *, publication_id: str, archived_url
     periods = tuple(
         _text(cell) for cell in (head.find_all(attrs={"data-cbo-cell-type": "column-heading"}) if head else ())
     )
-    if not periods or len(set(periods)) != len(periods):
-        raise CboSourceError("At A Glance card states no distinct period headings")
     measures: dict[str, tuple[str, ...]] = {}
     answers: dict[str, str] = {}
     for node in table.find_all(attrs={"data-cbo-field": True}):
@@ -854,27 +898,84 @@ def parse_cbo_estimate_card(payload: bytes, *, publication_id: str, archived_url
             answers[field] = answer["data-cbo-field-value"].strip()
         else:
             raise CboSourceError(f"At A Glance card carries an unknown field {field}")
-    if not measures:
-        raise CboSourceError("At A Glance card states no budget measure")
-    footnotes = tuple(_text(row) for row in table.select("tr.subfooter") if _text(row))
-    documents = tuple(
-        dict.fromkeys(
-            urlsplit(link["href"]).path
-            for link in page.find_all("a", href=True)
-            if _DOCUMENT_HREF.fullmatch(urlsplit(link["href"]).path)
-            and urlsplit(link["href"]).hostname in (None, CBO_HOST)
-        )
-    )
-    return CboEstimateCard(
-        publication_id=publication_id,
-        title=_text(title),
-        subtitle=_text(subtitle) if subtitle is not None else None,
-        periods=periods,
-        measures=measures,
-        answers=answers,
-        footnotes=footnotes,
-        documents=documents,
-    )
+    return _text(title), _text(subtitle) if subtitle is not None else None, periods, measures, answers
+
+
+#: The untagged card's own row labels, exactly as CBO prints them, to the tagged card's field names.
+_LEGACY_MEASURES = {
+    "Direct Spending (Outlays)": "direct_spending_outlays",
+    "Revenues": "revenues",
+    "Increase or Decrease (-) in the Deficit": "increase_or_decrease_in_the_deficit",
+    "Spending Subject to Appropriation (Outlays)": "spending_subject_to_appropriation_outlays",
+}
+_LEGACY_UNIT_LABEL = "By Fiscal Year, Millions of Dollars"
+_LEGACY_QUESTIONS = (
+    (re.compile(r"Statutory pay-as-you-go procedures apply\?"), "pay_go"),
+    (
+        re.compile(
+            r"Increases net direct spending in any of the four consecutive 10-year periods beginning in [0-9]{4}\?"
+        ),
+        "increase_net_spending",
+    ),
+    (
+        re.compile(
+            r"Increases on-budget deficits in any of the four consecutive 10-year periods beginning in [0-9]{4}\?"
+        ),
+        "increase_budget_deficits",
+    ),
+    (re.compile(r"Contains intergovernmental mandate\?"), "mandate_effect_intergovernmental"),
+    (re.compile(r"Contains private-sector mandate\?"), "mandate_effect_private_sector"),
+)
+
+
+def _legacy_card(table: Any) -> _CardFields:
+    """The untagged card (``table.at-a-glance``): rows read by CBO's own labels, cells by the period row above them.
+
+    Measured 2026-10-30 on 20 pages of the 119th sampled by month: 18 carried
+    this markup, the 2026 captures of newer estimates the tagged one. A label
+    this map does not know refuses, as an unknown ``data-cbo-field`` does.
+    """
+    head = table.find("thead")
+    title = head.find("h4") if head is not None else None
+    if title is None:
+        raise CboSourceError("At A Glance card states no title")
+    lines = [_text(p) for p in head.find_all("p") if _text(p)]
+    periods: tuple[str, ...] = ()
+    measures: dict[str, tuple[str, ...]] = {}
+    answers: dict[str, str] = {}
+    for row in table.find("tbody").find_all("tr", recursive=False):
+        classes = row.get("class") or []
+        cells = [_text(cell) for cell in row.find_all("td", recursive=False)]
+        if "subfooter" in classes or "footer" in classes:
+            # The footnote, read by the caller, and the prose summary some cards print under it (publication 62049).
+            continue
+        if "main-row" in classes:
+            label, values = cells[0], tuple(cells[1:])
+            if not periods:
+                if label != _LEGACY_UNIT_LABEL:
+                    raise CboSourceError(f"At A Glance card is not stated in {CARD_UNIT}")
+                periods = values
+            elif label in _LEGACY_MEASURES and len(values) == len(periods):
+                if _LEGACY_MEASURES[label] in measures:
+                    raise CboSourceError(f"At A Glance card repeats {label}")
+                measures[_LEGACY_MEASURES[label]] = values
+            else:
+                raise CboSourceError("At A Glance card carries an unknown row")
+        elif "questions" in classes:
+            position = 0
+            while position < len(cells):
+                text = cells[position]
+                field = next((name for pattern, name in _LEGACY_QUESTIONS if pattern.fullmatch(text)), None)
+                if field is not None and position + 1 < len(cells) and field not in answers:
+                    answers[field] = cells[position + 1]
+                    position += 2
+                elif text == "Mandate Effects":
+                    position += 1
+                else:
+                    raise CboSourceError("At A Glance card carries an unknown question")
+        else:
+            raise CboSourceError("At A Glance card carries an unknown row")
+    return _text(title), lines[0] if lines else None, periods, measures, answers
 
 
 def bill_month_document_paths(item: CboEstimateItem, congress: int) -> tuple[str, ...]:

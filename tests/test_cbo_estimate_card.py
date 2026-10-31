@@ -1,8 +1,10 @@
 """The "At A Glance" card of an archived CBO publication page, read behind its gate.
 
-The card markup here copies the structure CBO serves (publication 62720,
-CC-MAIN-2026-43): the publisher's own ``data-cbo-field``, ``data-cbo-period``
-and ``data-cbo-unit`` attributes, which the parser reads instead of layout.
+The synthetic card copies the structure CBO serves on tagged pages
+(publication 62720, CC-MAIN-2026-43): the publisher's own ``data-cbo-*``
+attributes. The retained captures under ``fixtures/cbo/archive`` cover both
+markups CBO has served the card in; the older untagged one is read by CBO's
+own row labels.
 """
 
 from pathlib import Path
@@ -10,6 +12,8 @@ from pathlib import Path
 import pytest
 
 from spicy_docs.sources.cbo import (
+    MARKUP_LEGACY,
+    MARKUP_TAGGED,
     MATCH_BILL_MONTH,
     MATCH_PAGE_PDF,
     CboCardAbsent,
@@ -143,3 +147,75 @@ def test_the_pages_own_pdf_link_wins_and_bill_month_is_a_flagged_single_match_fa
     assert select_estimate_pdf((), ITEM, 119, {"/system/files/2026-09/hr1.pdf"}) is None
     two_linked = ("/system/files/2026-09/s4429.pdf", "/system/files/2026-09/hr1.pdf")
     assert select_estimate_pdf(two_linked, ITEM, 119, archived) is None
+
+
+# --- the retained Common Crawl captures (tests/fixtures/cbo/archive/README.md) ----------------------------------------
+
+ARCHIVE = Path(__file__).parent / "fixtures" / "cbo" / "archive"
+
+
+def archived(publication_id):
+    from spicy_docs.sources.web_archive import read_warc_response
+
+    record = read_warc_response((ARCHIVE / f"cc-publication-{publication_id}.warc.gz").read_bytes())
+    return record, parse_cbo_estimate_card(
+        record.payload, publication_id=publication_id, archived_url=record.target_uri
+    )
+
+
+def test_a_genuine_page_carrying_the_x_datadome_header_passes_the_gate_and_has_no_card():
+    from spicy_docs.sources.web_archive import read_warc_response
+
+    record = read_warc_response((ARCHIVE / "cc-publication-62589.warc.gz").read_bytes())
+    assert ("x-datadome", "protected") in record.publisher_headers
+    with pytest.raises(CboCardAbsent):
+        parse_cbo_estimate_card(record.payload, publication_id="62589", archived_url=record.target_uri)
+
+
+@pytest.mark.parametrize(
+    ("publication_id", "markup", "periods", "outlays", "answers"),
+    [
+        (
+            "62720",
+            MARKUP_TAGGED,
+            ("2026", "2026-2031", "2026-2036"),
+            ("0", "*", "*"),
+            {"pay_go": "Yes", "mandate_effect_private_sector": "Yes, Cannot Determine Costs"},
+        ),
+        (
+            "62545",
+            MARKUP_TAGGED,
+            ("2026", "2026-2031", "2026-2036"),
+            ("0", "7", "8"),
+            {"pay_go": "No", "mandate_effect_intergovernmental": "Excluded from UMRA"},
+        ),
+        (
+            "61780",
+            MARKUP_LEGACY,
+            ("2025", "2025-2030", "2025-2035"),
+            ("0", "0", "0"),
+            {"pay_go": "No", "mandate_effect_private_sector": "Yes, Cannot Determine Costs"},
+        ),
+        (
+            "62049",
+            MARKUP_LEGACY,
+            ("2026", "2026-2030", "2026-2035"),
+            ("-30", "-190", "-445"),
+            {"pay_go": "Yes", "mandate_effect_intergovernmental": "Yes, Under Threshold"},
+        ),
+    ],
+)
+def test_both_card_markups_read_to_the_same_fields(publication_id, markup, periods, outlays, answers):
+    _, card = archived(publication_id)
+    assert (card.markup, card.periods, card.measures["direct_spending_outlays"]) == (markup, periods, outlays)
+    assert set(card.measures) == {
+        "direct_spending_outlays",
+        "revenues",
+        "increase_or_decrease_in_the_deficit",
+        "spending_subject_to_appropriation_outlays",
+    }
+    assert answers.items() <= card.answers.items() and len(card.answers) == 5
+    # The footnote explains "*"; a card with no such cell (62545) prints none.
+    stars = any("*" in value for values in card.measures.values() for value in values)
+    assert bool(card.footnotes) == stars and all(note.startswith("* = between") for note in card.footnotes)
+    assert card.documents and all(path.endswith(".pdf") for path in card.documents)
