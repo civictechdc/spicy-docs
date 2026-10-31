@@ -1,0 +1,1650 @@
+{
+ "derivation": "extraction.body_text.rendition_text(rendition='htm'); fullTextSha256 is the live row's body_version_id",
+ "generation": "sha256:670476640e83938e5ab16f602d587a34269ae0b265aab387f9b39c25e4655bc0",
+ "parts": {
+  "CRPT-106srpt231": {
+   "estimateHeading": "congressional budget office cost estimate",
+   "excerpt": "[omitted: characters 0-58960 of the full extracted text]\n\n\n               congressional budget office cost estimate\n\n\n[omitted: characters 59018-92227 of the full extracted text]\n",
+   "fullTextChars": 92227,
+   "fullTextSha256": "b1db59dc9d10f083d73f21ac35b1aaff1a7cd52c4714969c3fa9d9b5540f21a1",
+   "keptRanges": [
+    [
+     58960,
+     59018
+    ]
+   ],
+   "letters": 0,
+   "reportStatesEstimate": false
+  },
+  "CRPT-106srpt233": {
+   "estimateHeading": "congressional budget office cost estimate",
+   "excerpt": "[omitted: characters 0-5645 of the full extracted text]\n\n\n               congressional budget office cost estimate\n\n\n[omitted: characters 5703-16819 of the full extracted text]\n",
+   "fullTextChars": 16819,
+   "fullTextSha256": "cad55e2033345f9dd6779d2c81884ae19100e80fea7b84d10fffafcdc492e921",
+   "keptRanges": [
+    [
+     5645,
+     5703
+    ]
+   ],
+   "letters": 0,
+   "reportStatesEstimate": false
+  },
+  "CRPT-106srpt234": {
+   "estimateHeading": "Congressional Budget Office Cost Estimate",
+   "excerpt": "[omitted: characters 0-9075 of the full extracted text]\n\n\n               Congressional Budget Office Cost Estimate\n\n\n[omitted: characters 9133-16465 of the full extracted text]\n",
+   "fullTextChars": 16465,
+   "fullTextSha256": "67cb088d7b820be19e1163046f3cf3e523e9584412973fc1edbfbb56a2347b7b",
+   "keptRanges": [
+    [
+     9075,
+     9133
+    ]
+   ],
+   "letters": 0,
+   "reportStatesEstimate": false
+  },
+  "CRPT-106srpt235": {
+   "estimateHeading": "congressional budget office cost estimate",
+   "excerpt": "[omitted: characters 0-8056 of the full extracted text]\n\n\n               congressional budget office cost estimate\n\n\n[omitted: characters 8114-26937 of the full extracted text]\n",
+   "fullTextChars": 26937,
+   "fullTextSha256": "8b531497a1e630a2c3c16d4c9df0e54b3cd1467229b20349a87c98a358242424",
+   "keptRanges": [
+    [
+     8056,
+     8114
+    ]
+   ],
+   "letters": 0,
+   "reportStatesEstimate": false
+  },
+  "CRPT-106srpt237": {
+   "estimateHeading": "congressional budget office cost estimate",
+   "excerpt": "[omitted: characters 0-12358 of the full extracted text]\n\n\n               congressional budget office cost estimate\n\n\n[omitted: characters 12416-38101 of the full extracted text]\n",
+   "fullTextChars": 38101,
+   "fullTextSha256": "7ad4e870e36efea3e80e0f30d377cb3f43b0fc15f9f50b13517e199f6c5cdede",
+   "keptRanges": [
+    [
+     12358,
+     12416
+    ]
+   ],
+   "letters": 0,
+   "reportStatesEstimate": false
+  },
+  "CRPT-106srpt242": {
+   "estimateHeading": "congressional budget office cost estimate",
+   "excerpt": "[omitted: characters 0-3871 of the full extracted text]\n\n\n               congressional budget office cost estimate\n\n\n[omitted: characters 3929-9821 of the full extracted text]\n",
+   "fullTextChars": 9821,
+   "fullTextSha256": "3856c550bf5dd9944e42fe138142eae2737e00802465d4aebbb742f4a46c6644",
+   "keptRanges": [
+    [
+     3871,
+     3929
+    ]
+   ],
+   "letters": 0,
+   "reportStatesEstimate": false
+  },
+  "CRPT-106srpt249": {
+   "estimateHeading": "congressional budget office cost estimate",
+   "excerpt": "[omitted: characters 0-19961 of the full extracted text]\n\n\n               congressional budget office cost estimate\n\n\n[omitted: characters 20019-45799 of the full extracted text]\n",
+   "fullTextChars": 45799,
+   "fullTextSha256": "d8d51ea2bdd94e3055b248b907916cd59dd44cab59aef8673b84e282e5b3b3c4",
+   "keptRanges": [
+    [
+     19961,
+     20019
+    ]
+   ],
+   "letters": 0,
+   "reportStatesEstimate": false
+  },
+  "CRPT-106srpt278": {
+   "estimateHeading": "Estimated Costs",
+   "excerpt": "[omitted: characters 0-23674 of the full extracted text]\n\n\n                            Estimated Costs\n\n\n[omitted: characters 23719-58382 of the full extracted text]\n",
+   "fullTextChars": 58382,
+   "fullTextSha256": "19954956e56a53d9109b8f0a35fd9e6879a102765cbd7385f13e2c1435f3bb01",
+   "keptRanges": [
+    [
+     23674,
+     23719
+    ]
+   ],
+   "letters": 0,
+   "reportStatesEstimate": false
+  },
+  "CRPT-106srpt281": {
+   "estimateHeading": "estimated costs",
+   "excerpt": "[omitted: characters 0-5103 of the full extracted text]\n\n\n                            estimated costs\n\n\n[omitted: characters 5148-9681 of the full extracted text]\n",
+   "fullTextChars": 9681,
+   "fullTextSha256": "d23879334ffa685a420bbc4dd3647b9c6066535b5ca7f9fdd7760e519d7cff0d",
+   "keptRanges": [
+    [
+     5103,
+     5148
+    ]
+   ],
+   "letters": 0,
+   "reportStatesEstimate": false
+  },
+  "CRPT-106srpt282": {
+   "estimateHeading": "estimated costs",
+   "excerpt": "[omitted: characters 0-4862 of the full extracted text]\n\n\n                            estimated costs\n\n\n[omitted: characters 4907-9430 of the full extracted text]\n",
+   "fullTextChars": 9430,
+   "fullTextSha256": "addcfb3254e05711e3dac0534e5c2a095102f06c33361e0a26b4cfae80eb65d5",
+   "keptRanges": [
+    [
+     4862,
+     4907
+    ]
+   ],
+   "letters": 0,
+   "reportStatesEstimate": false
+  },
+  "CRPT-106srpt283": {
+   "estimateHeading": "Estimated Costs",
+   "excerpt": "[omitted: characters 0-5035 of the full extracted text]\n\n\n                            Estimated Costs\n\n\n[omitted: characters 5080-9616 of the full extracted text]\n",
+   "fullTextChars": 9616,
+   "fullTextSha256": "e292438e338c276c96f0bf0474d7b40eb2c22b5b1ec0ba5adaf8895f5874fc87",
+   "keptRanges": [
+    [
+     5035,
+     5080
+    ]
+   ],
+   "letters": 0,
+   "reportStatesEstimate": false
+  },
+  "CRPT-106srpt284": {
+   "estimateHeading": "Estimated Costs",
+   "excerpt": "[omitted: characters 0-4897 of the full extracted text]\n\n\n                            Estimated Costs\n\n\n[omitted: characters 4942-9485 of the full extracted text]\n",
+   "fullTextChars": 9485,
+   "fullTextSha256": "25ccb4c57f9e68b2d331a032483f492953f735ba5626716cc3bb75f5c9d15536",
+   "keptRanges": [
+    [
+     4897,
+     4942
+    ]
+   ],
+   "letters": 0,
+   "reportStatesEstimate": false
+  },
+  "CRPT-106srpt285": {
+   "estimateHeading": "estimated costs",
+   "excerpt": "[omitted: characters 0-4983 of the full extracted text]\n\n\n                            estimated costs\n\n\n[omitted: characters 5028-9560 of the full extracted text]\n",
+   "fullTextChars": 9560,
+   "fullTextSha256": "46c441c5d95510a1fb4c2c743f3122f74e15c29f3591f43f1fc1f17131897a02",
+   "keptRanges": [
+    [
+     4983,
+     5028
+    ]
+   ],
+   "letters": 0,
+   "reportStatesEstimate": false
+  },
+  "CRPT-106srpt286": {
+   "estimateHeading": "estimated costs",
+   "excerpt": "[omitted: characters 0-4961 of the full extracted text]\n\n\n                            estimated costs\n\n\n[omitted: characters 5006-9530 of the full extracted text]\n",
+   "fullTextChars": 9530,
+   "fullTextSha256": "b7f344142697ebf462ff182fe804ea4061041f123eb4b178c89343d2f8e00901",
+   "keptRanges": [
+    [
+     4961,
+     5006
+    ]
+   ],
+   "letters": 0,
+   "reportStatesEstimate": false
+  },
+  "CRPT-106srpt287": {
+   "estimateHeading": "Estimated Costs",
+   "excerpt": "[omitted: characters 0-4924 of the full extracted text]\n\n\n                            Estimated Costs\n\n\n[omitted: characters 4969-9490 of the full extracted text]\n",
+   "fullTextChars": 9490,
+   "fullTextSha256": "34c71a4fa59ebce22de63fa8306d733944a9fbc54d6f03b9bc87881365fd03ba",
+   "keptRanges": [
+    [
+     4924,
+     4969
+    ]
+   ],
+   "letters": 0,
+   "reportStatesEstimate": false
+  },
+  "CRPT-106srpt299": {
+   "estimateHeading": "Congressional Budget Office Cost Estimate",
+   "excerpt": "[omitted: characters 0-160236 of the full extracted text]\n\n\n               Congressional Budget Office Cost Estimate\n\n\n[omitted: characters 160294-288741 of the full extracted text]\n",
+   "fullTextChars": 288741,
+   "fullTextSha256": "6ace27588b3db6a130e2d215b0dd6dd62bf186c50c0472031f8fc2f60a75e855",
+   "keptRanges": [
+    [
+     160236,
+     160294
+    ]
+   ],
+   "letters": 0,
+   "reportStatesEstimate": false
+  },
+  "CRPT-106srpt300": {
+   "estimateHeading": "Estimated Costs",
+   "excerpt": "[omitted: characters 0-26256 of the full extracted text]\n\n\n                            Estimated Costs\n\n\n[omitted: characters 26301-105933 of the full extracted text]\n",
+   "fullTextChars": 105933,
+   "fullTextSha256": "364ce884456f75fa0537f789d1df7e05757f2839ae14ecf459d3365df1af9e35",
+   "keptRanges": [
+    [
+     26256,
+     26301
+    ]
+   ],
+   "letters": 0,
+   "reportStatesEstimate": false
+  },
+  "CRPT-106srpt301": {
+   "estimateHeading": "Estimated Costs",
+   "excerpt": "[omitted: characters 0-16044 of the full extracted text]\n\n\n                            Estimated Costs\n\n\n[omitted: characters 16089-30871 of the full extracted text]\n",
+   "fullTextChars": 30871,
+   "fullTextSha256": "65283fe0b54b393ca629b1928148edcedf12cf9cdf05dfc7d4b4a902d74d3280",
+   "keptRanges": [
+    [
+     16044,
+     16089
+    ]
+   ],
+   "letters": 0,
+   "reportStatesEstimate": false
+  },
+  "CRPT-106srpt302": {
+   "estimateHeading": "Estimated Costs",
+   "excerpt": "[omitted: characters 0-24194 of the full extracted text]\n\n\n                            Estimated Costs\n\n\n[omitted: characters 24239-48304 of the full extracted text]\n",
+   "fullTextChars": 48304,
+   "fullTextSha256": "138f7244539a8575d572743707f54adb8141b19e05bf6e0760878b111d10a0e7",
+   "keptRanges": [
+    [
+     24194,
+     24239
+    ]
+   ],
+   "letters": 0,
+   "reportStatesEstimate": false
+  },
+  "CRPT-106srpt310": {
+   "estimateHeading": "Estimated Costs",
+   "excerpt": "[omitted: characters 0-11155 of the full extracted text]\n\n\n                            Estimated Costs\n\n\n[omitted: characters 11200-53413 of the full extracted text]\n",
+   "fullTextChars": 53413,
+   "fullTextSha256": "5526b5b55fd3bc41a7cdac0740868c85e334f65dcc1ed6b6a42047687eafae9c",
+   "keptRanges": [
+    [
+     11155,
+     11200
+    ]
+   ],
+   "letters": 0,
+   "reportStatesEstimate": false
+  },
+  "CRPT-106srpt349": {
+   "estimateHeading": "Estimated Costs",
+   "excerpt": "[omitted: characters 0-10284 of the full extracted text]\n\n\n                            Estimated Costs\n\n\n[omitted: characters 10329-21794 of the full extracted text]\n",
+   "fullTextChars": 21794,
+   "fullTextSha256": "80fb7f65ad9426045df9d3fed32c1d909c0a901d388d569c24697aa9143b34e4",
+   "keptRanges": [
+    [
+     10284,
+     10329
+    ]
+   ],
+   "letters": 0,
+   "reportStatesEstimate": false
+  },
+  "CRPT-107srpt186": {
+   "estimateHeading": "Estimated Costs",
+   "excerpt": "[omitted: characters 0-8406 of the full extracted text]\n\n\n                            Estimated Costs\n\n\n[omitted: characters 8451-22840 of the full extracted text]\n",
+   "fullTextChars": 22840,
+   "fullTextSha256": "f718ecfe75b3eae0fb741d233c509b6177e9f07788e6181a7f6848f524d373fd",
+   "keptRanges": [
+    [
+     8406,
+     8451
+    ]
+   ],
+   "letters": 0,
+   "reportStatesEstimate": false
+  },
+  "CRPT-107srpt240": {
+   "estimateHeading": "Estimated Costs",
+   "excerpt": "[omitted: characters 0-63876 of the full extracted text]\n\n\n                            Estimated Costs\n\n\n[omitted: characters 63921-259259 of the full extracted text]\n",
+   "fullTextChars": 259259,
+   "fullTextSha256": "6335d8728ea8305f195d2ed026f1cfe5e0fe53198fcaa52d77e522e806fdd44c",
+   "keptRanges": [
+    [
+     63876,
+     63921
+    ]
+   ],
+   "letters": 0,
+   "reportStatesEstimate": false
+  },
+  "CRPT-108hrpt155-pt1": {
+   "estimateHeading": "COMMITTEE COST ESTIMATE",
+   "excerpt": "[omitted: characters 0-820 of the full extracted text]\n\n      [Including cost estimate of the Congressional Budget Office]\n[omitted: characters 886-6559 of the full extracted text]\n\n\n                                     U.S. Congress,\n                               Congressional Budget Office,\n                                      Washington, DC, May 22, 2003.\nHon. Bob Goodlatte,\nChairman, Committee on Agriculture,\nHouse of Representatives, Washington, DC.\n    Dear Mr. Chairman: The Congressional Budget Office has\nprepared the enclosed cost estimate for H.J. Res. 49,\nrecognizing the important service to the nation provided by the\nForeign Agricultural Service of the Department of Agriculture\non the occasion of its 50th anniversary.\n    If you wish further details on this estimate, we will be\npleased to provide them. The CBO staff contact is Greg Hitz.\n            Sincerely,\n                                       Douglas Holtz-Eakin,\n                                                          Director.\n    Enclosure.\n\nH.J. Res. 49--Recognizing the important service to the nation provided\n        by the Foreign Agricultural Service of the Department of\n        Agriculture on the occasion of its 50th anniversary\n\n    H.J. Res. 49 would recognize the Foreign Agricultural\nService of the Department of Agriculture on the occasion of its\n50th anniversary. CBO estimates that passage of this joint\nresolution would result in no significant cost to the federal\ngovernment. The joint resolution contains no intergovernmental\nor private-sector mandates as defined in the Unfunded Mandates\nReform Act and would not affect the budgets of state, local, or\ntribal governments.\n    The CBO staff contact is Greg Hitz. This estimate was\napproved by Peter H. Fontaine, Deputy Assistant Director for\nBudget and Analysis.\n[omitted: characters 8196-9037 of the full extracted text]\n\n\n                        COMMITTEE COST ESTIMATE\n\n\n[omitted: characters 9086-13007 of the full extracted text]\n",
+   "fullTextChars": 13007,
+   "fullTextSha256": "88e43245a9162a4def82a449f57711b0fe5c816a2e2e2222451208883182ef02",
+   "keptRanges": [
+    [
+     820,
+     886
+    ],
+    [
+     6559,
+     8196
+    ],
+    [
+     9037,
+     9086
+    ]
+   ],
+   "letters": 1,
+   "reportStatesEstimate": true
+  },
+  "CRPT-108hrpt437": {
+   "estimateHeading": "COMMITTEE COST ESTIMATE",
+   "excerpt": "[omitted: characters 0-824 of the full extracted text]\n\n      [Including cost estimate of the Congressional Budget Office]\n[omitted: characters 890-12015 of the full extracted text]\n\n\n                        COMMITTEE COST ESTIMATE\n\n[omitted: characters 12064-12244 of the full extracted text]\n\n\n                  CONGRESSIONAL BUDGET OFFICE ESTIMATE\n\n    Pursuant to clause 3(c)(3) of rule XIII of the Rules of the\nHouse of Representatives, the following is the cost estimate\nprovided by the Congressional Budget Office pursuant to section\n402 of the Congressional Budget Act of 1974:\n\n                                     U.S. Congress,\n                               Congressional Budget Office,\n                                    Washington, DC, March 11, 2004.\nHon. Joe Barton,\nChairman, Committee on Energy and Commerce,\nHouse of Representatives, Washington, DC.\n    Dear Mr. Chairman: The Congressional Budget Office has\nprepared the enclosed cost estimate for H.R. 3872, the Consumer\nAccess to Information Act of 2004.\n    If you wish further details on this estimate, we will be\npleased to provide them. The CBO staff contacts are Melissa E.\nZimmerman (for federal costs), Sarah Puro (for the state and\nlocal impact), and Paige Piper/Bach (for the private-sector\nimpact).\n            Sincerely,\n                                         Elizabeth Robinson\n                               (For Douglas Holtz-Eakin, Director).\n    Enclosure.\n\nH.R. 3872--Consumer Access to Information Act of 2004\n\n    H.R. 3872 would deem the misuse of another person's\ndatabase an unfair method of competition and an unfair or\ndeceptive act or practice in commerce. Under current law, the\nFederal Trade Commission (FTC) has the authority to monitor and\ntake enforcement actions against such violations. Based on\ninformation provided by the FTC, CBO estimates that\nimplementing H.R. 3872 would have no significant effect on\nspending subject to appropriation and would not affect direct\nspending. Because the FTC would have the authority to assess\nmonetary penalties to enforce the bill, CBO estimates that\nenacting H.R. 3872 would increase revenues, but we expect that\nany additional revenues from penalties would be insignificant.\n    H.R. 3872 contains no intergovernmental mandates as defined\nin the Unfunded Mandates Reform Act (UMRA) and would impose no\ncosts on state, local, or tribal governments.\n    By prohibiting any person from misappropriating a database,\nH.R. 3872 would create a new private-sector mandate as defined\nin UMRA. Under the bill, the term \"misappropriation of a\ndatabase\" generally means a person's use of information from a\ndatabase generated by another person without proper\nauthorization when: (1) the database was generated at some cost\nor expense; (2) the value of the information on the database is\nhighly time-sensitive; (3) the use constitutes \"free-riding\"\non the originator's costly efforts to generate or collect the\ndata; (4) the use is in direct competition with a product or\nservice offered by the originator; and (5) such use might\neliminate the incentive to produce the product or service.\nCurrently, database owners may seek relief for the misuse of a\ndatabase under state misappropriation, contract, or unfair\ncompetition laws and, in some circumstances, under federal\ncopyright laws.\n    The cost of complying with the mandate would be either the\ncost of obtaining permission for using the data through a\ncontract or license or the revenue forgone by not being able to\nuse the data. CBO cannot estimate the cost of the mandate\nbecause we do not have enough information to determine the\nscope and incremental impact of this additional prohibition on\nmisuse of a database.\n    On February 10, 2004, CBO transmitted a cost estimate for\nH.R. 3261, the Database and Collections of Information\nMisappropriation Act, as ordered reported by the House\nCommittee on the Judiciary on January 21, 2004. On March 8,\n2004, CBO transmitted a cost estimate for H.R. 3261, as ordered\nreported by the House Committee on Energy and Commerce on March\n3, 2004. The two versions of H.R. 3261 are identical. H.R. 3261\nwould allow parties who create or maintain databases to file\ncivil suits against persons who misuse those databases. H.R.\n3872 would create a new federal law prohibiting\nmisappropriation of a database, which would be enforced by the\nFTC. What constitutes a misappropriation of a database is\nslightly different in the two bills. In both cases, CBO has no\nbasis for estimating the costs of the mandate. CBO estimates\nthat the federal cost of implementing either of the two bills\nwould be insignificant.\n    The CBO staff contacts for this estimate are Melissa E.\nZimmerman (for federal costs), Sarah Puro (for the state and\nlocal impact), and Paige Piper/Bach (for the private-sector\nimpact). The estimate was approved by Robert A. Sunshine,\nAssistant Director for Budget Analysis.\n\n[omitted: characters 16859-20450 of the full extracted text]\n",
+   "fullTextChars": 20450,
+   "fullTextSha256": "2f96e2d67d333d0e013fdc32bbfc8998e1104b8371aa127839d97d80d551515d",
+   "keptRanges": [
+    [
+     824,
+     890
+    ],
+    [
+     12015,
+     12064
+    ],
+    [
+     12244,
+     16859
+    ]
+   ],
+   "letters": 1,
+   "reportStatesEstimate": true
+  },
+  "CRPT-108srpt168": {
+   "estimateHeading": "Estimated Costs",
+   "excerpt": "[omitted: characters 0-8356 of the full extracted text]\n\n\n                            Estimated Costs\n\n\n[omitted: characters 8401-155402 of the full extracted text]\n",
+   "fullTextChars": 155402,
+   "fullTextSha256": "602a3825ddce91b656a2e445b55a56a6f2a6ff09dddfa35667f83c8462f77b46",
+   "keptRanges": [
+    [
+     8356,
+     8401
+    ]
+   ],
+   "letters": 0,
+   "reportStatesEstimate": false
+  },
+  "CRPT-108srpt171": {
+   "estimateHeading": "Estimated Costs",
+   "excerpt": "[omitted: characters 0-11486 of the full extracted text]\n\n\n                            Estimated Costs\n\n\n[omitted: characters 11531-25418 of the full extracted text]\n",
+   "fullTextChars": 25418,
+   "fullTextSha256": "61eb79815d7d1e6b5689050958f68de90ed63101b2b627e55e2a2929c0de2f20",
+   "keptRanges": [
+    [
+     11486,
+     11531
+    ]
+   ],
+   "letters": 0,
+   "reportStatesEstimate": false
+  },
+  "CRPT-108srpt181": {
+   "estimateHeading": "Estimated Costs",
+   "excerpt": "[omitted: characters 0-7353 of the full extracted text]\n\n\n                            Estimated Costs\n\n\n[omitted: characters 7398-25801 of the full extracted text]\n",
+   "fullTextChars": 25801,
+   "fullTextSha256": "6a5d3c981bfca484b3e549e490e02750b32d25aeeb364b12cc4efde45e10c246",
+   "keptRanges": [
+    [
+     7353,
+     7398
+    ]
+   ],
+   "letters": 0,
+   "reportStatesEstimate": false
+  },
+  "CRPT-108srpt182": {
+   "estimateHeading": "Estimated Costs",
+   "excerpt": "[omitted: characters 0-32296 of the full extracted text]\n\n\n                            Estimated Costs\n\n\n[omitted: characters 32341-103998 of the full extracted text]\n",
+   "fullTextChars": 103998,
+   "fullTextSha256": "d82ef03194f320f6fbc7069772ff228e681be2cba43f4e007702fc2847a54cd9",
+   "keptRanges": [
+    [
+     32296,
+     32341
+    ]
+   ],
+   "letters": 0,
+   "reportStatesEstimate": false
+  },
+  "CRPT-108srpt184": {
+   "estimateHeading": "Estimated Costs",
+   "excerpt": "[omitted: characters 0-12601 of the full extracted text]\n\n\n                            Estimated Costs\n\n\n[omitted: characters 12646-283334 of the full extracted text]\n",
+   "fullTextChars": 283334,
+   "fullTextSha256": "c42572ecb99bcd61c146f28dc5a709202dcc8c115fe8e7c5608832bd915def58",
+   "keptRanges": [
+    [
+     12601,
+     12646
+    ]
+   ],
+   "letters": 0,
+   "reportStatesEstimate": false
+  },
+  "CRPT-108srpt203": {
+   "estimateHeading": "Estimated Costs",
+   "excerpt": "[omitted: characters 0-11314 of the full extracted text]\n\n\n                            Estimated Costs\n\n\n[omitted: characters 11359-26138 of the full extracted text]\n",
+   "fullTextChars": 26138,
+   "fullTextSha256": "56366f6324d77530bae6861e14bbb78744fabc3074bfd7f7f078d47fbda55db4",
+   "keptRanges": [
+    [
+     11314,
+     11359
+    ]
+   ],
+   "letters": 0,
+   "reportStatesEstimate": false
+  },
+  "CRPT-108srpt215": {
+   "estimateHeading": "Estimated Costs",
+   "excerpt": "[omitted: characters 0-57370 of the full extracted text]\n\n\n                            Estimated Costs\n\n\n[omitted: characters 57415-973869 of the full extracted text]\n",
+   "fullTextChars": 973869,
+   "fullTextSha256": "15e31ed3afa320e67211fa173aab00cfe1f8905105527655788bada56715b8d2",
+   "keptRanges": [
+    [
+     57370,
+     57415
+    ]
+   ],
+   "letters": 0,
+   "reportStatesEstimate": false
+  },
+  "CRPT-108srpt219": {
+   "estimateHeading": "Estimated Costs",
+   "excerpt": "[omitted: characters 0-21304 of the full extracted text]\n\n\n                            Estimated Costs\n\n\n[omitted: characters 21349-43880 of the full extracted text]\n",
+   "fullTextChars": 43880,
+   "fullTextSha256": "b24ca9f0fbfaba54c3852959898080aae6ee1201b4262bd88c504a873c55b354",
+   "keptRanges": [
+    [
+     21304,
+     21349
+    ]
+   ],
+   "letters": 0,
+   "reportStatesEstimate": false
+  },
+  "CRPT-108srpt263": {
+   "estimateHeading": "Estimated Costs",
+   "excerpt": "[omitted: characters 0-7670 of the full extracted text]\n\n\n                            Estimated Costs\n\n\n[omitted: characters 7715-14326 of the full extracted text]\n",
+   "fullTextChars": 14326,
+   "fullTextSha256": "1c76a2b8bb0a95fac41b1e926c6d1f6e2d96a6c39790d85912d2baf0f901c35b",
+   "keptRanges": [
+    [
+     7670,
+     7715
+    ]
+   ],
+   "letters": 0,
+   "reportStatesEstimate": false
+  },
+  "CRPT-108srpt274": {
+   "estimateHeading": "Estimated Costs",
+   "excerpt": "[omitted: characters 0-16894 of the full extracted text]\n\n\n                            Estimated Costs\n\n\n[omitted: characters 16939-93262 of the full extracted text]\n",
+   "fullTextChars": 93262,
+   "fullTextSha256": "79cf5b8e581c8a191d3a5ad9a3b1ea528dbcc96ee09fe8a7b4d06c6b9c7aae1c",
+   "keptRanges": [
+    [
+     16894,
+     16939
+    ]
+   ],
+   "letters": 0,
+   "reportStatesEstimate": false
+  },
+  "CRPT-108srpt278": {
+   "estimateHeading": "Estimated Costs",
+   "excerpt": "[omitted: characters 0-32525 of the full extracted text]\n\n\n                            Estimated Costs\n\n\n[omitted: characters 32570-76598 of the full extracted text]\n",
+   "fullTextChars": 76598,
+   "fullTextSha256": "10814f586eef91df83912785b53ac9e3862f68ee7ee142faed75efa0a71afff1",
+   "keptRanges": [
+    [
+     32525,
+     32570
+    ]
+   ],
+   "letters": 0,
+   "reportStatesEstimate": false
+  },
+  "CRPT-111hrpt385-pt1": {
+   "estimateHeading": "Committee Cost Estimate",
+   "excerpt": "[omitted: characters 0-761 of the full extracted text]\n\n      [Including cost estimate of the Congressional Budget Office]\n[omitted: characters 827-95608 of the full extracted text]\n\n\n                                     U.S. Congress,\n                               Congressional Budget Office,\n                                 Washington, DC, February 23, 2009.\nHon. Collin C. Peterson,\nChairman, Committee on Agriculture,\nHouse of Representatives, Washington, DC.\n    Dear Mr. Chairman: The Congressional Budget Office has\nprepared the enclosed cost estimate for H.R. 977, the\nDerivatives Markets Transparency and Accountability Act of\n2009.\n    If you wish further details on this estimate, we will be\npleased to provide them. The CBO staff contact is Susan Willie.\n            Sincerely,\n                                         Robert A. Sunshine\n                              (For Douglas W. Elmendorf, Director).\n    Enclosure.\n\nH.R. 977--Derivatives Markets Transparency and Accountability Act of\n        2009\n\n    Summary: H.R. 977 would expand the authority of the\nCommodity Futures Trading Commission (CFTC) to regulate\ntransactions and activities of various commodity markets. It\nalso would authorize an increase in staffing for the CFTC and\nrequire the CFTC and the Government Accountability Office (GAO)\nto prepare several reports.\n    CBO estimates that implementing the provisions of H.R. 977\nwould cost $225 million over the 2009-2014 period, assuming\nappropriation of the necessary amounts. Enacting H.R. 977 could\naffect revenues because of provisions that would affect the\nregulation of banks by the Federal Reserve, but CBO estimates\nthat any such impact would not be significant. Further,\nenacting the bill could affect both revenue and direct spending\nbecause additional criminal and civil penalties could be\nimposed for violations of new regulations, but we expect that\nany such increases also would not be significant because of the\nrelatively small number of violations likely to occur.\n    H.R. 977 would impose intergovernmental and private-sector\nmandates, as defined in the Unfunded Mandates Reform Act\n(UMRA), on participants in certain commodities markets. CBO\ncannot determine whether the costs to comply with the mandates\nin the bill would exceed the annual thresholds established in\nUMRA for intergovernmental or private-sector mandates ($69\nmillion and $139 million in 2009, respectively, adjusted\nannually for inflation).\n    Estimated cost to the Federal Government: The estimated\nbudgetary impact of H.R. 977 is shown in the following table.\nThe costs of this legislation fall within budget function 370\n(commerce and housing credit).\n\n----------------------------------------------------------------------------------------------------------------\n                                                          By fiscal year, in millions of dollars--\n                                          ----------------------------------------------------------------------\n                                             2009      2010      2011      2012      2013      2014    2009-2014\n----------------------------------------------------------------------------------------------------------------\n                                  CHANGES IN SPENDING SUBJECT TO APPROPRIATION\n\nEstimated Authorization Level............        15        34        46        46        46        47        234\nEstimated Outlays........................        13        32        44        45        45        46        225\n----------------------------------------------------------------------------------------------------------------\n\n    Basis of estimate: For this estimate, CBO assumes that the\nbill will be enacted during fiscal year 2009, that the\nnecessary amounts will be appropriated each year, and that\nspending will follow historical patterns for the CFTC.\n\nSpending subject to appropriation\n\n    Section 7 would authorize the CFTC to hire a sufficient\nnumber of full-time employees to improve enforcement activities\nand to increase the transparency of activities in various\nregulated commodity markets.\n    With regard to transactions in over-the-counter (OTC)\nmarkets, H.R. 977 would require the CFTC to develop new\nreporting requirements, study the effect of setting limits on\nthe number of contracts that can be held in OTC markets, and\nset limits on the number of contracts that can be held by\nspeculators in certain situations. The bill also would require\nthat certain OTC transactions be settled and cleared through\norganizations regulated by either the CFTC or, with respect to\nfinancial commodities, by the Securities and Exchange\nCommission (SEC).\n    Other sections of the bill would:\n           Establish limits on certain transactions to\n        diminish or prevent excessive speculation and market\n        manipulation;\n           Require foreign boards of trade to meet\n        certain requirements to allow domestic participants to\n        have direct access to the foreign trading systems;\n           Require that agreements to trade allowances\n        to emit greenhouse gas and credits for reductions in\n        greenhouse gas emissions be executed on regulated\n        markets;\n           Authorize the CFTC to suspend trading of\n        credit default swaps (contracts that hedge the risk\n        borne by a party to a contract that an entity may\n        experience a loss of value as a result of an event\n        specified in the contract) in certain situations; and\n           Authorize the CFTC to conduct criminal\n        litigation relating to violations of the Commodity\n        Exchange Act.\n    Based on information from the CFTC, CBO estimates that the\nagency would add an additional 190 full-time employees by\nfiscal year 2011 to write regulations and undertake the\nadditional oversight and enforcement activities required in the\nbill. In fiscal year 2008, CFTC received an appropriation of\n$111 million that funded a staff of about 450 full-time\nemployees. Assuming appropriations of the necessary amounts,\nCBO estimates that implementing H.R. 977 would increase\nspending by $13 million in 2009 and $225 million over the 2009-\n2014 period for the cost of salaries, overhead, reports, and\nupgrades to the agency's information technology systems.\n\nRevenues and direct spending\n\n    H.R. 977 would limit the authority of the Federal Reserve\nto regulate banking institutions that process certain OTC\ntransactions. Based on information from the Federal Reserve, it\nappears that few banks currently act as clearinghouses for such\ntransactions. The budgetary effects of Federal Reserve\nactivities are recorded as a change in revenues, and CBO\nestimates that the limitations included in the bill would not\nhave a significant effect on revenues over the 2009-2019\nperiod.\n    Enacting H.R. 977 could affect both revenue and direct\nspending because additional criminal and civil penalties could\nbe imposed for violations of new regulations, but we expect\nthat any such increases would not be significant because of the\nrelatively small number of violations likely to occur.\n    Intergovernmental and private-sector impact: H.R. 977 would\nimpose intergovernmental and private-sector mandates, as\ndefined in UMRA, on participants in certain commodities\nmarkets. The bill would impose limits on the number of\ncontracts that can be held (known as \"position limits\"), as\nwell as transaction and reporting requirements, with respect to\nenergy and certain agricultural commodities, on public and\nprivate entities such as pension funds, utilities, and swap\ndealers. The bill also would allow the CFTC to suspend trading\nin credit default swaps in some circumstances and impose new\nrequirements on exchanges and derivatives clearing\norganizations. Because of limited information about the\ntransactions in the affected markets, the position limits that\nCFTC would establish, and the extent to which position limits\nwould result in lower returns, CBO has no basis to estimate the\ncost of the mandates on public or private-sector entities.\nConsequently, CBO cannot determine whether the costs to comply\nwith the mandates in the bill would exceed the annual\nthresholds established in UMRA for intergovernmental or\nprivate-sector mandates ($69 million and $139 million in 2009,\nrespectively, adjusted annually for inflation).\n    Estimate prepared by: Federal costs: Susan Willie; Impact\non state, local and tribal governments: Elizabeth Cove Delisle;\nImpact on the private sector: Amy Petz.\n    Estimate approved by: Peter H. Fontaine, Assistant Director\nfor Budget Analysis.\n[omitted: characters 104031-104782 of the full extracted text]\n\n\n                        Committee Cost Estimate\n\n\n[omitted: characters 104831-172439 of the full extracted text]\n",
+   "fullTextChars": 172439,
+   "fullTextSha256": "0b77d6c7e47edbe969c0524e9b56300b96a2338a937eeba75e4493174a7faf9c",
+   "keptRanges": [
+    [
+     761,
+     827
+    ],
+    [
+     95608,
+     104031
+    ],
+    [
+     104782,
+     104831
+    ]
+   ],
+   "letters": 1,
+   "reportStatesEstimate": true
+  },
+  "CRPT-118hrpt756": {
+   "estimateHeading": "Congressional Budget Office Estimate",
+   "excerpt": "[omitted: characters 0-13286 of the full extracted text]\n\n\n                  Congressional Budget Office Estimate\n\n\n[omitted: characters 13342-26628 of the full extracted text]\n",
+   "fullTextChars": 26628,
+   "fullTextSha256": "58a3f7eaa774f192f26b866556f99d58914abe27ee1f072742cfc0979b797f60",
+   "keptRanges": [
+    [
+     13286,
+     13342
+    ]
+   ],
+   "letters": 0,
+   "reportStatesEstimate": false
+  },
+  "CRPT-118hrpt757": {
+   "estimateHeading": "Congressional Budget Office Estimate",
+   "excerpt": "[omitted: characters 0-21057 of the full extracted text]\n\n\n                  Congressional Budget Office Estimate\n\n\n[omitted: characters 21113-79475 of the full extracted text]\n",
+   "fullTextChars": 79475,
+   "fullTextSha256": "5c9bdd529c617a76b3a654297f15df9d7a4bd3b44147e669d6c9f3461ab6f587",
+   "keptRanges": [
+    [
+     21057,
+     21113
+    ]
+   ],
+   "letters": 0,
+   "reportStatesEstimate": false
+  },
+  "CRPT-119hrpt153": {
+   "estimateHeading": "CONGRESSIONAL BUDGET OFFICE ESTIMATE",
+   "excerpt": "[omitted: characters 0-10012 of the full extracted text]\n\n\n                  CONGRESSIONAL BUDGET OFFICE ESTIMATE\n\n\n[omitted: characters 10068-15036 of the full extracted text]\n",
+   "fullTextChars": 15036,
+   "fullTextSha256": "b340e44a7d9ca360acfb835c037ac372dbbaef07dbc082de59b954bd7fccf417",
+   "keptRanges": [
+    [
+     10012,
+     10068
+    ]
+   ],
+   "letters": 0,
+   "reportStatesEstimate": false
+  },
+  "CRPT-119hrpt155": {
+   "estimateHeading": "CONGRESSIONAL BUDGET OFFICE ESTIMATE",
+   "excerpt": "[omitted: characters 0-7459 of the full extracted text]\n\n\n                  CONGRESSIONAL BUDGET OFFICE ESTIMATE\n\n\n[omitted: characters 7515-11798 of the full extracted text]\n",
+   "fullTextChars": 11798,
+   "fullTextSha256": "71caeb087f9eff9cec79d93b3c39a1dd331204525f8bc1fed6e71c3c721b99ac",
+   "keptRanges": [
+    [
+     7459,
+     7515
+    ]
+   ],
+   "letters": 0,
+   "reportStatesEstimate": false
+  },
+  "CRPT-119hrpt156": {
+   "estimateHeading": "CONGRESSIONAL BUDGET OFFICE ESTIMATE",
+   "excerpt": "[omitted: characters 0-5972 of the full extracted text]\n\n\n                  CONGRESSIONAL BUDGET OFFICE ESTIMATE\n\n\n[omitted: characters 6028-13704 of the full extracted text]\n",
+   "fullTextChars": 13704,
+   "fullTextSha256": "9c33ae1eb8fd59303cb47641683f377b17ecee1e752ae746b960b15056f804ed",
+   "keptRanges": [
+    [
+     5972,
+     6028
+    ]
+   ],
+   "letters": 0,
+   "reportStatesEstimate": false
+  },
+  "CRPT-119hrpt157": {
+   "estimateHeading": "CONGRESSIONAL BUDGET OFFICE ESTIMATE",
+   "excerpt": "[omitted: characters 0-8369 of the full extracted text]\n\n\n                  CONGRESSIONAL BUDGET OFFICE ESTIMATE\n\n\n[omitted: characters 8425-14206 of the full extracted text]\n",
+   "fullTextChars": 14206,
+   "fullTextSha256": "8521a294ec62631887928dfafa24806c665d6ab75c9cff448595068569c4c1fe",
+   "keptRanges": [
+    [
+     8369,
+     8425
+    ]
+   ],
+   "letters": 0,
+   "reportStatesEstimate": false
+  },
+  "CRPT-119hrpt158": {
+   "estimateHeading": "CONGRESSIONAL BUDGET OFFICE ESTIMATE",
+   "excerpt": "[omitted: characters 0-6350 of the full extracted text]\n\n\n                  CONGRESSIONAL BUDGET OFFICE ESTIMATE\n\n\n[omitted: characters 6406-10362 of the full extracted text]\n",
+   "fullTextChars": 10362,
+   "fullTextSha256": "a3d031f1e31949e5dfafc7205e586603102b4fb52a75023bd614854bfc9699e7",
+   "keptRanges": [
+    [
+     6350,
+     6406
+    ]
+   ],
+   "letters": 0,
+   "reportStatesEstimate": false
+  },
+  "CRPT-119hrpt159": {
+   "estimateHeading": "CONGRESSIONAL BUDGET OFFICE ESTIMATE",
+   "excerpt": "[omitted: characters 0-7742 of the full extracted text]\n\n\n                  CONGRESSIONAL BUDGET OFFICE ESTIMATE\n\n\n[omitted: characters 7798-13409 of the full extracted text]\n",
+   "fullTextChars": 13409,
+   "fullTextSha256": "e1e96ba1ad69431c013d931ed2b2101a4ee4df20fdb6aa390e6abab6bae9fb65",
+   "keptRanges": [
+    [
+     7742,
+     7798
+    ]
+   ],
+   "letters": 0,
+   "reportStatesEstimate": false
+  },
+  "CRPT-119hrpt160": {
+   "estimateHeading": "Congressional Budget Office Estimate",
+   "excerpt": "[omitted: characters 0-7968 of the full extracted text]\n\n\n                  Congressional Budget Office Estimate\n\n\n[omitted: characters 8024-18918 of the full extracted text]\n",
+   "fullTextChars": 18918,
+   "fullTextSha256": "c9514325f7951bc503c151f06d339a1e35c7bf07ba61d33edc641f217e99fc76",
+   "keptRanges": [
+    [
+     7968,
+     8024
+    ]
+   ],
+   "letters": 0,
+   "reportStatesEstimate": false
+  },
+  "CRPT-119hrpt185": {
+   "estimateHeading": "CONGRESSIONAL BUDGET OFFICE ESTIMATE",
+   "excerpt": "[omitted: characters 0-12502 of the full extracted text]\n\n\n                  CONGRESSIONAL BUDGET OFFICE ESTIMATE\n\n\n[omitted: characters 12558-23183 of the full extracted text]\n",
+   "fullTextChars": 23183,
+   "fullTextSha256": "867a8506e27cb0a6ddf91f227b3addce09ddc370c03fcda445b9022aafb2a679",
+   "keptRanges": [
+    [
+     12502,
+     12558
+    ]
+   ],
+   "letters": 0,
+   "reportStatesEstimate": false
+  },
+  "CRPT-119hrpt486-pt1": {
+   "estimateHeading": "CONGRESSIONAL BUDGET OFFICE ESTIMATE",
+   "excerpt": "[omitted: characters 0-8979 of the full extracted text]\n\n\n                  CONGRESSIONAL BUDGET OFFICE ESTIMATE\n\n\n[omitted: characters 9035-14302 of the full extracted text]\n",
+   "fullTextChars": 14302,
+   "fullTextSha256": "f355740457e16ba0e5ef7dfce49315a28ed04043ae560f87d4dcc0c5bdb54c8e",
+   "keptRanges": [
+    [
+     8979,
+     9035
+    ]
+   ],
+   "letters": 0,
+   "reportStatesEstimate": false
+  },
+  "CRPT-119hrpt494": {
+   "estimateHeading": "Committee Cost Estimate",
+   "excerpt": "[omitted: characters 0-936 of the full extracted text]\n\n      [Including cost estimate of the Congressional Budget Office]\n[omitted: characters 1002-17724 of the full extracted text]\n\n\n                        Committee Cost Estimate\n\n\n[omitted: characters 17773-61971 of the full extracted text]\n",
+   "fullTextChars": 61971,
+   "fullTextSha256": "92cc7b81a7b757f9bbf90c3b28514185ffa5c30b5025b4f4aba6aec6bf025032",
+   "keptRanges": [
+    [
+     936,
+     1002
+    ],
+    [
+     17724,
+     17773
+    ]
+   ],
+   "letters": 0,
+   "reportStatesEstimate": true
+  },
+  "CRPT-119hrpt542-pt1": {
+   "estimateHeading": "Cost of Legislation and the Congressional Budget Act.",
+   "excerpt": "[omitted: characters 0-100314 of the full extracted text]\n\n\n    1. Cost of Legislation and the Congressional Budget Act.\nPursuant to clause 3(c)(2) of House rule XIII and section\n\n[omitted: characters 100433-140205 of the full extracted text]\n",
+   "fullTextChars": 140205,
+   "fullTextSha256": "cf7698afbee7f87659df1c6b99f67b71371c37f995e706135d8f5d3fb6693de1",
+   "keptRanges": [
+    [
+     100314,
+     100433
+    ]
+   ],
+   "letters": 0,
+   "reportStatesEstimate": false
+  },
+  "CRPT-119hrpt688-pt1": {
+   "estimateHeading": "Committee Cost Estimate",
+   "excerpt": "[omitted: characters 0-90854 of the full extracted text]\n\n\n                        Committee Cost Estimate\n\n\n[omitted: characters 90903-422464 of the full extracted text]\n",
+   "fullTextChars": 422464,
+   "fullTextSha256": "30004416c9bc6cdb70905816cbe0958897e0128786f48b55c08aeade255b96e0",
+   "keptRanges": [
+    [
+     90854,
+     90903
+    ]
+   ],
+   "letters": 0,
+   "reportStatesEstimate": false
+  },
+  "CRPT-119hrpt702": {
+   "estimateHeading": "Committee Cost Estimate",
+   "excerpt": "[omitted: characters 0-23090 of the full extracted text]\n\n\n                        Committee Cost Estimate\n\n\n[omitted: characters 23139-48889 of the full extracted text]\n",
+   "fullTextChars": 48889,
+   "fullTextSha256": "1f9df628efa648a4aa7df6bbf2aae4c265df524c854f83caa41482cd121b6ee2",
+   "keptRanges": [
+    [
+     23090,
+     23139
+    ]
+   ],
+   "letters": 0,
+   "reportStatesEstimate": false
+  },
+  "CRPT-119hrpt757": {
+   "estimateHeading": "Cost of Legislation and the Congressional Budget Act.",
+   "excerpt": "[omitted: characters 0-15760 of the full extracted text]\n\n\n    1. Cost of Legislation and the Congressional Budget Act.\nPursuant to clause 3(c)(2) of House rule XIII and section\n\n[omitted: characters 15879-18629 of the full extracted text]\n",
+   "fullTextChars": 18629,
+   "fullTextSha256": "f0b3f923e0893408320a7298e6ec6fa3b3eaa934c0f8f6af435e870269bb36ce",
+   "keptRanges": [
+    [
+     15760,
+     15879
+    ]
+   ],
+   "letters": 0,
+   "reportStatesEstimate": false
+  },
+  "CRPT-119hrpt759-pt1": {
+   "estimateHeading": "COMMITTEE COST ESTIMATE",
+   "excerpt": "[omitted: characters 0-33355 of the full extracted text]\n\n\n                        COMMITTEE COST ESTIMATE\n\n\n[omitted: characters 33404-51965 of the full extracted text]\n",
+   "fullTextChars": 51965,
+   "fullTextSha256": "4fd3532aeca54b3ba4e694379ea3a201f848a25c11cf9a389d23d3b9afb492f5",
+   "keptRanges": [
+    [
+     33355,
+     33404
+    ]
+   ],
+   "letters": 0,
+   "reportStatesEstimate": false
+  },
+  "CRPT-119hrpt760": {
+   "estimateHeading": "Cost of Legislation and the Congressional Budget Act.",
+   "excerpt": "[omitted: characters 0-12310 of the full extracted text]\n\n\n    1. Cost of Legislation and the Congressional Budget Act.\nPursuant to clause 3(c)(2) of House rule XIII and section\n\n[omitted: characters 12429-15146 of the full extracted text]\n",
+   "fullTextChars": 15146,
+   "fullTextSha256": "c3411fbe13c12a4848b4a474fb929c6f3c819c30af89ebd97559d80749420d85",
+   "keptRanges": [
+    [
+     12310,
+     12429
+    ]
+   ],
+   "letters": 0,
+   "reportStatesEstimate": false
+  },
+  "CRPT-119hrpt761": {
+   "estimateHeading": "Cost of Legislation and the Congressional Budget Act.",
+   "excerpt": "[omitted: characters 0-7409 of the full extracted text]\n\n\n    1. Cost of Legislation and the Congressional Budget Act.\nPursuant to clause 3(c)(2) of House rule XIII and section\n\n[omitted: characters 7528-59218 of the full extracted text]\n",
+   "fullTextChars": 59218,
+   "fullTextSha256": "cfa898c522952e636cc7ae95bf06e131150a597e87e848e3b8ffd611610b4cb2",
+   "keptRanges": [
+    [
+     7409,
+     7528
+    ]
+   ],
+   "letters": 0,
+   "reportStatesEstimate": false
+  },
+  "CRPT-119hrpt762": {
+   "estimateHeading": "Cost of Legislation and the Congressional Budget Act.",
+   "excerpt": "[omitted: characters 0-7338 of the full extracted text]\n\n\n    1. Cost of Legislation and the Congressional Budget Act.\nPursuant to clause 3(c)(2) of House rule XIII and section\n\n[omitted: characters 7457-10205 of the full extracted text]\n",
+   "fullTextChars": 10205,
+   "fullTextSha256": "f41ca2e54d78d6455aec433a30cd4c33de49077c7ab6fd8fabb77617d7a865b2",
+   "keptRanges": [
+    [
+     7338,
+     7457
+    ]
+   ],
+   "letters": 0,
+   "reportStatesEstimate": false
+  },
+  "CRPT-119hrpt763": {
+   "estimateHeading": "Cost of Legislation and the Congressional Budget Act.",
+   "excerpt": "[omitted: characters 0-22623 of the full extracted text]\n\n\n    1. Cost of Legislation and the Congressional Budget Act.\nPursuant to clause 3(c)(2) of House rule XIII and section\n\n[omitted: characters 22742-49822 of the full extracted text]\n",
+   "fullTextChars": 49822,
+   "fullTextSha256": "186aadce5179a0f4126eda8557dca82cb64649535c842a32f7ea115566c5aabe",
+   "keptRanges": [
+    [
+     22623,
+     22742
+    ]
+   ],
+   "letters": 0,
+   "reportStatesEstimate": false
+  },
+  "CRPT-119hrpt764": {
+   "estimateHeading": "Cost of Legislation and the Congressional Budget Act.",
+   "excerpt": "[omitted: characters 0-5489 of the full extracted text]\n\n\n    1. Cost of Legislation and the Congressional Budget Act.\nPursuant to clause 3(c)(2) of House rule XIII and section\n\n[omitted: characters 5608-21743 of the full extracted text]\n",
+   "fullTextChars": 21743,
+   "fullTextSha256": "ed82ad10b7b2260cc98b09abddebf9287dfdd4d618ca644b904ce460b7351313",
+   "keptRanges": [
+    [
+     5489,
+     5608
+    ]
+   ],
+   "letters": 0,
+   "reportStatesEstimate": false
+  },
+  "CRPT-119hrpt765": {
+   "estimateHeading": "Cost Estimate Prepared by the Congressional Budget Office",
+   "excerpt": "[omitted: characters 0-35589 of the full extracted text]\n\n\n                    C. Cost Estimate Prepared by the\n                      Congressional Budget Office\n\n\n[omitted: characters 35693-76788 of the full extracted text]\n",
+   "fullTextChars": 76788,
+   "fullTextSha256": "3096ae86464dc28b54c133576d16189bb732a49cd1edbfd28de5ac8879bd4efe",
+   "keptRanges": [
+    [
+     35589,
+     35693
+    ]
+   ],
+   "letters": 0,
+   "reportStatesEstimate": false
+  },
+  "CRPT-119hrpt768": {
+   "estimateHeading": "Cost Estimate Prepared by the Congressional Budget Office",
+   "excerpt": "[omitted: characters 0-40422 of the full extracted text]\n\n\n      C. Cost Estimate Prepared by the Congressional Budget Office\n\n\n[omitted: characters 40490-154925 of the full extracted text]\n",
+   "fullTextChars": 154925,
+   "fullTextSha256": "dbe772e7c6307a38ce473b900bbb1d18a78053bb9ef7688eeeefad0551dacb40",
+   "keptRanges": [
+    [
+     40422,
+     40490
+    ]
+   ],
+   "letters": 0,
+   "reportStatesEstimate": false
+  },
+  "CRPT-119hrpt769": {
+   "estimateHeading": "Cost of Legislation and the Congressional Budget Act.",
+   "excerpt": "[omitted: characters 0-12481 of the full extracted text]\n\n\n    1. Cost of Legislation and the Congressional Budget Act.\nPursuant to clause 3(c)(2) of House rule XIII and section\n\n[omitted: characters 12600-75153 of the full extracted text]\n",
+   "fullTextChars": 75153,
+   "fullTextSha256": "0d3efb9ef33dfd3ef106947a17c1045ef08272ff4c6364786f8be555ea110623",
+   "keptRanges": [
+    [
+     12481,
+     12600
+    ]
+   ],
+   "letters": 0,
+   "reportStatesEstimate": false
+  },
+  "CRPT-119hrpt771": {
+   "estimateHeading": "Cost of Legislation and the Congressional Budget Act.",
+   "excerpt": "[omitted: characters 0-14611 of the full extracted text]\n\n\n    1. Cost of Legislation and the Congressional Budget Act.\nPursuant to clause 3(c)(2) of House rule XIII and section\n\n[omitted: characters 14730-17481 of the full extracted text]\n",
+   "fullTextChars": 17481,
+   "fullTextSha256": "dccce930346eac755f56fb945e9239c77763732ff34204d2893a3f82574400bd",
+   "keptRanges": [
+    [
+     14611,
+     14730
+    ]
+   ],
+   "letters": 0,
+   "reportStatesEstimate": false
+  },
+  "CRPT-119hrpt772": {
+   "estimateHeading": "Cost of Legislation and the Congressional Budget Act.",
+   "excerpt": "[omitted: characters 0-10060 of the full extracted text]\n\n\n    1. Cost of Legislation and the Congressional Budget Act.\nPursuant to clause 3(c)(2) of House rule XIII and section\n\n[omitted: characters 10179-12880 of the full extracted text]\n",
+   "fullTextChars": 12880,
+   "fullTextSha256": "d720a95745f08f2b57fde98ecca6953e22e3cd8384f6b18df6bef50457199809",
+   "keptRanges": [
+    [
+     10060,
+     10179
+    ]
+   ],
+   "letters": 0,
+   "reportStatesEstimate": false
+  },
+  "CRPT-119hrpt774": {
+   "estimateHeading": "Cost of Legislation and the Congressional Budget Act.",
+   "excerpt": "[omitted: characters 0-14963 of the full extracted text]\n\n\n    1. Cost of Legislation and the Congressional Budget Act.\nPursuant to clause 3(c)(2) of House rule XIII and section\n\n[omitted: characters 15082-21250 of the full extracted text]\n",
+   "fullTextChars": 21250,
+   "fullTextSha256": "5d3d1ee07a38e83864c33af23462ce2d1f1fbae1bb54e01cf7692b603d651584",
+   "keptRanges": [
+    [
+     14963,
+     15082
+    ]
+   ],
+   "letters": 0,
+   "reportStatesEstimate": false
+  },
+  "CRPT-119hrpt777": {
+   "estimateHeading": "Cost of Legislation and the Congressional Budget Act.",
+   "excerpt": "[omitted: characters 0-9838 of the full extracted text]\n\n\n    1. Cost of Legislation and the Congressional Budget Act.\nPursuant to clause 3(c)(2) of House rule XIII and section\n\n[omitted: characters 9957-12718 of the full extracted text]\n",
+   "fullTextChars": 12718,
+   "fullTextSha256": "5c9397dc6cc342a2a931dac3447e83fe6e31ebbdaf807a8a4d0091fcae31187f",
+   "keptRanges": [
+    [
+     9838,
+     9957
+    ]
+   ],
+   "letters": 0,
+   "reportStatesEstimate": false
+  },
+  "CRPT-119hrpt779": {
+   "estimateHeading": "Cost Estimate Prepared by the Congressional Budget Office",
+   "excerpt": "[omitted: characters 0-29741 of the full extracted text]\n\n\n             C. Cost Estimate Prepared by the Congressional\n                             Budget Office\n\n\n[omitted: characters 29845-138890 of the full extracted text]\n",
+   "fullTextChars": 138890,
+   "fullTextSha256": "82c1acce41143d75881129c51b4c46af6a3cbbf769edf246f22f7ab44642a67c",
+   "keptRanges": [
+    [
+     29741,
+     29845
+    ]
+   ],
+   "letters": 0,
+   "reportStatesEstimate": false
+  },
+  "CRPT-119hrpt780": {
+   "estimateHeading": "Committee Cost Estimate",
+   "excerpt": "[omitted: characters 0-36228 of the full extracted text]\n\n\n                        Committee Cost Estimate\n\n\n[omitted: characters 36277-124831 of the full extracted text]\n",
+   "fullTextChars": 124831,
+   "fullTextSha256": "55bd7ee1016300d8996f1230354394ceb8fb2020565030cfa72f8281217ebdcf",
+   "keptRanges": [
+    [
+     36228,
+     36277
+    ]
+   ],
+   "letters": 0,
+   "reportStatesEstimate": false
+  },
+  "CRPT-119hrpt781": {
+   "estimateHeading": "Committee Cost Estimate",
+   "excerpt": "[omitted: characters 0-29797 of the full extracted text]\n\n\n                        Committee Cost Estimate\n\n\n[omitted: characters 29846-50247 of the full extracted text]\n",
+   "fullTextChars": 50247,
+   "fullTextSha256": "769c07e84a718fec3bfc77a7a2d246f71d631b43412d743bf9c588eadc21af06",
+   "keptRanges": [
+    [
+     29797,
+     29846
+    ]
+   ],
+   "letters": 0,
+   "reportStatesEstimate": false
+  },
+  "CRPT-119hrpt782": {
+   "estimateHeading": "Congressional Budget Office Cost Estimate",
+   "excerpt": "[omitted: characters 0-24017 of the full extracted text]\n\n\n               Congressional Budget Office Cost Estimate\n\n\n[omitted: characters 24075-28771 of the full extracted text]\n",
+   "fullTextChars": 28771,
+   "fullTextSha256": "cc01bac3a72539a6de11cd2a7632761f66ae1ccd958d9fce35c388db24589b84",
+   "keptRanges": [
+    [
+     24017,
+     24075
+    ]
+   ],
+   "letters": 0,
+   "reportStatesEstimate": false
+  },
+  "CRPT-119hrpt783": {
+   "estimateHeading": "Congressional Budget Office Cost Estimate",
+   "excerpt": "[omitted: characters 0-25748 of the full extracted text]\n\n\n               Congressional Budget Office Cost Estimate\n\n\n[omitted: characters 25806-40777 of the full extracted text]\n",
+   "fullTextChars": 40777,
+   "fullTextSha256": "fae6c8c4734de5232136b932f7875a6900d42770024f104f807b1860f0e9c41d",
+   "keptRanges": [
+    [
+     25748,
+     25806
+    ]
+   ],
+   "letters": 0,
+   "reportStatesEstimate": false
+  },
+  "CRPT-119hrpt784": {
+   "estimateHeading": "Congressional Budget Office Cost Estimate",
+   "excerpt": "[omitted: characters 0-10121 of the full extracted text]\n\n\n               Congressional Budget Office Cost Estimate\n\n\n[omitted: characters 10179-21938 of the full extracted text]\n",
+   "fullTextChars": 21938,
+   "fullTextSha256": "f8234cac7124e62fce33b35139eb3dc293148cc3ebc50fda770b42fce3aa89d0",
+   "keptRanges": [
+    [
+     10121,
+     10179
+    ]
+   ],
+   "letters": 0,
+   "reportStatesEstimate": false
+  },
+  "CRPT-119hrpt788": {
+   "estimateHeading": "Committee Cost Estimate",
+   "excerpt": "[omitted: characters 0-22635 of the full extracted text]\n\n\n                        Committee Cost Estimate\n\n\n[omitted: characters 22684-74429 of the full extracted text]\n",
+   "fullTextChars": 74429,
+   "fullTextSha256": "6209fa439e76a1a7d709ca4dae4c273d3f8e32a730c11eae945686241983fbbe",
+   "keptRanges": [
+    [
+     22635,
+     22684
+    ]
+   ],
+   "letters": 0,
+   "reportStatesEstimate": false
+  },
+  "CRPT-119hrpt789": {
+   "estimateHeading": "Committee Cost Estimate",
+   "excerpt": "[omitted: characters 0-11505 of the full extracted text]\n\n\n                        Committee Cost Estimate\n\n\n[omitted: characters 11554-21961 of the full extracted text]\n",
+   "fullTextChars": 21961,
+   "fullTextSha256": "f93d8ebd975b51cddb20759f3556412dfdb29b67136b0bcace943bd0ba3f39a8",
+   "keptRanges": [
+    [
+     11505,
+     11554
+    ]
+   ],
+   "letters": 0,
+   "reportStatesEstimate": false
+  },
+  "CRPT-119hrpt790": {
+   "estimateHeading": "Committee Cost Estimate",
+   "excerpt": "[omitted: characters 0-37459 of the full extracted text]\n\n\n                        Committee Cost Estimate\n\n\n[omitted: characters 37508-119510 of the full extracted text]\n",
+   "fullTextChars": 119510,
+   "fullTextSha256": "da73b4f03c99ec636acb7b2719e11c9bcbf8d7ed32d3294f78d9d86469875096",
+   "keptRanges": [
+    [
+     37459,
+     37508
+    ]
+   ],
+   "letters": 0,
+   "reportStatesEstimate": false
+  },
+  "CRPT-119hrpt791": {
+   "estimateHeading": "Committee Cost Estimate",
+   "excerpt": "[omitted: characters 0-19116 of the full extracted text]\n\n\n                        Committee Cost Estimate\n\n\n[omitted: characters 19165-180678 of the full extracted text]\n",
+   "fullTextChars": 180678,
+   "fullTextSha256": "ca97d83536a274de1866e902815e0c49ae327b43dcff32c6f77fb6a4bd520769",
+   "keptRanges": [
+    [
+     19116,
+     19165
+    ]
+   ],
+   "letters": 0,
+   "reportStatesEstimate": false
+  },
+  "CRPT-119hrpt792": {
+   "estimateHeading": "Committee Cost Estimate",
+   "excerpt": "[omitted: characters 0-26219 of the full extracted text]\n\n\n                        Committee Cost Estimate\n\n\n[omitted: characters 26268-70299 of the full extracted text]\n",
+   "fullTextChars": 70299,
+   "fullTextSha256": "97ba69b6ee8414fef652fbe3f11721f84656d03c6607957524fbdee61150b248",
+   "keptRanges": [
+    [
+     26219,
+     26268
+    ]
+   ],
+   "letters": 0,
+   "reportStatesEstimate": false
+  },
+  "CRPT-119hrpt793": {
+   "estimateHeading": "Committee Cost Estimate",
+   "excerpt": "[omitted: characters 0-18626 of the full extracted text]\n\n\n                        Committee Cost Estimate\n\n\n[omitted: characters 18675-94945 of the full extracted text]\n",
+   "fullTextChars": 94945,
+   "fullTextSha256": "f83afc99c535224e4796f5b7c57aefac46846e261679e74cb82604ffb63cf284",
+   "keptRanges": [
+    [
+     18626,
+     18675
+    ]
+   ],
+   "letters": 0,
+   "reportStatesEstimate": false
+  },
+  "CRPT-119hrpt794": {
+   "estimateHeading": "Committee Cost Estimate",
+   "excerpt": "[omitted: characters 0-76696 of the full extracted text]\n\n\n                        Committee Cost Estimate\n\n\n[omitted: characters 76745-516550 of the full extracted text]\n",
+   "fullTextChars": 516550,
+   "fullTextSha256": "db19728763401068386152d37dbb3e6609f7508f6b69aa556ce0cfcecd7383c7",
+   "keptRanges": [
+    [
+     76696,
+     76745
+    ]
+   ],
+   "letters": 0,
+   "reportStatesEstimate": false
+  },
+  "CRPT-119hrpt795": {
+   "estimateHeading": "Congressional Budget Office Cost Estimate",
+   "excerpt": "[omitted: characters 0-570701 of the full extracted text]\n\n\n               Congressional Budget Office Cost Estimate\n\n\n[omitted: characters 570759-1267628 of the full extracted text]\n",
+   "fullTextChars": 1267628,
+   "fullTextSha256": "63a6b69515cfe831f26174fb85a2a9fedc57699519093e896b53a64b4e35b77a",
+   "keptRanges": [
+    [
+     570701,
+     570759
+    ]
+   ],
+   "letters": 0,
+   "reportStatesEstimate": false
+  },
+  "CRPT-119hrpt797": {
+   "estimateHeading": "Cost Estimate Prepared by the Congressional Budget Office",
+   "excerpt": "[omitted: characters 0-36569 of the full extracted text]\n\n\n      C. Cost Estimate Prepared by the Congressional Budget Office\n\n\n[omitted: characters 36637-51398 of the full extracted text]\n",
+   "fullTextChars": 51398,
+   "fullTextSha256": "a7a77ab25888fb145a7ef1824224eca396193021312d6ca35a0e308b91943e38",
+   "keptRanges": [
+    [
+     36569,
+     36637
+    ]
+   ],
+   "letters": 0,
+   "reportStatesEstimate": false
+  },
+  "CRPT-119hrpt798": {
+   "estimateHeading": "Committee Cost Estimate",
+   "excerpt": "[omitted: characters 0-24214 of the full extracted text]\n\n\n                        Committee Cost Estimate\n\n\n[omitted: characters 24263-50422 of the full extracted text]\n",
+   "fullTextChars": 50422,
+   "fullTextSha256": "fbb441f4be76ed72367f24c17110fa14795846f5c50905af3ab2277564b108c2",
+   "keptRanges": [
+    [
+     24214,
+     24263
+    ]
+   ],
+   "letters": 0,
+   "reportStatesEstimate": false
+  },
+  "CRPT-119hrpt799": {
+   "estimateHeading": "Cost Estimate Prepared by the Congressional Budget Office",
+   "excerpt": "[omitted: characters 0-17322 of the full extracted text]\n\n\n      C. Cost Estimate Prepared by the Congressional Budget Office\n\n\n[omitted: characters 17390-66772 of the full extracted text]\n",
+   "fullTextChars": 66772,
+   "fullTextSha256": "1ade988d98873374a86af995b932ff32111c1da08b8a691512bc0f2f22adc141",
+   "keptRanges": [
+    [
+     17322,
+     17390
+    ]
+   ],
+   "letters": 0,
+   "reportStatesEstimate": false
+  },
+  "CRPT-119hrpt800": {
+   "estimateHeading": "Committee Cost Estimate",
+   "excerpt": "[omitted: characters 0-32495 of the full extracted text]\n\n\n                        Committee Cost Estimate\n\n\n[omitted: characters 32544-145353 of the full extracted text]\n",
+   "fullTextChars": 145353,
+   "fullTextSha256": "aa7bc210f5ee328744699e893649cedcc28fd1d4d4345c8ab10e4abdbdd565fd",
+   "keptRanges": [
+    [
+     32495,
+     32544
+    ]
+   ],
+   "letters": 0,
+   "reportStatesEstimate": false
+  },
+  "CRPT-119hrpt801": {
+   "estimateHeading": "Cost Estimate Prepared by the Congressional Budget Office",
+   "excerpt": "[omitted: characters 0-15663 of the full extracted text]\n\n\n      C. Cost Estimate Prepared by the Congressional Budget Office\n\n\n[omitted: characters 15731-20007 of the full extracted text]\n",
+   "fullTextChars": 20007,
+   "fullTextSha256": "5e99faaa7554898defa18009d94181565836875eacb8491056f6c0e3b37274db",
+   "keptRanges": [
+    [
+     15663,
+     15731
+    ]
+   ],
+   "letters": 0,
+   "reportStatesEstimate": false
+  },
+  "CRPT-119hrpt802": {
+   "estimateHeading": "Committee Cost Estimate",
+   "excerpt": "[omitted: characters 0-51284 of the full extracted text]\n\n\n                        Committee Cost Estimate\n\n\n[omitted: characters 51333-86758 of the full extracted text]\n",
+   "fullTextChars": 86758,
+   "fullTextSha256": "95683a8241dde60eccb4605025d4eeec0bfce24270eaab1016d528375d8053e3",
+   "keptRanges": [
+    [
+     51284,
+     51333
+    ]
+   ],
+   "letters": 0,
+   "reportStatesEstimate": false
+  },
+  "CRPT-119hrpt804": {
+   "estimateHeading": "Congressional Budget Office Cost Estimate",
+   "excerpt": "[omitted: characters 0-31520 of the full extracted text]\n\n\n               Congressional Budget Office Cost Estimate\n\n\n[omitted: characters 31578-49657 of the full extracted text]\n",
+   "fullTextChars": 49657,
+   "fullTextSha256": "c6be7ddd3097904e3c43e3b00e9dcca32a3b146b68c59f0a4c4e4d54e0e7742e",
+   "keptRanges": [
+    [
+     31520,
+     31578
+    ]
+   ],
+   "letters": 0,
+   "reportStatesEstimate": false
+  },
+  "CRPT-119hrpt805": {
+   "estimateHeading": "Congressional Budget Office Cost Estimate",
+   "excerpt": "[omitted: characters 0-43703 of the full extracted text]\n\n\n               Congressional Budget Office Cost Estimate\n\n\n[omitted: characters 43761-68629 of the full extracted text]\n",
+   "fullTextChars": 68629,
+   "fullTextSha256": "95b33efea011c7ac693bd856041f880ccc575dd5c40fbd99432f7dd1431062cf",
+   "keptRanges": [
+    [
+     43703,
+     43761
+    ]
+   ],
+   "letters": 0,
+   "reportStatesEstimate": false
+  },
+  "CRPT-119hrpt806": {
+   "estimateHeading": "Cost Estimate Prepared by the Congressional Budget Office",
+   "excerpt": "[omitted: characters 0-22539 of the full extracted text]\n\n\n      C. Cost Estimate Prepared by the Congressional Budget Office\n\n\n[omitted: characters 22607-63446 of the full extracted text]\n",
+   "fullTextChars": 63446,
+   "fullTextSha256": "44199aa22a1f39e997e2427996b04aa53be7ff1e80fe392a31bf1771285aaebf",
+   "keptRanges": [
+    [
+     22539,
+     22607
+    ]
+   ],
+   "letters": 0,
+   "reportStatesEstimate": false
+  },
+  "CRPT-119hrpt807": {
+   "estimateHeading": "Cost Estimate Prepared by the Congressional Budget Office",
+   "excerpt": "[omitted: characters 0-37178 of the full extracted text]\n\n\n             C. Cost Estimate Prepared by the Congressional\n                             Budget Office\n\n\n[omitted: characters 37282-44159 of the full extracted text]\n",
+   "fullTextChars": 44159,
+   "fullTextSha256": "210ae8502ebaddea9942591cea4c25d11871f491ece29c1244afea0980793967",
+   "keptRanges": [
+    [
+     37178,
+     37282
+    ]
+   ],
+   "letters": 0,
+   "reportStatesEstimate": false
+  },
+  "CRPT-119hrpt810": {
+   "estimateHeading": "Cost of Legislation and the Congressional Budget Act.",
+   "excerpt": "[omitted: characters 0-10932 of the full extracted text]\n\n\n    1. Cost of Legislation and the Congressional Budget Act.\nPursuant to clause 3(c)(2) of House rule XIII and section\n\n[omitted: characters 11051-13824 of the full extracted text]\n",
+   "fullTextChars": 13824,
+   "fullTextSha256": "be70905adbd95dca41c07a369331cfc8d19936f9174f23382c108840b30d6dae",
+   "keptRanges": [
+    [
+     10932,
+     11051
+    ]
+   ],
+   "letters": 0,
+   "reportStatesEstimate": false
+  },
+  "CRPT-119hrpt811-pt1": {
+   "estimateHeading": "Cost of Legislation and the Congressional Budget Act.",
+   "excerpt": "[omitted: characters 0-145315 of the full extracted text]\n\n\n    1. Cost of Legislation and the Congressional Budget Act.\nPursuant to clause 3(c)(2) of House rule XIII and section\n\n[omitted: characters 145434-212779 of the full extracted text]\n",
+   "fullTextChars": 212779,
+   "fullTextSha256": "5da4316fc24a8031c6bf857028228a7280c7a3d9fdfbccd7be0f93894c8222a9",
+   "keptRanges": [
+    [
+     145315,
+     145434
+    ]
+   ],
+   "letters": 0,
+   "reportStatesEstimate": false
+  },
+  "CRPT-119hrpt816-pt1": {
+   "estimateHeading": "Congressional Budget Office Estimate",
+   "excerpt": "[omitted: characters 0-17316 of the full extracted text]\n\n\n                  Congressional Budget Office Estimate\n\n\n[omitted: characters 17372-109552 of the full extracted text]\n",
+   "fullTextChars": 109552,
+   "fullTextSha256": "28957fcd476eb1913cfd30519ffaf3201542dababbbc7b5828f86c11b0b9074b",
+   "keptRanges": [
+    [
+     17316,
+     17372
+    ]
+   ],
+   "letters": 0,
+   "reportStatesEstimate": false
+  },
+  "CRPT-119hrpt817": {
+   "estimateHeading": "CONGRESSIONAL BUDGET OFFICE ESTIMATE",
+   "excerpt": "[omitted: characters 0-7380 of the full extracted text]\n\n\n                  CONGRESSIONAL BUDGET OFFICE ESTIMATE\n\n\n[omitted: characters 7436-12982 of the full extracted text]\n",
+   "fullTextChars": 12982,
+   "fullTextSha256": "ae4c0bbe2ef6fb3f2d3ed01b5e2cb0684a0d3e2f6a3349c3dace7dda95764cdd",
+   "keptRanges": [
+    [
+     7380,
+     7436
+    ]
+   ],
+   "letters": 0,
+   "reportStatesEstimate": false
+  },
+  "CRPT-119hrpt818": {
+   "estimateHeading": "Congressional Budget Office Estimate",
+   "excerpt": "[omitted: characters 0-16264 of the full extracted text]\n\n\n                  Congressional Budget Office Estimate\n\n\n[omitted: characters 16320-23762 of the full extracted text]\n",
+   "fullTextChars": 23762,
+   "fullTextSha256": "5cb78037cadc8dd2cc2c0cbfda88e51cbfcb52c321ed147f3d7badfe6324baaa",
+   "keptRanges": [
+    [
+     16264,
+     16320
+    ]
+   ],
+   "letters": 0,
+   "reportStatesEstimate": false
+  },
+  "CRPT-119hrpt819": {
+   "estimateHeading": "Congressional Budget Office Estimate",
+   "excerpt": "[omitted: characters 0-8526 of the full extracted text]\n\n\n                  Congressional Budget Office Estimate\n\n\n[omitted: characters 8582-15243 of the full extracted text]\n",
+   "fullTextChars": 15243,
+   "fullTextSha256": "e127748cdd927f2fd9741028553bcc2707629c3b272004b03773359a65fdeefe",
+   "keptRanges": [
+    [
+     8526,
+     8582
+    ]
+   ],
+   "letters": 0,
+   "reportStatesEstimate": false
+  },
+  "CRPT-119hrpt821": {
+   "estimateHeading": "CONGRESSIONAL BUDGET OFFICE ESTIMATE",
+   "excerpt": "[omitted: characters 0-10060 of the full extracted text]\n\n\n                  CONGRESSIONAL BUDGET OFFICE ESTIMATE\n\n\n[omitted: characters 10116-15612 of the full extracted text]\n",
+   "fullTextChars": 15612,
+   "fullTextSha256": "eb8f2c3eac1fe2f70e2904fddf1631c95c852d53ee73fb73bd31793a55f8bfae",
+   "keptRanges": [
+    [
+     10060,
+     10116
+    ]
+   ],
+   "letters": 0,
+   "reportStatesEstimate": false
+  },
+  "CRPT-119hrpt824": {
+   "estimateHeading": "Congressional Budget Office Estimate",
+   "excerpt": "[omitted: characters 0-21008 of the full extracted text]\n\n\n                  Congressional Budget Office Estimate\n\n\n[omitted: characters 21064-34053 of the full extracted text]\n",
+   "fullTextChars": 34053,
+   "fullTextSha256": "0b26a213a906a8cd25bce6f6dba30ff817bb71b1b9340421c6c0cd47fe8e00b9",
+   "keptRanges": [
+    [
+     21008,
+     21064
+    ]
+   ],
+   "letters": 0,
+   "reportStatesEstimate": false
+  },
+  "CRPT-119hrpt826": {
+   "estimateHeading": "Committee Cost Estimate",
+   "excerpt": "[omitted: characters 0-49851 of the full extracted text]\n\n\n                        Committee Cost Estimate\n\n\n[omitted: characters 49900-273450 of the full extracted text]\n",
+   "fullTextChars": 273450,
+   "fullTextSha256": "24da7968f1920e9583dae727e3722f3e3ac4b7c79dcad877215fe5fa43d6bb38",
+   "keptRanges": [
+    [
+     49851,
+     49900
+    ]
+   ],
+   "letters": 0,
+   "reportStatesEstimate": false
+  },
+  "CRPT-119hrpt833": {
+   "estimateHeading": "Committee Cost Estimate",
+   "excerpt": "[omitted: characters 0-18028 of the full extracted text]\n\n\n                        Committee Cost Estimate\n\n\n[omitted: characters 18077-44944 of the full extracted text]\n",
+   "fullTextChars": 44944,
+   "fullTextSha256": "168c417c55fdfdd563d5e3b8813e884ac2a4ccaadf715c9524d97c5d8f38cd7b",
+   "keptRanges": [
+    [
+     18028,
+     18077
+    ]
+   ],
+   "letters": 0,
+   "reportStatesEstimate": false
+  },
+  "CRPT-119hrpt836": {
+   "estimateHeading": "Committee Cost Estimate",
+   "excerpt": "[omitted: characters 0-16144 of the full extracted text]\n\n\n                        Committee Cost Estimate\n\n\n[omitted: characters 16193-59204 of the full extracted text]\n",
+   "fullTextChars": 59204,
+   "fullTextSha256": "57ce9bb7af11a269c560e994903a90a336552a1e22ddce6211988065a9b0f204",
+   "keptRanges": [
+    [
+     16144,
+     16193
+    ]
+   ],
+   "letters": 0,
+   "reportStatesEstimate": false
+  },
+  "CRPT-119hrpt837-pt1": {
+   "estimateHeading": "Committee Cost Estimate",
+   "excerpt": "[omitted: characters 0-22939 of the full extracted text]\n\n\n                        Committee Cost Estimate\n\n\n[omitted: characters 22988-28248 of the full extracted text]\n",
+   "fullTextChars": 28248,
+   "fullTextSha256": "70c713ce289248b52dcf877a8f18b54733a9f48bf6cebbcba2caa9e84d91b25d",
+   "keptRanges": [
+    [
+     22939,
+     22988
+    ]
+   ],
+   "letters": 0,
+   "reportStatesEstimate": false
+  },
+  "CRPT-119hrpt843": {
+   "estimateHeading": "CONGRESSIONAL BUDGET OFFICE COST ESTIMATE",
+   "excerpt": "[omitted: characters 0-9538 of the full extracted text]\n\n\n             VII. CONGRESSIONAL BUDGET OFFICE COST ESTIMATE\n\n\n[omitted: characters 9599-17924 of the full extracted text]\n",
+   "fullTextChars": 17924,
+   "fullTextSha256": "54e90d70fcd0157250a2840cc925fda1c90cf9325df5a3ba2a31640b6d451cd0",
+   "keptRanges": [
+    [
+     9538,
+     9599
+    ]
+   ],
+   "letters": 0,
+   "reportStatesEstimate": false
+  },
+  "CRPT-119hrpt844": {
+   "estimateHeading": "Congressional Budget Office Cost Estimate",
+   "excerpt": "[omitted: characters 0-8247 of the full extracted text]\n\n\n             VII. Congressional Budget Office Cost Estimate\n\n\n[omitted: characters 8308-16094 of the full extracted text]\n",
+   "fullTextChars": 16094,
+   "fullTextSha256": "1256287dccb2c54c3fd573264f9542513035d1b76d9b38948ffee1c98713a5e8",
+   "keptRanges": [
+    [
+     8247,
+     8308
+    ]
+   ],
+   "letters": 0,
+   "reportStatesEstimate": false
+  },
+  "CRPT-119hrpt845": {
+   "estimateHeading": "Congressional Budget Office Cost Estimate",
+   "excerpt": "[omitted: characters 0-5795 of the full extracted text]\n\n\n             VII. Congressional Budget Office Cost Estimate\n\n\n[omitted: characters 5856-28351 of the full extracted text]\n",
+   "fullTextChars": 28351,
+   "fullTextSha256": "3234a1ce844ec375095fd5ead91ff558b0043ab2e4b269fc583915e9a073e569",
+   "keptRanges": [
+    [
+     5795,
+     5856
+    ]
+   ],
+   "letters": 0,
+   "reportStatesEstimate": false
+  },
+  "CRPT-119hrpt846": {
+   "estimateHeading": "CONGRESSIONAL BUDGET OFFICE COST ESTIMATE",
+   "excerpt": "[omitted: characters 0-5969 of the full extracted text]\n\n\n             VII. CONGRESSIONAL BUDGET OFFICE COST ESTIMATE\n\n\n[omitted: characters 6030-12365 of the full extracted text]\n",
+   "fullTextChars": 12365,
+   "fullTextSha256": "f4aef296b81f70c1c33dbe2ed9cf075b83fa404876776852b8652ba46c368807",
+   "keptRanges": [
+    [
+     5969,
+     6030
+    ]
+   ],
+   "letters": 0,
+   "reportStatesEstimate": false
+  },
+  "CRPT-119hrpt847": {
+   "estimateHeading": "Congressional Budget Office Cost Estimate",
+   "excerpt": "[omitted: characters 0-5485 of the full extracted text]\n\n\n             VII. Congressional Budget Office Cost Estimate\n\n\n[omitted: characters 5546-12751 of the full extracted text]\n",
+   "fullTextChars": 12751,
+   "fullTextSha256": "136e42f1763a38ec68efc01aa33cb3e81535f07578f1720325af5f2bb5d0365f",
+   "keptRanges": [
+    [
+     5485,
+     5546
+    ]
+   ],
+   "letters": 0,
+   "reportStatesEstimate": false
+  },
+  "CRPT-119hrpt848": {
+   "estimateHeading": "Congressional Budget Office Cost Estimate",
+   "excerpt": "[omitted: characters 0-6932 of the full extracted text]\n\n\n             VII. Congressional Budget Office Cost Estimate\n\n\n[omitted: characters 6993-449300 of the full extracted text]\n",
+   "fullTextChars": 449300,
+   "fullTextSha256": "b276c3ce8ff6dacb2e2b67c1e92848b964551ab3c8561fc5ac598ae01bebc322",
+   "keptRanges": [
+    [
+     6932,
+     6993
+    ]
+   ],
+   "letters": 0,
+   "reportStatesEstimate": false
+  },
+  "CRPT-119hrpt849": {
+   "estimateHeading": "Congressional Budget Office Cost Estimate",
+   "excerpt": "[omitted: characters 0-9550 of the full extracted text]\n\n\n             VII. Congressional Budget Office Cost Estimate\n\n\n[omitted: characters 9611-132975 of the full extracted text]\n",
+   "fullTextChars": 132975,
+   "fullTextSha256": "95c51f8d99042a6fbfe6faefc328fcc2863c97ddfbef9a7d1df21fcb0b94a034",
+   "keptRanges": [
+    [
+     9550,
+     9611
+    ]
+   ],
+   "letters": 0,
+   "reportStatesEstimate": false
+  },
+  "CRPT-119hrpt850": {
+   "estimateHeading": "Congressional Budget Office Cost Estimate",
+   "excerpt": "[omitted: characters 0-5825 of the full extracted text]\n\n\n             VII. Congressional Budget Office Cost Estimate\n\n\n[omitted: characters 5886-25104 of the full extracted text]\n",
+   "fullTextChars": 25104,
+   "fullTextSha256": "586dfc70420d5db520d4d5082f6b8b95f1239eef57572335936b66a303859eef",
+   "keptRanges": [
+    [
+     5825,
+     5886
+    ]
+   ],
+   "letters": 0,
+   "reportStatesEstimate": false
+  },
+  "CRPT-119hrpt851": {
+   "estimateHeading": "CONGRESSIONAL BUDGET OFFICE COST ESTIMATE",
+   "excerpt": "[omitted: characters 0-9797 of the full extracted text]\n\n\n             VII. CONGRESSIONAL BUDGET OFFICE COST ESTIMATE\n\n\n[omitted: characters 9858-18175 of the full extracted text]\n",
+   "fullTextChars": 18175,
+   "fullTextSha256": "8b8decff70d76743b16e86137d5a04508b0056c25e88ca153ba8869c143ec5ef",
+   "keptRanges": [
+    [
+     9797,
+     9858
+    ]
+   ],
+   "letters": 0,
+   "reportStatesEstimate": false
+  },
+  "CRPT-119srpt139": {
+   "estimateHeading": "Estimated Costs",
+   "excerpt": "[omitted: characters 0-13011 of the full extracted text]\n\n\n                            Estimated Costs\n\n\n[omitted: characters 13056-31668 of the full extracted text]\n",
+   "fullTextChars": 31668,
+   "fullTextSha256": "8f67df1b531fcf9be7f2a1f3076d40e254291c0695cba5ae82421bce8b2d79a3",
+   "keptRanges": [
+    [
+     13011,
+     13056
+    ]
+   ],
+   "letters": 0,
+   "reportStatesEstimate": false
+  },
+  "CRPT-119srpt144": {
+   "estimateHeading": "Estimated Costs",
+   "excerpt": "[omitted: characters 0-7476 of the full extracted text]\n\n\n                            Estimated Costs\n\n\n[omitted: characters 7521-23093 of the full extracted text]\n",
+   "fullTextChars": 23093,
+   "fullTextSha256": "47053e7a331791e9eaecddf6c4e25bd8c3ff1131d83687aa23a4b44be8b42051",
+   "keptRanges": [
+    [
+     7476,
+     7521
+    ]
+   ],
+   "letters": 0,
+   "reportStatesEstimate": false
+  },
+  "CRPT-119srpt154": {
+   "estimateHeading": "Estimated Costs",
+   "excerpt": "[omitted: characters 0-3123 of the full extracted text]\n\n      [Including cost estimate of the Congressional Budget Office]\n[omitted: characters 3189-19749 of the full extracted text]\n\n\n                            Estimated Costs\n\n\n[omitted: characters 19794-529821 of the full extracted text]\n",
+   "fullTextChars": 529821,
+   "fullTextSha256": "0b9d2f2ceb0b565c8460b173dba1d4dd5af0e2b350d77f85d3fd9e7296a09d7f",
+   "keptRanges": [
+    [
+     3123,
+     3189
+    ],
+    [
+     19749,
+     19794
+    ]
+   ],
+   "letters": 0,
+   "reportStatesEstimate": true
+  },
+  "CRPT-119srpt34": {
+   "estimateHeading": "Estimated Costs",
+   "excerpt": "[omitted: characters 0-9756 of the full extracted text]\n\n\n                            Estimated Costs\n\n\n[omitted: characters 9801-80897 of the full extracted text]\n",
+   "fullTextChars": 80897,
+   "fullTextSha256": "91c10cf76cca4b8912664dc2c852e81fe6f9e23f852b781670e030dc3c82bfc6",
+   "keptRanges": [
+    [
+     9756,
+     9801
+    ]
+   ],
+   "letters": 0,
+   "reportStatesEstimate": false
+  }
+ },
+ "selection": "estimate_heading IS NOT NULL AND letter_span_start IS NULL",
+ "table": "committee_reports"
+}

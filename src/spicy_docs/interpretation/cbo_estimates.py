@@ -465,11 +465,15 @@ class CboEstimateFinding:
     boundary; ``absence_reason`` is the publisher's paragraph, verbatim, read
     whether or not a heading precedes it.
 
-    ``heading`` is the first letter's heading, else the first vocabulary
-    heading, so a declared report with no located letter still names where its
-    estimate was announced.  Each letter's own facts live on its
-    :class:`CboLetter` only, the one row per letter ``committee_report_cbo_letters``
-    publishes.
+    ``heading`` is the part's first vocabulary heading where no located letter
+    opens on it -- a part-level fact, read whether or not the cover declares an
+    estimate, so a report with no located letter still names where an estimate
+    was announced (110 undeclared and 5 declared parts of live generation
+    670476640e83 publish one), and a committee's own ``COMMITTEE COST
+    ESTIMATE`` section printed before a letter that opens elsewhere keeps it
+    (CRPT-108hrpt437).  ``None`` where that first heading opens a letter: it is
+    then that letter's fact, on its :class:`CboLetter` only, the one row per
+    letter ``committee_report_cbo_letters`` publishes.
     """
 
     rule: str
@@ -756,7 +760,8 @@ def read_cbo_estimate(text: str) -> CboEstimateFinding:
                     _attributed_signatory(text, span),
                 ),
             )
-    first = letters[0] if letters else None
+    if heading is not None and any(letter.span[0] == heading.span[0] for letter in letters):
+        heading, heading_rule = None, None
     reason, reason_span, reason_rule = (None, None, None) if recital is not None else _absence(text)
     return CboEstimateFinding(
         rule=CBO_ESTIMATE_RULE,
@@ -764,8 +769,8 @@ def read_cbo_estimate(text: str) -> CboEstimateFinding:
         report_states_estimate=recital is not None,
         recital_span=None if recital is None else (recital.start(), recital.end()),
         accompanies=None if accompanies is None else accompanies.group(1).strip(),
-        heading=first.heading if first is not None else None if heading is None else heading.text,
-        heading_rule=first.heading_rule if first is not None else heading_rule,
+        heading=None if heading is None else heading.text,
+        heading_rule=heading_rule,
         absence_reason=reason,
         absence_span=reason_span,
         absence_rule=reason_rule,

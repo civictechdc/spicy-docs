@@ -126,7 +126,9 @@ def test_a_declared_letter_is_located_end_to_end(
     text = body(package)
     finding = read_cbo_estimate(text)
     (located,) = finding.letters
-    assert finding.heading_rule == located.heading_rule == heading_rule
+    assert located.heading_rule == heading_rule
+    # The heading opens the letter, so it is the letter's fact and not the part's.
+    assert (finding.heading, finding.heading_rule) == (None, None)
     assert located.end_rule == end_rule
     assert located.signatory == signatory
     assert located.letter_date is None  # a 118th-Congress letter prints no dateline
@@ -135,7 +137,7 @@ def test_a_declared_letter_is_located_end_to_end(
     letter = text[start:end]
     assert located.sha256 == "sha256:" + hashlib.sha256(letter.encode("utf-8")).hexdigest()
     # The span opens on the heading the rule named, so it is re-readable from it.
-    assert finding.heading.casefold() in re.sub(r"\s+", " ", letter[:120]).casefold()
+    assert located.heading.casefold() in re.sub(r"\s+", " ", letter[:120]).casefold()
 
 
 def test_the_span_ends_after_the_attribution_not_before_it() -> None:
@@ -151,7 +153,7 @@ def test_a_heading_gpo_wrapped_across_two_lines_is_one_heading() -> None:
     text = body("CRPT-118hrpt951")
     assert "PREPARED BY THE CONGRESSIONAL\n" in text
     finding = read_cbo_estimate(text)
-    assert finding.heading == "COST ESTIMATE PREPARED BY THE CONGRESSIONAL BUDGET OFFICE"
+    assert finding.letters[0].heading == "COST ESTIMATE PREPARED BY THE CONGRESSIONAL BUDGET OFFICE"
 
 
 def test_the_fallback_end_stops_at_the_next_heading_in_the_same_series() -> None:
@@ -375,7 +377,7 @@ def test_four_retained_pdf_texts_locate_the_declared_letter(package, span, signa
     assert letter.sha256 == pins["letterSha256"]
     assert letter.end_rule == "director_attribution"
     assert letter.signatory == signatory
-    assert text[span[0] : span[1]].startswith(finding.heading) or text[span[0] :].startswith("VI. ")
+    assert text[span[0] : span[1]].startswith(letter.heading) or text[span[0] :].startswith("VI. ")
     assert text[span[0] : span[1]].endswith("Budget Office.")
 
 
@@ -575,6 +577,7 @@ def test_a_reprinted_letter_lands_on_its_own_row_with_its_span() -> None:
     assert row["estimate_rule_version"] == CBO_ESTIMATE_RULE_VERSION
     assert row["cbo_letter_count"] == "1"
     assert row["estimate_absence_reason"] is None
+    assert (row["estimate_heading"], row["estimate_heading_rule"]) == (None, None)  # it opens the letter
     (letter,) = letter_rows(text)
     assert COMMITTEE_REPORT_CBO_LETTERS.key(letter) == ("CRPT-118hrpt53", "CRPT-118hrpt53", "0")
     assert letter["estimate_heading_rule"] == "cbo_estimate"
@@ -611,6 +614,51 @@ def test_the_letter_date_is_the_letterheads_calendar_date_or_null(dateline: str,
     assert letter.letter_date == expected
 
 
+LIVE_PART_HEADINGS = json.loads((FIXTURES / "live_part_headings.json").read_text())
+
+
+def test_the_fixture_is_every_live_part_heading_that_opens_no_letter() -> None:
+    """The fixture is the whole selection from live generation 670476640e83, each excerpt cut from its row's body.
+
+    115 rows: 110 undeclared reports' CBO sections saying no estimate was received and 5 declared reports whose letter
+    is not located; 3 of them now have a letter this reader locates elsewhere in the part.
+    """
+    assert LIVE_PART_HEADINGS["generation"].startswith("sha256:670476640e83")
+    parts = LIVE_PART_HEADINGS["parts"]
+    assert len(parts) == 115
+    assert sum(not part["reportStatesEstimate"] for part in parts.values()) == 110
+    assert {name for name, part in parts.items() if part["letters"]} == {
+        "CRPT-108hrpt155-pt1",
+        "CRPT-108hrpt437",
+        "CRPT-111hrpt385-pt1",
+    }
+    for part in parts.values():
+        kept = part["keptRanges"]
+        assert all(a < b for a, b in kept) and all(b < c for (_, b), (c, _) in pairwise(kept))
+        assert part["excerpt"].endswith(
+            f"[omitted: characters {kept[-1][1]}-{part['fullTextChars']} of the full extracted text]\n"
+        )
+
+
+@pytest.mark.parametrize("part_id", sorted(LIVE_PART_HEADINGS["parts"]))
+def test_every_live_part_heading_with_no_letter_stays_on_the_part_row(part_id: str) -> None:
+    """Dropping the per-letter columns (owner Q2) must not stop publishing a heading no letter opens.
+
+    Each case is a live committee_reports row with estimate_heading set and no letter span.  Its excerpt keeps the
+    recital line, the first heading block and every located letter whole; the whole body reads to the same finding
+    (ss-uep5 receipt, 2026-10-31).  Where the reader now locates a letter, it opens elsewhere -- on its letterhead or
+    on a later CBO heading -- so the committee's own ``COMMITTEE COST ESTIMATE`` heading is still the part's.
+    """
+    part = LIVE_PART_HEADINGS["parts"][part_id]
+    finding = read_cbo_estimate(part["excerpt"])
+    row = COMMITTEE_REPORTS.checked(shape_committee_report(_Body(), estimate=finding))
+    assert row["estimate_heading"] == part["estimateHeading"]
+    assert row["estimate_heading_rule"] is not None
+    assert row["report_states_estimate"] == ("true" if part["reportStatesEstimate"] else "false")
+    assert row["cbo_letter_count"] == str(part["letters"])
+    assert all(letter.heading != part["estimateHeading"] for letter in finding.letters)
+
+
 def test_a_refused_estimate_lands_with_the_publishers_reason_and_no_span() -> None:
     """A refused estimate lands with the publisher's reason and no span or digest."""
     row = report_row("CRPT-118hrpt18")
@@ -627,6 +675,7 @@ def test_no_rule_run_is_null_and_not_false() -> None:
     assert row["report_states_estimate"] is None
     assert row["estimate_rule"] is None
     assert row["estimate_absence_reason"] is None
+    assert row["estimate_heading"] is None
     assert row["cbo_letter_count"] is None
 
 
@@ -665,10 +714,15 @@ def test_the_nineteen_package_columns_keep_their_order_and_the_rest_are_appended
     )
     assert COMMITTEE_REPORTS.identity == ("package_id", "part_id")
     assert COMMITTEE_REPORTS.version_column == "last_modified"
-    assert len(COMMITTEE_REPORTS.columns) == 30
-    # One place per fact: a letter's own columns are on its row and nowhere on the part's.
+    assert len(COMMITTEE_REPORTS.columns) == 32
+    # One place per fact: a letter's own columns are on its row and nowhere on the part's.  The heading pair is
+    # both tables' with a split meaning (the part's where it opens no letter), so it keeps its live position.
+    shared_heading = {"estimate_heading", "estimate_heading_rule"}
     letter_only = set(COMMITTEE_REPORT_CBO_LETTERS.columns) - {"package_id", "part_id", "last_modified"}
-    assert not letter_only & set(COMMITTEE_REPORTS.columns)
+    assert letter_only & set(COMMITTEE_REPORTS.columns) == shared_heading
+    order = COMMITTEE_REPORTS.columns
+    assert order.index("estimate_heading") == order.index("recital_bill_id") + 1
+    assert order.index("estimate_heading_rule") + 1 == order.index("estimate_absence_reason")
     assert COMMITTEE_REPORT_CBO_LETTERS.identity == ("package_id", "part_id", "letter_seq")
 
 
@@ -752,11 +806,12 @@ def test_the_numbered_heading_opens_its_own_letter() -> None:
     assert letter.heading == "STATEMENT OF CBO COST ESTIMATE"
 
 
-def test_the_finding_heading_is_the_first_letters() -> None:
-    """A finding names the first letter's heading; every other letter fact is the letter's own."""
+def test_a_heading_that_opens_a_letter_is_the_letters_not_the_parts() -> None:
+    """The part's first heading opens letter 0 here, so only the letter carries it: one place per fact."""
     finding = read_cbo_estimate(pdf_body("CRPT-105hrpt149"))
     first = finding.letters[0]
-    assert (finding.heading, finding.heading_rule) == (first.heading, first.heading_rule)
+    assert first.heading is not None
+    assert (finding.heading, finding.heading_rule) == (None, None)
     assert first.signatory == "JUNE E. O'NEILL"
     assert first.letter_date == "1997-06-16"
 

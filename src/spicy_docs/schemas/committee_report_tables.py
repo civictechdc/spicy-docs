@@ -141,6 +141,21 @@ COMMITTEE_REPORTS = table_contract(
             "print's own answer to the report-to-bill join, which is what cbo_cost_estimates.bill_id joins "
             "against; bill_id beside it stays whatever index record the caller read."
         ),
+        # Kept in place (ss-uep5): a part-level fact here, a letter-level one on
+        # committee_report_cbo_letters, never both for the same heading.
+        "estimate_heading": (
+            "The part's first cost-estimate section heading, as the committee spelled it, collapsed to one line "
+            "where GPO wrapped it across two -- **only where no located CBO letter opens on it**.  Two-sided: a "
+            "heading that opens a letter is that letter's fact and sits on its committee_report_cbo_letters row, "
+            "so this is NULL there; a heading that opens none (a declared estimate whose letter was not located, "
+            "an undeclared report's `Congressional Budget Office Cost Estimate` section saying none was "
+            "received, or a committee's own `COMMITTEE COST ESTIMATE` section printed apart from the letter) "
+            "is the part's and sits here.  Read whether or not the cover declares an estimate."
+        ),
+        "estimate_heading_rule": (
+            "Which entry of the heading vocabulary matched estimate_heading; NULL exactly where it is.  **That "
+            "vocabulary is a floor**: it only ever locates a span the recital already declared."
+        ),
         "estimate_absence_reason": (
             "The publisher's own paragraph saying why the estimate is not here, verbatim, where the cover "
             "declares none.  Carried whole rather than as a span, unlike the letter: it is a paragraph, and a "
@@ -166,9 +181,9 @@ COMMITTEE_REPORTS = table_contract(
             "rows per package to tell it from Part 1 of several."
         ),
         **_BODY_COMPLETENESS_COLUMNS,
-        # Appended last (docs/tables.md).  The seven per-letter columns that
-        # stood between recital_bill_id and estimate_absence_reason moved to
-        # committee_report_cbo_letters, one row per letter (ss-uep5, owner Q2).
+        # Appended last (docs/tables.md).  The five per-letter columns that
+        # stood between estimate_heading_rule and estimate_absence_reason moved
+        # to committee_report_cbo_letters, one row per letter (ss-uep5, owner Q2).
         "cbo_letter_count": (
             "How many reprinted CBO letters were located in this part, each a committee_report_cbo_letters row "
             "keyed (package_id, part_id, letter_seq).  0 where the cover declares an estimate and no letter's "
@@ -435,6 +450,8 @@ def shape_committee_report(
         "estimate_rule_version": text(None if estimate is None else estimate.rule_version),
         "report_states_estimate": flag(None if estimate is None else estimate.report_states_estimate),
         "recital_bill_id": text(recital_bill_id),
+        "estimate_heading": text(None if estimate is None else estimate.heading),
+        "estimate_heading_rule": text(None if estimate is None else estimate.heading_rule),
         "estimate_absence_reason": text(None if estimate is None else estimate.absence_reason),
         "estimate_absence_rule": text(None if estimate is None else estimate.absence_rule),
         "part_id": text(part.part_id),

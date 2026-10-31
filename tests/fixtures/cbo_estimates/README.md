@@ -27,6 +27,16 @@ checked against a source it does not contain.
 | `CRPT-118srpt99.txt` | No recital, and two markers that look like a letter outside the gate: a `Washington, DC, March 1, 2023.` dateline on the committee's own transmittal, and `Director, Congressional Budget Office.` in a witness list. |
 | `CRPT-111hrpt385-pt1.txt` | Recital present; a 2009 letter with **no heading above it**: it opens on its centered `U.S. Congress,` / `Congressional Budget Office,` letterhead, closes `(For Douglas W. Elmendorf, Director).`, runs through `Enclosure.` to the estimate's `Estimate approved by:` line, and the committee's `Committee Cost Estimate` heading prints after it. Cut from the live `committee_reports` body (raw object `8db877de…`, retained under `~/Work/corpora/spicyregs/raw/`) on 2026-10-30. |
 
+`live_part_headings.json` holds one excerpt per live `committee_reports` row
+of generation `sha256:670476640e83…` with `estimate_heading` set and no letter
+span (115 rows), cut the same way from the body whose SHA-256 is the row's
+`body_version_id` (104 from the retained HTM bodies, 11 re-fetched from
+GovInfo on 2026-10-31 and matched by that digest). Each keeps the recital line,
+the first heading block and every located letter, and reads to the same
+part heading, rule and letter shapes as the whole body. It proves the
+part-level `estimate_heading` survives the move of letter facts to
+`committee_report_cbo_letters` (ss-uep5).
+
 Each excerpt reproduces the whole body's finding exactly — same heading rule,
 same end rule, same span length, same signatory — which is checked against the
 full bodies in

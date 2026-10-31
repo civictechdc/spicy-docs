@@ -1058,8 +1058,18 @@ recital's answer, the print's own bill key, the publisher's own reason where
 there is no letter, and `cbo_letter_count`. Each located letter is its own
 `committee_report_cbo_letters` row keyed `(package_id, part_id, letter_seq)`,
 the shape of `report_sections`: heading, span, digest, end rule, signatory and
-`letter_date` (ss-uep5, owner Q1 and Q2 2026-10-31). The seven per-letter
+`letter_date` (ss-uep5, owner Q1 and Q2 2026-10-31). The five per-letter
 columns the part row carried before moved there, one place per fact.
+`estimate_heading` and its rule stay on the part row with a two-sided meaning:
+the part's first estimate heading where no located letter opens on it, NULL
+where one does (the letter row then carries it). Dropping it outright would
+have stopped publishing the 115 part-level headings of live generation
+`670476640e83` that open no letter (110 undeclared reports' `Congressional
+Budget Office Cost Estimate` sections saying none was received, 5 declared
+reports whose letter is not located); all 115 are kept, including the
+committee's own `COMMITTEE COST ESTIMATE` heading on the three HTM parts whose
+letter this reader newly locates elsewhere (`CRPT-108hrpt155-pt1`,
+`-108hrpt437`, `-111hrpt385-pt1`).
 
 - **The gate is the recital and never a heading**, in both directions: three
   retained reports print a CBO heading over a section saying the estimate was
