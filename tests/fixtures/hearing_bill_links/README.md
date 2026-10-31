@@ -18,8 +18,8 @@ captured; they establish neither coverage nor continuing live availability.
 | `meeting-115955.xml` | **verbatim**: docs.house.gov's per-event meeting XML for event 115955, keyless (receipt `responses/p1-meeting-115955.xml`) | 16,568 | `928a1497cefa978a75a929473d23a445e34322e3402f1fbe871e92755ea10320` | 16,568 | `928a1497cefa978a75a929473d23a445e34322e3402f1fbe871e92755ea10320` |
 
 `meeting-106245.xml` (7,133 bytes, SHA-256
-`9b90464792f8b6cd9ec1b75ecdd999212ae108fc439ed9bc64a654b7f05e56e7`) is the one
-exception to "nothing re-fetched": a **verbatim** keyless GET of
+`9b90464792f8b6cd9ec1b75ecdd999212ae108fc439ed9bc64a654b7f05e56e7`) is the first of two
+exceptions to "nothing re-fetched": a **verbatim** keyless GET of
 `https://docs.house.gov/meetings/RU/RU00/20170712/106245/HHRG-115-RU00-20170712.xml`
 on 2026-10-30 (HTTP 200, `text/xml`), taken because no retained copy existed
 (none in `corpora/spicyregs/raw/files.jsonl.gz`, none among the
@@ -28,10 +28,26 @@ Committee's 2017-07-12 meeting on H.R. 2810, read in full by eye: two `BR`
 documents (the Rules Committee Print and H.R. 2810), three `CR` reports, and
 two `SD` documents whose description is only `H. Res. 440` and whose files are
 `BILLS-115hres440rh.pdf`/`.xml` -- the rule resolution the committee reported,
-posted under `SD` rather than `BR`. The ticket's second example (event 100431,
-`H. Res. 99`, `BILLS-113hres99rh.pdf`) was not fetched: its date and
-subcommittee path are not stated anywhere retained, and a guessed address is
-not a locator.
+posted under `SD` rather than `BR`.
+
+`meeting-100431.xml` (5,197 bytes, SHA-256
+`576277fd896928f03f1307dafbff753ae48f28adf614f3f7bb7b8fdf13438001`) is the
+ticket's second example, also **verbatim** and fetched because nothing retained
+held it. Its address was not guessed: the publisher's event page
+`https://docs.house.gov/Committee/Calendar/ByEvent.aspx?EventID=100431` states
+the meeting path (`/meetings/RU/RU00/20130305/100431/`), and its
+"Download Meeting XML" postback returned these bytes on 2026-10-31T07:21:38Z
+(HTTP 200, `attachment; filename=HMTG-113-RU00-20130305.xml`). A keyless GET of
+the static
+`https://docs.house.gov/meetings/RU/RU00/20130305/100431/HMTG-113-RU00-20130305.xml`
+at 2026-10-31T07:21:42Z (HTTP 200, `text/xml`) returned the same digest, the
+2-of-2 identity below again; the `HHRG-` spelling of that address is HTTP 404,
+because this is an `HMTG` (markup) record. It is the Rules Committee's
+2013-03-05 meeting on H.R. 933, read in full by eye: one `BR` (H.R. 933), one
+`CR` (H. Rept. 113-12), one `CV` (votes 15-16) and two `SD` documents -- the
+explanatory statement (`113-HR933-ExState.pdf`, no `BILLS-` file name, so no
+bill) and `H. Res. 99`, whose files are GPO's `BILLS-113hres99rh.pdf` and a
+THOMAS XML.
 
 The credential travelled only in the `X-Api-Key` request header, on a client
 dedicated to the keyed hosts; docs.house.gov was fetched by a second client

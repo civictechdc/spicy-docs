@@ -295,6 +295,26 @@ def test_a_rules_committee_sd_names_the_resolution_it_reported_by_file_name_only
     assert "115-hres-440" not in {document.bill_id for document in meeting.agenda_documents}
 
 
+def test_a_second_rules_meeting_names_h_res_99_by_file_name_and_its_prose_only_sd_names_nothing() -> None:
+    """Event 100431 (2013-03-05): ``H. Res. 99`` is an SD on GPO's ``BILLS-113hres99rh.pdf``.
+
+    Its other SD, the explanatory statement ``113-HR933-ExState.pdf``, carries no
+    ``BILLS-`` file name, so it names no bill even though its prose cites H.R. 933.
+    The rebuilt locator is the static address that served these bytes, an
+    ``HMTG`` record rather than ``HHRG``.
+    """
+    raw = (FIXTURES / "meeting-100431.xml").read_bytes()
+    assert hashlib.sha256(raw).hexdigest() == "576277fd896928f03f1307dafbff753ae48f28adf614f3f7bb7b8fdf13438001"
+    meeting = parse_house_committee_meeting(raw)
+    assert (meeting.event_id, meeting.congress, meeting.parent_committee_codes) == ("100431", 113, ("hsru00",))
+    supporting = [(d.bill_id, d.bill_id_rule, d.evidence_text) for d in meeting.documents if d.type == "SD"]
+    assert supporting == [(None, None, None), ("113-hres-99", "docs_house_bills_filename", "BILLS-113hres99rh.pdf")]
+    assert [document.bill_id for document in meeting.agenda_documents] == ["113-hr-933"]
+    assert house_meeting_xml_locator(locator_from_meeting(meeting)) == (
+        "https://docs.house.gov/meetings/RU/RU00/20130305/100431/HMTG-113-RU00-20130305.xml"
+    )
+
+
 def test_the_locator_rebuilt_from_the_record_is_the_address_the_receipt_fetched(meeting) -> None:
     """The locator rebuilt from the record is the fetched address, and the fixture digest pins those bytes."""
     locator = house_meeting_xml_locator(locator_from_meeting(meeting))

@@ -71,8 +71,9 @@ MAX_ELEMENTS = 100_000
 #: document), ``HT`` (the hearing transcript), ``CR`` (a committee report) and
 #: ``AM`` (an amendment); only ``BR`` is an agenda entry. An ``SD`` is read for
 #: a bill only by its ``BILLS-...pdf`` file name, because the Rules Committee
-#: posts the rule resolution it reported that way (event 106245:
-#: ``BILLS-115hres440rh.pdf``); its prose is never read as one.
+#: posts the rule resolution it reported that way (events 106245 and 100431:
+#: ``BILLS-115hres440rh.pdf``, ``BILLS-113hres99rh.pdf``); its prose is never
+#: read as one.
 AGENDA_DOCUMENT_TYPE = "BR"
 SUPPORTING_DOCUMENT_TYPE = "SD"
 
