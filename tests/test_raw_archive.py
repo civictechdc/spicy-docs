@@ -131,6 +131,25 @@ def test_base_and_additions_verify_without_rewriting_base(tmp_path):
         list(iter_base_records(tmp_path, "files.jsonl.gz"))
 
 
+def test_verify_derives_object_paths_from_digest_and_encoding(tmp_path):
+    """Paths are not held: a wrapper beside a raw original is uncommitted, and a row naming it is unresolved."""
+    body = b"raw original"
+    descriptor = base(tmp_path, body)
+    twin = tmp_path / (descriptor["object"] + ".gz")
+    twin.write_bytes(gzip.compress(body, mtime=0))
+    result = verify_archive(tmp_path)
+    assert result["objects"] == 1 and result["base_records"] == 1
+    assert result["uncommitted_objects"] == [descriptor["object"] + ".gz"]
+    rows = [{"sha256": digest(body), "bytes": len(body), "object": descriptor["object"] + ".gz"}]
+    payload = gzip.compress(b"".join(canonical_json_bytes(row) + b"\n" for row in rows), mtime=0)
+    (tmp_path / "files.jsonl.gz").write_bytes(payload)
+    snapshot = json.loads((tmp_path / "snapshot.json").read_text())
+    snapshot["indexes"]["files.jsonl.gz"] = digest(payload)
+    (tmp_path / "snapshot.json").write_text(json.dumps(snapshot))
+    with pytest.raises(ValueError, match="unresolved original reference"):
+        verify_archive(tmp_path)
+
+
 def test_failed_or_interrupted_acquisitions_make_no_false_file_claim(tmp_path):
     store = CentralRawArchiveStore(tmp_path)
 

@@ -355,16 +355,46 @@ def iter_base_records(root: Path, index_name: str) -> Iterator[dict]:
                 yield json.loads(line)
 
 
+def _packed(obj: dict) -> bytes:
+    """A checked descriptor's fields in 17 or 49 bytes; its ``object`` path follows from digest and encoding."""
+    sizes = obj["bytes"].to_bytes(8, "little") + obj["stored_bytes"].to_bytes(8, "little")
+    return sizes + (b"\x01" + bytes.fromhex(_hex(obj["stored_sha256"])) if obj["encoding"] == "gzip" else b"\x00")
+
+
+def _lookup(objects: dict[bytes, bytes], digest: object) -> bytes | None:
+    return objects.get(bytes.fromhex(digest)) if isinstance(digest, str) and _HEX.fullmatch(digest) else None
+
+
+def _object_path(digest: str, packed: bytes) -> str:
+    return f"objects/sha256/{digest[:2]}/{digest}" + (".gz" if packed[16] else "")
+
+
+def _held(objects: dict[bytes, bytes], key: object) -> bool:
+    """Whether ``key`` is the stored path of a verified original, without holding every path."""
+    if not isinstance(key, str) or not key.startswith("objects/sha256/"):
+        return False
+    digest = key.rsplit("/", 1)[-1].removesuffix(".gz")
+    packed = _lookup(objects, digest)
+    return packed is not None and key == _object_path(digest, packed)
+
+
 def verify_archive(root: Path, *, deep: bool = False) -> dict:
     """Check the frozen base and committed receipts without changing the archive.
 
     The default checks index pins, references, safe paths and stored lengths.
-    ``deep=True`` additionally hashes every stored and decoded original.
-    Uncommitted objects and interrupted temporary writes are reported, retained,
-    and excluded from claimed acquisition coverage.
+    ``deep=True`` additionally hashes every stored and decoded original, one row
+    at a time as the index streams by. Uncommitted objects and interrupted
+    temporary writes are reported, retained, and excluded from claimed
+    acquisition coverage; an undeclared object file is reported and passes,
+    where the archive's own ``verify.py`` fails on it.
+
+    Memory is one packed entry per original (32-byte digest key, 17- or 49-byte
+    value), not one descriptor dict and path string each: ss-zznj measured the
+    dicts at about 1.08 KB per row, about 3.8 GiB over the 2026-10 snapshot.
+    Descriptor conflicts compare the six descriptor fields.
     """
     store = CentralRawArchiveStore(root, create=False)
-    objects, paths = {}, set()
+    objects: dict[bytes, bytes] = {}
     base_records, acquisitions = 0, 0
     try:
         with store.open_member("snapshot.json") as stream:
@@ -377,32 +407,30 @@ def verify_archive(root: Path, *, deep: bool = False) -> dict:
                 if hashlib.file_digest(stream, "sha256").hexdigest() != expected:
                     raise BlobIntegrityError("raw archive index differs from snapshot: " + name)
         for obj in iter_base_records(root, "objects.jsonl.gz"):
-            digest = _check_object(store, obj, deep=deep)
-            if digest in objects:
+            key = bytes.fromhex(_check_object(store, obj, deep=deep))
+            if key in objects:
                 raise ValueError("duplicate object identity in base index")
-            objects[digest] = obj
-            paths.add(obj["object"])
+            objects[key] = _packed(obj)
         if len(objects) != snapshot["objects"]:
             raise ValueError("base object count differs from snapshot")
         for name in ("files.jsonl.gz", "receipts.jsonl.gz", "provisional-receipts.jsonl.gz"):
             for row in iter_base_records(root, name):
                 digest = row.get("sha256", row.get("raw_sha256"))
-                obj = objects.get(digest)
-                if obj is None or ("object" in row and row["object"] != obj["object"]):
+                packed = _lookup(objects, digest)
+                if packed is None or ("object" in row and row["object"] != _object_path(digest, packed)):
                     raise ValueError("unresolved original reference in " + name)
-                if row.get("receipt_object") and row["receipt_object"] not in paths:
+                if row.get("receipt_object") and not _held(objects, row["receipt_object"]):
                     raise ValueError("unresolved acquisition receipt in " + name)
                 base_records += 1
     for _path, document in iter_acquisition_receipts(root, verify_objects=deep):
         acquisitions += 1
         for obj in document["objects"]:
-            previous = objects.setdefault(obj["sha256"], obj)
-            if previous != obj:
+            packed = _packed(obj)
+            if objects.setdefault(bytes.fromhex(_hex(obj["sha256"])), packed) != packed:
                 raise BlobIntegrityError("conflicting retained original descriptions")
-            paths.add(obj["object"])
     uncommitted, pending = [], []
     for key in store._reader.keys():  # noqa: SIM118 - MemberSource exposes keys(), not iteration.
-        if key.startswith("objects/") and key not in paths:
+        if key.startswith("objects/") and not _held(objects, key):
             uncommitted.append(key)
         elif key.startswith(".pending/"):
             pending.append(key)

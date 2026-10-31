@@ -97,6 +97,15 @@ well as the base, checks every hash unless `--metadata-only`, and whose
 `restore` copies one original out; the module command is the maintained
 equivalent from this package.
 
+`verify.py` stays the frozen reference: it is pinned with the snapshot and is
+not edited, so it keeps holding one descriptor dict per original (about 1.08 KB
+a row, about 3.8 GiB projected for the 2026-10 snapshot, ss-zznj). The module
+command holds one packed entry per original instead and derives each object
+path from its digest and encoding. The two differ on purpose for an object
+file no receipt or base row declares: `verify.py` fails, the module command
+reports it under `uncommitted_objects` and passes, because an original written
+before its receipt is recoverable, not corrupt.
+
 For a mirror, copy committed objects before acquisition receipts, then copy the
 frozen base indexes and snapshot after their objects. Exclude `.pending/` and
 generated catalogs. Retrying a copy is safe because content-addressed names
