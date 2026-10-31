@@ -111,7 +111,37 @@ class CommitteeRosterIdentityError(CommitteeRosterError):
 #: (``EF CN MH ZS ZI IJ``), so it is not copied. Joint codes and task forces
 #: (``htzt00``) are neither ``hs`` nor ``hl`` and stay outside this rule.
 HOUSE_SELECT_COMMITTEE_CODES = frozenset(
-    "bz cf cn cq eb ef et fd gw hk hn ie ig ij ir mh na oc qj rk se vc zc zd ze zf zg zi zs".split()
+    [
+        "bz",
+        "cf",
+        "cn",
+        "cq",
+        "eb",
+        "ef",
+        "et",
+        "fd",
+        "gw",
+        "hk",
+        "hn",
+        "ie",
+        "ig",
+        "ij",
+        "ir",
+        "mh",
+        "na",
+        "oc",
+        "qj",
+        "rk",
+        "se",
+        "vc",
+        "zc",
+        "zd",
+        "ze",
+        "zf",
+        "zg",
+        "zi",
+        "zs",
+    ]
 )
 
 

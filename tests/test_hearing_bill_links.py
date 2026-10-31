@@ -248,7 +248,9 @@ def test_the_parent_code_rule_is_the_one_the_identity_check_measured() -> None:
 
 def test_the_select_code_set_is_congress_gov_s_own_hl_list() -> None:
     """Derived from the committee-code fixture, not from the constant: every ``hl..00`` suffix, none also ``hs``."""
-    listed = json.loads((Path(__file__).parent / "fixtures" / "listings" / "congress-committee-codes-2026-09-26.json").read_text())
+    listed = json.loads(
+        (Path(__file__).parent / "fixtures" / "listings" / "congress-committee-codes-2026-09-26.json").read_text()
+    )
     selects = {code[2:4] for code in listed if code.startswith("hl") and code.endswith("00")}
     standing = {code[2:4] for code in listed if code.startswith("hs") and code.endswith("00")}
     assert selects == HOUSE_SELECT_COMMITTEE_CODES

@@ -47,8 +47,8 @@ from dataclasses import dataclass
 
 from spicy_docs.interpretation.citations import CITATION_RULES_BY_NAME, bill_type_and_number
 from spicy_docs.reading.xml_tree import XmlTreeElement, read_xml_tree
-from spicy_docs.sources.congress.committee_rosters import HOUSE_SELECT_COMMITTEE_CODES, house_system_code
 from spicy_docs.schemas.tables import natural_key
+from spicy_docs.sources.congress.committee_rosters import HOUSE_SELECT_COMMITTEE_CODES, house_system_code
 
 #: The keyless static address of one meeting's XML, as the publisher's own
 #: ``/meetings/`` tree spells it. The committee segment is the subcommittee
