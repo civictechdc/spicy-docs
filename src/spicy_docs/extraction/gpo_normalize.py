@@ -17,6 +17,8 @@ from collections.abc import Sequence
 from dataclasses import dataclass
 from typing import Literal
 
+from .font_glyphs import FontGlyphCount
+
 # ---------------------------------------------------------------------------
 # Named rules, one per GPO artifact. Simple, single-line rules are a table;
 # the footer's multi-line continuation needs a short forward walk and is
@@ -120,6 +122,9 @@ class GpoCleanupRecord:
     small_caps_merges: int
     hyphen_rejoin_count: int
     pages: tuple[GpoPageCleanup, ...]
+    #: GPO symbol-font glyphs the native reader mapped (or left, flagged), per page: original,
+    #: replacement and rule. Filled by ``body_text`` from the PDF's own spans; empty from text input.
+    font_glyphs: tuple[FontGlyphCount, ...] = ()
 
 
 @dataclass(frozen=True, slots=True)

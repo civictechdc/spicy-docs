@@ -284,6 +284,15 @@ output without measured geometry keeps `box=None`; Gemini strip references use
 blocks without a PyMuPDF dictionary; font/style data stays unknown where the
 provider does not state it. Native PyMuPDF observations retain their style reader.
 
+Native text maps GPO's symbol-font glyphs by font (`extraction.font_glyphs`): `BGsddV01`
+names a printed minus `¥`, its black brackets `ø`/`¿`, and more; two sibling fonts misname a
+fraction, the euro sign and `æ`. The table is keyed on the subset-stripped span font, so a `¥`
+from any other font passes through. The raw PyMuPDF spans keep the literal glyph; each page
+records a `font-glyph-mapped` issue per rule and count, and `font-glyph-unresolved` for the
+glyphs left as extracted (`Ø`, `◊`). `rendition_text(rendition="pdf")` carries the same counts,
+per page, in `GpoCleanupRecord.font_glyphs`. Fixtures and the evidence behind every table entry:
+`tests/fixtures/gpo_symbol_font/README.md`.
+
 Regional replacement preserves native provider order and inserts a region at its
 first replaced native line. A region without a native anchor is appended in the
 caller's selection order with a processing issue; geometric sorting does not

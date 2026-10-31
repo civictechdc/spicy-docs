@@ -16,11 +16,12 @@ one pass per rule; no network request and no file write.
 from __future__ import annotations
 
 from collections.abc import Iterator
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from typing import Protocol
 
 from spicy_docs.reading.markup import MarkupRead, read_html_events, read_xml_events
 
+from .font_glyphs import FontGlyphCount, page_counts
 from .gpo_normalize import GpoCleanupRecord, normalize_gpo_glyphs, normalize_gpo_pages
 from .model import PageResult
 
@@ -281,10 +282,19 @@ def _pdf_text(data: bytes, extractor: _Extractor | None) -> tuple[str, tuple[str
         from .api import DocumentExtractor, NativeText
 
         extractor = DocumentExtractor(NativeText())
-    raw = tuple(result.text for result in extractor.extract(data, media_type=_PDF_MEDIA_TYPE))
+    raw: list[str] = []
+    glyphs: list[FontGlyphCount] = []
+    for number, result in enumerate(extractor.extract(data, media_type=_PDF_MEDIA_TYPE), start=1):
+        raw.append(result.text)
+        # Recounted from the retained PyMuPDF spans rather than parsed from issue prose; per page,
+        # so no page's raw output outlives its turn.
+        for observation in result.content.observations:
+            if observation.id == "native" and observation.configuration.get("backend") == "pymupdf":
+                glyphs.extend(page_counts(number, observation.raw))
     if not raw:
         raise BodyTextError("pdf body yielded no page")
     pages, record = normalize_gpo_pages(raw)
+    record = replace(record, font_glyphs=tuple(glyphs))
     # One "\n" per page boundary, the same join report_blocks._flatten uses,
     # so a caller that passes `text` and one that passes `pages` agree.
     return "\n".join(pages), pages, record

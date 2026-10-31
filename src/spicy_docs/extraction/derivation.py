@@ -23,7 +23,7 @@ from importlib.resources import files
 from importlib.resources.abc import Traversable
 
 #: Moves when the body text a rendition derives to can change; see the module docstring.
-BODY_TEXT_DERIVATION_VERSION = "002"
+BODY_TEXT_DERIVATION_VERSION = "003"
 #: The module whose output the version names.
 DERIVATION_ROOT = "spicy_docs.extraction.body_text"
 #: The packages its derivation lives in; an import leaving them is not followed.

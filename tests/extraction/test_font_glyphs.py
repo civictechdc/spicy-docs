@@ -1,0 +1,178 @@
+"""GPO symbol-font glyphs mapped by font in native PDF text.
+
+Every PDF here is a page cut from a retained original with its embedded fonts kept; provenance,
+sha256 and the visual check behind each table entry are in ``fixtures/gpo_symbol_font/README.md``.
+"""
+
+from __future__ import annotations
+
+import json
+import re
+from collections import Counter
+from pathlib import Path
+
+import pytest
+
+from spicy_docs.extraction import DocumentExtractor, NativeText
+from spicy_docs.extraction.body_text import rendition_text
+from spicy_docs.extraction.font_glyphs import FONT_GLYPHS, FontGlyphCount, map_line
+
+FIXTURES = Path(__file__).parents[1] / "fixtures/gpo_symbol_font"
+
+
+def pages(name: str):
+    return list(DocumentExtractor(NativeText()).extract((FIXTURES / name).read_bytes(), media_type="application/pdf"))
+
+
+def issues(result, code: str) -> list[str]:
+    return [issue.message for o in result.content.observations for issue in o.issues if issue.code == code]
+
+
+def test_the_cbo_table_reads_negative_amounts_with_positive_and_zero_cells_unchanged() -> None:
+    """CRPT-105hrpt149 p525, the visually checked original: every ``¥`` is a printed minus."""
+    lines = pages("CRPT-105hrpt149.pdf")[0].text.splitlines()
+    budget = lines.index("Estimated Budget Authority ......................................")
+    assert lines[budget + 1 : budget + 7] == ["-772", "-977", "-1,226", "-1,221", "-1,109", "-1,095"]
+    proposed = lines.index("Proposed Changes:")
+    assert lines[proposed + 2 : proposed + 4] == ["0", "-136"]  # zero cell untouched
+    section8 = lines.index("Spending Under Current Law: 1")
+    assert lines[section8 + 2 : section8 + 4] == ["3,550", "10,286"]  # positive cells untouched
+    assert "¥" not in "\n".join(lines)
+
+
+def test_the_raw_spans_keep_the_literal_glyph_and_the_issue_names_rule_and_count() -> None:
+    result = pages("CRPT-105hrpt149.pdf")[0]
+    native = result.content.observations[0]
+    spans = [s["text"] for b in native.raw["blocks"] for line in b.get("lines", []) for s in line["spans"]]
+    assert sum(text.count("¥") for text in spans) == 56
+    assert issues(result, "font-glyph-mapped") == ["gpo-sdd-minus: BGsddV01 '¥' -> '-' x56"]
+
+
+@pytest.mark.parametrize(
+    ("fixture", "page", "expected_line", "messages"),
+    [
+        ("CRPT-107hrpt66.pdf", 0, None, ["gpo-sdd-minus: BGsddV01 '¥' -> '-' x6"]),
+        (
+            "CRPT-106hrpt436-pt1.pdf",
+            0,
+            "[subparagraph (B)] subparagraphs (B), (C), and (D).",
+            ["gpo-sdd-bold-bracket: BGsddV01 '¿' -> ']' x2", "gpo-sdd-bold-bracket: BGsddV01 'ø' -> '[' x2"],
+        ),
+        ("CRPT-106hrpt436-pt1.pdf", 1, "○", ["gpo-sdd-end-mark: BGsddV01 'Æ' -> '○' x1"]),
+        (
+            "CHRG-111hhrg48030.pdf",
+            0,
+            "1 http://science.house.gov/publications/hearings_markups_details.aspx?NewsID=2134",
+            ["gpo-sdd-url-underscore: BGsddV01 '¥' -> '_' x2"],
+        ),
+        ("CHRG-109hhrg28627.pdf", 0, None, ["gpo-sdd-url-underscore: BGsddV01 '¥' -> '_' x13"]),
+        (
+            "CRPT-105hrpt149.pdf",
+            1,
+            None,
+            ["gpo-sdd-italic-bracket: BGsddV01 'ƒ' -> '[' x4", "gpo-sdd-italic-bracket: BGsddV01 '≈' -> ']' x1"],
+        ),
+        ("CRPT-106hrpt479.pdf", 0, None, ["gpo-sdd-plus: BGsddV01 '∂' -> '+' x1"]),
+        ("CHRG-109hhrg20735.pdf", 0, None, ["gpo-sdd-fraction: BGsddV01 'd' -> '¾' x2"]),
+        (
+            "CHRG-109hhrg20735.pdf",
+            1,
+            "Our budget is still about ⅔ to ⅓ weighted toward energy efficiency",
+            ["gpo-sdd-fraction: AGsddV01 'B' -> '⅓' x1", "gpo-sdd-fraction: BGsddV01 'o' -> '⅔' x1"],
+        ),
+        ("CHRG-116hhrg36188.pdf", 0, None, ["gpo-sdd-sub-bullet: BGsddV01 '»' -> '◦' x5"]),
+        ("CHRG-116hhrg36188.pdf", 1, None, ["gpo-sdd-ligature: CGsddV01 '#' -> 'æ' x1"]),
+        ("CHRG-116hhrg35231.pdf", 0, None, ["gpo-sdd-euro: CGsddV01 'Ö' -> '€' x1"]),
+        ("CHRG-110hhrg34040.pdf", 0, None, ["gpo-sdd-euro: CGsddV01 '÷' -> '€' x3"]),
+    ],
+)
+def test_each_table_entry_maps_on_its_real_page(fixture, page, expected_line, messages) -> None:
+    result = pages(fixture)[page]
+    if expected_line is not None:
+        assert expected_line in result.text.splitlines()
+    assert issues(result, "font-glyph-mapped") == messages
+    assert issues(result, "font-glyph-unresolved") == []
+
+
+def test_every_table_entry_has_a_fixture_page() -> None:
+    """A table row added without a real page fails here."""
+    seen = set()
+    for fixture in FIXTURES.glob("*.pdf"):
+        for result in pages(fixture.name):
+            for o in result.content.observations:
+                tally: Counter = Counter()
+                for block in o.raw["blocks"]:
+                    for line in block.get("lines", ()):
+                        map_line(line["spans"], tally)
+                seen |= {(font, original) for font, original, _, _ in tally}
+    assert seen == {(font, char) for font, table in FONT_GLYPHS.items() for char in table}
+
+
+@pytest.mark.parametrize(
+    ("fixture", "glyph", "count"), [("CRPT-106hrpt478.pdf", "Ø", 12), ("BILLS-117HR6448RH-RCP117-65.pdf", "◊", 1)]
+)
+def test_unresolved_glyphs_stay_as_extracted_and_are_flagged(fixture, glyph, count) -> None:
+    result = pages(fixture)[0]
+    assert result.text.count(glyph) == count
+    assert issues(result, "font-glyph-unresolved") == [f"gpo-sdd-unresolved: BGsddV01 {glyph!r} -> 'kept' x{count}"]
+
+
+def test_a_yen_from_any_other_font_passes_through() -> None:
+    """CRECB-1989-pt4-10-1 p17: an OCR text layer in Times-Roman reads a printed 2½ as ``2¥2``."""
+    result = pages("CRECB-1989-pt4-10-1.pdf")[0]
+    assert "2¥2 hours longer, is going to be some-" in result.text.splitlines()
+    assert result.content.observations[0].issues == ()
+
+
+#: Every BGsddV01 ``¥`` with both neighbours alphanumeric or ``/`` in the 414 retained GPO PDFs that carry a GPO
+#: symbol font, its line, and the printed character read from the line by a person (rendered and checked where
+#: the token alone was ambiguous; see the fixture README). Not derived from the rule under test.
+DECISIONS = json.loads((FIXTURES / "yen_decisions.json").read_text(encoding="utf-8"))
+
+
+def test_the_underscore_rule_agrees_with_every_reviewed_decision() -> None:
+    wrong = []
+    for case in DECISIONS:
+        line, index, printed = case["line"], case["index"], case["printed"]
+        tally: Counter = Counter()
+        got = map_line([{"font": "BGsddV01", "text": line}], tally)[index]
+        if got != printed:
+            wrong.append((line, index, got, printed))
+    assert wrong == []
+    assert Counter(case["printed"] for case in DECISIONS) == {"_": 177, "-": 17}
+
+
+@pytest.mark.parametrize(
+    ("line", "expected"),
+    [
+        ("(+/¥)", "(+/-)"),
+        ("¥.9.6", "-.9.6"),
+        ("1 ¥ the", "1 - the"),
+        ("http://www.nafsa.org/¥/Document/¥/pro-", "http://www.nafsa.org/_/Document/_/pro-"),
+        ("http://niflheim.nilu.no/spac/QuinnEtAl¥", "http://niflheim.nilu.no/spac/QuinnEtAl_"),
+        ("cm¥2 sec¥1.", "cm-2 sec-1."),
+    ],
+)
+def test_the_underscore_rule_on_named_shapes(line, expected) -> None:
+    """Each ``¥`` in its own BGsddV01 span, the rest in a text font, as GPO sets them."""
+    spans = [
+        {"font": "BGsddV01" if part == "\u00a5" else "Times-Roman", "text": part} for part in re.split("(\u00a5)", line)
+    ]
+    assert map_line([span for span in spans if span["text"]], Counter()) == expected
+
+
+def test_the_ordinary_consumer_keeps_the_mapping_record() -> None:
+    """``rendition_text`` is how hosts read a PDF: the minus reaches its text and the record names each
+    mapping's page, original, replacement and rule, from the retained spans."""
+    body = rendition_text((FIXTURES / "CRPT-105hrpt149.pdf").read_bytes(), rendition="pdf")
+    assert "-772" in body.text.splitlines() and "¥" not in body.text
+    assert body.record.font_glyphs == (
+        FontGlyphCount(1, "BGsddV01", "¥", "-", "gpo-sdd-minus", 56),
+        FontGlyphCount(2, "BGsddV01", "ƒ", "[", "gpo-sdd-italic-bracket", 4),
+        FontGlyphCount(2, "BGsddV01", "≈", "]", "gpo-sdd-italic-bracket", 1),
+    )
+
+
+def test_a_pdf_without_a_gpo_symbol_font_has_an_empty_record() -> None:
+    body = rendition_text((FIXTURES / "CRECB-1989-pt4-10-1.pdf").read_bytes(), rendition="pdf")
+    assert body.record.font_glyphs == ()

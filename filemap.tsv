@@ -236,6 +236,7 @@ src/spicy_docs/extraction/derivation.py	The body-text derivation's own version: 
 src/spicy_docs/extraction/docling.py	Thin lazy adapter for Docling's rendered-page pipeline and stated table cells.	src
 src/spicy_docs/extraction/docling_assets.py	Prepare pinned MLX snapshots without modifying the Hugging Face cache.	src
 src/spicy_docs/extraction/docling_markdown.py	Convert generated Markdown through GFM and Docling HTML without inferring table structure.	src
+src/spicy_docs/extraction/font_glyphs.py	Font-keyed fixes for GPO symbol-font glyphs whose extracted characters are wrong.	src
 src/spicy_docs/extraction/gemini.py	Gemini image recognition with an injected client and retained conversations.	src
 src/spicy_docs/extraction/gpo_normalize.py	Post-extraction normalization of GPO-formatted legislative PDF text.	src
 src/spicy_docs/extraction/model.py	Small data types and injectable interfaces for page extraction.	src
@@ -735,6 +736,7 @@ tests/__init__.py		test
 tests/extraction/test_api.py	Extraction API contract: native and injected-backend observations carry source sha256 and page metadata, tables are…	test
 tests/extraction/test_docling_assets.py	Pinned Docling MLX artifact preparation without model downloads.	test
 tests/extraction/test_docling_markdown.py	Replay retained Markdown conversion losses and reject ambiguous generated table structure.	test
+tests/extraction/test_font_glyphs.py	GPO symbol-font glyphs mapped by font in native PDF text.	test
 tests/extraction/test_gemini.py	Gemini recognition contract: multiturn history retains images, thought signatures, prompts and raw calls; invalid or…	test
 tests/extraction/test_gpo_corpus_table.py	Pins gap B6's corpus-validation aggregates against the committed per-document JSON, so ``docs/extraction-gpo.md``'s…	test
 tests/extraction/test_gpo_normalize.py	Port of BillTrax's ``pdf-normalize.test.ts`` (27 cases, 9 describes), re-derived for PyMuPDF's line layout: a GPO…	test

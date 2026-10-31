@@ -4,10 +4,12 @@ from __future__ import annotations
 
 import io
 import math
+from collections import Counter
 from contextlib import contextmanager
 from importlib.metadata import version
 
-from .model import Box, ExtractionError, Raster, Recognition, TableObservation, TextBlock
+from .font_glyphs import counts, map_line
+from .model import Box, ExtractionError, ProcessingIssue, Raster, Recognition, TableObservation, TextBlock
 
 
 def _png(image) -> bytes:
@@ -113,28 +115,41 @@ class _PDFPage:
     def native(self):
         """PyMuPDF's line-grouped text in reading order, one block per line.
 
-        Text outside the displayed page is refused.
+        Text outside the displayed page is refused. GPO symbol-font glyphs are mapped by
+        ``font_glyphs`` (the raw spans keep the literal glyph) and each mapping is a
+        ``font-glyph-mapped`` issue, or ``font-glyph-unresolved`` where the table leaves it.
         """
         import pymupdf
 
         # Image bytes are retained by the source, not duplicated into native text extraction.
         raw = self.page.get_text("dict", flags=pymupdf.TEXTFLAGS_DICT & ~pymupdf.TEXT_PRESERVE_IMAGES)
-        blocks = []
+        blocks, issues = [], []
+        tally = Counter()
         width, height = self.page.rect.width, self.page.rect.height
         for block in raw["blocks"]:
             for line in block.get("lines", []):
-                text = "".join(span["text"] for span in line["spans"])
+                text = map_line(line["spans"], tally)
                 box = _display_box(self.page, line["bbox"], width, height)
                 if box is None:
                     if text.strip():
                         raise ExtractionError("native text falls outside displayed page bounds", details=line)
                     continue
                 blocks.append(TextBlock(text, box))
+        for glyph in counts(self.number, tally):
+            mapped = glyph.replacement is not None
+            issues.append(
+                ProcessingIssue(
+                    "font-glyph-mapped" if mapped else "font-glyph-unresolved",
+                    f"{glyph.rule}: {glyph.font} {glyph.original!r} -> "
+                    f"{glyph.replacement if mapped else 'kept'!r} x{glyph.count}",
+                )
+            )
         return Recognition(
             "\n".join(b.text for b in blocks),
             {"backend": "pymupdf", "version": version("pymupdf"), "sort": False},
             raw,
             tuple(blocks),
+            issues=tuple(issues),
         )
 
     def render(self):

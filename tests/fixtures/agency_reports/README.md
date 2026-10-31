@@ -24,6 +24,11 @@ committed.
 | `crpt-113hrpt135.txt` | [CRPT-113hrpt135](https://www.govinfo.gov/content/pkg/CRPT-113hrpt135/pdf/CRPT-113hrpt135.pdf) | 229 | 3,233,438 | 513,773 chars | 72,466 | Two ranges of the full extracted text, `[0:60000]` and `[471565:483565]`, joined by one plain-text line stating the omitted range (`[omitted: characters 60000-471565 ...]`, itself not a valid header line -- it contains lowercase text). The second range holds the one measured hyphen-line-wrap header fragment (`hyphenWrapFragmentHeaders: 1` in `docs/research/billtrax-raw-data-2026-09-19.json`); the first holds the report's front matter and its first real `DEPARTMENT OF THE ARMY` section. |
 | `crpt-113srpt77.txt` | [CRPT-113srpt77](https://www.govinfo.gov/content/pkg/CRPT-113srpt77/pdf/CRPT-113srpt77.pdf) | 190 | 531,055 | 615,326 chars | 180,900 | First 180,000 characters of the full extracted text (`[0:180000]`); front matter through multiple `DEPARTMENT OF HOMELAND SECURITY`/`OFFICE OF ...` sections. This report measured zero hyphen-wrap fragments, so no excerpt needs to reach further in to find one. |
 
+`crpt-113srpt77.txt` predates the font-keyed glyph table (`extraction.font_glyphs`): it holds
+12 lines with a GPO symbol-font `¥` that today's extractor reads as a minus. It stays as the
+historical input `report_blocks` was measured on; production `committee_reports` read the `htm`
+rendition, not this PDF text.
+
 These are the same three packages `docs/research/billtrax-raw-data-2026-09-19.md`
 §6 measured (fetched there with `pdf-parse`-equivalent decoding; re-fetched
 here and re-extracted with this repo's own pymupdf-based `extraction` module

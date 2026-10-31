@@ -11,7 +11,7 @@ def test_the_version_is_pinned_to_the_code_it_names() -> None:
     """A change to a module of the derivation fails here. If what a rendition derives to can change, move
     ``BODY_TEXT_DERIVATION_VERSION`` (a host re-reads its held texts); if it cannot, re-pin the digest. Either way the
     commit says which."""
-    assert (BODY_TEXT_DERIVATION_VERSION, derivation_code_digest()) == ("002", PINNED_DIGEST)
+    assert (BODY_TEXT_DERIVATION_VERSION, derivation_code_digest()) == ("003", PINNED_DIGEST)
 
 
 def test_the_derivation_is_the_modules_body_text_imports_inside_extraction_and_reading() -> None:
@@ -24,6 +24,7 @@ def test_the_derivation_is_the_modules_body_text_imports_inside_extraction_and_r
         "spicy_docs.extraction.docling",
         "spicy_docs.extraction.docling_assets",
         "spicy_docs.extraction.docling_markdown",
+        "spicy_docs.extraction.font_glyphs",
         "spicy_docs.extraction.gpo_normalize",
         "spicy_docs.extraction.model",
         "spicy_docs.extraction.pages",
@@ -81,4 +82,4 @@ def test_a_module_with_no_source_refuses_rather_than_digesting_nothing(monkeypat
 # ``reading.xml.iter_xml_stream`` helper and its ``namespace`` parameter. No
 # existing function body changed, so what a rendition derives to cannot move;
 # substituting the pre-merge xml.py bytes re-derives the previous pin exactly.
-PINNED_DIGEST = "sha256:4b2de10084bb5db893eefe283b86000eaa28cfbc2de0dad37ea1251d9732a206"
+PINNED_DIGEST = "sha256:08fdc69614bac54ca83d9482df7e8335f34ca02b6a2f0553dee57102335d63a7"

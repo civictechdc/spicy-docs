@@ -5195,6 +5195,20 @@ readers. `tests/test_body_text_derivation.py` pins the combined implementation;
 version moves so a host's derivation key reflects this change. The default
 body-text PDF path continues to select `NativeText` explicitly.
 
+**GPO symbol-font glyphs move body-text derivation to `003`.** GPO set signs and marks in its
+own symbol fonts, whose glyph names (and often their
+ToUnicode maps) are wrong: every extractor read a printed CBO minus as `¥`. Native PDF text
+now maps them by font (`extraction.font_glyphs`), never by character, because 47 `¥` from
+other fonts are real or an OCR misread of ½. The minus is ASCII by the owner's decision; the
+black and italic brackets are ASCII `[` `]` because GPO's own `htm` rendition prints omitted
+matter that way; fractions, the euro sign, the sub-bullet and the end mark take the printed
+Unicode character. `Ø` and `◊` are left as extracted and flagged. Every table row rests on a
+visual check of a retained original (every occurrence where there are fewer than five),
+listed in `tests/fixtures/gpo_symbol_font/README.md`. The raw spans keep the literal glyph,
+and `GpoCleanupRecord.font_glyphs` carries page, font, original, replacement, rule and count
+to a host; a host that serializes the record whole gains that key. Committee reports are read from `htm` in production, so no published
+row changes until a host re-reads PDF-derived text under `003`.
+
 ## GAO's major-rule reports before 2009 come from its Congressional Review Act listing
 
 2026-09-29, finished 2026-10-04, for the next release. The owner ruled on 2026-09-28 that

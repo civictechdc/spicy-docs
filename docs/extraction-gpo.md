@@ -361,7 +361,9 @@ measured to interfere with anything this normalizer or a downstream
 text-driven parser reads:
 
 - An end-of-measure "Æ" glyph line, once at the end of a bill's last page
-  (seen in `BILLS-119hr4727ih`).
+  (seen in `BILLS-119hr4727ih`). Since derivation `003`, where GPO set it in
+  its `BGsddV01` symbol font the native reader maps it to `○` by font
+  (`extraction.font_glyphs`); the line itself is still kept.
 - Decorative cover-page glyphs decoding as stray punctuation lines (`"`,
   `!`) on a committee report's title page (seen in `CRPT-119hrpt105`, page
   1) — likely a dingbat/seal font PyMuPDF has no substitute glyph for.
