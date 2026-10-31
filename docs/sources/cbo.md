@@ -242,6 +242,22 @@ wiring fault. The receipt is
 earlier finding stands unchanged, that the default transport cannot reach a
 document, on four paths, on two days, with and without browser headers.
 
+### The archive route: Common Crawl holds what the wall refuses
+
+Public web archives captured the walled publication pages and PDFs, so the
+estimate's "At A Glance" figures are readable without any request to cbo.gov
+(owner decision Q21: authority labelled archive, month lag accepted).
+`sources/web_archive.py` reads Common Crawl's per-crawl index (one prefix query
+per crawl) and fetches a capture by one ranged GET of its WARC member, which is
+retained as the original; `parse_cbo_estimate_card` reads the card behind a gate
+(canonical link and archived URL name the publication, a card is present, no
+wall marker in the body). The archived `x-datadome: protected` header appears on
+genuine pages and is never a marker. On 2026-10-30, 945 of the 1,196 items of
+the 119th feed (79.0%) had an archived page; see
+[the coverage measurement](../research/cbo-archive-routes-2026-10-30.md) and
+[the visual review](../research/cbo-archive-visual-review-2026-10-30.md). The
+Wayback CDX answered 503 on every attempt and is not used.
+
 ## Read the document shape correctly
 
 A per-Congress feed is **not RSS 2.0** and has no channel header. It is CBO's
