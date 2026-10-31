@@ -25,7 +25,7 @@ from __future__ import annotations
 import re
 from collections.abc import Callable
 from dataclasses import dataclass, field
-from datetime import date
+from datetime import date, timedelta
 from html.parser import HTMLParser
 from typing import TYPE_CHECKING
 
@@ -289,8 +289,11 @@ class SenateCongress:
 class PartyControl:
     """One chamber's division from ``effective_from``.
 
-    ``effective_to`` is the date the next row of the same Congress takes effect, else the Congress's last day as the
-    Senate page prints its term (modern terms end on the day the next begins), and ``None`` for the current Congress.
+    ``[effective_from, effective_to]`` is a closed interval of days: ``effective_to`` is the day before the next row
+    of the same Congress and chamber takes effect, so within a Congress every day has exactly one row; the last row
+    ends on the Congress's last day as the Senate page prints its term, and is ``None`` for the current Congress.
+    Across Congresses the printed terms decide: since 1935 a term ends at noon on the day the next begins (both
+    print January 3), so that one day belongs to both Congresses' last and first rows.
     """
 
     chamber: str
@@ -503,8 +506,8 @@ def party_control(house: tuple[HouseDivision, ...], senate: tuple[SenateCongress
     """One row per chamber per change of division, with effective dates.
 
     House rows run for the Congress's term (the Senate page states the term dates both chambers share); Senate rows
-    start at each dated change or session opening and end where the next begins, and consecutive rows stating the
-    same division are one row. The current row's ``effective_to`` is ``None``.
+    start at each dated change or session opening and end the day before the next begins, and consecutive rows
+    stating the same division are one row. The current row's ``effective_to`` is ``None``.
     """
     terms = {congress.congress: (congress.term_begins, congress.term_ends) for congress in senate}
     current = max(terms) if terms else None
@@ -545,8 +548,10 @@ def party_control(house: tuple[HouseDivision, ...], senate: tuple[SenateCongress
                 continue
             kept.append(period)
         for position, period in enumerate(kept):
-            following = kept[position + 1].effective_from if position + 1 < len(kept) else None
-            end = following or (None if congress.congress == current else congress.term_ends)
+            if position + 1 < len(kept):
+                end = kept[position + 1].effective_from - timedelta(days=1)
+            else:
+                end = None if congress.congress == current else congress.term_ends
             (major, major_seats), (minor, minor_seats) = period.parties
             major, minor = _PARTY_SPELLINGS.get(major, major), _PARTY_SPELLINGS.get(minor, minor)
             rows.append(

@@ -7,7 +7,8 @@ Fixtures are the three whole pages as served on 2026-10-31 (gzip; the original s
 from __future__ import annotations
 
 import gzip
-from datetime import date
+from datetime import date, timedelta
+from itertools import pairwise
 from pathlib import Path
 
 import httpx
@@ -105,7 +106,7 @@ def test_party_control_is_one_row_per_change_with_effective_dates():
     senate_117 = [r for r in rows if r.chamber == "senate" and r.congress == 117]
     # The 2nd session states the same division as the end of the 1st, so it is no change.
     assert [(r.effective_from, r.effective_to, r.majority_party) for r in senate_117] == [
-        (date(2021, 1, 3), date(2021, 1, 20), "Republicans"),
+        (date(2021, 1, 3), date(2021, 1, 19), "Republicans"),
         (date(2021, 1, 20), date(2023, 1, 3), "Democrats"),
     ]
     house_72 = next(r for r in rows if r.chamber == "house" and r.congress == 72)
@@ -130,6 +131,34 @@ def test_party_control_is_one_row_per_change_with_effective_dates():
     assert plurality == {18, 31, 34, 36, 38, 46, 65}
     # The page's one truncated header ("Pro-Admi", 2nd Congress) carries its era's spelling.
     assert "Pro-Admi" not in {r.majority_party for r in rows}
+
+
+def test_each_change_ends_the_day_before_the_next_and_the_last_on_the_congress_end():
+    """Closed day intervals: within a Congress and chamber every day has exactly one row (ss-e9qj review).
+
+    The rows used to end on the next row's first day inside a Congress but on the printed last day at its end, so
+    one rule shared a day and the other did not.  The 107th Senate changed hands three times in 2001.
+    """
+    rows = party_control(parse_house_party_divisions(HOUSE), parse_senate_party_division(SENATE))
+    senate = parse_senate_party_division(SENATE)
+    terms = {congress.congress: congress.term_ends for congress in senate}
+    current = max(terms)
+    by_congress: dict[tuple[str, int], list] = {}
+    for row in rows:
+        by_congress.setdefault((row.chamber, row.congress), []).append(row)
+    for (_, congress), changes in by_congress.items():
+        for earlier, later in pairwise(changes):
+            assert earlier.effective_to == later.effective_from - timedelta(days=1)
+        assert changes[-1].effective_to == (None if congress == current else terms[congress])
+        assert all(row.effective_to is None or row.effective_from <= row.effective_to for row in changes)
+    senate_107 = [(r.effective_from, r.effective_to) for r in by_congress[("senate", 107)]]
+    assert len(senate_107) > 1 and senate_107[-1][1] == date(2003, 1, 3)
+    # A mid-Congress change: the 117th's 50-50 Senate passed to the Democrats on 1/20/2021.
+    first_117 = by_congress[("senate", 117)][0]
+    assert (first_117.effective_to, first_117.majority_party) == (
+        date(2021, 1, 19),
+        "Republicans",
+    )
 
 
 class Transport(httpx.MockTransport):

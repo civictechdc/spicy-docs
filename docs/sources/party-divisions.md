@@ -33,6 +33,15 @@ A 401/403 (the Senate host's bot wall) raises `PartyDivisionRefusedError`.
   opens the session. The cell is kept verbatim in `effective_stated`.
 - **Rows that repeat a division are not changes.** Consecutive Senate rows with the same counts merge, so a
   session opening with no change adds no row.
+- **Effective dates are closed day intervals.** Within a Congress and chamber a row's `effective_to` is the day
+  before the next row's `effective_from` (the 117th Senate's Republican row ends 1/19/2021, the Democratic one
+  starts 1/20/2021), so every day has exactly one row; the last row ends on the term's printed last day, `None`
+  for the current Congress. Across Congresses the printed terms decide: since 1935 a term ends at noon on the
+  day the next begins, so January 3 belongs to both Congresses' rows. Open: four Senate cells print a date
+  before their own Congress began, apparently a mistyped year (`1/20/1865` in the 39th, `3/15/1907` in the
+  61st, `6/15/1959` in the 87th, and the 68th's 2nd session opening 12/1/1922). They are read as printed, so
+  each sorts first in its Congress and its row overlaps the previous Congress; no correction is made without
+  an authoritative date.
 - **Blank stays blank.** The Senate page leaves the vacancy cell of the 118th Congress's 1/3/2024 row empty;
   `vacancies` is `None` there, not a computed 0.
 
