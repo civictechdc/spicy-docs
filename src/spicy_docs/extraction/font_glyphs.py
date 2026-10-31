@@ -218,21 +218,37 @@ def unmapped_codes(document: Any, xref: int) -> frozenset[int]:
     first = int(_resolved(document, xref, "FirstChar") or 0)
     widths = [float(w) for w in _NUMBER.findall(_resolved(document, xref, "Widths"))]
     drawn = {first + i for i, width in enumerate(widths) if width > 0}
-    covered, produced = _cmap(document.xref_stream(int(value.split()[0])))
+    cmap = document.xref_stream(int(value.split()[0]))
+    if cmap is None:  # ToUnicode names a non-stream object: the reader falls back to the encoding
+        return frozenset()
+    covered, produced = _cmap(cmap)
     # A code the map leaves out comes back as itself, so it is told apart from a mapped character
     # only when no mapped code produces that character too (Symbol maps <03> to the © that 0xA9
     # would also print). Whitespace is left: a space code missing from a map extracts correctly.
     return frozenset(
-        code for code in drawn - covered - _differences(encoding) if code not in produced and not chr(code).isspace()
+        code
+        for code in drawn - covered - _differences(document, encoding)
+        if code not in produced and not chr(code).isspace()
     )
 
 
-def _differences(encoding: str) -> set[int]:
-    """Codes a ``/Differences`` array names, from the encoding dictionary's source text."""
-    start = encoding.find("/Differences")
-    if start < 0:
-        return set()
-    body = encoding[encoding.index("[", start) + 1 : encoding.index("]", start)]
+_INDIRECT_DIFFERENCES = re.compile(r"/Differences\s+(\d+)\s+\d+\s+R")
+
+
+def _differences(document: Any, encoding: str) -> set[int]:
+    """Codes a ``/Differences`` array names, from the encoding dictionary's source text.
+
+    The array may be inline or an indirect reference (both legal PDF); the reference is followed once.
+    """
+    reference = _INDIRECT_DIFFERENCES.search(encoding)
+    if reference:
+        array = document.xref_object(int(reference.group(1)), compressed=True)
+        body = array[array.index("[") + 1 : array.rindex("]")]
+    else:
+        start = encoding.find("/Differences")
+        if start < 0:
+            return set()
+        body = encoding[encoding.index("[", start) + 1 : encoding.index("]", start)]
     named: set[int] = set()
     code = 0
     for token in re.findall(r"\d+|/[^\s/\[\]]+", body):
@@ -245,21 +261,32 @@ def _differences(encoding: str) -> set[int]:
 
 
 def unmapped_by_font(
-    document: Any, fonts: Iterable[Sequence[Any]], cache: dict[int, frozenset[int]]
-) -> dict[str, frozenset[int]]:
-    """Span font name -> unmapped codes for one page's ``get_fonts()`` rows, parsing each xref once.
+    document: Any, fonts: Iterable[Sequence[Any]], cache: dict[int, frozenset[int] | None]
+) -> tuple[dict[str, frozenset[int]], tuple[str, ...]]:
+    """Span font name -> unmapped codes for one page's ``get_fonts()`` rows, parsing each xref once,
+    and the names of fonts whose dictionary or ToUnicode map could not be read.
 
-    Two subsets sharing a stripped name on one page get the union of their codes (conservative).
+    Detection is advisory, so a malformed font (an unparsable map, a broken reference) fails open:
+    it is reported back for the caller to flag, and text extraction proceeds as it would without
+    the check. Two subsets sharing a stripped name on one page get the union of their codes
+    (conservative).
     """
     found: dict[str, frozenset[int]] = {}
+    unreadable: list[str] = []
     for row in fonts:
         xref, basefont = row[0], row[3]
         if xref not in cache:
-            cache[xref] = unmapped_codes(document, xref)
-        if cache[xref]:
-            name = re.sub(r"^[A-Z]{6}\+", "", basefont)
-            found[name] = found.get(name, frozenset()) | cache[xref]
-    return found
+            try:
+                cache[xref] = unmapped_codes(document, xref)
+            except (ValueError, TypeError, RuntimeError):
+                cache[xref] = None
+        name = re.sub(r"^[A-Z]{6}\+", "", basefont)
+        codes = cache[xref]
+        if codes is None:
+            unreadable.append(name)
+        elif codes:
+            found[name] = found.get(name, frozenset()) | codes
+    return found, tuple(dict.fromkeys(unreadable))
 
 
 __all__ = [

@@ -77,9 +77,8 @@ def test_a_module_with_no_source_refuses_rather_than_digesting_nothing(monkeypat
         derivation_code_digest()
 
 
-# Re-pinned 2026-10-21, version unchanged at "002": the stack's Grants.gov
-# (130128d1) and OFAC (7cefbe92) commits added the standalone
-# ``reading.xml.iter_xml_stream`` helper and its ``namespace`` parameter. No
-# existing function body changed, so what a rendition derives to cannot move;
-# substituting the pre-merge xml.py bytes re-derives the previous pin exactly.
-PINNED_DIGEST = "sha256:343b71770893a7712c03bf21565838497b58d675ce2104aa3b581ec4126a3849"
+# Version "003" (unreleased, branch wf/pdf-extraction-glyphs): native PDF text maps GPO
+# symbol-font glyphs by font (font_glyphs) and flags codes a font's Unicode map omits. Re-pinned
+# within 003 when the unmapped-code check became fail-open (a malformed font dictionary is flagged
+# instead of aborting the document); 003 has not shipped, so no host holds texts under it.
+PINNED_DIGEST = "sha256:e1ad1bbf27da3430ae1270adee337b57dab05fdfcdc39ddfe154e10c990b3094"

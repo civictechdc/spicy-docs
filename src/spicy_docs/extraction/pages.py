@@ -94,7 +94,7 @@ class _PDF:
     def __init__(self, document, reader):
         self.document, self.reader, self.page_count = document, reader, len(document)
         #: Font xref -> codes its ToUnicode map omits, so each font is parsed once per document, not per page.
-        self.unmapped: dict[int, frozenset[int]] = {}
+        self.unmapped: dict[int, frozenset[int] | None] = {}
 
     def page(self, number):
         return _PDFPage(self.document[number - 1], number, self.reader, self.unmapped)
@@ -122,14 +122,20 @@ class _PDFPage:
         ``font_glyphs`` (the raw spans keep the literal glyph) and each mapping is a
         ``font-glyph-mapped`` issue, or ``font-glyph-unresolved`` where the table leaves it. A
         character whose code its font's ToUnicode map omits is an ``unmapped-glyph-code`` issue
-        naming the line's index in ``blocks``, so a caller can send that line to OCR.
+        naming the line's index in ``blocks``, so a caller can send that line to OCR. A font whose
+        dictionary or map cannot be read is an ``unmapped-glyph-check-skipped`` issue; its text is
+        extracted as it would be without the check.
         """
         import pymupdf
 
         # Image bytes are retained by the source, not duplicated into native text extraction.
         raw = self.page.get_text("dict", flags=pymupdf.TEXTFLAGS_DICT & ~pymupdf.TEXT_PRESERVE_IMAGES)
-        unmapped = unmapped_by_font(self.page.parent, self.page.get_fonts(), self.unmapped)
-        blocks, issues = [], []
+        unmapped, unreadable = unmapped_by_font(self.page.parent, self.page.get_fonts(), self.unmapped)
+        blocks = []
+        issues = [
+            ProcessingIssue("unmapped-glyph-check-skipped", f"{name}: font dictionary or Unicode map unreadable")
+            for name in unreadable
+        ]
         tally = Counter()
         width, height = self.page.rect.width, self.page.rect.height
         for block in raw["blocks"]:

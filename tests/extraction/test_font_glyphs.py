@@ -214,3 +214,56 @@ def test_gpo_symbol_fonts_raise_no_unmapped_code_issue() -> None:
     for fixture in FIXTURES.glob("[BC]*.pdf"):
         for result in pages(fixture.name):
             assert issues(result, "unmapped-glyph-code") == [], fixture.name
+
+
+def _helvetica_page(*, encoding: str | None = None, to_unicode: bytes | None = b"", differences: str | None = None):
+    """A one-line "AB#" Helvetica page whose font gets an explicit width table and the given ToUnicode
+    stream (``None`` points ToUnicode at a non-stream object) and ``/Differences`` array (indirect)."""
+    import pymupdf
+
+    document = pymupdf.open()
+    page = document.new_page()
+    page.insert_text((72, 72), "AB#", fontname="helv")
+    font = page.get_fonts()[0][0]
+    target = document.get_new_xref()
+    document.update_object(target, "<<>>" if to_unicode is not None else "null")
+    if to_unicode is not None:
+        document.update_stream(target, to_unicode)
+    if differences is not None:
+        array = document.get_new_xref()
+        document.update_object(array, differences)
+        encoding = f"<</Type/Encoding/Differences {array} 0 R>>"
+    document.xref_set_key(font, "Encoding", encoding or "null")
+    document.xref_set_key(font, "ToUnicode", f"{target} 0 R")
+    document.xref_set_key(font, "FirstChar", "32")
+    document.xref_set_key(font, "LastChar", "70")
+    document.xref_set_key(font, "Widths", "[" + " ".join(["500"] * 39) + "]")
+    return next(DocumentExtractor(NativeText()).extract(document.tobytes(), media_type="application/pdf"))
+
+
+AB_MAP = b"2 beginbfchar\n<41> <0041>\n<42> <0042>\nendbfchar"
+
+
+def test_an_indirect_differences_array_is_followed() -> None:
+    """``/Differences`` may be an indirect array; a code it names is resolved, not flagged."""
+    named = _helvetica_page(to_unicode=AB_MAP, differences="[35 /numbersign]")
+    assert named.text == "AB#"
+    assert issues(named, "unmapped-glyph-code") == [] and issues(named, "unmapped-glyph-check-skipped") == []
+    unnamed = _helvetica_page(to_unicode=AB_MAP, differences="[65 /A /B]")
+    assert issues(unnamed, "unmapped-glyph-code") == [
+        "line 0: Helvetica code 0x23 has no Unicode map entry; extracted as '#'"
+    ]
+
+
+def test_a_tounicode_reference_to_a_non_stream_is_a_font_without_a_map() -> None:
+    result = _helvetica_page(to_unicode=None)
+    assert result.text == "AB#"
+    assert [issue.code for o in result.content.observations for issue in o.issues] == []
+
+
+def test_an_unreadable_unicode_map_skips_the_check_and_keeps_the_text() -> None:
+    """Detection is advisory: a malformed map (odd-length hex target) fails open and is flagged."""
+    result = _helvetica_page(to_unicode=b"1 beginbfchar\n<41> <004>\nendbfchar")
+    assert result.text == "@B#"  # MuPDF's own reading of the odd target <004>, unchanged by the check
+    assert issues(result, "unmapped-glyph-check-skipped") == ["Helvetica: font dictionary or Unicode map unreadable"]
+    assert issues(result, "unmapped-glyph-code") == []
