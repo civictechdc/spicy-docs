@@ -145,6 +145,11 @@ HOUSE_SELECT_COMMITTEE_CODES = frozenset(
 )
 
 
+def house_committee_prefix(committee_type: str | None) -> str:
+    """``hl`` for a select committee and its subcommittees, ``hs`` for every other House code."""
+    return "hl" if committee_type == "select" else "hs"
+
+
 def house_system_code(comcode: str, *, committee_type: str | None = None) -> str:
     """Derive the House prefix from native committee type, preserving raw codes elsewhere.
 
@@ -156,8 +161,7 @@ def house_system_code(comcode: str, *, committee_type: str | None = None) -> str
     code = comcode.strip().lower()
     if not code:
         raise CommitteeRosterError("a House committee code cannot be empty")
-    prefix = "hl" if committee_type == "select" else "hs"
-    return code if code.startswith(("hs", "hl")) else f"{prefix}{code}"
+    return code if code.startswith(("hs", "hl")) else f"{house_committee_prefix(committee_type)}{code}"
 
 
 def senate_system_code(code: str) -> str:
@@ -638,6 +642,7 @@ __all__ = [
     "SenateCvc",
     "SenateRosterAcquisition",
     "Senator",
+    "house_committee_prefix",
     "house_system_code",
     "parse_house_member_data",
     "parse_senate_cvc",

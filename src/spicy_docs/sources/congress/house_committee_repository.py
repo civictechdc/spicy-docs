@@ -48,7 +48,7 @@ from dataclasses import dataclass
 from spicy_docs.interpretation.citations import CITATION_RULES_BY_NAME, bill_type_and_number
 from spicy_docs.reading.xml_tree import XmlTreeElement, read_xml_tree
 from spicy_docs.schemas.tables import natural_key
-from spicy_docs.sources.congress.committee_rosters import HOUSE_SELECT_COMMITTEE_CODES, house_system_code
+from spicy_docs.sources.congress.committee_rosters import HOUSE_SELECT_COMMITTEE_CODES, house_committee_prefix
 
 #: The keyless static address of one meeting's XML, as the publisher's own
 #: ``/meetings/`` tree spells it. The committee segment is the subcommittee
@@ -216,7 +216,7 @@ def parent_committee_code(committee_id: str | None) -> str | None:
     Congress.gov state the full committee's ``system_code``. The first two
     characters are the committee and the last two the subcommittee, so the
     parent is the committee lower-cased plus ``00`` under the prefix
-    :func:`house_system_code` owns: ``hl`` for a code in
+    :func:`house_committee_prefix` owns: ``hl`` for a code in
     :data:`HOUSE_SELECT_COMMITTEE_CODES`, ``hs`` otherwise. The ``hs`` half
     held on every one of nine sampled events, each checked against that
     hearing's own MODS ``congCommittee``; the ``hl`` half is Congress.gov's own
@@ -224,9 +224,12 @@ def parent_committee_code(committee_id: str | None) -> str | None:
     """
     if not isinstance(committee_id, str) or _COMMITTEE_CODE.fullmatch(committee_id) is None:
         return None
-    committee = committee_id[:2]
-    select = committee.lower() in HOUSE_SELECT_COMMITTEE_CODES
-    return house_system_code(f"{committee}00", committee_type="select" if select else None)
+    committee = committee_id[:2].lower()
+    select = committee in HOUSE_SELECT_COMMITTEE_CODES
+    # Prefixed directly, not through house_system_code: that keeps a code already
+    # starting hs/hl as is, which would turn a committee named HL or HS into a
+    # four-character code.
+    return f"{house_committee_prefix('select' if select else None)}{committee}00"
 
 
 def house_meeting_xml_locator(locator: HouseMeetingLocator) -> str:

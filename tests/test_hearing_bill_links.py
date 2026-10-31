@@ -240,6 +240,9 @@ def test_the_parent_code_rule_is_the_one_the_identity_check_measured() -> None:
     assert parent_committee_code("IG01") == "hlig00"
     assert parent_committee_code("VC00") == "hlvc00"
     assert parent_committee_code("FD00") == "hlfd00"
+    # A committee whose two letters are themselves a prefix still gets one.
+    assert parent_committee_code("HL00") == "hshl00"
+    assert parent_committee_code("HS01") == "hshs00"
     assert parent_committee_code("QJ00") == "hlqj00"
     # Two the archive's four-code set misses; ``hsef00`` names no committee.
     assert parent_committee_code("ZS00") == "hlzs00"
