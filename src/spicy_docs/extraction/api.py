@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import hashlib
 from collections.abc import Iterator, Mapping, Sequence
-from dataclasses import dataclass, replace
+from dataclasses import dataclass, field, replace
 
 from spicy_docs.transport.credentials import CredentialRefusedError
 
@@ -89,6 +89,41 @@ class FullPage:
         return PageContent(observation.blocks, (observation,))
 
 
+def _default_backend() -> ImageBackend:
+    """The stack's default recognizer: Docling with Apple Vision OCR (``DoclingSettings``' defaults)."""
+    from .docling import Docling
+
+    return Docling()
+
+
+def _grown(regions: Sequence[Box], lines: Sequence[Box], image: Raster) -> tuple[Box, ...]:
+    """Each region grown to every native line and other region its pixel-rounded crop touches.
+
+    A flagged line's crop, rounded outward to pixels, can clip the line beside it ('Americans'
+    under the flagged subject line of advocacy 72a970b3 p1); growing until no crop touches a line
+    it does not contain, merging regions that meet, leaves a set the region path accepts. Each pass
+    settles a region or strictly grows or merges one, so it ends; a pass is O(L + R) for L lines
+    and R regions.
+    """
+    from .pages import rounded
+
+    pending, settled = list(regions), []
+    while pending:
+        box = pending.pop()
+        actual = rounded(box, image)
+        clipped = [line for line in lines if line.intersects(actual) and not box.contains(line)]
+        met = [r for r in pending + settled if rounded(r, image).intersects(actual)]
+        if not met and not clipped:
+            settled.append(box)
+            continue
+        pending = [r for r in pending if r not in met]
+        settled = [r for r in settled if r not in met]
+        for other in (*met, *clipped):
+            box = box.union(other)
+        pending.append(box)
+    return tuple(sorted(settled, key=lambda r: (r.y0, r.x0)))
+
+
 @dataclass(frozen=True)
 class NativeWithRegions:
     """Native text plus one recognized observation per selected crop region.
@@ -97,23 +132,40 @@ class NativeWithRegions:
     bounds before any paid model call, and requires native block coordinates; a
     region that clips a native text line is refused. A refusal during recognition
     carries the observations made so far, the failed raster and the failure.
+
+    ``unmapped_glyphs=True`` also routes every native line with an ``unmapped-glyph-code``
+    issue (a code its font's Unicode map omits, so the native text is wrong there): each
+    such line's box, and any caller region, grows to the native lines its crop touches and
+    regions that meet merge. A font whose check was skipped is not routed. Without a
+    ``backend``, regions are read by the stack's default recognizer, Docling with Apple Vision.
     """
 
-    backend: ImageBackend
-    regions: Mapping[int, Sequence[Box]]
+    backend: ImageBackend = field(default_factory=_default_backend)
+    regions: Mapping[int, Sequence[Box]] = field(default_factory=dict)
+    unmapped_glyphs: bool = False
 
     def extract(self, page: Page) -> PageContent:
         from .pages import crop
 
         native = NativeText().extract(page).observations[0]
         selected = tuple(self.regions.get(page.number, ()))
-        if not selected:
+        flagged = (
+            tuple(dict.fromkeys(i.box for i in native.issues if i.code == "unmapped-glyph-code" and i.box))
+            if self.unmapped_glyphs
+            else ()
+        )
+        if not selected and not flagged:
             return PageContent(native.blocks, (native,))
         if len(selected) > 64:
             raise ValueError("select at most 64 regions per page")
         if any(a.intersects(b) for i, a in enumerate(selected) for b in selected[i + 1 :]):
             raise ValueError("selected regions overlap")
         image = page.render()
+        if flagged:
+            lines = [b.box for b in native.blocks if b.box and b.text.strip()]
+            selected = _grown((*selected, *flagged), lines, image)
+            if len(selected) > 64:
+                raise ValueError("unmapped-glyph lines and selected regions exceed 64 regions")
         crops = tuple(crop(image, box) for box in selected)
         # Check actual pixel-rounded crop bounds before any paid/model operation.
         actual = tuple(c.box for c in crops)
@@ -200,9 +252,7 @@ class DocumentExtractor:
             raise ValueError("max_input_bytes must be positive")
         use_default = strategy is None
         if strategy is None:
-            from .docling import Docling
-
-            strategy = FullPage(Docling())
+            strategy = FullPage(_default_backend())
         if reader is None:
             from .pages import DefaultReader
 

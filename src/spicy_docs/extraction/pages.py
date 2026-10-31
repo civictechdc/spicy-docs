@@ -36,22 +36,28 @@ def _display_box(page, rect_like, width: float, height: float) -> Box | None:
     return Box(rect.x0 / width, rect.y0 / height, rect.x1 / width, rect.y1 / height)
 
 
+def _pixel_bounds(box: Box, width: int, height: int) -> tuple[int, int, int, int]:
+    return (
+        math.floor(box.x0 * width),
+        math.floor(box.y0 * height),
+        math.ceil(box.x1 * width),
+        math.ceil(box.y1 * height),
+    )
+
+
+def rounded(box: Box, image: Raster) -> Box:
+    """The page region :func:`crop` would actually cut for ``box``: its bounds rounded outward to pixels."""
+    x0, y0, x1, y1 = _pixel_bounds(box, image.width, image.height)
+    return image.box.place(Box(x0 / image.width, y0 / image.height, x1 / image.width, y1 / image.height))
+
+
 def crop(image: Raster, box: Box) -> Raster:
     """Crop to pixel-rounded bounds and return a PNG whose box is the actual rounded region."""
     from PIL import Image
 
     with Image.open(io.BytesIO(image.data)) as source:
-        bounds = (
-            math.floor(box.x0 * source.width),
-            math.floor(box.y0 * source.height),
-            math.ceil(box.x1 * source.width),
-            math.ceil(box.y1 * source.height),
-        )
-        part = source.crop(bounds)
-        actual = Box(
-            bounds[0] / source.width, bounds[1] / source.height, bounds[2] / source.width, bounds[3] / source.height
-        )
-        return Raster(_png(part), part.width, part.height, image.box.place(actual))
+        part = source.crop(_pixel_bounds(box, source.width, source.height))
+        return Raster(_png(part), part.width, part.height, rounded(box, image))
 
 
 class DefaultReader:
@@ -122,7 +128,8 @@ class _PDFPage:
         ``font_glyphs`` (the raw spans keep the literal glyph) and each mapping is a
         ``font-glyph-mapped`` issue, or ``font-glyph-unresolved`` where the table leaves it. A
         character whose code its font's ToUnicode map omits is an ``unmapped-glyph-code`` issue
-        naming the line's index in ``blocks``, so a caller can send that line to OCR. A font whose
+        naming the line's index in ``blocks`` and carrying its box, which
+        ``NativeWithRegions(unmapped_glyphs=True)`` sends to OCR. A font whose
         dictionary or map cannot be read is an ``unmapped-glyph-check-skipped`` issue; its text is
         extracted as it would be without the check.
         """
@@ -146,7 +153,7 @@ class _PDFPage:
                     if text.strip():
                         raise ExtractionError("native text falls outside displayed page bounds", details=line)
                     continue
-                issues.extend(_unmapped_issues(line["spans"], unmapped, len(blocks)))
+                issues.extend(_unmapped_issues(line["spans"], unmapped, len(blocks), box))
                 blocks.append(TextBlock(text, box))
         for glyph in counts(self.number, tally):
             mapped = glyph.replacement is not None
@@ -194,8 +201,8 @@ class _PDFPage:
         return tuple(observations)
 
 
-def _unmapped_issues(spans, unmapped, index):
-    """One ``unmapped-glyph-code`` issue per flagged (font, character) on a line."""
+def _unmapped_issues(spans, unmapped, index, box):
+    """One ``unmapped-glyph-code`` issue per flagged (font, character) on a line, placed at the line's box."""
     if not unmapped:
         return ()
     seen = dict.fromkeys(
@@ -205,6 +212,7 @@ def _unmapped_issues(spans, unmapped, index):
         ProcessingIssue(
             "unmapped-glyph-code",
             f"line {index}: {font} code 0x{ord(char):02X} has no Unicode map entry; extracted as {char!r}",
+            box,
         )
         for font, char in seen
     )

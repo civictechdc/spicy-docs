@@ -80,5 +80,6 @@ def test_a_module_with_no_source_refuses_rather_than_digesting_nothing(monkeypat
 # Version "003" (unreleased, branch wf/pdf-extraction-glyphs): native PDF text maps GPO
 # symbol-font glyphs by font (font_glyphs) and flags codes a font's Unicode map omits. Re-pinned
 # within 003 when the unmapped-code check became fail-open (a malformed font dictionary is flagged
-# instead of aborting the document); 003 has not shipped, so no host holds texts under it.
-PINNED_DIGEST = "sha256:e1ad1bbf27da3430ae1270adee337b57dab05fdfcdc39ddfe154e10c990b3094"
+# instead of aborting the document), and again for the owner's 2026-10-31 answers (the AGsddV01
+# cover ornament is dropped; issues carry a box); 003 has not shipped, so no host holds texts under it.
+PINNED_DIGEST = "sha256:170ce596225a46de59b175e061c2f3f95289af4f0acdf71ba4f2bb0a67bc41ce"

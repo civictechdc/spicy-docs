@@ -5,7 +5,9 @@ Single pages cut from retained originals under `corpora/spicyregs/raw/` with PyM
 Pages from one document share one file so its font is stored once. Every cut was checked:
 its spans (font and text) equal the source page's under `pymupdf==1.28.2`. The source sha256
 is the decompressed original, copied from the 2026-10-30 GPO scan's `documents.csv`, and
-re-hashed at cut time. These U.S. government documents are public domain. Total: 1,706,112 bytes.
+re-hashed at cut time. `CHRG-111hhrg50914.pdf` also drops the page's signature widget and the
+catalog's AcroForm, which otherwise pull in every page's signature appearance images (2 MB); its
+spans are unchanged. These U.S. government documents are public domain. Total: 1,735,924 bytes.
 
 | Fixture | Source pages | Bytes | Source sha256 | Raw object | What it holds |
 | --- | --- | ---: | --- | --- | --- |
@@ -22,6 +24,7 @@ re-hashed at cut time. These U.S. government documents are public domain. Total:
 | `CHRG-110hhrg34040.pdf` | 52 | 64,027 | `41cde9df451876cabc3ad9ca731327983ae94db4a582f2acab8a82c77e96f00a` | `objects/sha256/41/41cde9df451876cabc3ad9ca731327983ae94db4a582f2acab8a82c77e96f00a.gz` | p52: CGsddV01 `÷` as € |
 | `CRECB-1989-pt4-10-1.pdf` | 17 | 379,876 | `c759d6d6497750349a886a96c0fd45bc4a11f0066cb9bffb199a1232e121b054` | `objects/sha256/c7/c759d6d6497750349a886a96c0fd45bc4a11f0066cb9bffb199a1232e121b054` | p17: Times-Roman OCR layer `2¥2` (a printed 2½); must pass through |
 | `CHRG-109hhrg28627.pdf` | 250 | 79,935 | `103ab8990dd987873c3492609aaf916d3106a03cd37fe42f6012b5b142510b54` | `objects/sha256/10/103ab8990dd987873c3492609aaf916d3106a03cd37fe42f6012b5b142510b54.gz` | p250: `¥` as underscore in identifiers (`STAT_UNUSED`, `CTR_TOTAL`) |
+| `CHRG-111hhrg50914.pdf` | 1 | 29,812 | `ecb796489c724342abdb7adab0a359e550448a2c304025b207b9f057c2e9c3b0` | `objects/sha256/ec/ecb796489c724342abdb7adab0a359e550448a2c304025b207b9f057c2e9c3b0.gz` | p1: AGsddV01 `(` drawn as the hearing-cover ornament (rendered: the seal between the committee line and the web address), dropped |
 | `advocacy-72a970b3.pdf` | 1, 3 | 188,828 | `72a970b3e677d7b9bac30213e9b52770a69bad80a402f5a0b96ad3c1c98ed031` | `objects/sha256/72/72a970b3e677d7b9bac30213e9b52770a69bad80a402f5a0b96ad3c1c98ed031.gz` | p1: Calibri ToUnicode omits code 0x23, the "ti" ligature, printed `#` (`Pa#ents`); p3: a real Helvetica `###` |
 
 ## Evidence behind each table entry
@@ -42,7 +45,7 @@ of 751 retained GPO "PDF" objects), by font, glyph and documents:
 | BGsddV01 | `Ø` | 25 (1) | unresolved (renders blank) | CRPT-106hrpt478 p183 |
 | BGsddV01 | `◊` | 1 (1) | unresolved | BILLS-117HR6448RH-RCP117-65 p12 |
 | AGsddV01 | `B` | 1 (1) | ⅓ | CHRG-109hhrg20735 p86 |
-| AGsddV01 | `(` | 227 (218) | hearing-cover ornament; left as extracted, not flagged | CHRG-111hhrg50914 p1 |
+| AGsddV01 | `(` | 227 (218) | hearing-cover ornament; dropped (owner, 2026-10-31) | CHRG-111hhrg50914 p1 |
 | CGsddV01 | `Ö` / `÷` | 1 / 4 (2) | € | all five: CHRG-116hhrg35231 p142, CHRG-110hhrg34040 p52-53 |
 | CGsddV01 | `#` | 2 (1) | æ | both: CHRG-116hhrg36188 p231, p351 |
 

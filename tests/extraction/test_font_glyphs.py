@@ -83,6 +83,7 @@ def test_the_raw_spans_keep_the_literal_glyph_and_the_issue_names_rule_and_count
         ("CHRG-116hhrg36188.pdf", 1, None, ["gpo-sdd-ligature: CGsddV01 '#' -> 'æ' x1"]),
         ("CHRG-116hhrg35231.pdf", 0, None, ["gpo-sdd-euro: CGsddV01 'Ö' -> '€' x1"]),
         ("CHRG-110hhrg34040.pdf", 0, None, ["gpo-sdd-euro: CGsddV01 '÷' -> '€' x3"]),
+        ("CHRG-111hhrg50914.pdf", 0, None, ["gpo-sdd-ornament: AGsddV01 '(' -> '' x1"]),
     ],
 )
 def test_each_table_entry_maps_on_its_real_page(fixture, page, expected_line, messages) -> None:
@@ -91,6 +92,17 @@ def test_each_table_entry_maps_on_its_real_page(fixture, page, expected_line, me
         assert expected_line in result.text.splitlines()
     assert issues(result, "font-glyph-mapped") == messages
     assert issues(result, "font-glyph-unresolved") == []
+
+
+def test_the_hearing_cover_ornament_is_dropped_and_the_raw_span_keeps_it() -> None:
+    """CHRG-111hhrg50914 p1: AGsddV01 ``(`` draws the cover seal; it carries no text and is removed."""
+    result = pages("CHRG-111hhrg50914.pdf")[0]
+    lines = result.text.splitlines()
+    committee = lines.index("Printed for the use of the Committee on Foreign Affairs")
+    assert lines[committee + 1] == "Available via the World Wide Web: http://www.foreignaffairs.house.gov/"
+    native = result.content.observations[0]
+    spans = [s for b in native.raw["blocks"] for line in b.get("lines", []) for s in line["spans"]]
+    assert [s["text"] for s in spans if s["font"] == "AGsddV01"] == ["("]
 
 
 def test_every_table_entry_has_a_fixture_page() -> None:
@@ -199,8 +211,9 @@ def test_a_code_missing_from_the_unicode_map_is_flagged_on_its_line() -> None:
     first = pages("advocacy-72a970b3.pdf")[0]
     flagged = issues(first, "unmapped-glyph-code")
     assert flagged == ["line 2: Calibri code 0x23 has no Unicode map entry; extracted as '#'"]
-    line = first.content.observations[0].blocks[2].text
-    assert line.startswith("Subject: Pa#ents and Employers Agree")
+    native = first.content.observations[0]
+    assert native.blocks[2].text.startswith("Subject: Pa#ents and Employers Agree")
+    assert [i.box for i in native.issues if i.code == "unmapped-glyph-code"] == [native.blocks[2].box]
 
 
 def test_a_real_hash_from_a_font_without_a_unicode_map_is_not_flagged() -> None:
@@ -267,3 +280,66 @@ def test_an_unreadable_unicode_map_skips_the_check_and_keeps_the_text() -> None:
     assert result.text == "@B#"  # MuPDF's own reading of the odd target <004>, unchanged by the check
     assert issues(result, "unmapped-glyph-check-skipped") == ["Helvetica: font dictionary or Unicode map unreadable"]
     assert issues(result, "unmapped-glyph-code") == []
+
+
+@pytest.mark.parametrize("error", [OverflowError, IndexError, "FzErrorBase"])
+def test_any_font_read_failure_skips_the_check_and_keeps_the_text(monkeypatch, error) -> None:
+    """Every error a malformed font can raise while read fails open, MuPDF's own included."""
+    from pymupdf.mupdf import FzErrorBase
+
+    from spicy_docs.extraction import font_glyphs
+
+    raised = FzErrorBase if error == "FzErrorBase" else error
+
+    def fails(document, xref):
+        raise raised.__new__(raised)
+
+    monkeypatch.setattr(font_glyphs, "unmapped_codes", fails)
+    result = pages("advocacy-72a970b3.pdf")[0]
+    assert "Calibri: font dictionary or Unicode map unreadable" in issues(result, "unmapped-glyph-check-skipped")
+    assert issues(result, "unmapped-glyph-code") == []
+
+
+class _Reader:
+    """A fake ImageBackend: records each crop and reads it as one line."""
+
+    def __init__(self):
+        self.images = []
+
+    def recognize(self, image):
+        from spicy_docs.extraction import Box, Recognition, TextBlock
+
+        self.images.append(image)
+        text = "Subject: Patients and Employers Agree: Congress Must Allow Medicare to Negotiate for All Americans"
+        return Recognition(text, {"backend": "fake"}, {}, (TextBlock(text, Box()),))
+
+
+def test_unmapped_glyph_lines_are_routed_to_one_region_grown_over_the_line_they_touch() -> None:
+    """72a970b3 p1: the flagged subject line's crop touches its wrapped 'Americans', so both are read."""
+    from spicy_docs.extraction import NativeWithRegions
+
+    backend = _Reader()
+    source = (FIXTURES / "advocacy-72a970b3.pdf").read_bytes()
+    first, third = DocumentExtractor(NativeWithRegions(backend, unmapped_glyphs=True)).extract(
+        source, media_type="application/pdf"
+    )
+    assert [o.id for o in first.content.observations] == ["native", "region-1"]
+    native, region = first.content.observations
+    assert region.inspected_region.contains(native.blocks[2].box)
+    assert region.inspected_region.contains(native.blocks[3].box)
+    assert not region.inspected_region.intersects(native.blocks[4].box)
+    lines = first.text.splitlines()
+    assert "Pa#ents" not in first.text and "Americans" not in lines
+    assert lines[2].startswith("Subject: Patients and Employers Agree")
+    assert [o.id for o in third.content.observations] == ["native"] and len(backend.images) == 1
+
+
+def test_routing_is_opt_in_and_defaults_to_the_stacks_docling_with_apple_vision() -> None:
+    from spicy_docs.extraction import Docling, NativeWithRegions
+
+    backend = _Reader()
+    source = (FIXTURES / "advocacy-72a970b3.pdf").read_bytes()
+    first = next(DocumentExtractor(NativeWithRegions(backend)).extract(source, media_type="application/pdf"))
+    assert [o.id for o in first.content.observations] == ["native"] and backend.images == []
+    default = NativeWithRegions(unmapped_glyphs=True).backend
+    assert isinstance(default, Docling) and default.settings.ocr_engine == "ocrmac"

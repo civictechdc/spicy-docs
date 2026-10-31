@@ -72,10 +72,15 @@ class TextBlock:
 
 @dataclass(frozen=True, slots=True)
 class ProcessingIssue:
-    """A provider or composition limitation retained separately from raw output."""
+    """A provider or composition limitation retained separately from raw output.
+
+    ``box`` places it on the page where one region is at fault (an ``unmapped-glyph-code`` line), in
+    the same normalized displayed-page coordinates as block boxes; ``None`` for a page-wide issue.
+    """
 
     code: str
     message: str
+    box: Box | None = None
 
 
 @dataclass(frozen=True, slots=True)

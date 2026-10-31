@@ -10,7 +10,7 @@ GPO symbol font, ``BGsddV01`` emits ``¥`` 6,279 times without a map and 1,075 t
 
 Every entry was checked against rendered originals (the evidence and per-entry counts are in
 ``tests/fixtures/gpo_symbol_font/README.md``). ``None`` as a replacement leaves the glyph as
-extracted and records it as unresolved. Cost: one dict lookup per span; per-character work only
+extracted and records it as unresolved; ``""`` removes it (an ornament with no text meaning). Cost: one dict lookup per span; per-character work only
 inside a span set in a listed font.
 
 :func:`unmapped_codes` is the second, independent check: a code a simple font's widths say is drawn
@@ -33,7 +33,7 @@ from typing import Any
 MINUS = "gpo-sdd-minus"
 UNDERSCORE = "gpo-sdd-underscore"
 
-#: font -> extracted character -> (printed character, rule); ``None`` keeps the glyph, flagged.
+#: font -> extracted character -> (printed character, rule); ``None`` keeps the glyph, flagged; ``""`` drops it.
 FONT_GLYPHS: Mapping[str, Mapping[str, tuple[str | None, str]]] = {
     "BGsddV01": {
         "¥": ("-", MINUS),  # ¥: printed minus; ASCII by the owner's decision
@@ -49,7 +49,10 @@ FONT_GLYPHS: Mapping[str, Mapping[str, tuple[str | None, str]]] = {
         "Ø": (None, "gpo-sdd-unresolved"),  # Ø: renders blank before table amounts
         "◊": (None, "gpo-sdd-unresolved"),  # ◊: one bill page
     },
-    "AGsddV01": {"B": ("⅓", "gpo-sdd-fraction")},  # ⅓; its "(" cover ornament stays as extracted
+    "AGsddV01": {
+        "B": ("⅓", "gpo-sdd-fraction"),  # ⅓
+        "(": ("", "gpo-sdd-ornament"),  # "(": hearing-cover ornament, dropped by the owner's decision
+    },
     "CGsddV01": {
         "Ö": ("€", "gpo-sdd-euro"),  # Ö
         "÷": ("€", "gpo-sdd-euro"),  # ÷
@@ -271,6 +274,12 @@ def unmapped_by_font(
     the check. Two subsets sharing a stripped name on one page get the union of their codes
     (conservative).
     """
+    # What a malformed dictionary or map raises while read: bad numbers or hex (ValueError,
+    # OverflowError), a missing bracket or reference (IndexError, TypeError) and MuPDF's own errors.
+    # Imported here so importing this module loads no renderer.
+    from pymupdf.mupdf import FzErrorBase
+
+    unreadable_errors = (ValueError, TypeError, RuntimeError, OverflowError, IndexError, FzErrorBase)
     found: dict[str, frozenset[int]] = {}
     unreadable: list[str] = []
     for row in fonts:
@@ -278,7 +287,7 @@ def unmapped_by_font(
         if xref not in cache:
             try:
                 cache[xref] = unmapped_codes(document, xref)
-            except (ValueError, TypeError, RuntimeError):
+            except unreadable_errors:
                 cache[xref] = None
         name = re.sub(r"^[A-Z]{6}\+", "", basefont)
         codes = cache[xref]
