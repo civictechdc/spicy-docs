@@ -14,6 +14,7 @@ import pytest
 from rulespec_artifacts import LocalMemberSource
 
 from spicy_docs.source_native import SourceNativeReleaseBuild, SourceNativeReleasePublisher, SourceNativeReleaseReader
+from spicy_docs.sources.fec.filings import FilingEncodingError
 from spicy_docs.sources.fec.row_profile import (
     FEC_POSITIONAL_ROWS_PROFILE as PROFILE,
 )
@@ -137,6 +138,17 @@ def test_whole_stream_encoding_is_explicit(tmp_path, encoding):
     """The whole-stream encoding is explicit."""
     raw = "café|001\n".encode(encoding)
     assert _records(_publish(tmp_path, raw, encoding=encoding))[0]["record"]["fields"] == ["café", "001"]
+
+
+@pytest.mark.parametrize(
+    "text,source_encoding,declared",
+    [("“café”|001\n", "cp1252", "latin-1"), ("café|001\n", "utf-8", "cp1252"), ("café|001\n", "utf-8", "latin-1")],
+)
+def test_encoding_that_would_change_the_text_refuses_without_a_release(tmp_path, text, source_encoding, declared):
+    """A whole-stream declaration that would read different text refuses at the release boundary."""
+    with pytest.raises(FilingEncodingError):
+        _publish(tmp_path, text.encode(source_encoding), encoding=declared)
+    assert not (tmp_path / "release").exists()
 
 
 def test_filing_header_unknown_rows_and_bodies_remain_source_faithful(tmp_path):

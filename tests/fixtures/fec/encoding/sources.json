@@ -1,0 +1,56 @@
+[
+  {
+    "file": "1981885.fec",
+    "sha256": "5817921f170ed047b4de0d210eb0ed8d96576f7e98a434cdc8ec9f87385eb95b",
+    "byte_size": 496,
+    "expected_encoding": "cp1252",
+    "expected_text": "AFC PAC’s",
+    "finding": "Webforms F99 whose apostrophe is cp1252 0x92; latin-1 read it as U+0092 in the published text row",
+    "archive": {
+      "sha256": "e5604236d54b4015ab6c27cfd2b93ee6d62b7a234500913a389fec9b5402e5a1",
+      "name": "20260608.zip",
+      "member_ordinal": 90,
+      "member_name": "1981885.fec"
+    },
+    "raw_store_object": "corpora/spicyregs/raw/objects/sha256/e5/e5604236d54b4015ab6c27cfd2b93ee6d62b7a234500913a389fec9b5402e5a1"
+  },
+  {
+    "file": "1998705.fec",
+    "sha256": "b6e6dffafef1febe44d0747e73b8437f7869c438f6fe0dbc01ee6a1978582bba",
+    "byte_size": 4956,
+    "expected_encoding": "cp1252",
+    "expected_text": "“Agreement”",
+    "finding": "F99 loan agreement with cp1252 0x93/0x94 quotes; latin-1 read them as U+0093/U+0094",
+    "raw_store_object": "corpora/spicyregs/raw/objects/sha256/b6/b6e6dffafef1febe44d0747e73b8437f7869c438f6fe0dbc01ee6a1978582bba"
+  },
+  {
+    "file": "1987639.fec",
+    "sha256": "bc61b98e18c2640a56dc40ac8b49201a28e3fbfe31dda524382ea7e21471943b",
+    "byte_size": 785,
+    "expected_encoding": "utf-8",
+    "expected_text": null,
+    "finding": "Valid UTF-8 that cp1252 refuses (0x9D at byte 709)",
+    "archive": {
+      "sha256": "5e156be42c0b85cb88e284d6a8fb150be5dfe91e8410d1e519a1d61d14d80908",
+      "name": "20260702.zip",
+      "member_ordinal": 100,
+      "member_name": "1987639.fec"
+    },
+    "raw_store_object": "corpora/spicyregs/raw/objects/sha256/5e/5e156be42c0b85cb88e284d6a8fb150be5dfe91e8410d1e519a1d61d14d80908"
+  },
+  {
+    "file": "1987636.fec",
+    "sha256": "40cca30e65d2c5c35f0f22a7b6171a5ccc8430d00f480f316b6ebd35d9828b54",
+    "byte_size": 765,
+    "expected_encoding": "utf-8",
+    "expected_text": "Committee’s",
+    "finding": "Valid UTF-8 that cp1252 also decodes, as Committeeâ€™s: the order guard",
+    "archive": {
+      "sha256": "5e156be42c0b85cb88e284d6a8fb150be5dfe91e8410d1e519a1d61d14d80908",
+      "name": "20260702.zip",
+      "member_ordinal": 272,
+      "member_name": "1987636.fec"
+    },
+    "raw_store_object": "corpora/spicyregs/raw/objects/sha256/5e/5e156be42c0b85cb88e284d6a8fb150be5dfe91e8410d1e519a1d61d14d80908"
+  }
+]

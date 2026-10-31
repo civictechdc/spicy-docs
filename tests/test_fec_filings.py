@@ -11,12 +11,16 @@ from rulespec_artifacts import ArtifactVerificationError, LocalBlobWriter
 
 from spicy_docs.sources.fec.delimited import delimited_rows
 from spicy_docs.sources.fec.filings import (
+    FilingEncodingError,
     TruncatedRecordError,
     _Lines,
     filing_body,
+    filing_encoding,
     filing_records,
     filing_records_from_stream,
 )
+
+ENCODING_FIXTURES = Path(__file__).parent / "fixtures/fec/encoding"
 
 
 def captured(tmp_path, raw):
@@ -175,7 +179,7 @@ def test_csv_body_malformed_row_and_missing_field_refuse(tmp_path):
 
 
 def test_explicit_latin1_never_restarts_prior_records(tmp_path):
-    """Explicit latin-1 never restarts prior records and refuses undefined bytes."""
+    """Explicit latin-1 never restarts prior records; with no 0x80-0x9F byte it reads the same text as cp1252."""
     raw = b"HDR\x1cP3.3\x1cExample\nF13N\x1cC00000001\nF132\x1cCAF\xc9\n"
     kwargs = captured(tmp_path, raw)
     stream = filing_records(**kwargs)
@@ -215,9 +219,9 @@ def test_explicit_cp1252_preserves_source_ranges_and_readable_bodies(tmp_path, d
     text = filing_body(store=tmp_path, body=bracketed)
     assert text == "“Exact”\r\n"
     assert text.encode("cp1252") == raw[bracketed["byte_offset"] : bracketed["byte_offset"] + bracketed["byte_length"]]
-    # Latin-1 is still an explicit byte-preserving choice, with different text.
-    latin_body = list(filing_records(**kwargs, encoding="latin-1"))[2]["embedded_bodies"][0]
-    assert filing_body(store=tmp_path, body=latin_body) == "\x93Exact\x94\r\n"
+    # A latin-1 declaration would read C1 controls where cp1252 reads quotes: it refuses at exhaustion.
+    with pytest.raises(FilingEncodingError, match="declares latin-1"):
+        list(filing_records(**kwargs, encoding="latin-1"))
 
 
 def test_selected_encoding_never_replaces_undefined_bytes_or_guesses(tmp_path):
@@ -313,6 +317,104 @@ def test_body_coordinates_cannot_escape_retained_bytes(tmp_path):
         filing_body(store=tmp_path, body=body)
 
 
+def _cp1252_undefined_bytes():
+    """Bytes Python's cp1252 codec refuses, derived from the codec itself."""
+    undefined = []
+    for byte in range(256):
+        try:
+            bytes([byte]).decode("cp1252")
+        except UnicodeDecodeError:
+            undefined.append(byte)
+    return undefined
+
+
+@pytest.mark.parametrize(
+    "source",
+    json.loads((ENCODING_FIXTURES / "sources.json").read_bytes()),
+    ids=lambda source: source["file"],
+)
+def test_retained_filings_decode_utf8_then_cp1252_without_c1_controls(tmp_path, source):
+    """Retained originals choose UTF-8, then cp1252, and their parsed fields and bodies carry no C1 control."""
+    raw = (ENCODING_FIXTURES / source["file"]).read_bytes()
+    assert hashlib.sha256(raw).hexdigest() == source["sha256"] and len(raw) == source["byte_size"]
+    encoding = filing_encoding(io.BytesIO(raw))
+    assert encoding == source["expected_encoding"]
+    kwargs = captured(tmp_path, raw)
+    rows = list(filing_records(**kwargs, encoding=encoding))
+    text = []
+    for row in rows:
+        fields = row.get("fields", [])
+        text.extend(fields.values() if isinstance(fields, dict) else fields)
+        text.extend(filing_body(store=tmp_path, body=body) for body in row.get("embedded_bodies", []))
+    joined = "\n".join(text)
+    assert not any("\x80" <= character <= "\x9f" for character in joined)
+    if source["expected_text"]:
+        assert source["expected_text"] in joined
+
+
+def test_order_guard_reads_utf8_where_cp1252_would_also_decode(tmp_path):
+    """1987636 decodes under both; UTF-8 comes first, and a cp1252 declaration that reads mojibake refuses."""
+    raw = (ENCODING_FIXTURES / "1987636.fec").read_bytes()
+    assert "Committeeâ€™s" in raw.decode("cp1252")
+    assert filing_encoding(io.BytesIO(raw)) == "utf-8"
+    with pytest.raises(FilingEncodingError, match="declares cp1252, but its bytes read as utf-8"):
+        list(filing_records(**captured(tmp_path, raw), encoding="cp1252"))
+
+
+def test_latin1_declaration_refuses_where_cp1252_reads_the_intended_text(tmp_path):
+    """1981885 declared latin-1 (the old fallback) refuses after its records, so the C1 text never completes."""
+    raw = (ENCODING_FIXTURES / "1981885.fec").read_bytes()
+    stream = filing_records(**captured(tmp_path, raw), encoding="latin-1")
+    with pytest.raises(FilingEncodingError) as refused:
+        list(stream)
+    assert refused.value.declared == "latin-1"
+    assert refused.value.utf8_offset == 376 and refused.value.cp1252_offset is None
+
+
+def test_undefined_cp1252_byte_needs_the_recorded_latin1_override():
+    """Every byte cp1252 leaves undefined refuses automatically and reads only through the latin-1 override."""
+    undefined = _cp1252_undefined_bytes()
+    assert undefined  # the codec itself, not a copied table, says which bytes need the override
+    for byte in undefined:
+        raw = b"HDR\x1cFEC\x1c8.5\nTEXT\x1c" + bytes([byte]) + b"\n"
+        with pytest.raises(FilingEncodingError) as refused:
+            filing_encoding(io.BytesIO(raw))
+        assert refused.value.cp1252_offset == len(raw) - 2
+        assert filing_encoding(io.BytesIO(raw), override="latin-1") == "latin-1"
+    with pytest.raises(ValueError, match="override"):
+        filing_encoding(io.BytesIO(b"HDR"), override="cp1252")
+
+
+@pytest.mark.parametrize(
+    "raw,override,expected",
+    [
+        (b"plain ascii\n", None, "utf-8"),
+        ("caf\u00e9 \u2019\n".encode(), None, "utf-8"),
+        (b"caf\xe9\n", None, "cp1252"),
+        # Text-equivalent: latin-1 and cp1252 read 0xA0-0xFF alike, so a recorded latin-1 still agrees.
+        (b"caf\xe9\xa0\n", "latin-1", "latin-1"),
+        (b"plain ascii\n", "latin-1", "latin-1"),
+    ],
+)
+def test_filing_encoding_decision(raw, override, expected):
+    """The decision is strict UTF-8, then strict cp1252; a latin-1 override agrees only where text is unchanged."""
+    assert filing_encoding(io.BytesIO(raw), override=override, chunk_bytes=3) == expected
+
+
+@pytest.mark.parametrize("raw", ["\u2019".encode(), b"\x92"])
+def test_latin1_override_refuses_where_text_would_differ(raw):
+    """A latin-1 override on UTF-8 or on a cp1252-defined C1 byte would change the text and refuses."""
+    with pytest.raises(FilingEncodingError, match="text would differ"):
+        filing_encoding(io.BytesIO(b"x" + raw + b"\n"), override="latin-1")
+
+
+def test_utf8_split_across_chunks_and_truncated_tail():
+    """A multibyte character split across chunks stays UTF-8; one cut off at the end is not UTF-8."""
+    raw = "\u201cquoted\u201d".encode()
+    assert filing_encoding(io.BytesIO(raw), chunk_bytes=1) == "utf-8"
+    assert filing_encoding(io.BytesIO(raw[:-1]), chunk_bytes=1) == "cp1252"
+
+
 def _delimited(raw, **options):
     """Rows of one in-memory delimited stream."""
     options = {
@@ -357,3 +459,22 @@ def test_unterminated_fec_csv_filing_record_raises_typed_truncation():
     with pytest.raises(TruncatedRecordError) as truncated:
         next(records)
     assert (truncated.value.byte_offset, truncated.value.byte_length) == (12, 9)
+
+
+@pytest.mark.parametrize(
+    "raw,encoding",
+    [(b"plain|ascii\n", "cp1252"), (b"caf\xe9|1\n", "latin-1")],
+)
+def test_delimited_declaration_that_reads_the_same_text_agrees(raw, encoding):
+    """A delimited declaration agrees where it reads the same text as the decided encoding."""
+    assert list(_delimited(raw, encoding=encoding, delimiter="|"))
+
+
+@pytest.mark.parametrize(
+    "raw,encoding",
+    [("caf\u00e9|1\n".encode(), "cp1252"), (b"\x93q\x94|1\n", "latin-1")],
+)
+def test_delimited_declaration_that_changes_the_text_refuses(raw, encoding):
+    """A delimited declaration that would read different text refuses at exhaustion."""
+    with pytest.raises(FilingEncodingError):
+        list(_delimited(raw, encoding=encoding, delimiter="|"))

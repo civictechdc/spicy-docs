@@ -50,7 +50,12 @@ Directories cannot supply rows. Other members remain in the exact ZIP.
 For CSV use `delimiter=","` and `quoting="csv"`. Literal mode preserves quote
 characters and supports comma, pipe, tab or ASCII file separator. Encoding must be
 explicitly `utf-8`, `latin-1` or `cp1252`; parsing never restarts with a guessed
-encoding. To parse a native `.fec` filing, select `format="fec"` and omit delimiter
+encoding. Choose it with `filing_encoding` (strict UTF-8, then strict cp1252, else
+refuse). A declaration that would read different text from that choice refuses
+when the stream is exhausted, so no release completes; latin-1 agrees only as a
+recorded override where cp1252 refuses, or where it reads identical text. A stream
+ending inside a quoted record raises `TruncatedRecordError` with its byte range.
+To parse a native `.fec` filing, select `format="fec"` and omit delimiter
 and quoting. The existing filing parser reads syntax/version from its header.
 
 ## Preserve source meaning

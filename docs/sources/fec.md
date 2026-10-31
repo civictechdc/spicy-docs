@@ -347,12 +347,16 @@ after parsing that record. They are not narrative-only byte slices.
 For many references, open the original once with `LocalBlobSource` and read the
 indicated ranges; separate helper calls each reverify the whole original.
 
-The reader checks the original digest before yielding records. Select UTF-8
-(default), Latin-1 or `cp1252` explicitly for the whole file. It does not detect,
-guess or retry encodings. Undefined CP1252 bytes and malformed UTF-8 fail without
-replacement or restarting previously emitted rows. Latin-1 preserves byte values;
-CP1252 can make legacy Windows punctuation readable, but neither establishes
-the publisher's intended character set. Each reference records the selection.
+The reader checks the original digest before yielding records. Declare UTF-8
+(default), Latin-1 or `cp1252` for the whole file; it never retries another
+encoding. Choose the declaration with `filing_encoding`: strict UTF-8, then strict
+cp1252, else `FilingEncodingError`. Latin-1 is never automatic: it is a recorded
+override for bytes cp1252 leaves undefined, because reading Windows punctuation
+as Latin-1 publishes C1 controls (FEC-1981885 read U+0092 for an apostrophe).
+At natural exhaustion the reader refuses a declaration that would read different
+text from that choice. Undefined CP1252 bytes and malformed UTF-8 fail without
+replacement or restarting previously emitted rows. Each reference records the
+selection.
 The configurable record bound defaults to
 1 MiB and applies across quoted CSV lines and legacy headers. Python's CSV field
 limit also applies. Bracketed text is scanned one bounded line at a time without

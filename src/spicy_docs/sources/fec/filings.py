@@ -2,8 +2,10 @@
 
 from __future__ import annotations
 
+import codecs
 import csv
 import io
+import re
 from collections.abc import Iterator
 from pathlib import Path
 
@@ -17,6 +19,34 @@ END_TEXT = {"[ENDTEXT]", "[END TEXT]"}
 CSV_TEXT_FIELDS = dict.fromkeys(("5.0", "5.00", "5.1", "5.2", "5.3"), 3)
 
 
+def _cp1252_undefined(byte: int) -> bool:
+    try:
+        bytes([byte]).decode("cp1252")
+    except UnicodeDecodeError:
+        return True
+    return False
+
+
+# Derived from Python's codec, never copied, so the policy cannot agree with itself.
+_CP1252_UNDEFINED = re.compile(
+    b"[" + b"".join(re.escape(bytes([b])) for b in range(256) if _cp1252_undefined(b)) + b"]"
+)
+_C1_BYTES = re.compile(b"[\\x80-\\x9f]")
+
+
+class FilingEncodingError(ValueError):
+    """A filing's bytes refuse every automatic encoding, or a declared encoding would read different text.
+
+    ``utf8_offset`` and ``cp1252_offset`` are the first byte each strict decoder refused (None when it decoded).
+    """
+
+    def __init__(self, message: str, *, declared: str | None, utf8_offset: int | None, cp1252_offset: int | None):
+        super().__init__(
+            f"{message} (declared {declared}; utf-8 refused at {utf8_offset}; cp1252 refused at {cp1252_offset})"
+        )
+        self.declared, self.utf8_offset, self.cp1252_offset = declared, utf8_offset, cp1252_offset
+
+
 class TruncatedRecordError(csv.Error, ValueError):
     """The stream ended inside an unterminated quoted record, at ``byte_offset`` for ``byte_length`` bytes."""
 
@@ -25,11 +55,91 @@ class TruncatedRecordError(csv.Error, ValueError):
         self.byte_offset, self.byte_length = byte_offset, byte_length
 
 
+class _ByteEvidence:
+    """One pass of byte evidence that owns the filing encoding decision: strict UTF-8, then strict cp1252.
+
+    Latin-1 is never chosen automatically; it is accepted only as a declared override where cp1252 refuses, or
+    where it reads the same text as the decided encoding (see ``_same_text``).
+    """
+
+    def __init__(self):
+        self._utf8 = codecs.getincrementaldecoder("utf-8")("strict")
+        self.size = 0
+        self.utf8_offset: int | None = None
+        self.cp1252_offset: int | None = None
+        self.non_ascii = self.c1 = False
+
+    def update(self, raw: bytes) -> None:
+        if not raw.isascii():
+            self.non_ascii = True
+            self.c1 = self.c1 or _C1_BYTES.search(raw) is not None
+            if self.cp1252_offset is None and (match := _CP1252_UNDEFINED.search(raw)):
+                self.cp1252_offset = self.size + match.start()
+        if self.utf8_offset is None:
+            pending = len(self._utf8.getstate()[0])
+            try:
+                self._utf8.decode(raw)
+            except UnicodeDecodeError as error:
+                self.utf8_offset = self.size - pending + error.start
+        self.size += len(raw)
+
+    def _finish(self) -> None:
+        if self.utf8_offset is None:
+            pending = len(self._utf8.getstate()[0])
+            try:
+                self._utf8.decode(b"", final=True)
+            except UnicodeDecodeError:
+                self.utf8_offset = self.size - pending
+
+    def _same_text(self, declared: str, decided: str) -> bool:
+        # The one switchable latin-1 rule (owner question 1, 2026-10-30): a declaration that reads the same text
+        # as the decided encoding agrees. ASCII reads alike everywhere; latin-1 and cp1252 differ only on 0x80-0x9F.
+        # The strict alternative is ``return False``: then only the decided encoding itself agrees.
+        return not self.non_ascii or ({declared, decided} == {"latin-1", "cp1252"} and not self.c1)
+
+    def encoding(self, declared: str | None = None) -> str:
+        """Return the encoding these bytes support, or ``declared`` when it agrees; otherwise refuse."""
+        self._finish()
+        decided = "utf-8" if self.utf8_offset is None else "cp1252" if self.cp1252_offset is None else None
+        if declared is None:
+            if decided is not None:
+                return decided
+        elif decided is None:
+            if declared == "latin-1":
+                return declared
+        elif declared == decided or self._same_text(declared, decided):
+            return declared
+        raise FilingEncodingError(
+            "FEC filing bytes refuse strict UTF-8 and cp1252; only a recorded latin-1 override reads them"
+            if decided is None
+            else f"FEC filing declares {declared}, but its bytes read as {decided} and the text would differ",
+            declared=declared,
+            utf8_offset=self.utf8_offset,
+            cp1252_offset=self.cp1252_offset,
+        )
+
+
+def filing_encoding(stream, *, override: str | None = None, chunk_bytes: int = 1024**2) -> str:
+    """Choose a whole filing's encoding: strict UTF-8, then strict cp1252, else refuse with FilingEncodingError.
+
+    ``override="latin-1"`` reads bytes cp1252 refuses and must be recorded with the choice. One pass in bounded
+    chunks from the stream's current position; the caller owns seeking back.
+    """
+    if override not in {None, "latin-1"}:
+        raise ValueError("only a latin-1 override is supported")
+    evidence = _ByteEvidence()
+    while chunk := stream.read(chunk_bytes):
+        evidence.update(chunk)
+    return evidence.encoding(override)
+
+
 class _Lines:
     def __init__(self, stream, encoding: str, limit: int):
         self.stream, self.encoding, self.limit = stream, encoding, limit
         self.start = self.end = 0
         self.exhausted = False
+        # A UTF-8 declaration is checked by its own strict decode; any other declaration must agree with the bytes.
+        self._evidence = None if encoding == "utf-8" else _ByteEvidence()
 
     def __iter__(self):
         return self
@@ -38,10 +148,14 @@ class _Lines:
         raw = self.stream.readline(self.limit - (self.end - self.start) + 1)
         if not raw:
             self.exhausted = True
+            if self._evidence is not None:
+                self._evidence.encoding(self.encoding)
             raise StopIteration
         self.end += len(raw)
         if self.end - self.start > self.limit:
             raise ValueError("FEC record exceeds its byte bound")
+        if self._evidence is not None:
+            self._evidence.update(raw)
         return raw.decode(self.encoding)
 
     def record(self, reader):
