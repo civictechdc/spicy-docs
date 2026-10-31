@@ -67,3 +67,13 @@ def test_injected_archive_preserves_bound_and_credential_refusals(tmp_path):
     with pytest.raises(BlobLimitError):
         retain_refused_response(error, store=archive, max_bytes=1)
     assert list(tmp_path.iterdir()) == []
+
+
+def test_str_directory_keeps_the_local_writer(tmp_path):
+    error = ValueError("invalid source")
+    attach_refused_response(error, RefusedResponse("safe-request", "source-validation", b"<broken>", "text/xml"))
+    expected = retain_refused_response(error, store=tmp_path / "path", max_bytes=100)
+    actual = retain_refused_response(error, store=str(tmp_path / "text"), max_bytes=100)
+    assert actual == expected
+    with LocalBlobSource(tmp_path / "text").open(actual["sha256"]) as stream:
+        assert stream.read() == b"<broken>"

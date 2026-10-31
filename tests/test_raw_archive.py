@@ -344,7 +344,9 @@ def test_bounded_verification_refuses_before_hash_or_expansion(tmp_path, monkeyp
 
         monkeypatch.setattr(gzip.GzipFile, "read", bounded_read)
     else:
-        monkeypatch.setattr(hashlib, "file_digest", lambda *_: pytest.fail("oversized raw was hashed"))
+        # The raw path never calls file_digest with a bound; refusing before the
+        # stored-size check is deleted shows up as a hasher being constructed.
+        monkeypatch.setattr(hashlib, "sha256", lambda *_: pytest.fail("oversized raw was hashed"))
     with pytest.raises(BlobLimitError, match="bound"):
         store.describe_blob(sha, max_bytes=32)
     if compressed:

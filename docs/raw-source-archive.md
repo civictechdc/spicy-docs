@@ -95,9 +95,11 @@ uv run --frozen python -m spicy_docs.storage.raw_archive verify --root /data/spi
 
 Add `--deep` to verify every original and stored checksum. The result names the
 verification performed and reports uncommitted objects and pending files. These
-commands read the archive without changing it. The snapshot-pinned `verify.py`
-kept in the archive root covers only the frozen base; use the module command
-after new writes.
+commands read the archive without changing it. The archive root also keeps a
+snapshot-pinned `verify.py` whose `verify` replays the acquisition receipts as
+well as the base, checks every hash unless `--metadata-only`, and whose
+`restore` copies one original out; the module command is the maintained
+equivalent from this package.
 
 For a mirror, copy committed objects before acquisition receipts, then copy the
 frozen base indexes and snapshot after their objects. Exclude `.pending/` and
