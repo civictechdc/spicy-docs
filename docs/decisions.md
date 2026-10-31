@@ -5206,7 +5206,9 @@ Unicode character. `Ø` and `◊` are left as extracted and flagged. Every table
 visual check of a retained original (every occurrence where there are fewer than five),
 listed in `tests/fixtures/gpo_symbol_font/README.md`. The raw spans keep the literal glyph,
 and `GpoCleanupRecord.font_glyphs` carries page, font, original, replacement, rule and count
-to a host; a host that serializes the record whole gains that key. Committee reports are read from `htm` in production, so no published
+to a host; a host that serializes the record whole gains that key. Codes a font's ToUnicode
+map omits are flagged per line (`unmapped-glyph-code`); routing them to OCR waits for a
+consumer and a backend. Committee reports are read from `htm` in production, so no published
 row changes until a host re-reads PDF-derived text under `003`.
 
 ## GAO's major-rule reports before 2009 come from its Congressional Review Act listing

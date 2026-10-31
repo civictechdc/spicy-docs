@@ -82,4 +82,4 @@ def test_a_module_with_no_source_refuses_rather_than_digesting_nothing(monkeypat
 # ``reading.xml.iter_xml_stream`` helper and its ``namespace`` parameter. No
 # existing function body changed, so what a rendition derives to cannot move;
 # substituting the pre-merge xml.py bytes re-derives the previous pin exactly.
-PINNED_DIGEST = "sha256:08fdc69614bac54ca83d9482df7e8335f34ca02b6a2f0553dee57102335d63a7"
+PINNED_DIGEST = "sha256:1681bb569e0613785577d4acce090f4899c617f266b63ef7db660ea51a7e7594"

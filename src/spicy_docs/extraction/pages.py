@@ -8,7 +8,7 @@ from collections import Counter
 from contextlib import contextmanager
 from importlib.metadata import version
 
-from .font_glyphs import counts, map_line
+from .font_glyphs import counts, map_line, unmapped_by_font
 from .model import Box, ExtractionError, ProcessingIssue, Raster, Recognition, TableObservation, TextBlock
 
 
@@ -93,16 +93,19 @@ class DefaultReader:
 class _PDF:
     def __init__(self, document, reader):
         self.document, self.reader, self.page_count = document, reader, len(document)
+        #: Font xref -> codes its ToUnicode map omits, so each font is parsed once per document, not per page.
+        self.unmapped: dict[int, frozenset[int]] = {}
 
     def page(self, number):
-        return _PDFPage(self.document[number - 1], number, self.reader)
+        return _PDFPage(self.document[number - 1], number, self.reader, self.unmapped)
 
 
 class _PDFPage:
     has_native_layer = True
 
-    def __init__(self, page, number, reader):
+    def __init__(self, page, number, reader, unmapped=None):
         self.page, self.number, self.reader = page, number, reader
+        self.unmapped = {} if unmapped is None else unmapped
         self.geometry = {
             "kind": "pdf",
             "rotation": page.rotation,
@@ -117,12 +120,15 @@ class _PDFPage:
 
         Text outside the displayed page is refused. GPO symbol-font glyphs are mapped by
         ``font_glyphs`` (the raw spans keep the literal glyph) and each mapping is a
-        ``font-glyph-mapped`` issue, or ``font-glyph-unresolved`` where the table leaves it.
+        ``font-glyph-mapped`` issue, or ``font-glyph-unresolved`` where the table leaves it. A
+        character whose code its font's ToUnicode map omits is an ``unmapped-glyph-code`` issue
+        naming the line's index in ``blocks``, so a caller can send that line to OCR.
         """
         import pymupdf
 
         # Image bytes are retained by the source, not duplicated into native text extraction.
         raw = self.page.get_text("dict", flags=pymupdf.TEXTFLAGS_DICT & ~pymupdf.TEXT_PRESERVE_IMAGES)
+        unmapped = unmapped_by_font(self.page.parent, self.page.get_fonts(), self.unmapped)
         blocks, issues = [], []
         tally = Counter()
         width, height = self.page.rect.width, self.page.rect.height
@@ -134,6 +140,7 @@ class _PDFPage:
                     if text.strip():
                         raise ExtractionError("native text falls outside displayed page bounds", details=line)
                     continue
+                issues.extend(_unmapped_issues(line["spans"], unmapped, len(blocks)))
                 blocks.append(TextBlock(text, box))
         for glyph in counts(self.number, tally):
             mapped = glyph.replacement is not None
@@ -179,6 +186,22 @@ class _PDFPage:
             )
             observations.append(TableObservation(self.number, box, table.row_count, table.col_count, cells, cell_boxes))
         return tuple(observations)
+
+
+def _unmapped_issues(spans, unmapped, index):
+    """One ``unmapped-glyph-code`` issue per flagged (font, character) on a line."""
+    if not unmapped:
+        return ()
+    seen = dict.fromkeys(
+        (span["font"], char) for span in spans for char in span["text"] if ord(char) in unmapped.get(span["font"], ())
+    )
+    return tuple(
+        ProcessingIssue(
+            "unmapped-glyph-code",
+            f"line {index}: {font} code 0x{ord(char):02X} has no Unicode map entry; extracted as {char!r}",
+        )
+        for font, char in seen
+    )
 
 
 class _Images:

@@ -5,7 +5,7 @@ Single pages cut from retained originals under `corpora/spicyregs/raw/` with PyM
 Pages from one document share one file so its font is stored once. Every cut was checked:
 its spans (font and text) equal the source page's under `pymupdf==1.28.2`. The source sha256
 is the decompressed original, copied from the 2026-10-30 GPO scan's `documents.csv`, and
-re-hashed at cut time. These U.S. government documents are public domain. Total: 1,517,284 bytes.
+re-hashed at cut time. These U.S. government documents are public domain. Total: 1,706,112 bytes.
 
 | Fixture | Source pages | Bytes | Source sha256 | Raw object | What it holds |
 | --- | --- | ---: | --- | --- | --- |
@@ -22,6 +22,7 @@ re-hashed at cut time. These U.S. government documents are public domain. Total:
 | `CHRG-110hhrg34040.pdf` | 52 | 64,027 | `41cde9df451876cabc3ad9ca731327983ae94db4a582f2acab8a82c77e96f00a` | `objects/sha256/41/41cde9df451876cabc3ad9ca731327983ae94db4a582f2acab8a82c77e96f00a.gz` | p52: CGsddV01 `÷` as € |
 | `CRECB-1989-pt4-10-1.pdf` | 17 | 379,876 | `c759d6d6497750349a886a96c0fd45bc4a11f0066cb9bffb199a1232e121b054` | `objects/sha256/c7/c759d6d6497750349a886a96c0fd45bc4a11f0066cb9bffb199a1232e121b054` | p17: Times-Roman OCR layer `2¥2` (a printed 2½); must pass through |
 | `CHRG-109hhrg28627.pdf` | 250 | 79,935 | `103ab8990dd987873c3492609aaf916d3106a03cd37fe42f6012b5b142510b54` | `objects/sha256/10/103ab8990dd987873c3492609aaf916d3106a03cd37fe42f6012b5b142510b54.gz` | p250: `¥` as underscore in identifiers (`STAT_UNUSED`, `CTR_TOTAL`) |
+| `advocacy-72a970b3.pdf` | 1, 3 | 188,828 | `72a970b3e677d7b9bac30213e9b52770a69bad80a402f5a0b96ad3c1c98ed031` | `objects/sha256/72/72a970b3e677d7b9bac30213e9b52770a69bad80a402f5a0b96ad3c1c98ed031.gz` | p1: Calibri ToUnicode omits code 0x23, the "ti" ligature, printed `#` (`Pa#ents`); p3: a real Helvetica `###` |
 
 ## Evidence behind each table entry
 

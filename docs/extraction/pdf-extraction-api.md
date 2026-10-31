@@ -290,7 +290,11 @@ fraction, the euro sign and `æ`. The table is keyed on the subset-stripped span
 from any other font passes through. The raw PyMuPDF spans keep the literal glyph; each page
 records a `font-glyph-mapped` issue per rule and count, and `font-glyph-unresolved` for the
 glyphs left as extracted (`Ø`, `◊`). `rendition_text(rendition="pdf")` carries the same counts,
-per page, in `GpoCleanupRecord.font_glyphs`. Fixtures and the evidence behind every table entry:
+per page, in `GpoCleanupRecord.font_glyphs`. A character whose code its simple font draws but
+whose ToUnicode map omits (MuPDF then emits the code itself, as `#` for a Calibri "ti"
+ligature) is an `unmapped-glyph-code` issue naming the line's index in `blocks`. Type0/CID
+fonts are not checked, and a font whose `/Encoding` resolves the code is not flagged. Each
+font's map is parsed once per document. Fixtures and the evidence behind every table entry:
 `tests/fixtures/gpo_symbol_font/README.md`.
 
 Regional replacement preserves native provider order and inserts a region at its

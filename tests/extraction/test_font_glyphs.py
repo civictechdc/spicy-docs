@@ -1,4 +1,4 @@
-"""GPO symbol-font glyphs mapped by font in native PDF text.
+"""GPO symbol-font glyphs mapped by font in native PDF text, and codes a font's Unicode map omits.
 
 Every PDF here is a page cut from a retained original with its embedded fonts kept; provenance,
 sha256 and the visual check behind each table entry are in ``fixtures/gpo_symbol_font/README.md``.
@@ -176,3 +176,31 @@ def test_the_ordinary_consumer_keeps_the_mapping_record() -> None:
 def test_a_pdf_without_a_gpo_symbol_font_has_an_empty_record() -> None:
     body = rendition_text((FIXTURES / "CRECB-1989-pt4-10-1.pdf").read_bytes(), rendition="pdf")
     assert body.record.font_glyphs == ()
+
+
+# ---------------------------------------------------------------------------
+# ss-iidu: codes a simple font draws but its ToUnicode map omits.
+# ---------------------------------------------------------------------------
+
+
+def test_a_code_missing_from_the_unicode_map_is_flagged_on_its_line() -> None:
+    """House hearing advocacy submission 72a970b3 p1: Calibri's map skips 0x23, the "ti" ligature, so
+    MuPDF emits the code itself: "Pa#ents", "Nego#ate"."""
+    first = pages("advocacy-72a970b3.pdf")[0]
+    flagged = issues(first, "unmapped-glyph-code")
+    assert flagged == ["line 2: Calibri code 0x23 has no Unicode map entry; extracted as '#'"]
+    line = first.content.observations[0].blocks[2].text
+    assert line.startswith("Subject: Pa#ents and Employers Agree")
+
+
+def test_a_real_hash_from_a_font_without_a_unicode_map_is_not_flagged() -> None:
+    """Page 3 of the same object prints ``###`` in Helvetica (MacRomanEncoding, no ToUnicode)."""
+    third = pages("advocacy-72a970b3.pdf")[1]
+    assert "###" in third.text.splitlines()
+    assert issues(third, "unmapped-glyph-code") == []
+
+
+def test_gpo_symbol_fonts_raise_no_unmapped_code_issue() -> None:
+    for fixture in FIXTURES.glob("[BC]*.pdf"):
+        for result in pages(fixture.name):
+            assert issues(result, "unmapped-glyph-code") == [], fixture.name

@@ -1,4 +1,4 @@
-"""Font-keyed fixes for GPO symbol-font glyphs whose extracted characters are wrong.
+"""Font-keyed fixes for GPO symbol-font glyphs and detection of codes a font's Unicode map omits.
 
 GPO set signs, brackets, fractions and marks in its own symbol fonts (``BGsddV01`` and siblings) whose
 glyph names, and often their ToUnicode maps, are wrong: every extractor reads a printed minus as ``¥``.
@@ -12,13 +12,17 @@ Every entry was checked against rendered originals (the evidence and per-entry c
 ``tests/fixtures/gpo_symbol_font/README.md``). ``None`` as a replacement leaves the glyph as
 extracted and records it as unresolved. Cost: one dict lookup per span; per-character work only
 inside a span set in a listed font.
+
+:func:`unmapped_codes` is the second, independent check: a code a simple font's widths say is drawn
+but its ToUnicode map omits, which MuPDF then emits as the code itself (a Calibri "ti" ligature
+printed as ``#``). PyMuPDF has no flag for that, so it is read from the font dictionary.
 """
 
 from __future__ import annotations
 
 import re
 from collections import Counter
-from collections.abc import Mapping, Sequence
+from collections.abc import Iterable, Mapping, Sequence
 from dataclasses import dataclass
 from typing import Any
 
@@ -126,6 +130,128 @@ def page_counts(page: int, raw: Mapping[str, Any]) -> tuple[FontGlyphCount, ...]
     return counts(page, tally)
 
 
+# ---------------------------------------------------------------------------
+# Codes a simple font draws but its ToUnicode map omits.
+# ---------------------------------------------------------------------------
+
+_SIMPLE_FONTS = frozenset({"/Type1", "/MMType1", "/TrueType", "/Type3"})
+_BLOCK = re.compile(rb"begin(bfchar|bfrange)(.*?)end\1", re.DOTALL)
+_HEX = re.compile(rb"<([0-9A-Fa-f]*)>|\[|\]")
+_NUMBER = re.compile(r"-?\d+(?:\.\d+)?")
+
+
+def _resolved(document: Any, xref: int, key: str) -> str:
+    """A font key's value as PDF source text, following one indirect reference."""
+    kind, value = document.xref_get_key(xref, key)
+    if kind == "xref":
+        return document.xref_object(int(value.split()[0]), compressed=True)
+    return "" if kind == "null" else value
+
+
+def _cmap(cmap: bytes) -> tuple[set[int], set[int]]:
+    """The one-byte source codes a ToUnicode CMap's bfchar and bfrange entries cover, and the single
+    code points they produce."""
+    covered: set[int] = set()
+    produced: set[int] = set()
+
+    def point(token: bytes, offset: int = 0) -> None:
+        text = bytes.fromhex(token.decode()).decode("utf-16-be", "replace")
+        if len(text) == 1:
+            produced.add(ord(text) + offset)
+
+    for kind, body in _BLOCK.findall(cmap):
+        tokens = [m.group(1) if m.group(1) is not None else m.group(0) for m in _HEX.finditer(body)]
+        if kind == b"bfchar":
+            for source, target in zip(tokens[0::2], tokens[1::2], strict=False):
+                if len(source) == 2:
+                    covered.add(int(source, 16))
+                    point(target)
+            continue
+        i = 0
+        while i + 2 < len(tokens):
+            low, high = tokens[i], tokens[i + 1]
+            i += 2
+            if tokens[i] == b"[":  # array destination: one target per code
+                close = tokens.index(b"]", i)
+                targets, i = tokens[i + 1 : close], close + 1
+            else:
+                targets, i = [tokens[i]], i + 1
+            if len(low) == 2 and len(high) == 2:
+                covered |= set(range(int(low, 16), int(high, 16) + 1))
+                if len(targets) == 1:
+                    for offset in range(int(high, 16) - int(low, 16) + 1):
+                        point(targets[0], offset)
+                else:
+                    for target in targets:
+                        point(target)
+    return covered, produced
+
+
+def unmapped_codes(document: Any, xref: int) -> frozenset[int]:
+    """Codes of the simple font at ``xref`` that are drawn (width > 0) but absent from its ToUnicode map.
+
+    Empty for a CID font (out of scope), a font without a ToUnicode map (its codes go through its
+    encoding, so a real ``#`` is never flagged), and any code the font's ``/Encoding`` resolves: a named
+    base encoding, a ``/BaseEncoding`` or a ``/Differences`` entry. Whitespace codes and codes whose own
+    character the map produces from another code are not flagged either. Measured over the 513 readable
+    retained GPO PDFs and the retained advocacy submissions, the only flag left is the Calibri ligature.
+    Called once per font object; the caller caches it by xref.
+    """
+    if _resolved(document, xref, "Subtype") not in _SIMPLE_FONTS:
+        return frozenset()
+    kind, value = document.xref_get_key(xref, "ToUnicode")
+    if kind != "xref":
+        return frozenset()
+    encoding = _resolved(document, xref, "Encoding")
+    if encoding.startswith("/") or "/BaseEncoding" in encoding:
+        return frozenset()
+    first = int(_resolved(document, xref, "FirstChar") or 0)
+    widths = [float(w) for w in _NUMBER.findall(_resolved(document, xref, "Widths"))]
+    drawn = {first + i for i, width in enumerate(widths) if width > 0}
+    covered, produced = _cmap(document.xref_stream(int(value.split()[0])))
+    # A code the map leaves out comes back as itself, so it is told apart from a mapped character
+    # only when no mapped code produces that character too (Symbol maps <03> to the © that 0xA9
+    # would also print). Whitespace is left: a space code missing from a map extracts correctly.
+    return frozenset(
+        code for code in drawn - covered - _differences(encoding) if code not in produced and not chr(code).isspace()
+    )
+
+
+def _differences(encoding: str) -> set[int]:
+    """Codes a ``/Differences`` array names, from the encoding dictionary's source text."""
+    start = encoding.find("/Differences")
+    if start < 0:
+        return set()
+    body = encoding[encoding.index("[", start) + 1 : encoding.index("]", start)]
+    named: set[int] = set()
+    code = 0
+    for token in re.findall(r"\d+|/[^\s/\[\]]+", body):
+        if token.startswith("/"):
+            named.add(code)
+            code += 1
+        else:
+            code = int(token)
+    return named
+
+
+def unmapped_by_font(
+    document: Any, fonts: Iterable[Sequence[Any]], cache: dict[int, frozenset[int]]
+) -> dict[str, frozenset[int]]:
+    """Span font name -> unmapped codes for one page's ``get_fonts()`` rows, parsing each xref once.
+
+    Two subsets sharing a stripped name on one page get the union of their codes (conservative).
+    """
+    found: dict[str, frozenset[int]] = {}
+    for row in fonts:
+        xref, basefont = row[0], row[3]
+        if xref not in cache:
+            cache[xref] = unmapped_codes(document, xref)
+        if cache[xref]:
+            name = re.sub(r"^[A-Z]{6}\+", "", basefont)
+            found[name] = found.get(name, frozenset()) | cache[xref]
+    return found
+
+
 __all__ = [
     "FONT_GLYPHS",
     "MINUS",
@@ -133,4 +259,6 @@ __all__ = [
     "FontGlyphCount",
     "map_line",
     "page_counts",
+    "unmapped_by_font",
+    "unmapped_codes",
 ]
