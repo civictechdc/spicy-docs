@@ -52,11 +52,7 @@ existing object is reused, so a legacy `.gz` wrapper never gains a raw twin.
 Both write methods return `SourceNativeBlobWrite`. A later receipt records the
 source claim.
 
-Call `describe_blob(digest, expected_size, max_bytes=...)` when verification has
-a caller-selected byte budget. It checks raw size before hashing and bounds each
-stored and decoded read, refusing with `BlobLimitError`. Gzip storage allows up
-to one MiB of wrapper overhead beyond that original-byte budget; larger wrappers
-refuse before hashing. Without `max_bytes`, verification is bounded only by the
+`describe_blob(digest, expected_size)` verification is bounded by the
 expected size; `put_blob()`, `put_stream()` and receipts verify that way. A
 `CompletedCapture` can open the archive directly and renew integrity during its
 own bounded replay without a preliminary whole-file scan.

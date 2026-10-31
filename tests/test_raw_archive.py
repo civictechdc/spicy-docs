@@ -10,7 +10,7 @@ from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 import pytest
-from rulespec_artifacts import BlobIntegrityError, BlobLimitError, canonical_json_bytes
+from rulespec_artifacts import BlobIntegrityError, canonical_json_bytes
 
 from spicy_docs.storage.blobs import SourceNativeBlobStore, iter_verified_blob
 from spicy_docs.storage.publication import ImmutablePublicationError
@@ -319,35 +319,3 @@ def test_streamed_capture_reuses_gzip_wrapper_without_another_raw_copy(tmp_path)
     result = store.put_stream([body[:7], body[7:]], max_bytes=len(body))
     assert result.reused and result.blob_ref == "sha256:" + sha and result.byte_size == len(body)
     assert stored_files(tmp_path) == [path]
-
-
-@pytest.mark.parametrize("compressed", [False, True])
-def test_bounded_verification_refuses_before_hash_or_expansion(tmp_path, monkeypatch, compressed):
-    store = CentralRawArchiveStore(tmp_path)
-    body = b"x" * (1024 * 1024)
-    sha = digest(body)
-    path = tmp_path / "objects/sha256" / sha[:2] / (sha + (".gz" if compressed else ""))
-    path.parent.mkdir(parents=True)
-    path.write_bytes(gzip.compress(body) if compressed else body)
-    unbounded = store.describe_blob(sha, len(body))
-    assert store.describe_blob(sha, len(body), max_bytes=len(body)) == unbounded
-    with pytest.raises(BlobLimitError, match="declared"):
-        store.describe_blob(sha, len(body), max_bytes=len(body) - 1)
-    if compressed:
-        reads = []
-        original_read = gzip.GzipFile.read
-
-        def bounded_read(self, size=-1):
-            reads.append(size)
-            assert 0 <= size <= 33
-            return original_read(self, size)
-
-        monkeypatch.setattr(gzip.GzipFile, "read", bounded_read)
-    else:
-        # The raw path never calls file_digest with a bound; refusing before the
-        # stored-size check is deleted shows up as a hasher being constructed.
-        monkeypatch.setattr(hashlib, "sha256", lambda *_: pytest.fail("oversized raw was hashed"))
-    with pytest.raises(BlobLimitError, match="bound"):
-        store.describe_blob(sha, max_bytes=32)
-    if compressed:
-        assert reads

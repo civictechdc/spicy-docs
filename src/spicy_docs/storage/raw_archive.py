@@ -142,51 +142,24 @@ class CentralRawArchiveStore:
             else:
                 yield stream
 
-    def describe_blob(self, blob_ref: str, byte_size: int | None = None, *, max_bytes: int | None = None) -> dict:
+    def describe_blob(self, blob_ref: str, byte_size: int | None = None) -> dict:
         """Verify stored and original bytes and return a base-index-compatible row."""
         digest = _hex(blob_ref)
         if byte_size is not None:
             _size(byte_size)
-        if max_bytes is not None:
-            _size(max_bytes)
-            if byte_size is not None and byte_size > max_bytes:
-                raise BlobLimitError("declared original exceeds the verification byte bound")
         with self._stored(blob_ref) as (stored, key, encoding):
             stored_size = os.fstat(stored.fileno()).st_size
             if encoding == "raw" and byte_size is not None and stored_size != byte_size:
                 raise BlobIntegrityError("raw archive object differs from its original identity")
-            if max_bytes is not None:
-                # Gzip headers may exceed the original size; permit bounded wrapper
-                # overhead, but refuse oversized storage before hashing any bytes.
-                stored_limit = max_bytes + (_CHUNK if encoding == "gzip" else 0)
-                if stored_size > stored_limit:
-                    raise BlobLimitError("retained storage exceeds the verification byte bound")
-                hasher, read_size = hashlib.sha256(), 0
-                while chunk := stored.read(min(_CHUNK, stored_limit - read_size + 1)):
-                    read_size += len(chunk)
-                    if read_size > stored_limit:
-                        raise BlobLimitError("retained storage exceeds the verification byte bound")
-                    hasher.update(chunk)
-                stored_digest = hasher.hexdigest()
-            else:
-                stored_digest = hashlib.file_digest(stored, "sha256").hexdigest()
+            stored_digest = hashlib.file_digest(stored, "sha256").hexdigest()
             if encoding == "raw":
                 size, observed = stored_size, stored_digest
             else:
                 stored.seek(0)
                 size, hasher = 0, hashlib.sha256()
                 with gzip.GzipFile(fileobj=stored, mode="rb") as original:
-                    limit = (
-                        byte_size
-                        if max_bytes is None
-                        else min(byte_size, max_bytes)
-                        if byte_size is not None
-                        else max_bytes
-                    )
-                    while chunk := original.read(_CHUNK if limit is None else min(_CHUNK, limit - size + 1)):
+                    while chunk := original.read(_CHUNK if byte_size is None else min(_CHUNK, byte_size - size + 1)):
                         size += len(chunk)
-                        if max_bytes is not None and size > max_bytes:
-                            raise BlobLimitError("decoded original exceeds the verification byte bound")
                         if byte_size is not None and size > byte_size:
                             raise BlobIntegrityError("decoded original exceeds its declared size")
                         hasher.update(chunk)
