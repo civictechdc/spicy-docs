@@ -17,6 +17,22 @@ captured; they establish neither coverage nor continuing live availability.
 | `mods-CHRG-118shrg56403.excerpt.xml` | **reduced**: `api.govinfo.gov/packages/CHRG-118shrg56403/mods`, keyed (receipt `responses/p2b-mods-CHRG-118shrg56403.xml`) | 20,138 | `4bbb9f119099ab0689a0477afc637619e2e3dfbe0c0ce081edefd4cb0ad22b09` | 20,022 | `2ddd680b0a3a3038e937cc1912d5e93972a0406366401ac1eeb3d8b9d1ab364a` |
 | `meeting-115955.xml` | **verbatim**: docs.house.gov's per-event meeting XML for event 115955, keyless (receipt `responses/p1-meeting-115955.xml`) | 16,568 | `928a1497cefa978a75a929473d23a445e34322e3402f1fbe871e92755ea10320` | 16,568 | `928a1497cefa978a75a929473d23a445e34322e3402f1fbe871e92755ea10320` |
 
+`meeting-106245.xml` (7,133 bytes, SHA-256
+`9b90464792f8b6cd9ec1b75ecdd999212ae108fc439ed9bc64a654b7f05e56e7`) is the one
+exception to "nothing re-fetched": a **verbatim** keyless GET of
+`https://docs.house.gov/meetings/RU/RU00/20170712/106245/HHRG-115-RU00-20170712.xml`
+on 2026-10-30 (HTTP 200, `text/xml`), taken because no retained copy existed
+(none in `corpora/spicyregs/raw/files.jsonl.gz`, none among the
+congressional-tech archive's meeting captures). It is the House Rules
+Committee's 2017-07-12 meeting on H.R. 2810, read in full by eye: two `BR`
+documents (the Rules Committee Print and H.R. 2810), three `CR` reports, and
+two `SD` documents whose description is only `H. Res. 440` and whose files are
+`BILLS-115hres440rh.pdf`/`.xml` -- the rule resolution the committee reported,
+posted under `SD` rather than `BR`. The ticket's second example (event 100431,
+`H. Res. 99`, `BILLS-113hres99rh.pdf`) was not fetched: its date and
+subcommittee path are not stated anywhere retained, and a guessed address is
+not a locator.
+
 The credential travelled only in the `X-Api-Key` request header, on a client
 dedicated to the keyed hosts; docs.house.gov was fetched by a second client
 carrying no credential, so a redirect between them could not pick one up. The

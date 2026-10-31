@@ -100,6 +100,21 @@ class CommitteeRosterIdentityError(CommitteeRosterError):
         self.stated = stated
 
 
+#: The two-letter House committee codes Congress.gov spells with the ``hl``
+#: (select) prefix: every ``hl..00`` system code in its committee list
+#: (``tests/fixtures/listings/congress-committee-codes-2026-09-26.json``, 29
+#: codes, none of which recurs under ``hs``). A source that states only the
+#: uppercase code, as docs.house.gov does (``IG00``), has no committee type to
+#: hand :func:`house_system_code`; this set is that type, read from the
+#: publisher that owns the spelling. The congressional-tech archive's four-code
+#: set (``ig vc fd qj``) is a subset and misses six docs.house.gov folders
+#: (``EF CN MH ZS ZI IJ``), so it is not copied. Joint codes and task forces
+#: (``htzt00``) are neither ``hs`` nor ``hl`` and stay outside this rule.
+HOUSE_SELECT_COMMITTEE_CODES = frozenset(
+    "bz cf cn cq eb ef et fd gw hk hn ie ig ij ir mh na oc qj rk se vc zc zd ze zf zg zi zs".split()
+)
+
+
 def house_system_code(comcode: str, *, committee_type: str | None = None) -> str:
     """Derive the House prefix from native committee type, preserving raw codes elsewhere.
 

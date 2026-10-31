@@ -1,0 +1,122 @@
+<?xml-stylesheet type='text/xsl' href='/xslt/cr-public.xslt'?>
+<committee-meeting congress-num="115" session-num="1" meeting-id="HHRG106245" meeting-type="HHRG" create-date="2017-07-07T11:54:16.580" orig-publish-date="2017-07-07T11:59:00.303" update-date="2017-07-14T08:55:19.043">
+  <current-status>S</current-status>
+  <language>en-us</language>
+  <copyright>Pursuant to Title 17 Section 105 of the United States Code, this file is not subject to copyright protection and is in the public domain.</copyright>
+  <publish-dates>
+    <publish-date date="2017-07-07T11:59:00.303" />
+    <publish-date date="2017-07-07T15:51:47.730" />
+    <publish-date date="2017-07-07T16:30:47.773" />
+    <publish-date date="2017-07-13T13:11:14.643" />
+    <publish-date date="2017-07-14T08:55:19.043" />
+  </publish-dates>
+  <meeting-details>
+    <committees>
+      <committee-name id="RU00">Committee on Rules</committee-name>
+    </committees>
+    <meeting-date>
+      <calendar-date>2017-07-12</calendar-date>
+      <start-time>15:00:00</start-time>
+    </meeting-date>
+    <meeting-location>
+      <capitol-complex>
+        <room>H-313</room>
+        <building>CAPITOL</building>
+      </capitol-complex>
+    </meeting-location>
+    <meeting-title>H.R. 2810—National Defense Authorization Act for Fiscal Year 2018 (Rules Committee Print 115-23, showing the text as ordered reported by the Committee on Armed Services)</meeting-title>
+  </meeting-details>
+  <meeting-documents>
+    <meeting-document type="BR" add-date="2017-07-07T11:57:02.233" remove-date="" publish-date="2017-07-07T11:59:00.303">
+      <description>Rules Committee Print 115-23—Showing the text as ordered reported by the Committee on Armed Services</description>
+      <legis-num>RCP 115-23</legis-num>
+      <filename-metadata>
+        <legis-num>RCP 115-23</legis-num>
+        <legis-stage>ih</legis-stage>
+        <doc-type>BR</doc-type>
+      </filename-metadata>
+      <files>
+        <file doc-url="http://docs.house.gov/billsthisweek/20170710/BILLS%20-115HR2810-RCP115-23.pdf" doc-type="PDF" add-date="2017-07-07T11:57:02.243" publish-date="2017-07-07T11:59:00.303" />
+        <file doc-url="http://docs.house.gov/billsthisweek/20170710/BILLS%20-115HR2810-RCP115-23.xml" doc-type="XML" add-date="2017-07-07T11:57:02.253" publish-date="2017-07-07T11:59:00.303" />
+      </files>
+    </meeting-document>
+    <meeting-document type="CR" add-date="2017-07-07T15:51:37.937" remove-date="" publish-date="2017-07-07T15:51:47.730">
+      <description>H. Rept. 115-200—Report from the Committee on Armed Services</description>
+      <legis-num>H. Rept. 115-200</legis-num>
+      <filename-metadata>
+        <legis-num>H. Rept. 115-200</legis-num>
+        <legis-stage>ih</legis-stage>
+        <doc-type>CR</doc-type>
+      </filename-metadata>
+      <files>
+        <file doc-url="https://www.gpo.gov/fdsys/pkg/CRPT-115hrpt200/pdf/CRPT-115hrpt200.pdf" doc-type="PDF" add-date="2017-07-07T15:51:37.950" publish-date="2017-07-07T15:51:47.730" />
+      </files>
+    </meeting-document>
+    <meeting-document type="BR" add-date="2017-07-07T16:30:36.807" remove-date="" publish-date="2017-07-07T16:30:47.773">
+      <description>H.R. 2810—National Defense Authorization Act for Fiscal Year 2018</description>
+      <legis-num>H.R. 2810</legis-num>
+      <filename-metadata>
+        <legis-num>H.R. 2810</legis-num>
+        <legis-stage>rh</legis-stage>
+        <doc-type>BR</doc-type>
+      </filename-metadata>
+      <files>
+        <file doc-url="https://www.gpo.gov/fdsys/pkg/BILLS-115hr2810rh/pdf/BILLS-115hr2810rh.pdf" doc-type="PDF" add-date="2017-07-07T16:30:36.817" publish-date="2017-07-07T16:30:47.773" />
+        <file doc-url="https://www.gpo.gov/fdsys/pkg/BILLS-115hr2810rh/xml/BILLS-115hr2810rh.xml" doc-type="XML" add-date="2017-07-07T16:30:36.827" publish-date="2017-07-07T16:30:47.773" />
+      </files>
+    </meeting-document>
+    <meeting-document type="SD" add-date="2017-07-13T13:09:17.910" remove-date="" publish-date="2017-07-13T13:11:14.643">
+      <description>H. Res. 440</description>
+      <updates>
+        <update-date date="2017-07-13T13:10:42.237" publish-date="2017-07-13T13:11:14.643">
+          <explanatory-notes doc-modified="False" />
+        </update-date>
+      </updates>
+      <filename-metadata>
+        <legis-stage>ih</legis-stage>
+        <doc-type>SD</doc-type>
+        <version-num>1</version-num>
+      </filename-metadata>
+      <files>
+        <file doc-url="https://www.gpo.gov/fdsys/pkg/BILLS-115hres440rh/pdf/BILLS-115hres440rh.pdf" doc-type="PDF" add-date="2017-07-13T13:09:17.930" publish-date="2017-07-13T13:11:14.643" />
+        <file doc-url="https://www.gpo.gov/fdsys/pkg/BILLS-115hres440rh/xml/BILLS-115hres440rh.xml" doc-type="XML" add-date="2017-07-13T13:09:17.937" publish-date="2017-07-13T13:11:14.643" />
+      </files>
+    </meeting-document>
+    <meeting-document type="CR" add-date="2017-07-13T13:10:26.387" remove-date="" publish-date="2017-07-13T13:11:14.643">
+      <description>H. Rept. 115-217—Report to accompany H. Res. 440</description>
+      <legis-num>H. Rept. 115-217</legis-num>
+      <filename-metadata>
+        <legis-num>H. Rept. 115-217</legis-num>
+        <legis-stage>ih</legis-stage>
+        <doc-type>CR</doc-type>
+      </filename-metadata>
+      <files>
+        <file doc-url="http://docs.house.gov/meetings/RU/RU00/20170712/106245/HRPT-115-HRept115-217.pdf" doc-type="PDF" add-date="2017-07-13T13:10:26.397" publish-date="2017-07-13T13:11:14.643" />
+      </files>
+    </meeting-document>
+    <meeting-document type="CR" add-date="2017-07-14T08:54:10.050" remove-date="" publish-date="2017-07-14T08:55:19.043">
+      <description>H. Rept. 115-217—Report to accompany H. Res. 440</description>
+      <legis-num>H. Rept. 115-217</legis-num>
+      <filename-metadata>
+        <legis-num>H. Rept. 115-217</legis-num>
+        <legis-stage>ih</legis-stage>
+        <doc-type>CR</doc-type>
+      </filename-metadata>
+      <files>
+        <file doc-url="https://www.gpo.gov/fdsys/pkg/CRPT-115hrpt217/pdf/CRPT-115hrpt217.pdf" doc-type="PDF" add-date="2017-07-14T08:54:10.067" publish-date="2017-07-14T08:55:19.043" />
+      </files>
+    </meeting-document>
+    <meeting-document type="SD" add-date="2017-07-14T08:55:05.237" remove-date="" publish-date="2017-07-14T08:55:19.043">
+      <description>H. Res. 440</description>
+      <filename-metadata>
+        <legis-stage>ih</legis-stage>
+        <doc-type>SD</doc-type>
+        <version-num>1</version-num>
+      </filename-metadata>
+      <files>
+        <file doc-url="https://www.gpo.gov/fdsys/pkg/BILLS-115hres440rh/pdf/BILLS-115hres440rh.pdf" doc-type="PDF" add-date="2017-07-14T08:55:05.253" publish-date="2017-07-14T08:55:19.043" />
+        <file doc-url="https://www.gpo.gov/fdsys/pkg/BILLS-115hres440rh/xml/BILLS-115hres440rh.xml" doc-type="XML" add-date="2017-07-14T08:55:05.267" publish-date="2017-07-14T08:55:19.043" />
+      </files>
+    </meeting-document>
+  </meeting-documents>
+</committee-meeting>

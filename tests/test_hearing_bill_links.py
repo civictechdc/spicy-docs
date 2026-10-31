@@ -31,6 +31,7 @@ from spicy_docs.interpretation.hearing_bill_links import (
 from spicy_docs.schemas import TABLE_CONTRACTS
 from spicy_docs.schemas.document_citation_tables import bill_key
 from spicy_docs.schemas.hearing_bill_link_tables import shape_hearing_bill_link
+from spicy_docs.sources.congress.committee_rosters import HOUSE_SELECT_COMMITTEE_CODES
 from spicy_docs.sources.congress.house_committee_repository import (
     HouseCommitteeRepositoryError,
     HouseMeetingLocator,
@@ -234,6 +235,59 @@ def test_the_parent_code_rule_is_the_one_the_identity_check_measured() -> None:
     assert parent_committee_code("GO00") == "hsgo00"
     assert parent_committee_code("vr10") is None
     assert parent_committee_code(None) is None
+    # Select committees are ``hl`` in Congress.gov's spelling, subcommittees included.
+    assert parent_committee_code("IG00") == "hlig00"
+    assert parent_committee_code("IG01") == "hlig00"
+    assert parent_committee_code("VC00") == "hlvc00"
+    assert parent_committee_code("FD00") == "hlfd00"
+    assert parent_committee_code("QJ00") == "hlqj00"
+    # Two the archive's four-code set misses; ``hsef00`` names no committee.
+    assert parent_committee_code("ZS00") == "hlzs00"
+    assert parent_committee_code("EF00") == "hlef00"
+
+
+def test_the_select_code_set_is_congress_gov_s_own_hl_list() -> None:
+    """Derived from the committee-code fixture, not from the constant: every ``hl..00`` suffix, none also ``hs``."""
+    listed = json.loads((Path(__file__).parent / "fixtures" / "listings" / "congress-committee-codes-2026-09-26.json").read_text())
+    selects = {code[2:4] for code in listed if code.startswith("hl") and code.endswith("00")}
+    standing = {code[2:4] for code in listed if code.startswith("hs") and code.endswith("00")}
+    assert selects == HOUSE_SELECT_COMMITTEE_CODES
+    assert not selects & standing
+    # Every full-committee House code in the list round-trips through the rule.
+    house_parents = sorted(code for code in listed if code.startswith(("hl", "hs")) and code.endswith("00"))
+    assert [parent_committee_code(f"{code[2:4].upper()}00") for code in house_parents] == house_parents
+
+
+def test_a_select_committee_meeting_now_passes_the_committee_identity_check() -> None:
+    """``IG00`` met as ``hlig00``; the parent code used to read ``hsig00`` and refuse every select meeting."""
+    select = parse_house_committee_meeting(
+        TYPELESS_MEETING.replace(b'id="VR10" parent-id="VR00"', b'id="IG01" parent-id="IG00"')
+    )
+    assert select.parent_committee_codes == ("hlig00",)
+    mods = mods_for(MANY)
+    assert mods.held_date == select.calendar_date
+    as_select = replace(mods, committees=(replace(mods.committees[0], authority_id="hlig00"),))
+    check_meeting_identity(as_select, select)
+    as_standing = replace(mods, committees=(replace(mods.committees[0], authority_id="hsig00"),))
+    with pytest.raises(HearingBillLinkError, match="not the same committee"):
+        check_meeting_identity(as_standing, select)
+
+
+def test_a_rules_committee_sd_names_the_resolution_it_reported_by_file_name_only() -> None:
+    """Event 106245: Rules posts ``H. Res. 440`` as an SD whose file is ``BILLS-115hres440rh.pdf``.
+
+    The SD is read by its machine-written file name, never by its prose, and
+    it is still not an agenda entry.
+    """
+    meeting = parse_house_committee_meeting((FIXTURES / "meeting-106245.xml").read_bytes())
+    assert (meeting.event_id, meeting.congress, meeting.parent_committee_codes) == ("106245", 115, ("hsru00",))
+    supporting = [document for document in meeting.documents if document.type == "SD"]
+    assert len(supporting) == 2
+    assert {(d.bill_id, d.bill_id_rule, d.evidence_text, d.refusal) for d in supporting} == {
+        ("115-hres-440", "docs_house_bills_filename", "BILLS-115hres440rh.pdf", None)
+    }
+    assert [document.type for document in meeting.agenda_documents] == ["BR", "BR"]
+    assert "115-hres-440" not in {document.bill_id for document in meeting.agenda_documents}
 
 
 def test_the_locator_rebuilt_from_the_record_is_the_address_the_receipt_fetched(meeting) -> None:

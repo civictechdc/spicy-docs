@@ -4,7 +4,9 @@ The Committee Repository publishes one XML record per House committee meeting,
 and that record is the only place the *agenda* is stated as data: a
 ``<meeting-document type="BR">`` is a measure noticed for the meeting, with its
 ``<legis-num>``, its ``<description>`` and a ``BILLS-...pdf`` file whose name
-restates the number.
+restates the number. The one other place a bill is stated is an ``SD``
+document's ``BILLS-...pdf`` file, which is how the Rules Committee posts the
+rule resolution it reported; that file name is read, the SD's prose is not.
 
 **The event id is Congress.gov's, measured rather than assumed.** 9 of 9
 sampled ``associatedMeeting.eventId`` values resolved here, and all 9 passed a
@@ -45,6 +47,7 @@ from dataclasses import dataclass
 
 from spicy_docs.interpretation.citations import CITATION_RULES_BY_NAME, bill_type_and_number
 from spicy_docs.reading.xml_tree import XmlTreeElement, read_xml_tree
+from spicy_docs.sources.congress.committee_rosters import HOUSE_SELECT_COMMITTEE_CODES, house_system_code
 from spicy_docs.schemas.tables import natural_key
 
 #: The keyless static address of one meeting's XML, as the publisher's own
@@ -65,9 +68,13 @@ MAX_ELEMENTS = 100_000
 
 #: ``BR`` is the publisher's own type code for a measure on the agenda. The
 #: other codes retained here are ``SD`` (a hearing notice or supporting
-#: document), ``HT`` (the hearing transcript) and ``AM`` (an amendment); only
-#: ``BR`` names a bill, and nothing else is read as one.
+#: document), ``HT`` (the hearing transcript), ``CR`` (a committee report) and
+#: ``AM`` (an amendment); only ``BR`` is an agenda entry. An ``SD`` is read for
+#: a bill only by its ``BILLS-...pdf`` file name, because the Rules Committee
+#: posts the rule resolution it reported that way (event 106245:
+#: ``BILLS-115hres440rh.pdf``); its prose is never read as one.
 AGENDA_DOCUMENT_TYPE = "BR"
+SUPPORTING_DOCUMENT_TYPE = "SD"
 
 _EVENT_ID = re.compile(r"[0-9]{1,9}")
 _COMMITTEE_CODE = re.compile(r"[A-Z]{2}[0-9]{2}")
@@ -203,18 +210,23 @@ class HouseCommitteeMeeting:
 
 
 def parent_committee_code(committee_id: str | None) -> str | None:
-    """``VR10`` is ``hsvr00``: the ``docs_house_parent_code`` rule, measured 9 of 9.
+    """``VR10`` is ``hsvr00`` and ``IG00`` is ``hlig00``: the ``docs_house_parent_code`` rule.
 
     docs.house.gov states the *subcommittee* that met; GovInfo MODS and
     Congress.gov state the full committee's ``system_code``. The first two
     characters are the committee and the last two the subcommittee, so the
-    parent is ``hs`` plus the committee lower-cased plus ``00`` -- which held
-    on every one of the nine sampled events, each checked against that
-    hearing's own MODS ``congCommittee`` rather than assumed.
+    parent is the committee lower-cased plus ``00`` under the prefix
+    :func:`house_system_code` owns: ``hl`` for a code in
+    :data:`HOUSE_SELECT_COMMITTEE_CODES`, ``hs`` otherwise. The ``hs`` half
+    held on every one of nine sampled events, each checked against that
+    hearing's own MODS ``congCommittee``; the ``hl`` half is Congress.gov's own
+    committee list. Joint and task-force codes still fall through to ``hs``.
     """
     if not isinstance(committee_id, str) or _COMMITTEE_CODE.fullmatch(committee_id) is None:
         return None
-    return f"hs{committee_id[:2].lower()}00"
+    committee = committee_id[:2]
+    select = committee.lower() in HOUSE_SELECT_COMMITTEE_CODES
+    return house_system_code(f"{committee}00", committee_type="select" if select else None)
 
 
 def house_meeting_xml_locator(locator: HouseMeetingLocator) -> str:
@@ -340,14 +352,23 @@ def _read_document(element: XmlTreeElement, *, congress: int) -> HouseMeetingDoc
     legis_num = _child_text(element, "legis-num")
     files = tuple(url for child in element.findall("files", "file") if (url := child.attribute("doc-url")) is not None)
     kind = element.attribute("type") or ""
-    if kind != AGENDA_DOCUMENT_TYPE:
-        # A hearing notice names the bills in its own description and is not a
-        # bill on the agenda; only ``BR`` is, so nothing else is read as one.
+    if kind not in (AGENDA_DOCUMENT_TYPE, SUPPORTING_DOCUMENT_TYPE):
         return HouseMeetingDocument(kind, description, legis_num, files, None, None, None, None)
     named = next(
         ((url, key) for url in files if (key := bill_key_from_bills_file(url, congress=congress))),
         None,
     )
+    if kind == SUPPORTING_DOCUMENT_TYPE:
+        # A hearing notice names bills in its description that are not on the
+        # agenda, so an SD's prose is never read; only a ``BILLS-...`` file the
+        # publisher attached to it states a bill. An SD without one is not a
+        # bill document, so it carries no refusal either.
+        if named is None:
+            return HouseMeetingDocument(kind, description, legis_num, files, None, None, None, None)
+        url, key = named
+        return HouseMeetingDocument(
+            kind, description, legis_num, files, key, "docs_house_bills_filename", url.rsplit("/", 1)[-1], None
+        )
     candidates: tuple[tuple[str, str, str | None], ...] = (
         *(() if named is None else (("docs_house_bills_filename", named[1], named[0].rsplit("/", 1)[-1]),)),
         *(
