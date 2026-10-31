@@ -78,6 +78,7 @@ column are the contract's.
 | `scorecard_member_ratings` | One source-reported metric value for a member; different grades, ranks and scores remain distinct measurements. | `scorecard_id`, `metric_id`, `publisher_member_key` | none | `sources.scorecards` |
 | `scorecard_member_item_results` | One publisher-reported member result for an item, with optional source-stated metric participation. Metric-free grids require no fabricated measurement. | `scorecard_id`, `item_id`, `publisher_member_key`, `result_id` | none | `sources.scorecards` |
 | `committee_reports` | One row per published part of a captured GovInfo committee report package, with the CBO estimate it reprints or refuses. | `package_id`, `part_id` | `last_modified` | `sources.govinfo.body_acquisition`, `interpretation.cbo_estimates` |
+| `committee_report_cbo_letters` | One row per CBO cost-estimate letter reprinted in one committee report part whose cover declares the estimate. | `package_id`, `part_id`, `letter_seq` | `last_modified` | `interpretation.cbo_estimates` |
 | `report_sections` | One row per heading block parsed out of one committee report part's text. | `package_id`, `part_id`, `seq` | `last_modified` | `sources.agency_reports.report_blocks` |
 | `hearing_transcripts` | One row per captured GovInfo hearing transcript package. | `package_id` | `last_modified` | `sources.govinfo.body_acquisition`, `sources.congress.listing` (`hearing-detail`) |
 | `house_communications` | One row per House executive communication: the Congress.gov house-communication routes where the publisher decomposes it, the Congressional Record entry it printed where the publisher does not. | `congress`, `communication_type`, `number` | `update_date` | `sources.congress.listing` (`house-communication`, `house-communication-detail`), `sources.congress.record_communications`, `interpretation.communication_rin` |
@@ -1050,11 +1051,15 @@ suspension notices and 23 dated 2026
 bills a suspension notice covers only in the walled document, so the row
 cannot say.
 
-**`committee_reports` carries the letter.** A report reprints the CBO letter
-verbatim when its cover carries the statutory recital, and thirteen appended
-columns hold what the rule found: the recital's answer, the print's own bill
-key, the heading, the span, its digest, the end rule, the signatory, and the
-publisher's own reason where there is no letter.
+**`committee_reports` carries the declaration; `committee_report_cbo_letters`
+carries each letter.** A report reprints CBO letters verbatim when its cover
+carries the statutory recital. The part row holds the rule, its version, the
+recital's answer, the print's own bill key, the publisher's own reason where
+there is no letter, and `cbo_letter_count`. Each located letter is its own
+`committee_report_cbo_letters` row keyed `(package_id, part_id, letter_seq)`,
+the shape of `report_sections`: heading, span, digest, end rule, signatory and
+`letter_date` (ss-uep5, owner Q1 and Q2 2026-10-31). The seven per-letter
+columns the part row carried before moved there, one place per fact.
 
 - **The gate is the recital and never a heading**, in both directions: three
   retained reports print a CBO heading over a section saying the estimate was
@@ -1087,7 +1092,13 @@ publisher's own reason where there is no letter.
   after the close, 8 drop one trailing newline, and
   `CRPT-105hrpt148` ends at its approval line instead of running through the
   Joint Committee on Taxation table that follows it. The omnibus
-  `CRPT-105hrpt149` has 11.
+  `CRPT-105hrpt149` has 11. The approval line also accepts the noun
+  hyphenated across a line (`This esti-` / `mate was approved by`), which
+  recovers the enclosed estimate of `CRPT-106hrpt673-pt1`,
+  `-106hrpt862-pt1` and `-112hrpt80` (census 2026-10-31: exactly those three
+  letters change, each to `+estimate_approval`). 5 of the 117 letters print
+  `Enclosure.` and no approval line or series heading, and stay the bare
+  transmittal.
 - **The heading vocabulary is a floor** and is used only to locate a span the
   recital has already declared. A declared letter neither a heading nor a
   letterhead opens publishes a NULL span, which reads as a shortfall rather
@@ -1095,8 +1106,6 @@ publisher's own reason where there is no letter.
   replaced by the close anchor: only 1 of the 19 vocabulary headings in
   `CRPT-105hrpt149` is numbered, and `CRPT-111hrpt385-pt1` prints its heading
   after the letter.
-- **`committee_reports` still holds one letter per part**: its letter columns
-  are the first letter's until that table moves to one row per letter.
 - **HTM and PDF text are supported.** Four retained PDFs now yield exact
   pinned spans after `rendition_text`; uppercase whole-line headings handle
   lost indentation, while dot leaders, prose and missing recitals still fail.
@@ -1106,11 +1115,13 @@ publisher's own reason where there is no letter.
 - **`estimate_rule_version` digests every rule input.** Named and auxiliary
   patterns, flags, rejects, heading thresholds, punctuation and a control-flow
   revision are pinned together; mutation tests prove each moves the version.
-- **No letter date is published.** No retained 118th-Congress body states a
-  CBO letterhead dateline and the estimate's date is CBO's own `pubDate` on
-  the index row. That basis held for the 118th only: 1997-2011 letters print
-  `Washington, DC, June 16, 1997.` under the letterhead, which the reader uses
-  as a gate and does not yet publish.
+- **`letter_date` is the letterhead's dateline, NULL where none is printed.**
+  1997-2011 letters print `Washington, DC, June 16, 1997.` under the CBO
+  letterhead; 118th-Congress letters print none, and their date is CBO's own
+  `pubDate` on the index row, so it is not re-derived. Census 2026-10-31: 113
+  of 117 PDF letters and 3 of 24 HTM letters are dated, every one agreeing
+  with an independent dateline pattern; a dateline that is not a calendar date
+  publishes NULL rather than a repaired date.
 - **No cost figures are published by either table.** The summary card is a
   raster in every rendition and no extraction was attempted over it.
 
@@ -1164,8 +1175,9 @@ shipped in 0.32.0).
   part's (`part.primary_bill`): a multi-part package's root states no `<bill>`
   (`CRPT-119hrpt455`, `-119hrpt494`), so the package-level `primary_bill` is
   `None` there.
-- **`REPORT_SECTION_READER_VERSION` is `report-headings-002`.** Hosts carry it
-  in their read checkpoint, so every report is re-read into part rows.
+- **`REPORT_SECTION_READER_VERSION` is `report-headings-003`.** Hosts carry it
+  in their read checkpoint: `002` re-read every report into part rows, and
+  `003` re-reads every part into `committee_report_cbo_letters` rows.
 - **A host adopts all of it in the release that vendors it.** The shapers no
   longer take the old call: `shape_report_section` requires `part_id`, and
   `shape_committee_report` raises `ValueError` for a body that names no part

@@ -34,6 +34,7 @@ from spicy_docs.schemas.bill_tables import (
 from spicy_docs.schemas.bill_version_tables import BILL_SECTIONS, BILL_VERSIONS
 from spicy_docs.schemas.budget_volume_tables import BUDGET_VOLUMES
 from spicy_docs.schemas.committee_report_tables import (
+    COMMITTEE_REPORT_CBO_LETTERS,
     COMMITTEE_REPORTS,
     HEARING_TRANSCRIPTS,
     REPORT_SECTION_READER_VERSION,
@@ -117,6 +118,7 @@ _REGISTERED: tuple[TableContract, ...] = (
     MEMBER_TERMS,
     MEMBER_PARTY_AFFILIATIONS,
     COMMITTEE_REPORTS,
+    COMMITTEE_REPORT_CBO_LETTERS,
     REPORT_SECTIONS,
     HEARING_TRANSCRIPTS,
     # Wave 2, gaps A5, A7 and A10: the Congress.gov index tables.
@@ -212,6 +214,7 @@ __all__ = [
     "COMMITTEE_ASSIGNMENTS",
     "COMMITTEE_MEETINGS",
     "COMMITTEE_REPORTS",
+    "COMMITTEE_REPORT_CBO_LETTERS",
     "CONGRESS_BILLS",
     "DIFF_SUMMARIES",
     "DOCKET",

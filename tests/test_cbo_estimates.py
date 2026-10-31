@@ -33,8 +33,8 @@ from spicy_docs.interpretation.cbo_estimates import (
     read_cbo_estimate,
     recital_bill_id,
 )
-from spicy_docs.schemas import COMMITTEE_REPORTS, DOCUMENT_CITATIONS, HEARING_TRANSCRIPTS
-from spicy_docs.schemas.committee_report_tables import shape_committee_report
+from spicy_docs.schemas import COMMITTEE_REPORT_CBO_LETTERS, COMMITTEE_REPORTS, DOCUMENT_CITATIONS, HEARING_TRANSCRIPTS
+from spicy_docs.schemas.committee_report_tables import shape_committee_report, shape_committee_report_cbo_letter
 from spicy_docs.schemas.tables import digest
 
 FIXTURES = Path(__file__).parent / "fixtures" / "cbo_estimates"
@@ -75,7 +75,7 @@ def test_a_heading_over_a_missing_estimate_is_not_an_estimate() -> None:
     finding = read_cbo_estimate(body("CRPT-118hrpt18"))
     assert finding.heading_rule == "cbo_estimate"
     assert finding.report_states_estimate is False
-    assert finding.letter_span is None
+    assert finding.letters == ()
 
 
 def test_a_signature_and_a_dateline_outside_the_gate_are_not_a_letter() -> None:
@@ -85,8 +85,7 @@ def test_a_signature_and_a_dateline_outside_the_gate_are_not_a_letter() -> None:
     assert "Washington, DC, March 1, 2023." in text
     finding = read_cbo_estimate(text)
     assert finding.report_states_estimate is False
-    assert finding.letter_span is None
-    assert finding.signatory is None
+    assert finding.letters == ()
 
 
 def test_the_cover_states_the_bill_the_report_accompanies() -> None:
@@ -126,13 +125,15 @@ def test_a_declared_letter_is_located_end_to_end(
     """A declared letter is located end to end with its rule, signatory, span, digest and re-readable heading."""
     text = body(package)
     finding = read_cbo_estimate(text)
-    assert finding.heading_rule == heading_rule
-    assert finding.letter_end_rule == end_rule
-    assert finding.signatory == signatory
-    start, end = finding.letter_span
+    (located,) = finding.letters
+    assert finding.heading_rule == located.heading_rule == heading_rule
+    assert located.end_rule == end_rule
+    assert located.signatory == signatory
+    assert located.letter_date is None  # a 118th-Congress letter prints no dateline
+    start, end = located.span
     assert end - start == chars
     letter = text[start:end]
-    assert finding.letter_sha256 == "sha256:" + hashlib.sha256(letter.encode("utf-8")).hexdigest()
+    assert located.sha256 == "sha256:" + hashlib.sha256(letter.encode("utf-8")).hexdigest()
     # The span opens on the heading the rule named, so it is re-readable from it.
     assert finding.heading.casefold() in re.sub(r"\s+", " ", letter[:120]).casefold()
 
@@ -141,7 +142,7 @@ def test_the_span_ends_after_the_attribution_not_before_it() -> None:
     """The letter span ends after the Director attribution, not before it."""
     text = body("CRPT-118hrpt780")
     finding = read_cbo_estimate(text)
-    tail = text[finding.letter_span[0] : finding.letter_span[1]]
+    tail = text[slice(*finding.letters[0].span)]
     assert tail.rstrip().endswith("(For Phillip L. Swagel, Director, Congressional Budget Office).")
 
 
@@ -157,7 +158,7 @@ def test_the_fallback_end_stops_at_the_next_heading_in_the_same_series() -> None
     """CRPT-118srpt298's estimate is a table with no attribution; VI. ends where VII. begins."""
     text = body("CRPT-118srpt298")
     finding = read_cbo_estimate(text)
-    assert text[finding.letter_span[1] :].lstrip().startswith("VII. Changes in Existing Law")
+    assert text[finding.letters[0].span[1] :].lstrip().startswith("VII. Changes in Existing Law")
 
 
 def test_a_table_of_contents_entry_is_not_a_heading() -> None:
@@ -177,7 +178,7 @@ def test_a_table_of_contents_entry_is_not_a_heading() -> None:
         finding = read_cbo_estimate(recital + contents)
         assert finding.report_states_estimate is True
         assert finding.heading is None
-        assert finding.letter_span is None
+        assert finding.letters == ()
 
 
 # --- branch (c): requested-empty, with the publisher's reason -----------------------
@@ -248,7 +249,7 @@ def test_every_pattern_states_why_it_exists(pattern: LetterPattern) -> None:
 def test_the_signatory_does_not_absorb_the_sentence_before_it() -> None:
     """The House block closes '...Deputy Director of Budget Analysis.' one line above the name."""
     finding = read_cbo_estimate(body("CRPT-118hrpt53"))
-    assert finding.signatory == "Phillip L. Swagel"
+    assert finding.letters[0].signatory == "Phillip L. Swagel"
 
 
 def test_the_rule_version_moves_when_a_pattern_changes() -> None:
@@ -265,8 +266,8 @@ def test_the_rule_version_moves_when_a_reject_is_deleted() -> None:
 
 def test_the_rule_version_is_pinned() -> None:
     """The rule version is pinned to its digest."""
-    assert CBO_ESTIMATE_RULE_VERSION == "46a320d155b0"
-    assert _rule_version() == "46a320d155b0"
+    assert CBO_ESTIMATE_RULE_VERSION == "20c798dbd37d"
+    assert _rule_version() == "20c798dbd37d"
 
 
 @pytest.mark.parametrize(
@@ -369,10 +370,11 @@ def test_four_retained_pdf_texts_locate_the_declared_letter(package, span, signa
     assert len(text) == pins["textChars"]
     finding = read_cbo_estimate(text)
     assert finding.report_states_estimate is True
-    assert finding.letter_span == span
-    assert finding.letter_sha256 == pins["letterSha256"]
-    assert finding.letter_end_rule == "director_attribution"
-    assert finding.signatory == signatory
+    (letter,) = finding.letters
+    assert letter.span == span
+    assert letter.sha256 == pins["letterSha256"]
+    assert letter.end_rule == "director_attribution"
+    assert letter.signatory == signatory
     assert text[span[0] : span[1]].startswith(finding.heading) or text[span[0] :].startswith("VI. ")
     assert text[span[0] : span[1]].endswith("Budget Office.")
 
@@ -396,7 +398,7 @@ def test_a_flush_uppercase_heading_and_signature_cannot_replace_the_recital() ->
     text = "CONGRESSIONAL BUDGET OFFICE COST ESTIMATE\nDirector, Congressional Budget Office."
     finding = read_cbo_estimate(text)
     assert finding.report_states_estimate is False
-    assert finding.letter_span is None
+    assert finding.letters == ()
 
 
 def test_the_heading_vocabulary_is_a_floor_and_says_so() -> None:
@@ -551,31 +553,70 @@ def report_row(package: str, **kwargs: object) -> dict[str, str | None]:
     )
 
 
-def test_a_reprinted_letter_lands_on_the_report_row_with_its_span() -> None:
-    """A reprinted letter lands on the report row with its span, rule fields and self-checking digests."""
+def letter_rows(text: str, *, package: str = "CRPT-118hrpt53") -> list[dict[str, str | None]]:
+    """Shape every committee_report_cbo_letters row of one part's text."""
+    return [
+        COMMITTEE_REPORT_CBO_LETTERS.checked(
+            shape_committee_report_cbo_letter(
+                letter, package_id=package, part_id=package, seq=seq, last_modified="2023-02-01T00:00:00Z"
+            )
+        )
+        for seq, letter in enumerate(read_cbo_estimate(text).letters)
+    ]
+
+
+def test_a_reprinted_letter_lands_on_its_own_row_with_its_span() -> None:
+    """The part row counts the letter; the letter row carries its span, rule fields and self-checking digest."""
     text = body("CRPT-118hrpt53")
     row = report_row("CRPT-118hrpt53")
     assert row["report_states_estimate"] == "true"
     assert row["recital_bill_id"] == "118-hr-801"
     assert row["estimate_rule"] == CBO_ESTIMATE_RULE
     assert row["estimate_rule_version"] == CBO_ESTIMATE_RULE_VERSION
-    assert row["estimate_heading_rule"] == "cbo_estimate"
-    assert row["letter_end_rule"] == "director_attribution"
-    assert row["letter_signatory"] == "Phillip L. Swagel"
+    assert row["cbo_letter_count"] == "1"
     assert row["estimate_absence_reason"] is None
-    # The span indexes into the text text_sha256 digests, so the row is self-checking.
-    letter = text[int(row["letter_span_start"]) : int(row["letter_span_end"])]
-    assert row["letter_text_sha256"] == digest(letter)
+    (letter,) = letter_rows(text)
+    assert COMMITTEE_REPORT_CBO_LETTERS.key(letter) == ("CRPT-118hrpt53", "CRPT-118hrpt53", "0")
+    assert letter["estimate_heading_rule"] == "cbo_estimate"
+    assert letter["letter_end_rule"] == "director_attribution"
+    assert letter["letter_signatory"] == "Phillip L. Swagel"
+    assert letter["letter_date"] is None
+    # The span indexes into the text the parent's text_sha256 digests, so the pair is self-checking.
+    printed = text[int(letter["letter_span_start"]) : int(letter["letter_span_end"])]
+    assert letter["letter_text_sha256"] == digest(printed)
     assert row["text_sha256"] == digest(text)
+
+
+def test_an_omnibus_report_is_one_letter_row_per_letter_with_its_date() -> None:
+    """The CRPT-105hrpt149 excerpt's three letters are three rows under one part, each dated by its own letterhead."""
+    rows = letter_rows(pdf_body("CRPT-105hrpt149"), package="CRPT-105hrpt149")
+    assert [row["letter_seq"] for row in rows] == ["0", "1", "2"]
+    assert len({COMMITTEE_REPORT_CBO_LETTERS.key(row) for row in rows}) == 3
+    assert [row["letter_date"] for row in rows] == ["1997-06-16", "1997-06-13", "1997-06-16"]
+
+
+@pytest.mark.parametrize(
+    ("dateline", "expected"),
+    [
+        ("Washington, DC, June 16, 1997.", "1997-06-16"),
+        ("Washington, DC, June 16. 1997.", "1997-06-16"),
+        ("Washington, DC, June 31, 1997.", None),
+        ("Washington, DC, 1997.", None),
+    ],
+)
+def test_the_letter_date_is_the_letterheads_calendar_date_or_null(dateline: str, expected: str | None) -> None:
+    """A dateline that is not a calendar date publishes NULL, never a repaired one."""
+    head = "U.S. CONGRESS,\nCONGRESSIONAL BUDGET OFFICE,\n" + dateline + "\nHon. A. CHAIR,\n"
+    (letter,) = read_cbo_estimate(RECITAL + head + "Sincerely,\nJUNE E. O'NEILL, Director.\n").letters
+    assert letter.letter_date == expected
 
 
 def test_a_refused_estimate_lands_with_the_publishers_reason_and_no_span() -> None:
     """A refused estimate lands with the publisher's reason and no span or digest."""
     row = report_row("CRPT-118hrpt18")
     assert row["report_states_estimate"] == "false"
-    assert row["letter_span_start"] is None
-    assert row["letter_span_end"] is None
-    assert row["letter_text_sha256"] is None
+    assert row["cbo_letter_count"] == "0"
+    assert letter_rows(body("CRPT-118hrpt18")) == []
     assert row["estimate_absence_rule"] == "not_available"
     assert "was not available" in " ".join(row["estimate_absence_reason"].split())
 
@@ -586,6 +627,7 @@ def test_no_rule_run_is_null_and_not_false() -> None:
     assert row["report_states_estimate"] is None
     assert row["estimate_rule"] is None
     assert row["estimate_absence_reason"] is None
+    assert row["cbo_letter_count"] is None
 
 
 def test_the_nineteen_package_columns_keep_their_order_and_the_rest_are_appended() -> None:
@@ -611,12 +653,23 @@ def test_the_nineteen_package_columns_keep_their_order_and_the_rest_are_appended
         "page_count",
         "text_sha256",
     )
-    # The part columns came after the estimate columns (decision 29), and the
-    # body-completeness pair after both (2026-09-25), so every appendix keeps its place.
-    assert COMMITTEE_REPORTS.columns[-4:] == ("part_id", "part_number", "body_completeness", "text_derivation")
+    # The part columns came after the estimate columns (decision 29), the
+    # body-completeness pair after both (2026-09-25), and the letter count
+    # last when the per-letter columns moved to their own table (ss-uep5).
+    assert COMMITTEE_REPORTS.columns[-5:] == (
+        "part_id",
+        "part_number",
+        "body_completeness",
+        "text_derivation",
+        "cbo_letter_count",
+    )
     assert COMMITTEE_REPORTS.identity == ("package_id", "part_id")
     assert COMMITTEE_REPORTS.version_column == "last_modified"
-    assert len(COMMITTEE_REPORTS.columns) == 36
+    assert len(COMMITTEE_REPORTS.columns) == 30
+    # One place per fact: a letter's own columns are on its row and nowhere on the part's.
+    letter_only = set(COMMITTEE_REPORT_CBO_LETTERS.columns) - {"package_id", "part_id", "last_modified"}
+    assert not letter_only & set(COMMITTEE_REPORTS.columns)
+    assert COMMITTEE_REPORT_CBO_LETTERS.identity == ("package_id", "part_id", "letter_seq")
 
 
 def test_the_hearing_table_did_not_take_the_estimate_columns() -> None:
@@ -699,17 +752,13 @@ def test_the_numbered_heading_opens_its_own_letter() -> None:
     assert letter.heading == "STATEMENT OF CBO COST ESTIMATE"
 
 
-def test_the_scalar_columns_are_the_first_letter() -> None:
-    """The one-row-per-part columns still read as the first letter until the table moves to one row per letter."""
+def test_the_finding_heading_is_the_first_letters() -> None:
+    """A finding names the first letter's heading; every other letter fact is the letter's own."""
     finding = read_cbo_estimate(pdf_body("CRPT-105hrpt149"))
     first = finding.letters[0]
-    assert (finding.letter_span, finding.letter_sha256, finding.heading_rule, finding.letter_end_rule) == (
-        first.span,
-        first.sha256,
-        first.heading_rule,
-        first.end_rule,
-    )
-    assert finding.signatory == first.signatory == "JUNE E. O'NEILL"
+    assert (finding.heading, finding.heading_rule) == (first.heading, first.heading_rule)
+    assert first.signatory == "JUNE E. O'NEILL"
+    assert first.letter_date == "1997-06-16"
 
 
 def test_an_agency_heads_close_outside_a_cbo_letterhead_is_not_a_letter() -> None:
@@ -832,6 +881,21 @@ def test_every_enclosed_estimate_runs_to_its_last_approval_before_the_next_lette
             (
                 "This estimate was prepared by Hester Grippando and approved by G. Thomas Woodward, Assistant\n"
                 "Director for Tax Analysis."
+            ),
+            "Analysis.",
+        ),
+        # CRPT-106hrpt673-pt1, -106hrpt862-pt1 and -112hrpt80 hyphenate the noun itself.
+        (
+            (
+                "The CBO staff contact for H.R. 4601 is Paul Cullinan. This esti-\nmate was approved by Robert A. "
+                "Sunshine, Assistant Director for\nBudget Analysis."
+            ),
+            "Analysis.",
+        ),
+        (
+            (
+                "The CBO staff contact for this estimate is William Ma. The esti-\nmate was approved by Theresa "
+                "Gullo, Deputy Assistant Director\nfor Budget Analysis."
             ),
             "Analysis.",
         ),

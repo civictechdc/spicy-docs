@@ -9,11 +9,11 @@ none -- the publisher's own paragraph saying why. The gate is the cover recital
 section saying the estimate was not received, and one writes an estimate under
 a heading no pattern knows. Each letter is anchored on its close -- the
 signature CBO printed -- and opens at the last heading or CBO letterhead above
-it, so an omnibus report's letters are each found (CRPT-105hrpt149 has 11). No
-letter date is published: for the 118th Congress the estimate's date is CBO's
-own ``pubDate``, already published, while the 1997-2011 letters' datelines
-are read only to admit a close and await a decision on publishing them.
-Absence reasons are read whether or not a heading precedes them.
+it, so an omnibus report's letters are each found (CRPT-105hrpt149 has 11).
+A letter's date is its letterhead's dateline (``Washington, DC, June 16,
+1997.``); a 118th-Congress letter prints none, and its date is CBO's own
+``pubDate``, already published, so ``letter_date`` is NULL there rather than
+guessed. Absence reasons are read whether or not a heading precedes them.
 """
 
 from __future__ import annotations
@@ -23,6 +23,7 @@ import re
 from bisect import bisect_left, bisect_right
 from collections.abc import Iterator, Sequence
 from dataclasses import dataclass
+from datetime import date
 
 from spicy_docs.interpretation.citations import bill_type_and_number
 from spicy_docs.schemas.tables import digest, natural_key
@@ -233,6 +234,11 @@ NAMED_SIGNATURE = LetterPattern(
 #: A transmittal is followed by ``Enclosure.`` -- the estimate itself -- in
 #: every 1997-2009 letter that has one; up to three blank or page-number
 #: lines may fall between.  Matched at the close's end, never searched.
+#: Tracked count (2026-10-31, 202 retained PDF bodies): 5 of 117 letters print
+#: ``Enclosure.`` after a close but neither an approval line nor a heading of
+#: their opening series before the next letter, so they stay the bare
+#: transmittal and say so in their end rule (one in CRPT-105hrpt149,
+#: -105hrpt272, -105hrpt332, -105hrpt467-pt3, -107hrpt262-pt2).
 ENCLOSURE = LetterPattern(
     "enclosure",
     r"[ \t]*\n(?:[ \t]*[0-9]*[ \t]*\n){0,3}[ \t]*Enclosures?\.?[ \t]*$",
@@ -248,9 +254,14 @@ ENCLOSURE = LetterPattern(
 #: ``timate was approved by`` of CRPT-105hrpt23-pt1 and -109hrpt151, or
 #: CRPT-106hrpt467-pt1's misprinted ``Estimated approved by:``, or ``Estimate
 #: Approved by:``, or ``This estimate was prepared by NAME and approved by``,
-#: or CRPT-105hrpt738's ``This estimate was ap-`` / ``proved by``.
-#: Measured over the 202 retained PDF and 199 committee-reports HTM bodies:
-#: every CBO approval line matches but the 118th Director's own.  The title is not a closed set
+#: or CRPT-105hrpt738's ``This estimate was ap-`` / ``proved by``, or
+#: CRPT-106hrpt673-pt1, -106hrpt862-pt1 and -112hrpt80's ``This esti-`` /
+#: ``mate was approved by``.  Measured over the 202 retained PDF and 199
+#: committee-reports HTM bodies with a pattern that knows no ``estimate``
+#: spelling (any ``ap-?proved by`` followed by a Director title): every CBO
+#: approval line matches but the 118th Director's own and one HTM
+#: ``Estiamte approved by`` on a report whose cover declares no estimate,
+#: which therefore bounds no letter.  The title is not a closed set
 #: (``Budget``, ``Tax``, ``Health and Human Resources``, ``Budget and
 #: Analysis``), so the line ends at the first period that ends a printed line,
 #: without crossing a blank line.  It may never cross ``Congressional``: the
@@ -259,7 +270,7 @@ ENCLOSURE = LetterPattern(
 #: when it follows a bridged transmittal; it never opens a letter.
 ESTIMATE_APPROVAL = LetterPattern(
     "estimate_approval",
-    r"(?:^[ \t]*Estimated? [Aa]pproved by|(?:This|The)\s+es-?\s*timate\s+was\s+(?:prepared\s+by[^.\n]{1,80}?\s+and\s+)?ap-?\s*proved\s+by)"
+    r"(?:^[ \t]*Estimated? [Aa]pproved by|(?:This|The)\s+es-?\s*ti-?\s*mate\s+was\s+(?:prepared\s+by[^.\n]{1,80}?\s+and\s+)?ap-?\s*proved\s+by)"
     r"(?:(?!Congressional)[^\n.]|\.(?![ \t]*$)|\n(?![ \t]*\n)){1,400}?\.[ \t]*$",
     "the enclosed estimate's own close, so a 1997-2009 letter's span holds the estimate and not only its transmittal",
     rejects=(
@@ -283,6 +294,23 @@ LETTERHEAD = LetterPattern(
         "EXECUTIVE OFFICE OF THE PRESIDENT,\nOFFICE OF MANAGEMENT AND BUDGET,\nWashington, DC, June 10, 1997.",
     ),
     flags=re.MULTILINE | re.IGNORECASE,
+)
+
+_MONTHS = (
+    "January", "February", "March", "April", "May", "June",
+    "July", "August", "September", "October", "November", "December",
+)  # fmt: skip
+
+#: The date a CBO letterhead's dateline prints, read at the letterhead's end:
+#: ``June 16, 1997.`` in every one of the 202 retained PDF and 199 HTM bodies
+#: but CRPT-105hrpt149's ``June 16. 1997.``.  A dateline that does not read as
+#: a calendar date publishes a NULL ``letter_date`` rather than a repaired one.
+LETTER_DATE = LetterPattern(
+    "letter_date",
+    r"[ \t]*(?P<month>" + "|".join(_MONTHS) + r")"
+    r"[ \t]+(?P<day>[0-9]{1,2})[,.][ \t]*(?P<year>[0-9]{4})\.",
+    "the letter's own date, which a 1997-2011 letterhead prints and a 118th-Congress letter does not",
+    rejects=("June 1997.", "June 16 1997.", "Junior 16, 1997."),
 )
 
 #: Any letter's dateline.  A ``NAME, Director.`` close belongs to the letter
@@ -422,6 +450,7 @@ class CboLetter:
     heading_rule: str
     end_rule: str
     signatory: str | None
+    letter_date: str | None = None
 
 
 @dataclass(frozen=True, slots=True)
@@ -438,10 +467,9 @@ class CboEstimateFinding:
 
     ``heading`` is the first letter's heading, else the first vocabulary
     heading, so a declared report with no located letter still names where its
-    estimate was announced.  ``letter_span`` through ``signatory`` are
-    properties of ``letters[0]``, one authority, kept for the one-row-per-part
-    ``committee_reports`` columns spicy-regs publishes; they go when that table
-    moves its letter columns to one row per letter (ss-uep5 D15b, question Q2).
+    estimate was announced.  Each letter's own facts live on its
+    :class:`CboLetter` only, the one row per letter ``committee_report_cbo_letters``
+    publishes.
     """
 
     rule: str
@@ -455,22 +483,6 @@ class CboEstimateFinding:
     absence_span: tuple[int, int] | None
     absence_rule: str | None
     letters: tuple[CboLetter, ...] = ()
-
-    @property
-    def letter_span(self) -> tuple[int, int] | None:
-        return self.letters[0].span if self.letters else None
-
-    @property
-    def letter_sha256(self) -> str | None:
-        return self.letters[0].sha256 if self.letters else None
-
-    @property
-    def letter_end_rule(self) -> str | None:
-        return self.letters[0].end_rule if self.letters else None
-
-    @property
-    def signatory(self) -> str | None:
-        return self.letters[0].signatory if self.letters else None
 
 
 def _rule_version(patterns: Sequence[LetterPattern] | None = None) -> str:
@@ -508,6 +520,7 @@ def _letter_patterns() -> tuple[LetterPattern, ...]:
         ENCLOSURE,
         ESTIMATE_APPROVAL,
         LETTERHEAD,
+        LETTER_DATE,
         DATELINE,
         SIGNATORY,
         *ABSENCE_REASONS,
@@ -618,6 +631,19 @@ def _closes(text: str, after: int, letterheads: Sequence[re.Match[str]], datelin
     return closes
 
 
+def _letter_date(text: str, letterhead_end: int | None) -> str | None:
+    """The ISO date a letterhead's dateline prints, or ``None`` where there is no letterhead or no calendar date."""
+    if letterhead_end is None:
+        return None
+    found = LETTER_DATE.compiled().match(text, letterhead_end)
+    if found is None:
+        return None
+    try:
+        return date(int(found["year"]), _MONTHS.index(found["month"]) + 1, int(found["day"])).isoformat()
+    except ValueError:
+        return None
+
+
 def _attributed_signatory(text: str, span: tuple[int, int]) -> str | None:
     """The Director the 118th-Congress attribution names inside a span, read over collapsed whitespace."""
     found = SIGNATORY.compiled().search(_WHITESPACE.sub(" ", text[span[0] : span[1]]))
@@ -650,6 +676,7 @@ def _locate_letters(
     headings = [(block, rule) for block, rule in headings if block.span[0] >= recital_end]
     heading_starts = [block.span[0] for block, _ in headings]
     letterheads = [m.start() for m in letterhead_matches]
+    letterhead_ends = [m.end() for m in letterhead_matches]
     series_starts: dict[str, list[int]] = {}
     for block in blocks:
         if block.series is not None and block.span[0] >= recital_end:
@@ -664,7 +691,8 @@ def _locate_letters(
             continue
         # The letterhead this close signs is the last one above it, if it is past the previous letter.
         head_index = bisect_right(letterheads, close.start) - 1
-        letterhead = letterheads[head_index] if head_index >= 0 and letterheads[head_index] >= previous_end else None
+        own_head = head_index >= 0 and letterheads[head_index] >= previous_end
+        letterhead = letterheads[head_index] if own_head else None
         cutoff = close.start if letterhead is None else letterhead
         heading_index = bisect_left(heading_starts, cutoff) - 1
         if heading_index >= 0 and heading_starts[heading_index] >= previous_end:
@@ -690,7 +718,10 @@ def _locate_letters(
                 if following < len(series) and series[following] < limit:
                     end, end_rule = series[following], f"{close.rule}+{_NEXT_HEADING_IN_SERIES}"
         signatory = _attributed_signatory(text, (start, end)) if close.name is None else close.name
-        letters.append(CboLetter((start, end), digest(text[start:end]), heading, heading_rule, end_rule, signatory))
+        letter_date = _letter_date(text, letterhead_ends[head_index] if own_head else None)
+        letters.append(
+            CboLetter((start, end), digest(text[start:end]), heading, heading_rule, end_rule, signatory, letter_date)
+        )
         previous_end = end
     return tuple(letters)
 
@@ -771,6 +802,7 @@ __all__ = [
     "FOR_DIRECTOR_UNNAMED_TITLE",
     "HEADINGS",
     "LETTERHEAD",
+    "LETTER_DATE",
     "LETTER_PATTERNS",
     "NAMED_DIRECTOR",
     "NAMED_SIGNATURE",

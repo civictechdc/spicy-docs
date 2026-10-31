@@ -37,6 +37,7 @@ from spicy_docs.schemas import TABLE_CONTRACTS, TableContract, TableContractErro
 from spicy_docs.schemas.activity_events import NO_SUBJECT, activity_events, snapshot_from_rows
 from spicy_docs.schemas.committee_report_tables import (
     shape_committee_report,
+    shape_committee_report_cbo_letter,
     shape_hearing_transcript,
     shape_report_section,
 )
@@ -823,6 +824,16 @@ def _report_cases() -> list[ShapedCase]:
                 recital_bill_id=recital_bill_id(estimate, 118),
             ),
             (CRPT, CRPT),
+        ),
+        *(
+            _case(
+                "committee_report_cbo_letters",
+                shape_committee_report_cbo_letter(
+                    letter, package_id=CRPT, part_id=CRPT, seq=seq, last_modified=OBSERVED_AT
+                ),
+                (CRPT, CRPT, str(seq)),
+            )
+            for seq, letter in enumerate(estimate.letters)
         ),
         _case(
             "hearing_transcripts",
@@ -2028,6 +2039,7 @@ FILLED_BY: dict[str, tuple[str, ...]] = {
         # B4: the CBO estimate columns appended to the package row.
         "interpretation/cbo_estimates.py",
     ),
+    "committee_report_cbo_letters": ("schemas/committee_report_tables.py", "interpretation/cbo_estimates.py"),
     "report_sections": ("schemas/committee_report_tables.py", "sources/agency_reports/report_blocks.py"),
     "hearing_transcripts": (
         "schemas/committee_report_tables.py",

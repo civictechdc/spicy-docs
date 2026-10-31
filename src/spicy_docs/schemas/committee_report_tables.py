@@ -1,10 +1,13 @@
-"""``committee_reports`` (one row per report part), ``hearing_transcripts`` and ``report_sections``, keyed on GovInfo
-packages rather than on a bill, so ``bill_id`` is nullable and a row exists without a linkage nothing can make yet.
+"""``committee_reports`` (one row per report part), ``committee_report_cbo_letters`` (one row per reprinted CBO letter),
+``hearing_transcripts`` and ``report_sections``, keyed on GovInfo packages rather than on a bill, so ``bill_id`` is
+nullable and a row exists without a linkage nothing can make yet.
 
 ``hearing_transcripts.bill_id`` is always NULL because a legislative hearing is held on a list of bills, which
 ``hearing_bill_links`` hosts, while a report is filed against one bill and keeps its scalar.  The appended CBO estimate
-columns are the report-to-estimate link: the letter's span sits on the package-keyed row, no ``document_citations`` row
-is written because the print names no estimate key, and the join is on the bill via the print's own ``recital_bill_id``.
+columns are the report-to-estimate link: the part row states what the cover declared and how many letters were
+located, each letter's span sits on its own ``committee_report_cbo_letters`` row (an omnibus report reprints up to 11),
+no ``document_citations`` row is written because the print names no estimate key, and the join is on the bill via the
+print's own ``recital_bill_id``.
 """
 
 from __future__ import annotations
@@ -16,8 +19,9 @@ from spicy_docs.schemas.tables import VALUE_KEY, Reference, Row, flag, json_colu
 #: publisher last_modified cannot invalidate a corrected reader. Bump this
 #: when segmentation or these output semantics change: ``001`` kept the source
 #: heading; ``002`` made a report one row per part (``part_id``), so every
-#: package is re-read into part rows.
-REPORT_SECTION_READER_VERSION = "report-headings-002"
+#: package is re-read into part rows; ``003`` moved each CBO letter to its own
+#: ``committee_report_cbo_letters`` row, so every part is re-read into letters.
+REPORT_SECTION_READER_VERSION = "report-headings-003"
 
 #: Which chamber each GovInfo document-type code belongs to.  CRPT's ``erpt``
 #: is a Senate executive report, not a House one; naming the six codes as data
@@ -137,42 +141,6 @@ COMMITTEE_REPORTS = table_contract(
             "print's own answer to the report-to-bill join, which is what cbo_cost_estimates.bill_id joins "
             "against; bill_id beside it stays whatever index record the caller read."
         ),
-        "estimate_heading": (
-            "The section heading the first located letter opens on, as the committee spelled it, collapsed to "
-            "one line where GPO wrapped it across two.  Committee-specific prose no index states.  NULL with a "
-            "span where that letter opens on its CBO letterhead because no vocabulary heading precedes it "
-            "(CRPT-111hrpt385-pt1 prints its heading after the letter); with no span, the first vocabulary "
-            "heading in the report, if any."
-        ),
-        "estimate_heading_rule": (
-            "Which entry of the heading vocabulary matched, or `letterhead` where the first letter opens on "
-            "the CBO letterhead itself rather than a heading.  **That vocabulary is a floor**: it only ever "
-            "locates a span the recital already declared, and one retained report uses a spelling the routes "
-            "measurement's five patterns missed."
-        ),
-        "letter_span_start": (
-            "Character offset of the reprinted letter in the extracted text text_sha256 digests, counted "
-            "from zero.  The letter is not carried in the row, so the span is how it is re-read."
-        ),
-        "letter_span_end": "Offset just past the letter, so text[letter_span_start:letter_span_end] is it.",
-        "letter_text_sha256": (
-            "Digest of exactly those characters, so a consumer can prove the span it re-read is the span that "
-            "was measured.  A re-extraction that moved one character moves every offset after it, which is "
-            "why text_sha256 says which text these offsets index into."
-        ),
-        "letter_end_rule": (
-            "How the first letter's end was found: the close CBO printed -- `director_attribution` (118th), "
-            "`for_director`, `named_director`, `named_signature` or `for_director_unnamed_title` (1997-2011) "
-            "-- or `next_heading_in_series` where the report prints a summary table with no close at all.  A "
-            "transmittal followed by `Enclosure.` runs on as `<close>+estimate_approval` to the enclosed "
-            "estimate's last approval line, or `<close>+next_heading_in_series` where that estimate prints "
-            "none, so a bare close name marks a span without its estimate.  A declared letter whose end "
-            "could not be found publishes a NULL span rather than a guessed boundary."
-        ),
-        "letter_signatory": (
-            "The Director as the letter names them; NULL where the attribution states no name, which the one "
-            "table-shaped estimate does."
-        ),
         "estimate_absence_reason": (
             "The publisher's own paragraph saying why the estimate is not here, verbatim, where the cover "
             "declares none.  Carried whole rather than as a span, unlike the letter: it is a paragraph, and a "
@@ -198,6 +166,74 @@ COMMITTEE_REPORTS = table_contract(
             "rows per package to tell it from Part 1 of several."
         ),
         **_BODY_COMPLETENESS_COLUMNS,
+        # Appended last (docs/tables.md).  The seven per-letter columns that
+        # stood between recital_bill_id and estimate_absence_reason moved to
+        # committee_report_cbo_letters, one row per letter (ss-uep5, owner Q2).
+        "cbo_letter_count": (
+            "How many reprinted CBO letters were located in this part, each a committee_report_cbo_letters row "
+            "keyed (package_id, part_id, letter_seq).  0 where the cover declares an estimate and no letter's "
+            "both ends were found, or where it declares none; NULL where no estimate rule was run, which is "
+            "not the same as a count of zero."
+        ),
+    },
+)
+
+COMMITTEE_REPORT_CBO_LETTERS = table_contract(
+    "committee_report_cbo_letters",
+    references=(Reference(("package_id", "part_id"), "committee_reports", ("package_id", "part_id")),),
+    grain=(
+        "One row per CBO cost-estimate letter reprinted in one committee report part whose cover declares the estimate."
+    ),
+    identity=("package_id", "part_id", "letter_seq"),
+    version_column="last_modified",
+    columns={
+        "package_id": "The report package the letter was read from.",
+        "part_id": (
+            "The report part the letter was read from, spelled as `committee_reports.part_id`, so "
+            "(package_id, part_id) is the parent row."
+        ),
+        "letter_seq": "Zero-based position of this letter in its part, in reading order.",
+        "estimate_heading": (
+            "The section heading the letter opens on, as the committee spelled it, collapsed to one line where "
+            "GPO wrapped it across two.  NULL where the letter opens on its CBO letterhead because no vocabulary "
+            "heading precedes it (CRPT-111hrpt385-pt1 prints its heading after the letter)."
+        ),
+        "estimate_heading_rule": (
+            "Which entry of the heading vocabulary matched, or `letterhead` where the letter opens on the CBO "
+            "letterhead itself rather than a heading.  **That vocabulary is a floor**: it only ever locates a "
+            "span the recital already declared."
+        ),
+        "letter_span_start": (
+            "Character offset of the letter in the extracted text the parent row's text_sha256 digests, counted "
+            "from zero.  The letter is not carried in the row, so the span is how it is re-read."
+        ),
+        "letter_span_end": "Offset just past the letter, so text[letter_span_start:letter_span_end] is it.",
+        "letter_text_sha256": (
+            "Digest of exactly those characters, so a consumer can prove the span it re-read is the span that "
+            "was measured.  A re-extraction that moved one character moves every offset after it, which is "
+            "why the parent's text_sha256 says which text these offsets index into."
+        ),
+        "letter_end_rule": (
+            "How the letter's end was found: the close CBO printed -- `director_attribution` (118th), "
+            "`for_director`, `named_director`, `named_signature` or `for_director_unnamed_title` (1997-2011) "
+            "-- or `next_heading_in_series` where the report prints a summary table with no close at all.  A "
+            "transmittal followed by `Enclosure.` runs on as `<close>+estimate_approval` through the enclosed "
+            "estimate's approval line (`Estimate approved by ... Analysis.`), or `<close>+next_heading_in_series` "
+            "where that estimate prints none, so a bare close name marks a span without its estimate.  A letter "
+            "whose end could not be found is no row rather than a guessed boundary."
+        ),
+        "letter_signatory": (
+            "The Director as the letter names them; NULL where the attribution states no name, which the one "
+            "table-shaped estimate does."
+        ),
+        "letter_date": (
+            "The date the letter's CBO letterhead prints (`Washington, DC, June 16, 1997.`), as YYYY-MM-DD.  "
+            "NULL where the letter prints no dateline, which every 118th-Congress letter is: their date is "
+            "cbo_cost_estimates' publication date, not repeated here."
+        ),
+        "last_modified": (
+            "The parent report's last_modified, carried so this table versions with the package it came from."
+        ),
     },
 )
 
@@ -394,27 +430,49 @@ def shape_committee_report(
         page_count=page_count,
         text_sha256=text_sha256,
     )
-    span = None if estimate is None else estimate.letter_span
     row |= {
         "estimate_rule": text(None if estimate is None else estimate.rule),
         "estimate_rule_version": text(None if estimate is None else estimate.rule_version),
         "report_states_estimate": flag(None if estimate is None else estimate.report_states_estimate),
         "recital_bill_id": text(recital_bill_id),
-        "estimate_heading": text(None if estimate is None else estimate.heading),
-        "estimate_heading_rule": text(None if estimate is None else estimate.heading_rule),
-        "letter_span_start": text(None if span is None else span[0]),
-        "letter_span_end": text(None if span is None else span[1]),
-        "letter_text_sha256": text(None if estimate is None else estimate.letter_sha256),
-        "letter_end_rule": text(None if estimate is None else estimate.letter_end_rule),
-        "letter_signatory": text(None if estimate is None else estimate.signatory),
         "estimate_absence_reason": text(None if estimate is None else estimate.absence_reason),
         "estimate_absence_rule": text(None if estimate is None else estimate.absence_rule),
         "part_id": text(part.part_id),
         "part_number": text(part.part_number),
         "body_completeness": text(body_completeness),
         "text_derivation": text(text_derivation),
+        "cbo_letter_count": text(None if estimate is None else len(estimate.letters)),
     }
     return row
+
+
+def shape_committee_report_cbo_letter(
+    letter: object,
+    *,
+    package_id: str,
+    part_id: str,
+    seq: int,
+    last_modified: str | None = None,
+) -> Row:
+    """One ``committee_report_cbo_letters`` row from one ``CboEstimateFinding.letters`` entry of one report part.
+
+    ``seq`` is the letter's index in ``letters``, which is document order; ``part_id`` is the parent row's.
+    """
+    start, end = letter.span
+    return {
+        "package_id": text(package_id),
+        "part_id": text(part_id),
+        "letter_seq": text(seq),
+        "estimate_heading": text(letter.heading),
+        "estimate_heading_rule": text(letter.heading_rule),
+        "letter_span_start": text(start),
+        "letter_span_end": text(end),
+        "letter_text_sha256": text(letter.sha256),
+        "letter_end_rule": text(letter.end_rule),
+        "letter_signatory": text(letter.signatory),
+        "letter_date": text(letter.letter_date),
+        "last_modified": text(last_modified),
+    }
 
 
 def shape_hearing_transcript(
@@ -490,10 +548,12 @@ def shape_report_section(
 __all__ = [
     "CHAMBER_BY_DOCUMENT_TYPE",
     "COMMITTEE_REPORTS",
+    "COMMITTEE_REPORT_CBO_LETTERS",
     "HEARING_TRANSCRIPTS",
     "REPORT_SECTIONS",
     "REPORT_SECTION_READER_VERSION",
     "shape_committee_report",
+    "shape_committee_report_cbo_letter",
     "shape_hearing_transcript",
     "shape_report_section",
 ]

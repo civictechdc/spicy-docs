@@ -357,10 +357,11 @@ def test_hearing_to_meeting_and_back_on_the_captured_pair() -> None:
     # appendix: the hearing adds event_id, the report adds the CBO estimate
     # columns (B4), and only positions 3 and 4 are spelled differently. Both
     # then append the body-completeness pair, after which the hearing appends
-    # what its MODS states about the hearing (2026-10-03).
+    # what its MODS states about the hearing (2026-10-03) and the report its
+    # CBO letter count (ss-uep5).
     shared = [index for index in range(19) if index not in (3, 4)]
     assert [HEARING_TRANSCRIPTS.columns[i] for i in shared] == [COMMITTEE_REPORTS.columns[i] for i in shared]
-    assert HEARING_TRANSCRIPTS.columns[20:22] == COMMITTEE_REPORTS.columns[-2:]
+    assert HEARING_TRANSCRIPTS.columns[20:22] == COMMITTEE_REPORTS.columns[-3:-1]
     assert len(HEARING_TRANSCRIPTS.columns) == 26
 
 
