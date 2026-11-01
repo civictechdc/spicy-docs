@@ -301,6 +301,23 @@ def test_corrupt_receipt_is_refused(tmp_path):
         list(iter_acquisition_receipts(tmp_path))
 
 
+@pytest.mark.parametrize("key", ["../outside", "acquisitions/sha256/aa/" + "b" * 64, "/absolute"])
+def test_receipt_keys_selection_and_validation(tmp_path, monkeypatch, key):
+    store = CentralRawArchiveStore(tmp_path)
+    put(store, b"x")
+    put(store, b"y")
+    first = commit(store, b"x")
+    second = commit(store, b"y")
+    selected = list(iter_acquisition_receipts(tmp_path, receipt_keys=[second["object"]]))
+    assert [doc["receipt_object"] for _path, doc in selected] == [second["object"]]
+    assert list(iter_acquisition_receipts(tmp_path, receipt_keys=[])) == []
+    with pytest.raises(ValueError, match="selected acquisition receipt keys"):
+        list(iter_acquisition_receipts(tmp_path, receipt_keys=[first["object"], first["object"]]))
+    monkeypatch.setattr(CentralRawArchiveStore, "open_member", lambda *a: pytest.fail("Opened unsafe key"))
+    with pytest.raises(ValueError, match="selected acquisition receipt keys"):
+        list(iter_acquisition_receipts(tmp_path, receipt_keys=[key]))
+
+
 def stored_files(root: Path) -> list[Path]:
     return [p for p in root.rglob("*") if p.is_file()]
 

@@ -298,21 +298,45 @@ def _check_object(store: CentralRawArchiveStore, obj: dict, *, deep: bool) -> st
     return digest
 
 
-def iter_acquisition_receipts(root: Path, *, verify_objects: bool = False) -> Iterator[tuple[Path, dict]]:
+def iter_acquisition_receipts(
+    root: Path,
+    *,
+    verify_objects: bool = False,
+    receipt_keys: Iterable[str] | None = None,
+) -> Iterator[tuple[Path, dict]]:
     """Replay committed additions, checking receipt hashes and contained references.
 
     Yields (receipt path, document), with ``receipt_object`` added for provenance.
     An unfinished write has no receipt and therefore makes no acquisition claim.
+    Explicit keys are validated before opening any receipt or referenced object;
+    omitted keys retain full archive iteration for initial builds and audits.
     """
+    selected = None
+    if receipt_keys is not None:
+        selected = tuple(receipt_keys)
+        if len(set(selected)) != len(selected) or any(
+            not isinstance(key, str)
+            or not re.fullmatch(r"acquisitions/sha256/([0-9a-f]{2})/([0-9a-f]{64})", key)
+            or key.split("/")[-2] != key.split("/")[-1][:2]
+            for key in selected
+        ):
+            raise ValueError("selected acquisition receipt keys must be unique canonical archive paths")
+        if not selected:
+            return
     store = CentralRawArchiveStore(root, create=False)
     try:
         descriptor = store._descriptor(ACQUISITION_PREFIX)
     except FileNotFoundError:
+        if selected:
+            raise
         return
     else:
         os.close(descriptor)
     source = PinnedLocalDirectory(store.root, expected_identity=store._identity).member_source(ACQUISITION_PREFIX)
-    for relative in source.keys():  # noqa: SIM118 - MemberSource exposes keys(), not iteration.
+    keys = (
+        source.keys() if selected is None else (key.removeprefix(ACQUISITION_PREFIX + "/") for key in sorted(selected))
+    )
+    for relative in keys:
         parts = relative.split("/")
         if len(parts) != 2 or not _HEX.fullmatch(parts[-1]) or parts[0] != parts[-1][:2]:
             raise ValueError("unexpected acquisition receipt path")
