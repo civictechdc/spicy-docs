@@ -48,7 +48,7 @@ def default_raw_archive_root() -> Path:
     into the real archive through this default (ss-m5bh).
     """
     explicit = os.environ.get("SPICYGOV_RAW_ROOT")
-    if explicit is None and "PYTEST_CURRENT_TEST" in os.environ:
+    if not explicit and "PYTEST_CURRENT_TEST" in os.environ:
         raise RuntimeError("tests must set SPICYGOV_RAW_ROOT or pass a root; the shared raw archive is refused")
     return Path(explicit or Path.home() / "Work/corpora/spicyregs/raw").expanduser()
 

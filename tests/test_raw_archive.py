@@ -280,9 +280,12 @@ def test_read_only_open_and_environment_selection(tmp_path, monkeypatch):
     assert list(tmp_path.iterdir()) == []
 
 
-def test_tests_cannot_fall_back_to_the_shared_archive(monkeypatch):
-    """Under pytest (PYTEST_CURRENT_TEST is set) an unset SPICYGOV_RAW_ROOT refuses rather than naming the shared root."""
-    monkeypatch.delenv("SPICYGOV_RAW_ROOT", raising=False)
+@pytest.mark.parametrize("setting", [None, ""])
+def test_tests_cannot_fall_back_to_the_shared_archive(monkeypatch, setting):
+    if setting is None:
+        monkeypatch.delenv("SPICYGOV_RAW_ROOT", raising=False)
+    else:
+        monkeypatch.setenv("SPICYGOV_RAW_ROOT", setting)
     with pytest.raises(RuntimeError, match="SPICYGOV_RAW_ROOT"):
         default_raw_archive_root()
     with pytest.raises(RuntimeError, match="SPICYGOV_RAW_ROOT"):
