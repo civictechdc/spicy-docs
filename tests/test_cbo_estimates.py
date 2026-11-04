@@ -268,8 +268,8 @@ def test_the_rule_version_moves_when_a_reject_is_deleted() -> None:
 
 def test_the_rule_version_is_pinned() -> None:
     """The rule version is pinned to its digest."""
-    assert CBO_ESTIMATE_RULE_VERSION == "20c798dbd37d"
-    assert _rule_version() == "20c798dbd37d"
+    assert CBO_ESTIMATE_RULE_VERSION == "f8b3cdc069a9"
+    assert _rule_version() == "f8b3cdc069a9"
 
 
 @pytest.mark.parametrize(

@@ -16,6 +16,17 @@ SHA-256, the kept ranges, and the excerpt's own digest — so an excerpt can be
 checked against a source it does not contain.
 `tests/test_cbo_estimates.py::test_retained_fixture_pins` reads it.
 
+`CRPT-119hrpt758.htm` is one complete retained publisher HTML original,
+sha256 `bf716d85bc680819ae654c2cd3f0b4e1d2fd309dab1e0bb28f30b63722d052e6`
+(14,202 bytes), from the canonical raw archive. Its `<pre>` body starts prose
+numbered paragraphs with four spaces after a single newline. The absence-reason
+test reads this HTML through the maintained text derivation and checks the
+exact cost paragraph against the following numbered paragraph. It preserves
+the full original and source offsets; it does not truncate a reason by length.
+Four spaces alone remain a possible continuation in other text renditions.
+The original's title and body identify House Report 119-758. This is one
+retained source-state example, not a current publisher or whole-Congress claim.
+
 | Fixture | Branch it establishes |
 | --- | --- |
 | `CRPT-118hrpt53.txt` | Recital present, House style; the span ends at the Director's signature block and the cover names the bill. |

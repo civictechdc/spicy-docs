@@ -798,6 +798,7 @@ tests/test_capture_access_refusals.py	A known access refusal stops immediately, 
 tests/test_capture_byte_bound.py	A body refused at the byte bound carries the Content-Length its response stated.	test
 tests/test_capture_replay_hook.py	A transport's ``replay_response`` hook must be callable, or configuration refuses.	test
 tests/test_cbo.py	CBO's per-Congress feed read as an observation whose Links name publications.	test
+tests/test_cbo_absence_paragraphs.py	The publisher's single-newline HTML paragraphs keep their own reasons.	test
 tests/test_cbo_estimate_card.py	The "At A Glance" card of an archived CBO publication page, read behind its gate.	test
 tests/test_cbo_estimates.py	The CBO letter rule: the recital gate, the located span, the publisher's reason, and the version.	test
 tests/test_census_acs.py	ACS cells and geography membership survive capture, release and exact offline replay.	test

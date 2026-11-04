@@ -377,7 +377,10 @@ _MAX_HEADING_LINES = 3
 _MAX_HEADING_CHARS = 120
 _DOT_LEADER = re.compile(r"\.{4,}")
 _WHITESPACE = re.compile(r"\s+")
-_PARAGRAPH_BREAK = re.compile(r"\n{2,}")
+# GPO HTML also prints numbered paragraphs after a single newline
+# (CRPT-119hrpt758). Require the paragraph's numbering as well as its indent:
+# four spaces alone can be a continuation in another text rendition.
+_PARAGRAPH_BREAK = re.compile(r"\n{2,}|\n(?= {4}\d+\.[ \t])")
 _HEADING_TRAILING_CHARS = "."
 # Bump for control-flow changes not represented by the patterns/thresholds.
 _RULE_REVISION = 3
@@ -544,7 +547,7 @@ def _match_heading(block: HeadingBlock) -> str | None:
 
 
 def _paragraphs(text: str) -> Iterator[tuple[int, int]]:
-    """Scan blank-line-bounded paragraphs once, preserving their exact spans.
+    """Scan blank lines and GPO's numbered paragraph starts, keeping spans.
 
     The publisher's own unit: a sentence splitter over GPO's fixed-width text
     would have to guess where a line break ends a sentence, and these reasons
