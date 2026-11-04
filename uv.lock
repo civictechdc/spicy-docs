@@ -2069,7 +2069,7 @@ wheels = [
 
 [[package]]
 name = "spicy-docs"
-version = "0.68.0+rawguard.1"
+version = "0.68.1"
 source = { editable = "." }
 dependencies = [
     { name = "jsonschema" },
