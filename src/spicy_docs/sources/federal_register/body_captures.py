@@ -10,7 +10,7 @@ from __future__ import annotations
 
 import hashlib
 import json
-from dataclasses import asdict, dataclass, replace
+from dataclasses import asdict, dataclass, field, replace
 from datetime import UTC, datetime
 from pathlib import Path
 
@@ -37,6 +37,7 @@ class RetainedBodyResult:
     captures: tuple[CapturedBodyResponse, ...]
     refused_response: RefusedResponse | None
     manifest: dict
+    manifest_bytes: bytes | None = field(default=None, repr=False, compare=False)
 
 
 def _capture_receipt(capture, store):
@@ -84,7 +85,7 @@ def _read_capture(item, store, bound):
 
 
 def load_body_capture(path: Path, *, record: dict) -> RetainedBodyResult:
-    """Validate selected retained bytes and source identity, without fetching anything."""
+    """Validate a saved result offline and return the exact bytes used to parse its manifest."""
     path = Path(path)
     with path.open("rb") as source:
         raw = source.read(64 * 1024 + 1)
@@ -138,7 +139,7 @@ def load_body_capture(path: Path, *, record: dict) -> RetainedBodyResult:
     if manifest["outcome"] == "source_failed":
         if not isinstance(manifest.get("failure"), dict):
             raise ValueError("Failed body result lacks its explicit reason")
-        return RetainedBodyResult("source_failed", None, captures, refused, manifest)
+        return RetainedBodyResult("source_failed", None, captures, refused, manifest, manifest_bytes=raw)
     if refused is not None or not captures:
         raise ValueError("Successful body result has inconsistent refusal evidence")
     pending = iter(captures)
@@ -169,7 +170,7 @@ def load_body_capture(path: Path, *, record: dict) -> RetainedBodyResult:
         acquisition = client.acquire(**manifest["request"])
     if next(pending, None) is not None or acquisition.format != manifest["format"]:
         raise ValueError("Body replay did not consume exactly the selected successful responses")
-    return RetainedBodyResult("acquired", acquisition, captures, None, manifest)
+    return RetainedBodyResult("acquired", acquisition, captures, None, manifest, manifest_bytes=raw)
 
 
 def capture_body(

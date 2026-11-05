@@ -36,6 +36,7 @@ def test_success_reuse_is_offline_and_exact(tmp_path):
     assert len(requests) == 1 and first.acquisition.body == second.acquisition.body
     assert second.acquisition.body.observed_at == "2026-10-20T00:00:00Z"
     assert second.acquisition.body.body == XML and second.manifest["source_pin"] == PIN
+    assert second.manifest_bytes == path.read_bytes()
 
 
 @pytest.mark.parametrize("defect", ["identity", "bytes", "request", "extra_capture"])
@@ -133,7 +134,10 @@ def test_access_refusal_keeps_safe_diagnostic_and_aborts(tmp_path):
         pytest.raises(CredentialRefusedError),
     ):
         capture_body(tmp_path / "result.json", record=RECORD, source_pin=PIN, acquirer=acquirer)
-    manifest = json.loads((tmp_path / "result.json").read_text())
+    raw = (tmp_path / "result.json").read_bytes()
+    loaded = load_body_capture(tmp_path / "result.json", record=RECORD)
+    assert loaded.manifest_bytes == raw
+    manifest = loaded.manifest
     assert manifest["failure"]["status_code"] == 403
     assert manifest["failure"]["credential_refused"] is True
     assert manifest["source_pin"] == PIN and manifest["captures"] == []

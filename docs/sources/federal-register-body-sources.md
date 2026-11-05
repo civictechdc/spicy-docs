@@ -222,6 +222,9 @@ result = capture_body(
 result = load_body_capture(result_path, record=record)
 ```
 
+Use `result.manifest_bytes` from the offline load to retain the exact saved
+receipt used to parse `result.manifest`. A later retry can replace the file.
+
 The default request remains `prefer-xml` with the ordinary GovInfo granule HTML
 fallback. Explicit format/route/start-page changes refuse reuse and require a
 different result path. Successful reuse verifies the selected original bytes and
