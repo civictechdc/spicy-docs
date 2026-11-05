@@ -52,10 +52,12 @@ becomes `hsii00`, while native select `IG00` and its child `IG01` become
 
 The context-free `HouseAssignment.system_code` property and calls to
 `house_system_code` without `committee_type` preserve the legacy standing-style
-spelling. Use the roster-aware method for assignment rows. House joint codes
-remain unresolved: the standing-style spelling is retained for compatibility,
-not established as a Congress.gov identity. Do not repair these by committee
-name; a publisher can list several distinct codes with the same name.
+spelling. Use the roster-aware method for assignment rows. For the 119th
+Congress, the Clerk's top-level joint codes `JL00`, `JP00`, and `IT00` use
+Congress.gov's `jslc00`, `jspr00`, and `jstx00`. The Clerk's stated type
+and name must agree with the verified code pair. The rule leaves `EC00` with
+its legacy spelling because Congress.gov lists three Joint Economic Committee
+codes. Other unverified joint codes also keep their legacy spelling.
 
 The Senate code is lowercased (`SPAG00` becomes `spag00`). A literal code can
 still be absent from a caller-selected Congress's committee dimension; this

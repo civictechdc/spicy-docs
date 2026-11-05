@@ -78,7 +78,8 @@ COMMITTEE_ASSIGNMENTS = table_contract(
         "chamber": "Which file the seat came from: house or senate.",
         "system_code": (
             "Derived join code: House native standing/select type selects hs/hl; the Senate code is lowercased. "
-            "House joint codes keep their unresolved legacy spelling and do not establish a Congress.gov join."
+            "Verified 119th Congress House joint codes use their Congress.gov counterparts; "
+            "unresolved House joint codes keep their legacy spelling."
         ),
         "committee_code": "The file's own committee code, verbatim.",
         "is_subcommittee": "true for a House subcommittee seat; the Senate file lists full committees only.",

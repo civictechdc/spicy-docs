@@ -281,13 +281,30 @@ def test_committee_names_do_not_select_the_prefix():
     assert renamed.system_code("IG00") == "hlig00"
 
 
-def test_unknown_and_joint_codes_remain_unresolved_without_name_aliases():
+def test_house_joint_codes_use_the_verified_119th_congress_crosswalk():
     roster = parse_house_member_data(HOUSE_XML, congress=119)
+    assert roster.system_code("JL00") == "jslc00"
+    assert roster.system_code("JP00") == "jspr00"
+    assert roster.system_code("IT00") == "jstx00"
     assert roster.system_code("II00") == "hsii00"
     assert roster.system_code("II06") == "hsii06"
     assert roster.system_code("EC00") == "hsec00"  # no invented choice among joint economic codes
-    assert roster.system_code("IT00") == "hsit00"  # raw joint alias requires separate evidence
     assert roster.system_code("ZZ00") == "hszz00"
     assert house_system_code("IG00") == "hsig00"  # context-free compatibility is explicit
+    assert house_system_code("JL00", committee_type="joint") == "hsjl00"
     assert house_system_code("IG00", committee_type="select") == "hlig00"
     assert house_system_code("hlig00", committee_type="select") == "hlig00"
+
+
+@pytest.mark.parametrize(
+    ("congress", "original", "replacement"),
+    [
+        (118, b"<congress-num>119</congress-num>", b"<congress-num>118</congress-num>"),
+        (119, b'type="joint" comcode="JL00"', b'type="standing" comcode="JL00"'),
+        (119, b"Joint Committee on the Library", b"Conflicting committee name"),
+    ],
+)
+def test_house_joint_crosswalk_requires_the_verified_context(congress, original, replacement):
+    assert original in HOUSE_XML
+    roster = parse_house_member_data(HOUSE_XML.replace(original, replacement), congress=congress)
+    assert roster.system_code("JL00") == "hsjl00"

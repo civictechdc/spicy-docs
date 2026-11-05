@@ -144,6 +144,14 @@ HOUSE_SELECT_COMMITTEE_CODES = frozenset(
     ]
 )
 
+# The 119th Congress Clerk's names block and Congress.gov committee/119 agree
+# on these three joint bodies. A changed Clerk name is a conflict, not a match.
+_HOUSE_JOINT_119 = {
+    "JL00": ("Joint Committee on the Library", "jslc00"),
+    "JP00": ("Joint Committee on Printing", "jspr00"),
+    "IT00": ("Joint Committee on Taxation", "jstx00"),
+}
+
 
 def house_committee_prefix(committee_type: str | None) -> str:
     """``hl`` for a select committee and its subcommittees, ``hs`` for every other House code."""
@@ -248,9 +256,13 @@ class HouseMemberData:
         return sum(1 for member in self.members if member.vacant)
 
     def system_code(self, code: str) -> str:
-        """Use this roster's literal type and parent to derive an assignment's join code."""
+        """Use the roster's native context and the verified joint code pairs."""
         parent = self.parent_codes.get(code, code)
         committee = next((item for item in self.committees if item.code == parent), None)
+        if self.congress == 119 and parent == code and committee is not None and committee.type == "joint":
+            crosswalk = _HOUSE_JOINT_119.get(code)
+            if crosswalk is not None and committee.name == crosswalk[0]:
+                return crosswalk[1]
         return house_system_code(code, committee_type=None if committee is None else committee.type)
 
     def parent_system_code(self, code: str) -> str | None:
