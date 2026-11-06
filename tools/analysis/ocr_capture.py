@@ -145,6 +145,12 @@ def _orient(image, policy):
     stdout, stderr = process.stdout.decode(errors="replace"), process.stderr.decode(errors="replace")
     match = re.search(r"Rotate: (0|90|180|270)\b", stdout)
     angle = int(match.group(1)) if process.returncode == 0 and match else 0
+
+    def confidence(label):
+        found = re.search(rf"(?m)^{label}: ([0-9]+(?:\.[0-9]+)?)$", stdout)
+        return float(found.group(1)) if found else None
+
+    script = re.search(r"(?m)^Script: (.+)$", stdout)
     evidence = {
         "method": "tesseract-osd",
         "command": command,
@@ -152,7 +158,13 @@ def _orient(image, policy):
         "stdout": stdout,
         "stderr": stderr,
         "clockwise_degrees": angle,
-        "orientation_resolved": bool(process.returncode == 0 and match),
+        "orientation_suggestion_available": bool(process.returncode == 0 and match),
+        # A successful OSD invocation can still choose an upside-down image.
+        # Its confidence is evidence, not a source-reviewed orientation decision.
+        "orientation_resolved": False,
+        "orientation_confidence": confidence("Orientation confidence"),
+        "script": script.group(1) if script else None,
+        "script_confidence": confidence("Script confidence"),
         "unrotated_image_sha256": remote.digest(image.data),
     }
     if not angle:

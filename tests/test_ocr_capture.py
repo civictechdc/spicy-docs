@@ -1,7 +1,9 @@
 """Capture must preserve literal outcomes and paid-request recovery without claiming accuracy."""
 
 import gzip
+import io
 import json
+from types import SimpleNamespace
 
 import pymupdf
 import pytest
@@ -9,6 +11,32 @@ import pytest
 from spicy_docs.transport.credentials import CredentialRefusedError
 from tools.analysis import ocr_capture as capture
 from tools.analysis import ocr_remote as remote
+
+
+@pytest.mark.parametrize("returncode,angle", [(0, 270), (1, 0)])
+def test_osd_rotation_remains_a_suggestion_with_its_confidence(monkeypatch, returncode, angle):
+    from PIL import Image
+
+    pixels = Image.new("RGB", (3, 2), "white")
+    pixels.putpixel((0, 0), (0, 0, 0))
+    stream = io.BytesIO()
+    pixels.save(stream, format="PNG")
+    raster = capture.Raster(stream.getvalue(), 3, 2)
+    stdout = b"Rotate: 270\nOrientation confidence: 1.51\nScript: Greek\nScript confidence: 0.12\n"
+    monkeypatch.setattr(
+        capture.subprocess, "run", lambda *a, **kw: SimpleNamespace(returncode=returncode, stdout=stdout, stderr=b"")
+    )
+    image, evidence = capture._orient(
+        raster, {"binary": {"path": "tesseract"}, "osd_data": {"path": "osd.traineddata"}}
+    )
+    assert evidence["clockwise_degrees"] == angle
+    assert evidence["orientation_suggestion_available"] is (returncode == 0)
+    assert evidence["orientation_resolved"] is False
+    assert evidence["orientation_confidence"] == 1.51
+    assert evidence["script"] == "Greek" and evidence["script_confidence"] == 0.12
+    with Image.open(io.BytesIO(image.data)) as result:
+        expected = pixels.transpose(Image.Transpose.ROTATE_90) if angle else pixels
+        assert result.size == expected.size and result.tobytes() == expected.tobytes()
 
 
 def setup(tmp_path, provider="openai"):

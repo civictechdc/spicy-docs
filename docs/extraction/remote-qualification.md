@@ -148,8 +148,11 @@ in a new explicit attempt; earlier attempts remain evidence.
 
 Optional `--orientation orientation.json` names pinned `binary` and `osd_data`
 files for Tesseract orientation detection. The original render hash, command,
-output, decision and exact rotated input are retained. An unresolved orientation
-keeps the publisher render and is recorded explicitly. No model-generated word
+output, suggested rotation, confidence, script and exact rotated input are
+retained. A successful detector result is an automatic suggestion;
+`orientation_resolved` remains false because the detector can choose an
+upside-down image. A missing suggestion keeps the publisher render. Source
+review must judge orientation independently. No model-generated word
 coordinates are added. Remote retention or retirement of local staging belongs
 to the caller; preserve exact request/response bytes and a verified restore path.
 
