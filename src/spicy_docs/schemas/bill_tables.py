@@ -374,15 +374,15 @@ BILL_COMMITTEE_ACTIVITIES = table_contract(
 BILL_PUBLISHER_SUMMARIES = table_contract(
     "bill_publisher_summaries",
     references=(Reference(("bill_id",), "congress_bills", ("bill_id",)),),
-    grain="One row per CRS summary the publisher states on a bill, at the version and action it describes.",
-    identity=("bill_id", "summary_version_code", "action_date"),
+    grain="One row per retained CRS summary revision, identified by its bill, summary version, action and update date.",
+    identity=("bill_id", "summary_version_code", "action_date", "update_date"),
     version_column="update_date",
     columns={
         "bill_id": "The bill this summary describes.",
         "summary_version_code": "The publisher's two-digit summary version code (00 introduced, 53 passed House...).",
         "action_date": "The date of the action this summary describes.",
         "action_desc": "The publisher's description of that action.",
-        "update_date": "When the publisher last updated this summary; the merge prefers the larger value.",
+        "update_date": "The publisher's update date for this revision; distinct dates retain separate summary rows.",
         "summary_html": "The summary exactly as the publisher escaped it, from either placement, untruncated.",
         "summary_chars": "Character length of summary_html, so a truncation upstream is visible without reading it.",
     },

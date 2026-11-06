@@ -183,7 +183,13 @@ def _billstatus_only_cases() -> list[ShapedCase]:
         for row, expected in zip(tables.bill_committee_activities, _activity_keys(key, status.committees), strict=True):
             cases.append(_case("bill_committee_activities", row, expected))
         for row, summary in zip(tables.bill_publisher_summaries, status.summaries, strict=True):
-            cases.append(_case("bill_publisher_summaries", row, (key, summary.version_code, summary.action_date)))
+            cases.append(
+                _case(
+                    "bill_publisher_summaries",
+                    row,
+                    (key, summary.version_code, summary.action_date, summary.update_date),
+                )
+            )
     return cases
 
 
@@ -249,7 +255,11 @@ def _family_cases() -> list[ShapedCase]:
     for index, row in enumerate(tables.bill_actions):
         cases.append(_case("bill_actions", row, (key, str(index))))
     for row, summary in zip(tables.bill_publisher_summaries, status.summaries, strict=True):
-        cases.append(_case("bill_publisher_summaries", row, (key, summary.version_code, summary.action_date)))
+        cases.append(
+            _case(
+                "bill_publisher_summaries", row, (key, summary.version_code, summary.action_date, summary.update_date)
+            )
+        )
     for row, printing in zip(tables.bill_versions, captured_pair_capture().versions, strict=True):
         cases.append(
             _case(

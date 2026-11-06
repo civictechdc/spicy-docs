@@ -630,7 +630,7 @@ def build_bill_family(
         admit(
             BILL_PUBLISHER_SUMMARIES,
             publisher_summaries,
-            (key, summary.version_code or "", summary.action_date or ""),
+            (key, summary.version_code or "", summary.action_date or "", summary.update_date or ""),
             partial(shape_bill_publisher_summary, identity, summary),
         )
 

@@ -586,13 +586,40 @@ def test_a_printing_repeating_an_earlier_identity_is_refused_whole() -> None:
 
 
 def test_a_row_repeating_an_admitted_identity_is_refused_not_emitted() -> None:
-    """Two summaries the publisher states for one version and action: one row, the repeat refused by name."""
+    """The same summary revision twice: one row, the repeat refused by name."""
     capture = captured_pair_capture()
     status = capture.status
     tables = family(replace(capture, status=replace(status, summaries=(*status.summaries, status.summaries[0]))))
     assert len(tables.bill_publisher_summaries) == len(status.summaries)
     (refusal,) = [row for row in tables.refusals if row.table == "bill_publisher_summaries"]
     assert refusal.reason == "repeats the identity of a row this pass already admitted"
+
+
+def test_publisher_summary_revisions_keep_their_dates_and_text() -> None:
+    capture = captured_pair_capture()
+    original = capture.status.summaries[0]
+    revision = replace(original, update_date="2026-11-05T12:00:00Z", text="<p>Revised CRS summary.</p>")
+    capture = replace(capture, status=replace(capture.status, summaries=(original, revision)))
+
+    tables = family(capture, diff=False)
+
+    assert [(row["update_date"], row["summary_html"]) for row in tables.bill_publisher_summaries] == [
+        (original.update_date, original.text),
+        (revision.update_date, revision.text),
+    ]
+    assert not [refusal for refusal in tables.refusals if refusal.table == "bill_publisher_summaries"]
+
+
+def test_publisher_summary_without_update_date_has_an_explicit_refusal() -> None:
+    capture = captured_pair_capture()
+    undated = replace(capture.status.summaries[0], update_date=None)
+    capture = replace(capture, status=replace(capture.status, summaries=(undated,)))
+
+    tables = family(capture, diff=False)
+
+    assert tables.bill_publisher_summaries == ()
+    (refusal,) = [refusal for refusal in tables.refusals if refusal.table == "bill_publisher_summaries"]
+    assert "identity column 'update_date' is null" in refusal.reason
 
 
 @needs_engine
