@@ -300,6 +300,7 @@ src/spicy_docs/reading/house_allowance_formulas_annotations.json		config
 src/spicy_docs/reading/house_allowance_formulas_corrections.json		config
 src/spicy_docs/reading/house_allowance_summaries.py	Read annual House allowance tables, keeping their section and printed-year evidence.	src
 src/spicy_docs/reading/house_allowance_summaries_corrections.json		config
+src/spicy_docs/reading/house_disbursements_observations.py	Read reviewed House ledger field roles without inventing native geometry.	src
 src/spicy_docs/reading/house_disbursements_ocr.py	Associate retained House OCR readings with measured source rows.	src
 src/spicy_docs/reading/house_disbursements_pdf.py	Read the typeset House disbursement ledger while retaining every native word.	src
 src/spicy_docs/reading/house_disbursements_pdf_corrections.json		config
@@ -994,6 +995,7 @@ tests/test_hearing_transcripts.py	A hearing transcript row carries what the pack
 tests/test_historical_regulations.py	Issue identity and native dated-snapshot scopes remain independent.	test
 tests/test_house_allowance_formulas.py	Formula source values and refusals against independent original-page expectations.	test
 tests/test_house_allowance_summaries.py	Annual allowance rows against the sealed original-only appendix census.	test
+tests/test_house_disbursement_observations.py	Bounded retained House observations exercise scalar and source-role boundaries.	test
 tests/test_house_disbursement_pdf_dates.py	Reviewed date corrections preserve every original House occurrence.	test
 tests/test_house_disbursements.py	Official House CSV observations retain hierarchy, repeated rows and literal values.	test
 tests/test_house_disbursements_index.py	House listing replay keeps exact advertised CSVs and rejects changed or ambiguous page shapes.	test

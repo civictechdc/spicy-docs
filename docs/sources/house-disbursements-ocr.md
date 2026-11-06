@@ -1,5 +1,26 @@
 # Read selected scanned House pages
 
+## Reuse reviewed structured observations
+
+`reading.ocr_observations.retained_capture_observation` replays separated retained
+OpenAI capture records offline through the maintained request builder and response
+parser. After that verification,
+`reading.house_disbursements_observations.read_house_ledger_observation` maps an
+independently reviewed complete row/cell selection into the existing House fields.
+It shares scalar date/text normalization with the native House reader and exact
+money parsing with the maintained expenditure schema.
+
+The field-role qualification binds raw and corrected outcomes, original/image
+identity, the report period, corrections and source-review evidence. Every table
+row and cell must be accounted for in order. Payments, summaries and totals retain
+distinct roles. Empty observed cells remain different from absent or spanning
+cells; the latter have no independent raw field value.
+
+This reading retains `reviewed_fields_with_unresolved_text_or_context`. It leaves
+unreviewed office continuity, literal `DO` payees and known text ambiguities
+explicit. It creates no native word indices, line numbers or geometry, and does
+not apply the native reader's page/line-specific date repairs to model rows.
+
 `spicy_docs.reading.house_disbursements_ocr` links retained OCR readings to
 measured source rows. It uses the existing extraction API, image crop helper and
 PDF grid line grouping. The caller owns original capture, page selection,

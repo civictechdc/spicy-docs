@@ -47,6 +47,52 @@ def _date(value, century):
         return None
 
 
+def normalize_house_fields(raw, *, row_kind, period, century=2000):
+    """Normalize literal House scalar fields without assigning context or ditto names.
+
+    Native rows and reviewed unpositioned observations share this interpretation.
+    Missing observation fields may be null; their raw state stays with the caller.
+    Posting dates use the evidenced report year, never a fiscal-account heading.
+    """
+    if period[1] < period[0] or type(century) is not int or century % 100 or not 1900 <= century <= 9900:
+        raise ValueError("House fields require a valid report period and whole century")
+    values = {
+        field: _clean(raw.get(field) or "") or None
+        for field in ("data_source", "document", "vendor_name", "description")
+    }
+    values.update(transaction_date=None, service_start_date=None, service_end_date=None)
+    issues = []
+    if row_kind != "transaction":
+        return values, issues
+    for field in ("service_start_date", "service_end_date"):
+        if raw.get(field):
+            values[field] = _date(raw[field], century)
+            if values[field] is None:
+                issues.append("invalid_" + field)
+    if raw.get("transaction_date"):
+        posted = _POSTED.fullmatch(raw["transaction_date"])
+        try:
+            if posted is None:
+                raise ValueError("Unrecognized posting date")
+            values["transaction_date"] = date(period[0].year, int(posted[1]), int(posted[2])).isoformat()
+        except ValueError:
+            issues.append("invalid_transaction_date")
+        if (
+            values["transaction_date"]
+            and not period[0].isoformat() <= values["transaction_date"] <= period[1].isoformat()
+        ):
+            issues.append("transaction_date_outside_report_period")
+    if (
+        values["service_start_date"]
+        and values["service_end_date"]
+        and values["service_start_date"] > values["service_end_date"]
+    ):
+        issues.append("reversed_service_dates")
+    if values["service_end_date"] and values["service_end_date"] > period[1].isoformat():
+        issues.append("service_after_report_period")
+    return values, issues
+
+
 def _header(words):
     candidates = []
     for anchor in (word for word in words if word["text"] == "VOUCHER"):
@@ -215,35 +261,9 @@ def _ledger(words, header, source_page, state, period, century):
                 ("description", header["description_start"], header["quarterly_right"]),
             ):
                 raw[field] = literal([word for word in content if low - 1 <= word["bbox"][0] < high - 1])
-        values = {
-            field: _clean(raw[field]) or None for field in ("data_source", "document", "vendor_name", "description")
-        }
-        values.update(transaction_date=None, service_start_date=None, service_end_date=None)
+        values, field_issues = normalize_house_fields(raw, row_kind=kind, period=period, century=century)
+        issues.extend(field_issues)
         if kind == "transaction":
-            for field in ("service_start_date", "service_end_date"):
-                if raw[field]:
-                    values[field] = _date(raw[field], century)
-                    if values[field] is None:
-                        issues.append("invalid_" + field)
-            if raw["transaction_date"]:
-                posted = _POSTED.fullmatch(raw["transaction_date"])
-                try:
-                    values["transaction_date"] = date(period[0].year, int(posted[1]), int(posted[2])).isoformat()
-                except ValueError:
-                    issues.append("invalid_transaction_date")
-                if (
-                    values["transaction_date"]
-                    and not period[0].isoformat() <= values["transaction_date"] <= period[1].isoformat()
-                ):
-                    issues.append("transaction_date_outside_report_period")
-            if (
-                values["service_start_date"]
-                and values["service_end_date"]
-                and values["service_start_date"] > values["service_end_date"]
-            ):
-                issues.append("reversed_service_dates")
-            if values["service_end_date"] and values["service_end_date"] > period[1].isoformat():
-                issues.append("service_after_report_period")
             if values["vendor_name"] == "DO":
                 if state["last_payee"] is not None:
                     prior = state["last_payee"]
