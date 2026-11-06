@@ -1,25 +1,29 @@
 # Capture a CRS report file
 
-Give SpicyDocs one CRS report id, one version and the family segment the
-publisher files it under. It returns the exact rendition congress.gov served,
-the identity it proved and bounded HTTP evidence. Both routes are keyless: the
-api.data.gov key names and describes reports, but the file itself needs no
-credential.
+Give SpicyDocs a publisher-stated CRS file URL. It returns the exact bytes,
+the identity it checked and bounded HTTP evidence. A numbered request uses
+the PDF; HTML is a separate observation with no numbered version. Both routes
+are keyless: the api.data.gov key names and describes reports, but the file
+itself needs no credential.
 
 | Step | Route | Credential |
 | --- | --- | --- |
 | Name the reports | `api.congress.gov/v3/crsreport` ([list pages](listings.md)), rows with `id`, `version`, `contentType` | api.data.gov key |
 | Read one report's metadata | `api.congress.gov/v3/crsreport/{id}`, whose `formats` states the PDF and HTML URLs | api.data.gov key |
-| **Capture the file — HTML, preferred** | `www.congress.gov/crs_external_products/{family}/HTML/{id}.html` | **none** |
-| **Capture the file — PDF, the fallback** | `www.congress.gov/crs_external_products/{family}/PDF/{id}/{id}.{version}.pdf` | **none** |
+| Capture a numbered PDF | `www.congress.gov/crs_external_products/{family}/PDF/{id}/{id}.{version}.pdf` | none |
+| Observe mutable HTML separately | `www.congress.gov/crs_external_products/{family}/HTML/{id}.html` | none |
 
 `crs_summaries.py` fetches the middle step and says the file is fetched
 separately. This is that fetch. `acquire_report` reads one `CrsReportSelection`
-— built from that one `formats[]` response by `crs_report_selection` — and
-tries HTML first for the version that response called current, falling back
-to PDF on any refusal or for any other requested version; use
-`acquire_report_pdf` directly for finer control over one specific,
-possibly superseded version (below).
+— built from `formats[]` by `crs_report_selection` — and returns the numbered
+PDF that response states. `acquire_report_pdf` selects one numbered PDF
+directly. `acquire_report_html` observes the offered HTML separately.
+
+One metadata response can advertise PDF version N, then the publisher can
+replace HTML with N+1 before the file request. Reading both locators from one
+array does not prevent this race. HTML's report identity and cover date do not
+prove which numbered PDF it represents, so a successful HTML response cannot
+answer a version-bound request.
 
 ## Take the family from the publisher, not from the id
 
@@ -51,33 +55,41 @@ formats = [
     {"format": "PDF", "url": "https://www.congress.gov/crs_external_products/RA/PDF/RL31312/RL31312.6.pdf"},
     {"format": "HTML", "url": "https://www.congress.gov/crs_external_products/RA/HTML/RL31312.html"},
 ]
-# One read of that one array: the PDF's version and the paired HTML can never
-# come apart into naming different reports or different versions.
+# Preserve the stated family and numbered PDF. HTML remains a separate locator.
 selection = crs_report_selection(formats)
 
 # From a list row's id and version alone, with the family inferred (fails as a 404 when wrong):
 pdf_selection = CrsFileSelection("LSB", "LSB11481", 1)
 print(crs_file_locator(pdf_selection))
 
-# max_requests covers HTML and, only on a refusal, the PDF fallback under one budget.
-budget = CrsFileBudget(max_requests=2, max_bytes=8 * 1024**2, timeout_seconds=60, min_request_interval_seconds=1.5)
+# The report operation requests only the numbered PDF.
+budget = CrsFileBudget(max_requests=1, max_bytes=8 * 1024**2, timeout_seconds=60, min_request_interval_seconds=1.5)
 with CrsFileAcquirer(budget=budget) as source:
-    result = source.acquire_report(selection)  # version defaults to selection.pdf.version, the current one
+    result = source.acquire_report(selection)  # version defaults to selection.pdf.version
 
 body = result.capture.body  # retain these exact bytes in caller-owned storage
-if result.rendition == "html":
-    print("html", result.html.byte_size, result.capture.sha256)
-else:
-    print("pdf", result.pdf.pdf_version, result.pdf.byte_size, result.capture.sha256)
-    print("why not html:", result.html_skipped_reason or f"refused: {result.html_refusal}")
+print("publisher version:", result.selection.version)
+print("pdf", result.file.pdf_version, result.file.byte_size, result.capture.sha256)
 ```
 
 A caller who wants a specific, possibly superseded version passes it explicitly
-— `source.acquire_report(selection, version=4)` — which is routed straight to
-the PDF route without ever touching HTML, since HTML can only stand in for the
-version `formats[]` called current; `result.html_skipped_reason` says why HTML
-was skipped. `acquire_report_pdf(CrsFileSelection(...))` remains available
-directly for the same effect without building a `CrsReportSelection` at all.
+— `source.acquire_report(selection, version=4)` — which also uses only the
+PDF route. The caller owns that explicit version selection; this module does
+not enumerate guessed versions. Both report and direct PDF operations return
+`CrsFileAcquisition`, which carries the selected version, checked PDF facts
+and exact capture. `acquire_report_pdf(CrsFileSelection(...))` remains
+available directly without building a `CrsReportSelection` at all.
+`selection.version` is the publisher's numbered report version from the URL;
+`file.pdf_version` is the PDF file format version from the `%PDF-` header.
+
+For complementary HTML, explicitly call
+`source.acquire_report_html(selection.html)` when the publisher offered it.
+Retain its exact capture and observation time independently; its
+`CrsHtmlSelection` has no version field. A refused request raises with the
+response bytes and operation details attached. Do not copy the PDF version onto
+that observation or its extracted text. A caller that needs both files must
+budget both operations; `reset_budget=False` keeps the second request within
+the first operation's request allowance.
 
 Offline, `read_crs_html(body, selection, final_url=..., max_bytes=...)` and
 `read_crs_pdf(body, selection, final_url=..., max_bytes=...)` apply the same
@@ -86,29 +98,19 @@ selection, locator and reader need only the core package.
 
 ## Read the result correctly
 
-- **HTML is preferred but not reliable; a refusal falls back, it never raises
-  by itself.** Measured 2026-09-19 across two reports and three keyless header
-  variants each, then a repeat of all six (report, header) pairs: it is
-  genuine request-to-request flakiness, not just report-or-header variance —
-  three of the six repeated pairs flipped status between passes, including
-  this module's own exact headers (table below). `acquire_report` therefore
-  tries HTML once and, on any refusal — the bot wall, a wrong media type, a
-  missing identity marker — falls back to the versioned PDF route under the
-  same request budget, keeping the refused capture on the result as
-  `html_refusal`. Call `acquire_report_html` directly only when a refusal
-  should propagate instead.
-- **HTML has no version; it is always the current file — and `acquire_report`
-  cannot be fooled into pairing it with a different one.** The route carries
-  no version segment (`.../{family}/HTML/{id}.html`, unlike the PDF's
-  `.../{id}.{version}.pdf`), and the bytes state none either. `crs_report_selection`
-  reads both the PDF's current version and the paired HTML URL from one
-  `formats[]` array, so they cannot independently drift; `acquire_report`
-  compares the requested `version` against that pairing's own current
-  version and only ever tries HTML when they match. A request for any other
-  version — `source.acquire_report(selection, version=4)` — is routed
-  straight to the PDF route, and `result.html_skipped_reason` says why. This
-  is a structural guarantee, not a rule a caller has to remember: there is no
-  argument combination that answers a historical request with today's HTML.
+- **HTML has no proved numbered version.** Its mutable route carries no
+  version segment (`.../{family}/HTML/{id}.html`, unlike the PDF's
+  `.../{id}.{version}.pdf`), and the bytes state none either. `acquire_report`
+  always requests the numbered PDF, including when the caller accepts the
+  version stated by `formats[]`. A separate HTML observation remains unbound
+  unless independent evidence proves correspondence; this reader supplies
+  no such evidence.
+- **An HTML refusal stays explicit.** Measured 2026-09-19 across two reports
+  and repeated identical requests, the route's bot wall changed its answer
+  between attempts. `acquire_report_html` raises on an access refusal, wrong
+  media type or missing identity marker and retains bounded response evidence.
+  A refusal does not establish that the publisher offers no HTML. A missing or
+  invalid numbered PDF also raises; HTML cannot substitute for it.
 - **A version selects a PDF file, not the current state.** Superseded versions
   stay available: `IF11830.4.pdf` and `IF11830.5.pdf` both served, with
   different bytes. The version need not be the one the CRS list states today.
@@ -127,10 +129,12 @@ selection, locator and reader need only the core package.
   `cbo.py`, `votes.py`, `legislators.py` and `bulk_status.py` use for their
   own keyless routes. The PDF route's error handling is unchanged: `GET` has
   never yet answered 401/403 there, only `HEAD` has.
-- **Identity is the request plus the shape.** A CRS PDF names no report inside
-  its bytes: identity is `application/pdf`, the `%PDF-` magic, and a final URL
-  equal to the locator. A CRS HTML page does name its report, twice
-  independently — read through `reading/markup.py`'s parsed events, not a
+- **The lightweight PDF check uses the route and file shape.** This reader
+  does not extract or independently check a PDF's printed report id or
+  numbered version: it checks `application/pdf`, the `%PDF-` magic, and a final
+  URL equal to the locator. Extracted text may supply additional native
+  report/version evidence. A CRS HTML page names its
+  report and family independently — read through `reading/markup.py`'s parsed events, not a
   substring search over the whole page: the `class="CoverDate"` element's own
   text states the id in parentheses, and a `data-prod-type` attribute states
   the family. Scoping to that one element matters — another report's page can
@@ -163,5 +167,5 @@ Re-probed 2026-09-20 while measuring the
 route answered `200 text/html` directly on both reports tried, and the same two
 URLs fetched through a Zyte transport returned **byte-identical** bodies
 (`5e20a65f…`, 20,008 B; `154a5492…`, 19,971 B). So the bot wall did not
-reproduce, and a proxy is not what makes this route answer. Two successes
-establish no more than one does; the HTML-then-PDF fallback above stays.
+reproduce, and a proxy is not what makes this route answer. Those successes
+do not establish continuing availability or numbered-version correspondence.
