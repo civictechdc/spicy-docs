@@ -124,6 +124,31 @@ def _answer(raw):
     return "".join(texts), content
 
 
+def _validated_outcome(text, validator):
+    from jsonschema import ValidationError
+    from referencing.exceptions import Unresolvable
+
+    try:
+        outcome = _strict_json(text)
+        validator.validate(outcome)
+    except (ValueError, ValidationError):
+        raise ExtractionError("Gemini page outcome is invalid JSON or does not match outcome_schema") from None
+    except (Unresolvable, RecursionError):
+        raise ExtractionError("Gemini page outcome schema could not be evaluated") from None
+    return outcome
+
+
+def read_structured_response(response, outcome_schema):
+    """Validate an already retained response without transport or recognition.
+
+    Uses the live response's completion and schema checks. This establishes
+    response validity only; source readers and independent review own accuracy.
+    """
+    _, validator = _outcome_validator(outcome_schema)
+    text, _ = _answer(response)
+    return text, _validated_outcome(text, validator)
+
+
 class Gemini:
     def __init__(
         self,
@@ -192,7 +217,6 @@ class Gemini:
         are source evidence, not output geometry or an automatic page join.
         """
         from jsonschema import Draft202012Validator, ValidationError
-        from referencing.exceptions import Unresolvable
 
         from .pages import crop
 
@@ -254,18 +278,8 @@ class Gemini:
                 text, _ = call(
                     "structured-page", [_message(image, self.prompt, additional_images)], self.outcome_schema
                 )
-                try:
-                    outcome = _strict_json(text)
-                    assert self._validator is not None
-                    self._validator.validate(outcome)
-                except (ValueError, ValidationError):
-                    raise ExtractionError(
-                        "Gemini page outcome is invalid JSON or does not match outcome_schema"
-                    ) from None
-                except (Unresolvable, RecursionError):
-                    # An unresolved local reference is schema failure, never a
-                    # reason to fetch another document or admit unvalidated data.
-                    raise ExtractionError("Gemini page outcome schema could not be evaluated") from None
+                assert self._validator is not None
+                outcome = _validated_outcome(text, self._validator)
                 return Recognition(
                     text, settings, {"calls": calls, "outcome": outcome}, images=(image, *additional_images)
                 )

@@ -1196,6 +1196,7 @@ tests/test_senate_expenditure_tables_tool.py	Pins the Senate expenditure census 
 tests/test_senate_expenditures.py	The Secretary of the Senate's ruled tables, read from two bounded page ranges.	test
 tests/test_senate_payment_candidates.py	Native B-grid candidates and synthetic fail-closed mutations, not corpus qualification.	test
 tests/test_senate_payment_review.py	Native positional truth set; successful comparison is not payment publication.	test
+tests/test_senate_structured_summaries.py	Actual retained observations against the independently read source cells.	test
 tests/test_source_acquirer.py	Shared request budgets and pacing include source-owned external transports.	test
 tests/test_source_catalog.py	Discovery reports publisher facts and defects without promoting their scope.	test
 tests/test_source_coverage.py	Coverage facts stay bound to requested selectors and admitted source policies.	test

@@ -14,10 +14,15 @@ from collections import Counter
 from dataclasses import asdict, replace
 from importlib.resources import files
 
-from spicy_docs.extraction import DefaultReader, DocumentExtractor, NativeText
+from spicy_docs.extraction import DefaultReader, DocumentExtractor, NativeText, TableObservation
 from spicy_docs.extraction.font_glyphs import map_line
 from spicy_docs.reading.financial_lines import financial_lines
 from spicy_docs.reading.financial_repairs import apply_reviewed_cells
+from spicy_docs.reading.ocr_observations import (
+    apply_reviewed_observation_fields,
+    evidence_sha256,
+    retained_structured_observation,
+)
 from spicy_docs.reading.pdf_grid import literal, visual_lines
 from spicy_docs.reading.senate_disbursements import SOURCE_RESOURCES as LEDGER_SOURCE_RESOURCES
 from spicy_docs.reading.senate_disbursements import iter_senate_disbursements_pages
@@ -51,6 +56,387 @@ _OFFICE_COLUMNS = {
     "period_net_expenditures": "NET EXPENDITURES FOR THE PERIOD OF",
     "total_funding_ytd": "TOTAL FUNDING YTD",
 }
+
+STRUCTURED_RULE = "senate-structured-financial-summaries/1"
+_QUALIFIED_STATUSES = {"accepted_observation", "accepted_with_reviewed_corrections"}
+_STRUCTURED_MONEY = re.compile(
+    r"(?:-?\$?|\$-?)(?:\d{1,3}(?:,\d{3})+|\d+|)\.\d{2}|\((?:\d{1,3}(?:,\d{3})+|\d+)\.\d{2}\)"
+)
+
+
+def _structured_summary_rows(outcome, page):
+    """Associate literal funding rows with observed same-page account headings."""
+    if set(outcome) != {"page_label", "headings", "tables", "other_text", "uncertainties"}:
+        raise ValueError("Unsupported structured Senate page fields")
+    if outcome["uncertainties"] or outcome["other_text"] or not outcome["tables"]:
+        raise ValueError("Structured Senate page contains unassigned or unread content")
+    heading = " ".join(" ".join(outcome["headings"]).split())
+    if heading != "SUMMARY OF TRANSACTIONS BY APPROPRIATIONS ($)":
+        raise ValueError("Structured Senate summary title or currency is unsupported")
+    grids, records = [], []
+    roles = tuple(_APPROPRIATION_COLUMNS)
+    money_roles = roles[2:]
+    for table_index, source in enumerate(outcome["tables"]):
+        if set(source) != {"title", "columns", "rows"} or source["title"]:
+            raise ValueError("Unsupported structured Senate table title or fields")
+        columns = source["columns"]
+        if len(columns) != len(roles) or not source["rows"]:
+            raise ValueError("Structured Senate table has missing columns or rows")
+        grouped = [
+            index for index, label in enumerate(columns) if " ".join(label.split()).startswith("FUNDING ADJUSTMENTS ")
+        ]
+        if grouped != [3, 4, 5]:
+            raise ValueError("Structured Senate funding-adjustment group is missing or unassigned")
+        for role, label in zip(roles, columns, strict=True):
+            normalized = " ".join(label.split()).removeprefix("FUNDING ADJUSTMENTS ")
+            expected = _APPROPRIATION_COLUMNS[role]
+            if role in {"funds_available", "unexpended_balance"}:
+                valid = normalized.startswith(expected + " ")
+            else:
+                valid = normalized == expected
+            if not valid:
+                raise ValueError("Structured Senate column order or role is unsupported")
+        raw_rows = []
+        for row in source["rows"]:
+            if set(row) != {"context", "cells"} or len(row["cells"]) != len(roles):
+                raise ValueError("Structured Senate row has missing or extra cells")
+            if any(not isinstance(cell, str) for cell in row["cells"]):
+                raise ValueError("Structured Senate null cell is unreadable, not blank")
+            raw_rows.append(tuple(row["cells"]))
+        cells = (tuple(columns), *raw_rows)
+        observation = TableObservation(
+            page,
+            None,
+            len(cells),
+            len(roles),
+            cells,
+            tuple(tuple(None for _ in roles) for _ in cells),
+            raw=source,
+        )
+        start, end = table_period(observation)
+        if not start or not end or start > end:
+            raise ValueError("Structured Senate summary requires its actual ordered header dates")
+        grids.append(
+            {
+                "table": table_index,
+                "grid_kind": "appropriation_summary",
+                "period_start": start,
+                "period_end": end,
+                "observation": asdict(observation),
+                "coordinate_basis": "structured response order; no source cell geometry",
+                "column_groups": [
+                    {
+                        "literal": "FUNDING ADJUSTMENTS",
+                        "columns": grouped,
+                        "origin": "observed column-label prefixes",
+                        "box": None,
+                    }
+                ],
+                "headers": {
+                    role: {"label": label, "column": index, "box": None}
+                    for index, (role, label) in enumerate(zip(roles, columns, strict=True))
+                },
+            }
+        )
+        title = number = heading_row = heading_origin = None
+        for row_index, row in enumerate(source["rows"]):
+            label, account, *money = row["cells"]
+            if (
+                not account
+                and not any(money)
+                and re.fullmatch(r"0\d{3}", label)
+                and isinstance(row["context"], str)
+                and row["context"].strip()
+                and not _FUNDING.fullmatch(row["context"].strip())
+            ):
+                title, number, heading_row = row["context"], label, row_index
+                heading_origin = {
+                    "row": row_index,
+                    "account_column": 0,
+                    "title_field": "context",
+                    "reason": "Leading-zero account occupies the title cell; the same observed row explicitly supplies its title in context.",
+                    "normalization": "account_in_title_cell_with_explicit_context",
+                }
+                continue
+            is_total = label.strip().casefold() == "totals"
+            funding = _FUNDING.fullmatch(label.strip()) is not None
+            funding_literal = label
+            funding_origin = {"row": row_index, "column": 0}
+            combined = re.fullmatch(rf"(.+?)\s+({_FUNDING.pattern})", label, re.IGNORECASE)
+            if account:
+                if not re.fullmatch(r"\d{4}", account):
+                    raise ValueError("Structured Senate account identifier is malformed")
+                if not funding and not is_total and not any(money):
+                    if label and row["context"] not in {"", label}:
+                        raise ValueError("Structured Senate account context conflicts with its heading")
+                    title, number, heading_row = label or row["context"] or None, account, row_index
+                    heading_origin = {"row": row_index, "account_column": 1}
+                    if label:
+                        heading_origin["title_column"] = 0
+                    elif row["context"]:
+                        heading_origin["title_field"] = "context"
+                    # A missing title may only be supplied by the immediately
+                    # following funding row's explicit same-page context.
+                    continue
+                if funding and row["context"] and not _FUNDING.fullmatch(row["context"].strip()):
+                    title, number, heading_row = row["context"], account, row_index
+                    heading_origin = {"row": row_index, "account_column": 1, "title_field": "context"}
+                elif combined and any(money):
+                    title, funding_literal = combined.groups()
+                    number, heading_row = account, row_index
+                    heading_origin = {
+                        "row": row_index,
+                        "account_column": 1,
+                        "title_column": 0,
+                        "title_span": list(combined.span(1)),
+                    }
+                    funding_origin["span"] = list(combined.span(2))
+                    funding = True
+                else:
+                    raise ValueError("Structured Senate combined heading/funding row is ambiguous")
+            elif not is_total and not funding:
+                raise ValueError("Structured Senate row is neither an account nor a funding occurrence")
+            if title is None and number is not None and funding and row["context"] and heading_row == row_index - 1:
+                if _FUNDING.fullmatch(row["context"].strip()):
+                    raise ValueError("Structured Senate account title is a funding label")
+                title = row["context"]
+                if not isinstance(heading_origin, dict):
+                    raise ValueError("Structured Senate pending account lacks its observed heading position")
+                heading_origin = {**heading_origin, "title_row": row_index, "title_field": "context"}
+            if not is_total and title is None:
+                raise ValueError("Structured Senate funding row lacks an unambiguous account heading")
+            if row["context"] not in {"", "TOTALS" if is_total else title}:
+                raise ValueError("Structured Senate row context conflicts with its observed account")
+            values = {}
+            for role, raw in zip(money_roles, money, strict=True):
+                if raw == "":
+                    values[role] = None
+                elif _STRUCTURED_MONEY.fullmatch(raw.strip()) is None or parse_amount(raw) is None:
+                    raise ValueError("Structured Senate money cell has an invalid literal")
+                else:
+                    values[role] = str(parse_amount(raw))
+            records.append(
+                {
+                    "table": table_index,
+                    "row": row_index,
+                    "grid_kind": "appropriation_summary",
+                    "row_kind": "report_total" if is_total else "appropriation_funding_period",
+                    "appropriation_title": label if is_total else title,
+                    "appropriation_number": None if is_total else number,
+                    "funding_year_literal": None if is_total else funding_literal,
+                    "label": label if is_total else None,
+                    "period_start": start,
+                    "period_end": end,
+                    "values": values,
+                    "raw_fields": dict(zip(money_roles, money, strict=True)),
+                    "source_origin": {
+                        "method": "qualified_structured_observation",
+                        "table": table_index,
+                        "row": row_index,
+                        "account_heading_row": None if is_total else heading_row,
+                        "account_heading_origin": None if is_total else heading_origin,
+                        "funding_origin": None if is_total else funding_origin,
+                        "context_literal": row["context"],
+                        "box": None,
+                        "cells": {
+                            role: {"table": table_index, "row": row_index, "column": index}
+                            for index, role in enumerate(roles)
+                            if role in money_roles
+                        },
+                    },
+                    "issues": [],
+                }
+            )
+    return grids, records
+
+
+def _structured_counts(records):
+    amounts = sum(value is not None for row in records for value in row["values"].values())
+    return {"records": len(records), "amounts": amounts, "blanks": sum(len(row["values"]) for row in records) - amounts}
+
+
+def _corrected_structured_rows(outcome, qualification):
+    rules = qualification.get("corrections", [])
+    if not isinstance(rules, list):
+        raise TypeError("Structured observation corrections must be an explicit list")
+    if (qualification["status"] == "accepted_with_reviewed_corrections") != bool(rules):
+        raise ValueError("Structured correction status differs from its reviewed correction declarations")
+    for rule in rules:
+        if not isinstance(rule, dict) or not isinstance(rule.get("edits"), list):
+            raise TypeError("Structured observation correction requires explicit field edits")
+        for edit in rule.get("edits", []):
+            path = edit.get("path") if isinstance(edit, dict) else None
+            if not isinstance(path, list):
+                raise TypeError("Structured observation correction requires an explicit field path")
+            column = len(path) == 4 and path[0] == "tables" and path[2] == "columns" and path[3] in {3, 4, 5}
+            title = len(path) == 6 and path[0] == "tables" and path[2] == "rows" and path[4:] == ["cells", 0]
+            context = len(path) == 5 and path[0] == "tables" and path[2] == "rows" and path[4] == "context"
+            if not (column or title or context or path == ["other_text"]):
+                raise ValueError("Senate structured corrections cannot alter monetary cells or unreviewed fields")
+    binding = {key: qualification[key] for key in ("source_sha256", "source_byte_size", "page")}
+    binding.update(result_sha256=qualification["result"]["sha256"], image_sha256=qualification["image"]["sha256"])
+    normalized, audit = apply_reviewed_observation_fields(outcome, binding=binding, corrections=rules)
+    grids, records = _structured_summary_rows(normalized, qualification["page"])
+    for grid in grids:
+        grid["observation"]["raw"] = outcome["tables"][grid["table"]]
+        grid["observation_basis"] = "normalized_observation" if audit else "structured_observation"
+        edits = [
+            edit for rule in audit for edit in rule["edits"] if edit["path"][:3] == ["tables", grid["table"], "columns"]
+        ]
+        if edits:
+            grid["column_groups"][0]["origin"] = "source-qualified manual group association"
+            grid["column_groups"][0]["correction_edits"] = edits
+    for row in records:
+        raw_context = outcome["tables"][row["table"]]["rows"][row["row"]]["context"]
+        if raw_context != row["source_origin"]["context_literal"]:
+            row["source_origin"]["normalized_context_literal"] = row["source_origin"]["context_literal"]
+            row["source_origin"]["context_literal"] = raw_context
+        title_origin = row["source_origin"]["account_heading_origin"] or {}
+        title_row = title_origin.get("title_row", title_origin.get("row"))
+        relevant = []
+        for rule in audit:
+            if any(
+                edit["path"][:3] == ["tables", row["table"], "columns"]
+                or (edit["path"][:3] == ["tables", row["table"], "rows"] and edit["path"][3] in {row["row"], title_row})
+                for edit in rule["edits"]
+            ):
+                relevant.append(rule["id"])
+        if relevant:
+            row["source_origin"]["manual_correction_ids"] = relevant
+    return normalized, audit, grids, records
+
+
+def read_senate_summary_observation(result_bytes, image, *, qualification):
+    """Interpret a retained, independently qualified structured page offline.
+
+    Qualification declares exact input membership and reviewed scope. It is
+    separate from transport/schema checks and does not make model geometry.
+    The caller verifies the retained original and all declared review files.
+    """
+    if (
+        qualification.get("schema") != "source-qualified-structured-summary/1"
+        or qualification.get("status") not in _QUALIFIED_STATUSES
+    ):
+        raise ValueError("Structured Senate input has no accepted source observation qualification")
+    if (
+        not qualification.get("review_evidence")
+        or qualification["page"] < 1
+        or qualification["physical_pages"] < qualification["page"]
+    ):
+        raise ValueError("Structured Senate qualification lacks source review or page scope")
+    for body, key in ((result_bytes, "result"), (image.data, "image")):
+        identity = qualification[key]
+        if identity["sha256"].removeprefix("sha256:") != hashlib.sha256(body).hexdigest() or identity["bytes"] != len(
+            body
+        ):
+            raise ValueError("Structured Senate input differs from its qualified bytes")
+    result = json.loads(result_bytes)
+    metadata = result["metadata"]
+    if metadata["source_sha256"].removeprefix("sha256:") != hashlib.sha256(image.data).hexdigest():
+        raise ValueError("Structured Senate result names a different model input")
+    geometry = metadata["geometry"]
+    if (
+        geometry["source_sha256"].removeprefix("sha256:") != qualification["source_sha256"].removeprefix("sha256:")
+        or geometry["original_pdf_page"] != qualification["page"]
+    ):
+        raise ValueError("Structured Senate result names a different original page")
+    outcome, config = retained_structured_observation(result, image)
+    normalized, audit, grids, records = _corrected_structured_rows(outcome, qualification)
+    counts = _structured_counts(records)
+    if counts != qualification["counts"]:
+        raise ValueError("Structured Senate output differs from independently qualified coverage")
+    return {
+        "rule": STRUCTURED_RULE,
+        "reading_method": "qualified_structured_observation",
+        "source_sha256": qualification["source_sha256"],
+        "source_byte_size": qualification["source_byte_size"],
+        "page": qualification["page"],
+        "source_page": qualification["page"],
+        "physical_pages": qualification["physical_pages"],
+        "printed_page": outcome["page_label"],
+        "context": {},
+        "context_basis": None,
+        "context_origin": None,
+        "grids": grids,
+        "records": records,
+        "issues": [],
+        "unrecognized_tables": [],
+        "status": "summary_read_with_reviewed_observation_corrections"
+        if audit
+        else "summary_read_from_qualified_observation",
+        "structured_observation": outcome,
+        "normalized_observation": normalized,
+        "observation_corrections": audit,
+        "structured_provenance": {
+            "qualification": qualification,
+            "configuration": config,
+            "input_metadata": metadata,
+            "response_model_version": result["observations"][0]["raw"]["calls"][0]["response"].get("modelVersion"),
+            "outcome_sha256": evidence_sha256(json.dumps(outcome, sort_keys=True, separators=(",", ":")).encode()),
+            "geometry": None,
+        },
+    }
+
+
+def validate_senate_structured_summary(page):
+    """Recheck row/cell occurrence membership without accepting new model output."""
+    if page.get("rule") != STRUCTURED_RULE or page.get("reading_method") != "qualified_structured_observation":
+        raise ValueError("Unsupported structured Senate page rule")
+    outcome = page["structured_observation"]
+    provenance = page["structured_provenance"]
+    actual = evidence_sha256(json.dumps(outcome, sort_keys=True, separators=(",", ":")).encode())
+    if provenance["outcome_sha256"] != actual or provenance["geometry"] is not None:
+        raise ValueError("Structured Senate observation identity or geometry changed")
+    qualification = provenance["qualification"]
+    if qualification["status"] not in _QUALIFIED_STATUSES or any(
+        page[key] != qualification[key] for key in ("source_sha256", "source_byte_size", "page", "physical_pages")
+    ):
+        raise ValueError("Structured Senate page differs from its source qualification")
+    normalized, audit, grids, records = _corrected_structured_rows(outcome, qualification)
+    if set(page) != {
+        "rule",
+        "reading_method",
+        "source_sha256",
+        "source_byte_size",
+        "page",
+        "source_page",
+        "physical_pages",
+        "printed_page",
+        "context",
+        "context_basis",
+        "context_origin",
+        "grids",
+        "records",
+        "issues",
+        "unrecognized_tables",
+        "status",
+        "structured_observation",
+        "normalized_observation",
+        "observation_corrections",
+        "structured_provenance",
+    } or any(
+        page.get(key) != value
+        for key, value in {
+            "source_page": qualification["page"],
+            "context": {},
+            "context_basis": None,
+            "context_origin": None,
+            "issues": [],
+            "unrecognized_tables": [],
+            "status": "summary_read_with_reviewed_observation_corrections"
+            if audit
+            else "summary_read_from_qualified_observation",
+        }.items()
+    ):
+        raise ValueError("Structured Senate page metadata or geometry differs from its qualified scope")
+    if page["normalized_observation"] != normalized or page["observation_corrections"] != audit:
+        raise ValueError("Structured Senate normalized observation differs from its exact reviewed corrections")
+    counts = _structured_counts(records)
+    if counts != qualification["counts"] or page["printed_page"] != outcome["page_label"]:
+        raise ValueError("Structured Senate page changes qualified coverage or its printed page label")
+    # JSON roundtrip aligns tuple/list serialization at the retained page boundary.
+    if json.loads(json.dumps(page["grids"])) != json.loads(json.dumps(grids)) or page["records"] != records:
+        raise ValueError("Structured Senate financial rows differ from their literal observation cells")
 
 
 def _inside(words, box, width, height):
@@ -420,4 +806,6 @@ def iter_senate_summary_pages(body: bytes, *, pages=None, source_page_numbers=No
             yield result
     finally:
         readings.close()
-        tables.close()
+        close_tables = getattr(tables, "close", None)
+        if callable(close_tables):
+            close_tables()
