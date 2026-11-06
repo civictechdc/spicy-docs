@@ -328,14 +328,28 @@ def test_every_key_is_scrubbed_through_a_nested_record_and_before_a_reason_is_cu
 def test_revision_completion_reuses_unchanged_and_fetches_later_revision(tmp_path):
     path, output = tmp_path / "selected.parquet", tmp_path / "out.jsonl"
     asked, captures = [], []
-    current = {"id": "R1", "updateDate": "2026-10-01T00:00:00Z", "currentVersion": 2,
-               "summary": None, "authors": [], "relatedMaterials": [{"URL": "u"}], "unfamiliar": {"x": 1}}
+    current = {
+        "id": "R1",
+        "updateDate": "2026-10-01T00:00:00Z",
+        "currentVersion": 2,
+        "summary": None,
+        "authors": [],
+        "relatedMaterials": [{"URL": "u"}],
+        "unfamiliar": {"x": 1},
+    }
+
     def handler(request):
         asked.append(request)
         return httpx.Response(200, json={"CRSReport": current})
+
     def selected():
-        pq.write_table(pa.Table.from_pylist([{"report_id": "R1", "update_date": current["updateDate"],
-                                             "version": str(current["currentVersion"])}]), path)
+        pq.write_table(
+            pa.Table.from_pylist(
+                [{"report_id": "R1", "update_date": current["updateDate"], "version": str(current["currentVersion"])}]
+            ),
+            path,
+        )
+
     selected()
     for _ in range(2):
         run(path, output, api_key="secret", delay_seconds=0, transport=_transport(handler), capture=captures.append)
@@ -353,15 +367,18 @@ def test_revision_completion_reuses_unchanged_and_fetches_later_revision(tmp_pat
 
 def test_revision_race_keeps_exact_answer_and_retries(tmp_path):
     from spicy_docs.sources.congress.crs_summaries import CrsRevisionMismatchError, fetch_one
+
     captures = []
     body = b'{"CRSReport":{"id":"R1","updateDate":"2026-10-02T00:00:00Z","currentVersion":3}}'
     with (
-        httpx.Client(transport=_transport(lambda r: httpx.Response(200, content=body,
-                                         headers={"content-type": "application/json"}))) as client,
+        httpx.Client(
+            transport=_transport(
+                lambda r: httpx.Response(200, content=body, headers={"content-type": "application/json"})
+            )
+        ) as client,
         pytest.raises(CrsRevisionMismatchError),
     ):
-        fetch_one(client, "R1", "secret", update_date="2026-10-01T00:00:00Z", version=2,
-                  capture=captures.append)
+        fetch_one(client, "R1", "secret", update_date="2026-10-01T00:00:00Z", version=2, capture=captures.append)
     assert captures[0].body == body
 
 
@@ -369,21 +386,39 @@ def test_revision_race_keeps_exact_answer_and_retries(tmp_path):
 def test_cli_retains_exact_original_and_refuses_credential_echo_before_storage(tmp_path, monkeypatch, echo):
     from spicy_docs.sources.congress import crs_summaries as module
     from spicy_docs.transport.captured import CapturedBodyResponse
+
     secret = "secret-main-key"
     env = tmp_path / ".env"
     env.write_text(f"API_GOV={secret}\n")
     body = b'{  "CRSReport" : {"id":"R1", "unfamiliar":true} }\n'
     if echo:
-        body = body.replace(b'true', json.dumps(secret).encode())
+        body = body.replace(b"true", json.dumps(secret).encode())
     raw = tmp_path / "raw"
+
     def fake_run(*args, **kwargs):
-        kwargs["capture"](CapturedBodyResponse(requested_url="https://api.congress.gov/v3/crsreport/R1?format=json",
-                           resolved_url="https://api.congress.gov/v3/crsreport/R1?format=json", status_code=200,
-                           content_type="application/json", observed_at="2026-11-06T00:00:00Z", body=body))
+        kwargs["capture"](
+            CapturedBodyResponse(
+                requested_url="https://api.congress.gov/v3/crsreport/R1?format=json",
+                resolved_url="https://api.congress.gov/v3/crsreport/R1?format=json",
+                status_code=200,
+                content_type="application/json",
+                observed_at="2026-11-06T00:00:00Z",
+                body=body,
+            )
+        )
         return 0
+
     monkeypatch.setattr(module, "run", fake_run)
-    args = ["--report-parquet", str(tmp_path / "input.parquet"), "--output", str(tmp_path / "out.jsonl"),
-            "--env-file", str(env), "--raw-root", str(raw)]
+    args = [
+        "--report-parquet",
+        str(tmp_path / "input.parquet"),
+        "--output",
+        str(tmp_path / "out.jsonl"),
+        "--env-file",
+        str(env),
+        "--raw-root",
+        str(raw),
+    ]
     if echo:
         with pytest.raises(CredentialRefusedError, match="credential-bearing"):
             module.main(args)
@@ -391,48 +426,61 @@ def test_cli_retains_exact_original_and_refuses_credential_echo_before_storage(t
     else:
         assert module.main(args) == 0
         import hashlib
+
         digest = hashlib.sha256(body).hexdigest()
         assert (raw / "objects/sha256" / digest[:2] / digest).read_bytes() == body
 
 
 def test_streamed_detail_stops_at_byte_bound_before_parsing_or_claiming_complete_capture(monkeypatch):
     from spicy_docs.sources.congress import crs_summaries as module
+
     monkeypatch.setattr(module, "MAX_DETAIL_BYTES", 8)
     chunks_read = []
+
     class Stream(httpx.SyncByteStream):
         def __iter__(self):
-            for chunk in (b'12345', b'67890', b'not read'):
+            for chunk in (b"12345", b"67890", b"not read"):
                 chunks_read.append(chunk)
                 yield chunk
+
     captures = []
     with (
-        httpx.Client(transport=_transport(lambda r: httpx.Response(200, stream=Stream(),
-                                                  headers={"content-type": "application/json"}))) as client,
+        httpx.Client(
+            transport=_transport(
+                lambda r: httpx.Response(200, stream=Stream(), headers={"content-type": "application/json"})
+            )
+        ) as client,
         pytest.raises(ValueError, match="byte bound"),
     ):
         module.fetch_one(client, "R1", "secret", capture=captures.append)
-    assert chunks_read == [b'12345', b'67890'] and captures == []
+    assert chunks_read == [b"12345", b"67890"] and captures == []
 
 
 def test_capture_failure_stops_before_recording_success_or_asking_another_report(tmp_path):
     from spicy_docs.sources.congress.crs_summaries import CrsCaptureError
+
     parquet = _parquet(tmp_path, ["R1", "R2"])
     output = tmp_path / "out.jsonl"
     asked = []
+
     def handler(request):
         asked.append(request)
         return httpx.Response(200, json=_report("R1"))
+
     def failed_retention(response):
         raise OSError("Raw archive unavailable")
+
     with pytest.raises(CrsCaptureError, match="Cannot retain CRS detail original"):
-        run(parquet, output, api_key="secret", delay_seconds=0,
-            transport=_transport(handler), capture=failed_retention)
+        run(parquet, output, api_key="secret", delay_seconds=0, transport=_transport(handler), capture=failed_retention)
     assert len(asked) == 1 and _rows(output) == []
 
 
-@pytest.mark.parametrize("version, fields", [(None, {}), (None, {"currentVersion": None}), ("", {"currentVersion": ""})])
+@pytest.mark.parametrize(
+    "version, fields", [(None, {}), (None, {"currentVersion": None}), ("", {"currentVersion": ""})]
+)
 def test_unknown_versions_cannot_establish_matching_revision(version, fields):
     from spicy_docs.sources.congress.crs_summaries import CrsRevisionMismatchError, match_revision
+
     report = {"id": "R1", "updateDate": "2026-10-01T00:00:00Z", **fields}
     with pytest.raises(CrsRevisionMismatchError, match="stated publication version"):
         match_revision(report, report["updateDate"], version)

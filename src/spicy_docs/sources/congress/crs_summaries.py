@@ -58,8 +58,7 @@ class CrsCaptureError(RuntimeError):
 
 def report_version(report: dict[str, Any]) -> Any:
     """Item JSON uses currentVersion; list JSON uses version. Keep both literal fields."""
-    if ("version" in report and "currentVersion" in report
-            and str(report["version"]) != str(report["currentVersion"])):
+    if "version" in report and "currentVersion" in report and str(report["version"]) != str(report["currentVersion"]):
         raise CrsRevisionMismatchError("CRS detail states conflicting version and currentVersion")
     return report.get("currentVersion", report.get("version"))
 
@@ -100,14 +99,20 @@ def report_ids(parquet: Path) -> list[str]:
 
 
 def fetch_one(
-    client: httpx.Client, report_id: str, api_key: str, *, update_date: str | None = None,
-    version: Any = None, capture: Callable[[CapturedBodyResponse], None] | None = None,
+    client: httpx.Client,
+    report_id: str,
+    api_key: str,
+    *,
+    update_date: str | None = None,
+    version: Any = None,
+    capture: Callable[[CapturedBodyResponse], None] | None = None,
 ) -> dict[str, Any]:
     """Return the CRSReport object, or raise. Success is asserted positively."""
 
     def _attempt() -> dict[str, Any]:
-        with client.stream("GET", API.format(report_id=report_id),
-                           params={"api_key": api_key, "format": "json"}) as response:
+        with client.stream(
+            "GET", API.format(report_id=report_id), params={"api_key": api_key, "format": "json"}
+        ) as response:
             if response.status_code in ACCESS_REFUSED_STATUSES:
                 raise CredentialRefusedError(refusal_message("congress.gov", response.status_code, report_id))
             if response.headers.get("content-encoding", "identity").lower() != "identity":
@@ -121,11 +126,16 @@ def fetch_one(
             if capture is not None:
                 # Retention precedes parsing and native identity checks. Never retain a key in a locator.
                 locator = API.format(report_id=report_id) + "?format=json"
-                capture(CapturedBodyResponse(
-                    requested_url=locator, resolved_url=str(response.url.copy_remove_param("api_key")),
-                    status_code=response.status_code, content_type=response.headers.get("content-type"),
-                    observed_at=datetime.now(UTC).isoformat(), body=original,
-                ))
+                capture(
+                    CapturedBodyResponse(
+                        requested_url=locator,
+                        resolved_url=str(response.url.copy_remove_param("api_key")),
+                        status_code=response.status_code,
+                        content_type=response.headers.get("content-type"),
+                        observed_at=datetime.now(UTC).isoformat(),
+                        body=original,
+                    )
+                )
             if response.status_code == 429 or response.status_code >= 500:
                 raise _RetryableStatus("retryable congress.gov response", request=response.request, response=response)
             response.raise_for_status()
@@ -149,18 +159,23 @@ def run(
     import pyarrow.parquet as pq
 
     held_columns = pq.read_schema(parquet).names
-    selected = pq.read_table(parquet, columns=[name for name in ("report_id", "update_date", "version")
-                                              if name in held_columns]).to_pylist()
+    selected = pq.read_table(
+        parquet, columns=[name for name in ("report_id", "update_date", "version") if name in held_columns]
+    ).to_pylist()
     revision_aware = "update_date" in held_columns
     # Historical rows are not current requests. Pick the latest selected revision per id.
     latest = {}
     for row in selected:
-        if row.get("report_id") and (row["report_id"] not in latest
-                or str(row.get("update_date")) > str(latest[row["report_id"]].get("update_date"))):
+        if row.get("report_id") and (
+            row["report_id"] not in latest
+            or str(row.get("update_date")) > str(latest[row["report_id"]].get("update_date"))
+        ):
             latest[row["report_id"]] = row
     ids = list(latest)
+
     def key(row):
         return (row["reportId"], str(row.get("selectedUpdateDate")), str(row.get("selectedVersion")))
+
     done = {}
     if output.exists():
         for line in output.read_text().splitlines():
@@ -168,8 +183,10 @@ def run(
                 row = json.loads(line)
                 done[key(row) if revision_aware else row["reportId"]] = row.get("status", "")
     # A recorded failure is retried; only a recorded success is skipped.
-    keys = {rid: (rid, str(latest[rid].get("update_date")), str(latest[rid].get("version")))
-            if revision_aware else rid for rid in ids}
+    keys = {
+        rid: (rid, str(latest[rid].get("update_date")), str(latest[rid].get("version"))) if revision_aware else rid
+        for rid in ids
+    }
     todo = [r for r in ids if not revision_aware or done.get(keys[r]) != "ok"]
     retrying = sum(1 for r in todo if keys[r] in done)
     already_ok = len(ids) - len(todo)
@@ -199,6 +216,7 @@ def run(
                 time.sleep(wait)
             last = time.monotonic()
             responses = []
+
             def retain_response(response, responses=responses):
                 if capture is not None:
                     try:
@@ -207,12 +225,24 @@ def run(
                         raise
                     except Exception as error:
                         raise CrsCaptureError("Cannot retain CRS detail original") from error
-                responses.append({"sha256": response.sha256, "bytes": response.byte_size,
-                                  "url": response.requested_url, "status": response.status_code})
+                responses.append(
+                    {
+                        "sha256": response.sha256,
+                        "bytes": response.byte_size,
+                        "url": response.requested_url,
+                        "status": response.status_code,
+                    }
+                )
+
             try:
-                report = fetch_one(client, report_id, api_key,
-                                   update_date=str(latest[report_id]["update_date"]) if revision_aware else None,
-                                   version=latest[report_id].get("version"), capture=retain_response)
+                report = fetch_one(
+                    client,
+                    report_id,
+                    api_key,
+                    update_date=str(latest[report_id]["update_date"]) if revision_aware else None,
+                    version=latest[report_id].get("version"),
+                    capture=retain_response,
+                )
             except (CredentialRefusedError, CrsCaptureError):
                 raise
             except Exception as error:  # noqa: BLE001 - recorded, then retried on resume
@@ -239,9 +269,16 @@ def run(
                     "topics": report.get("topics"),
                     "authors": report.get("authors"),
                     "relatedMaterials": report.get("relatedMaterials"),
-                    "fieldStates": {field: "missing" if field not in report else "null" if report[field] is None
-                                    else "empty" if report[field] in ("", []) else "value"
-                                    for field in ("summary", "authors", "topics", "formats", "relatedMaterials")},
+                    "fieldStates": {
+                        field: "missing"
+                        if field not in report
+                        else "null"
+                        if report[field] is None
+                        else "empty"
+                        if report[field] in ("", [])
+                        else "value"
+                        for field in ("summary", "authors", "topics", "formats", "relatedMaterials")
+                    },
                     "sourceParquet": str(parquet),
                 }
                 if "version" in report:
@@ -253,8 +290,10 @@ def run(
                 ok += 1
             row["sourceResponses"] = responses
             if revision_aware:
-                row.update(selectedUpdateDate=str(latest[report_id]["update_date"]),
-                           selectedVersion=latest[report_id].get("version"))
+                row.update(
+                    selectedUpdateDate=str(latest[report_id]["update_date"]),
+                    selectedVersion=latest[report_id].get("version"),
+                )
             sink.write(json.dumps(row, sort_keys=True) + "\n")
             sink.flush()
             if index % 100 == 0 or index == len(todo):
@@ -277,15 +316,22 @@ def main(argv: list[str] | None = None) -> int:
 
     store = CentralRawArchiveStore(args.raw_root)
     api_key = read_api_key(args.env_file, args.env_var)
+
     def retain(captured):
         if api_key.encode() in captured.body:
             raise CredentialRefusedError("CRS detail response contains credential-bearing bytes")
         digest = captured.sha256
         store.put_blob(digest, len(captured.body), (captured.body,))
-        store.record_receipt(files=[{"sha256": digest, "bytes": len(captured.body),
-                                    "source_url": captured.requested_url}],
-                             receipt={"family": "crs-reports", "stage": "crs-detail",
-                                      "observed_at": captured.observed_at, "status_code": captured.status_code})
+        store.record_receipt(
+            files=[{"sha256": digest, "bytes": len(captured.body), "source_url": captured.requested_url}],
+            receipt={
+                "family": "crs-reports",
+                "stage": "crs-detail",
+                "observed_at": captured.observed_at,
+                "status_code": captured.status_code,
+            },
+        )
+
     return run(
         args.report_parquet,
         args.output,

@@ -608,8 +608,7 @@ def test_publisher_summary_revisions_keep_their_dates_and_text() -> None:
         (revision.update_date, revision.text),
     ]
     assert not [refusal for refusal in tables.refusals if refusal.table == "bill_publisher_summaries"]
-    assert all(row["source_schema_version"] == capture.status.schema_version
-               for row in tables.bill_publisher_summaries)
+    assert all(row["source_schema_version"] == capture.status.schema_version for row in tables.bill_publisher_summaries)
     assert all(row["last_summary_update_date"] is None for row in tables.bill_publisher_summaries)
 
 
