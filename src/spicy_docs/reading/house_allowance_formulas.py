@@ -16,8 +16,9 @@ from spicy_docs.reading.house_allowance_summaries import _TITLE, _section
 from spicy_docs.reading.summary_tables import native_summary_pages, summary_blocks, summary_number
 
 RULE = "house-native-allowance-formulas/1"
-SOURCE_RESOURCES = ("house_allowance_formulas_corrections.json",)
+SOURCE_RESOURCES = ("house_allowance_formulas_corrections.json", "house_allowance_formulas_annotations.json")
 _CORRECTIONS = json.loads(files("spicy_docs.reading").joinpath(SOURCE_RESOURCES[0]).read_text())
+_ANNOTATIONS = json.loads(files("spicy_docs.reading").joinpath(SOURCE_RESOURCES[1]).read_text())
 NUMBER = r"(?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d+)?"
 MONEY = rf"\$\s*{NUMBER}"
 PERCENT = rf"(?:{NUMBER}\s*(?:%|percent)|ten percent)"
@@ -503,6 +504,32 @@ def validate_formula_record(page, row):
             raise ValueError("Formula reference year literal differs from its source")
         if not corrections and row["reference_year"] != int(row["reference_year_literal"]):
             raise ValueError("Formula reference year differs without a source correction")
+    annotations = [
+        note
+        for note in _ANNOTATIONS
+        if (note["source_sha256"], note["source_page"], note["record_origin"])
+        == (page["source_sha256"], page["source_page"], row["origin"])
+    ]
+    if row.get("source_dispositions", []) != annotations:
+        raise ValueError("Formula source disposition differs from its reviewed declaration")
+    for note in annotations:
+        if (
+            page["source_size_bytes"] != note["source_size_bytes"]
+            or page["page"] != page["source_page"]
+            or hashlib.sha256(view.text.encode()).hexdigest() != note["formula_text_sha256"]
+            or row["values"].get("rate") != note["value_unchanged"]
+            or row["raw_fields"].get("rate") != note["raw_rate"]
+            or note["issue"] not in row["issues"]
+        ):
+            raise ValueError("Formula source disposition changed its value or lost its issue")
+    if page.get("target_year_origin"):
+        witness = page["target_year_origin"]
+        if (
+            row.get("target_year_origin") != witness
+            or row["target_year"] != witness["target_year"]
+            or row.get("target_year_basis") != "adjacent_annual_title_and_dated_adjustment"
+        ):
+            raise ValueError("Formula target year lost its adjacent source witness")
 
 
 def _apply_corrections(page, view):
@@ -532,11 +559,35 @@ def _apply_corrections(page, view):
             row["issues"].remove("printed_mail_sum_requires_source_review")
 
 
+def _apply_annotations(page, view):
+    for note in _ANNOTATIONS:
+        if (page["source_sha256"], page["source_page"]) != (note["source_sha256"], note["source_page"]):
+            continue
+        if (
+            page["source_size_bytes"] != note["source_size_bytes"]
+            or page["page"] != page["source_page"]
+            or hashlib.sha256(view.text.encode()).hexdigest() != note["formula_text_sha256"]
+        ):
+            raise ValueError("Formula source disposition differs from its reviewed original")
+        matches = [
+            row
+            for row in page["records"]
+            if row["parameter"] == note["parameter"] and row["origin"] == note["record_origin"]
+        ]
+        if len(matches) != 1:
+            raise ValueError("Formula source disposition target is missing or repeated")
+        row = matches[0]
+        row["source_dispositions"] = [deepcopy(note)]
+        row["issues"].append(note["issue"])
+
+
 def validate_formula_page(page):
     """Check complete native membership and occurrence identity for the shared host."""
-    if page["status"] == "no_recognized_allowance_formula":
+    if page["status"] in {"no_recognized_allowance_formula", "allowance_formula_context_read"}:
         if page["records"]:
             raise ValueError("Unrecognized formula page has records")
+        if page["status"] == "allowance_formula_context_read":
+            _validate_adjacent_title(page["context_title_origin"], page)
         return
     indices = [
         index
@@ -548,6 +599,20 @@ def validate_formula_page(page):
     view = _Text(page["native_blocks"], page["formula_block_indices"])
     if view.text != page["formula_text"]:
         raise ValueError("Formula view differs from retained native blocks")
+    if page.get("target_year_origin"):
+        witness = page["target_year_origin"]
+        _validate_adjacent_title(witness)
+        if witness["source_sha256"] != page["source_sha256"] or witness["source_page"] != page["source_page"] + 1:
+            raise ValueError("Formula target year witness is not from the adjacent original page")
+        dates = [
+            row
+            for row in page["records"]
+            if row["parameter"] == "sequestration_reduction"
+            and row["origin"] == witness["formula_adjustment_origin"]
+            and row.get("effective_date", "").startswith(str(witness["target_year"]) + "-")
+        ]
+        if len(dates) != 1:
+            raise ValueError("Formula adjacent title lacks its agreeing dated adjustment")
     positions, values = [], []
     for index, row in enumerate(page["records"]):
         if row["occurrence"] != index:
@@ -576,7 +641,7 @@ def _reading_order(blocks, indices, geometry):
     return [word["index"] for line in financial_lines(words) for word in line], ornaments
 
 
-def iter_house_allowance_formula_pages(body, *, pages=None, source_page_numbers=None):
+def _iter_formula_pages(body, *, pages=None, source_page_numbers=None):
     """Read selected formula scopes with original observations and explicit input gaps."""
     for observed, result in native_summary_pages(body, rule=RULE, pages=pages, source_page_numbers=source_page_numbers):
         result["source_size_bytes"] = observed.metadata["source_size_bytes"]
@@ -627,6 +692,7 @@ def iter_house_allowance_formula_pages(body, *, pages=None, source_page_numbers=
         }
         result["records"] = _formula_records(view, context)
         _apply_corrections(result, view)
+        _apply_annotations(result, view)
         result["issues"] = list(section["issues"])
         parameters = [row["parameter"] for row in result["records"] if row["row_kind"] == "formula_parameter"]
         for name in ("clerk_hire_base", "office_base", "office_area", "mail_multiplier", "mail_percentage"):
@@ -665,3 +731,85 @@ def iter_house_allowance_formula_pages(body, *, pages=None, source_page_numbers=
             )
         validate_formula_page(result)
         yield result
+
+
+def _validate_adjacent_title(witness, page=None):
+    match = _TITLE.fullmatch(" ".join(witness["title_literal"].split()))
+    if match is None or int(match[1]) != witness["target_year"] or len(witness["blocks"]) != 1:
+        raise ValueError("Formula adjacent-title witness has no unique printed year")
+    block = witness["blocks"][0]
+    if block["text"] != witness["title_literal"]:
+        raise ValueError("Formula adjacent-title literal differs from its native block")
+    if page is not None and (
+        witness["source_sha256"] != page["source_sha256"]
+        or witness["source_page"] != page["source_page"]
+        or witness["geometry"] != page["geometry"]
+        or page["native_blocks"][block["index"]] != block["observation"]
+        or block["observation"]["text"] != block["text"]
+    ):
+        raise ValueError("Formula adjacent title differs from retained native observations")
+
+
+def _attach_adjacent_context(previous, current):
+    if (
+        "formula_target_year_not_stated" not in previous["issues"]
+        or current["status"] != "no_recognized_allowance_formula"
+        or current["source_sha256"] != previous["source_sha256"]
+        or current["source_page"] != previous["source_page"] + 1
+    ):
+        return
+    titles = [
+        (index, block, _TITLE.fullmatch(" ".join(block["text"].split())))
+        for index, block in enumerate(current["native_blocks"])
+    ]
+    titles = [(index, block, match) for index, block, match in titles if match]
+    if len(titles) != 1:
+        return
+    index, block, match = titles[0]
+    year = int(match[1])
+    # The selected formula's dated adjustment independently agrees with the
+    # following annual title. A containing report year alone is insufficient.
+    dated = [
+        row
+        for row in previous["records"]
+        if row["parameter"] == "sequestration_reduction" and row.get("effective_date", "").startswith(str(year) + "-")
+    ]
+    if len(dated) != 1:
+        return
+    witness = {
+        "source_sha256": current["source_sha256"],
+        "source_page": current["source_page"],
+        "geometry": current["geometry"],
+        "title_literal": block["text"],
+        "target_year": year,
+        "blocks": [{"index": index, "text": block["text"], "observation": deepcopy(block)}],
+        "formula_adjustment_origin": dated[0]["origin"],
+    }
+    previous["target_year_origin"] = witness
+    previous["issues"].remove("formula_target_year_not_stated")
+    for row in previous["records"]:
+        row.update(
+            target_year=year,
+            target_year_basis="adjacent_annual_title_and_dated_adjustment",
+            target_year_origin=deepcopy(witness),
+        )
+    current.update(
+        status="allowance_formula_context_read",
+        context_title_origin=deepcopy(witness),
+        provides_formula_context_for_page=previous["source_page"],
+        unread=[{"reason": "annual_allowance_rows_belong_to_separate_profile", "scope": "complete_annual_table"}],
+    )
+    validate_formula_page(previous)
+    validate_formula_page(current)
+
+
+def iter_house_allowance_formula_pages(body, *, pages=None, source_page_numbers=None):
+    """Read formula facts and only explicitly selected adjacent native context."""
+    pending = None
+    for current in _iter_formula_pages(body, pages=pages, source_page_numbers=source_page_numbers):
+        if pending is not None:
+            _attach_adjacent_context(pending, current)
+            yield pending
+        pending = current
+    if pending is not None:
+        yield pending

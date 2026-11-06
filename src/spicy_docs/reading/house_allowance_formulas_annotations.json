@@ -1,0 +1,450 @@
+[
+  {
+    "id": "house-2009-07-01-pdf-full:p3337:terminal_mileage_rate_disposition",
+    "source_sha256": "sha256:0422eff2de0f94b42ab388dfbd68267d2572d70ce71361ac215ec593e52abdda",
+    "source_size_bytes": 9988756,
+    "source_page": 3337,
+    "formula_text_sha256": "e7e1dae39892c121af79705703f160f80b6a307d4a6d9f519d8dbce633212682",
+    "parameter": "mileage_rate",
+    "record_origin": {
+      "start": 1004,
+      "end": 1028,
+      "fragments": [
+        {
+          "block": 36,
+          "start": 0,
+          "end": 19
+        },
+        {
+          "block": 35,
+          "start": 0,
+          "end": 4
+        }
+      ]
+    },
+    "raw_rate": "1.32",
+    "value_unchanged": "1.32",
+    "issue": "historical_terminal_mileage_rate_meaning_unresolved",
+    "disposition": "Preserve the printed rate. Available report and external evidence does not resolve whether the later rate difference represents a policy change or an earlier source error.",
+    "source_review": {
+      "file": "manual-parameter-oracle-v2.json",
+      "sha256": "sha256:b9e6331dff77682383ec217d23b80c20718c4de5c979415fa042f79a39a5c396"
+    }
+  },
+  {
+    "id": "house-2009-10-01-pdf-full:p3110:terminal_mileage_rate_disposition",
+    "source_sha256": "sha256:750f8bed49ebd2366765457baf5526f73175c21abee48bbe654e0b256ff244b5",
+    "source_size_bytes": 9380528,
+    "source_page": 3110,
+    "formula_text_sha256": "e7e1dae39892c121af79705703f160f80b6a307d4a6d9f519d8dbce633212682",
+    "parameter": "mileage_rate",
+    "record_origin": {
+      "start": 1004,
+      "end": 1028,
+      "fragments": [
+        {
+          "block": 36,
+          "start": 0,
+          "end": 19
+        },
+        {
+          "block": 35,
+          "start": 0,
+          "end": 4
+        }
+      ]
+    },
+    "raw_rate": "1.32",
+    "value_unchanged": "1.32",
+    "issue": "historical_terminal_mileage_rate_meaning_unresolved",
+    "disposition": "Preserve the printed rate. Available report and external evidence does not resolve whether the later rate difference represents a policy change or an earlier source error.",
+    "source_review": {
+      "file": "manual-parameter-oracle-v2.json",
+      "sha256": "sha256:b9e6331dff77682383ec217d23b80c20718c4de5c979415fa042f79a39a5c396"
+    }
+  },
+  {
+    "id": "house-2010-01-01-pdf-full:p3630:terminal_mileage_rate_disposition",
+    "source_sha256": "sha256:04460d34f39bfee33a46b9deca023a57886867067df44dad3eeeed5c4e4fd1de",
+    "source_size_bytes": 10993195,
+    "source_page": 3630,
+    "formula_text_sha256": "a295861a48043d1ce9d8d014fd2df3244f1222b18c1f10aa02e60869c12bae53",
+    "parameter": "mileage_rate",
+    "record_origin": {
+      "start": 1155,
+      "end": 1179,
+      "fragments": [
+        {
+          "block": 36,
+          "start": 0,
+          "end": 19
+        },
+        {
+          "block": 35,
+          "start": 0,
+          "end": 4
+        }
+      ]
+    },
+    "raw_rate": "1.32",
+    "value_unchanged": "1.32",
+    "issue": "historical_terminal_mileage_rate_meaning_unresolved",
+    "disposition": "Preserve the printed rate. Available report and external evidence does not resolve whether the later rate difference represents a policy change or an earlier source error.",
+    "source_review": {
+      "file": "manual-parameter-oracle-v2.json",
+      "sha256": "sha256:b9e6331dff77682383ec217d23b80c20718c4de5c979415fa042f79a39a5c396"
+    }
+  },
+  {
+    "id": "house-2010-04-01-pdf-full:p3397:terminal_mileage_rate_disposition",
+    "source_sha256": "sha256:5b6c1a82e8101249f99103bd02bc680cb8714ddc49fabe76d2f5f2adaba6a7f9",
+    "source_size_bytes": 10932137,
+    "source_page": 3397,
+    "formula_text_sha256": "a295861a48043d1ce9d8d014fd2df3244f1222b18c1f10aa02e60869c12bae53",
+    "parameter": "mileage_rate",
+    "record_origin": {
+      "start": 1155,
+      "end": 1179,
+      "fragments": [
+        {
+          "block": 34,
+          "start": 0,
+          "end": 19
+        },
+        {
+          "block": 33,
+          "start": 0,
+          "end": 4
+        }
+      ]
+    },
+    "raw_rate": "1.32",
+    "value_unchanged": "1.32",
+    "issue": "historical_terminal_mileage_rate_meaning_unresolved",
+    "disposition": "Preserve the printed rate. Available report and external evidence does not resolve whether the later rate difference represents a policy change or an earlier source error.",
+    "source_review": {
+      "file": "manual-parameter-oracle-v2.json",
+      "sha256": "sha256:b9e6331dff77682383ec217d23b80c20718c4de5c979415fa042f79a39a5c396"
+    }
+  },
+  {
+    "id": "house-2010-07-01-pdf-full:p3328:terminal_mileage_rate_disposition",
+    "source_sha256": "sha256:c8edb49fe6828e17a6c95429ae47eb3ccc96ccb9797b3d38d1cd65fab92ebde7",
+    "source_size_bytes": 10016758,
+    "source_page": 3328,
+    "formula_text_sha256": "a295861a48043d1ce9d8d014fd2df3244f1222b18c1f10aa02e60869c12bae53",
+    "parameter": "mileage_rate",
+    "record_origin": {
+      "start": 1155,
+      "end": 1179,
+      "fragments": [
+        {
+          "block": 35,
+          "start": 0,
+          "end": 19
+        },
+        {
+          "block": 34,
+          "start": 0,
+          "end": 4
+        }
+      ]
+    },
+    "raw_rate": "1.32",
+    "value_unchanged": "1.32",
+    "issue": "historical_terminal_mileage_rate_meaning_unresolved",
+    "disposition": "Preserve the printed rate. Available report and external evidence does not resolve whether the later rate difference represents a policy change or an earlier source error.",
+    "source_review": {
+      "file": "manual-parameter-oracle-v2.json",
+      "sha256": "sha256:b9e6331dff77682383ec217d23b80c20718c4de5c979415fa042f79a39a5c396"
+    }
+  },
+  {
+    "id": "house-2010-10-01-pdf-full:p2659:terminal_mileage_rate_disposition",
+    "source_sha256": "sha256:035b8d26f7ecc7897eb1789c907e18f242fd700e55ccccea3c266c6bcf2ab336",
+    "source_size_bytes": 8174052,
+    "source_page": 2659,
+    "formula_text_sha256": "a295861a48043d1ce9d8d014fd2df3244f1222b18c1f10aa02e60869c12bae53",
+    "parameter": "mileage_rate",
+    "record_origin": {
+      "start": 1155,
+      "end": 1179,
+      "fragments": [
+        {
+          "block": 35,
+          "start": 0,
+          "end": 19
+        },
+        {
+          "block": 34,
+          "start": 0,
+          "end": 4
+        }
+      ]
+    },
+    "raw_rate": "1.32",
+    "value_unchanged": "1.32",
+    "issue": "historical_terminal_mileage_rate_meaning_unresolved",
+    "disposition": "Preserve the printed rate. Available report and external evidence does not resolve whether the later rate difference represents a policy change or an earlier source error.",
+    "source_review": {
+      "file": "manual-parameter-oracle-v2.json",
+      "sha256": "sha256:b9e6331dff77682383ec217d23b80c20718c4de5c979415fa042f79a39a5c396"
+    }
+  },
+  {
+    "id": "house-2011-01-01-pdf-full:p3221:terminal_mileage_rate_disposition",
+    "source_sha256": "sha256:7bdbdefca6862d961d0e7c3fc6aea9c888243de84c23e03db70d9be1e66322ca",
+    "source_size_bytes": 9915270,
+    "source_page": 3221,
+    "formula_text_sha256": "7af36a40f23579badce1cf405619f9da3341d9888d9071930478623cd309213f",
+    "parameter": "mileage_rate",
+    "record_origin": {
+      "start": 1345,
+      "end": 1369,
+      "fragments": [
+        {
+          "block": 41,
+          "start": 0,
+          "end": 19
+        },
+        {
+          "block": 42,
+          "start": 0,
+          "end": 4
+        }
+      ]
+    },
+    "raw_rate": "1.32",
+    "value_unchanged": "1.32",
+    "issue": "historical_terminal_mileage_rate_meaning_unresolved",
+    "disposition": "Preserve the printed rate. Available report and external evidence does not resolve whether the later rate difference represents a policy change or an earlier source error.",
+    "source_review": {
+      "file": "manual-parameter-oracle-v2.json",
+      "sha256": "sha256:b9e6331dff77682383ec217d23b80c20718c4de5c979415fa042f79a39a5c396"
+    }
+  },
+  {
+    "id": "house-2011-04-01-pdf-full:p2996:terminal_mileage_rate_disposition",
+    "source_sha256": "sha256:2602450cf4815c529bfc99c3d1c0509ab36a301070b546e5189bcd2dd6834232",
+    "source_size_bytes": 9290558,
+    "source_page": 2996,
+    "formula_text_sha256": "7af36a40f23579badce1cf405619f9da3341d9888d9071930478623cd309213f",
+    "parameter": "mileage_rate",
+    "record_origin": {
+      "start": 1345,
+      "end": 1369,
+      "fragments": [
+        {
+          "block": 41,
+          "start": 0,
+          "end": 19
+        },
+        {
+          "block": 42,
+          "start": 0,
+          "end": 4
+        }
+      ]
+    },
+    "raw_rate": "1.32",
+    "value_unchanged": "1.32",
+    "issue": "historical_terminal_mileage_rate_meaning_unresolved",
+    "disposition": "Preserve the printed rate. Available report and external evidence does not resolve whether the later rate difference represents a policy change or an earlier source error.",
+    "source_review": {
+      "file": "manual-parameter-oracle-v2.json",
+      "sha256": "sha256:b9e6331dff77682383ec217d23b80c20718c4de5c979415fa042f79a39a5c396"
+    }
+  },
+  {
+    "id": "house-2011-07-01-pdf-full:p2791:terminal_mileage_rate_disposition",
+    "source_sha256": "sha256:0374f6287760e39cf472c6749e358106ec0d2b1f53b124fce564946f3a3412af",
+    "source_size_bytes": 8650681,
+    "source_page": 2791,
+    "formula_text_sha256": "7af36a40f23579badce1cf405619f9da3341d9888d9071930478623cd309213f",
+    "parameter": "mileage_rate",
+    "record_origin": {
+      "start": 1345,
+      "end": 1369,
+      "fragments": [
+        {
+          "block": 41,
+          "start": 0,
+          "end": 19
+        },
+        {
+          "block": 42,
+          "start": 0,
+          "end": 4
+        }
+      ]
+    },
+    "raw_rate": "1.32",
+    "value_unchanged": "1.32",
+    "issue": "historical_terminal_mileage_rate_meaning_unresolved",
+    "disposition": "Preserve the printed rate. Available report and external evidence does not resolve whether the later rate difference represents a policy change or an earlier source error.",
+    "source_review": {
+      "file": "manual-parameter-oracle-v2.json",
+      "sha256": "sha256:b9e6331dff77682383ec217d23b80c20718c4de5c979415fa042f79a39a5c396"
+    }
+  },
+  {
+    "id": "house-2011-10-01-pdf-full:p2738:terminal_mileage_rate_disposition",
+    "source_sha256": "sha256:b7459845c608d2a498ef82daf0b2058fdd3f78a3550f41c95145c9582450ea87",
+    "source_size_bytes": 7986156,
+    "source_page": 2738,
+    "formula_text_sha256": "7af36a40f23579badce1cf405619f9da3341d9888d9071930478623cd309213f",
+    "parameter": "mileage_rate",
+    "record_origin": {
+      "start": 1345,
+      "end": 1369,
+      "fragments": [
+        {
+          "block": 39,
+          "start": 0,
+          "end": 19
+        },
+        {
+          "block": 40,
+          "start": 0,
+          "end": 4
+        }
+      ]
+    },
+    "raw_rate": "1.32",
+    "value_unchanged": "1.32",
+    "issue": "historical_terminal_mileage_rate_meaning_unresolved",
+    "disposition": "Preserve the printed rate. Available report and external evidence does not resolve whether the later rate difference represents a policy change or an earlier source error.",
+    "source_review": {
+      "file": "manual-parameter-oracle-v2.json",
+      "sha256": "sha256:b9e6331dff77682383ec217d23b80c20718c4de5c979415fa042f79a39a5c396"
+    }
+  },
+  {
+    "id": "house-2012-01-01-pdf-full:p3232:terminal_mileage_rate_disposition",
+    "source_sha256": "sha256:a409de1801fc1b20055088659fb694492e2714639811b44f5b4c647b6051586a",
+    "source_size_bytes": 9637944,
+    "source_page": 3232,
+    "formula_text_sha256": "715e5903f29233053fc908c67586fc3d26bff4bc7459de407c59f7c8a013ce4b",
+    "parameter": "mileage_rate",
+    "record_origin": {
+      "start": 1348,
+      "end": 1372,
+      "fragments": [
+        {
+          "block": 38,
+          "start": 0,
+          "end": 19
+        },
+        {
+          "block": 39,
+          "start": 0,
+          "end": 4
+        }
+      ]
+    },
+    "raw_rate": "1.32",
+    "value_unchanged": "1.32",
+    "issue": "historical_terminal_mileage_rate_meaning_unresolved",
+    "disposition": "Preserve the printed rate. Available report and external evidence does not resolve whether the later rate difference represents a policy change or an earlier source error.",
+    "source_review": {
+      "file": "manual-parameter-oracle-v2.json",
+      "sha256": "sha256:b9e6331dff77682383ec217d23b80c20718c4de5c979415fa042f79a39a5c396"
+    }
+  },
+  {
+    "id": "house-2012-04-01-pdf-full:p2775:terminal_mileage_rate_disposition",
+    "source_sha256": "sha256:0f8733b5b074f35e315fe833de63f2f6988218583ee86e30d49ffba807ee728a",
+    "source_size_bytes": 8535124,
+    "source_page": 2775,
+    "formula_text_sha256": "715e5903f29233053fc908c67586fc3d26bff4bc7459de407c59f7c8a013ce4b",
+    "parameter": "mileage_rate",
+    "record_origin": {
+      "start": 1348,
+      "end": 1372,
+      "fragments": [
+        {
+          "block": 38,
+          "start": 0,
+          "end": 19
+        },
+        {
+          "block": 39,
+          "start": 0,
+          "end": 4
+        }
+      ]
+    },
+    "raw_rate": "1.32",
+    "value_unchanged": "1.32",
+    "issue": "historical_terminal_mileage_rate_meaning_unresolved",
+    "disposition": "Preserve the printed rate. Available report and external evidence does not resolve whether the later rate difference represents a policy change or an earlier source error.",
+    "source_review": {
+      "file": "manual-parameter-oracle-v2.json",
+      "sha256": "sha256:b9e6331dff77682383ec217d23b80c20718c4de5c979415fa042f79a39a5c396"
+    }
+  },
+  {
+    "id": "house-2012-07-01-pdf-full:p2520:terminal_mileage_rate_disposition",
+    "source_sha256": "sha256:64d9a483b4be22d7af0cacbae0cd6b1f2ac6712ff7ff1dbf606398e8628d0ab7",
+    "source_size_bytes": 7847423,
+    "source_page": 2520,
+    "formula_text_sha256": "715e5903f29233053fc908c67586fc3d26bff4bc7459de407c59f7c8a013ce4b",
+    "parameter": "mileage_rate",
+    "record_origin": {
+      "start": 1348,
+      "end": 1372,
+      "fragments": [
+        {
+          "block": 38,
+          "start": 0,
+          "end": 19
+        },
+        {
+          "block": 39,
+          "start": 0,
+          "end": 4
+        }
+      ]
+    },
+    "raw_rate": "1.32",
+    "value_unchanged": "1.32",
+    "issue": "historical_terminal_mileage_rate_meaning_unresolved",
+    "disposition": "Preserve the printed rate. Available report and external evidence does not resolve whether the later rate difference represents a policy change or an earlier source error.",
+    "source_review": {
+      "file": "manual-parameter-oracle-v2.json",
+      "sha256": "sha256:b9e6331dff77682383ec217d23b80c20718c4de5c979415fa042f79a39a5c396"
+    }
+  },
+  {
+    "id": "house-2012-10-01-pdf-full:p2415:terminal_mileage_rate_disposition",
+    "source_sha256": "sha256:2925957f8de2c9f7c76b8b738c14b3f3b1e3028f7124f383648647d8242bfb1f",
+    "source_size_bytes": 7650035,
+    "source_page": 2415,
+    "formula_text_sha256": "bc2fda8ad0810557118df7aa95faf4e04e7ff40e471a8910db7498101c2eb971",
+    "parameter": "mileage_rate",
+    "record_origin": {
+      "start": 1348,
+      "end": 1372,
+      "fragments": [
+        {
+          "block": 38,
+          "start": 0,
+          "end": 19
+        },
+        {
+          "block": 39,
+          "start": 0,
+          "end": 4
+        }
+      ]
+    },
+    "raw_rate": "1.32",
+    "value_unchanged": "1.32",
+    "issue": "historical_terminal_mileage_rate_meaning_unresolved",
+    "disposition": "Preserve the printed rate. Available report and external evidence does not resolve whether the later rate difference represents a policy change or an earlier source error.",
+    "source_review": {
+      "file": "manual-parameter-oracle-v2.json",
+      "sha256": "sha256:b9e6331dff77682383ec217d23b80c20718c4de5c979415fa042f79a39a5c396"
+    }
+  }
+]

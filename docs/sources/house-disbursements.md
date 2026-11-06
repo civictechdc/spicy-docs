@@ -397,8 +397,10 @@ not a printed zero or blank annual amount.
 
 The reader preserves formula target years, funding or component basis years,
 adjustment basis years, and amended section periods separately. A formula page
-without a printed target year keeps that field null with an issue; an adjacent
-annual-table heading is not silently treated as an observed formula witness.
+without a printed target year keeps that field null with an issue. Selecting its
+adjacent annual-table page can supply a separately retained heading witness when
+the formula's dated adjustment agrees with that title year. The output records
+that contextual basis, original page and native block; a gap leaves the year null.
 Mixed pages leave annual member rows to the annual-table profile.
 
 The [reviewed formula declarations](../../src/spicy_docs/reading/house_allowance_formulas_corrections.json)
@@ -407,7 +409,10 @@ formula text and exact native span. They retain the printed mail-operation and
 component-year literals beside the normalized field and independent evidence.
 The historical mail correction follows the product wording in the retained
 2012 U.S. Code §59e(e)(2)(A), supported by other report quarters. Other printed
-sums and the older terminal mileage rate remain unchanged.
+sums and the older terminal mileage rate remain unchanged. Exact reviewed older
+rate occurrences retain an explicit unresolved disposition: available evidence
+does not determine whether the later rate difference reflects a policy change or
+an earlier source error.
 
 These are formula observations, not replacement annual allowance calculations.
 District distances, address counts, rental rates and other external inputs

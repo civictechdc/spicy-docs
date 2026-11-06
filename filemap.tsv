@@ -292,6 +292,7 @@ src/spicy_docs/reading/evidence_zip.py	Shared deterministic ZIP-member metadata 
 src/spicy_docs/reading/financial_lines.py	Group positioned financial text without merging adjacent printed rows.	src
 src/spicy_docs/reading/financial_repairs.py	Apply reviewed financial cells only to their exact original page and row.	src
 src/spicy_docs/reading/house_allowance_formulas.py	Read stated House allowance formula facts without calculating member allowances.	src
+src/spicy_docs/reading/house_allowance_formulas_annotations.json		config
 src/spicy_docs/reading/house_allowance_formulas_corrections.json		config
 src/spicy_docs/reading/house_allowance_summaries.py	Read annual House allowance tables, keeping their section and printed-year evidence.	src
 src/spicy_docs/reading/house_allowance_summaries_corrections.json		config

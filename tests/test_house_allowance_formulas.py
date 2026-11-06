@@ -19,6 +19,7 @@ for fixture in PROVENANCE["fixtures"]:
     assert "sha256:" + hashlib.sha256((FIXTURES / fixture["file"]).read_bytes()).hexdigest() == fixture["sha256"]
 CASES = json.loads(gzip.decompress((FIXTURES / "native-observations.json.gz").read_bytes()))
 EXPECTED = json.loads(gzip.decompress((FIXTURES / "source-expectations.json.gz").read_bytes()))
+ADJACENT = json.loads(gzip.decompress((FIXTURES / "adjacent-context-observations.json.gz").read_bytes()))
 
 
 def parsed(monkeypatch, index):
@@ -89,3 +90,46 @@ def test_non_formula_page_is_explicitly_unrecognized(monkeypatch):
     assert page["status"] == "no_recognized_allowance_formula"
     assert not page["records"]
     assert page["unread"] == [{"reason": "formula_heading_not_read", "scope": "complete_native_page"}]
+
+
+@pytest.mark.parametrize("context", ADJACENT, ids=lambda case: case["source_id"])
+def test_formula_year_requires_selected_adjacent_title_and_dated_adjustment(monkeypatch, context):
+    formula = next(case for case in CASES if case["source_id"] == context["source_id"])
+    isolated = replay(monkeypatch, reader.iter_house_allowance_formula_pages, [formula])[0]
+    assert all(row["target_year"] is None for row in isolated["records"])
+    result, witness_page = replay(monkeypatch, reader.iter_house_allowance_formula_pages, [formula, context])
+    assert witness_page["status"] == "allowance_formula_context_read"
+    witness = result["target_year_origin"]
+    assert witness["target_year"] == 2013
+    assert witness["source_page"] == formula["source_page"] + 1 == context["source_page"]
+    assert witness["title_literal"].strip() == "2013 Members’ Representational Allowance"
+    assert result["issues"] == []
+    assert all(row["target_year"] == 2013 and row["target_year_origin"] == witness for row in result["records"])
+    normalized = deepcopy(result)
+    normalized.pop("target_year_origin")
+    normalized["issues"] = isolated["issues"]
+    for row in normalized["records"]:
+        row["target_year"] = None
+        row.pop("target_year_origin")
+        row.pop("target_year_basis")
+    assert normalized == isolated
+
+
+def test_context_gap_does_not_supply_formula_year(monkeypatch):
+    formula = next(case for case in CASES if case["source_id"] == ADJACENT[0]["source_id"])
+    context = deepcopy(ADJACENT[0])
+    context["source_page"] += 1
+    context["metadata"]["page"] += 1
+    result, _ = replay(monkeypatch, reader.iter_house_allowance_formula_pages, [formula, context])
+    assert all(row["target_year"] is None for row in result["records"])
+
+
+def test_reviewed_historical_rate_keeps_explicit_unresolved_meaning(monkeypatch):
+    page = parsed(monkeypatch, 0)
+    row = [row for row in page["records"] if row["parameter"] == "mileage_rate"][-1]
+    assert row["values"]["rate"] == "1.32"
+    assert row["issues"] == ["historical_terminal_mileage_rate_meaning_unresolved"]
+    assert row["source_dispositions"][0]["value_unchanged"] == "1.32"
+    row["source_dispositions"] = []
+    with pytest.raises(ValueError, match="source disposition"):
+        reader.validate_formula_page(page)
