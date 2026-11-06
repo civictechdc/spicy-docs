@@ -329,6 +329,7 @@ class PagedJsonReader(SourceAcquirer):
         api_key: str | None = None,
         transport: httpx.BaseTransport | None = None,
         clock: Callable[[], datetime] = utc_now,
+        response_header_names: tuple[str, ...] = (),
     ) -> None:
         if not isinstance(family, JsonPageFamily):
             raise TypeError("family must be a JsonPageFamily")
@@ -357,6 +358,7 @@ class PagedJsonReader(SourceAcquirer):
             headers=headers,
             keyless=api_key is None,
             credential=api_key,
+            response_header_names=response_header_names,
         )
 
     @property

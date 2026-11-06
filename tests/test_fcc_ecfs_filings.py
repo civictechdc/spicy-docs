@@ -44,9 +44,18 @@ def payload(rows, count):
     }
 
 
-def response(body):
+def response(body, *, total=None):
     return httpx.Response(
-        200, stream=httpx.ByteStream(json.dumps(body).encode()), headers={"content-type": "application/json"}
+        200,
+        stream=httpx.ByteStream(json.dumps(body).encode()),
+        headers={
+            "content-type": "application/json",
+            "total": str(
+                total
+                if total is not None
+                else sum(b["doc_count"] for b in body["aggregations"]["express_comment"]["buckets"])
+            ),
+        },
     )
 
 
@@ -80,7 +89,7 @@ class Publisher(httpx.MockTransport):
         body = payload(rows[offset : offset + limit], len(rows))
         if self.alter:
             self.alter(request, body)
-        return response(body)
+        return response(body, total=len(rows))
 
 
 def read(transport, **kwargs):
@@ -213,40 +222,74 @@ def test_partition_bounds_round_outward_if_source_supplies_finer_precision(monke
     assert bounds == "[gte]2017-04-27T13:20:07.000Z[lte]2017-04-27T13:20:15.001Z"
 
 
-@pytest.mark.parametrize(
-    "damage", ["missing", "approximate", "negative", "boolean", "uncounted", "duplicate-key", "flag", "false-error"]
-)
-def test_unusable_count_evidence_refuses(damage):
+@pytest.mark.parametrize("value", [0, 1, False, True, None, "absent"])
+def test_optional_flag_values_preserve_native_meaning(value):
+    rows = [filing(i) for i in range(3)]
+    if value == "absent":
+        rows[1].pop("express_comment")
+    else:
+        rows[1]["express_comment"] = value
+    assert read(Publisher(rows), limit=2) == rows
+
+
+@pytest.mark.parametrize("value", ["0", "1", 2, -1, [], {}, [0, 1], 0.0])
+def test_invalid_flags_refuse(value):
     def alter(request, body):
-        aggregation = body["aggregations"]["express_comment"]
-        if damage == "missing":
-            del body["aggregations"]
-        elif damage == "approximate":
-            aggregation["doc_count_error_upper_bound"] = 1
-        elif damage == "negative":
-            aggregation["buckets"][0]["doc_count"] = -1
-        elif damage == "boolean":
-            aggregation["buckets"][0]["doc_count"] = True
-        elif damage == "duplicate-key":
-            aggregation["buckets"].append({"key": 1, "doc_count": 0})
-        elif damage == "false-error":
-            aggregation["doc_count_error_upper_bound"] = False
-        elif damage == "flag":
-            body["filing"][0]["express_comment"] = [0, 1]
-        else:
-            del body["filing"][0]["express_comment"]
+        body["filing"][0]["express_comment"] = value
 
     with pytest.raises(PagedJsonSourceError, match="express_comment"):
         read(Publisher([filing(0)], alter))
 
 
+@pytest.mark.parametrize("total", [None, "", "-1", "1.0", "true", "1, 1", " 1"])
+def test_missing_or_invalid_query_total_refuses(total):
+    def respond(_request):
+        headers = {"content-type": "application/json"}
+        if total is not None:
+            headers["total"] = total
+        return httpx.Response(
+            200, stream=httpx.ByteStream(json.dumps(payload([filing(0)], 1)).encode()), headers=headers
+        )
+
+    with pytest.raises(PagedJsonSourceError, match="total response header"):
+        read(httpx.MockTransport(respond))
+
+
+def test_duplicate_total_headers_refuse():
+    with pytest.raises(PagedJsonSourceError, match="total response header"):
+        read(
+            httpx.MockTransport(
+                lambda _: httpx.Response(
+                    200,
+                    stream=httpx.ByteStream(json.dumps(payload([filing(0)], 1)).encode()),
+                    headers=[("content-type", "application/json"), ("total", "1"), ("total", "1")],
+                )
+            )
+        )
+
+
+def test_optional_term_aggregation_is_not_the_population_denominator():
+    rows = [filing(i) for i in range(594)]
+    rows[586].pop("express_comment")
+
+    def omit_term(request, body):
+        body["aggregations"]["express_comment"]["buckets"][0]["doc_count"] = 593
+
+    publisher = Publisher(rows, omit_term)
+    assert read(publisher, limit=250) == rows
+    assert len(publisher.calls) == 3
+
+
 def test_count_drift_between_pages_refuses():
-    def changed(request, body):
-        if request.url.params["offset"] != "0":
-            body["aggregations"]["express_comment"]["buckets"][0]["doc_count"] += 1
+    class ChangesTotal(Publisher):
+        def respond(self, request):
+            answer = super().respond(request)
+            if request.url.params["offset"] != "0":
+                answer.headers["total"] = "4"
+            return answer
 
     with pytest.raises(PagedJsonSourceError, match="count changed"):
-        read(Publisher([filing(i) for i in range(3)], changed), limit=2)
+        read(ChangesTotal([filing(i) for i in range(3)]), limit=2)
 
 
 def test_shifted_walks_pool_ids_and_move_page_boundaries():

@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-import json
 from collections.abc import Callable, Generator, Iterator, Mapping
 from dataclasses import dataclass
 from datetime import UTC, datetime, timedelta
@@ -32,30 +31,22 @@ _MILLISECOND = timedelta(milliseconds=1)
 
 
 def _count(page: JsonPage) -> int:
-    """Count the native boolean field; an approximate or missing aggregation refuses."""
-    try:
-        aggregation = json.loads(page.capture.body)["aggregations"]["express_comment"]
-        buckets = aggregation["buckets"]
-        if any(
-            type(aggregation[field]) is not int or aggregation[field] != 0
-            for field in ("doc_count_error_upper_bound", "sum_other_doc_count")
-        ) or not isinstance(buckets, list):
-            raise ValueError
-        keys = [bucket["key"] for bucket in buckets]
-        if any(type(key) is not int or key not in (0, 1) for key in keys) or len(set(keys)) != len(keys):
-            raise ValueError
-        counts = [bucket["doc_count"] for bucket in buckets]
-        if any(type(count) is not int or count < 0 for count in counts):
-            raise ValueError
-    except (KeyError, TypeError, ValueError):
-        raise PagedJsonSourceError(f"{_LABEL} needs an exact express_comment aggregation") from None
+    """Use FCC's documented query total, independent of optional term values.
+
+    The retained November 5, 2026 response has 594 filings but only 593
+    express_comment terms. Absence and JSON null carry no false/zero meaning.
+    See the first-party OpenAPI's Counts section and docs/sources/listings.md.
+    """
+    totals = [value for name, value in page.capture.response_headers if name.lower() == "total"]
+    if len(totals) != 1 or not totals[0].isascii() or not totals[0].isdigit():
+        raise PagedJsonSourceError(f"{_LABEL} needs one nonnegative integer total response header")
     if any(
-        type(record.get("express_comment")) not in (int, bool) or record["express_comment"] not in (0, 1)
+        record.get("express_comment") is not None
+        and (type(record["express_comment"]) not in (int, bool) or record["express_comment"] not in (0, 1))
         for record in page.records
     ):
-        # Observed missing fields cannot tell us how many unseen rows lack it.
-        raise PagedJsonSourceError(f"{_LABEL} served a record without a scalar express_comment flag")
-    return sum(counts)
+        raise PagedJsonSourceError(f"{_LABEL} served an invalid scalar express_comment flag")
+    return int(totals[0])
 
 
 def _utc(value: str) -> datetime:

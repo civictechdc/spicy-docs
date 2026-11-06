@@ -128,7 +128,14 @@ class FccEcfsReader(PagedJsonReader):
         transport: httpx.BaseTransport | None = None,
         clock: Callable[[], datetime] = utc_now,
     ) -> None:
-        super().__init__(family=FCC_ECFS, budget=budget, api_key=api_key, transport=transport, clock=clock)
+        super().__init__(
+            family=FCC_ECFS,
+            budget=budget,
+            api_key=api_key,
+            transport=transport,
+            clock=clock,
+            response_header_names=("total",),
+        )
 
     def proceedings(self, url: str, *, max_pages: int = DEFAULT_MAX_PAGES) -> Iterator[JsonPage]:
         """Walk proceeding pages for one window URL under the family's shared budget."""

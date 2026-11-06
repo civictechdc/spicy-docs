@@ -418,8 +418,22 @@ If a page exceeds the caller's byte bound, the read refuses; retry with a smalle
 `limit` or an explicitly larger byte budget. Proceedings retain their separate
 page-size bound.
 
-The first page's exact `express_comment` aggregation decides whether a selection
-fits below the measured result ceiling. Crowded selections split on
+The first page's `total` response header decides whether a selection fits below
+the measured result ceiling. FCC documents this query-wide count in its
+[OpenAPI Counts section](https://www.fcc.gov/ecfs/api/openapi.yaml). Every page
+must state one nonnegative integer total; missing, malformed, repeated or changed
+totals refuse. Only this explicitly selected header enters the capture.
+
+The optional `express_comment` terms cannot count the whole population: the
+retained November 5, 2026 response contained 594 filings but only 593 flag terms.
+An absent key means the publisher supplied no flag; JSON null is an explicit
+unknown value. Both remain unchanged in native records and never default to
+false. Integer 0/1 and Boolean false/true remain their original types; other
+non-null shapes or values refuse. The publisher's schema lists the integer
+property without requiring it. This rule preserves missing information; it does
+not infer which submission route a filing used.
+
+Crowded selections split on
 `date_submission`, preserving the caller's received-date and proceeding filters.
 This can divide a busy received day because submission times carry finer detail.
 Bounds are serialized in UTC; native timestamp strings remain unchanged. Two
@@ -437,7 +451,7 @@ outside either refuses the selection, whether or not it was partitioned.
 Each leaf pools walks by `id_submission` until the unique records match its
 count. Closed child ranges share a midpoint: the reader compares those boundary
 IDs, emits them once, and reconciles the child counts with the parent. Missing or
-approximate counts, changed counts, disagreement between partitions, and a
+malformed totals, changed counts, disagreement between partitions, and a
 crowded single millisecond refuse; two crowded adjacent milliseconds split into
 two point queries. Memory follows a bounded leaf and its
 boundary IDs, not the entire selection. The download plan is not used: measured

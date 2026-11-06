@@ -77,7 +77,9 @@ def replay_window(output: Path, window: dict) -> None:
             raise ValueError("FCC retained pages differ from the replayed request sequence")
         body = retained_body(output, page)
         return httpx.Response(
-            page["status"], headers={"Content-Type": page["contentType"] or ""}, stream=httpx.ByteStream(body)
+            page["status"],
+            headers=[("Content-Type", page["contentType"] or ""), *page.get("responseHeaders", ())],
+            stream=httpx.ByteStream(body),
         )
 
     limit = int(parse_qs(urlsplit(pages[0]["requestedUrl"]).query, strict_parsing=True)["limit"][0])
@@ -230,6 +232,7 @@ class FccCaptureJournal:
             "status": capture.status_code,
             "contentType": capture.content_type,
             "observedAt": capture.observed_at,
+            "responseHeaders": list(capture.response_headers),
         }
 
     def retain_page(self, page: JsonPage) -> dict:

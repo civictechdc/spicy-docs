@@ -154,6 +154,7 @@ class SourceAcquirer:
         headers: Mapping[str, str] | None = None,
         keyless: bool = False,
         credential: str | None = None,
+        response_header_names: tuple[str, ...] = (),
     ) -> None:
         """``keyless`` routes keep 401/403 bodies as evidence; ``credential`` is refused if a body echoes it."""
         if keyless and credential:
@@ -178,6 +179,7 @@ class SourceAcquirer:
             clock=clock,
             headers=headers,
             retain_refusal_bodies=keyless,
+            response_header_names=response_header_names,
         )
 
     @property
@@ -217,7 +219,10 @@ class SourceAcquirer:
         """The checks every capture passes, whichever route carried it; 404/410 raise ``unavailable``."""
         if capture.status_code in (404, 410):
             raise unavailable(capture)
-        if self._credential and self._credential.encode() in capture.body:
+        if self._credential and (
+            self._credential.encode() in capture.body
+            or any(self._credential in value for _name, value in capture.response_headers)
+        ):
             raise CredentialRefusedError("source response echoed the API credential; capture was not retained")
         if bare_media_type(capture.content_type) not in media_types:
             raise self.error_type(f"{self.label} source Content-Type differs from the requested format")

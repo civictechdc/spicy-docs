@@ -104,6 +104,7 @@ class BoundedHttpCapture:
         clock: Callable[[], datetime],
         headers: Mapping[str, str] | None = None,
         retain_refusal_bodies: bool = False,
+        response_header_names: tuple[str, ...] = (),
     ) -> None:
         """``headers`` adds fixed request headers, such as a credential header; they never enter URLs.
 
@@ -113,6 +114,7 @@ class BoundedHttpCapture:
         """
         self.max_requests = max_requests
         self.retain_refusal_bodies = retain_refusal_bodies
+        self.response_header_names = response_header_names
         self.min_request_interval_seconds = min_request_interval_seconds
         self.error_type = error_type
         self._clock = clock
@@ -353,6 +355,11 @@ class BoundedHttpCapture:
                         content_encoding=encoding,
                         method=method,
                         request_body=content,
+                        response_headers=tuple(
+                            (name, value)
+                            for name in self.response_header_names
+                            for value in response.headers.get_list(name)
+                        ),
                     )
                     try:
                         if stated_length is not None and int(stated_length) != capture.byte_size:

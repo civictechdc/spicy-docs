@@ -38,6 +38,9 @@ class CapturedBodyResponse:
     content_encoding: str = "identity"
     method: str = "GET"
     request_body: bytes | None = field(default=None, repr=False)
+    # Only source-selected headers are retained; cookies and authentication
+    # headers never enter a capture merely because a server returned them.
+    response_headers: tuple[tuple[str, str], ...] = ()
     _digest: str | None = field(default=None, init=False, repr=False, compare=False)
 
     @property

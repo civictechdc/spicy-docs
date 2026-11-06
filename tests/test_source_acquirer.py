@@ -182,3 +182,73 @@ def test_a_capture_can_hold_itself_to_fewer_attempts_than_its_budget():
     with pytest.raises(RetryableHTTPStatusError):
         client.capture("https://publisher.example/source", max_bytes=100, max_attempts=1)
     assert attempts == [1] and client.request_count == 1
+
+
+@pytest.mark.parametrize("selected", [(), ("total",)])
+def test_only_selected_response_headers_are_captured(selected):
+    def handler(_request):
+        return httpx.Response(
+            200,
+            stream=httpx.ByteStream(b"facts"),
+            headers={
+                "content-type": "text/plain",
+                "total": "7",
+                "set-cookie": "private=secret",
+                "x-api-key": "secret",
+                "unrelated": "secret",
+            },
+        )
+
+    with SourceAcquirer(
+        max_requests=1,
+        timeout_seconds=1,
+        min_request_interval_seconds=0,
+        user_agent="test",
+        label="test",
+        error_type=ValueError,
+        context_key="test_context",
+        transport=httpx.MockTransport(handler),
+        response_header_names=selected,
+    ) as source:
+        _, captured = source.capture_validated(
+            "https://publisher.example/source",
+            media_types=("text/plain",),
+            parse=lambda response, _limit: response.body,
+            max_bytes=100,
+            unavailable=lambda _: ValueError("unavailable"),
+            context={},
+        )
+    assert captured.response_headers == (("total", "7"),) if selected else captured.response_headers == ()
+
+
+def test_selected_header_credential_echo_refuses_without_attaching_capture():
+    from spicy_docs.transport.credentials import CredentialRefusedError
+
+    source = SourceAcquirer(
+        max_requests=1,
+        timeout_seconds=1,
+        min_request_interval_seconds=0,
+        user_agent="test",
+        label="test",
+        error_type=ValueError,
+        context_key="test_context",
+        credential="secret",
+        response_header_names=("total",),
+        transport=httpx.MockTransport(
+            lambda _: httpx.Response(
+                200,
+                stream=httpx.ByteStream(b"facts"),
+                headers={"content-type": "text/plain", "total": "secret"},
+            )
+        ),
+    )
+    with source, pytest.raises(CredentialRefusedError) as caught:
+        source.capture_validated(
+            "https://publisher.example/source",
+            media_types=("text/plain",),
+            parse=lambda response, _limit: response.body,
+            max_bytes=100,
+            unavailable=lambda _: ValueError("unavailable"),
+            context={},
+        )
+    assert not hasattr(caught.value, "capture")
