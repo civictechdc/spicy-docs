@@ -10,12 +10,136 @@ from spicy_docs.reading.house_disbursements_observations import (
     read_house_ledger_observation,
     validate_house_ledger_observation,
 )
+from spicy_docs.reading.house_disbursements_pdf import expand_house_ditto_payee
 
 FIXTURE = Path(__file__).parent / "fixtures/house_disbursement_observations/house-2008q1-p49.json"
 
 
 def inputs():
     return json.loads(FIXTURE.read_text())
+
+
+def with_payee_witness(position=16):
+    candidate = inputs()
+    qualification = candidate["qualification"]
+    row = qualification["rows"][position]
+    row["payee_witness"] = {
+        "value": "CITIBANK GOV CARD SERVICE",
+        "target": {
+            "source_sha256": qualification["source_sha256"],
+            "page": qualification["page"],
+            "table": row["table"],
+            "row": row["row"],
+        },
+        "origin": {
+            "method": "reviewed_source_predecessor",
+            "source_sha256": qualification["source_sha256"],
+            "page": qualification["page"],
+            "visual_row": 16,
+            "locator": "Printed page 37, financial row 16, PAYEE column",
+        },
+        # This exercises the declared review boundary. Actual source decisions
+        # and their byte closure are qualified separately against originals.
+        "review_evidence": [qualification["review_evidence"][0]],
+    }
+    return candidate
+
+
+def test_reviewed_payee_expansion_keeps_printed_ditto_and_existing_source_limits():
+    candidate = with_payee_witness()
+    page = read_house_ledger_observation(**candidate)
+    baseline = read_house_ledger_observation(**inputs())
+    validate_house_ledger_observation(page)
+    assert page["structured_observation"] == baseline["structured_observation"]
+    assert page["normalized_observation"] == baseline["normalized_observation"]
+    row = page["records"][16]
+    assert row["raw_fields"]["vendor_name"] == "DO"
+    assert row["vendor_name"] == "CITIBANK GOV CARD SERVICE"
+    (audit,) = row["normalizations"]
+    assert audit["rule"] == "printed-ditto-payee" and audit["raw_before"] == "DO"
+    assert audit["normalized_after"] == row["vendor_name"]
+    assert audit["witness"]["visual_row"] == 16
+    assert (
+        audit["witness"]["review_evidence"]
+        == candidate["qualification"]["rows"][16]["payee_witness"]["review_evidence"]
+    )
+    assert "ditto_payee_unresolved_in_observation" not in row["issues"]
+    assert "text_not_fully_source_qualified" in row["issues"]
+    assert row["organization"] is None
+    assert [(r["amount"], r["ytd_amount"], r["qtd_amount"]) for r in page["records"]] == [
+        (r["amount"], r["ytd_amount"], r["qtd_amount"]) for r in baseline["records"]
+    ]
+
+
+@pytest.mark.parametrize(
+    "change",
+    [
+        "target",
+        "future_page",
+        "later_row",
+        "unretained_evidence",
+        "empty_name",
+        "different_original",
+        "subtotal_predecessor",
+        "contradictory_name",
+    ],
+)
+def test_payee_expansion_refuses_misbound_or_unretained_witnesses(change):
+    candidate = with_payee_witness()
+    witness = candidate["qualification"]["rows"][16]["payee_witness"]
+    if change == "target":
+        witness["target"]["row"] += 1
+    elif change == "future_page":
+        witness["origin"]["page"] += 1
+    elif change == "later_row":
+        witness["origin"]["visual_row"] = 18
+    elif change == "unretained_evidence":
+        witness["review_evidence"] = [{**witness["review_evidence"][0], "sha256": "sha256:" + "0" * 64}]
+    elif change == "different_original":
+        witness["origin"]["source_sha256"] = "sha256:" + "0" * 64
+    elif change == "subtotal_predecessor":
+        witness["origin"]["visual_row"] = 15
+    elif change == "contradictory_name":
+        witness["value"] = "DANIEL P BEARD"
+    else:
+        witness["value"] = ""
+    with pytest.raises(ValueError):
+        read_house_ledger_observation(**candidate)
+
+
+def test_payee_witness_cannot_fill_a_printed_blank():
+    candidate = inputs()
+    position = next(
+        index
+        for index, row in enumerate(candidate["qualification"]["rows"])
+        if row["row_kind"] == "transaction"
+        and any(field["field"] == "vendor_name" and field["literal"] == "" for field in row["fields"])
+    )
+    with pytest.raises(ValueError, match="exact printed DO occurrence"):
+        read_house_ledger_observation(**with_payee_witness(position))
+
+
+def test_payee_witness_cannot_skip_an_intervening_payee_or_scope():
+    candidate = inputs()
+    rows = candidate["qualification"]["rows"]
+    names = [
+        next((field["literal"] for field in row["fields"] if field["field"] == "vendor_name"), None) for row in rows
+    ]
+    position = next(
+        index
+        for index in range(17, len(rows))
+        if names[index] == "DO" and any(name != "DO" for name in names[16:index])
+    )
+    with pytest.raises(ValueError, match="intervening name, blank or account scope"):
+        read_house_ledger_observation(**with_payee_witness(position))
+
+
+def test_native_predecessor_is_not_cleaned_a_second_time():
+    prior = {"value": "EXAMPLE NAME ...", "origin": {"source_page": 1, "line": 7}}
+    value, audit = expand_house_ditto_payee(prior)
+    assert value == "EXAMPLE NAME ..."
+    assert audit[0]["normalized_after"] == value
+    assert audit[0]["witness"] == prior["origin"]
 
 
 def test_reviewed_occurrences_keep_summary_roles_blanks_and_unresolved_context():

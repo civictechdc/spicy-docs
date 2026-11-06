@@ -11,6 +11,7 @@ from __future__ import annotations
 import hashlib
 import json
 import re
+from copy import deepcopy
 from datetime import date
 from importlib.metadata import version
 from importlib.resources import files
@@ -34,6 +35,33 @@ _DATE_REPAIRS = json.loads(files("spicy_docs.reading").joinpath("house_disbursem
 
 def _clean(value):
     return _LEADER.sub("", value).strip()
+
+
+def expand_house_ditto_payee(prior):
+    """Expand printed DO from a supplied predecessor while retaining its witness.
+
+    The caller establishes the predecessor: native readers track source order;
+    structured readers require a separate original-source review.
+    """
+    if prior is None:
+        return None, []
+    if (
+        not isinstance(prior.get("value"), str)
+        or not prior["value"].strip()
+        or prior["value"].strip() == "DO"
+        or not isinstance(prior.get("origin"), dict)
+        or not prior["origin"]
+    ):
+        raise ValueError("House ditto payee requires a literal predecessor and its source witness")
+    value = prior["value"]
+    return value, [
+        {
+            "rule": "printed-ditto-payee",
+            "raw_before": "DO",
+            "normalized_after": value,
+            "witness": deepcopy(prior["origin"]),
+        }
+    ]
 
 
 def _date(value, century):
@@ -265,19 +293,9 @@ def _ledger(words, header, source_page, state, period, century):
         issues.extend(field_issues)
         if kind == "transaction":
             if values["vendor_name"] == "DO":
-                if state["last_payee"] is not None:
-                    prior = state["last_payee"]
-                    values["vendor_name"] = prior["value"]
-                    normalizations.append(
-                        {
-                            "rule": "printed-ditto-payee",
-                            "raw_before": "DO",
-                            "normalized_after": prior["value"],
-                            "witness": prior["origin"],
-                        }
-                    )
-                else:
-                    values["vendor_name"] = None
+                values["vendor_name"], payee_audit = expand_house_ditto_payee(state["last_payee"])
+                normalizations.extend(payee_audit)
+                if state["last_payee"] is None:
                     issues.append("ditto_payee_without_prior_witness")
             else:
                 state["last_payee"] = (

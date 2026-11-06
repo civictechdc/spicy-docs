@@ -16,10 +16,22 @@ row and cell must be accounted for in order. Payments, summaries and totals reta
 distinct roles. Empty observed cells remain different from absent or spanning
 cells; the latter have no independent raw field value.
 
-This reading retains `reviewed_fields_with_unresolved_text_or_context`. It leaves
-unreviewed office continuity, literal `DO` payees and known text ambiguities
-explicit. It creates no native word indices, line numbers or geometry, and does
-not apply the native reader's page/line-specific date repairs to model rows.
+An independently reviewed predecessor can resolve a printed `DO` through the
+native reader's `printed-ditto-payee` operation. A row's optional `payee_witness`
+binds its exact source/page/table/row target, predecessor name and original-page
+locator. Its proof pins must also appear in the qualification's `review_evidence`
+so the host retains and verifies them. The normalized payee gains the witnessed
+name and an audit; both observations and the raw field retain `DO`. Blank payees
+remain blank. This route requires a predecessor in the same original. A
+same-page witness must match the bound explicit payee and pass through only
+ditto rows in the same account/program/category. The reader does not carry names
+between selected observations.
+
+This reading retains `reviewed_fields_with_unresolved_text_or_context`.
+Unreviewed continuity and text remain explicit. Reviewed context removes only
+the corresponding missing-context flags; it does not qualify all page text.
+The reader creates no native word indices, line numbers or geometry, and does
+not apply native page/line-specific date repairs to model rows.
 
 `spicy_docs.reading.house_disbursements_ocr` links retained OCR readings to
 measured source rows. It uses the existing extraction API, image crop helper and
