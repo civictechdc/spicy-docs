@@ -79,6 +79,8 @@ not enumerate guessed versions. Both report and direct PDF operations return
 `CrsFileAcquisition`, which carries the selected version, checked PDF facts
 and exact capture. `acquire_report_pdf(CrsFileSelection(...))` remains
 available directly without building a `CrsReportSelection` at all.
+`selection.version` is the publisher's numbered report version from the URL;
+`file.pdf_version` is the PDF file format version from the `%PDF-` header.
 
 For complementary HTML, explicitly call
 `source.acquire_report_html(selection.html)` when the publisher offered it.
@@ -127,9 +129,11 @@ selection, locator and reader need only the core package.
   `cbo.py`, `votes.py`, `legislators.py` and `bulk_status.py` use for their
   own keyless routes. The PDF route's error handling is unchanged: `GET` has
   never yet answered 401/403 there, only `HEAD` has.
-- **Identity is the request plus the shape.** This reader does not extract a
-  PDF's printed report identity: it checks `application/pdf`, the `%PDF-`
-  magic, and a final URL equal to the locator. A CRS HTML page names its
+- **The lightweight PDF check uses the route and file shape.** This reader
+  does not extract or independently check a PDF's printed report id or
+  numbered version: it checks `application/pdf`, the `%PDF-` magic, and a final
+  URL equal to the locator. Extracted text may supply additional native
+  report/version evidence. A CRS HTML page names its
   report and family independently — read through `reading/markup.py`'s parsed events, not a
   substring search over the whole page: the `class="CoverDate"` element's own
   text states the id in parentheses, and a `data-prod-type` attribute states

@@ -4,8 +4,9 @@
 metadata (both keyed); the file itself sits on the public web route
 ``.../crs_external_products/{family}/PDF/{id}/{id}.{version}.pdf``, which
 serves without a key. ``HEAD`` answers 403 while ``GET`` serves, so this module
-only ever issues ``GET``. This reader does not extract report identity from
-the PDF bytes, so it checks the request and response three ways -- the
+only ever issues ``GET``. This reader does not extract or independently check
+the printed report id or numbered version, so it checks the request and
+response three ways -- the
 ``application/pdf`` media type, the ``%PDF-`` magic, and a final URL equal to
 the locator; a 200 that is not a PDF is a refusal with its bytes retained,
 never data and never absence. The family segment is usually the id's alphabetic
@@ -270,7 +271,12 @@ def crs_report_selection(formats: Sequence[Mapping[str, object]]) -> CrsReportSe
 
 @dataclass(frozen=True, slots=True)
 class CrsReportPdf:
-    """What the bytes themselves state: the PDF version and the signed length, if present."""
+    """The PDF format version and signed length, not extracted report identity.
+
+    ``selection.version`` is the publisher's numbered version from the URL;
+    ``pdf_version`` is the file format version from its ``%PDF-`` header.
+    Extracted text may supply additional printed report/version evidence.
+    """
 
     selection: CrsFileSelection
     pdf_version: str
@@ -283,8 +289,10 @@ def read_crs_pdf(
 ) -> CrsReportPdf:
     """Prove the bytes are one complete PDF served by the locator; refuse anything else by name.
 
-    This reader does not extract the PDF's printed report identity, so the
-    final URL must equal the selected locator. Completeness has two independent
+    This reader does not extract or independently check the PDF's printed
+    report id or numbered version, so the final URL must equal the selected
+    locator. Extracted text may supply additional identity evidence.
+    Completeness has two independent
     statements. Every CRS PDF ends ``%%EOF``. Each is also signed, and the signature's ``/ByteRange``
     states the whole file's length in the first 4 KiB; where it appears it must
     agree with what was captured. That proves the capture is whole, not that it
