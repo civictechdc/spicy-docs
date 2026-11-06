@@ -19,6 +19,9 @@ from spicy_docs.transport.credentials import CredentialRefusedError
 HOUSE = "https://www.house.gov/sites/default/files/2026-08/books/2026q2_singlevolume_signed.pdf"
 SENATE = "https://www.govinfo.gov/content/pkg/GPO-CDOC-119sdoc6/pdf/GPO-CDOC-119sdoc6.pdf"
 LIBRARY = "https://archive.org/download/statementofdisbu20081unit/statementofdisbu20081unit.pdf"
+GOOGLE_BOOKS = (
+    "https://books.google.com/books/download/Report_of_the_Secretary_of_the_Senate_fr.pdf?id=bjhOAQAAMAAJ&output=pdf"
+)
 # Synthetic byte structure for transport and completeness witnesses, not an
 # original report or evidence that report content has been extracted.
 PDF = b"%PDF-1.4\nxref\n0 1\n0000000000 65535 f\ntrailer\n<< /Size 1 >>\nstartxref\n9\n%%EOF\n"
@@ -33,6 +36,9 @@ BUDGET = DisbursementsReportBudget(max_requests=1, min_request_interval_seconds=
         (SENATE.replace("GPO-CDOC-119sdoc6", "CDOC-111hdoc10"), "house", "CDOC-111hdoc10"),
         (SENATE.replace("GPO-CDOC-119sdoc6.pdf", "GPO-CDOC-119sdoc6-1.pdf"), "senate", "GPO-CDOC-119sdoc6"),
         (LIBRARY, None, None),
+        (GOOGLE_BOOKS, None, None),
+        (GOOGLE_BOOKS.replace("id=bjhOAQAAMAAJ&output=pdf", "output=pdf&id=bjhOAQAAMAAJ"), None, None),
+        (GOOGLE_BOOKS.replace("bjhOAQAAMAAJ", "_NNAoh1lnukC"), None, None),
     ],
 )
 def test_selected_urls_keep_source_identity_without_full_part_inference(url, chamber, package):
@@ -60,6 +66,48 @@ def test_selected_urls_keep_source_identity_without_full_part_inference(url, cha
     ],
 )
 def test_source_locator_refuses_unselected_paths_and_nonreport_routes(url):
+    with pytest.raises(DisbursementsReportSourceError):
+        disbursements_report_locator(url)
+
+
+@pytest.mark.parametrize(
+    "url",
+    [
+        GOOGLE_BOOKS.replace("https:", "http:"),
+        GOOGLE_BOOKS.replace("https:", "file:"),
+        GOOGLE_BOOKS.replace("books.google.com", "books.googleusercontent.com"),
+        GOOGLE_BOOKS.replace("books.google.com", "books.google.com.example.com"),
+        GOOGLE_BOOKS.replace("books.google.com", "www.books.google.com"),
+        GOOGLE_BOOKS.replace("books.google.com", "user:password@books.google.com"),
+        GOOGLE_BOOKS.replace("books.google.com", "books.google.com:443"),
+        GOOGLE_BOOKS.replace("/download/", "/about/"),
+        GOOGLE_BOOKS.replace("/download/", "/download/extra/"),
+        GOOGLE_BOOKS.replace("/download/", "/download/%2e%2e/"),
+        GOOGLE_BOOKS.replace("/download/", "/download/%2f"),
+        GOOGLE_BOOKS.replace(".pdf?", ".html?"),
+        GOOGLE_BOOKS + "#page=4",
+        GOOGLE_BOOKS + "#",
+        GOOGLE_BOOKS.split("?")[0],
+        GOOGLE_BOOKS.replace("id=bjhOAQAAMAAJ&", ""),
+        GOOGLE_BOOKS.replace("&output=pdf", ""),
+        GOOGLE_BOOKS.replace("bjhOAQAAMAAJ", ""),
+        GOOGLE_BOOKS.replace("bjhOAQAAMAAJ", "short"),
+        GOOGLE_BOOKS.replace("bjhOAQAAMAAJ", "bjhOAQAAMAAJx"),
+        GOOGLE_BOOKS.replace("bjhOAQAAMAAJ", "bjhOAQAAMAA%2f"),
+        GOOGLE_BOOKS.replace("bjhOAQAAMAAJ", "bjhOAQAAMAA%00"),
+        GOOGLE_BOOKS.replace("bjhOAQAAMAAJ", "bjhOAQAAMAAé"),
+        GOOGLE_BOOKS.replace("output=pdf", "output=html"),
+        GOOGLE_BOOKS.replace("id=", "ID="),
+        GOOGLE_BOOKS + "&id=bjhOAQAAMAAJ",
+        GOOGLE_BOOKS + "&output=pdf",
+        GOOGLE_BOOKS + "&sig=ephemeral",
+        GOOGLE_BOOKS + "&api_key=credential",
+        GOOGLE_BOOKS + "&unknown=value",
+        GOOGLE_BOOKS + "&",
+        GOOGLE_BOOKS.replace("&output=pdf", "&output"),
+    ],
+)
+def test_google_books_locator_rejects_unreviewed_routes_and_query_material(url):
     with pytest.raises(DisbursementsReportSourceError):
         disbursements_report_locator(url)
 
@@ -149,21 +197,26 @@ def test_malformed_success_preserves_capture_for_the_callers_outcome():
     assert attached_capture(raised.value).body == PDF[:-6]
 
 
-def test_redirect_is_not_followed_or_mistaken_for_a_report():
+@pytest.mark.parametrize(
+    ("url", "redirect_url"),
+    [(HOUSE, "https://example.com/a.pdf"), (GOOGLE_BOOKS, "https://books.googleusercontent.com/a.pdf")],
+)
+def test_redirect_is_not_followed_or_mistaken_for_a_report(url, redirect_url):
     calls = []
 
     def redirect(request):
         calls.append(str(request.url))
-        return httpx.Response(302, stream=httpx.ByteStream(b""), headers={"Location": "https://example.com/a.pdf"})
+        return httpx.Response(302, stream=httpx.ByteStream(b""), headers={"Location": redirect_url})
 
     with (
         DisbursementsReportAcquirer(budget=BUDGET, transport=httpx.MockTransport(redirect)) as client,
         pytest.raises(ValueError),
     ):
-        client.acquire_report(HOUSE)
-    assert calls == [HOUSE]
+        client.acquire_report(url)
+    assert calls == [url]
 
 
-def test_byte_bound_precedes_pdf_reading():
+@pytest.mark.parametrize("url", [HOUSE, GOOGLE_BOOKS])
+def test_byte_bound_precedes_pdf_reading(url):
     with pytest.raises(DisbursementsReportSourceError, match="byte bound"):
-        parse_disbursements_report(PDF, url=HOUSE, max_bytes=len(PDF) - 1)
+        parse_disbursements_report(PDF, url=url, max_bytes=len(PDF) - 1)

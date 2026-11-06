@@ -77,6 +77,24 @@ Library URLs do not establish a chamber. The direct client refuses redirects;
 reuse a retained historical capture with its original redirect evidence.
 The caller owns the central raw archive, source receipts and resume state.
 
+For a historical library scan recovered through an authorized ordinary browser
+download, the same locator accepts
+`https://books.google.com/books/download/<filename>.pdf?id=<book-id>&output=pdf`.
+The book ID must contain exactly twelve ASCII letters, digits, underscores or
+hyphens. Only `id` and `output=pdf` are allowed; credentials, signed query
+parameters, fragments and redirect hosts are refused. The exact input URL is
+preserved, and its book ID does not establish a report period, chamber or part.
+Retain the observed cover/title evidence and browser acquisition receipt with
+the original. A Google metadata publication year can differ from the year
+printed in the report.
+
+This locator admission does not automate the browser or change transport
+limits. The direct client still refuses redirects and access challenges.
+An already downloaded original can use the caller's existing pinned local-file
+retention path, including files larger than the direct fetch budget. Keep its
+actual acquisition method and unknown HTTP fields; do not invent an HTTP
+capture or treat PDF byte checks as complete interior-page qualification.
+
 ## Preserve source facts
 
 Every link retains its `href`, resolved `url`, `label`, `report_label`, complete

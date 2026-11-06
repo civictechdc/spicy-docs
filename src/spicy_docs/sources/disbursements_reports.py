@@ -13,7 +13,7 @@ from collections.abc import Callable
 from dataclasses import dataclass
 from datetime import datetime
 from typing import TYPE_CHECKING, Literal
-from urllib.parse import unquote, urlsplit
+from urllib.parse import parse_qsl, unquote, urlsplit
 
 from spicy_docs.reading.pdf_bytes import check_pdf_bytes, linearized_length, terminal_xref_offset
 from spicy_docs.sources.govinfo.bodies import GovInfoBodySourceError, parse_package_id
@@ -59,10 +59,10 @@ class DisbursementsReportLocator:
 def disbursements_report_locator(url: str) -> DisbursementsReportLocator:
     """Validate one actual official or library-copy URL; never construct one.
 
-    The historical Internet Archive route accepts only a selected download
-    file. Its URL does not state a chamber; library metadata stays with the
-    caller's selection. An allowed host/path does not itself classify a PDF
-    as a disbursements report.
+    Historical library routes accept selected Internet Archive files or a
+    Google Books PDF download with its book id. Their URLs do not state a
+    chamber; library metadata stays with the caller's selection. An allowed
+    host/path does not itself classify a PDF as a disbursements report.
     """
     if not isinstance(url, str) or any(character.isspace() or ord(character) < 32 for character in url):
         raise DisbursementsReportSourceError(f"{_LABEL} URL must be encoded")
@@ -73,13 +73,29 @@ def disbursements_report_locator(url: str) -> DisbursementsReportLocator:
     path = unquote(parts.path)
     if (
         parts.scheme != "https"
-        or parts.query
         or parts.fragment
         or any(part in {".", ".."} for part in path.split("/"))
         or "\\" in path
         or any(ord(character) < 32 for character in path)
         or not path.lower().endswith(".pdf")
     ):
+        raise DisbursementsReportSourceError(f"{_LABEL} requires an exact HTTPS PDF file URL")
+    if parts.netloc == "books.google.com" and re.fullmatch(r"/books/download/[^/]+\.pdf", path):
+        # An ordinary browser download may supply a retained original. Admit
+        # its stable book locator, never credentials or transient signed URLs.
+        try:
+            query = dict(parse_qsl(parts.query, keep_blank_values=True, strict_parsing=True, max_num_fields=2))
+        except ValueError as error:
+            raise DisbursementsReportSourceError(f"{_LABEL} has an invalid Google Books query") from error
+        if (
+            set(query) == {"id", "output"}
+            and re.fullmatch(r"[A-Za-z0-9_-]{12}", query["id"])
+            and query["output"] == "pdf"
+            and "#" not in url
+        ):
+            return DisbursementsReportLocator(url, parts.netloc, None, None)
+        raise DisbursementsReportSourceError(f"{_LABEL} requires a Google Books id and PDF output")
+    if parts.query:
         raise DisbursementsReportSourceError(f"{_LABEL} requires an exact HTTPS PDF file URL")
     if parts.netloc == "www.house.gov" and path.startswith("/sites/default/files/"):
         return DisbursementsReportLocator(url, parts.netloc, "house", None)
