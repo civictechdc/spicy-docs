@@ -201,16 +201,20 @@ def test_capture_recovers_unsealed_local_writes_without_duplicate_model_calls(tm
     assert len(client.calls) == 2
 
 
-@pytest.mark.parametrize("keep", ["response", "observation"])
+@pytest.mark.parametrize("keep", ["response", "observation", "observation_seal", "completion"])
 def test_capture_never_repeats_a_paid_request_with_a_fragmented_journal(tmp_path, keep):
     _, output = setup(tmp_path)
     capture.run(output, Client())
     for prefix in ("request-intent", "response-pin"):
         (output / f"{prefix}-00000.json").unlink()
-    if keep == "observation":
+    if keep != "response":
         (output / "response-00000.json").unlink()
-    else:
+    if keep != "observation":
         (output / "observation-00000.json").unlink()
+    if keep not in {"observation_seal", "observation"}:
+        (output / "observation-pin-00000.json").unlink()
+    if keep != "completion":
+        (output / "completion.json").unlink()
     client = Client()
     with pytest.raises(ValueError, match="unresolved|lost"):
         capture.run(output, client)

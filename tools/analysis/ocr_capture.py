@@ -293,7 +293,12 @@ def run(output, client):
                     started = monotonic()
                     member, body, image = _prepared(output, index, source, number, plan, document)
                     result_path = output / f"observation-{index:05}.json"
-                    if result_path.exists() and not (output / f"response-pin-{index:05}.json").exists():
+                    prior_attempt = (
+                        result_path.exists()
+                        or (output / f"observation-pin-{index:05}.json").exists()
+                        or (output / "completion.json").exists()
+                    )
+                    if prior_attempt and not (output / f"response-pin-{index:05}.json").exists():
                         raise ValueError("Retained observation lost its paid-response journal; do not resubmit")
                     answer, response = remote.online_request(
                         output, index, member, body, plan["configuration"]["model"], client
