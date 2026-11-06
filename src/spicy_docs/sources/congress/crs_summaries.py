@@ -72,7 +72,10 @@ def match_revision(report: dict[str, Any], update_date: str, version: Any) -> No
         dates_match = actual.utcoffset() is not None and expected.utcoffset() is not None and actual == expected
     except (KeyError, TypeError, ValueError):
         dates_match = False
-    if not dates_match or str(report_version(report)) != str(version):
+    actual_version = report_version(report)
+    if version in (None, "") or actual_version in (None, ""):
+        raise CrsRevisionMismatchError("CRS detail pairing requires a stated publication version on both records")
+    if not dates_match or str(actual_version) != str(version):
         raise CrsRevisionMismatchError("CRS detail does not match selected updateDate/version")
 
 

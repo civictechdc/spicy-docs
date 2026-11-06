@@ -428,3 +428,11 @@ def test_capture_failure_stops_before_recording_success_or_asking_another_report
         run(parquet, output, api_key="secret", delay_seconds=0,
             transport=_transport(handler), capture=failed_retention)
     assert len(asked) == 1 and _rows(output) == []
+
+
+@pytest.mark.parametrize("version, fields", [(None, {}), (None, {"currentVersion": None}), ("", {"currentVersion": ""})])
+def test_unknown_versions_cannot_establish_matching_revision(version, fields):
+    from spicy_docs.sources.congress.crs_summaries import CrsRevisionMismatchError, match_revision
+    report = {"id": "R1", "updateDate": "2026-10-01T00:00:00Z", **fields}
+    with pytest.raises(CrsRevisionMismatchError, match="stated publication version"):
+        match_revision(report, report["updateDate"], version)
