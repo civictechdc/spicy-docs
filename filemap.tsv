@@ -291,6 +291,8 @@ src/spicy_docs/reading/disbursement_date_repairs.py	Apply reviewed date correcti
 src/spicy_docs/reading/evidence_zip.py	Shared deterministic ZIP-member metadata for source acquisition evidence.	src
 src/spicy_docs/reading/financial_lines.py	Group positioned financial text without merging adjacent printed rows.	src
 src/spicy_docs/reading/financial_repairs.py	Apply reviewed financial cells only to their exact original page and row.	src
+src/spicy_docs/reading/house_allowance_formulas.py	Read stated House allowance formula facts without calculating member allowances.	src
+src/spicy_docs/reading/house_allowance_formulas_corrections.json		config
 src/spicy_docs/reading/house_allowance_summaries.py	Read annual House allowance tables, keeping their section and printed-year evidence.	src
 src/spicy_docs/reading/house_allowance_summaries_corrections.json		config
 src/spicy_docs/reading/house_disbursements_ocr.py	Associate retained House OCR readings with measured source rows.	src
@@ -786,6 +788,7 @@ tests/extraction/test_observations.py	Shared observations retain provider order 
 tests/extraction/test_ocr.py	OCR backend contract: RapidOCR, AppleVision and MLX accept injected engines, preserve raw detections and confidence,…	test
 tests/extraction/test_pypdf.py	PypdfReader contract: a pinned backend version over a retained publisher PDF, one-based integer page selection,…	test
 tests/govinfo_mods_oracle.py	Map MODS records without narrowing the publisher's vocabulary or date syntax.	test
+tests/house_formula_expectations.py	Compare retained formula output with a separately authored original-source oracle.	test
 tests/json_record_ranges_oracle.py	Strict JSON parsing and exact record-coordinate helpers, frozen from DocSpec 051ce057.	test
 tests/regulations_gov/__init__.py	Regulations Gov behavior tests.	test
 tests/regulations_gov/fixtures.py	Shared fixtures for the regulations.gov tests: synthetic document and docket API payloads, file-layout objects, query…	test
@@ -981,6 +984,7 @@ tests/test_hearing_dates_repair.py	Native date conservation and bounded historic
 tests/test_hearing_detail_and_report_selection.py	Two publisher-record reads a host used to restate: a hearing's meeting event id, and the Senate's expenditure report.	test
 tests/test_hearing_transcripts.py	A hearing transcript row carries what the package's own MODS states: event id, held date, witnesses, committees.	test
 tests/test_historical_regulations.py	Issue identity and native dated-snapshot scopes remain independent.	test
+tests/test_house_allowance_formulas.py	Formula source values and refusals against independent original-page expectations.	test
 tests/test_house_allowance_summaries.py	Annual allowance rows against the sealed original-only appendix census.	test
 tests/test_house_disbursement_pdf_dates.py	Reviewed date corrections preserve every original House occurrence.	test
 tests/test_house_disbursements.py	Official House CSV observations retain hierarchy, repeated rows and literal values.	test

@@ -372,7 +372,8 @@ title/header witness. It preserves the stale printed header and retains
 cross-quarter evidence and independent approval in `repairs`. It does not
 rewrite a separate funding-year reference in the formula text.
 
-Formula-only pages retain their full native text with `allowance_formula_unparsed`.
+In this annual-table profile, formula-only pages retain their full native text
+with `allowance_formula_unparsed`.
 When a page also prints an annual table, the reader keeps its rows and marks the
 formula text above it as unnormalized. Wrapped legislative-year headings and
 same-page amended tables retain their original heading witnesses.
@@ -383,6 +384,40 @@ within the aligned identity rows. `cell_origins` references the retained native
 observations; no dividing border is invented. Ambiguous associations refuse.
 Bounded native observations and source expectations live in
 [`tests/fixtures/house_appendix_summaries`](../../tests/fixtures/house_appendix_summaries/).
+
+## Allowance formula facts
+
+`spicy_docs.reading.house_allowance_formulas.iter_house_allowance_formula_pages`
+reads selected formula introductions through the same native extraction and
+summary helpers. It emits explicit numeric parameters, mileage bounds and rates,
+adjustments, source relationships and references to external inputs. Each row
+keeps its exact native text fragments and displayed block positions. Numeric
+fields carry their own unit and decimal scale; an unstated bound is absent,
+not a printed zero or blank annual amount.
+
+The reader preserves formula target years, funding or component basis years,
+adjustment basis years, and amended section periods separately. A formula page
+without a printed target year keeps that field null with an issue; an adjacent
+annual-table heading is not silently treated as an observed formula witness.
+Mixed pages leave annual member rows to the annual-table profile.
+
+The [reviewed formula declarations](../../src/spicy_docs/reading/house_allowance_formulas_corrections.json)
+bind corrections to a complete original's hash and size, physical page, full
+formula text and exact native span. They retain the printed mail-operation and
+component-year literals beside the normalized field and independent evidence.
+The historical mail correction follows the product wording in the retained
+2012 U.S. Code §59e(e)(2)(A), supported by other report quarters. Other printed
+sums and the older terminal mileage rate remain unchanged.
+
+These are formula observations, not replacement annual allowance calculations.
+District distances, address counts, rental rates and other external inputs
+remain explicitly unsupplied. The newer travel expression adds dollar terms
+and days without stating every monetary conversion; it stays non-executable.
+The literal order of mileage adjustments and approximate percentage bases also
+remain visible. `validate_formula_page` checks source-fragment membership,
+numeric witnesses, units and reviewed correction audits for downstream hosts.
+Bounded native observations and independently authored expectations live in
+[`tests/fixtures/house_allowance_formulas`](../../tests/fixtures/house_allowance_formulas/).
 
 ## Evidence and scope
 

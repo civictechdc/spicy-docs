@@ -1,0 +1,1209 @@
+[
+  {
+    "id": "house-2012-10-01-pdf-full:p2415:component_basis_year",
+    "source_sha256": "sha256:2925957f8de2c9f7c76b8b738c14b3f3b1e3028f7124f383648647d8242bfb1f",
+    "source_size_bytes": 7650035,
+    "source_page": 2415,
+    "formula_text_sha256": "bc2fda8ad0810557118df7aa95faf4e04e7ff40e471a8910db7498101c2eb971",
+    "parameter": "component_basis_year",
+    "record_origin": {
+      "start": 412,
+      "end": 478,
+      "fragments": [
+        {
+          "block": 10,
+          "start": 4,
+          "end": 70
+        }
+      ]
+    },
+    "field": "reference_year",
+    "before": 2012,
+    "after": 2010,
+    "literal_field": "reference_year_literal",
+    "raw_literal": "2012",
+    "reason": "The unchanged components are explicitly the 2010 basis in Q1–Q3 and in this page’s own staffing sentence; the 2012 allowance remains 88.92 percent of 2010. Only this component-introduction year conflicts.",
+    "limitations": [
+      "Do not rewrite the actual 2012 allowance year or other valid 2012 references.",
+      "No annual allowance amount is changed."
+    ],
+    "confidence": "high_contextual_inference",
+    "evidence_ids": [
+      "2012-Q1-Q3-component-basis",
+      "2012-Q4-internal-2010-staff-and-88.92-percent"
+    ],
+    "source_review": {
+      "receipt": "approved-source-corrections-v2.json",
+      "sha256": "sha256:1a0f78c460c71761c4ff9b241639f94792a35a51d11a1a6673a052a9b4747a8f",
+      "original_native_sha256": "sha256:d2c137bc6bf6535dc2caea5602015365bd31385b17605e9d27a0e5d2eaa6f910",
+      "char_start": 500,
+      "char_end": 504,
+      "utf8_byte_start": 506,
+      "utf8_byte_end": 510
+    },
+    "external_evidence_receipt": {
+      "file": "official-and-cross-quarter-evidence.json",
+      "sha256": "sha256:e53df21d5b16896db09a559f8f69f613c2c48046678d978c734da0033257dff5"
+    }
+  },
+  {
+    "id": "house-2013-01-01-pdf-full:p2975:mail_operation",
+    "source_sha256": "sha256:a58292c5168c0bdf9ba79918df291fef2000545bad3fc93676c28ea866c6d21e",
+    "source_size_bytes": 9293114,
+    "source_page": 2975,
+    "formula_text_sha256": "b0b8f8625fd404ab32c80d7c30387640d91db130db8b446f69fcebc2f50d8fe3",
+    "parameter": "mail_calculation",
+    "record_origin": {
+      "start": 1588,
+      "end": 1783,
+      "fragments": [
+        {
+          "block": 50,
+          "start": 0,
+          "end": 81
+        },
+        {
+          "block": 51,
+          "start": 0,
+          "end": 80
+        },
+        {
+          "block": 52,
+          "start": 0,
+          "end": 32
+        }
+      ]
+    },
+    "field": "operation",
+    "before": "sum",
+    "after": "product",
+    "literal_field": "operation_literal",
+    "raw_literal": "sum",
+    "reason": "Historical official statute states product; earlier and later original House formula pages agree. Preserve the printed sum and change only the normalized mail relationship.",
+    "limitations": [
+      "Not a replacement of other sums on this page.",
+      "Not a computed allowance or statement of current law."
+    ],
+    "confidence": "source_supported",
+    "evidence_ids": [
+      "mail-product-statute",
+      "mail-product-before-after",
+      "current-glossary-contrary"
+    ],
+    "source_review": {
+      "receipt": "approved-source-corrections-v2.json",
+      "sha256": "sha256:1a0f78c460c71761c4ff9b241639f94792a35a51d11a1a6673a052a9b4747a8f",
+      "original_native_sha256": "sha256:ad2aa5cbe1cf01d055509d55d8f5fae140f4ea4c7aa446fa9c752c8e7e477bef",
+      "char_start": 2131,
+      "char_end": 2134,
+      "utf8_byte_start": 2151,
+      "utf8_byte_end": 2154
+    },
+    "external_evidence_receipt": {
+      "file": "official-and-cross-quarter-evidence.json",
+      "sha256": "sha256:e53df21d5b16896db09a559f8f69f613c2c48046678d978c734da0033257dff5"
+    }
+  },
+  {
+    "id": "house-2013-04-01-pdf-full:p2604:mail_operation",
+    "source_sha256": "sha256:f48fcbeb278d7cd4c807d5056a0bd9c94f3ce342226bd2c071360a6dc858c9af",
+    "source_size_bytes": 8147155,
+    "source_page": 2604,
+    "formula_text_sha256": "b0b8f8625fd404ab32c80d7c30387640d91db130db8b446f69fcebc2f50d8fe3",
+    "parameter": "mail_calculation",
+    "record_origin": {
+      "start": 1588,
+      "end": 1783,
+      "fragments": [
+        {
+          "block": 50,
+          "start": 0,
+          "end": 81
+        },
+        {
+          "block": 51,
+          "start": 0,
+          "end": 80
+        },
+        {
+          "block": 52,
+          "start": 0,
+          "end": 32
+        }
+      ]
+    },
+    "field": "operation",
+    "before": "sum",
+    "after": "product",
+    "literal_field": "operation_literal",
+    "raw_literal": "sum",
+    "reason": "Historical official statute states product; earlier and later original House formula pages agree. Preserve the printed sum and change only the normalized mail relationship.",
+    "limitations": [
+      "Not a replacement of other sums on this page.",
+      "Not a computed allowance or statement of current law."
+    ],
+    "confidence": "source_supported",
+    "evidence_ids": [
+      "mail-product-statute",
+      "mail-product-before-after",
+      "current-glossary-contrary"
+    ],
+    "source_review": {
+      "receipt": "approved-source-corrections-v2.json",
+      "sha256": "sha256:1a0f78c460c71761c4ff9b241639f94792a35a51d11a1a6673a052a9b4747a8f",
+      "original_native_sha256": "sha256:e3260ca749db00696508ce0ae0b1466403804e089111daa747776ff2ab4612d2",
+      "char_start": 2131,
+      "char_end": 2134,
+      "utf8_byte_start": 2151,
+      "utf8_byte_end": 2154
+    },
+    "external_evidence_receipt": {
+      "file": "official-and-cross-quarter-evidence.json",
+      "sha256": "sha256:e53df21d5b16896db09a559f8f69f613c2c48046678d978c734da0033257dff5"
+    }
+  },
+  {
+    "id": "house-2013-07-01-pdf-full:p2582:mail_operation",
+    "source_sha256": "sha256:f7ebbb912c1bef553e6ab9f5fd28d8c3348ce7cb7df375de1d7b14b0d147ffe3",
+    "source_size_bytes": 8205462,
+    "source_page": 2582,
+    "formula_text_sha256": "b0b8f8625fd404ab32c80d7c30387640d91db130db8b446f69fcebc2f50d8fe3",
+    "parameter": "mail_calculation",
+    "record_origin": {
+      "start": 1588,
+      "end": 1783,
+      "fragments": [
+        {
+          "block": 39,
+          "start": 0,
+          "end": 81
+        },
+        {
+          "block": 40,
+          "start": 0,
+          "end": 80
+        },
+        {
+          "block": 41,
+          "start": 0,
+          "end": 32
+        }
+      ]
+    },
+    "field": "operation",
+    "before": "sum",
+    "after": "product",
+    "literal_field": "operation_literal",
+    "raw_literal": "sum",
+    "reason": "Historical official statute states product; earlier and later original House formula pages agree. Preserve the printed sum and change only the normalized mail relationship.",
+    "limitations": [
+      "Not a replacement of other sums on this page.",
+      "Not a computed allowance or statement of current law."
+    ],
+    "confidence": "source_supported",
+    "evidence_ids": [
+      "mail-product-statute",
+      "mail-product-before-after",
+      "current-glossary-contrary"
+    ],
+    "source_review": {
+      "receipt": "approved-source-corrections-v2.json",
+      "sha256": "sha256:1a0f78c460c71761c4ff9b241639f94792a35a51d11a1a6673a052a9b4747a8f",
+      "original_native_sha256": "sha256:5cc5c33074269da521161b0163bc69bccbb3178613272a019e03b797449df841",
+      "char_start": 2092,
+      "char_end": 2095,
+      "utf8_byte_start": 2112,
+      "utf8_byte_end": 2115
+    },
+    "external_evidence_receipt": {
+      "file": "official-and-cross-quarter-evidence.json",
+      "sha256": "sha256:e53df21d5b16896db09a559f8f69f613c2c48046678d978c734da0033257dff5"
+    }
+  },
+  {
+    "id": "house-2013-10-01-pdf-full:p2374:mail_operation",
+    "source_sha256": "sha256:750b38d7087df8df98228796d43113d7cd78b4201bd2129098decf94c5960316",
+    "source_size_bytes": 7141142,
+    "source_page": 2374,
+    "formula_text_sha256": "b0b8f8625fd404ab32c80d7c30387640d91db130db8b446f69fcebc2f50d8fe3",
+    "parameter": "mail_calculation",
+    "record_origin": {
+      "start": 1588,
+      "end": 1783,
+      "fragments": [
+        {
+          "block": 51,
+          "start": 0,
+          "end": 81
+        },
+        {
+          "block": 52,
+          "start": 0,
+          "end": 80
+        },
+        {
+          "block": 53,
+          "start": 0,
+          "end": 32
+        }
+      ]
+    },
+    "field": "operation",
+    "before": "sum",
+    "after": "product",
+    "literal_field": "operation_literal",
+    "raw_literal": "sum",
+    "reason": "Historical official statute states product; earlier and later original House formula pages agree. Preserve the printed sum and change only the normalized mail relationship.",
+    "limitations": [
+      "Not a replacement of other sums on this page.",
+      "Not a computed allowance or statement of current law."
+    ],
+    "confidence": "source_supported",
+    "evidence_ids": [
+      "mail-product-statute",
+      "mail-product-before-after",
+      "current-glossary-contrary"
+    ],
+    "source_review": {
+      "receipt": "approved-source-corrections-v2.json",
+      "sha256": "sha256:1a0f78c460c71761c4ff9b241639f94792a35a51d11a1a6673a052a9b4747a8f",
+      "original_native_sha256": "sha256:fe99358e05cbefa93de6961daa713c95383681582c90c0e16f0258fd0fb968e8",
+      "char_start": 2110,
+      "char_end": 2113,
+      "utf8_byte_start": 2130,
+      "utf8_byte_end": 2133
+    },
+    "external_evidence_receipt": {
+      "file": "official-and-cross-quarter-evidence.json",
+      "sha256": "sha256:e53df21d5b16896db09a559f8f69f613c2c48046678d978c734da0033257dff5"
+    }
+  },
+  {
+    "id": "house-2014-01-01-pdf-full:p2850:mail_operation",
+    "source_sha256": "sha256:8d4ff74c463fbe6abfe41f4ac1aabdac7c5d76b6d470b924bd3db1b210953f1a",
+    "source_size_bytes": 8256046,
+    "source_page": 2850,
+    "formula_text_sha256": "f17cd2109187e6a475b02a742e094d4463f7b2bd0d55198e7a63f197964f74f6",
+    "parameter": "mail_calculation",
+    "record_origin": {
+      "start": 1402,
+      "end": 1597,
+      "fragments": [
+        {
+          "block": 49,
+          "start": 0,
+          "end": 81
+        },
+        {
+          "block": 50,
+          "start": 0,
+          "end": 80
+        },
+        {
+          "block": 51,
+          "start": 0,
+          "end": 32
+        }
+      ]
+    },
+    "field": "operation",
+    "before": "sum",
+    "after": "product",
+    "literal_field": "operation_literal",
+    "raw_literal": "sum",
+    "reason": "Historical official statute states product; earlier and later original House formula pages agree. Preserve the printed sum and change only the normalized mail relationship.",
+    "limitations": [
+      "Not a replacement of other sums on this page.",
+      "Not a computed allowance or statement of current law."
+    ],
+    "confidence": "source_supported",
+    "evidence_ids": [
+      "mail-product-statute",
+      "mail-product-before-after",
+      "current-glossary-contrary"
+    ],
+    "source_review": {
+      "receipt": "approved-source-corrections-v2.json",
+      "sha256": "sha256:1a0f78c460c71761c4ff9b241639f94792a35a51d11a1a6673a052a9b4747a8f",
+      "original_native_sha256": "sha256:bb1d2c03dca843c421a031232c3692593d8a7b305ec118233b248313ac35e0ac",
+      "char_start": 1938,
+      "char_end": 1941,
+      "utf8_byte_start": 1958,
+      "utf8_byte_end": 1961
+    },
+    "external_evidence_receipt": {
+      "file": "official-and-cross-quarter-evidence.json",
+      "sha256": "sha256:e53df21d5b16896db09a559f8f69f613c2c48046678d978c734da0033257dff5"
+    }
+  },
+  {
+    "id": "house-2014-04-01-pdf-full:p2565:mail_operation",
+    "source_sha256": "sha256:2ab3bbbf10c75b28583713f22a803b64ddfbd852a749993d6695dbc22e3dcdba",
+    "source_size_bytes": 7506428,
+    "source_page": 2565,
+    "formula_text_sha256": "f17cd2109187e6a475b02a742e094d4463f7b2bd0d55198e7a63f197964f74f6",
+    "parameter": "mail_calculation",
+    "record_origin": {
+      "start": 1402,
+      "end": 1597,
+      "fragments": [
+        {
+          "block": 51,
+          "start": 0,
+          "end": 81
+        },
+        {
+          "block": 53,
+          "start": 0,
+          "end": 80
+        },
+        {
+          "block": 54,
+          "start": 0,
+          "end": 32
+        }
+      ]
+    },
+    "field": "operation",
+    "before": "sum",
+    "after": "product",
+    "literal_field": "operation_literal",
+    "raw_literal": "sum",
+    "reason": "Historical official statute states product; earlier and later original House formula pages agree. Preserve the printed sum and change only the normalized mail relationship.",
+    "limitations": [
+      "Not a replacement of other sums on this page.",
+      "Not a computed allowance or statement of current law."
+    ],
+    "confidence": "source_supported",
+    "evidence_ids": [
+      "mail-product-statute",
+      "mail-product-before-after",
+      "current-glossary-contrary"
+    ],
+    "source_review": {
+      "receipt": "approved-source-corrections-v2.json",
+      "sha256": "sha256:1a0f78c460c71761c4ff9b241639f94792a35a51d11a1a6673a052a9b4747a8f",
+      "original_native_sha256": "sha256:91cda471456199c703ff0d0c8127331d5966bf5a0fa866f673d934885c4fa17b",
+      "char_start": 1928,
+      "char_end": 1931,
+      "utf8_byte_start": 1948,
+      "utf8_byte_end": 1951
+    },
+    "external_evidence_receipt": {
+      "file": "official-and-cross-quarter-evidence.json",
+      "sha256": "sha256:e53df21d5b16896db09a559f8f69f613c2c48046678d978c734da0033257dff5"
+    }
+  },
+  {
+    "id": "house-2014-07-01-pdf-full:p2442:mail_operation",
+    "source_sha256": "sha256:3aa57abca702f2907752d99a142fc40f1db581bbd1541e24d4d5c44c0b12d818",
+    "source_size_bytes": 7675638,
+    "source_page": 2442,
+    "formula_text_sha256": "f17cd2109187e6a475b02a742e094d4463f7b2bd0d55198e7a63f197964f74f6",
+    "parameter": "mail_calculation",
+    "record_origin": {
+      "start": 1402,
+      "end": 1597,
+      "fragments": [
+        {
+          "block": 51,
+          "start": 0,
+          "end": 81
+        },
+        {
+          "block": 53,
+          "start": 0,
+          "end": 80
+        },
+        {
+          "block": 54,
+          "start": 0,
+          "end": 32
+        }
+      ]
+    },
+    "field": "operation",
+    "before": "sum",
+    "after": "product",
+    "literal_field": "operation_literal",
+    "raw_literal": "sum",
+    "reason": "Historical official statute states product; earlier and later original House formula pages agree. Preserve the printed sum and change only the normalized mail relationship.",
+    "limitations": [
+      "Not a replacement of other sums on this page.",
+      "Not a computed allowance or statement of current law."
+    ],
+    "confidence": "source_supported",
+    "evidence_ids": [
+      "mail-product-statute",
+      "mail-product-before-after",
+      "current-glossary-contrary"
+    ],
+    "source_review": {
+      "receipt": "approved-source-corrections-v2.json",
+      "sha256": "sha256:1a0f78c460c71761c4ff9b241639f94792a35a51d11a1a6673a052a9b4747a8f",
+      "original_native_sha256": "sha256:6174fb4f1761def47bb28f9d5f84cc5da4950e1d1012182b0f6841e5e844e47f",
+      "char_start": 1928,
+      "char_end": 1931,
+      "utf8_byte_start": 1948,
+      "utf8_byte_end": 1951
+    },
+    "external_evidence_receipt": {
+      "file": "official-and-cross-quarter-evidence.json",
+      "sha256": "sha256:e53df21d5b16896db09a559f8f69f613c2c48046678d978c734da0033257dff5"
+    }
+  },
+  {
+    "id": "house-2014-10-01-pdf-full:p2429:mail_operation",
+    "source_sha256": "sha256:f5b606ad3548713ab4365fe8f83f8475414cba8145321afa6652f190960b32c8",
+    "source_size_bytes": 7117936,
+    "source_page": 2429,
+    "formula_text_sha256": "f17cd2109187e6a475b02a742e094d4463f7b2bd0d55198e7a63f197964f74f6",
+    "parameter": "mail_calculation",
+    "record_origin": {
+      "start": 1402,
+      "end": 1597,
+      "fragments": [
+        {
+          "block": 40,
+          "start": 0,
+          "end": 81
+        },
+        {
+          "block": 42,
+          "start": 0,
+          "end": 80
+        },
+        {
+          "block": 43,
+          "start": 0,
+          "end": 32
+        }
+      ]
+    },
+    "field": "operation",
+    "before": "sum",
+    "after": "product",
+    "literal_field": "operation_literal",
+    "raw_literal": "sum",
+    "reason": "Historical official statute states product; earlier and later original House formula pages agree. Preserve the printed sum and change only the normalized mail relationship.",
+    "limitations": [
+      "Not a replacement of other sums on this page.",
+      "Not a computed allowance or statement of current law."
+    ],
+    "confidence": "source_supported",
+    "evidence_ids": [
+      "mail-product-statute",
+      "mail-product-before-after",
+      "current-glossary-contrary"
+    ],
+    "source_review": {
+      "receipt": "approved-source-corrections-v2.json",
+      "sha256": "sha256:1a0f78c460c71761c4ff9b241639f94792a35a51d11a1a6673a052a9b4747a8f",
+      "original_native_sha256": "sha256:2058ef8bcc288aef8a523fe63d8cea6de8a6f7e4706412ea09618f6224050cd0",
+      "char_start": 1928,
+      "char_end": 1931,
+      "utf8_byte_start": 1948,
+      "utf8_byte_end": 1951
+    },
+    "external_evidence_receipt": {
+      "file": "official-and-cross-quarter-evidence.json",
+      "sha256": "sha256:e53df21d5b16896db09a559f8f69f613c2c48046678d978c734da0033257dff5"
+    }
+  },
+  {
+    "id": "house-2015-01-01-pdf-full:p2860:mail_operation",
+    "source_sha256": "sha256:1261404f5ce9a0b5bebf6ad1c6f173ba289d3dc2bc24bf0ea499a863e5ca2c83",
+    "source_size_bytes": 8927811,
+    "source_page": 2860,
+    "formula_text_sha256": "92d3483e14c244015d50dec637e30ddf67b7c40db8390bcd94ec98dde367a99a",
+    "parameter": "mail_calculation",
+    "record_origin": {
+      "start": 1376,
+      "end": 1571,
+      "fragments": [
+        {
+          "block": 41,
+          "start": 0,
+          "end": 70
+        },
+        {
+          "block": 43,
+          "start": 0,
+          "end": 68
+        },
+        {
+          "block": 44,
+          "start": 0,
+          "end": 55
+        }
+      ]
+    },
+    "field": "operation",
+    "before": "sum",
+    "after": "product",
+    "literal_field": "operation_literal",
+    "raw_literal": "sum",
+    "reason": "Historical official statute states product; earlier and later original House formula pages agree. Preserve the printed sum and change only the normalized mail relationship.",
+    "limitations": [
+      "Not a replacement of other sums on this page.",
+      "Not a computed allowance or statement of current law."
+    ],
+    "confidence": "source_supported",
+    "evidence_ids": [
+      "mail-product-statute",
+      "mail-product-before-after",
+      "current-glossary-contrary"
+    ],
+    "source_review": {
+      "receipt": "approved-source-corrections-v2.json",
+      "sha256": "sha256:1a0f78c460c71761c4ff9b241639f94792a35a51d11a1a6673a052a9b4747a8f",
+      "original_native_sha256": "sha256:8de055baf221626894ff22972a184a7436f1c5f4dea288d556e6807f1de2779a",
+      "char_start": 1864,
+      "char_end": 1867,
+      "utf8_byte_start": 1884,
+      "utf8_byte_end": 1887
+    },
+    "external_evidence_receipt": {
+      "file": "official-and-cross-quarter-evidence.json",
+      "sha256": "sha256:e53df21d5b16896db09a559f8f69f613c2c48046678d978c734da0033257dff5"
+    }
+  },
+  {
+    "id": "house-2015-04-01-pdf-full:p2597:mail_operation",
+    "source_sha256": "sha256:188d33171488523c685de0b5f21a54b75977dc04ae0c04cd33595ebd4f84f06e",
+    "source_size_bytes": 8038375,
+    "source_page": 2597,
+    "formula_text_sha256": "211bfab9cc7174f167f80054f1787e69b8c9032c3917f3414d898f7d9aa8e2f2",
+    "parameter": "mail_calculation",
+    "record_origin": {
+      "start": 1377,
+      "end": 1572,
+      "fragments": [
+        {
+          "block": 45,
+          "start": 0,
+          "end": 70
+        },
+        {
+          "block": 47,
+          "start": 0,
+          "end": 68
+        },
+        {
+          "block": 48,
+          "start": 0,
+          "end": 55
+        }
+      ]
+    },
+    "field": "operation",
+    "before": "sum",
+    "after": "product",
+    "literal_field": "operation_literal",
+    "raw_literal": "sum",
+    "reason": "Historical official statute states product; earlier and later original House formula pages agree. Preserve the printed sum and change only the normalized mail relationship.",
+    "limitations": [
+      "Not a replacement of other sums on this page.",
+      "Not a computed allowance or statement of current law."
+    ],
+    "confidence": "source_supported",
+    "evidence_ids": [
+      "mail-product-statute",
+      "mail-product-before-after",
+      "current-glossary-contrary"
+    ],
+    "source_review": {
+      "receipt": "approved-source-corrections-v2.json",
+      "sha256": "sha256:1a0f78c460c71761c4ff9b241639f94792a35a51d11a1a6673a052a9b4747a8f",
+      "original_native_sha256": "sha256:e5b15f5cc488dfae3ce4a8b36c7798fe132630b0c4f5145f526879e0fc15a752",
+      "char_start": 1865,
+      "char_end": 1868,
+      "utf8_byte_start": 1885,
+      "utf8_byte_end": 1888
+    },
+    "external_evidence_receipt": {
+      "file": "official-and-cross-quarter-evidence.json",
+      "sha256": "sha256:e53df21d5b16896db09a559f8f69f613c2c48046678d978c734da0033257dff5"
+    }
+  },
+  {
+    "id": "house-2015-07-01-pdf-full:p2463:mail_operation",
+    "source_sha256": "sha256:aa50fa8e076c41663c973811ec45a4e4f8b49dd67dd8502022cce794b0196d47",
+    "source_size_bytes": 7829566,
+    "source_page": 2463,
+    "formula_text_sha256": "cdab3f74c453e379622067665d18a1296b16010bfc6a802cca0e9c542d59b55b",
+    "parameter": "mail_calculation",
+    "record_origin": {
+      "start": 1376,
+      "end": 1571,
+      "fragments": [
+        {
+          "block": 47,
+          "start": 0,
+          "end": 70
+        },
+        {
+          "block": 49,
+          "start": 0,
+          "end": 68
+        },
+        {
+          "block": 50,
+          "start": 0,
+          "end": 55
+        }
+      ]
+    },
+    "field": "operation",
+    "before": "sum",
+    "after": "product",
+    "literal_field": "operation_literal",
+    "raw_literal": "sum",
+    "reason": "Historical official statute states product; earlier and later original House formula pages agree. Preserve the printed sum and change only the normalized mail relationship.",
+    "limitations": [
+      "Not a replacement of other sums on this page.",
+      "Not a computed allowance or statement of current law."
+    ],
+    "confidence": "source_supported",
+    "evidence_ids": [
+      "mail-product-statute",
+      "mail-product-before-after",
+      "current-glossary-contrary"
+    ],
+    "source_review": {
+      "receipt": "approved-source-corrections-v2.json",
+      "sha256": "sha256:1a0f78c460c71761c4ff9b241639f94792a35a51d11a1a6673a052a9b4747a8f",
+      "original_native_sha256": "sha256:b75c8c2655638633250ba673e0662f56c79ce4e2d5e525950ee02d23c2111839",
+      "char_start": 1865,
+      "char_end": 1868,
+      "utf8_byte_start": 1885,
+      "utf8_byte_end": 1888
+    },
+    "external_evidence_receipt": {
+      "file": "official-and-cross-quarter-evidence.json",
+      "sha256": "sha256:e53df21d5b16896db09a559f8f69f613c2c48046678d978c734da0033257dff5"
+    }
+  },
+  {
+    "id": "house-2015-10-01-pdf-full:p2532:mail_operation",
+    "source_sha256": "sha256:cc37ba832b4986e1b3bddeaa3364c5798a84b0f6141ceaff1dc21ec0ad624389",
+    "source_size_bytes": 8340132,
+    "source_page": 2532,
+    "formula_text_sha256": "211bfab9cc7174f167f80054f1787e69b8c9032c3917f3414d898f7d9aa8e2f2",
+    "parameter": "mail_calculation",
+    "record_origin": {
+      "start": 1377,
+      "end": 1572,
+      "fragments": [
+        {
+          "block": 48,
+          "start": 0,
+          "end": 70
+        },
+        {
+          "block": 50,
+          "start": 0,
+          "end": 68
+        },
+        {
+          "block": 51,
+          "start": 0,
+          "end": 55
+        }
+      ]
+    },
+    "field": "operation",
+    "before": "sum",
+    "after": "product",
+    "literal_field": "operation_literal",
+    "raw_literal": "sum",
+    "reason": "Historical official statute states product; earlier and later original House formula pages agree. Preserve the printed sum and change only the normalized mail relationship.",
+    "limitations": [
+      "Not a replacement of other sums on this page.",
+      "Not a computed allowance or statement of current law."
+    ],
+    "confidence": "source_supported",
+    "evidence_ids": [
+      "mail-product-statute",
+      "mail-product-before-after",
+      "current-glossary-contrary"
+    ],
+    "source_review": {
+      "receipt": "approved-source-corrections-v2.json",
+      "sha256": "sha256:1a0f78c460c71761c4ff9b241639f94792a35a51d11a1a6673a052a9b4747a8f",
+      "original_native_sha256": "sha256:5003aef2d3ab29a8cb30fa5598e49c46be0027f0bdd2ce2471b556b23cc9ca04",
+      "char_start": 1862,
+      "char_end": 1865,
+      "utf8_byte_start": 1882,
+      "utf8_byte_end": 1885
+    },
+    "external_evidence_receipt": {
+      "file": "official-and-cross-quarter-evidence.json",
+      "sha256": "sha256:e53df21d5b16896db09a559f8f69f613c2c48046678d978c734da0033257dff5"
+    }
+  },
+  {
+    "id": "house-2016-01-01-pdf-full:p2867:mail_operation",
+    "source_sha256": "sha256:55351bb274ed3b67725e6c110a12decb9294326d3f9ebe0f8310cafea557a320",
+    "source_size_bytes": 9737443,
+    "source_page": 2867,
+    "formula_text_sha256": "1bae906e5d192fc30784b70bb09638c69a11b7b24fabf7435682e2713edbb422",
+    "parameter": "mail_calculation",
+    "record_origin": {
+      "start": 1322,
+      "end": 1517,
+      "fragments": [
+        {
+          "block": 47,
+          "start": 0,
+          "end": 70
+        },
+        {
+          "block": 49,
+          "start": 0,
+          "end": 68
+        },
+        {
+          "block": 50,
+          "start": 0,
+          "end": 55
+        }
+      ]
+    },
+    "field": "operation",
+    "before": "sum",
+    "after": "product",
+    "literal_field": "operation_literal",
+    "raw_literal": "sum",
+    "reason": "Historical official statute states product; earlier and later original House formula pages agree. Preserve the printed sum and change only the normalized mail relationship.",
+    "limitations": [
+      "Not a replacement of other sums on this page.",
+      "Not a computed allowance or statement of current law."
+    ],
+    "confidence": "source_supported",
+    "evidence_ids": [
+      "mail-product-statute",
+      "mail-product-before-after",
+      "current-glossary-contrary"
+    ],
+    "source_review": {
+      "receipt": "approved-source-corrections-v2.json",
+      "sha256": "sha256:1a0f78c460c71761c4ff9b241639f94792a35a51d11a1a6673a052a9b4747a8f",
+      "original_native_sha256": "sha256:7a84413b1b4da6d0143616071c2ce0313c22768584a6e8847dbf68d1b1bcdb83",
+      "char_start": 1817,
+      "char_end": 1820,
+      "utf8_byte_start": 1837,
+      "utf8_byte_end": 1840
+    },
+    "external_evidence_receipt": {
+      "file": "official-and-cross-quarter-evidence.json",
+      "sha256": "sha256:e53df21d5b16896db09a559f8f69f613c2c48046678d978c734da0033257dff5"
+    }
+  },
+  {
+    "id": "house-2016-04-01-pdf-full:p2740:mail_operation",
+    "source_sha256": "sha256:0cf7348682347174134934187a13a9b931a05004aa5be5fa7547e04f630d64f8",
+    "source_size_bytes": 8200404,
+    "source_page": 2740,
+    "formula_text_sha256": "1bae906e5d192fc30784b70bb09638c69a11b7b24fabf7435682e2713edbb422",
+    "parameter": "mail_calculation",
+    "record_origin": {
+      "start": 1322,
+      "end": 1517,
+      "fragments": [
+        {
+          "block": 47,
+          "start": 0,
+          "end": 70
+        },
+        {
+          "block": 49,
+          "start": 0,
+          "end": 68
+        },
+        {
+          "block": 50,
+          "start": 0,
+          "end": 55
+        }
+      ]
+    },
+    "field": "operation",
+    "before": "sum",
+    "after": "product",
+    "literal_field": "operation_literal",
+    "raw_literal": "sum",
+    "reason": "Historical official statute states product; earlier and later original House formula pages agree. Preserve the printed sum and change only the normalized mail relationship.",
+    "limitations": [
+      "Not a replacement of other sums on this page.",
+      "Not a computed allowance or statement of current law."
+    ],
+    "confidence": "source_supported",
+    "evidence_ids": [
+      "mail-product-statute",
+      "mail-product-before-after",
+      "current-glossary-contrary"
+    ],
+    "source_review": {
+      "receipt": "approved-source-corrections-v2.json",
+      "sha256": "sha256:1a0f78c460c71761c4ff9b241639f94792a35a51d11a1a6673a052a9b4747a8f",
+      "original_native_sha256": "sha256:536356bbff95f8a9f520e6d3853c9c3cabbc8fd1a70e73d6d55d7a5347614515",
+      "char_start": 1817,
+      "char_end": 1820,
+      "utf8_byte_start": 1837,
+      "utf8_byte_end": 1840
+    },
+    "external_evidence_receipt": {
+      "file": "official-and-cross-quarter-evidence.json",
+      "sha256": "sha256:e53df21d5b16896db09a559f8f69f613c2c48046678d978c734da0033257dff5"
+    }
+  },
+  {
+    "id": "house-2016-07-01-pdf-full:p2476:mail_operation",
+    "source_sha256": "sha256:10365050addabe3cea0cc7dee1970840b7bbef7d7d8a039fa98775c03d6bc6a1",
+    "source_size_bytes": 8086798,
+    "source_page": 2476,
+    "formula_text_sha256": "1bae906e5d192fc30784b70bb09638c69a11b7b24fabf7435682e2713edbb422",
+    "parameter": "mail_calculation",
+    "record_origin": {
+      "start": 1322,
+      "end": 1517,
+      "fragments": [
+        {
+          "block": 47,
+          "start": 0,
+          "end": 70
+        },
+        {
+          "block": 49,
+          "start": 0,
+          "end": 68
+        },
+        {
+          "block": 50,
+          "start": 0,
+          "end": 55
+        }
+      ]
+    },
+    "field": "operation",
+    "before": "sum",
+    "after": "product",
+    "literal_field": "operation_literal",
+    "raw_literal": "sum",
+    "reason": "Historical official statute states product; earlier and later original House formula pages agree. Preserve the printed sum and change only the normalized mail relationship.",
+    "limitations": [
+      "Not a replacement of other sums on this page.",
+      "Not a computed allowance or statement of current law."
+    ],
+    "confidence": "source_supported",
+    "evidence_ids": [
+      "mail-product-statute",
+      "mail-product-before-after",
+      "current-glossary-contrary"
+    ],
+    "source_review": {
+      "receipt": "approved-source-corrections-v2.json",
+      "sha256": "sha256:1a0f78c460c71761c4ff9b241639f94792a35a51d11a1a6673a052a9b4747a8f",
+      "original_native_sha256": "sha256:dae033cc366a26a8efe16abb4f49476ce123065bcfe39587a7edf410432845db",
+      "char_start": 1810,
+      "char_end": 1813,
+      "utf8_byte_start": 1830,
+      "utf8_byte_end": 1833
+    },
+    "external_evidence_receipt": {
+      "file": "official-and-cross-quarter-evidence.json",
+      "sha256": "sha256:e53df21d5b16896db09a559f8f69f613c2c48046678d978c734da0033257dff5"
+    }
+  },
+  {
+    "id": "house-2016-10-01-pdf-full:p2423:mail_operation",
+    "source_sha256": "sha256:e58b7705c9e8fc792c127d8d8e5bfa58d29d2da2ccbdc94657174bc05ed3e612",
+    "source_size_bytes": 7524685,
+    "source_page": 2423,
+    "formula_text_sha256": "1bae906e5d192fc30784b70bb09638c69a11b7b24fabf7435682e2713edbb422",
+    "parameter": "mail_calculation",
+    "record_origin": {
+      "start": 1322,
+      "end": 1517,
+      "fragments": [
+        {
+          "block": 47,
+          "start": 0,
+          "end": 70
+        },
+        {
+          "block": 49,
+          "start": 0,
+          "end": 68
+        },
+        {
+          "block": 50,
+          "start": 0,
+          "end": 55
+        }
+      ]
+    },
+    "field": "operation",
+    "before": "sum",
+    "after": "product",
+    "literal_field": "operation_literal",
+    "raw_literal": "sum",
+    "reason": "Historical official statute states product; earlier and later original House formula pages agree. Preserve the printed sum and change only the normalized mail relationship.",
+    "limitations": [
+      "Not a replacement of other sums on this page.",
+      "Not a computed allowance or statement of current law."
+    ],
+    "confidence": "source_supported",
+    "evidence_ids": [
+      "mail-product-statute",
+      "mail-product-before-after",
+      "current-glossary-contrary"
+    ],
+    "source_review": {
+      "receipt": "approved-source-corrections-v2.json",
+      "sha256": "sha256:1a0f78c460c71761c4ff9b241639f94792a35a51d11a1a6673a052a9b4747a8f",
+      "original_native_sha256": "sha256:d839e8f371aca2fa22714ba0ad3522291b6d9a1c1d3f575678d4ac7ac714d56b",
+      "char_start": 1817,
+      "char_end": 1820,
+      "utf8_byte_start": 1837,
+      "utf8_byte_end": 1840
+    },
+    "external_evidence_receipt": {
+      "file": "official-and-cross-quarter-evidence.json",
+      "sha256": "sha256:e53df21d5b16896db09a559f8f69f613c2c48046678d978c734da0033257dff5"
+    }
+  },
+  {
+    "id": "house-2017-01-01-pdf-full:p2866:mail_operation",
+    "source_sha256": "sha256:eeb3a858695d173f64511c0b116a17e416af58bc55d8a580ac7c12c5ce9c5629",
+    "source_size_bytes": 9610261,
+    "source_page": 2866,
+    "formula_text_sha256": "a4c896c2159809411a7a985fe5c1429856219a414e1cff2b3e8f86540c15ad96",
+    "parameter": "mail_calculation",
+    "record_origin": {
+      "start": 1350,
+      "end": 1545,
+      "fragments": [
+        {
+          "block": 47,
+          "start": 0,
+          "end": 70
+        },
+        {
+          "block": 49,
+          "start": 0,
+          "end": 68
+        },
+        {
+          "block": 50,
+          "start": 0,
+          "end": 55
+        }
+      ]
+    },
+    "field": "operation",
+    "before": "sum",
+    "after": "product",
+    "literal_field": "operation_literal",
+    "raw_literal": "sum",
+    "reason": "Historical official statute states product; earlier and later original House formula pages agree. Preserve the printed sum and change only the normalized mail relationship.",
+    "limitations": [
+      "Not a replacement of other sums on this page.",
+      "Not a computed allowance or statement of current law."
+    ],
+    "confidence": "source_supported",
+    "evidence_ids": [
+      "mail-product-statute",
+      "mail-product-before-after",
+      "current-glossary-contrary"
+    ],
+    "source_review": {
+      "receipt": "approved-source-corrections-v2.json",
+      "sha256": "sha256:1a0f78c460c71761c4ff9b241639f94792a35a51d11a1a6673a052a9b4747a8f",
+      "original_native_sha256": "sha256:9fffcd6d3b509138bb2da211c4eaed7eaaccb15d0fa4fbefe575250303683ad8",
+      "char_start": 1838,
+      "char_end": 1841,
+      "utf8_byte_start": 1858,
+      "utf8_byte_end": 1861
+    },
+    "external_evidence_receipt": {
+      "file": "official-and-cross-quarter-evidence.json",
+      "sha256": "sha256:e53df21d5b16896db09a559f8f69f613c2c48046678d978c734da0033257dff5"
+    }
+  },
+  {
+    "id": "house-2017-04-01-pdf-full:p2670:mail_operation",
+    "source_sha256": "sha256:cade8f6849e2a4a8d4b92d2315fa2985bb64ee411f6595dcc30790421e328e19",
+    "source_size_bytes": 8982764,
+    "source_page": 2670,
+    "formula_text_sha256": "a4c896c2159809411a7a985fe5c1429856219a414e1cff2b3e8f86540c15ad96",
+    "parameter": "mail_calculation",
+    "record_origin": {
+      "start": 1350,
+      "end": 1545,
+      "fragments": [
+        {
+          "block": 58,
+          "start": 0,
+          "end": 70
+        },
+        {
+          "block": 60,
+          "start": 0,
+          "end": 68
+        },
+        {
+          "block": 61,
+          "start": 0,
+          "end": 55
+        }
+      ]
+    },
+    "field": "operation",
+    "before": "sum",
+    "after": "product",
+    "literal_field": "operation_literal",
+    "raw_literal": "sum",
+    "reason": "Historical official statute states product; earlier and later original House formula pages agree. Preserve the printed sum and change only the normalized mail relationship.",
+    "limitations": [
+      "Not a replacement of other sums on this page.",
+      "Not a computed allowance or statement of current law."
+    ],
+    "confidence": "source_supported",
+    "evidence_ids": [
+      "mail-product-statute",
+      "mail-product-before-after",
+      "current-glossary-contrary"
+    ],
+    "source_review": {
+      "receipt": "approved-source-corrections-v2.json",
+      "sha256": "sha256:1a0f78c460c71761c4ff9b241639f94792a35a51d11a1a6673a052a9b4747a8f",
+      "original_native_sha256": "sha256:4b6cf762c3ffb21bda28837ed7830627327567c9dfd26361c3bdb128968c7ba5",
+      "char_start": 1847,
+      "char_end": 1850,
+      "utf8_byte_start": 1867,
+      "utf8_byte_end": 1870
+    },
+    "external_evidence_receipt": {
+      "file": "official-and-cross-quarter-evidence.json",
+      "sha256": "sha256:e53df21d5b16896db09a559f8f69f613c2c48046678d978c734da0033257dff5"
+    }
+  },
+  {
+    "id": "house-2017-07-01-pdf-full:p2612:mail_operation",
+    "source_sha256": "sha256:1dcc4519ef86d57f7599732b31ecebe32ca7f2e01b4c93c1fd146d6d356bbe0b",
+    "source_size_bytes": 9343531,
+    "source_page": 2612,
+    "formula_text_sha256": "a4c896c2159809411a7a985fe5c1429856219a414e1cff2b3e8f86540c15ad96",
+    "parameter": "mail_calculation",
+    "record_origin": {
+      "start": 1350,
+      "end": 1545,
+      "fragments": [
+        {
+          "block": 59,
+          "start": 0,
+          "end": 70
+        },
+        {
+          "block": 60,
+          "start": 0,
+          "end": 68
+        },
+        {
+          "block": 61,
+          "start": 0,
+          "end": 55
+        }
+      ]
+    },
+    "field": "operation",
+    "before": "sum",
+    "after": "product",
+    "literal_field": "operation_literal",
+    "raw_literal": "sum",
+    "reason": "Historical official statute states product; earlier and later original House formula pages agree. Preserve the printed sum and change only the normalized mail relationship.",
+    "limitations": [
+      "Not a replacement of other sums on this page.",
+      "Not a computed allowance or statement of current law."
+    ],
+    "confidence": "source_supported",
+    "evidence_ids": [
+      "mail-product-statute",
+      "mail-product-before-after",
+      "current-glossary-contrary"
+    ],
+    "source_review": {
+      "receipt": "approved-source-corrections-v2.json",
+      "sha256": "sha256:1a0f78c460c71761c4ff9b241639f94792a35a51d11a1a6673a052a9b4747a8f",
+      "original_native_sha256": "sha256:dd11cab96a1010faa4b30d5d3e732b5c7ce6a2d01d38919474ccff29161d50ad",
+      "char_start": 1847,
+      "char_end": 1850,
+      "utf8_byte_start": 1867,
+      "utf8_byte_end": 1870
+    },
+    "external_evidence_receipt": {
+      "file": "official-and-cross-quarter-evidence.json",
+      "sha256": "sha256:e53df21d5b16896db09a559f8f69f613c2c48046678d978c734da0033257dff5"
+    }
+  },
+  {
+    "id": "house-2017-07-01-pdf-full:p2628:mail_operation",
+    "source_sha256": "sha256:1dcc4519ef86d57f7599732b31ecebe32ca7f2e01b4c93c1fd146d6d356bbe0b",
+    "source_size_bytes": 9343531,
+    "source_page": 2628,
+    "formula_text_sha256": "3581ea57e7f6cf1b4cab0dab17a43a5b0ca44593d15e5fbd4b25961964d3f004",
+    "parameter": "mail_calculation",
+    "record_origin": {
+      "start": 1332,
+      "end": 1527,
+      "fragments": [
+        {
+          "block": 58,
+          "start": 0,
+          "end": 70
+        },
+        {
+          "block": 59,
+          "start": 0,
+          "end": 68
+        },
+        {
+          "block": 60,
+          "start": 0,
+          "end": 55
+        }
+      ]
+    },
+    "field": "operation",
+    "before": "sum",
+    "after": "product",
+    "literal_field": "operation_literal",
+    "raw_literal": "sum",
+    "reason": "Historical official statute states product; earlier and later original House formula pages agree. Preserve the printed sum and change only the normalized mail relationship.",
+    "limitations": [
+      "Not a replacement of other sums on this page.",
+      "Not a computed allowance or statement of current law."
+    ],
+    "confidence": "source_supported",
+    "evidence_ids": [
+      "mail-product-statute",
+      "mail-product-before-after",
+      "current-glossary-contrary"
+    ],
+    "source_review": {
+      "receipt": "approved-source-corrections-v2.json",
+      "sha256": "sha256:1a0f78c460c71761c4ff9b241639f94792a35a51d11a1a6673a052a9b4747a8f",
+      "original_native_sha256": "sha256:a2fe3e48bc310bf5c9a35cb54ae67bdf70e837de7a408cbee4d1c9cf920be31d",
+      "char_start": 2021,
+      "char_end": 2024,
+      "utf8_byte_start": 2043,
+      "utf8_byte_end": 2046
+    },
+    "external_evidence_receipt": {
+      "file": "official-and-cross-quarter-evidence.json",
+      "sha256": "sha256:e53df21d5b16896db09a559f8f69f613c2c48046678d978c734da0033257dff5"
+    }
+  }
+]
