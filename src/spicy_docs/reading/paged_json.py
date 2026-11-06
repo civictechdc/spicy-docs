@@ -456,7 +456,7 @@ class PagedJsonReader(SourceAcquirer):
             # ``committee/{chamber}/{code}/bills`` answers a string key ``"committee-bills"`` as
             # ``{"bills": [...], "count": N, "url": "..."}`` -- would silently read as one bogus
             # record (the wrapper itself) instead of refusing. Not every family even has a
-            # ``count_path`` to catch that downstream: FCC ECFS states no count at all and
+            # ``count_path`` to catch that downstream: FCC ECFS states no count in the JSON body and
             # regulations.gov's is advisory, so nothing would notice.
             rows = [rows]
         if not isinstance(rows, list) or not all(isinstance(row, Mapping) for row in rows):

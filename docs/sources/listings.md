@@ -376,7 +376,7 @@ with CongressListingReader(budget=budget, api_key=key) as congress:
     print(pooled.declared, len(pooled.records), pooled.passes)
 ```
 
-A publisher that states its total elsewhere, such as FCC ECFS's aggregations,
+A publisher that states its total elsewhere, such as FCC ECFS's `total` response header,
 passes `pool_walks` a function returning one `WalkPass(records, declared)` per
 walk.
 
@@ -441,7 +441,7 @@ timezone-free legacy values were matched by exact UTC point queries in the live
 probes. A missing submission timestamp refuses a partitioned selection.
 
 **Every row must match the filters that were sent.** An ignored filter and one
-that matched nothing look the same, and the aggregation counts whatever the
+that matched nothing look the same, and the total counts whatever the
 publisher selected, so a count cannot prove scope. Every page's rows are checked
 against the request: `date_received` inside the closed bound actually sent
 (the start date's midnight through the following day's midnight, in UTC), and,

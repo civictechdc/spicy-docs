@@ -108,6 +108,9 @@ class BoundedHttpCapture:
     ) -> None:
         """``headers`` adds fixed request headers, such as a credential header; they never enter URLs.
 
+        ``response_header_names`` retains only the explicitly selected response
+        fields; by default no response headers are copied.
+
         ``retain_refusal_bodies`` is for keyless routes, where a 401/403 is a bot
         wall rather than a rejected key and its body is evidence; a keyed route
         must leave it off, since the body can echo the key.

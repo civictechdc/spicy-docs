@@ -1,7 +1,7 @@
 """FCC ECFS proceedings and filings: explicit date selections with exact page evidence.
 
 The low-level page iterators stop at the first short page. ``iter_filings``
-also checks the native aggregation, pools shifted walks by submission ID and
+also checks the publisher's total response header, pools shifted walks by submission ID and
 partitions crowded selections before reaching the publisher's offset ceiling.
 The api.data.gov key travels as ``X-Api-Key``.
 
