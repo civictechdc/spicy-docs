@@ -888,6 +888,37 @@ the same lookup through its evidence wrapper. Injected wrappers must forward
 `replay_response(request)` to preserve this behavior; that lookup may return only
 a verified local response or `None`, never contact the publisher.
 
+## CRS and GovInfo incremental discovery
+
+A native date filter selects a publisher query; it does not automatically filter
+one displayed timestamp. A bounded 2026-11-06 recheck of `/crsreport` selected
+current advertised products `R49505` and `R40977`. A one-second interval around
+each printed `updateDate` returned zero rows; a broader day interval returned
+both. This confirms the earlier CRS warning for those observations without
+identifying the publisher's internal predicate. Do not locally discard returned
+members by comparing `updateDate` to the requested lower bound. An unfiltered
+metadata walk is the maintained reconciliation route; pooled complete walks still
+establish an observed query rather than a frozen or historical inventory.
+
+For GovInfo, compare the same native package IDs under explicit issue and
+modification scopes. The bounded BUDGET issue inventory for 2025-05-01 through
+2025-05-10 and its matching `lastModified` window both returned
+`BUDGET-2026-BUD` on 2026-11-06. This one-package comparison does not establish
+whole-collection equality. `published_url` and `collection_url` accept both bounds;
+retain every capture and exact difference, including valid-empty answers.
+
+Retain live progress only with completed discovery and durable pending work.
+A maximum date in imported historical rows is not evidence that a list was walked.
+If a host publishes generations, the selected generation's pinned evidence owns
+that progress; a later failed conversion must not adopt an unselected crawl.
+Bodies, MODS and granules have separate completion and reuse decisions.
+
+Exact requests, raw hashes, native rows, admission limits and differences for the
+recheck are retained under
+`~/Work/worktrees/crs-depth-p1-20261106/evidence/ss-wx82/`. The source-specific
+consumer decision and runner options are in SpicyRegs
+`docs/crs-govinfo-discovery.md`. No schedule was enabled by this qualification.
+
 ## Read the result correctly
 
 - Congress.gov `pagination.count` is the total for the query; walking a
