@@ -1,0 +1,125 @@
+{
+  "BILLS-119hjres25enr": [
+    {
+      "sha256": "2579dafe23d4e7696105f75d1b938824514bbce3ca97c82353bfda41c5186156",
+      "bytes": 2377,
+      "object": "objects/sha256/25/2579dafe23d4e7696105f75d1b938824514bbce3ca97c82353bfda41c5186156",
+      "encoding": "raw",
+      "stored_sha256": "2579dafe23d4e7696105f75d1b938824514bbce3ca97c82353bfda41c5186156",
+      "stored_bytes": 2377,
+      "requested_url": "https://api.govinfo.gov/packages/BILLS-119hjres25enr/summary",
+      "resolved_url": "https://api.govinfo.gov/packages/BILLS-119hjres25enr/summary",
+      "observed_at": "2026-11-06T18:14:14.154468Z",
+      "status_code": 200,
+      "content_type": "application/json"
+    },
+    {
+      "sha256": "77a25ef6de36364c558a79ca46f1057b0156d949073fc22e2e845c214fd5c987",
+      "bytes": 6620,
+      "object": "objects/sha256/77/77a25ef6de36364c558a79ca46f1057b0156d949073fc22e2e845c214fd5c987",
+      "encoding": "raw",
+      "stored_sha256": "77a25ef6de36364c558a79ca46f1057b0156d949073fc22e2e845c214fd5c987",
+      "stored_bytes": 6620,
+      "requested_url": "https://api.govinfo.gov/packages/BILLS-119hjres25enr/mods",
+      "resolved_url": "https://api.govinfo.gov/packages/BILLS-119hjres25enr/mods",
+      "observed_at": "2026-11-06T18:14:14.334973Z",
+      "status_code": 200,
+      "content_type": "application/xml"
+    },
+    {
+      "sha256": "2579dafe23d4e7696105f75d1b938824514bbce3ca97c82353bfda41c5186156",
+      "bytes": 2377,
+      "object": "objects/sha256/25/2579dafe23d4e7696105f75d1b938824514bbce3ca97c82353bfda41c5186156",
+      "encoding": "raw",
+      "stored_sha256": "2579dafe23d4e7696105f75d1b938824514bbce3ca97c82353bfda41c5186156",
+      "stored_bytes": 2377,
+      "requested_url": "https://api.govinfo.gov/packages/BILLS-119hjres25enr/summary",
+      "resolved_url": "https://api.govinfo.gov/packages/BILLS-119hjres25enr/summary",
+      "observed_at": "2026-11-06T18:14:14.789515Z",
+      "status_code": 200,
+      "content_type": "application/json"
+    }
+  ],
+  "BILLS-119hr6028ih": [
+    {
+      "sha256": "75256e4bb4df20578c3eb824e3360eb44ec9bfbe0a2207f5acd61bd98cb59652",
+      "bytes": 5986,
+      "object": "objects/sha256/75/75256e4bb4df20578c3eb824e3360eb44ec9bfbe0a2207f5acd61bd98cb59652",
+      "encoding": "raw",
+      "stored_sha256": "75256e4bb4df20578c3eb824e3360eb44ec9bfbe0a2207f5acd61bd98cb59652",
+      "stored_bytes": 5986,
+      "requested_url": "https://api.govinfo.gov/packages/BILLS-119hr6028ih/summary",
+      "resolved_url": "https://api.govinfo.gov/packages/BILLS-119hr6028ih/summary",
+      "observed_at": "2026-11-06T18:14:15.111278Z",
+      "status_code": 200,
+      "content_type": "application/json"
+    },
+    {
+      "sha256": "786e1a4cfbd4daa0f4a37c09f7e4aed6912bc167f74101fa3b7ccbd9c80a917c",
+      "bytes": 19802,
+      "object": "objects/sha256/78/786e1a4cfbd4daa0f4a37c09f7e4aed6912bc167f74101fa3b7ccbd9c80a917c",
+      "encoding": "raw",
+      "stored_sha256": "786e1a4cfbd4daa0f4a37c09f7e4aed6912bc167f74101fa3b7ccbd9c80a917c",
+      "stored_bytes": 19802,
+      "requested_url": "https://api.govinfo.gov/packages/BILLS-119hr6028ih/mods",
+      "resolved_url": "https://api.govinfo.gov/packages/BILLS-119hr6028ih/mods",
+      "observed_at": "2026-11-06T18:14:15.371248Z",
+      "status_code": 200,
+      "content_type": "application/xml"
+    },
+    {
+      "sha256": "75256e4bb4df20578c3eb824e3360eb44ec9bfbe0a2207f5acd61bd98cb59652",
+      "bytes": 5986,
+      "object": "objects/sha256/75/75256e4bb4df20578c3eb824e3360eb44ec9bfbe0a2207f5acd61bd98cb59652",
+      "encoding": "raw",
+      "stored_sha256": "75256e4bb4df20578c3eb824e3360eb44ec9bfbe0a2207f5acd61bd98cb59652",
+      "stored_bytes": 5986,
+      "requested_url": "https://api.govinfo.gov/packages/BILLS-119hr6028ih/summary",
+      "resolved_url": "https://api.govinfo.gov/packages/BILLS-119hr6028ih/summary",
+      "observed_at": "2026-11-06T18:14:15.855143Z",
+      "status_code": 200,
+      "content_type": "application/json"
+    }
+  ],
+  "BILLS-119hr3426rfs2": [
+    {
+      "sha256": "1333f04d46dcf825d70eab866144811e501131d15a2abd0f77cbcdb680812536",
+      "bytes": 2511,
+      "object": "objects/sha256/13/1333f04d46dcf825d70eab866144811e501131d15a2abd0f77cbcdb680812536",
+      "encoding": "raw",
+      "stored_sha256": "1333f04d46dcf825d70eab866144811e501131d15a2abd0f77cbcdb680812536",
+      "stored_bytes": 2511,
+      "requested_url": "https://api.govinfo.gov/packages/BILLS-119hr3426rfs2/summary",
+      "resolved_url": "https://api.govinfo.gov/packages/BILLS-119hr3426rfs2/summary",
+      "observed_at": "2026-11-06T18:14:16.084636Z",
+      "status_code": 200,
+      "content_type": "application/json"
+    },
+    {
+      "sha256": "a79a5c6ce25c58a1274b20d1063a352c3f8d59bc0be01ffef72d9ad90cc667e2",
+      "bytes": 7594,
+      "object": "objects/sha256/a7/a79a5c6ce25c58a1274b20d1063a352c3f8d59bc0be01ffef72d9ad90cc667e2",
+      "encoding": "raw",
+      "stored_sha256": "a79a5c6ce25c58a1274b20d1063a352c3f8d59bc0be01ffef72d9ad90cc667e2",
+      "stored_bytes": 7594,
+      "requested_url": "https://api.govinfo.gov/packages/BILLS-119hr3426rfs2/mods",
+      "resolved_url": "https://api.govinfo.gov/packages/BILLS-119hr3426rfs2/mods",
+      "observed_at": "2026-11-06T18:14:16.381953Z",
+      "status_code": 200,
+      "content_type": "application/xml"
+    },
+    {
+      "sha256": "1333f04d46dcf825d70eab866144811e501131d15a2abd0f77cbcdb680812536",
+      "bytes": 2511,
+      "object": "objects/sha256/13/1333f04d46dcf825d70eab866144811e501131d15a2abd0f77cbcdb680812536",
+      "encoding": "raw",
+      "stored_sha256": "1333f04d46dcf825d70eab866144811e501131d15a2abd0f77cbcdb680812536",
+      "stored_bytes": 2511,
+      "requested_url": "https://api.govinfo.gov/packages/BILLS-119hr3426rfs2/summary",
+      "resolved_url": "https://api.govinfo.gov/packages/BILLS-119hr3426rfs2/summary",
+      "observed_at": "2026-11-06T18:14:16.761931Z",
+      "status_code": 200,
+      "content_type": "application/json"
+    }
+  ]
+}

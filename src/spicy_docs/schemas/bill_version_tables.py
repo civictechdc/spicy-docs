@@ -68,7 +68,8 @@ BILL_VERSIONS = table_contract(
         "source": "Which acquisition path supplied this row (govinfo, congress, govinfo-pdf, upload).",
         "label": "The publisher's version-type string verbatim, which is not unique per printing.",
         "version_date": (
-            "The publisher's date for this printing; the merge prefers the larger value. An enrolled printing's "
+            "Congress textVersions action-associated date for this printing, not its online publication time; "
+            "the merge prefers the larger value. An enrolled printing's "
             "date is empty at the publisher (BILLSTATUS `<date/>` and the printing's own dc:date), so version_date "
             "is '' (not NULL) on enrolled rows, which sorts before every date: order printings with printing_order "
             "or NULLIF(version_date, '')."
@@ -82,6 +83,15 @@ BILL_VERSIONS = table_contract(
         "byte_size": "Length in bytes of the captured body, before any decoding.",
         "sha256": "Digest of the captured body bytes, spelled sha256: plus the hex digest.",
         "observed_at": "When the body was captured; the instant the other capture columns describe.",
+        "publication_dates_json": (
+            "Native SUMMARY/MODS dates with original values, precision, attributes and exact source/capture locators."
+        ),
+        "publication_evidence_status": (
+            "Whether SUMMARY was bracketed or changed; every status leaves the metadata/body version link unverified."
+        ),
+        "publication_evidence_json": (
+            "Exact body digest and metadata capture pins, observations and publication/availability limits."
+        ),
         "offered_formats_json": "Every format link the publisher offered for this printing, as a JSON array.",
         "version_code_is_reprint_ambiguous": (
             "True when the publisher's version-type string also names a numbered reprint, "
@@ -221,6 +231,15 @@ def shape_bill_version(
         "byte_size": text(None if body is None else body.byte_size),
         "sha256": text(None if body is None else body.sha256),
         "observed_at": text(None if body is None else body.observed_at),
+        "publication_dates_json": (
+            None if capture.publication_evidence is None else json_column(capture.publication_evidence["dates"])
+        ),
+        "publication_evidence_status": (
+            None if capture.publication_evidence is None else capture.publication_evidence["status"]
+        ),
+        "publication_evidence_json": (
+            None if capture.publication_evidence is None else json_column(capture.publication_evidence["evidence"])
+        ),
         "offered_formats_json": json_column([_format_link(item) for item in version.formats]),
         "version_code_is_reprint_ambiguous": flag(capture.version_code_is_reprint_ambiguous),
         "root_tag": text(None if document is None else document.root_tag),

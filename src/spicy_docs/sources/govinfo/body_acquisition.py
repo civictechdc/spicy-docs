@@ -357,6 +357,55 @@ class GovInfoBodyAcquirer:
         (body,) = self._acquire(package_id, prefer=prefer, max_bytes=max_bytes, every_part=False)
         return body
 
+    def acquire_bill_metadata(
+        self,
+        package_id: str,
+    ) -> tuple[CapturedBodyResponse, CapturedBodyResponse, CapturedBodyResponse]:
+        """BILLS SUMMARY, MODS, SUMMARY under the existing shared request budget.
+
+        No body request or extraction. The closing summary detects an observed
+        metadata change; equal summaries still do not establish an atomic
+        snapshot or the publication time of retained body bytes.
+        """
+        if self._closed:
+            raise ValueError("GovInfo body acquirer is closed")
+        identity = parse_package_id(package_id)
+        if identity.collection != "BILLS":
+            raise GovInfoBodySourceError("Bill metadata acquisition requires a BILLS printing")
+        self._api.reset_budget()
+        self._content.reset_budget()
+        captures = []
+        for stage, locator, validator in (
+            ("summary", package_summary_locator(identity), validate_package_summary),
+            ("mods", package_mods_locator(identity), validate_package_mods),
+            ("closing-summary", package_summary_locator(identity), validate_package_summary),
+        ):
+            capture = None
+            try:
+                capture = self._require_present(
+                    self._capture(locator, keyed=True, max_bytes=self.budget.max_metadata_bytes), label=stage
+                )
+                validator(
+                    capture.body,
+                    package=identity,
+                    final_url=capture.resolved_url,
+                    max_bytes=self.budget.max_metadata_bytes,
+                )
+            except Exception as error:
+                if capture is not None:
+                    from spicy_docs.transport.captured import attach_capture
+
+                    attach_capture(error, capture)
+                    attach_refused_response(error, refused_capture(capture, stage="source-validation"))
+                error.__dict__["govinfo_bill_metadata_acquisition"] = {
+                    "packageId": package_id,
+                    "stage": stage,
+                    "requestCount": self.request_count,
+                }
+                raise
+            captures.append(capture)
+        return captures[0], captures[1], captures[2]
+
     def acquire_parts(
         self,
         package_id: str,

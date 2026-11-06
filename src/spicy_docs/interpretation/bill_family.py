@@ -186,6 +186,9 @@ class BillVersionCapture:
     #: resolves a twin by comparing the full key.
     equivalent_xml_version_code: str | None = None
     equivalent_xml_source: str | None = None
+    #: Native BILLS dates with their separate metadata captures and explicit
+    #: body-version/publication limits; absent on an unenriched printing.
+    publication_evidence: Any = None
 
     @property
     def reference_id(self) -> str:
