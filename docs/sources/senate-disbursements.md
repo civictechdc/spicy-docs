@@ -162,6 +162,45 @@ reader performs no acquisition or publication.
 
 ## Read financial summary grids
 
+Already retained Gemini structured observations can be interpreted offline with
+`read_senate_summary_observation(result_bytes, image, qualification=...)` from
+`reading.senate_disbursement_summaries`. This path requires an exact
+`source-qualified-structured-summary/1` declaration binding the complete original,
+physical page, retained result/image bytes, independent review evidence and
+reviewed row/amount/blank counts. Recognition validity and source qualification
+remain separate: `extraction.gemini.read_structured_response` shares the live
+completion/schema checks but establishes no source accuracy by itself.
+
+The adapter reads observed account headings and literal funding labels in table
+order. It preserves compact year strings, negative amounts, repeated occurrences
+and `""` blank cells; `null` means unreadable and refuses normalization. Table,
+row and column ordinals identify model-observed positions. Cell boxes and native
+words remain absent. `validate_senate_structured_summary` rechecks the exact
+row/cell associations before downstream conversion. See the retained fixtures in
+`tests/fixtures/senate_structured_summaries` for the independently reviewed scope.
+
+Same-page observed fields supply account titles whether they occur in a separate
+heading, a combined title/funding row, or explicit row context. A misplaced
+leading-zero account identifier requires its own unambiguous title context;
+the original cells and the placement explanation remain retained. Missing or
+unbound funding-adjustment group labels refuse normalization.
+
+An `accepted_with_reviewed_corrections` declaration is distinct from an
+`accepted_observation`. It supplies exact, independently reviewed field edits
+bound to the original, physical page, result and image hashes. Only source text
+and group association may be corrected here; monetary edits refuse. The adapter
+retains the untouched `structured_observation`, a separate
+`normalized_observation`, and the complete `observation_corrections` audit.
+Manual corrections do not count as successful model recognition.
+
+The shared SpicyRegs financial-summary profile accepts a selected
+`structured_observations` list with `page`, `result`, `image`, `qualification`
+and optional `evidence` file pins. These pins enter resume identity and typed
+evidence retention. Typed conversion reconstructs the complete page from the
+retained response and approved corrections, including its metadata and absent
+geometry. Native pages keep the existing reader; this path does not
+request another model call, re-render unchanged images, or qualify omitted pages.
+
 The summary reader uses the maintained native table extractor and the same
 source-owned office context as the ledger reader:
 

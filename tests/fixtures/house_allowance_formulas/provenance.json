@@ -1,0 +1,29 @@
+{
+  "source_review": {
+    "file": "manual-parameter-oracle-v2.json",
+    "sha256": "sha256:b9e6331dff77682383ec217d23b80c20718c4de5c979415fa042f79a39a5c396"
+  },
+  "observations_receipt": {
+    "file": "native-observations-receipt.json",
+    "sha256": "sha256:44fbefa528c29b3af4b87554a74d25c387d0d2dad6193b09241aa6934d14f4dd"
+  },
+  "fixtures": [
+    {
+      "file": "native-observations.json.gz",
+      "sha256": "sha256:9988b357f9702652dfbc103b05ef778ef8b90bab515e0b316bc4c4aaebd98f2a",
+      "bytes": 87827
+    },
+    {
+      "file": "source-expectations.json.gz",
+      "sha256": "sha256:341e6528a72cfe18d75447b3df3f64d9b6f14b3db9d0f6bf2e68ef70705f103a",
+      "bytes": 26803
+    },
+    {
+      "file": "adjacent-context-observations.json.gz",
+      "sha256": "sha256:772329738864dd55b262d33122afdf40b1df1f5a2969e482b1f07a5715baf903",
+      "bytes": 21574
+    }
+  ],
+  "scope": "Selected native formula observations only; these replay fixtures are not replacement PDFs. Source expectations were sealed by a separate image-first reviewer before reader output. Actual complete-original API qualification is retained in the campaign.",
+  "context_scope": "Four additional 2013 annual-title observations were read through the maintained native API; title text and boxes exactly match the already-qualified full annual allowance reading. Contextual target-year inference additionally requires the selected formula dated adjustment to agree."
+}

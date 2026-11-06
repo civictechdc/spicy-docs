@@ -120,3 +120,57 @@ def test_whole_document_plan_cannot_skip_first_page(tmp_path):
     path.write_text(json.dumps(data))
     with pytest.raises(ValueError, match="contiguous pages"):
         load_manifest(path)
+
+
+def test_qualification_reads_one_original_at_a_time_after_preflight(tmp_path, monkeypatch):
+    from pathlib import Path
+
+    path, data = manifest(tmp_path)
+    (tmp_path / "second.pdf").write_bytes(b"second-source")
+    data["cases"].append(
+        {
+            **data["cases"][0],
+            "id": "second",
+            "source": "second.pdf",
+            "sha256": hashlib.sha256(b"second-source").hexdigest(),
+        }
+    )
+    path.write_text(json.dumps(data))
+    read_bytes, originals, calls = Path.read_bytes, [], []
+
+    def observe(current):
+        if current.suffix == ".pdf":
+            originals.append(current.name)
+        return read_bytes(current)
+
+    class Sequential:
+        def extract(self, source, **kwargs):
+            calls.append(source)
+            assert len(originals) == len(calls)  # Later originals have not been materialized yet.
+            yield replace(
+                page(), metadata={**page().metadata, "source_sha256": hashlib.sha256(source).hexdigest()}, tables=()
+            )
+
+    monkeypatch.setattr(Path, "read_bytes", observe)
+    assert qualify(path, tmp_path / "receipt", Sequential())["passed"]
+    assert originals == ["source.pdf", "second.pdf"]
+
+
+def test_source_change_after_preflight_is_retained_without_calling_the_next_provider(tmp_path):
+    path, data = manifest(tmp_path)
+    second = tmp_path / "second.pdf"
+    second.write_bytes(b"source")
+    data["cases"].append({**data["cases"][0], "id": "second", "source": "second.pdf"})
+    path.write_text(json.dumps(data))
+    calls = []
+
+    class Mutating:
+        def extract(self, source, **kwargs):
+            calls.append(source)
+            second.write_bytes(b"changed after preflight")
+            yield replace(page(), tables=())
+
+    assert not qualify(path, tmp_path / "receipt", Mutating())["passed"]
+    assert len(calls) == 1
+    evidence = json.loads((tmp_path / "receipt/second.json").read_text())
+    assert "changed after preflight" in evidence["error"]["message"]

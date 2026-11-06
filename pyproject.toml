@@ -1,6 +1,6 @@
 [project]
 name = "spicy-docs"
-version = "0.70.0"
+version = "0.71.0"
 description = "Faithful acquisition from government sources and immutable source-native release publication"
 requires-python = ">=3.12,<3.13"
 dependencies = [
@@ -30,6 +30,7 @@ pdf-rapidocr = ["rapidocr-onnxruntime>=1.4.4,<2"]
 pdf-apple = ["ocrmac>=1.0.1,<2; sys_platform == 'darwin'"]
 pdf-mlx = ["mlx-vlm==0.7.0; sys_platform == 'darwin' and platform_machine == 'arm64'"]
 pdf-gemini = ["httpx>=0.28,<1"]
+pdf-openai = ["httpx>=0.28,<1"]
 # Docling's own document pipeline (layout model plus OCR) over a rendered page.
 pdf-docling = ["docling[ocrmac,rapidocr]==2.131.0"]
 # Structural bill-XML diffing, by the sibling Civic Tech DC engine rather than a

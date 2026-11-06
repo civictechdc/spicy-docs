@@ -5,17 +5,17 @@ from __future__ import annotations
 import base64
 import copy
 import hashlib
-import json
-import math
 import re
 from collections.abc import Mapping
 from itertools import pairwise
 from typing import Any, Protocol
 
-from spicy_docs.transport.credentials import CredentialRefusedError, scrub_credential
+from spicy_docs.transport.credentials import CredentialRefusedError
 
+from ._structured import _outcome_validator, _strict_json
 from .model import Box, ExtractionError, ProcessingIssue, Raster, Recognition, TextBlock
 from .prompts import FINAL, OVERVIEW, SUMMARY, TRANSCRIBE
+from .remote import RemoteClient
 
 DEFAULT_STRIPS = (Box(0, 0, 1, 0.4), Box(0, 0.3, 1, 0.7), Box(0, 0.6, 1, 1))
 
@@ -24,62 +24,37 @@ class GenerationClient(Protocol):
     def generate(self, model: str, body: dict[str, Any]) -> dict[str, Any]: ...
 
 
-class GeminiClient:
-    """Bounded HTTP transport; owns its client only when one was not injected."""
+class GeminiClient(RemoteClient):
+    """Bounded Gemini transport with explicit asynchronous batch operations."""
 
-    def __init__(self, *, api_key: str, http_client=None, timeout: float = 120, max_response_bytes: int = 16 * 1024**2):
-        if len(api_key) < 8 or timeout <= 0 or max_response_bytes < 1:
-            raise ValueError("supply a nonempty API key and positive request bounds")
-        self._key, self._client = api_key, http_client
-        self._owns_client = http_client is None
-        self.timeout, self.max_response_bytes = timeout, max_response_bytes
+    provider = "Gemini"
+    base_url = "https://generativelanguage.googleapis.com/v1beta/"
+
+    def _headers(self):
+        return {"x-goog-api-key": self._key}
 
     def generate(self, model, body):
-        import httpx
-
         if not re.fullmatch(r"[A-Za-z0-9._-]+", model):
             raise ValueError("model must be a Gemini model name")
-        if self._client is None:
-            self._client = httpx.Client(follow_redirects=False)
-        url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent"
-        try:
-            with self._client.stream(
-                "POST", url, headers={"x-goog-api-key": self._key}, json=body, timeout=self.timeout
-            ) as response:
-                chunks, size = [], 0
-                for chunk in response.iter_bytes():
-                    size += len(chunk)
-                    if size > self.max_response_bytes:
-                        raise ExtractionError("Gemini response exceeds max_response_bytes")
-                    chunks.append(chunk)
-                raw = scrub_credential(b"".join(chunks).decode("utf-8", errors="replace"), self._key)
-                if response.status_code in {401, 403}:
-                    error = CredentialRefusedError(f"Gemini refused credentials ({response.status_code})")
-                    error.details = raw
-                    raise error
-                if response.status_code != 200:
-                    raise ExtractionError(f"Gemini HTTP {response.status_code}", details=raw)
-                try:
-                    parsed = _strict_json(raw)
-                except ValueError:
-                    raise ExtractionError("Gemini returned invalid JSON", details=raw) from None
-                if not isinstance(parsed, dict):
-                    raise ExtractionError("Gemini response must be an object", details=parsed)
-                return parsed
-        except httpx.HTTPError as exc:
-            # Never chain an HTTP exception that might contain a credential echoed by transport.
-            raise ExtractionError(scrub_credential(str(exc), self._key)[:500]) from None
+        return self._request("POST", f"models/{model}:generateContent", body)
 
-    def close(self):
-        if self._owns_client and self._client is not None:
-            self._client.close()
-            self._client = None
+    def submit_batch(self, model, body):
+        """Submit one prepared inline batch; never retry a possibly accepted POST."""
+        if not re.fullmatch(r"[A-Za-z0-9._-]+", model):
+            raise ValueError("model must be a Gemini model name")
+        return self._request("POST", f"models/{model}:batchGenerateContent", body)
 
-    def __enter__(self):
-        return self
+    def get_batch(self, name):
+        """Read an existing batch operation without submitting more requests."""
+        if not re.fullmatch(r"batches/[A-Za-z0-9_-]+", name):
+            raise ValueError("batch name must be batches/<id>")
+        return self._request("GET", name)
 
-    def __exit__(self, *args):
-        self.close()
+    def cancel_batch(self, name):
+        """Request cancellation; later status still determines the outcome."""
+        if not re.fullmatch(r"batches/[A-Za-z0-9_-]+", name):
+            raise ValueError("batch name must be batches/<id>")
+        return self._request("POST", name + ":cancel", {})
 
 
 def json_generation_config(
@@ -102,72 +77,15 @@ def json_generation_config(
     return config
 
 
-def _unique_fields(pairs):
-    result = {}
-    for key, value in pairs:
-        if key in result:
-            raise ValueError("JSON repeats an object key")
-        result[key] = value
-    return result
-
-
-def _invalid_constant(value):
-    raise ValueError("JSON contains a non-finite number")
-
-
-def _finite_float(value):
-    number = float(value)
-    if not math.isfinite(number):
-        raise ValueError("JSON number exceeds finite precision")
-    return number
-
-
-def _strict_json(text):
-    try:
-        return json.loads(
-            text, object_pairs_hook=_unique_fields, parse_constant=_invalid_constant, parse_float=_finite_float
-        )
-    except RecursionError:
-        raise ValueError("JSON nesting exceeds the decoder bound") from None
-
-
-def _outcome_validator(schema):
-    """Validate caller shape before a paid call; schemas never fetch remote resources."""
-    from jsonschema import Draft202012Validator
-    from referencing import Registry, Resource
-    from referencing.exceptions import NoSuchResource, Unresolvable
-    from referencing.jsonschema import DRAFT202012
-
-    if not isinstance(schema, Mapping):
-        raise TypeError("outcome_schema must be a JSON schema object")
-    try:
-        selected = _strict_json(json.dumps(dict(schema), allow_nan=False))
-    except (TypeError, ValueError):
-        raise ValueError("outcome_schema must contain JSON values") from None
-    Draft202012Validator.check_schema(selected)
-
-    def refuse_resource(uri):
-        raise NoSuchResource(ref=uri)
-
-    resource = Resource(selected, DRAFT202012)
-    registry = Registry(retrieve=refuse_resource).with_resource("urn:spicy-docs:outcome", resource)
-
-    def references(current, resolver):
-        if isinstance(current.contents, dict):
-            for key in ("$ref", "$dynamicRef"):
-                if key in current.contents:
-                    ref = current.contents[key]
-                    if not isinstance(ref, str) or not ref.startswith("#"):
-                        raise ValueError("outcome_schema references must be local to the schema")
-                    resolver.lookup(ref)
-        for child in current.subresources():
-            references(child, resolver.in_subresource(child))
-
-    try:
-        references(resource, registry.resolver("urn:spicy-docs:outcome").in_subresource(resource))
-    except (Unresolvable, RecursionError):
-        raise ValueError("outcome_schema has an unresolved local reference") from None
-    return selected, Draft202012Validator(selected, registry=registry)
+def generation_request(history, generation, schema=None, service_tier=None):
+    """The same request body for online recognition and deferred batch work."""
+    config = copy.deepcopy(generation)
+    if schema is not None:
+        config = json_generation_config(config, schema=schema)
+    body = {"contents": copy.deepcopy(history), "generationConfig": config}
+    if service_tier is not None:
+        body["serviceTier"] = service_tier
+    return body
 
 
 def _message(image, text, additional_images=()):
@@ -206,6 +124,31 @@ def _answer(raw):
     return "".join(texts), content
 
 
+def _validated_outcome(text, validator):
+    from jsonschema import ValidationError
+    from referencing.exceptions import Unresolvable
+
+    try:
+        outcome = _strict_json(text)
+        validator.validate(outcome)
+    except (ValueError, ValidationError):
+        raise ExtractionError("Gemini page outcome is invalid JSON or does not match outcome_schema") from None
+    except (Unresolvable, RecursionError):
+        raise ExtractionError("Gemini page outcome schema could not be evaluated") from None
+    return outcome
+
+
+def read_structured_response(response, outcome_schema):
+    """Validate an already retained response without transport or recognition.
+
+    Uses the live response's completion and schema checks. This establishes
+    response validity only; source readers and independent review own accuracy.
+    """
+    _, validator = _outcome_validator(outcome_schema)
+    text, _ = _answer(response)
+    return text, _validated_outcome(text, validator)
+
+
 class Gemini:
     def __init__(
         self,
@@ -220,7 +163,11 @@ class Gemini:
         summary_prompt=SUMMARY,
         final_prompt=FINAL,
         strips=DEFAULT_STRIPS,
+        service_tier=None,
     ):
+        if service_tier not in {None, "standard", "flex"}:
+            raise ValueError("service_tier must be standard or flex")
+        self.service_tier = service_tier
         if mode not in {"single", "multiturn", "structured"}:
             raise ValueError("Gemini mode must be single, multiturn or structured")
         if mode == "structured":
@@ -251,6 +198,18 @@ class Gemini:
         if not 1 <= self.generation["maxOutputTokens"] <= 32768 or self.generation.get("candidateCount", 1) != 1:
             raise ValueError("require one candidate and 1..32768 maxOutputTokens")
 
+    def prepare_request(self, image: Raster) -> dict:
+        """Prepare an independent full-page request without calling a provider.
+
+        Multiturn recognition depends on earlier responses and cannot be
+        submitted as independent page requests.
+        """
+        if self.mode not in {"single", "structured"}:
+            raise ValueError("batch preparation requires single or structured mode")
+        return generation_request(
+            [_message(image, self.prompt)], self.generation, self.outcome_schema, self.service_tier
+        )
+
     def recognize(self, image: Raster, *, additional_images: tuple[Raster, ...] = ()) -> Recognition:
         """Read one image, with up to seven related source images in structured mode.
 
@@ -258,7 +217,6 @@ class Gemini:
         are source evidence, not output geometry or an automatic page join.
         """
         from jsonschema import Draft202012Validator, ValidationError
-        from referencing.exceptions import Unresolvable
 
         from .pages import crop
 
@@ -290,6 +248,8 @@ class Gemini:
             "prompts": {self.mode: self.prompt} if self.mode in {"single", "structured"} else dict(self.prompts),
         }
 
+        if self.service_tier is not None:
+            settings["service_tier"] = self.service_tier
         if self.outcome_schema is not None:
             settings["outcome_schema"] = copy.deepcopy(self.outcome_schema)
         if additional_images:
@@ -304,14 +264,13 @@ class Gemini:
             ]
 
         def call(stage, history, schema=None):
-            config = copy.deepcopy(self.generation)
-            if schema is not None:
-                config = json_generation_config(config, schema=schema)
-            body = {"contents": copy.deepcopy(history), "generationConfig": config}
+            body = generation_request(history, self.generation, schema, self.service_tier)
             record = {"stage": stage, "request": copy.deepcopy(body)}
             calls.append(record)
             raw = self.client.generate(self.model, body)
             record["response"] = copy.deepcopy(raw)
+            if getattr(self.client, "last_metadata", None):
+                record["transport"] = copy.deepcopy(self.client.last_metadata)
             return _answer(raw)
 
         try:
@@ -319,18 +278,8 @@ class Gemini:
                 text, _ = call(
                     "structured-page", [_message(image, self.prompt, additional_images)], self.outcome_schema
                 )
-                try:
-                    outcome = _strict_json(text)
-                    assert self._validator is not None
-                    self._validator.validate(outcome)
-                except (ValueError, ValidationError):
-                    raise ExtractionError(
-                        "Gemini page outcome is invalid JSON or does not match outcome_schema"
-                    ) from None
-                except (Unresolvable, RecursionError):
-                    # An unresolved local reference is schema failure, never a
-                    # reason to fetch another document or admit unvalidated data.
-                    raise ExtractionError("Gemini page outcome schema could not be evaluated") from None
+                assert self._validator is not None
+                outcome = _validated_outcome(text, self._validator)
                 return Recognition(
                     text, settings, {"calls": calls, "outcome": outcome}, images=(image, *additional_images)
                 )
