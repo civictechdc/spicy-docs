@@ -231,8 +231,20 @@ def test_declared_relationships_include_source_part_and_meeting_scope() -> None:
             (("bill_id", "from_version_code", "from_source"), "bill_versions", ("bill_id", "version_code", "source")),
             (("bill_id", "to_version_code", "to_source"), "bill_versions", ("bill_id", "version_code", "source")),
         ],
-        "report_sections": [(("package_id", "part_id"), "committee_reports", ("package_id", "part_id"))],
-        "committee_report_cbo_letters": [(("package_id", "part_id"), "committee_reports", ("package_id", "part_id"))],
+        "report_sections": [
+            (
+                ("package_id", "part_id", "last_modified"),
+                "committee_reports",
+                ("package_id", "part_id", "last_modified"),
+            )
+        ],
+        "committee_report_cbo_letters": [
+            (
+                ("package_id", "part_id", "last_modified"),
+                "committee_reports",
+                ("package_id", "part_id", "last_modified"),
+            )
+        ],
         "hearing_transcripts": [
             (("congress", "chamber", "event_id"), "committee_meetings", ("congress", "chamber", "event_id"))
         ],

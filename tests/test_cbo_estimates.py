@@ -579,7 +579,12 @@ def test_a_reprinted_letter_lands_on_its_own_row_with_its_span() -> None:
     assert row["estimate_absence_reason"] is None
     assert (row["estimate_heading"], row["estimate_heading_rule"]) == (None, None)  # it opens the letter
     (letter,) = letter_rows(text)
-    assert COMMITTEE_REPORT_CBO_LETTERS.key(letter) == ("CRPT-118hrpt53", "CRPT-118hrpt53", "0")
+    assert COMMITTEE_REPORT_CBO_LETTERS.key(letter) == (
+        "CRPT-118hrpt53",
+        "CRPT-118hrpt53",
+        "2023-02-01T00:00:00Z",
+        "0",
+    )
     assert letter["estimate_heading_rule"] == "cbo_estimate"
     assert letter["letter_end_rule"] == "director_attribution"
     assert letter["letter_signatory"] == "Phillip L. Swagel"
@@ -712,7 +717,7 @@ def test_the_nineteen_package_columns_keep_their_order_and_the_rest_are_appended
         "text_derivation",
         "cbo_letter_count",
     )
-    assert COMMITTEE_REPORTS.identity == ("package_id", "part_id")
+    assert COMMITTEE_REPORTS.identity == ("package_id", "part_id", "last_modified")
     assert COMMITTEE_REPORTS.version_column == "last_modified"
     assert len(COMMITTEE_REPORTS.columns) == 32
     # One place per fact: a letter's own columns are on its row and nowhere on the part's.  The heading pair is
@@ -723,7 +728,7 @@ def test_the_nineteen_package_columns_keep_their_order_and_the_rest_are_appended
     order = COMMITTEE_REPORTS.columns
     assert order.index("estimate_heading") == order.index("recital_bill_id") + 1
     assert order.index("estimate_heading_rule") + 1 == order.index("estimate_absence_reason")
-    assert COMMITTEE_REPORT_CBO_LETTERS.identity == ("package_id", "part_id", "letter_seq")
+    assert COMMITTEE_REPORT_CBO_LETTERS.identity == ("package_id", "part_id", "last_modified", "letter_seq")
 
 
 def test_the_hearing_table_did_not_take_the_estimate_columns() -> None:
