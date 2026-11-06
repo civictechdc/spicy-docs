@@ -833,7 +833,7 @@ def _report_cases() -> list[ShapedCase]:
                 estimate=estimate,
                 recital_bill_id=recital_bill_id(estimate, 118),
             ),
-            (CRPT, CRPT),
+            (CRPT, CRPT, _package_body(CRPT).summary.last_modified),
         ),
         *(
             _case(
@@ -841,7 +841,7 @@ def _report_cases() -> list[ShapedCase]:
                 shape_committee_report_cbo_letter(
                     letter, package_id=CRPT, part_id=CRPT, seq=seq, last_modified=OBSERVED_AT
                 ),
-                (CRPT, CRPT, str(seq)),
+                (CRPT, CRPT, OBSERVED_AT, str(seq)),
             )
             for seq, letter in enumerate(estimate.letters)
         ),
@@ -853,7 +853,7 @@ def _report_cases() -> list[ShapedCase]:
                 text_sha256=extracted,
                 event_id=_listing(HEARING_DETAIL)["hearing"]["associatedMeeting"]["eventId"],
             ),
-            (CHRG,),
+            (CHRG, _package_body(CHRG).summary.last_modified),
         ),
     ]
     for seq, block in enumerate(parse_agency_blocks(text)):
@@ -861,7 +861,7 @@ def _report_cases() -> list[ShapedCase]:
             _case(
                 "report_sections",
                 shape_report_section(block, package_id=CRPT, part_id=CRPT, seq=seq, last_modified=OBSERVED_AT),
-                (CRPT, CRPT, str(seq)),
+                (CRPT, CRPT, OBSERVED_AT, str(seq)),
             )
         )
     return cases
@@ -911,7 +911,7 @@ def _text_digest(package: str) -> str:
 #: generic loop into five hundred near-identical cases.
 #: ``test_every_citation_row_of_both_reports_keys_uniquely`` covers the rest.
 def _document_citation_cases() -> list[ShapedCase]:
-    from tests.test_citations import DENSE, TRUNCATED
+    from tests.test_citations import DENSE, TRUNCATED, summary_for
 
     cases: list[ShapedCase] = []
     for package in (DENSE, TRUNCATED):
@@ -922,7 +922,7 @@ def _document_citation_cases() -> list[ShapedCase]:
                 document,
                 # Rebuilt from the MODS and the package id, not read back out
                 # of the row the case is checking.
-                (package,),
+                (package, summary_for(package).last_modified),
                 associated_laws_json=[f"{law.congress}-{law.law_type}-{law.number}" for law in mods.laws],
                 committees_json=[
                     {
@@ -1003,7 +1003,7 @@ def _bill_committee_action_cases(package: str, findings) -> list[ShapedCase]:
 #: thousand near-identical cases.  ``tests/test_budget_volumes.py`` owns the
 #: fixture loading, the rules and the counts, so the two read one set of bytes.
 def _budget_volume_cases() -> list[ShapedCase]:
-    from tests.test_budget_volumes import VOLUMES, body_for, rows_for
+    from tests.test_budget_volumes import VOLUMES, body_for, rows_for, summary_for
 
     cases: list[ShapedCase] = []
     for package in VOLUMES:
@@ -1014,7 +1014,7 @@ def _budget_volume_cases() -> list[ShapedCase]:
                 document,
                 # Rebuilt from the package id, not read back out of the row
                 # the case is checking.
-                (package,),
+                (package, summary_for(package).last_modified),
                 associated_laws_json=[f"{law.congress}-{law.law_type}-{law.number}" for law in mods.laws],
                 associated_cfr_parts_json=[f"{part.title}-{part.part}" for part in mods.cfr_parts],
                 associated_statutes_json=[f"{s.volume}-{s.pages}" for s in mods.statutes],
@@ -1239,9 +1239,9 @@ def _hearing_bill_link_cases() -> list[ShapedCase]:
     return [
         _case(
             "hearing_bill_links",
-            shape_hearing_bill_link(link),
+            shape_hearing_bill_link(link, last_modified=OBSERVED_AT),
             # Rebuilt from the finding, never read back out of the row.
-            (link.package_id, link.bill_id, link.link_source),
+            (link.package_id, OBSERVED_AT, link.bill_id, link.link_source),
         )
         for link in chosen.values()
     ]
@@ -1867,14 +1867,21 @@ def test_a_multi_part_report_is_one_row_per_part_and_its_blocks_key_under_their_
         )
         for part in mods.parts
     ]
-    assert [reports.key(row) for row in rows] == [(package, f"{package}-pt1"), (package, f"{package}-pt2")]
+    assert [reports.key(row) for row in rows] == [
+        (package, f"{package}-pt1", template.summary.last_modified),
+        (package, f"{package}-pt2", template.summary.last_modified),
+    ]
     assert [row["part_number"] for row in rows] == ["1", "2"]
     # A body naming no part would shape a NULL half-identity, which a merge drops without a word.
     with pytest.raises(ValueError, match="names no report part"):
         shape_committee_report(replace(template, part=None))
     block = parse_agency_blocks("SECTION 1. SHORT TITLE.\n\nThis Act may be cited.")[0]
     keys = [
-        sections.key(sections.checked(shape_report_section(block, package_id=package, part_id=part.part_id, seq=0)))
+        sections.key(
+            sections.checked(
+                shape_report_section(block, package_id=package, part_id=part.part_id, seq=0, last_modified=OBSERVED_AT)
+            )
+        )
         for part in mods.parts
     ]
     assert len(set(keys)) == 2
@@ -1946,9 +1953,9 @@ def test_every_hearing_bill_link_row_keys_uniquely_and_the_sources_do_not_collid
     mods = mods_for(BOTH)
     meeting = parse_house_committee_meeting((FIXTURES / "meeting-115955.xml").read_bytes())
     links = (*cover_links(mods, event_id=EVENT), *agenda_links(mods, meeting))
-    keys = [contract.key(contract.checked(shape_hearing_bill_link(link))) for link in links]
+    keys = [contract.key(contract.checked(shape_hearing_bill_link(link, last_modified=OBSERVED_AT))) for link in links]
     assert len(set(keys)) == len(keys) == 16
-    assert len({(package, bill) for package, bill, _ in keys}) == 9
+    assert len({(package, bill) for package, _modified, bill, _ in keys}) == 9
 
 
 # ---------------------------------------------------------------------------

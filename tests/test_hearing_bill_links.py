@@ -446,12 +446,13 @@ def test_one_pair_from_two_sources_is_two_rows_that_key_apart(meeting) -> None:
     contract = TABLE_CONTRACTS["hearing_bill_links"]
     mods = mods_for(BOTH)
     rows = [
-        shape_hearing_bill_link(link) for link in (*cover_links(mods, event_id=EVENT), *agenda_links(mods, meeting))
+        shape_hearing_bill_link(link, last_modified="2026-09-18T12:00:00Z")
+        for link in (*cover_links(mods, event_id=EVENT), *agenda_links(mods, meeting))
     ]
     keys = [contract.key(contract.checked(row)) for row in rows]
     assert len(keys) == 16
     assert len(set(keys)) == 16
-    shared = {key[1] for key in keys if key[2] == "mods_cover"} & {key[1] for key in keys if key[2] == "docs_house_br"}
+    shared = {key[2] for key in keys if key[3] == "mods_cover"} & {key[2] for key in keys if key[3] == "docs_house_br"}
     assert len(shared) == 7
 
 

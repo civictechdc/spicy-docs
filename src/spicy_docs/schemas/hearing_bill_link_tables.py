@@ -1,4 +1,4 @@
-"""One row per (hearing, bill, source) stating a hearing was held on or noticed for a bill.
+"""One row per (hearing revision, bill, source) stating a hearing was held on or noticed for a bill.
 
 ``hearing_transcripts.bill_id`` stays NULL because a hearing is held on a list -- twelve bills on ``CHRG-118hhrg56198``
 -- so a scalar column would have to pick one; the source is part of the identity so two publishers agreeing on a pair
@@ -16,14 +16,14 @@ HEARING_BILL_LINKS = table_contract(
     references=(
         Reference(("bill_id",), "congress_bills", ("bill_id",)),
         Reference(("committee_system_code",), "committees", ("system_code",)),
-        Reference(("package_id",), "hearing_transcripts", ("package_id",)),
+        Reference(("package_id", "last_modified"), "hearing_transcripts", ("package_id", "last_modified")),
     ),
     grain=(
-        "One row per bill one source states a hearing was held on or noticed for: the pair, the source that "
+        "One row per bill one source states a dated hearing package revision was held on or noticed for: the pair, the source that "
         "stated it, and the committee-and-date key the statement was checked against."
     ),
-    identity=("package_id", "bill_id", "link_source"),
-    version_column="link_rule_version",
+    identity=("package_id", "last_modified", "bill_id", "link_source"),
+    version_column="last_modified",
     columns={
         "package_id": (
             "The CHRG package the hearing was printed as, spelled exactly as `hearing_transcripts.package_id` "
@@ -92,11 +92,15 @@ HEARING_BILL_LINKS = table_contract(
             "was heard on which day is not stated, so no bill is paired with a date.  NULL on a row not "
             "re-read since the column was added (`mods_cover` 002)."
         ),
+        "last_modified": (
+            "The parent hearing package's publisher modification timestamp. Joins the exact dated transcript "
+            "revision; neither held_date nor link_rule_version supplies this source coordinate."
+        ),
     },
 )
 
 
-def shape_hearing_bill_link(link: object) -> Row:
+def shape_hearing_bill_link(link: object, *, last_modified: str | None = None) -> Row:
     """One ``hearing_bill_links`` row from one ``HearingBillLink`` finding, read by attribute so this module stays the
     stdlib-only leaf ``schemas`` is.
     """
@@ -114,6 +118,7 @@ def shape_hearing_bill_link(link: object) -> Row:
         "evidence_text": text(link.evidence_text),
         "link_rule_version": text(link.rule_version),
         "held_dates_json": json_column(list(link.held_dates)),
+        "last_modified": text(last_modified),
     }
 
 

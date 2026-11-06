@@ -12,7 +12,7 @@ print's own ``recital_bill_id``.
 
 from __future__ import annotations
 
-from spicy_docs.schemas.tables import VALUE_KEY, Reference, Row, flag, json_column, table_contract, text
+from spicy_docs.schemas.tables import Reference, Row, flag, json_column, table_contract, text
 
 #: Processing identity for report heading segmentation and table shaping.
 #: Hosts include it in their read checkpoint alongside the CBO reader version;
@@ -51,7 +51,7 @@ def _package_columns(
     :func:`_package_row` fills them.
     """
     return {
-        "package_id": "The GovInfo package id, which is this row's identity.",
+        "package_id": "The GovInfo package id; last_modified identifies its retained package revision.",
         "collection": "The GovInfo collection the package belongs to (CRPT, CHRG).",
         "congress": "The numbered Congress, parsed from the package id's own grammar.",
         type_column: type_description,
@@ -59,7 +59,7 @@ def _package_columns(
         "chamber": "The chamber, from the package id's document-type code rather than from its first letter.",
         "title": "The package title as the keyed summary states it.",
         "date_issued": "The date the package was issued.",
-        "last_modified": "When the publisher last modified the package; the merge prefers the larger value.",
+        "last_modified": "The publisher's package addition/update timestamp, including metadata-only updates. Together with package_id it identifies a retained revision; it is not first publication or a promise that every text change has a unique timestamp.",
         "bill_id": "The bill this package concerns, where a linkage exists; nullable by design (C11).",
         "format": "Which rendition was read (htm, xml, txt, pdf).",
         "media_type": "The response media type, proved against the format before the body was accepted.",
@@ -95,10 +95,10 @@ COMMITTEE_REPORTS = table_contract(
     "committee_reports",
     references=(Reference(("bill_id",), "congress_bills", ("bill_id",)),),
     grain=(
-        "One row per published part of a captured GovInfo committee report package, with the CBO estimate it "
+        "One row per published part at one dated GovInfo package revision, with the CBO estimate it "
         "reprints or refuses."
     ),
-    identity=("package_id", "part_id"),
+    identity=("package_id", "part_id", "last_modified"),
     version_column="last_modified",
     columns={
         **_package_columns(
@@ -110,7 +110,7 @@ COMMITTEE_REPORTS = table_contract(
         # Overridden in place, so the column keeps its position; only the
         # sentence changes, because the identity is now the package and part.
         "package_id": (
-            "The GovInfo package id: with part_id, this row's identity.  Summary facts (title, date_issued, "
+            "The GovInfo package id: with part_id and last_modified, this row's identity.  Summary facts (title, date_issued, "
             "last_modified) are the package's and repeat on every part row."
         ),
         # Appended after the nineteen shared columns, the way a hosted table
@@ -186,7 +186,7 @@ COMMITTEE_REPORTS = table_contract(
         # to committee_report_cbo_letters, one row per letter (ss-uep5, owner Q2).
         "cbo_letter_count": (
             "How many reprinted CBO letters were located in this part, each a committee_report_cbo_letters row "
-            "keyed (package_id, part_id, letter_seq).  0 where the cover declares an estimate and no letter's "
+            "keyed (package_id, part_id, last_modified, letter_seq).  0 where the cover declares an estimate and no letter's "
             "both ends were found, or where it declares none; NULL where no estimate rule was run, which is "
             "not the same as a count of zero."
         ),
@@ -195,17 +195,19 @@ COMMITTEE_REPORTS = table_contract(
 
 COMMITTEE_REPORT_CBO_LETTERS = table_contract(
     "committee_report_cbo_letters",
-    references=(Reference(("package_id", "part_id"), "committee_reports", ("package_id", "part_id")),),
-    grain=(
-        "One row per CBO cost-estimate letter reprinted in one committee report part whose cover declares the estimate."
+    references=(
+        Reference(
+            ("package_id", "part_id", "last_modified"), "committee_reports", ("package_id", "part_id", "last_modified")
+        ),
     ),
-    identity=("package_id", "part_id", "letter_seq"),
+    grain=("One row per CBO letter in a report part at one package revision whose cover declares the estimate."),
+    identity=("package_id", "part_id", "last_modified", "letter_seq"),
     version_column="last_modified",
     columns={
         "package_id": "The report package the letter was read from.",
         "part_id": (
             "The report part the letter was read from, spelled as `committee_reports.part_id`, so "
-            "(package_id, part_id) is the parent row."
+            "(package_id, part_id, last_modified) is the parent row."
         ),
         "letter_seq": "Zero-based position of this letter in its part, in reading order.",
         "estimate_heading": (
@@ -258,10 +260,9 @@ HEARING_TRANSCRIPTS = table_contract(
         Reference(("congress", "chamber", "event_id"), "committee_meetings", ("congress", "chamber", "event_id")),
         Reference(("congress", "chamber", "mods_event_id"), "committee_meetings", ("congress", "chamber", "event_id")),
     ),
-    grain="One row per captured GovInfo hearing transcript package.",
-    identity=("package_id",),
+    grain="One row per dated revision of a captured GovInfo hearing transcript package.",
+    identity=("package_id", "last_modified"),
     version_column="last_modified",
-    key_spelling=VALUE_KEY,
     columns={
         **_package_columns(
             type_column="hearing_type",
@@ -332,9 +333,13 @@ HEARING_TRANSCRIPTS = table_contract(
 
 REPORT_SECTIONS = table_contract(
     "report_sections",
-    references=(Reference(("package_id", "part_id"), "committee_reports", ("package_id", "part_id")),),
-    grain="One row per heading block parsed out of one committee report part's text.",
-    identity=("package_id", "part_id", "seq"),
+    references=(
+        Reference(
+            ("package_id", "part_id", "last_modified"), "committee_reports", ("package_id", "part_id", "last_modified")
+        ),
+    ),
+    grain="One row per heading block of one report part at one package revision.",
+    identity=("package_id", "part_id", "last_modified", "seq"),
     version_column="last_modified",
     columns={
         "package_id": "The report package this block was parsed from.",
@@ -364,7 +369,7 @@ REPORT_SECTIONS = table_contract(
         ),
         "part_id": (
             "The report part this block was parsed from, spelled as `committee_reports.part_id`, so "
-            "(package_id, part_id) is the parent row.  Appended last."
+            "(package_id, part_id, last_modified) is the parent row.  Appended last."
         ),
     },
 )

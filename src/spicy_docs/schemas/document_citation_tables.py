@@ -15,7 +15,6 @@ from collections.abc import Iterable, Mapping, Sequence
 from dataclasses import dataclass
 
 from spicy_docs.schemas.tables import (
-    VALUE_KEY,
     Row,
     TableContractError,
     digest,
@@ -129,14 +128,13 @@ DOCUMENT_CITATIONS = table_contract(
 HOUSE_ACTIVITY_REPORTS = table_contract(
     "house_activity_reports",
     grain=(
-        "One row per end-of-Congress committee activity report package, House or Senate, with what its print adds; "
+        "One row per dated revision of an end-of-Congress activity report package, House or Senate, with what its print adds; "
         "the table's name predates its Senate rows."
     ),
-    identity=("package_id",),
+    identity=("package_id", "last_modified"),
     version_column="last_modified",
-    key_spelling=VALUE_KEY,
     columns={
-        "package_id": "The GovInfo package id, which is this row's identity.",
+        "package_id": "The GovInfo package id; package_id and last_modified identify this retained revision.",
         "congress": (
             "The numbered Congress, as the keyed summary states it: the Congress the report was *filed* in.  "
             "For a Senate report that is the Congress after the one it covers; `covered_congress` is the one "
@@ -145,7 +143,7 @@ HOUSE_ACTIVITY_REPORTS = table_contract(
         "session": "The session of Congress the summary states.",
         "title": "The package title as the keyed summary states it.",
         "date_issued": "The date the package was issued.",
-        "last_modified": "When the publisher last modified the package; the merge prefers the larger value.",
+        "last_modified": "The publisher's package addition/update timestamp, including metadata-only updates. Together with package_id it identifies a retained revision; it is not first publication or a promise that every text change has a unique timestamp.",
         "committee_system_code": (
             "The `authorityId` of the first `congCommittee` the MODS names: the committee whose activity this "
             "report is, already keyed the way `committees.system_code` is.  Never read off the printed cover, "

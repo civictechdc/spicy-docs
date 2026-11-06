@@ -22,7 +22,7 @@ from spicy_docs.schemas.document_citation_tables import (
     index_stated_keys,
     read_depth,
 )
-from spicy_docs.schemas.tables import VALUE_KEY, Row, flag, json_column, natural_key, table_contract, text
+from spicy_docs.schemas.tables import Row, flag, json_column, natural_key, table_contract, text
 
 #: The value ``document_citations.document_kind`` takes for a budget volume,
 #: beside ``document_citation_tables.GOVINFO_PACKAGE``.  snake_case, like every
@@ -33,12 +33,11 @@ BUDGET_VOLUME = "budget_volume"
 
 BUDGET_VOLUMES = table_contract(
     "budget_volumes",
-    grain="One row per published volume of the President's budget, with what its print adds to its own index.",
-    identity=("package_id",),
+    grain="One row per dated package revision of a published budget volume, with what its print adds to its own index.",
+    identity=("package_id", "last_modified"),
     version_column="last_modified",
-    key_spelling=VALUE_KEY,
     columns={
-        "package_id": "The GovInfo package id, which is this row's identity.",
+        "package_id": "The GovInfo package id; package_id and last_modified identify this retained revision.",
         "fiscal_year": (
             "The fiscal year this volume is the budget for, as the MODS states it in "
             '`field name="Fiscal Year"`, falling back to the year the package id itself carries where the '
@@ -52,7 +51,7 @@ BUDGET_VOLUMES = table_contract(
         ),
         "title": "The volume's title as the keyed summary states it.",
         "date_issued": "The date the package was issued, as the summary states it.",
-        "last_modified": "When the publisher last modified the package; the merge prefers the larger value.",
+        "last_modified": "The publisher's package addition/update timestamp, including metadata-only updates. Together with package_id it identifies a retained revision; it is not first publication or a promise that every text change has a unique timestamp.",
         "stated_page_count": (
             "How many pages the volume has, as the keyed summary's own `pages` field states it -- never "
             "re-derived from the bytes, so a capped read reports how far it got beside the document's own "
