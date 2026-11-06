@@ -79,6 +79,9 @@ def test_current_status_preserves_fields_and_offered_versions() -> None:
     assert status.sponsors[0].full_name == "Rep. Griffith, H. Morgan [R-VA-9]"
     assert [summary.version_code for summary in status.summaries] == ["00", "53"]
     assert status.summaries[0].text == "<p><strong>Legislative Branch Agencies Clarification Act</strong></p>"
+    assert status.summaries[0].update_date == "2025-11-19T19:19:53Z"
+    assert status.summaries[0].last_summary_update_date is None
+    assert status.summaries[0].source_schema_version == "3.0.0"
     assert [version.package_id for version in status.text_versions] == [PACKAGE, "BILLS-119hr6028ih"]
     version, format_ = select_bill_xml(status, PACKAGE)
     assert version.type == "Engrossed in House"
@@ -177,6 +180,10 @@ def test_the_1_0_0_schema_reads_the_same_fields_under_the_guides_names() -> None
     assert status.policy_area == "Finance and Financial Sector" and len(status.subjects) == 6
     assert [committee.system_code for committee in status.committees] == ["ssbk00", "hsba00"]
     assert [summary.version_code for summary in status.summaries] == ["00", "81"]
+    assert [(s.update_date, s.last_summary_update_date, s.source_schema_version) for s in status.summaries] == [
+        ("2014-03-11T04:00:00Z", "2014-09-08T21:32:48Z", "1.0.0"),
+        ("2014-12-02T11:35:43Z", "2014-12-03T19:28:27Z", "1.0.0"),
+    ]
     assert [summary.action_desc for summary in status.summaries] == [
         "Introduced in House",
         "Passed House without amendment",
@@ -193,6 +200,24 @@ def test_the_1_0_0_schema_reads_the_same_fields_under_the_guides_names() -> None
     assert (len(status.titles), len(status.related_bills)) == (5, 2)
     assert status.report_citations == ("H. Rept. 113-641",)
     assert status.update_date_including_text is None and status.legislation_url is None, "1.0.0 states neither"
+
+
+@pytest.mark.parametrize("field", ["updateDate", "lastSummaryUpdateDate"])
+@pytest.mark.parametrize("literal", [None, "", "not-a-source-date"])
+def test_summary_clocks_preserve_absent_empty_and_malformed_leaves(field, literal) -> None:
+    from spicy_docs.schemas.bill_tables import shape_bill_publisher_summary
+
+    body = (FIXTURES / "status-113hr4200.xml").read_bytes()
+    original = "2014-03-11T04:00:00Z" if field == "updateDate" else "2014-09-08T21:32:48Z"
+    leaf = f"<{field}>{original}</{field}>".encode()
+    replacement = b"" if literal is None else f"<{field}>{literal}</{field}>".encode()
+    body = body.replace(leaf, replacement, 1)
+    identity = BillIdentity(113, "hr", 4200)
+    summary = parse_bill_status(body, identity=identity).summaries[0]
+    row = shape_bill_publisher_summary(identity, summary)
+    column = "update_date" if field == "updateDate" else "last_summary_update_date"
+    assert row[column] == literal
+    assert row["source_schema_version"] == "1.0.0"
 
 
 def test_a_reserved_1_0_0_number_reads_as_a_titled_bill_with_nothing_listed() -> None:

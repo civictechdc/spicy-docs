@@ -51,6 +51,15 @@ XML preserves fields outside this typed subset. Source strings and summary HTML
 stay intact. A status update, summary action date, text version and acquisition
 time describe different events.
 
+Publisher summaries retain `update_date`, `last_summary_update_date` and
+`source_schema_version` in `bill_publisher_summaries`. The [GPO guide](https://github.com/usgpo/bill-status/blob/main/BILLSTATUS-XML_User_User-Guide.md#summaries)
+distinguishes the legacy `billSummaries` item's `updateDate` from the summary's
+`lastSummaryUpdateDate`. For retained 113-H.R.4200's introduced stage they are
+March 11 and September 8, 2014 respectively. Current 3.0.0 records state
+`updateDate` directly within `summary`; they generally omit the legacy clock.
+Absent leaves remain NULL, empty leaves remain empty strings, and malformed
+date strings survive unchanged. Neither clock proves first publication.
+
 `congress_bills.cosponsor_count` counts the entries in `<cosponsors>`, including
 entries marked withdrawn. It is independent of `<sponsors>`. Parsed XML with
 no listed entries yields zero; a caller-created status whose cosponsor list

@@ -382,9 +382,17 @@ BILL_PUBLISHER_SUMMARIES = table_contract(
         "summary_version_code": "The publisher's two-digit summary version code (00 introduced, 53 passed House...).",
         "action_date": "The date of the action this summary describes.",
         "action_desc": "The publisher's description of that action.",
-        "update_date": "The publisher's update date for this revision; distinct dates retain separate summary rows.",
+        "update_date": (
+            "Literal updateDate of the summary item. In BILLSTATUS 1.0.0 it dates the billSummaries item, "
+            "not the summary itself; 3.0.0 states it within summary. It does not establish first publication."
+        ),
         "summary_html": "The summary exactly as the publisher escaped it, from either placement, untruncated.",
         "summary_chars": "Character length of summary_html, so a truncation upstream is visible without reading it.",
+        "last_summary_update_date": (
+            "Literal lastSummaryUpdateDate, which dates the summary itself in BILLSTATUS 1.0.0. "
+            "NULL means absent; empty and malformed source strings remain unchanged. No first-publication claim."
+        ),
+        "source_schema_version": "The source BILLSTATUS version that gives the two native summary clocks their context.",
     },
 )
 
@@ -617,6 +625,8 @@ def shape_bill_publisher_summary(identity: object, summary: object) -> Row:
         "update_date": text(summary.update_date),
         "summary_html": text(summary.text),
         "summary_chars": text(len(summary.text)),
+        "last_summary_update_date": text(summary.last_summary_update_date),
+        "source_schema_version": text(summary.source_schema_version),
     }
 
 

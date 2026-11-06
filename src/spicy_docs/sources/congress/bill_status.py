@@ -258,6 +258,11 @@ class BillSummary:
     ``<cdata>`` wrapper, and both placements are current and escape
     differently. The XML reader resolves both forms and this module decodes
     nothing itself, so the value is the same HTML either way.
+
+    The two update fields are separate source facts. In schema 1.0.0,
+    ``updateDate`` dates the list item and ``lastSummaryUpdateDate`` dates
+    the summary itself. Neither establishes its first publication. Optional
+    source leaves keep absent (None), empty and malformed values distinct.
     """
 
     text: str
@@ -265,6 +270,8 @@ class BillSummary:
     action_date: str | None
     action_desc: str | None
     update_date: str | None
+    last_summary_update_date: str | None = None
+    source_schema_version: str | None = None
 
 
 @dataclass(frozen=True, slots=True)
@@ -431,7 +438,7 @@ def _items(parent: Element | None, name: str, item_tag: str = "item") -> tuple[E
     return tuple(container)
 
 
-def _summary(element: Element) -> BillSummary:
+def _summary(element: Element, *, schema_version: str) -> BillSummary:
     """Read the summary's text where the publisher put it, directly or in ``<cdata>``.
 
     A summary that states text in both places is refused: nothing in the
@@ -448,6 +455,8 @@ def _summary(element: Element) -> BillSummary:
         action_date=_text(element, "actionDate"),
         action_desc=_text(element, "actionDesc"),
         update_date=_text(element, "updateDate"),
+        last_summary_update_date=_text(element, "lastSummaryUpdateDate"),
+        source_schema_version=schema_version,
     )
 
 
@@ -733,7 +742,7 @@ def parse_bill_status(body: bytes, *, identity: BillIdentity, max_bytes: int = D
         latest_action=None if latest is None else _action(latest),
         policy_area=policy_area if policy_area is not None else subject_policy_area,
         subjects=tuple(_required_text(item, "name") for item in _items(subjects, "legislativeSubjects")),
-        summaries=tuple(_summary(item) for item in summaries),
+        summaries=tuple(_summary(item, schema_version=schema_version) for item in summaries),
         actions=tuple(_action(item) for item in _action_items(bill, legacy=legacy)),
         sponsors=tuple(
             BillSponsor(_text(item, "bioguideId"), _text(item, "fullName")) for item in _items(bill, "sponsors")
