@@ -100,6 +100,9 @@ def bill_publication_evidence(
     expected = [package_summary_locator(identity), package_mods_locator(identity), package_summary_locator(identity)]
     if any(capture.requested_url != locator for capture, locator in zip(captures, expected)):
         raise GovInfoBodySourceError("Bill metadata request differs from the printing")
+    observations = [_instant(capture) for capture in captures]
+    if closing_summary_capture is not None and not observations[0] <= observations[1] <= observations[2]:
+        raise GovInfoBodySourceError("Bill metadata capture observations do not bracket MODS")
     summary = validate_package_summary(
         summary_capture.body, package=identity, final_url=summary_capture.resolved_url, max_bytes=max_metadata_bytes
     )
