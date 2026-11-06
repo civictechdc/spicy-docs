@@ -91,11 +91,11 @@ def test_a_403_aborts_the_run_rather_than_being_recorded(tmp_path: Path) -> None
     assert len(seen) == 1
 
 
-def test_a_recorded_failure_is_retried_and_a_success_is_not(tmp_path: Path) -> None:
+def test_id_only_input_retries_failures_and_cannot_reuse_unversioned_success(tmp_path: Path) -> None:
     """ "Asked and got nothing" must stay distinct from "never asked".
 
-    Skipping any row already present converts an outage into a receipt that
-    reads as coverage -- the defect that bit the GovInfo census.
+    An ID-only input cannot establish that a previous success still describes
+    the selected native revision, so neither row is permanently skipped.
     """
     parquet = _parquet(tmp_path, ["R1", "R2"])
     output = tmp_path / "out.jsonl"
@@ -116,7 +116,7 @@ def test_a_recorded_failure_is_retried_and_a_success_is_not(tmp_path: Path) -> N
 
     run(parquet, output, api_key="k", delay_seconds=0.0, transport=_transport(handler))
 
-    assert asked == ["R2"]
+    assert asked == ["R1", "R2"]
     rows = _rows(output)
     assert rows[0] == {"reportId": "R1", "status": "ok"}
     assert rows[-1]["version"] == 15
@@ -323,3 +323,92 @@ def test_every_key_is_scrubbed_through_a_nested_record_and_before_a_reason_is_cu
     straddling = ValueError("x" * (REASON_CHARACTERS - len("ValueError: ") - 8) + target)
     reason = failure_reason(straddling, target)
     assert len(reason) == REASON_CHARACTERS and target[:8] not in reason
+
+
+def test_revision_completion_reuses_unchanged_and_fetches_later_revision(tmp_path):
+    path, output = tmp_path / "selected.parquet", tmp_path / "out.jsonl"
+    asked, captures = [], []
+    current = {"id": "R1", "updateDate": "2026-10-01T00:00:00Z", "currentVersion": 2,
+               "summary": None, "authors": [], "relatedMaterials": [{"URL": "u"}], "unfamiliar": {"x": 1}}
+    def handler(request):
+        asked.append(request)
+        return httpx.Response(200, json={"CRSReport": current})
+    def selected():
+        pq.write_table(pa.Table.from_pylist([{"report_id": "R1", "update_date": current["updateDate"],
+                                             "version": str(current["currentVersion"])}]), path)
+    selected()
+    for _ in range(2):
+        run(path, output, api_key="secret", delay_seconds=0, transport=_transport(handler), capture=captures.append)
+    assert len(asked) == 1
+    assert "report" not in _rows(output)[0]  # Exact originals live in the supplied capture owner.
+    assert _rows(output)[0]["summary"] is None and _rows(output)[0]["authors"] == []
+    assert _rows(output)[0]["fieldStates"]["topics"] == "missing"
+    assert json.loads(captures[0].body)["CRSReport"] == current
+    assert "secret" not in captures[0].requested_url
+    current = {**current, "updateDate": "2026-10-02T00:00:00Z", "currentVersion": 3}
+    selected()
+    run(path, output, api_key="secret", delay_seconds=0, transport=_transport(handler))
+    assert len(asked) == 2
+
+
+def test_revision_race_keeps_exact_answer_and_retries(tmp_path):
+    from spicy_docs.sources.congress.crs_summaries import CrsRevisionMismatchError, fetch_one
+    captures = []
+    body = b'{"CRSReport":{"id":"R1","updateDate":"2026-10-02T00:00:00Z","currentVersion":3}}'
+    with (
+        httpx.Client(transport=_transport(lambda r: httpx.Response(200, content=body,
+                                         headers={"content-type": "application/json"}))) as client,
+        pytest.raises(CrsRevisionMismatchError),
+    ):
+        fetch_one(client, "R1", "secret", update_date="2026-10-01T00:00:00Z", version=2,
+                  capture=captures.append)
+    assert captures[0].body == body
+
+
+@pytest.mark.parametrize("echo", [False, True])
+def test_cli_retains_exact_original_and_refuses_credential_echo_before_storage(tmp_path, monkeypatch, echo):
+    from spicy_docs.sources.congress import crs_summaries as module
+    from spicy_docs.transport.captured import CapturedBodyResponse
+    secret = "secret-main-key"
+    env = tmp_path / ".env"
+    env.write_text(f"API_GOV={secret}\n")
+    body = b'{  "CRSReport" : {"id":"R1", "unfamiliar":true} }\n'
+    if echo:
+        body = body.replace(b'true', json.dumps(secret).encode())
+    raw = tmp_path / "raw"
+    def fake_run(*args, **kwargs):
+        kwargs["capture"](CapturedBodyResponse(requested_url="https://api.congress.gov/v3/crsreport/R1?format=json",
+                           resolved_url="https://api.congress.gov/v3/crsreport/R1?format=json", status_code=200,
+                           content_type="application/json", observed_at="2026-11-06T00:00:00Z", body=body))
+        return 0
+    monkeypatch.setattr(module, "run", fake_run)
+    args = ["--report-parquet", str(tmp_path / "input.parquet"), "--output", str(tmp_path / "out.jsonl"),
+            "--env-file", str(env), "--raw-root", str(raw)]
+    if echo:
+        with pytest.raises(CredentialRefusedError, match="credential-bearing"):
+            module.main(args)
+        assert not list(raw.rglob("*"))
+    else:
+        assert module.main(args) == 0
+        import hashlib
+        digest = hashlib.sha256(body).hexdigest()
+        assert (raw / "objects/sha256" / digest[:2] / digest).read_bytes() == body
+
+
+def test_streamed_detail_stops_at_byte_bound_before_parsing_or_claiming_complete_capture(monkeypatch):
+    from spicy_docs.sources.congress import crs_summaries as module
+    monkeypatch.setattr(module, "MAX_DETAIL_BYTES", 8)
+    chunks_read = []
+    class Stream(httpx.SyncByteStream):
+        def __iter__(self):
+            for chunk in (b'12345', b'67890', b'not read'):
+                chunks_read.append(chunk)
+                yield chunk
+    captures = []
+    with (
+        httpx.Client(transport=_transport(lambda r: httpx.Response(200, stream=Stream(),
+                                                  headers={"content-type": "application/json"}))) as client,
+        pytest.raises(ValueError, match="byte bound"),
+    ):
+        module.fetch_one(client, "R1", "secret", capture=captures.append)
+    assert chunks_read == [b'12345', b'67890'] and captures == []
