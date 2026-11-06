@@ -2,6 +2,7 @@
 
 import hashlib
 import json
+from dataclasses import replace
 from pathlib import Path
 
 import httpx
@@ -92,6 +93,16 @@ def test_wrong_printing_and_changed_summary_do_not_acquire_body_version_proof():
     first = summary(dateIssued="2025-02-19", lastModified="2026-07-10T20:00:00Z")
     assert evidence(first, closing=first)["status"] == "stable_summary_bracket_body_unverified"
     assert evidence(first, closing=summary(dateIssued="2025-02-20"))["status"] == "summary_changed_during_acquisition"
+
+
+def test_matching_summary_bytes_do_not_establish_a_bracket_outside_the_mods_observation():
+    first = summary(dateIssued="2025-02-19")
+    with pytest.raises(GovInfoBodySourceError, match="bracket MODS"):
+        evidence(replace(first, observed_at="2026-11-06T18:00:01Z"), closing=first)
+    with pytest.raises(GovInfoBodySourceError, match="bracket MODS"):
+        evidence(first, closing=replace(first, observed_at="2026-11-06T17:59:59Z"))
+    with pytest.raises(GovInfoBodySourceError, match="timezone"):
+        evidence(first, closing=replace(first, observed_at="2026-11-06T18:00:00"))
 
 
 def test_metadata_only_acquisition_uses_only_three_metadata_requests():
