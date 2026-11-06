@@ -543,6 +543,7 @@ src/spicy_docs/sources/gao/report_requesters.py	Who a GAO report is addressed to
 src/spicy_docs/sources/gao/rss.py	The GAO reports feed: the one keyless, machine-readable listing of recent products.	src
 src/spicy_docs/sources/govinfo/__init__.py	GovInfo source metadata and USLM identity checks, available without acquisition dependencies.	src
 src/spicy_docs/sources/govinfo/activity_reports.py	Which CRPT package is a committee activity report, and which Congress it says it reports on.	src
+src/spicy_docs/sources/govinfo/bill_publication.py	Literal BILLS date evidence; package identity does not prove a body-version date.	src
 src/spicy_docs/sources/govinfo/bodies.py	Locate and prove one GovInfo package or granule body, offline.	src
 src/spicy_docs/sources/govinfo/body_acquisition.py	Acquire one GovInfo package or granule body: keyed summary, keyed MODS, then the keyless rendition.	src
 src/spicy_docs/sources/govinfo/discovery.py	Bounded GovInfo JSON discovery: what packages a collection published or changed, and a package's granules.	src
@@ -824,6 +825,7 @@ tests/test_bill_action_relationship_tool.py	The bill-action relationship measure
 tests/test_bill_actions.py	The bill-action rules and the publisher vocabulary behind ``bill_committee_actions``.	test
 tests/test_bill_family.py	One bill through the family builder: the rows it produces and the refusals it files.	test
 tests/test_bill_html_xml_gap_tool.py	The HTML/XML gap tool: its rendered block, scoring rules and corpus selection.	test
+tests/test_bill_publication.py	Native date distinctions and the narrow proof provided by cross-request metadata.	test
 tests/test_billstatus_guide.py	Literal guide values and original byte positions precede code-set interpretation.	test
 tests/test_body_text.py	One text derivation per rendition, each on a real publisher response.	test
 tests/test_body_text_derivation.py	The body-text derivation version is pinned to the code it speaks for (round 5, DRY X4).	test

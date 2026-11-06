@@ -1,5 +1,31 @@
 # GovInfo package bodies and acquisition
 
+## Bill printing publication evidence
+
+`bill_publication_evidence` in `sources.govinfo.bill_publication` reads native
+BILLS SUMMARY dates and relevant MODS issue, ingest and record-update fields
+from retained captures. It keeps original values, lexical precision, repeated
+dates, attributes, exact input hashes, field locators and separate capture
+observations. The caller supplies the already qualified printing's body digest
+and locator; this reader never reopens or extracts that body.
+
+`GovInfoBodyAcquirer.acquire_bill_metadata(package_id)` reads SUMMARY, MODS and
+a closing SUMMARY under its existing request/byte budget. It uses the same
+capture and refusal paths as body acquisition and makes no body request. The
+reader identifies an observed summary change explicitly. Equal brackets prove
+only the same observed SUMMARY bytes around MODS, not a frozen metadata/body
+revision. Per-package body capture supplies unbracketed metadata with the same
+explicit cross-request limit.
+
+`dateIssued`, `lastModified`, MODS ingest dates and Congress `textVersions.date`
+have separate meanings. Neither these source fields nor an HTTP/capture date
+establish first online publication of the retained body. An enrolled printing's
+empty action date remains empty. See the [GovInfo date distinctions](https://github.com/usgpo/api#lastmodifiedstartdatelastmodifiedenddate-usage)
+and [Congress text date definition](https://github.com/LibraryOfCongress/api.congress.gov/blob/main/Documentation/BillEndpoint.md#text-level).
+
+The bounded original-backed samples and exact capture pins are retained in
+[`tests/fixtures/bill_publication`](../../tests/fixtures/bill_publication/README.md).
+
 `GovInfoBodyAcquirer` fetches the body of one GovInfo package named by its
 package id: a committee report, hearing transcript, committee print,
 Congressional Record issue, congressional document, congressional directory or
