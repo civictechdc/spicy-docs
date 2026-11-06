@@ -1,0 +1,52 @@
+{
+  "schema": "raw-house-addendum-program-context-clarification/1",
+  "source_oracle": {
+    "path": "/Users/mikewolfd/Work/corpora/supply-2026-09-02/receipts/congress-disbursements-2008-20261106/raw-review/house-2008q3-addendum-page7-manual-oracle.json",
+    "sha256": "sha256:f7ae8b0b3034054677a72d6e025b30f1e22111ae936fb3e99ea284e2f5d8a7c3",
+    "bytes": 14410
+  },
+  "raw_source": {
+    "source_path": "/Users/mikewolfd/Work/corpora/spicyregs/raw/objects/sha256/67/6795c60d5e2465a34d4444b56c6f49effffaabb3e2b31e3c4096a5167564ef3f",
+    "source_sha256": "sha256:6795c60d5e2465a34d4444b56c6f49effffaabb3e2b31e3c4096a5167564ef3f",
+    "source_byte_size": 14396234,
+    "physical_page": 7,
+    "printed_page": "1",
+    "period": [
+      "2008-07-01",
+      "2008-09-30"
+    ],
+    "component_role": "updated_summary_addendum",
+    "native_pdf_rotation": 0,
+    "page_rect": [
+      0.0,
+      0.0,
+      486.17999267578125,
+      779.9000244140625
+    ],
+    "render_clockwise_degrees": 90,
+    "render_dpi": 300,
+    "image": {
+      "path": "/Users/mikewolfd/Work/corpora/supply-2026-09-02/receipts/congress-disbursements-2008-20261106/historical-expansion/ocr-expansion-targets/house-2008q3-addendum-page7-rotation90-300dpi.png",
+      "sha256": "sha256:474cff66eb302245643ed669583b6966fffb61b93bc25cec4435119e6a3cc675",
+      "byte_size": 5543515,
+      "pixels": [
+        3250,
+        2026
+      ]
+    }
+  },
+  "affected_row_ordinal": 5,
+  "unchanged_source_row": {
+    "row_ordinal": 5,
+    "row_kind": "organization_total",
+    "office": "COMMUNICATIONS",
+    "funding_year": 2008,
+    "program": "MODULAR FURNITURE",
+    "description_literal": "OFFICE TOTALS:",
+    "ytd_amount": "1127212.11",
+    "quarterly_amount": "341680.36"
+  },
+  "adjudication": "The source prints OFFICE TOTALS as a separate office-wide total. The frozen program field records the nearest visible enclosing MODULAR FURNITURE heading; it does not narrow the total to a program-level row. Preserve row_kind=organization_total. A consumer may express scope=office and program_membership=null while retaining nearest_source_program_heading=MODULAR FURNITURE as context.",
+  "evidence": "Original page image has a MODULAR FURNITURE TOTALS row followed by a separately printed OFFICE TOTALS row with the same two amounts. Re-viewed the original raster for this clarification.",
+  "artifact_policy": "The original oracle and all amounts, labels, office and fiscal-year fields remain unchanged. This is a field-meaning clarification, not a source correction or output acceptance."
+}

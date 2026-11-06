@@ -1,0 +1,239 @@
+[
+  {
+    "id": "senate-2023-04-01-image-section-context-353",
+    "source_sha256": "sha256:7dcde3fb4a0367f731a2c5c0f8abbf1da6df8c836a69e26950d3f0477b9eea9a",
+    "source_byte_size": 12738271,
+    "source_page": 353,
+    "printed_page": "B-337",
+    "native_text_sha256": "sha256:c62624de6deb0cf4660ec058f1323d79fdaaaaacdeb91224c6355c5f12d9b75b",
+    "record_count": 46,
+    "first_raw_fields": {
+      "document": "VSAA22305776",
+      "date_posted": "05/31/2023",
+      "payee": "",
+      "service_start": "04/21/2023",
+      "service_end": "05/20/2023",
+      "description": "VOICE, DATA COMM EQP MAINT",
+      "amount": "$977.68"
+    },
+    "last_raw_fields": {
+      "document": "VSAA22307816",
+      "date_posted": "08/31/2023",
+      "payee": "TRUSTPOINT COURT REPORTING LLC",
+      "service_start": "08/08/2023",
+      "service_end": "08/08/2023",
+      "description": "TECHNICAL SUPPORT",
+      "amount": "$5.00"
+    },
+    "context_before": {
+      "office": null,
+      "appropriation_title": null,
+      "funding_year": null,
+      "funding_year_end": null,
+      "account_label": null
+    },
+    "context_after": {
+      "office": "SERGEANT AT ARMS AND DOORKEEPER OF THE SENATE",
+      "appropriation_title": "SERGEANT AT ARMS AND DOORKEEPER",
+      "funding_year": "2020",
+      "funding_year_end": "2024",
+      "account_label": null
+    },
+    "image_origin": {
+      "basis": "reviewed_page_image",
+      "source_page": 352,
+      "printed_page": "B-336",
+      "image": {
+        "path": "/Users/mikewolfd/Work/corpora/supply-2026-09-02/receipts/congress-disbursements-2008-20261106/date-review/senate-corpus-review/senate-2023-04-01-pdf-full-page352-3200.png",
+        "sha256": "sha256:3f77121b6e33a8cd44a975d8861674757818e0069549cadf58240166a87d08fb",
+        "bytes": 416261
+      },
+      "source_region": "Upper-left office, Funding Year 2020-2024, and account-label block",
+      "native_word_indices": [],
+      "manual_fixture": {
+        "path": "/Users/mikewolfd/Work/corpora/supply-2026-09-02/receipts/congress-disbursements-2008-20261106/date-review/senate-corpus-review/senate-page352-manual-source-expectations-v2.json",
+        "sha256": "sha256:6fc6974cf9071bb1e79a41a5f25bd7bedac4f38e3d235befdaa311955dd2e44c",
+        "bytes": 14429
+      }
+    },
+    "independent_review": {
+      "path": "/Users/mikewolfd/Work/corpora/supply-2026-09-02/receipts/congress-disbursements-2008-20261106/raw-review/senate-2023-image-context-continuity/review.json",
+      "sha256": "sha256:20f81a1928e41baaa35f9eee611ebb8141cba8844829769378b56dec13bb368c",
+      "bytes": 58704
+    },
+    "field_meaning_review": {
+      "path": "/Users/mikewolfd/Work/corpora/supply-2026-09-02/receipts/congress-disbursements-2008-20261106/raw-review/senate-2023-image-context-continuity/field-meaning-clarification.json",
+      "sha256": "sha256:6c224bb6d6a7ce742f2eec182b28b260aeefbc0ff1e94fa40bcab8ca0d1f7966",
+      "bytes": 1075
+    },
+    "boundary": {
+      "physical_page": 356,
+      "printed_page": "B-340",
+      "office": "SERGEANT AT ARMS AND DOORKEEPER OF THE SENATE",
+      "funding_year": "2021",
+      "appropriation_title": "SERGEANT AT ARMS AND DOORKEEPER",
+      "basis": "explicit_native_and_image_heading",
+      "transaction_body": "printed_empty"
+    },
+    "confidence": "high",
+    "reason": "The reviewed image heading starts a 2020-2024 account section. Consecutive printed pages, independent monetary occurrence counts and both complete category subtotal reconciliations establish the three continuation pages; the next native heading begins 2021. Image context does not supply native words or transaction groups."
+  },
+  {
+    "id": "senate-2023-04-01-image-section-context-354",
+    "source_sha256": "sha256:7dcde3fb4a0367f731a2c5c0f8abbf1da6df8c836a69e26950d3f0477b9eea9a",
+    "source_byte_size": 12738271,
+    "source_page": 354,
+    "printed_page": "B-338",
+    "native_text_sha256": "sha256:5d206c2f7120aec6cea652d0279534730ce7462d2c39900f48b4b00ad3eef23e",
+    "record_count": 44,
+    "first_raw_fields": {
+      "document": "VSAA22307817",
+      "date_posted": "08/28/2023",
+      "payee": "TRUSTPOINT COURT REPORTING LLC",
+      "service_start": "08/08/2023",
+      "service_end": "08/08/2023",
+      "description": "TECHNICAL SUPPORT",
+      "amount": "$440.00"
+    },
+    "last_raw_fields": {
+      "document": "VSAA22306103",
+      "date_posted": "06/21/2023",
+      "payee": "SOLID ROCK COMPANY",
+      "service_start": "05/19/2023",
+      "service_end": "05/19/2023",
+      "description": "FURNISHINGS",
+      "amount": "$850.00"
+    },
+    "context_before": {
+      "office": null,
+      "appropriation_title": null,
+      "funding_year": null,
+      "funding_year_end": null,
+      "account_label": null
+    },
+    "context_after": {
+      "office": "SERGEANT AT ARMS AND DOORKEEPER OF THE SENATE",
+      "appropriation_title": "SERGEANT AT ARMS AND DOORKEEPER",
+      "funding_year": "2020",
+      "funding_year_end": "2024",
+      "account_label": null
+    },
+    "image_origin": {
+      "basis": "reviewed_page_image",
+      "source_page": 352,
+      "printed_page": "B-336",
+      "image": {
+        "path": "/Users/mikewolfd/Work/corpora/supply-2026-09-02/receipts/congress-disbursements-2008-20261106/date-review/senate-corpus-review/senate-2023-04-01-pdf-full-page352-3200.png",
+        "sha256": "sha256:3f77121b6e33a8cd44a975d8861674757818e0069549cadf58240166a87d08fb",
+        "bytes": 416261
+      },
+      "source_region": "Upper-left office, Funding Year 2020-2024, and account-label block",
+      "native_word_indices": [],
+      "manual_fixture": {
+        "path": "/Users/mikewolfd/Work/corpora/supply-2026-09-02/receipts/congress-disbursements-2008-20261106/date-review/senate-corpus-review/senate-page352-manual-source-expectations-v2.json",
+        "sha256": "sha256:6fc6974cf9071bb1e79a41a5f25bd7bedac4f38e3d235befdaa311955dd2e44c",
+        "bytes": 14429
+      }
+    },
+    "independent_review": {
+      "path": "/Users/mikewolfd/Work/corpora/supply-2026-09-02/receipts/congress-disbursements-2008-20261106/raw-review/senate-2023-image-context-continuity/review.json",
+      "sha256": "sha256:20f81a1928e41baaa35f9eee611ebb8141cba8844829769378b56dec13bb368c",
+      "bytes": 58704
+    },
+    "field_meaning_review": {
+      "path": "/Users/mikewolfd/Work/corpora/supply-2026-09-02/receipts/congress-disbursements-2008-20261106/raw-review/senate-2023-image-context-continuity/field-meaning-clarification.json",
+      "sha256": "sha256:6c224bb6d6a7ce742f2eec182b28b260aeefbc0ff1e94fa40bcab8ca0d1f7966",
+      "bytes": 1075
+    },
+    "boundary": {
+      "physical_page": 356,
+      "printed_page": "B-340",
+      "office": "SERGEANT AT ARMS AND DOORKEEPER OF THE SENATE",
+      "funding_year": "2021",
+      "appropriation_title": "SERGEANT AT ARMS AND DOORKEEPER",
+      "basis": "explicit_native_and_image_heading",
+      "transaction_body": "printed_empty"
+    },
+    "confidence": "high",
+    "reason": "The reviewed image heading starts a 2020-2024 account section. Consecutive printed pages, independent monetary occurrence counts and both complete category subtotal reconciliations establish the three continuation pages; the next native heading begins 2021. Image context does not supply native words or transaction groups."
+  },
+  {
+    "id": "senate-2023-04-01-image-section-context-355",
+    "source_sha256": "sha256:7dcde3fb4a0367f731a2c5c0f8abbf1da6df8c836a69e26950d3f0477b9eea9a",
+    "source_byte_size": 12738271,
+    "source_page": 355,
+    "printed_page": "B-339",
+    "native_text_sha256": "sha256:29d5b36fa42a85ccf8742b88dd15433fb1d2940821ac72073826891dcf4e7a1d",
+    "record_count": 32,
+    "first_raw_fields": {
+      "document": "VSAA22306109",
+      "date_posted": "08/03/2023",
+      "payee": "DALET DIGITAL MEDIA SYSTEMS USA INC",
+      "service_start": "04/25/2023",
+      "service_end": "04/25/2023",
+      "description": "SOFTWARE LICENSE",
+      "amount": "$118,092.63"
+    },
+    "last_raw_fields": {
+      "document": "",
+      "date_posted": "",
+      "payee": "",
+      "service_start": "",
+      "service_end": "ACQUISITION",
+      "description": "OF ASSETS",
+      "amount": "$1,635,363.71"
+    },
+    "context_before": {
+      "office": null,
+      "appropriation_title": null,
+      "funding_year": null,
+      "funding_year_end": null,
+      "account_label": null
+    },
+    "context_after": {
+      "office": "SERGEANT AT ARMS AND DOORKEEPER OF THE SENATE",
+      "appropriation_title": "SERGEANT AT ARMS AND DOORKEEPER",
+      "funding_year": "2020",
+      "funding_year_end": "2024",
+      "account_label": null
+    },
+    "image_origin": {
+      "basis": "reviewed_page_image",
+      "source_page": 352,
+      "printed_page": "B-336",
+      "image": {
+        "path": "/Users/mikewolfd/Work/corpora/supply-2026-09-02/receipts/congress-disbursements-2008-20261106/date-review/senate-corpus-review/senate-2023-04-01-pdf-full-page352-3200.png",
+        "sha256": "sha256:3f77121b6e33a8cd44a975d8861674757818e0069549cadf58240166a87d08fb",
+        "bytes": 416261
+      },
+      "source_region": "Upper-left office, Funding Year 2020-2024, and account-label block",
+      "native_word_indices": [],
+      "manual_fixture": {
+        "path": "/Users/mikewolfd/Work/corpora/supply-2026-09-02/receipts/congress-disbursements-2008-20261106/date-review/senate-corpus-review/senate-page352-manual-source-expectations-v2.json",
+        "sha256": "sha256:6fc6974cf9071bb1e79a41a5f25bd7bedac4f38e3d235befdaa311955dd2e44c",
+        "bytes": 14429
+      }
+    },
+    "independent_review": {
+      "path": "/Users/mikewolfd/Work/corpora/supply-2026-09-02/receipts/congress-disbursements-2008-20261106/raw-review/senate-2023-image-context-continuity/review.json",
+      "sha256": "sha256:20f81a1928e41baaa35f9eee611ebb8141cba8844829769378b56dec13bb368c",
+      "bytes": 58704
+    },
+    "field_meaning_review": {
+      "path": "/Users/mikewolfd/Work/corpora/supply-2026-09-02/receipts/congress-disbursements-2008-20261106/raw-review/senate-2023-image-context-continuity/field-meaning-clarification.json",
+      "sha256": "sha256:6c224bb6d6a7ce742f2eec182b28b260aeefbc0ff1e94fa40bcab8ca0d1f7966",
+      "bytes": 1075
+    },
+    "boundary": {
+      "physical_page": 356,
+      "printed_page": "B-340",
+      "office": "SERGEANT AT ARMS AND DOORKEEPER OF THE SENATE",
+      "funding_year": "2021",
+      "appropriation_title": "SERGEANT AT ARMS AND DOORKEEPER",
+      "basis": "explicit_native_and_image_heading",
+      "transaction_body": "printed_empty"
+    },
+    "confidence": "high",
+    "reason": "The reviewed image heading starts a 2020-2024 account section. Consecutive printed pages, independent monetary occurrence counts and both complete category subtotal reconciliations establish the three continuation pages; the next native heading begins 2021. Image context does not supply native words or transaction groups."
+  }
+]

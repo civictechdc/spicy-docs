@@ -1,0 +1,33 @@
+{
+  "schema": "bounded-native-appendix-observation-fixture/1",
+  "fixture": {
+    "file": "native-variants.json.gz",
+    "sha256": "sha256:08fa25753858d41446533a5174bdd9fb3828dba3773fc8f5793c0aa13c94ef84",
+    "bytes": 177406
+  },
+  "derivation": {
+    "path": "/Users/mikewolfd/Work/corpora/supply-2026-09-02/receipts/congress-disbursements-2008-20261106/raw-review/house-native-appendix-census-v1/freeze_appendix_observation_fixtures.py",
+    "sha256": "sha256:26a70bc23cbf04913ea02b61d75083a5eb0a30f39f0def1e8ec3a2b2b581bbde",
+    "bytes": 2858
+  },
+  "source_probe": {
+    "path": "/Users/mikewolfd/Work/corpora/supply-2026-09-02/receipts/congress-disbursements-2008-20261106/raw-review/house-native-appendix-census-v1/reader-probes-v1/manifest.json",
+    "sha256": "sha256:6a9a437087fe308b00a0151f39539e7b463bad07423a1c294cef260cbe1ff6ac",
+    "bytes": 35959
+  },
+  "source_census": {
+    "path": "/Users/mikewolfd/Work/corpora/supply-2026-09-02/receipts/congress-disbursements-2008-20261106/raw-review/house-native-appendix-census-v1/qualified-census.json",
+    "sha256": "sha256:dfa2cf07cefbbcb64ec2d3ff4073c2eb22f421836804916305a97f6b1e3a7729",
+    "bytes": 11171
+  },
+  "observed_fields": [
+    "metadata",
+    "native_blocks",
+    "tables"
+  ],
+  "limits": [
+    "The fixture replays the maintained extraction boundary, not PDF bytes. Complete original API invocation is retained separately.",
+    "No model output is used. Native lines, measured table cells and boxes are exact slices of retained observations.",
+    "Source expectations come from the sealed original-only Poppler census; its limited manual review and unread scope remain applicable."
+  ]
+}

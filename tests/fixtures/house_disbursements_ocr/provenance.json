@@ -1,0 +1,478 @@
+{
+  "schema": "retained-house-ocr-offline-replay/1",
+  "producer_at_export": {
+    "path": "/Users/mikewolfd/Work/spicy-stack/spicy-docs/src/spicy_docs/reading/house_disbursements_ocr.py",
+    "sha256": "sha256:6eabc8172cffb52d144239b2a0e2d4c3cd4e6c42aa24f2c431a5d936060e86b4",
+    "byte_size": 24193
+  },
+  "campaign_candidate": {
+    "path": "/Users/mikewolfd/Work/corpora/supply-2026-09-02/receipts/congress-disbursements-2008-20261106/historical-expansion/ocr-layout-prototype-v1/source-adapter-candidate-v1.json",
+    "sha256": "sha256:128b21384174e820fa593da6b4bef8e53044b10842adac18502ef21b9e739a9f",
+    "byte_size": 1437758
+  },
+  "cases": [
+    {
+      "id": "q1-part1",
+      "source_sha256": "sha256:6a2b8cdc5b34f8afdc1ff7df8c6a55daad0e4d19e829f0768600d560d1b1d4d1",
+      "source_page": 13,
+      "image_file": "q1-part1.png",
+      "image_sha256": "sha256:d2b122c786da6ec654795cbe60015192ab10d4922dbe4c0fc5735b2bc625c433",
+      "pixels": [
+        3512,
+        2154
+      ],
+      "geometry_file": "q1-part1-geometry.json",
+      "geometry_sha256": "sha256:ca16934060eba3863cdc56ed9d07aa67fc2539f88026fa962b002933fc80c479",
+      "retained_geometry": {
+        "path": "/Users/mikewolfd/Work/corpora/supply-2026-09-02/receipts/congress-disbursements-2008-20261106/historical-expansion/ocr-2008q1-apple-v1/full/result.json",
+        "sha256": "sha256:a5854d087a9049f1a64cc31259b68d4ef0a92b247ed98ee2efb401e6d3a0917f",
+        "byte_size": 235889
+      },
+      "views": [
+        {
+          "model_result": {
+            "path": "/Users/mikewolfd/Work/corpora/supply-2026-09-02/receipts/congress-disbursements-2008-20261106/historical-expansion/ocr-layout-prototype-v1/docling-bands-v1/q1-part1-band-01/result.json",
+            "sha256": "sha256:4101cda1ab6fc99a3a18a39f91f5e9628cd4f373b1872b198eca94cba9049d71",
+            "byte_size": 239064
+          },
+          "region_id": "band-01",
+          "primary_region": "band-01",
+          "reading_file": "q1-part1-reading-01.json",
+          "reading_file_sha256": "sha256:120f20a7137e3c3cf20b8a69ddfb51f7d9e630ab0ac21617370bd926db1bb08f",
+          "input_sha256": "sha256:ff798c68fb7d3999a3d048794ab891d3a6229c4f0271f8856cec7443539f950c",
+          "fixture_omitted_fields": [
+            "raw.upstream_document"
+          ]
+        },
+        {
+          "model_result": {
+            "path": "/Users/mikewolfd/Work/corpora/supply-2026-09-02/receipts/congress-disbursements-2008-20261106/historical-expansion/ocr-layout-prototype-v1/docling-bands-v1/q1-part1-band-02/result.json",
+            "sha256": "sha256:fd588820731e700158083ac814d0f1fe55ab88d9c2fc60e222356d95f9485c20",
+            "byte_size": 811289
+          },
+          "region_id": "band-02",
+          "primary_region": "band-02",
+          "reading_file": "q1-part1-reading-02.json",
+          "reading_file_sha256": "sha256:631c1f93e585fe2fd6d0eafa4e30f5e7d4b43f3ad9120f1d2ad60b372fb11efe",
+          "input_sha256": "sha256:7f530c0dbc82a82d248065259cd7f7c61c3a9a5340d84c0f46aaffa617fbe334",
+          "fixture_omitted_fields": [
+            "raw.upstream_document"
+          ]
+        },
+        {
+          "model_result": {
+            "path": "/Users/mikewolfd/Work/corpora/supply-2026-09-02/receipts/congress-disbursements-2008-20261106/historical-expansion/ocr-layout-prototype-v1/docling-bands-v1/q1-part1-band-03/result.json",
+            "sha256": "sha256:0b818487a3ce991d99deb764cd476b4fb7ff0a99512f9ae9cc5b3e40a98b8158",
+            "byte_size": 168085
+          },
+          "region_id": "band-03",
+          "primary_region": "band-03",
+          "reading_file": "q1-part1-reading-03.json",
+          "reading_file_sha256": "sha256:aaf8dd8103704f7ad5d2d2fd1deb1c2c12f64c174a6b3e1b8c3c94652063f3f6",
+          "input_sha256": "sha256:768251221bf9f29d8a14d2d6b2c80204790eff46507e0945d9be2c925abb7473",
+          "fixture_omitted_fields": [
+            "raw.upstream_document"
+          ]
+        },
+        {
+          "model_result": {
+            "path": "/Users/mikewolfd/Work/corpora/supply-2026-09-02/receipts/congress-disbursements-2008-20261106/historical-expansion/ocr-layout-prototype-v1/docling-bands-v1/q1-part1-band-04/result.json",
+            "sha256": "sha256:c390890d2c6a918d9ba67199363141e44a4c42bb76b9502f10323672d3e1d488",
+            "byte_size": 640327
+          },
+          "region_id": "band-04",
+          "primary_region": "band-04",
+          "reading_file": "q1-part1-reading-04.json",
+          "reading_file_sha256": "sha256:1a52d1b6327f736adf6999cd35ee5ceb7b7ff2d49ef2244ecfa6b6418a7b2153",
+          "input_sha256": "sha256:1c8779bfbc593515c2253992d0296df6d048c5635d95bda36625535f680c6dd2",
+          "fixture_omitted_fields": [
+            "raw.upstream_document"
+          ]
+        },
+        {
+          "model_result": {
+            "path": "/Users/mikewolfd/Work/corpora/supply-2026-09-02/receipts/congress-disbursements-2008-20261106/historical-expansion/ocr-layout-prototype-v1/docling-targeted-v1/kimball-name/result.json",
+            "sha256": "sha256:d352a5a18a17831cc2400486f84b8e695b1f9382299c21340ff9eb10e1447a34",
+            "byte_size": 41995
+          },
+          "region_id": "witness-line-34-121",
+          "targeted_row": "line-34",
+          "field_block_index": 121,
+          "reading_file": "q1-part1-reading-05.json",
+          "reading_file_sha256": "sha256:2d1b478f9ca606a96da88ddb94719f01293b2bbe576be90018564e5720d0ab6f",
+          "input_sha256": "sha256:4c65bf15ef920ab0312cef58458c57a4a1371fe7d7c98f9b7aeb712ccb6c00e8",
+          "fixture_omitted_fields": [
+            "raw.upstream_document"
+          ]
+        }
+      ],
+      "manual_transcriptions": [
+        {
+          "source_sha256": "sha256:6a2b8cdc5b34f8afdc1ff7df8c6a55daad0e4d19e829f0768600d560d1b1d4d1",
+          "source_page": 13,
+          "image_sha256": "sha256:d2b122c786da6ec654795cbe60015192ab10d4922dbe4c0fc5735b2bc625c433",
+          "row_id": "line-34",
+          "field": "payee_literal",
+          "row_box": [
+            0.08430232605202079,
+            0.6990521324782667,
+            0.9374999998650835,
+            0.7156398104719702
+          ],
+          "witness_view_id": "witness-line-34-121",
+          "crop_sha256": "sha256:4c65bf15ef920ab0312cef58458c57a4a1371fe7d7c98f9b7aeb712ccb6c00e8",
+          "model_response_sha256": "sha256:902388b313fbe0546e9985a4abebc1fbd2d85cbf4846d6f58de00cd15567c98d",
+          "model_result_sha256": "sha256:d352a5a18a17831cc2400486f84b8e695b1f9382299c21340ff9eb10e1447a34",
+          "original_ocr_text": "KIMBALL INT L MARKETING",
+          "before": "KIMBALL INT L MARKETING",
+          "after": "KIMBALL INT'L MARKETING",
+          "method": "manual_review",
+          "independent_review_sha256": "sha256:86fa7f1ec5f8e98071d21acc828873a8b14865069cf74421ddc6aea8b49fb0ea"
+        }
+      ]
+    },
+    {
+      "id": "q1-part3",
+      "source_sha256": "sha256:f66e1eb9bb1a1e9a9e7323ee5b5974fefd316c255007d455b26953085eec77de",
+      "source_page": 13,
+      "image_file": "q1-part3.png",
+      "image_sha256": "sha256:744746bb8ef7784703de66c9b909ce18fd2f5a12353bf74639ef22aabf5f28dd",
+      "pixels": [
+        2110,
+        1242
+      ],
+      "geometry_file": "q1-part3-geometry.json",
+      "geometry_sha256": "sha256:38e025ebf8954480b7b48c392a1ecf651cfa742aae963255dbd1040d9bf85bd3",
+      "retained_geometry": {
+        "path": "/Users/mikewolfd/Work/corpora/supply-2026-09-02/receipts/congress-disbursements-2008-20261106/historical-expansion/ocr-2008q1-part3-apple-v1/full/result.json",
+        "sha256": "sha256:6734e8cad837cebebe60f4be01b64e03e32c5fa6cb1fb924e4ae253f07350e64",
+        "byte_size": 263611
+      },
+      "views": [
+        {
+          "model_result": {
+            "path": "/Users/mikewolfd/Work/corpora/supply-2026-09-02/receipts/congress-disbursements-2008-20261106/historical-expansion/ocr-2008q1-docling-glm-regions-v2/part3-full/result.json",
+            "sha256": "sha256:3c2eab98f274064a1bde9740c78a3f3166bfccc0d2ce22bbb3404efd3aff629f",
+            "byte_size": 1818655
+          },
+          "region_id": "full",
+          "primary_region": "full",
+          "reading_file": "q1-part3-reading-01.json",
+          "reading_file_sha256": "sha256:e4860d3c1c266561ab0448ea23f3a39e6d6c4db6b0e8d3791eb3fa8e3a87da08",
+          "input_sha256": "sha256:744746bb8ef7784703de66c9b909ce18fd2f5a12353bf74639ef22aabf5f28dd",
+          "fixture_omitted_fields": [
+            "raw.upstream_document"
+          ]
+        },
+        {
+          "model_result": {
+            "path": "/Users/mikewolfd/Work/corpora/supply-2026-09-02/receipts/congress-disbursements-2008-20261106/historical-expansion/ocr-layout-prototype-v1/docling-targeted-v1/identical-row-first/result.json",
+            "sha256": "sha256:4e242750ecd31db510f7b4455ba057721903286ba57673f9dde8e2882509b781",
+            "byte_size": 66799
+          },
+          "region_id": "witness-line-39-row",
+          "targeted_row": "line-39",
+          "field_block_index": null,
+          "reading_file": "q1-part3-reading-02.json",
+          "reading_file_sha256": "sha256:84be26dde4df748823dc6db9e7408b3caf5005a6a3127b4088bf096d994795f1",
+          "input_sha256": "sha256:86115e204390ff5167f33b89a62be3c4f65079b41769f39007851191120f03d0",
+          "fixture_omitted_fields": [
+            "raw.upstream_document"
+          ]
+        },
+        {
+          "model_result": {
+            "path": "/Users/mikewolfd/Work/corpora/supply-2026-09-02/receipts/congress-disbursements-2008-20261106/historical-expansion/ocr-layout-prototype-v1/docling-targeted-scale3-v1/identical-row-second/result.json",
+            "sha256": "sha256:d02e90898e927966fa8acd36dd63a4834a446346888f9e07325b33af3d7e0201",
+            "byte_size": 227894
+          },
+          "region_id": "witness-line-40-row",
+          "targeted_row": "line-40",
+          "field_block_index": null,
+          "reading_file": "q1-part3-reading-03.json",
+          "reading_file_sha256": "sha256:6526e1774c77b2cb11970c46dcb31620c125c4a5ea592e588d32337120901a07",
+          "input_sha256": "sha256:38511c9b26fabe9428f439f5c7681771565274633e11c0745270c319d07bf0b8",
+          "fixture_omitted_fields": [
+            "raw.upstream_document"
+          ]
+        }
+      ],
+      "manual_transcriptions": []
+    },
+    {
+      "id": "q2-part1",
+      "source_sha256": "sha256:7f5b4fec71eb7682f817892c3ff21f2296b844e5602d4c94b294ba0348fccd59",
+      "source_page": 13,
+      "image_file": "q2-part1.png",
+      "image_sha256": "sha256:e205154370a29de2c9be3c07d72293f1adf0fd0c4da696f6dd673024b3dd056b",
+      "pixels": [
+        3259,
+        2032
+      ],
+      "geometry_file": "q2-part1-geometry.json",
+      "geometry_sha256": "sha256:8f005f01c52a23abd3a4c4e2d9f44325c86549b0744ba529a32d283451849dcf",
+      "retained_geometry": {
+        "path": "/Users/mikewolfd/Work/corpora/supply-2026-09-02/receipts/congress-disbursements-2008-20261106/historical-expansion/ocr-layout-q2-apple-v1/full/result.json",
+        "sha256": "sha256:9787dab7849d9739ea6ba37866f5bd33217ee050636b86d662014491fc08ec71",
+        "byte_size": 258250
+      },
+      "views": [
+        {
+          "model_result": {
+            "path": "/Users/mikewolfd/Work/corpora/supply-2026-09-02/receipts/congress-disbursements-2008-20261106/historical-expansion/ocr-layout-prototype-v1/docling-bands-v1/q2-part1-band-01/result.json",
+            "sha256": "sha256:5d44be85cbb8d6162797e8751212b4c0d51676eeff732719b6851425b7fa4098",
+            "byte_size": 402731
+          },
+          "region_id": "band-01",
+          "primary_region": "band-01",
+          "reading_file": "q2-part1-reading-01.json",
+          "reading_file_sha256": "sha256:7bf7c0194e46a58d818b6502beed88dcff8bc67c00a24f54e67bbfe75fdaeb59",
+          "input_sha256": "sha256:7b6cdeb2955d340d6af3ca7878e87fa6d739ad15abd3c4b4deb969dc6d487868",
+          "fixture_omitted_fields": [
+            "raw.upstream_document"
+          ]
+        },
+        {
+          "model_result": {
+            "path": "/Users/mikewolfd/Work/corpora/supply-2026-09-02/receipts/congress-disbursements-2008-20261106/historical-expansion/ocr-layout-prototype-v1/docling-bands-v1/q2-part1-band-02/result.json",
+            "sha256": "sha256:ad5c60315b9912fbf461ca4c2c38b96edcf640eb724faaa20f442c18417618a3",
+            "byte_size": 1677068
+          },
+          "region_id": "band-02",
+          "primary_region": "band-02",
+          "reading_file": "q2-part1-reading-02.json",
+          "reading_file_sha256": "sha256:40b936a9b8c282fa792681a7c62f71cd58a1b615620994fd3ebe4e80503df9c0",
+          "input_sha256": "sha256:49b1175e0b649f0aa7428955086c7528ab476b0cd9fac439e92564970a600a26",
+          "fixture_omitted_fields": [
+            "raw.upstream_document"
+          ]
+        },
+        {
+          "model_result": {
+            "path": "/Users/mikewolfd/Work/corpora/supply-2026-09-02/receipts/congress-disbursements-2008-20261106/historical-expansion/ocr-layout-prototype-v1/docling-bands-v1/q2-part1-band-03/result.json",
+            "sha256": "sha256:8b241422b0a6c2eeddb54d8a7fb812ceec9e1df7c5fbfffac88b45a240565479",
+            "byte_size": 1033141
+          },
+          "region_id": "band-03",
+          "primary_region": "band-03",
+          "reading_file": "q2-part1-reading-03.json",
+          "reading_file_sha256": "sha256:e5dc94966e50006383c882c4dbb696a61b4ee3ce618b7a7c0752e25a0e6fff44",
+          "input_sha256": "sha256:76772ea5bef4163e96acc4dc891382c32f28da3972214edb496a30d9b28e27a8",
+          "fixture_omitted_fields": [
+            "raw.upstream_document"
+          ]
+        }
+      ],
+      "manual_transcriptions": []
+    },
+    {
+      "id": "q3-addendum",
+      "source_sha256": "sha256:6795c60d5e2465a34d4444b56c6f49effffaabb3e2b31e3c4096a5167564ef3f",
+      "source_page": 7,
+      "image_file": "q3-addendum.png",
+      "image_sha256": "sha256:474cff66eb302245643ed669583b6966fffb61b93bc25cec4435119e6a3cc675",
+      "pixels": [
+        3250,
+        2026
+      ],
+      "geometry_file": "q3-addendum-geometry.json",
+      "geometry_sha256": "sha256:72a987615234cfb96f01973234d9020ec6268dc92da240a18a7dfff07d8d8fe2",
+      "retained_geometry": {
+        "path": "/Users/mikewolfd/Work/corpora/supply-2026-09-02/receipts/congress-disbursements-2008-20261106/historical-expansion/ocr-layout-q3-apple-v1/full/result.json",
+        "sha256": "sha256:f79fe4ad7726c8bc1d1f52a51632f826d219837ca131cb0556a66764a8d4689c",
+        "byte_size": 101093
+      },
+      "views": [
+        {
+          "model_result": {
+            "path": "/Users/mikewolfd/Work/corpora/supply-2026-09-02/receipts/congress-disbursements-2008-20261106/historical-expansion/ocr-layout-prototype-v1/docling-bands-v1/q3-addendum-band-01/result.json",
+            "sha256": "sha256:21d2b3e69bf4d9e75f8c8046d8791ac70590bb63d5092f302feb2209861f1956",
+            "byte_size": 933618
+          },
+          "region_id": "band-01",
+          "primary_region": "band-01",
+          "reading_file": "q3-addendum-reading-01.json",
+          "reading_file_sha256": "sha256:ecffb1de34c72ad833d9bc5f195a63cecb67d4d591700eeeca319cff847a7a61",
+          "input_sha256": "sha256:a94e1ac9ede24a72f76e0cb431c6e1143bf725e7a4c2c33ac01cad999121407b",
+          "fixture_omitted_fields": [
+            "raw.upstream_document"
+          ]
+        },
+        {
+          "model_result": {
+            "path": "/Users/mikewolfd/Work/corpora/supply-2026-09-02/receipts/congress-disbursements-2008-20261106/historical-expansion/ocr-layout-prototype-v1/docling-bands-v1/q3-addendum-band-02/result.json",
+            "sha256": "sha256:b08c8c4412add57a02862ba72aa747d357034b8ebb21a31a018fffa7941c4a14",
+            "byte_size": 547312
+          },
+          "region_id": "band-02",
+          "primary_region": "band-02",
+          "reading_file": "q3-addendum-reading-02.json",
+          "reading_file_sha256": "sha256:e18b428ddf1eb10e9769470180bc70ca665650da691b464bf22bdabc87021b27",
+          "input_sha256": "sha256:11b557947c10ae0370bd0a52a7f46425f567d7a0c7dfd5bb45a49a5fd6d64b7e",
+          "fixture_omitted_fields": [
+            "raw.upstream_document"
+          ]
+        },
+        {
+          "model_result": {
+            "path": "/Users/mikewolfd/Work/corpora/supply-2026-09-02/receipts/congress-disbursements-2008-20261106/historical-expansion/ocr-layout-prototype-v1/docling-bands-v1/q3-addendum-band-03/result.json",
+            "sha256": "sha256:463f55e108e275e7344c1de7e1b4a93694706e6c6184b584864df7ab1a5b8c5c",
+            "byte_size": 389149
+          },
+          "region_id": "band-03",
+          "primary_region": "band-03",
+          "reading_file": "q3-addendum-reading-03.json",
+          "reading_file_sha256": "sha256:f1422b5e5107626fb24d1a7bd23fe6d9767e53381b1f27f18119283ed118f987",
+          "input_sha256": "sha256:98a5a2d0eff3c4bafee4ab3549864564f46fdfe1abc053c92e12741f08e98bd5",
+          "fixture_omitted_fields": [
+            "raw.upstream_document"
+          ]
+        },
+        {
+          "model_result": {
+            "path": "/Users/mikewolfd/Work/corpora/supply-2026-09-02/receipts/congress-disbursements-2008-20261106/historical-expansion/ocr-layout-prototype-v1/docling-bands-v1/q3-addendum-band-04/result.json",
+            "sha256": "sha256:1059d8ea1f8a4daee5587fb3049fbe1d8e12beb6679c4cf5d1140b8ddb660422",
+            "byte_size": 1137300
+          },
+          "region_id": "band-04",
+          "primary_region": "band-04",
+          "reading_file": "q3-addendum-reading-04.json",
+          "reading_file_sha256": "sha256:ae971b91e8950a0bbec34444b886550c9e2a4eb75e7a71df059664acaeeb7ce1",
+          "input_sha256": "sha256:a9364330d3d576e517c3e143a181242c466763966e83f04a0153aa6c88cd3f8e",
+          "fixture_omitted_fields": [
+            "raw.upstream_document"
+          ]
+        },
+        {
+          "model_result": {
+            "path": "/Users/mikewolfd/Work/corpora/supply-2026-09-02/receipts/congress-disbursements-2008-20261106/historical-expansion/ocr-layout-prototype-v1/docling-bands-v1/q3-addendum-band-05/result.json",
+            "sha256": "sha256:a8ed274543ad8d361ac75f3fe55f4cfe56687ec77b0584874810b7c1dafc5207",
+            "byte_size": 552009
+          },
+          "region_id": "band-05",
+          "primary_region": "band-05",
+          "reading_file": "q3-addendum-reading-05.json",
+          "reading_file_sha256": "sha256:fb38905058c2bbaaadb9bc28222d70aa5e6dada48a29a6cc66a2393a29b3d860",
+          "input_sha256": "sha256:4010227b1fba896ee134cdf8805929fec16123b886643c954796105328c8f8b9",
+          "fixture_omitted_fields": [
+            "raw.upstream_document"
+          ]
+        },
+        {
+          "model_result": {
+            "path": "/Users/mikewolfd/Work/corpora/supply-2026-09-02/receipts/congress-disbursements-2008-20261106/historical-expansion/ocr-layout-prototype-v1/docling-bands-v1/q3-addendum-band-06/result.json",
+            "sha256": "sha256:0416c21930e2ffe1b9d53b074341fce941998d13542b52aa8c03b8f663c44544",
+            "byte_size": 577038
+          },
+          "region_id": "band-06",
+          "primary_region": "band-06",
+          "reading_file": "q3-addendum-reading-06.json",
+          "reading_file_sha256": "sha256:24c64c8aa7a757fbb24c191cf4b4ed7f352a1a91988043b461609c76e0c443bc",
+          "input_sha256": "sha256:449ef6f2dbec3435abb49d8efa95801e3e46aff46ef2f9897fcc49190a1db06f",
+          "fixture_omitted_fields": [
+            "raw.upstream_document"
+          ]
+        },
+        {
+          "model_result": {
+            "path": "/Users/mikewolfd/Work/corpora/supply-2026-09-02/receipts/congress-disbursements-2008-20261106/historical-expansion/ocr-layout-prototype-v1/docling-bands-v1/q3-addendum-band-07/result.json",
+            "sha256": "sha256:3ccae7d66b6b606a31db3f462ca69852d5ebadecc7b8f3fa5eafddbb72fbb4e9",
+            "byte_size": 818884
+          },
+          "region_id": "band-07",
+          "primary_region": "band-07",
+          "reading_file": "q3-addendum-reading-07.json",
+          "reading_file_sha256": "sha256:c74eccd5d0480f24f1301421ba65719a07dfba00b08b8a1a650efb50044888c5",
+          "input_sha256": "sha256:4b07508fbf3def78a0cc153f15237bf99b9a5d385f1050ad43e3c36efb0b9daa",
+          "fixture_omitted_fields": [
+            "raw.upstream_document"
+          ]
+        },
+        {
+          "model_result": {
+            "path": "/Users/mikewolfd/Work/corpora/supply-2026-09-02/receipts/congress-disbursements-2008-20261106/historical-expansion/ocr-layout-prototype-v1/docling-bands-v1/q3-addendum-band-08/result.json",
+            "sha256": "sha256:015655e9258f59f4c305b8252bd6252a401ed4552fd694f61cde94a4b7eea205",
+            "byte_size": 1083432
+          },
+          "region_id": "band-08",
+          "primary_region": "band-08",
+          "reading_file": "q3-addendum-reading-08.json",
+          "reading_file_sha256": "sha256:0cf4b8834da46a8ce392b3d5cfbd473396717ce27d5755f495e6772268e796cc",
+          "input_sha256": "sha256:afd3de92acff82984ec9ef885ed1949156847358e78a6872b37564743a5e65fd",
+          "fixture_omitted_fields": [
+            "raw.upstream_document"
+          ]
+        }
+      ],
+      "manual_transcriptions": []
+    }
+  ],
+  "raw_expectations": [
+    {
+      "file": "house-2008q1-page13-manual-assertions-v2.json",
+      "source": {
+        "path": "/Users/mikewolfd/Work/corpora/supply-2026-09-02/receipts/congress-disbursements-2008-20261106/historical-expansion/house-2008q1-page13-manual-assertions-v2.json",
+        "sha256": "sha256:941f4324f1f3fb43d5ca9fab878d1886628820ce9518f967110c094970134b6c",
+        "byte_size": 21989
+      }
+    },
+    {
+      "file": "house-2008q1-part3-page13-money-assertions.json",
+      "source": {
+        "path": "/Users/mikewolfd/Work/corpora/supply-2026-09-02/receipts/congress-disbursements-2008-20261106/raw-review/house-2008q1-part3-page13-money-assertions.json",
+        "sha256": "sha256:240febdac40e234857d28042ea435ab8c0f392ecf82607e725114b3dfa453432",
+        "byte_size": 12628
+      }
+    },
+    {
+      "file": "house-2008q1-part3-page13-signed-manual-assertions-v2.json",
+      "source": {
+        "path": "/Users/mikewolfd/Work/corpora/supply-2026-09-02/receipts/congress-disbursements-2008-20261106/historical-expansion/house-2008q1-part3-page13-signed-manual-assertions-v2.json",
+        "sha256": "sha256:9415e8a42e4ce7decdb09fb420d71d68ea0cd5b36a8feb491996b2e0e4fa254f",
+        "byte_size": 8448
+      }
+    },
+    {
+      "file": "house-2008q2-part1-page13-manual-oracle-v2.json",
+      "source": {
+        "path": "/Users/mikewolfd/Work/corpora/supply-2026-09-02/receipts/congress-disbursements-2008-20261106/raw-review/house-2008q2-part1-page13-manual-oracle-v2.json",
+        "sha256": "sha256:bc9896b117e605d096468baddc269f53d24e78330c760fb63e149320780e64a9",
+        "byte_size": 23848
+      }
+    },
+    {
+      "file": "house-2008q3-addendum-page7-manual-oracle.json",
+      "source": {
+        "path": "/Users/mikewolfd/Work/corpora/supply-2026-09-02/receipts/congress-disbursements-2008-20261106/raw-review/house-2008q3-addendum-page7-manual-oracle.json",
+        "sha256": "sha256:f7ae8b0b3034054677a72d6e025b30f1e22111ae936fb3e99ea284e2f5d8a7c3",
+        "byte_size": 14410
+      }
+    },
+    {
+      "file": "targeted-ocr-original-image-witnesses.json",
+      "source": {
+        "path": "/Users/mikewolfd/Work/corpora/supply-2026-09-02/receipts/congress-disbursements-2008-20261106/raw-review/targeted-ocr-original-image-witnesses.json",
+        "sha256": "sha256:42f0b204f284ab3d9b16a516606833163d9ea3bc3d5a3604c5cdccf905c9c7d1",
+        "byte_size": 5703
+      }
+    },
+    {
+      "file": "targeted-ocr-and-manual-name-independent-review.json",
+      "source": {
+        "path": "/Users/mikewolfd/Work/corpora/supply-2026-09-02/receipts/congress-disbursements-2008-20261106/raw-review/targeted-ocr-and-manual-name-independent-review.json",
+        "sha256": "sha256:86fa7f1ec5f8e98071d21acc828873a8b14865069cf74421ddc6aea8b49fb0ea",
+        "byte_size": 8002
+      }
+    },
+    {
+      "file": "house-addendum-program-scope-clarification.json",
+      "source": {
+        "path": "/Users/mikewolfd/Work/corpora/supply-2026-09-02/receipts/congress-disbursements-2008-20261106/raw-review/house-addendum-program-scope-clarification.json",
+        "sha256": "sha256:31030f07c0a0b767869204e25f3ba378c8dac618254d5c87de8edf29f27cd192",
+        "byte_size": 2560
+      }
+    }
+  ],
+  "scope": "Four source pages, retained complete geometry and backend readings. No live model or network in replay.",
+  "fixture_transform": "Omit raw.upstream_document, which repeats raster content. Every complete response stays at its pinned campaign model_result. All API text, geometry, configuration and model-line fields are retained."
+}

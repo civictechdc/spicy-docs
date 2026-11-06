@@ -1,0 +1,31 @@
+{
+  "cases": [
+    {
+      "id": "house-2014-01-01-pdf-full-p2635-l32-exact-signed-voucher-followup",
+      "file": "house-2014-01-01-acs-followup.pdf",
+      "source_page": 2635,
+      "line": 32,
+      "raw_facts": {
+        "amount": "-220.00",
+        "literal": "                                       03-14   AR   AC-08954-CF    ACS ................................................................................................................   12/01/13   12/31/12   STUDENT LOAN PAYMT ................................................................................................................        -220.00"
+      },
+      "approved_changes": [
+        {
+          "field": "service_end_date",
+          "original_literal": "12/31/12",
+          "original_normalized": "2012-12-31",
+          "proposed": "2013-12-31",
+          "method": "exact_signed_voucher_counterparts_and_neighboring_transfer_families"
+        }
+      ],
+      "inference_limit": [
+        "The printed CF suffix is retained; its expansion is not asserted by the source.",
+        "Different enclosing headings are preserved even though all three rows use the FY2014 Government Contributions fiscal heading.",
+        "The loan beneficiary is not named. Association uses the exact base voucher, vendor, surviving start, amount, signs and repeated neighboring pattern, not an inferred borrower or an equal amount alone.",
+        "This does not resolve AC-03644, AC-08087 or AC-09112; their exact voucher families have only one occurrence in the complete retained 26-original scan."
+      ],
+      "confidence": "high",
+      "review_sha256": "sha256:58fe8ccea3918827fc7afc069fef51f1b6b6b1147c7218808d86a2e63559e86a"
+    }
+  ]
+}

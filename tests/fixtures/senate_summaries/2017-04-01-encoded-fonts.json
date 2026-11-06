@@ -1,0 +1,305 @@
+{
+  "fixture": "2017-04-01-encoded-fonts.pdf",
+  "fixture_sha256": "sha256:d3f07faf869ae2900c565a36adfcc2f7a2deb801dc27e4f930c83e39c9e00668",
+  "fixture_bytes": 137897,
+  "original": {
+    "path": "/Users/mikewolfd/Work/corpora/spicyregs/raw/objects/sha256/a2/a297cbc3121ea980bfb448d607649b5d74ea3c0eb26a2c48ea57ecbf1afc51ee",
+    "sha256": "sha256:a297cbc3121ea980bfb448d607649b5d74ea3c0eb26a2c48ea57ecbf1afc51ee",
+    "bytes": 13242422
+  },
+  "source_pages": [
+    11,
+    12,
+    13,
+    14,
+    15,
+    16
+  ],
+  "oracle_sha256": "sha256:036d1114679134da571d9c7efae388a350ad7a7b0342e9e518194b8dbc7212aa",
+  "oracle": "/Users/mikewolfd/Work/corpora/supply-2026-09-02/receipts/congress-disbursements-2008-20261106/date-review/senate-front-source-review-v1/source-oracles/senate-2017-04-01-pdf-full-page11.json",
+  "page11_rows": [
+    {
+      "ordinal": 1,
+      "account_number": "0100",
+      "funding_period_literal": "2015",
+      "values": {
+        "funds_available": "911692.42",
+        "supplementals": "0.00",
+        "transfers": "0.00",
+        "rescissions_withdrawals": "-911692.42",
+        "net_expenditures": "0.00",
+        "revolving_fund_receipts": null,
+        "unexpended_balance": "0.00"
+      },
+      "visible_money_text": {
+        "funds_available": "911,692.42",
+        "supplementals": "0.00",
+        "transfers": "0.00",
+        "rescissions_withdrawals": "-911,692.42",
+        "net_expenditures": "0.00",
+        "revolving_fund_receipts": "",
+        "unexpended_balance": "0.00"
+      }
+    },
+    {
+      "ordinal": 2,
+      "account_number": "0100",
+      "funding_period_literal": "2016",
+      "values": {
+        "funds_available": "788323.91",
+        "supplementals": "0.00",
+        "transfers": "0.00",
+        "rescissions_withdrawals": "0.00",
+        "net_expenditures": "-224.65",
+        "revolving_fund_receipts": null,
+        "unexpended_balance": "788099.26"
+      },
+      "visible_money_text": {
+        "funds_available": "788,323.91",
+        "supplementals": "0.00",
+        "transfers": "0.00",
+        "rescissions_withdrawals": "0.00",
+        "net_expenditures": "-224.65",
+        "revolving_fund_receipts": "",
+        "unexpended_balance": "788,099.26"
+      }
+    },
+    {
+      "ordinal": 3,
+      "account_number": "0100",
+      "funding_period_literal": "2017",
+      "values": {
+        "funds_available": "12426853.69",
+        "supplementals": "0.00",
+        "transfers": "0.00",
+        "rescissions_withdrawals": "0.00",
+        "net_expenditures": "-11828254.76",
+        "revolving_fund_receipts": null,
+        "unexpended_balance": "598598.93"
+      },
+      "visible_money_text": {
+        "funds_available": "12,426,853.69",
+        "supplementals": "0.00",
+        "transfers": "0.00",
+        "rescissions_withdrawals": "0.00",
+        "net_expenditures": "-11,828,254.76",
+        "revolving_fund_receipts": "",
+        "unexpended_balance": "598,598.93"
+      }
+    },
+    {
+      "ordinal": 4,
+      "account_number": "0107",
+      "funding_period_literal": "2015",
+      "values": {
+        "funds_available": "35868.38",
+        "supplementals": "0.00",
+        "transfers": "0.00",
+        "rescissions_withdrawals": "-35179.69",
+        "net_expenditures": "-688.69",
+        "revolving_fund_receipts": null,
+        "unexpended_balance": "0.00"
+      },
+      "visible_money_text": {
+        "funds_available": "35,868.38",
+        "supplementals": "0.00",
+        "transfers": "0.00",
+        "rescissions_withdrawals": "-35,179.69",
+        "net_expenditures": "-688.69",
+        "revolving_fund_receipts": "",
+        "unexpended_balance": "0.00"
+      }
+    },
+    {
+      "ordinal": 5,
+      "account_number": "0107",
+      "funding_period_literal": "2016",
+      "values": {
+        "funds_available": "31509.73",
+        "supplementals": "0.00",
+        "transfers": "0.00",
+        "rescissions_withdrawals": "0.00",
+        "net_expenditures": "0.00",
+        "revolving_fund_receipts": null,
+        "unexpended_balance": "31509.73"
+      },
+      "visible_money_text": {
+        "funds_available": "31,509.73",
+        "supplementals": "0.00",
+        "transfers": "0.00",
+        "rescissions_withdrawals": "0.00",
+        "net_expenditures": "0.00",
+        "revolving_fund_receipts": "",
+        "unexpended_balance": "31,509.73"
+      }
+    },
+    {
+      "ordinal": 6,
+      "account_number": "0107",
+      "funding_period_literal": "2017",
+      "values": {
+        "funds_available": "123747.09",
+        "supplementals": "0.00",
+        "transfers": "0.00",
+        "rescissions_withdrawals": "333.00",
+        "net_expenditures": "-50139.77",
+        "revolving_fund_receipts": null,
+        "unexpended_balance": "73940.32"
+      },
+      "visible_money_text": {
+        "funds_available": "123,747.09",
+        "supplementals": "0.00",
+        "transfers": "0.00",
+        "rescissions_withdrawals": "333.00",
+        "net_expenditures": "-50,139.77",
+        "revolving_fund_receipts": "",
+        "unexpended_balance": "73,940.32"
+      }
+    },
+    {
+      "ordinal": 7,
+      "account_number": "0108",
+      "funding_period_literal": "2015",
+      "values": {
+        "funds_available": "14070.00",
+        "supplementals": "0.00",
+        "transfers": "0.00",
+        "rescissions_withdrawals": "-14070.00",
+        "net_expenditures": "0.00",
+        "revolving_fund_receipts": null,
+        "unexpended_balance": "0.00"
+      },
+      "visible_money_text": {
+        "funds_available": "14,070.00",
+        "supplementals": "0.00",
+        "transfers": "0.00",
+        "rescissions_withdrawals": "-14,070.00",
+        "net_expenditures": "0.00",
+        "revolving_fund_receipts": "",
+        "unexpended_balance": "0.00"
+      }
+    },
+    {
+      "ordinal": 8,
+      "account_number": "0108",
+      "funding_period_literal": "2016",
+      "values": {
+        "funds_available": "14070.00",
+        "supplementals": "0.00",
+        "transfers": "0.00",
+        "rescissions_withdrawals": "0.00",
+        "net_expenditures": "0.00",
+        "revolving_fund_receipts": null,
+        "unexpended_balance": "14070.00"
+      },
+      "visible_money_text": {
+        "funds_available": "14,070.00",
+        "supplementals": "0.00",
+        "transfers": "0.00",
+        "rescissions_withdrawals": "0.00",
+        "net_expenditures": "0.00",
+        "revolving_fund_receipts": "",
+        "unexpended_balance": "14,070.00"
+      }
+    },
+    {
+      "ordinal": 9,
+      "account_number": "0108",
+      "funding_period_literal": "2017",
+      "values": {
+        "funds_available": "14043.00",
+        "supplementals": "0.00",
+        "transfers": "0.00",
+        "rescissions_withdrawals": "54.00",
+        "net_expenditures": "0.00",
+        "revolving_fund_receipts": null,
+        "unexpended_balance": "14097.00"
+      },
+      "visible_money_text": {
+        "funds_available": "14,043.00",
+        "supplementals": "0.00",
+        "transfers": "0.00",
+        "rescissions_withdrawals": "54.00",
+        "net_expenditures": "0.00",
+        "revolving_fund_receipts": "",
+        "unexpended_balance": "14,097.00"
+      }
+    },
+    {
+      "ordinal": 10,
+      "account_number": "0110",
+      "funding_period_literal": "2015",
+      "values": {
+        "funds_available": "8863133.62",
+        "supplementals": "0.00",
+        "transfers": "0.00",
+        "rescissions_withdrawals": "-7736195.69",
+        "net_expenditures": "-1126937.93",
+        "revolving_fund_receipts": null,
+        "unexpended_balance": "0.00"
+      },
+      "visible_money_text": {
+        "funds_available": "8,863,133.62",
+        "supplementals": "0.00",
+        "transfers": "0.00",
+        "rescissions_withdrawals": "-7,736,195.69",
+        "net_expenditures": "-1,126,937.93",
+        "revolving_fund_receipts": "",
+        "unexpended_balance": "0.00"
+      }
+    },
+    {
+      "ordinal": 11,
+      "account_number": "0110",
+      "funding_period_literal": "2016",
+      "values": {
+        "funds_available": "2340410.19",
+        "supplementals": "0.00",
+        "transfers": "0.00",
+        "rescissions_withdrawals": "0.00",
+        "net_expenditures": "68.58",
+        "revolving_fund_receipts": null,
+        "unexpended_balance": "2340478.77"
+      },
+      "visible_money_text": {
+        "funds_available": "2,340,410.19",
+        "supplementals": "0.00",
+        "transfers": "0.00",
+        "rescissions_withdrawals": "0.00",
+        "net_expenditures": "68.58",
+        "revolving_fund_receipts": "",
+        "unexpended_balance": "2,340,478.77"
+      }
+    },
+    {
+      "ordinal": 12,
+      "account_number": "0110",
+      "funding_period_literal": "2017",
+      "values": {
+        "funds_available": "97018968.34",
+        "supplementals": "0.00",
+        "transfers": "-5284000.00",
+        "rescissions_withdrawals": "340631.00",
+        "net_expenditures": "-89905721.89",
+        "revolving_fund_receipts": null,
+        "unexpended_balance": "2169877.45"
+      },
+      "visible_money_text": {
+        "funds_available": "97,018,968.34",
+        "supplementals": "0.00",
+        "transfers": "-5,284,000.00",
+        "rescissions_withdrawals": "340,631.00",
+        "net_expenditures": "-89,905,721.89",
+        "revolving_fund_receipts": "",
+        "unexpended_balance": "2,169,877.45"
+      }
+    }
+  ],
+  "period_start": "2017-04-01",
+  "period_end": "2017-09-30",
+  "fixture_font_encoding_text_sha256": {
+    "TimesNewRoman,Bold": "sha256:702a0b05b41da3741c13d93b1cb6868dc5aa9be993737ac11400b4634c0c259c",
+    "Arial,Bold": "sha256:7cda50fece6bd14ab55d4fc577b91063b96b1dab07dca817d22372ff2cce19a8"
+  },
+  "fixture_encoding_note": "Excerpt construction reorders the Encoding dictionary keys; exact Differences arrays and embedded CFF bytes are unchanged."
+}

@@ -4228,14 +4228,18 @@
     {
       "credential": "none",
       "data": "House Statement of Disbursements",
-      "evidence": [],
+      "evidence": [
+        "src/spicy_docs/sources/house_disbursements.py",
+        "src/spicy_docs/sources/house_disbursements_index.py",
+        "src/spicy_docs/sources/house_disbursements_normalize.py"
+      ],
       "measure": [
         "cdtf",
         "86"
       ],
-      "note": "USAspending excludes Congress",
+      "note": "`house_disbursements_index.py` reads current/archive CSV links; `house_disbursements.py` captures selected detail/summary files with row evidence. The normalizer preserves identifiers and totals, applies qualified corrections and flags unresolved dates. Samples span the 114th\u2013119th Congresses. Whole-history coverage remains open.",
       "route": "`house.gov`, CSV since 2016",
-      "status": "candidate",
+      "status": "have",
       "subject": "spending",
       "table": "C"
     },

@@ -1,0 +1,30 @@
+{
+  "current": {
+    "fixture": "current.html",
+    "derivation": "Exact complete retained official HTML, unchanged.",
+    "requested_url": "https://www.house.gov/the-house-explained/open-government/statement-of-disbursements",
+    "resolved_url": "https://www.house.gov/the-house-explained/open-government/statement-of-disbursements",
+    "status_code": 200,
+    "content_type": "text/html; charset=utf-8",
+    "observed_at": "2026-11-06T00:49:19.669250Z",
+    "content_encoding": "identity",
+    "method": "GET",
+    "sha256": "sha256:b1185c43eb79d447efe700e0ff33ba44a3faecf2fc8513365a9780e9e43b7654",
+    "byte_size": 38489,
+    "local_path": "/Users/mikewolfd/Work/corpora/supply-2026-09-02/receipts/house-disbursements-20261105/current.html"
+  },
+  "archive": {
+    "fixture": "archive.html",
+    "derivation": "Exact complete retained official HTML, unchanged.",
+    "requested_url": "https://www.house.gov/the-house-explained/open-government/statement-of-disbursements/archive",
+    "resolved_url": "https://www.house.gov/the-house-explained/open-government/statement-of-disbursements/archive",
+    "status_code": 200,
+    "content_type": "text/html; charset=utf-8",
+    "observed_at": "2026-11-06T00:49:20.109393Z",
+    "content_encoding": "identity",
+    "method": "GET",
+    "sha256": "sha256:208faca9f0fc9880b06ff444e1322d1a14e7cd8a2834091be1d1993aace06232",
+    "byte_size": 59013,
+    "local_path": "/Users/mikewolfd/Work/corpora/supply-2026-09-02/receipts/house-disbursements-20261105/archive.html"
+  }
+}

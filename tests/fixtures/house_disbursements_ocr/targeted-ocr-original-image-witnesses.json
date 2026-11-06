@@ -1,0 +1,137 @@
+{
+  "schema": "independent-targeted-ocr-source-witnesses/1",
+  "creator": {
+    "path": "/Users/mikewolfd/Work/corpora/supply-2026-09-02/receipts/congress-disbursements-2008-20261106/raw-review/freeze_targeted_ocr_source_witnesses.py",
+    "sha256": "sha256:d0280fa3e8cc40721b386cb32b23027fd1e70a6392ad7f5946d548e299bcdcaa",
+    "byte_size": 2955
+  },
+  "source_crop_selection": {
+    "path": "/Users/mikewolfd/Work/corpora/supply-2026-09-02/receipts/congress-disbursements-2008-20261106/historical-expansion/ocr-layout-prototype-v1/targeted-witnesses/selection.json",
+    "sha256": "sha256:7d893602f57c86a97d8410039f28b9d117b0aac10f9e09cad576fbd9694cb2ad",
+    "byte_size": 8264
+  },
+  "method": "Viewed each of the three exact retained image crops before opening any targeted model outputs. Transcribed both complete payment rows separately and the payee-only crop. No producer or OCR text informed these expectations.",
+  "rows": [
+    {
+      "source_row_id": "q1-part3:line-39",
+      "source_page_id": "q1-part3",
+      "image": {
+        "path": "/Users/mikewolfd/Work/corpora/supply-2026-09-02/receipts/congress-disbursements-2008-20261106/historical-expansion/ocr-layout-prototype-v1/targeted-witnesses/identical-row-first.png",
+        "sha256": "sha256:86115e204390ff5167f33b89a62be3c4f65079b41769f39007851191120f03d0",
+        "byte_size": 24608
+      },
+      "parent_image": {
+        "path": "/Users/mikewolfd/Work/corpora/supply-2026-09-02/receipts/congress-disbursements-2008-20261106/historical-expansion/house-2008q1-part3-page13-rotation90-300dpi.png",
+        "sha256": "sha256:744746bb8ef7784703de66c9b909ce18fd2f5a12353bf74639ef22aabf5f28dd",
+        "byte_size": 1521817
+      },
+      "region_in_parent": {
+        "x0": 0.08767772511848342,
+        "y0": 0.7367149758454107,
+        "x1": 0.9473933649289099,
+        "y1": 0.7568438003220612
+      },
+      "source_observation_indices": [
+        83,
+        107,
+        128,
+        206,
+        224,
+        242,
+        292
+      ],
+      "fields": {
+        "posting_date_literal": "01-23",
+        "data_source_literal": "C1",
+        "voucher_literal": "NW200801803",
+        "payee_literal": "DO",
+        "service_start_literal": "12/31/07",
+        "service_end_literal": "12/31/07",
+        "description_literal": "BOTTLED WATER",
+        "quarterly_amount": "2.00"
+      },
+      "role": "separate_payment_occurrence"
+    },
+    {
+      "source_row_id": "q1-part3:line-40",
+      "source_page_id": "q1-part3",
+      "image": {
+        "path": "/Users/mikewolfd/Work/corpora/supply-2026-09-02/receipts/congress-disbursements-2008-20261106/historical-expansion/ocr-layout-prototype-v1/targeted-witnesses/identical-row-second.png",
+        "sha256": "sha256:38511c9b26fabe9428f439f5c7681771565274633e11c0745270c319d07bf0b8",
+        "byte_size": 25583
+      },
+      "parent_image": {
+        "path": "/Users/mikewolfd/Work/corpora/supply-2026-09-02/receipts/congress-disbursements-2008-20261106/historical-expansion/house-2008q1-part3-page13-rotation90-300dpi.png",
+        "sha256": "sha256:744746bb8ef7784703de66c9b909ce18fd2f5a12353bf74639ef22aabf5f28dd",
+        "byte_size": 1521817
+      },
+      "region_in_parent": {
+        "x0": 0.08909952606635071,
+        "y0": 0.7544283413848631,
+        "x1": 0.9473933649289099,
+        "y1": 0.7737520128824477
+      },
+      "source_observation_indices": [
+        84,
+        108,
+        109,
+        129,
+        207,
+        225,
+        243,
+        293
+      ],
+      "fields": {
+        "posting_date_literal": "01-23",
+        "data_source_literal": "C1",
+        "voucher_literal": "NW200801803",
+        "payee_literal": "DO",
+        "service_start_literal": "12/31/07",
+        "service_end_literal": "12/31/07",
+        "description_literal": "BOTTLED WATER",
+        "quarterly_amount": "2.00"
+      },
+      "role": "separate_payment_occurrence"
+    },
+    {
+      "source_row_id": "q1-part1:line-34",
+      "source_page_id": "q1-part1",
+      "image": {
+        "path": "/Users/mikewolfd/Work/corpora/supply-2026-09-02/receipts/congress-disbursements-2008-20261106/historical-expansion/ocr-layout-prototype-v1/targeted-witnesses/kimball-name.png",
+        "sha256": "sha256:4c65bf15ef920ab0312cef58458c57a4a1371fe7d7c98f9b7aeb712ccb6c00e8",
+        "byte_size": 6789
+      },
+      "parent_image": {
+        "path": "/Users/mikewolfd/Work/corpora/supply-2026-09-02/receipts/congress-disbursements-2008-20261106/historical-expansion/house-2008q1-page13-rotation90-300dpi.png",
+        "sha256": "sha256:d2b122c786da6ec654795cbe60015192ab10d4922dbe4c0fc5735b2bc625c433",
+        "byte_size": 1960857
+      },
+      "region_in_parent": {
+        "x0": 0.1984624145785877,
+        "y0": 0.7005571030640668,
+        "x1": 0.2898633257403189,
+        "y1": 0.7163416898792944
+      },
+      "source_observation_indices": [
+        121
+      ],
+      "fields": {
+        "payee_literal": "KIMBALL INT'L MARKETING"
+      },
+      "role": "payee_literal_only"
+    }
+  ],
+  "counts": {
+    "distinct_payment_occurrences": 2,
+    "money_occurrences": 2,
+    "sum_of_payment_occurrences": "4.00",
+    "complete_payment_fields": 16,
+    "additional_payee_literals": 1
+  },
+  "scope": [
+    "Both 2.00 rows have identical literal fields but distinct vertical positions and source observation identities. Preserve both occurrences.",
+    "DO remains a source literal; this fixture does not infer its payee antecedent.",
+    "The mark between T and L in INT'L is visibly an apostrophe; neither a space nor removal is a source-faithful literal.",
+    "This is a source-only fixture, not acceptance of the upcoming targeted recognition or source-owned adapter."
+  ]
+}

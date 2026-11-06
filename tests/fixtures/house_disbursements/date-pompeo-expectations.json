@@ -1,0 +1,38 @@
+{
+  "cases": [
+    {
+      "id": "house-2013-04-01-pdf-full-p1671-l28-maintenance-start-year-followup",
+      "file": "house-2013-04-01-pompeo-followup.pdf",
+      "source_page": 1671,
+      "line": 28,
+      "raw_facts": {
+        "amount": "10.82",
+        "literal": "                                     06-28     GL    AMM0030592             ........................................................................................................................   12/01/13   12/31/12          MAINTENANCE / REPAIRS ............................................................................................................                     10.82"
+      },
+      "approved_changes": [
+        {
+          "field": "service_start_date",
+          "original_literal": "12/01/13",
+          "original_normalized": "2013-12-01",
+          "proposed": "2012-12-01"
+        }
+      ],
+      "inference_limit": [
+        "No separate row repeats the target 10.82 with a corrected date, and no private device/invoice identifier is printed.",
+        "The journal identifier is a shared batch, not proof that all four rows share a service interval.",
+        "The 2012 account itself also contains March 2013 purchases, so the account year alone does not prove the corrected service year.",
+        "The 19.97 + 91.85 arithmetic establishes the adjacent 2013 billing sequence; it does not derive the 10.82 target interval.",
+        "No December 26 activation date, specific vendor, equipment serial number, or meaning of the AMM prefix is inferred.",
+        "The neighboring 533.00 Midwest annual-maintenance transfers and 3729.89 Best Buy reversals are separate controls, not target counterpart invoices.",
+        "Only the start year changes; retain original raw dates, December 1 day, December 31 endpoint, blank payee, sign, account and distinct journal occurrences.",
+        "The2012 allocation heading is not a universal service-year rule: its same-page March2013 purchases and a later2014 subscription endpoint remain unchanged. It corroborates this row only alongside the exact printed endpoint and retrospective journal pattern.",
+        "AMM0030592 is a shared batch reference across Gowdy, Owens and Pompeo, not a unique vendor invoice or a cross-office identity match.",
+        "No exact10.82 counterpart or device identifier is present. The111.82 equality corroborates only the separate2013 maintenance sequence; it does not determine the target amount, activation day, or vendor.",
+        "The public source cannot establish the date with private-invoice certainty. The alternate December2013 interpretation would require treating both the printed2012 endpoint and prior-account/batch context as misleading; it is less supported by these retained originals. Approval therefore remains a labelled medium-confidence inference.",
+        "Month/day, end date, amount, blank vendor, raw cells, account identity, and all separate positive/negative occurrences remain unchanged. No other maintenance date is approved."
+      ],
+      "confidence": "medium",
+      "review_sha256": "sha256:056c679836522aa379847008e67c579f05100cec89f75ace994ccf201f68bbaf"
+    }
+  ]
+}

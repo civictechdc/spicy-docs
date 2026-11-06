@@ -1,0 +1,3618 @@
+[
+  {
+    "id": "senate-2019-04-01-page-788-DCSS20190080",
+    "rule": "trip-confirmed-truncated-service-year-v1",
+    "source_sha256": "sha256:89961dde837e138d420615b1c3644c5e22abd2c2f76533aeaf84fdf2429ced66",
+    "source_byte_size": 14092411,
+    "source_page": 788,
+    "printed_page": "B-772",
+    "raw_fields": {
+      "document": "DCSS20190080",
+      "date_posted": "09/19/2019",
+      "payee": "CITIBANK - TRAVEL CBA CARD",
+      "service_start": "08/27/201",
+      "service_end": "08/30/2019",
+      "description": "STAFF TRANSPORTATION",
+      "amount": "338.60"
+    },
+    "changes": [
+      {
+        "field": "service_start",
+        "raw_before": "08/27/201",
+        "normalized_after": "2019-08-27"
+      }
+    ],
+    "reason": "The printed PDF visibly omits the final start-year digit. The airfare note identifies P FOX and the Washington DC–New Orleans trip. On printed page B-784, the independent employee-expense voucher DCSS21900678 names FOX,PATRICK W and explicitly gives August27–30,2019 with matching route. The airfare and fee share their own exact voucher, posted date and unchanged end, so both start years are restored to2019. Preserve separate vouchers, price lines and source text.",
+    "confidence": "high",
+    "evidence_url": "https://www.govinfo.gov/content/pkg/GPO-CDOC-116sdoc10/pdf/GPO-CDOC-116sdoc10.pdf",
+    "review_sha256": "sha256:90391cf90a5f677ec0360f49c3e43059c2f55d1120f241721ef47c6c44ef6fe0",
+    "corroborating_trip_witness": {
+      "physical_page_1based": 800,
+      "printed_page": "B-784",
+      "document": "DCSS21900678",
+      "payee": "FOX,PATRICK W",
+      "date_posted": "2019-09-19",
+      "service_start": "2019-08-27",
+      "service_end": "2019-08-30",
+      "amounts": [
+        "107.71",
+        "302.35"
+      ],
+      "literal_lines": [
+        "   DCSS21900678   09/19/2019   FOX,PATRICK W                08/27/2019      08/30/2019 STAFF PER DIEM                                                                       107.71",
+        "                                                                                       STAFF TRANSPORTATION                                                                 302.35",
+        "                                                                                       WASHINGTON DC TO NEW ORLEANS, BATON ROUGE, NEW ORLEANS, BATON ROUGE, NEW",
+        "                                                                                       ORLEANS AND RETURN",
+        "   DCSS21900679   09/25/2019   CARLTON,TIMOTHY A            08/28/2019      08/30/2019 STAFF INCIDENTALS                                                                     34.48"
+      ],
+      "association_limit": "This is corroborating trip evidence, not a declaration that the vouchers or payments are duplicates."
+    }
+  },
+  {
+    "id": "senate-2019-04-01-page-800-DCSS20190080",
+    "rule": "trip-confirmed-truncated-service-year-v1",
+    "source_sha256": "sha256:89961dde837e138d420615b1c3644c5e22abd2c2f76533aeaf84fdf2429ced66",
+    "source_byte_size": 14092411,
+    "source_page": 800,
+    "printed_page": "B-784",
+    "raw_fields": {
+      "document": "DCSS20190080",
+      "date_posted": "09/19/2019",
+      "payee": "CITIBANK - TRAVEL CBA CARD",
+      "service_start": "08/27/201",
+      "service_end": "08/30/2019",
+      "description": "FEES AND OTHER CHARGES",
+      "amount": "30.00"
+    },
+    "changes": [
+      {
+        "field": "service_start",
+        "raw_before": "08/27/201",
+        "normalized_after": "2019-08-27"
+      }
+    ],
+    "reason": "The printed PDF visibly omits the final start-year digit. The airfare note identifies P FOX and the Washington DC–New Orleans trip. On printed page B-784, the independent employee-expense voucher DCSS21900678 names FOX,PATRICK W and explicitly gives August27–30,2019 with matching route. The airfare and fee share their own exact voucher, posted date and unchanged end, so both start years are restored to2019. Preserve separate vouchers, price lines and source text.",
+    "confidence": "high",
+    "evidence_url": "https://www.govinfo.gov/content/pkg/GPO-CDOC-116sdoc10/pdf/GPO-CDOC-116sdoc10.pdf",
+    "review_sha256": "sha256:90391cf90a5f677ec0360f49c3e43059c2f55d1120f241721ef47c6c44ef6fe0",
+    "corroborating_trip_witness": {
+      "physical_page_1based": 800,
+      "printed_page": "B-784",
+      "document": "DCSS21900678",
+      "payee": "FOX,PATRICK W",
+      "date_posted": "2019-09-19",
+      "service_start": "2019-08-27",
+      "service_end": "2019-08-30",
+      "amounts": [
+        "107.71",
+        "302.35"
+      ],
+      "literal_lines": [
+        "   DCSS21900678   09/19/2019   FOX,PATRICK W                08/27/2019      08/30/2019 STAFF PER DIEM                                                                       107.71",
+        "                                                                                       STAFF TRANSPORTATION                                                                 302.35",
+        "                                                                                       WASHINGTON DC TO NEW ORLEANS, BATON ROUGE, NEW ORLEANS, BATON ROUGE, NEW",
+        "                                                                                       ORLEANS AND RETURN",
+        "   DCSS21900679   09/25/2019   CARLTON,TIMOTHY A            08/28/2019      08/30/2019 STAFF INCIDENTALS                                                                     34.48"
+      ],
+      "association_limit": "This is corroborating trip evidence, not a declaration that the vouchers or payments are duplicates."
+    }
+  },
+  {
+    "id": "senate-damilic_2015_short_year",
+    "rule": "independent-service-sequence-year-repair-v1",
+    "source_sha256": "sha256:763d51af7584fadd5a3b86517d35992e78d8c188361f366023891ed90f9b6627",
+    "source_byte_size": 13808275,
+    "source_page": 389,
+    "printed_page": "B-373",
+    "raw_fields": {
+      "document": "V21500003890",
+      "date_posted": "02/11/2015",
+      "payee": "DAMILIC CORPORATION",
+      "service_start": "01/02/215",
+      "service_end": "03/30/2015",
+      "description": "EQUIPMENT/VEHICLE MAINTENANCE & REPAIR",
+      "amount": "2,990.04"
+    },
+    "group_origin": {
+      "source_page": 389,
+      "line": 16
+    },
+    "changes": [
+      {
+        "field": "service_start",
+        "raw_before": "01/02/215",
+        "normalized_before": null,
+        "normalized_after": "2015-01-02"
+      }
+    ],
+    "reason": "The identical 2990.04 maintenance amount appears in consecutive quarterly services: July–September 2014, October–December 2014, this January–March 2015 row, then April–June 2015. Restoring the missing zero in 215 yields the unique year supported by this continuous same-vendor service sequence; no day/month change.",
+    "confidence": "high",
+    "evidence_url": "https://www.govinfo.gov/content/pkg/GPO-CDOC-114sdoc4/pdf/GPO-CDOC-114sdoc4.pdf",
+    "proposal_review_sha256": "sha256:7a40226b0b5066102db960a63b2d4ccaad9b5804d172716a0aade22789b5ec2a",
+    "independent_review_sha256": "sha256:79d6a0910e107e9c5937f573c947c9615f2c7efb1f63d4592cbe968163af2fa7",
+    "source_witnesses": [
+      {
+        "source_sha256": "sha256:763d51af7584fadd5a3b86517d35992e78d8c188361f366023891ed90f9b6627",
+        "source_page": 363,
+        "source_line": 15,
+        "literal_line": "   V21500000147   10/17/2014   DAMILIC CORPORATION                     07/02/2014   09/30/2014   EQUIPMENT/VEHICLE MAINTENANCE & REPAIR                  2,990.04"
+      },
+      {
+        "source_sha256": "sha256:763d51af7584fadd5a3b86517d35992e78d8c188361f366023891ed90f9b6627",
+        "source_page": 388,
+        "source_line": 48,
+        "literal_line": "   V21500001753    12/05/2014   DAMILIC CORPORATION                     10/02/2014     12/30/2014   EQUIPMENT/VEHICLE MAINTENANCE & REPAIR                  2,990.04"
+      },
+      {
+        "source_sha256": "sha256:b1306a054678d94958509753c7ec401b96e3cb2201a368552e472f6f927b8f6a",
+        "source_page": 399,
+        "source_line": 18,
+        "literal_line": "   V21500007302   04/29/2015   DAMILIC CORPORATION                     04/01/2015   06/30/2015   EQUIPMENT/VEHICLE MAINTENANCE & REPAIR            2,990.04"
+      }
+    ],
+    "continuation_scope": "Apply the corrected printed date to this voucher group only; a priced continuation with blank raw dates shares the main-line date pair, not a new source cell."
+  },
+  {
+    "id": "senate-jpm_2014_statement_start",
+    "rule": "independent-service-sequence-year-repair-v1",
+    "source_sha256": "sha256:763d51af7584fadd5a3b86517d35992e78d8c188361f366023891ed90f9b6627",
+    "source_byte_size": 13808275,
+    "source_page": 391,
+    "printed_page": "B-375",
+    "raw_fields": {
+      "document": "DSFM21500426",
+      "date_posted": "01/30/2015",
+      "payee": "JP MORGAN CHASE BANK NA",
+      "service_start": "11/28/2015",
+      "service_end": "12/27/2014",
+      "description": "PURCHASED EQUIPMENT (EXPENDABLE)",
+      "amount": "239.95"
+    },
+    "group_origin": {
+      "source_page": 391,
+      "line": 54
+    },
+    "changes": [
+      {
+        "field": "service_start",
+        "raw_before": "11/28/2015",
+        "normalized_before": "2015-11-28",
+        "normalized_after": "2014-11-28"
+      }
+    ],
+    "reason": "The target retains the statement end December 27, 2014; immediately surrounding same-card entries independently print November 28, 2014–December 27, 2014. January 2015 posting and the next December28–January27 cycle support changing only the start year. Its priced continuation shares this one printed date pair.",
+    "confidence": "high",
+    "evidence_url": "https://www.govinfo.gov/content/pkg/GPO-CDOC-114sdoc4/pdf/GPO-CDOC-114sdoc4.pdf",
+    "proposal_review_sha256": "sha256:7a40226b0b5066102db960a63b2d4ccaad9b5804d172716a0aade22789b5ec2a",
+    "independent_review_sha256": "sha256:79d6a0910e107e9c5937f573c947c9615f2c7efb1f63d4592cbe968163af2fa7",
+    "source_witnesses": [
+      {
+        "source_sha256": "sha256:763d51af7584fadd5a3b86517d35992e78d8c188361f366023891ed90f9b6627",
+        "source_page": 391,
+        "source_line": 61,
+        "literal_line": "   DSFM21500378   01/23/2015   JP MORGAN CHASE BANK NA   11/28/2014   12/27/2014   PURCHASED EQUIPMENT (EXPENDABLE)                     189.98"
+      },
+      {
+        "source_sha256": "sha256:763d51af7584fadd5a3b86517d35992e78d8c188361f366023891ed90f9b6627",
+        "source_page": 391,
+        "source_line": 62,
+        "literal_line": "   DSFM21500391   02/02/2015   JP MORGAN CHASE BANK NA   11/28/2014   12/27/2014   PURCHASED EQUIPMENT (EXPENDABLE)                     119.99"
+      },
+      {
+        "source_sha256": "sha256:763d51af7584fadd5a3b86517d35992e78d8c188361f366023891ed90f9b6627",
+        "source_page": 391,
+        "source_line": 65,
+        "literal_line": "   DSFM21500429   02/02/2015   JP MORGAN CHASE BANK NA   11/28/2014   12/27/2014   PURCHASED EQUIPMENT (EXPENDABLE)                      99.99"
+      }
+    ],
+    "continuation_scope": "Apply the corrected printed date to this voucher group only; a priced continuation with blank raw dates shares the main-line date pair, not a new source cell."
+  },
+  {
+    "id": "senate-jpm_2014_statement_start-priced-continuation",
+    "rule": "independent-service-sequence-year-repair-v1",
+    "source_sha256": "sha256:763d51af7584fadd5a3b86517d35992e78d8c188361f366023891ed90f9b6627",
+    "source_byte_size": 13808275,
+    "source_page": 391,
+    "printed_page": "B-375",
+    "raw_fields": {
+      "document": "",
+      "date_posted": "",
+      "payee": "",
+      "service_start": "",
+      "service_end": "",
+      "description": "PURCHASED SOFTWARE (EXPENDABLE)",
+      "amount": "79.95"
+    },
+    "group_origin": {
+      "source_page": 391,
+      "line": 54
+    },
+    "changes": [
+      {
+        "field": "service_start",
+        "raw_before": "",
+        "normalized_before": "2015-11-28",
+        "normalized_after": "2014-11-28"
+      }
+    ],
+    "reason": "The target retains the statement end December 27, 2014; immediately surrounding same-card entries independently print November 28, 2014–December 27, 2014. January 2015 posting and the next December28–January27 cycle support changing only the start year. Its priced continuation shares this one printed date pair.",
+    "confidence": "high",
+    "evidence_url": "https://www.govinfo.gov/content/pkg/GPO-CDOC-114sdoc4/pdf/GPO-CDOC-114sdoc4.pdf",
+    "proposal_review_sha256": "sha256:7a40226b0b5066102db960a63b2d4ccaad9b5804d172716a0aade22789b5ec2a",
+    "independent_review_sha256": "sha256:79d6a0910e107e9c5937f573c947c9615f2c7efb1f63d4592cbe968163af2fa7",
+    "source_witnesses": [
+      {
+        "source_sha256": "sha256:763d51af7584fadd5a3b86517d35992e78d8c188361f366023891ed90f9b6627",
+        "source_page": 391,
+        "source_line": 61,
+        "literal_line": "   DSFM21500378   01/23/2015   JP MORGAN CHASE BANK NA   11/28/2014   12/27/2014   PURCHASED EQUIPMENT (EXPENDABLE)                     189.98"
+      },
+      {
+        "source_sha256": "sha256:763d51af7584fadd5a3b86517d35992e78d8c188361f366023891ed90f9b6627",
+        "source_page": 391,
+        "source_line": 62,
+        "literal_line": "   DSFM21500391   02/02/2015   JP MORGAN CHASE BANK NA   11/28/2014   12/27/2014   PURCHASED EQUIPMENT (EXPENDABLE)                     119.99"
+      },
+      {
+        "source_sha256": "sha256:763d51af7584fadd5a3b86517d35992e78d8c188361f366023891ed90f9b6627",
+        "source_page": 391,
+        "source_line": 65,
+        "literal_line": "   DSFM21500429   02/02/2015   JP MORGAN CHASE BANK NA   11/28/2014   12/27/2014   PURCHASED EQUIPMENT (EXPENDABLE)                      99.99"
+      }
+    ],
+    "continuation_scope": "Apply the corrected printed date to this voucher group only; a priced continuation with blank raw dates shares the main-line date pair, not a new source cell."
+  },
+  {
+    "id": "senate-jpm_2015_statement_end",
+    "rule": "independent-service-sequence-year-repair-v1",
+    "source_sha256": "sha256:b1306a054678d94958509753c7ec401b96e3cb2201a368552e472f6f927b8f6a",
+    "source_byte_size": 15509513,
+    "source_page": 403,
+    "printed_page": "B-387",
+    "raw_fields": {
+      "document": "DSFM21500735",
+      "date_posted": "05/07/2015",
+      "payee": "JP MORGAN CHASE BANK NA",
+      "service_start": "03/28/2015",
+      "service_end": "04/27/2014",
+      "description": "PURCHASED EQUIPMENT (EXPENDABLE)",
+      "amount": "112.95"
+    },
+    "group_origin": {
+      "source_page": 403,
+      "line": 29
+    },
+    "changes": [
+      {
+        "field": "service_end",
+        "raw_before": "04/27/2014",
+        "normalized_before": "2014-04-27",
+        "normalized_after": "2015-04-27"
+      }
+    ],
+    "reason": "The target retains March 28, 2015 start, and its surrounding same-card cycle prints March 28–April 27, 2015 on multiple independently identified vouchers. The following cycle is April28–May27,2015. Change only the end year; its priced continuation shares this printed date pair.",
+    "confidence": "high",
+    "evidence_url": "https://www.govinfo.gov/content/pkg/GPO-CDOC-114sdoc7/pdf/GPO-CDOC-114sdoc7.pdf",
+    "proposal_review_sha256": "sha256:7a40226b0b5066102db960a63b2d4ccaad9b5804d172716a0aade22789b5ec2a",
+    "independent_review_sha256": "sha256:79d6a0910e107e9c5937f573c947c9615f2c7efb1f63d4592cbe968163af2fa7",
+    "source_witnesses": [
+      {
+        "source_sha256": "sha256:b1306a054678d94958509753c7ec401b96e3cb2201a368552e472f6f927b8f6a",
+        "source_page": 403,
+        "source_line": 37,
+        "literal_line": "   DSFM21500732   05/07/2015   JP MORGAN CHASE BANK NA   03/28/2015   04/27/2015   PURCHASED EQUIPMENT (EXPENDABLE)              718.00"
+      },
+      {
+        "source_sha256": "sha256:b1306a054678d94958509753c7ec401b96e3cb2201a368552e472f6f927b8f6a",
+        "source_page": 403,
+        "source_line": 42,
+        "literal_line": "   DSFM21500800   05/28/2015   JP MORGAN CHASE BANK NA   03/28/2015   04/27/2015   PURCHASED EQUIPMENT (EXPENDABLE)              119.95"
+      },
+      {
+        "source_sha256": "sha256:b1306a054678d94958509753c7ec401b96e3cb2201a368552e472f6f927b8f6a",
+        "source_page": 403,
+        "source_line": 44,
+        "literal_line": "   DSFM21500803   05/28/2015   JP MORGAN CHASE BANK NA   03/28/2015   04/27/2015   PURCHASED EQUIPMENT (EXPENDABLE)              261.63"
+      }
+    ],
+    "continuation_scope": "Apply the corrected printed date to this voucher group only; a priced continuation with blank raw dates shares the main-line date pair, not a new source cell."
+  },
+  {
+    "id": "senate-jpm_2015_statement_end-priced-continuation",
+    "rule": "independent-service-sequence-year-repair-v1",
+    "source_sha256": "sha256:b1306a054678d94958509753c7ec401b96e3cb2201a368552e472f6f927b8f6a",
+    "source_byte_size": 15509513,
+    "source_page": 403,
+    "printed_page": "B-387",
+    "raw_fields": {
+      "document": "",
+      "date_posted": "",
+      "payee": "",
+      "service_start": "",
+      "service_end": "",
+      "description": "PURCHASED SOFTWARE (EXPENDABLE)",
+      "amount": "116.73"
+    },
+    "group_origin": {
+      "source_page": 403,
+      "line": 29
+    },
+    "changes": [
+      {
+        "field": "service_end",
+        "raw_before": "",
+        "normalized_before": "2014-04-27",
+        "normalized_after": "2015-04-27"
+      }
+    ],
+    "reason": "The target retains March 28, 2015 start, and its surrounding same-card cycle prints March 28–April 27, 2015 on multiple independently identified vouchers. The following cycle is April28–May27,2015. Change only the end year; its priced continuation shares this printed date pair.",
+    "confidence": "high",
+    "evidence_url": "https://www.govinfo.gov/content/pkg/GPO-CDOC-114sdoc7/pdf/GPO-CDOC-114sdoc7.pdf",
+    "proposal_review_sha256": "sha256:7a40226b0b5066102db960a63b2d4ccaad9b5804d172716a0aade22789b5ec2a",
+    "independent_review_sha256": "sha256:79d6a0910e107e9c5937f573c947c9615f2c7efb1f63d4592cbe968163af2fa7",
+    "source_witnesses": [
+      {
+        "source_sha256": "sha256:b1306a054678d94958509753c7ec401b96e3cb2201a368552e472f6f927b8f6a",
+        "source_page": 403,
+        "source_line": 37,
+        "literal_line": "   DSFM21500732   05/07/2015   JP MORGAN CHASE BANK NA   03/28/2015   04/27/2015   PURCHASED EQUIPMENT (EXPENDABLE)              718.00"
+      },
+      {
+        "source_sha256": "sha256:b1306a054678d94958509753c7ec401b96e3cb2201a368552e472f6f927b8f6a",
+        "source_page": 403,
+        "source_line": 42,
+        "literal_line": "   DSFM21500800   05/28/2015   JP MORGAN CHASE BANK NA   03/28/2015   04/27/2015   PURCHASED EQUIPMENT (EXPENDABLE)              119.95"
+      },
+      {
+        "source_sha256": "sha256:b1306a054678d94958509753c7ec401b96e3cb2201a368552e472f6f927b8f6a",
+        "source_page": 403,
+        "source_line": 44,
+        "literal_line": "   DSFM21500803   05/28/2015   JP MORGAN CHASE BANK NA   03/28/2015   04/27/2015   PURCHASED EQUIPMENT (EXPENDABLE)              261.63"
+      }
+    ],
+    "continuation_scope": "Apply the corrected printed date to this voucher group only; a priced continuation with blank raw dates shares the main-line date pair, not a new source cell."
+  },
+  {
+    "id": "senate-gsl_2018_short_year",
+    "rule": "independent-service-sequence-year-repair-v1",
+    "source_sha256": "sha256:155bbc2202b4742376d30f0071024bf621aca3f89cc52d8da92cdb9e8ac496b0",
+    "source_byte_size": 13010140,
+    "source_page": 349,
+    "printed_page": "B-333",
+    "raw_fields": {
+      "document": "V21900002213",
+      "date_posted": "12/04/2018",
+      "payee": "GSL SOLUTIONS INC",
+      "service_start": "10/01/118",
+      "service_end": "10/31/2018",
+      "description": "PURCHASED SOFTWARE (EXPENDABLE)",
+      "amount": "320.00"
+    },
+    "group_origin": {
+      "source_page": 349,
+      "line": 49
+    },
+    "changes": [
+      {
+        "field": "service_start",
+        "raw_before": "10/01/118",
+        "normalized_before": null,
+        "normalized_after": "2018-10-01"
+      }
+    ],
+    "reason": "The same posting batch contains multiple independent GSL software purchases for exactly 320.00 with October1–31,2018. The target shares the vendor, amount, posting date, end date and description, with only the short start year differing. Restore year2018 without changing month/day.",
+    "confidence": "high",
+    "evidence_url": "https://www.govinfo.gov/content/pkg/GPO-CDOC-116sdoc2/pdf/GPO-CDOC-116sdoc2.pdf",
+    "proposal_review_sha256": "sha256:7a40226b0b5066102db960a63b2d4ccaad9b5804d172716a0aade22789b5ec2a",
+    "independent_review_sha256": "sha256:79d6a0910e107e9c5937f573c947c9615f2c7efb1f63d4592cbe968163af2fa7",
+    "source_witnesses": [
+      {
+        "source_sha256": "sha256:155bbc2202b4742376d30f0071024bf621aca3f89cc52d8da92cdb9e8ac496b0",
+        "source_page": 349,
+        "source_line": 56,
+        "literal_line": "   V21900002207   12/04/2018   GSL SOLUTIONS INC                       10/01/2018   10/31/2018   PURCHASED SOFTWARE (EXPENDABLE)               320.00"
+      },
+      {
+        "source_sha256": "sha256:155bbc2202b4742376d30f0071024bf621aca3f89cc52d8da92cdb9e8ac496b0",
+        "source_page": 349,
+        "source_line": 57,
+        "literal_line": "   V21900002208   12/04/2018   GSL SOLUTIONS INC                       10/01/2018   10/31/2018   PURCHASED SOFTWARE (EXPENDABLE)               320.00"
+      },
+      {
+        "source_sha256": "sha256:155bbc2202b4742376d30f0071024bf621aca3f89cc52d8da92cdb9e8ac496b0",
+        "source_page": 349,
+        "source_line": 59,
+        "literal_line": "   V21900002215   12/04/2018   GSL SOLUTIONS INC                       10/01/2018   10/31/2018   PURCHASED SOFTWARE (EXPENDABLE)               320.00"
+      },
+      {
+        "source_sha256": "sha256:155bbc2202b4742376d30f0071024bf621aca3f89cc52d8da92cdb9e8ac496b0",
+        "source_page": 349,
+        "source_line": 60,
+        "literal_line": "   V21900002217   12/04/2018   GSL SOLUTIONS INC                       10/01/2018   10/31/2018   PURCHASED SOFTWARE (EXPENDABLE)               320.00"
+      }
+    ],
+    "continuation_scope": "Apply the corrected printed date to this voucher group only; a priced continuation with blank raw dates shares the main-line date pair, not a new source cell."
+  },
+  {
+    "id": "senate-iconstituent_july_2019",
+    "rule": "independent-service-sequence-year-repair-v1",
+    "source_sha256": "sha256:e1663199d5c51612dc0b1d13b47258197a0899402827b11ed34a8f6961d5c7b8",
+    "source_byte_size": 13530582,
+    "source_page": 170,
+    "printed_page": "B-154",
+    "raw_fields": {
+      "document": "DDCC18200006",
+      "date_posted": "11/25/2019",
+      "payee": "ICONSTITUENT LLC",
+      "service_start": "07/01/2019",
+      "service_end": "07/31/2109",
+      "description": "TECHNICAL SUPPORT",
+      "amount": "500.00"
+    },
+    "group_origin": {
+      "source_page": 170,
+      "line": 7
+    },
+    "changes": [
+      {
+        "field": "service_end",
+        "raw_before": "07/31/2109",
+        "normalized_before": "2109-07-31",
+        "normalized_after": "2019-07-31"
+      }
+    ],
+    "reason": "The same-office technical-support sequence has $500.00 entries for October 1–31 and December 1–31, 2019. The target starts in July 2019 and its end retains the matching month and final day. The printed 2109 year transposes the digits of 2019; only that year is restored. The separate November entry is literally November 1–November 1 and remains unchanged.",
+    "confidence": "high",
+    "evidence_url": "https://www.govinfo.gov/content/pkg/GPO-CDOC-116sdoc14/pdf/GPO-CDOC-116sdoc14.pdf",
+    "proposal_review_sha256": "sha256:7a40226b0b5066102db960a63b2d4ccaad9b5804d172716a0aade22789b5ec2a",
+    "independent_review_sha256": "sha256:79d6a0910e107e9c5937f573c947c9615f2c7efb1f63d4592cbe968163af2fa7",
+    "source_witnesses": [
+      {
+        "source_sha256": "sha256:e1663199d5c51612dc0b1d13b47258197a0899402827b11ed34a8f6961d5c7b8",
+        "source_page": 170,
+        "source_line": 37,
+        "literal_line": "         DDCC18200007   11/25/2019   ICONSTITUENT LLC                                 08/01/2019      08/31/2109 TECHNICAL SUPPORT                                                                        500.00"
+      },
+      {
+        "source_sha256": "sha256:e1663199d5c51612dc0b1d13b47258197a0899402827b11ed34a8f6961d5c7b8",
+        "source_page": 170,
+        "source_line": 38,
+        "literal_line": "         DDCC18200008   11/25/2019   ICONSTITUENT LLC                                 10/01/2019      10/31/2019 TECHNICAL SUPPORT                                                                        500.00"
+      },
+      {
+        "source_sha256": "sha256:e1663199d5c51612dc0b1d13b47258197a0899402827b11ed34a8f6961d5c7b8",
+        "source_page": 170,
+        "source_line": 39,
+        "literal_line": "         DDCC18200009   11/25/2019   ICONSTITUENT LLC                                 11/01/2019      11/01/2019 TECHNICAL SUPPORT                                                                        500.00"
+      },
+      {
+        "source_sha256": "sha256:e1663199d5c51612dc0b1d13b47258197a0899402827b11ed34a8f6961d5c7b8",
+        "source_page": 170,
+        "source_line": 40,
+        "literal_line": "         DDCC18200011   12/17/2019   ICONSTITUENT LLC                                 12/01/2019      12/31/2019 TECHNICAL SUPPORT                                                                        500.00"
+      }
+    ],
+    "continuation_scope": "Apply the corrected printed date to this voucher group only; a priced continuation with blank raw dates shares the main-line date pair, not a new source cell."
+  },
+  {
+    "id": "senate-iconstituent_august_2019",
+    "rule": "independent-service-sequence-year-repair-v1",
+    "source_sha256": "sha256:e1663199d5c51612dc0b1d13b47258197a0899402827b11ed34a8f6961d5c7b8",
+    "source_byte_size": 13530582,
+    "source_page": 170,
+    "printed_page": "B-154",
+    "raw_fields": {
+      "document": "DDCC18200007",
+      "date_posted": "11/25/2019",
+      "payee": "ICONSTITUENT LLC",
+      "service_start": "08/01/2019",
+      "service_end": "08/31/2109",
+      "description": "TECHNICAL SUPPORT",
+      "amount": "500.00"
+    },
+    "group_origin": {
+      "source_page": 170,
+      "line": 8
+    },
+    "changes": [
+      {
+        "field": "service_end",
+        "raw_before": "08/31/2109",
+        "normalized_before": "2109-08-31",
+        "normalized_after": "2019-08-31"
+      }
+    ],
+    "reason": "The same-office technical-support sequence has $500.00 entries for October 1–31 and December 1–31, 2019. The target starts in August 2019 and its end retains the matching month and final day. The printed 2109 year transposes the digits of 2019; only that year is restored. The separate November entry is literally November 1–November 1 and remains unchanged.",
+    "confidence": "high",
+    "evidence_url": "https://www.govinfo.gov/content/pkg/GPO-CDOC-116sdoc14/pdf/GPO-CDOC-116sdoc14.pdf",
+    "proposal_review_sha256": "sha256:7a40226b0b5066102db960a63b2d4ccaad9b5804d172716a0aade22789b5ec2a",
+    "independent_review_sha256": "sha256:79d6a0910e107e9c5937f573c947c9615f2c7efb1f63d4592cbe968163af2fa7",
+    "source_witnesses": [
+      {
+        "source_sha256": "sha256:e1663199d5c51612dc0b1d13b47258197a0899402827b11ed34a8f6961d5c7b8",
+        "source_page": 170,
+        "source_line": 36,
+        "literal_line": "         DDCC18200006   11/25/2019   ICONSTITUENT LLC                                 07/01/2019      07/31/2109 TECHNICAL SUPPORT                                                                        500.00"
+      },
+      {
+        "source_sha256": "sha256:e1663199d5c51612dc0b1d13b47258197a0899402827b11ed34a8f6961d5c7b8",
+        "source_page": 170,
+        "source_line": 38,
+        "literal_line": "         DDCC18200008   11/25/2019   ICONSTITUENT LLC                                 10/01/2019      10/31/2019 TECHNICAL SUPPORT                                                                        500.00"
+      },
+      {
+        "source_sha256": "sha256:e1663199d5c51612dc0b1d13b47258197a0899402827b11ed34a8f6961d5c7b8",
+        "source_page": 170,
+        "source_line": 39,
+        "literal_line": "         DDCC18200009   11/25/2019   ICONSTITUENT LLC                                 11/01/2019      11/01/2019 TECHNICAL SUPPORT                                                                        500.00"
+      },
+      {
+        "source_sha256": "sha256:e1663199d5c51612dc0b1d13b47258197a0899402827b11ed34a8f6961d5c7b8",
+        "source_page": 170,
+        "source_line": 40,
+        "literal_line": "         DDCC18200011   12/17/2019   ICONSTITUENT LLC                                 12/01/2019      12/31/2019 TECHNICAL SUPPORT                                                                        500.00"
+      }
+    ],
+    "continuation_scope": "Apply the corrected printed date to this voucher group only; a priced continuation with blank raw dates shares the main-line date pair, not a new source cell."
+  },
+  {
+    "id": "evergreen-july2020-short-year-page-372-line-9",
+    "rule": "independently-corroborated-service-date-v1",
+    "source_sha256": "sha256:e1d12237da6e2ea334e55eb38ece9f57fd826d803f81648492fa5b7e302481e0",
+    "source_byte_size": 9519243,
+    "source_page": 372,
+    "printed_page": "B-356",
+    "raw_fields": {
+      "document": "VSAA22006350",
+      "date_posted": "08/11/2020",
+      "payee": "EVERGREEN SYSTEMS INC",
+      "service_start": "07/01/200",
+      "service_end": "09/30/2026",
+      "description": "SOFTWARE MAINTENANCE",
+      "amount": "12,240.00"
+    },
+    "group_origin": {
+      "source_page": 372,
+      "line": 9
+    },
+    "changes": [
+      {
+        "field": "service_start",
+        "raw_before": "07/01/200",
+        "normalized_before": null,
+        "normalized_after": "2020-07-01"
+      }
+    ],
+    "reason": "Approve the missing digit only. Twelve same-vendor 12240.00 components form January–December2020 starts, and the separately printed July51714.00 partner explicitly says July1,2020 on the same posting date. Neither adjacent-year alternatives nor a changed2026 endpoint follow from these facts. The future endpoint remains a source fact with unresolved meaning.",
+    "confidence": "high",
+    "evidence_url": "https://www.govinfo.gov/content/pkg/GPO-CDOC-116sdoc19/pdf/GPO-CDOC-116sdoc19.pdf",
+    "review_sha256": "sha256:2974c25921216dc9447c807b09c2acba409269402bd8598540ba9e94077a7e3a",
+    "proposal_sha256": "sha256:0ac0b6b5ca9a452344d765802814162886683db7090fc0c937752d42efb8545d",
+    "challenge_review_sha256": "sha256:d1b4df1df1b60e8cea1153faf78eaa17f5144efb183c62af467e7b60de477adc",
+    "corroborating_witnesses": [
+      {
+        "source_id": "senate-2019-10-01-pdf-full",
+        "page": 404,
+        "native_text_line": 65,
+        "literal": "   VSAA22001378   02/26/2020   EVERGREEN SYSTEMS INC                    01/01/2020   09/30/2026   SOFTWARE MAINTENANCE                             12,240.00",
+        "context_first_line": 63,
+        "context": [
+          "   VSAA22001366   02/20/2020   CENTURYLINK QGS                          12/17/2019   09/30/2026   MANAGEMENT & PROFESSIONAL SUPPORT SERVICES       15,056.03",
+          "   VSAA22001377   02/26/2020   EVERGREEN SYSTEMS INC                    01/01/2020   09/30/2026   SOFTWARE MAINTENANCE                             51,714.00",
+          "   VSAA22001378   02/26/2020   EVERGREEN SYSTEMS INC                    01/01/2020   09/30/2026   SOFTWARE MAINTENANCE                             12,240.00",
+          "   VSAA22001423   03/03/2020   PERSPECTA ENTERPRISE SOLUTIONS LLC       01/01/2020   09/30/2026   TECHNICAL SUPPORT                               110,194.09",
+          "   VSAA22001460   03/02/2020   WALLACE GROUP                            11/03/2019   09/30/2026   SOFTWARE MAINTENANCE                             72,305.99",
+          "   VSAA22001483   02/25/2020   DYNAMIC SYSTEMS INC                      10/01/2019   09/30/2026   EQUIPMENT/VEHICLE MAINTENANCE & REPAIR           31,337.20",
+          "   VSAA22001516   03/06/2020   GRAYBAR ELECTRIC CO INC                  02/11/2020   09/30/2026   EQUIPMENT/VEHICLE MAINTENANCE & REPAIR              634.05",
+          "   VSAA22001519   03/10/2020   PC MALL GOV INC                          12/01/2019   09/30/2026   TECHNICAL SUPPORT                                 8,161.22",
+          "   VSAA22001521   03/03/2020   EMC CORPORATION                          12/08/2019   09/30/2026   TECHNICAL SUPPORT                                19,894.56"
+        ],
+        "source_sha256": "sha256:e1663199d5c51612dc0b1d13b47258197a0899402827b11ed34a8f6961d5c7b8",
+        "source_url": "https://www.govinfo.gov/content/pkg/GPO-CDOC-116sdoc14/pdf/GPO-CDOC-116sdoc14.pdf"
+      },
+      {
+        "source_id": "senate-2019-10-01-pdf-full",
+        "page": 405,
+        "native_text_line": 36,
+        "literal": "   VSAA22002321   03/27/2020   EVERGREEN SYSTEMS INC                 02/01/2020      09/30/2026 SOFTWARE MAINTENANCE                                12,240.00",
+        "context_first_line": 34,
+        "context": [
+          "                                                                                                                                                                B-389",
+          "   VSAA22002320   03/27/2020   EVERGREEN SYSTEMS INC                 02/01/2020      09/30/2026 SOFTWARE MAINTENANCE                                51,714.00",
+          "   VSAA22002321   03/27/2020   EVERGREEN SYSTEMS INC                 02/01/2020      09/30/2026 SOFTWARE MAINTENANCE                                12,240.00",
+          "   VSAA22002325   03/25/2020   JETBRAINS AMERICAS INC                02/26/2020      09/30/2026 SOFTWARE MAINTENANCE                                   318.00",
+          "   VSAA22002343   03/27/2020   EMERGENT LLC                          02/01/2020      09/30/2026 TECHNICAL SUPPORT                                   19,400.40",
+          "   VSAA22002386   03/25/2020   CARAHSOFT TECHNOLOGY CORPORATION      02/01/2020      09/30/2026 SOFTWARE MAINTENANCE                                67,354.55",
+          "   VSAA22002565   03/31/2020   CENTURYLINK QGS                       02/17/2020      09/30/2026 MANAGEMENT & PROFESSIONAL SUPPORT SERVICES          15,056.03",
+          "                                                                               OTHER CONTRACTUAL SERVICES                                      10,504,840.26",
+          "    CD202004953   12/27/2019   FINANCIAL CLERK US SENATE             12/10/2019    12/10/2019   PURCHASED EQUIPMENT (EXPENDABLE)                      -750.00",
+          "    CD202008579   02/28/2020   FINANCIAL CLERK US SENATE             02/13/2020    02/13/2020   PURCHASED EQUIPMENT (EXPENDABLE)                   -22,786.50",
+          "    CD202009365   03/30/2020   FINANCIAL CLERK US SENATE             03/11/2020    03/11/2020   PURCHASED EQUIPMENT (EXPENDABLE)                   -38,880.04"
+        ],
+        "source_sha256": "sha256:e1663199d5c51612dc0b1d13b47258197a0899402827b11ed34a8f6961d5c7b8",
+        "source_url": "https://www.govinfo.gov/content/pkg/GPO-CDOC-116sdoc14/pdf/GPO-CDOC-116sdoc14.pdf"
+      },
+      {
+        "source_id": "senate-2020-04-01-pdf-full",
+        "page": 370,
+        "native_text_line": 23,
+        "literal": "   VSAA22003071   04/13/2020   EVERGREEN SYSTEMS INC                     03/01/2020   09/30/2026   SOFTWARE MAINTENANCE                             12,240.00",
+        "context_first_line": 21,
+        "context": [
+          "   VSAA22002906   05/21/2020   ANIXTER INC                               03/23/2020   09/30/2026   EQUIPMENT/VEHICLE MAINTENANCE & REPAIR              686.00",
+          "   VSAA22003070   04/13/2020   EVERGREEN SYSTEMS INC                     03/01/2020   09/30/2026   SOFTWARE MAINTENANCE                             51,714.00",
+          "   VSAA22003071   04/13/2020   EVERGREEN SYSTEMS INC                     03/01/2020   09/30/2026   SOFTWARE MAINTENANCE                             12,240.00",
+          "   VSAA22003072   04/16/2020   SOFTWARE INFORMATION RESOURCE CORP        04/30/2020   09/30/2026   SOFTWARE MAINTENANCE                             19,554.56",
+          "   VSAA22003092   04/16/2020   BART AND ASSOCIATES INC                   03/01/2020   09/30/2026   TECHNICAL SUPPORT                               263,680.17",
+          "   VSAA22003094   04/14/2020   K2 AUDIO LLC                              01/01/2020   09/30/2026   EQUIPMENT/VEHICLE MAINTENANCE & REPAIR            5,787.75",
+          "   VSAA22003099   04/20/2020   RICOH USA INC                             10/01/2019   09/30/2026   EQUIPMENT/VEHICLE MAINTENANCE & REPAIR           57,500.00",
+          "   VSAA22003118   05/13/2020   SAILPOINT TECHNOLOGIES INC                04/01/2020   09/30/2026   SOFTWARE MAINTENANCE                            201,673.50",
+          "   VSAA22003136   04/14/2020   IBM CORPORATION                           04/01/2020   09/30/2026   SOFTWARE MAINTENANCE                             16,085.00",
+          "   VSAA22003143   05/21/2020   NORFOLK WIRE & ELECTRONICS                10/01/2019   09/30/2026   EQUIPMENT/VEHICLE MAINTENANCE & REPAIR              357.50",
+          "   VSAA22003174   05/04/2020   ADVANCED COMPUTER CONCEPTS INC            04/06/2020   09/30/2026   SOFTWARE MAINTENANCE                              8,159.69"
+        ],
+        "source_sha256": "sha256:e1d12237da6e2ea334e55eb38ece9f57fd826d803f81648492fa5b7e302481e0",
+        "source_url": "https://www.govinfo.gov/content/pkg/GPO-CDOC-116sdoc19/pdf/GPO-CDOC-116sdoc19.pdf"
+      },
+      {
+        "source_id": "senate-2020-04-01-pdf-full",
+        "page": 370,
+        "native_text_line": 61,
+        "literal": "   VSAA22003740   05/07/2020   EVERGREEN SYSTEMS INC                     04/01/2020   09/30/2026   SOFTWARE MAINTENANCE                             12,240.00",
+        "context_first_line": 59,
+        "context": [
+          "   VSAA22003712   05/28/2020   PERSPECTA ENTERPRISE SOLUTIONS LLC        10/01/2019   09/30/2026   TECHNICAL SUPPORT                               628,528.83",
+          "   VSAA22003739   05/07/2020   EVERGREEN SYSTEMS INC                     04/01/2020   09/30/2026   SOFTWARE MAINTENANCE                             51,714.00",
+          "   VSAA22003740   05/07/2020   EVERGREEN SYSTEMS INC                     04/01/2020   09/30/2026   SOFTWARE MAINTENANCE                             12,240.00",
+          "   VSAA22003761   05/21/2020   EXITCERTIFIED                             04/14/2020   09/30/2026   TRAINING/CONFERENCE/REGISTRATION FEES             3,520.00",
+          "   VSAA22003762   05/08/2020   RICOH USA INC                             01/01/2020   09/30/2026   EQUIPMENT/VEHICLE MAINTENANCE & REPAIR            1,162.50",
+          "   VSAA22003814   05/28/2020   EVERTZ MICROSYSTEMS LTD                   01/01/2020   09/30/2026   EQUIPMENT/VEHICLE MAINTENANCE & REPAIR           14,193.00",
+          "   VSAA22003832   05/14/2020   RICOH USA INC                             10/01/2019   09/30/2026   EQUIPMENT/VEHICLE MAINTENANCE & REPAIR            4,400.00",
+          "   VSAA22003835   05/13/2020   LEIDOS DIGITAL SOLUTIONS INC              03/01/2020   09/30/2026   SOFTWARE MAINTENANCE                                226.00",
+          "   VSAA22003873   05/21/2020   BART AND ASSOCIATES INC                   04/01/2020   09/30/2026   TECHNICAL SUPPORT                               276,340.70",
+          "   VSAA22003903   06/02/2020   FOUR INC                                  04/28/2020   09/30/2026   SOFTWARE MAINTENANCE                              9,576.00",
+          "   VSAA22003993   05/21/2020   EMERGENT LLC                              02/01/2020   09/30/2026   TECHNICAL SUPPORT                                28,580.40"
+        ],
+        "source_sha256": "sha256:e1d12237da6e2ea334e55eb38ece9f57fd826d803f81648492fa5b7e302481e0",
+        "source_url": "https://www.govinfo.gov/content/pkg/GPO-CDOC-116sdoc19/pdf/GPO-CDOC-116sdoc19.pdf"
+      },
+      {
+        "source_id": "senate-2020-04-01-pdf-full",
+        "page": 371,
+        "native_text_line": 27,
+        "literal": "   VSAA22004683   06/15/2020   EVERGREEN SYSTEMS INC                  05/01/2020   09/30/2026   SOFTWARE MAINTENANCE                               12,240.00",
+        "context_first_line": 25,
+        "context": [
+          "   VSAA22004670   06/11/2020   IBM CORPORATION                        05/01/2020   09/30/2026   SOFTWARE MAINTENANCE                                  994.58",
+          "   VSAA22004682   06/15/2020   EVERGREEN SYSTEMS INC                  05/01/2020   09/30/2026   SOFTWARE MAINTENANCE                               51,714.00",
+          "   VSAA22004683   06/15/2020   EVERGREEN SYSTEMS INC                  05/01/2020   09/30/2026   SOFTWARE MAINTENANCE                               12,240.00",
+          "   VSAA22004686   06/15/2020   SUNBIRD SOFTWARE INC                   07/02/2020   09/30/2026   SOFTWARE MAINTENANCE                                5,915.00",
+          "   VSAA22004695   06/18/2020   BART AND ASSOCIATES INC                05/01/2020   09/30/2026   TECHNICAL SUPPORT                                 242,789.74",
+          "   VSAA22004794   06/30/2020   RELEASE TEAM INC                       06/08/2020   09/30/2026   SOFTWARE MAINTENANCE                               26,812.80",
+          "   VSAA22004872   06/18/2020   ACCELEBRATE INC                        06/01/2020   09/30/2026   TRAINING/CONFERENCE/REGISTRATION FEES              15,945.25",
+          "",
+          "",
+          "",
+          "                                                                                                                                                               B-355"
+        ],
+        "source_sha256": "sha256:e1d12237da6e2ea334e55eb38ece9f57fd826d803f81648492fa5b7e302481e0",
+        "source_url": "https://www.govinfo.gov/content/pkg/GPO-CDOC-116sdoc19/pdf/GPO-CDOC-116sdoc19.pdf"
+      },
+      {
+        "source_id": "senate-2020-04-01-pdf-full",
+        "page": 371,
+        "native_text_line": 55,
+        "literal": "   VSAA22005612   07/15/2020   EVERGREEN SYSTEMS INC                  06/01/2020   09/30/2026   SOFTWARE MAINTENANCE                               12,240.00",
+        "context_first_line": 53,
+        "context": [
+          "   VSAA22005567   07/15/2020   RICOH USA INC                          04/01/2020   09/30/2026   EQUIPMENT/VEHICLE MAINTENANCE & REPAIR              1,117.50",
+          "   VSAA22005610   07/15/2020   EVERGREEN SYSTEMS INC                  06/01/2020   09/30/2026   SOFTWARE MAINTENANCE                               51,714.00",
+          "   VSAA22005612   07/15/2020   EVERGREEN SYSTEMS INC                  06/01/2020   09/30/2026   SOFTWARE MAINTENANCE                               12,240.00",
+          "   VSAA22005617   07/20/2020   BART AND ASSOCIATES INC                06/01/2020   09/30/2026   TECHNICAL SUPPORT                                 262,883.57",
+          "   VSAA22005664   07/16/2020   SYNCSORT INCORPORATED                  10/01/2019   09/30/2026   SOFTWARE MAINTENANCE                                2,519.22",
+          "   VSAA22005682   07/21/2020   RICOH USA INC                          04/01/2020   09/30/2026   EQUIPMENT/VEHICLE MAINTENANCE & REPAIR              4,400.00",
+          "   VSAA22005688   08/06/2020   EMERGENT LLC                           02/01/2020   09/30/2026   TECHNICAL SUPPORT                                  17,074.80",
+          "   VSAA22005730   07/24/2020   IBM CORPORATION                        07/01/2020   09/30/2026   SOFTWARE MAINTENANCE                               16,085.00",
+          "   VSAA22005819   07/29/2020   LIVEU INC                              06/15/2020   09/30/2026   EQUIPMENT/VEHICLE MAINTENANCE & REPAIR                209.89",
+          "   VSAA22005827   08/07/2020   CARAHSOFT TECHNOLOGY CORPORATION       06/01/2020   09/30/2026   SOFTWARE MAINTENANCE                               67,354.55",
+          "   VSAA22005884   07/28/2020   AUGUST SCHELL ENTERPRISES INC          07/20/2020   09/30/2026   TRAINING/CONFERENCE/REGISTRATION FEES              18,840.50"
+        ],
+        "source_sha256": "sha256:e1d12237da6e2ea334e55eb38ece9f57fd826d803f81648492fa5b7e302481e0",
+        "source_url": "https://www.govinfo.gov/content/pkg/GPO-CDOC-116sdoc19/pdf/GPO-CDOC-116sdoc19.pdf"
+      },
+      {
+        "source_id": "senate-2020-04-01-pdf-full",
+        "page": 372,
+        "native_text_line": 14,
+        "literal": "   VSAA22006350   08/11/2020   EVERGREEN SYSTEMS INC                   07/01/200       09/30/2026 SOFTWARE MAINTENANCE                                12,240.00",
+        "context_first_line": 12,
+        "context": [
+          "   VSAA22006326   08/24/2020   CARAHSOFT TECHNOLOGY CORPORATION       07/15/2020       09/30/2026 SOFTWARE MAINTENANCE                                15,429.44",
+          "   VSAA22006349   08/11/2020   EVERGREEN SYSTEMS INC                  07/01/2020       09/30/2026 SOFTWARE MAINTENANCE                                51,714.00",
+          "   VSAA22006350   08/11/2020   EVERGREEN SYSTEMS INC                   07/01/200       09/30/2026 SOFTWARE MAINTENANCE                                12,240.00",
+          "   VSAA22006356   08/11/2020   IBM CORPORATION                        07/01/2020       09/30/2026 SOFTWARE MAINTENANCE                                   994.58",
+          "   VSAA22006392   08/12/2020   OMNI BUSINESS SYSTEMS INC              04/01/2020       09/30/2026 EQUIPMENT/VEHICLE MAINTENANCE & REPAIR                 220.50",
+          "   VSAA22006393   09/08/2020   OMNI BUSINESS SYSTEMS INC              04/01/2020       09/30/2026 EQUIPMENT/VEHICLE MAINTENANCE & REPAIR                 825.00",
+          "   VSAA22006394   08/12/2020   OMNI BUSINESS SYSTEMS INC              04/01/2020       09/30/2026 EQUIPMENT/VEHICLE MAINTENANCE & REPAIR               3,627.00",
+          "   VSAA22006395   08/12/2020   OMNI BUSINESS SYSTEMS INC              04/01/2020       09/30/2026 EQUIPMENT/VEHICLE MAINTENANCE & REPAIR                 723.00",
+          "   VSAA22006401   08/11/2020   BART AND ASSOCIATES INC                07/01/2020       09/30/2026 TECHNICAL SUPPORT                                  248,505.35",
+          "   VSAA22006414   08/11/2020   PERSPECTA ENTERPRISE SOLUTIONS LLC     07/01/2020       09/30/2026 TECHNICAL SUPPORT                                  107,696.82",
+          "   VSAA22006416   08/19/2020   RICOH USA INC                          10/01/2019       09/30/2026 EQUIPMENT/VEHICLE MAINTENANCE & REPAIR               1,510.00"
+        ],
+        "source_sha256": "sha256:e1d12237da6e2ea334e55eb38ece9f57fd826d803f81648492fa5b7e302481e0",
+        "source_url": "https://www.govinfo.gov/content/pkg/GPO-CDOC-116sdoc19/pdf/GPO-CDOC-116sdoc19.pdf"
+      },
+      {
+        "source_id": "senate-2020-04-01-pdf-full",
+        "page": 372,
+        "native_text_line": 52,
+        "literal": "   VSAA22007347   09/18/2020   EVERGREEN SYSTEMS INC                  08/01/2020       09/30/2026 SOFTWARE MAINTENANCE                                12,240.00",
+        "context_first_line": 50,
+        "context": [
+          "   VSAA22007322   09/16/2020   MYTHICS INC                            05/31/2020       09/30/2026 SOFTWARE MAINTENANCE                                71,722.93",
+          "   VSAA22007346   09/18/2020   EVERGREEN SYSTEMS INC                  08/01/2020       09/30/2026 SOFTWARE MAINTENANCE                                51,714.00",
+          "   VSAA22007347   09/18/2020   EVERGREEN SYSTEMS INC                  08/01/2020       09/30/2026 SOFTWARE MAINTENANCE                                12,240.00",
+          "   VSAA22007394   09/18/2020   EMERGENT LLC                           08/01/2020       09/30/2026 TECHNICAL SUPPORT                                   30,600.00",
+          "   VSAA22007405   09/24/2020   PERSPECTA ENTERPRISE SOLUTIONS LLC     08/01/2020       09/30/2026 TECHNICAL SUPPORT                                  136,344.06",
+          "   VSAA22007412   09/16/2020   CARAHSOFT TECHNOLOGY CORPORATION       08/01/2020       09/30/2026 SOFTWARE MAINTENANCE                                67,354.55",
+          "   VSAA22007428   09/19/2020   FEDERAL RESERVE BANK OF ST LOUIS       04/01/2020       09/30/2026 PURCHASES OF GOODS & SERVICES FROM GOVT ACCT         2,025.00",
+          "   VSAA22007434   09/21/2020   BART AND ASSOCIATES INC                08/01/2020       09/30/2026 TECHNICAL SUPPORT                                  262,007.74",
+          "   VSAA22007436   09/24/2020   CARAHSOFT TECHNOLOGY CORPORATION       09/04/2020       09/30/2026 SOFTWARE MAINTENANCE                                74,363.16",
+          "   VSAA22007448   09/18/2020   RICOH USA INC                          10/01/2019       09/30/2026 EQUIPMENT/VEHICLE MAINTENANCE & REPAIR              13,011.33",
+          "   VSAA22007523   09/29/2020   OMNI BUSINESS SYSTEMS INC              07/01/2020       09/30/2026 EQUIPMENT/VEHICLE MAINTENANCE & REPAIR                 220.50"
+        ],
+        "source_sha256": "sha256:e1d12237da6e2ea334e55eb38ece9f57fd826d803f81648492fa5b7e302481e0",
+        "source_url": "https://www.govinfo.gov/content/pkg/GPO-CDOC-116sdoc19/pdf/GPO-CDOC-116sdoc19.pdf"
+      },
+      {
+        "source_id": "senate-2020-10-01-pdf-full",
+        "page": 373,
+        "native_text_line": 43,
+        "literal": "  VSAA22100428    10/15/2020   EVERGREEN SYSTEMS INC                  09/01/2020   09/30/2026   SOFTWARE MAINTENANCE                         12,240.00",
+        "context_first_line": 41,
+        "context": [
+          "  VSAA22100316    12/02/2020   FUTRON INCORPORATED                    10/01/2020   09/30/2026   EQUIPMENT/VEHICLE MAINTENANCE & REPAIR      360,699.31",
+          "  VSAA22100427    10/15/2020   EVERGREEN SYSTEMS INC                  09/01/2020   09/30/2026   SOFTWARE MAINTENANCE                         51,714.00",
+          "  VSAA22100428    10/15/2020   EVERGREEN SYSTEMS INC                  09/01/2020   09/30/2026   SOFTWARE MAINTENANCE                         12,240.00",
+          "  VSAA22100476    10/15/2020   RICOH USA INC                          07/01/2020   09/30/2026   EQUIPMENT/VEHICLE MAINTENANCE & REPAIR       14,161.80",
+          "  VSAA22100477    10/15/2020   RICOH USA INC                          07/01/2020   09/30/2026   EQUIPMENT/VEHICLE MAINTENANCE & REPAIR        6,873.00",
+          "  VSAA22100490    10/14/2020   HEWLETT PACKARD ENTERPRISE COMPANY     08/27/2020   09/30/2026   EQUIPMENT/VEHICLE MAINTENANCE & REPAIR        7,043.04",
+          "  VSAA22100492    10/14/2020   HEWLETT PACKARD ENTERPRISE COMPANY     08/27/2020   09/30/2026   EQUIPMENT/VEHICLE MAINTENANCE & REPAIR        3,096.94",
+          "  VSAA22100522    11/23/2020   DLT SOLUTIONS LLC                      03/23/2020   09/30/2026   SOFTWARE MAINTENANCE                            624.32",
+          "  VSAA22100528    10/16/2020   BIAS CORPORATION                       07/03/2020   09/30/2026   SOFTWARE MAINTENANCE                         23,983.17",
+          "  VSAA22100554    11/04/2020   NEW TECH SOLUTIONS INC                 09/25/2020   09/30/2026   SOFTWARE MAINTENANCE                         34,350.00",
+          "  VSAA22100556    11/04/2020   NEW TECH SOLUTIONS INC                 09/24/2020   09/30/2026   SOFTWARE MAINTENANCE                         30,750.00"
+        ],
+        "source_sha256": "sha256:f6feaf700b8d1b427647f6a80148cda0493168aae7c23c30f3aee2f919ca2afa",
+        "source_url": "https://www.govinfo.gov/content/pkg/GPO-CDOC-117sdoc5/pdf/GPO-CDOC-117sdoc5.pdf"
+      },
+      {
+        "source_id": "senate-2020-10-01-pdf-full",
+        "page": 373,
+        "native_text_line": 70,
+        "literal": "   VSAA22101501   11/30/2020   EVERGREEN SYSTEMS INC                  10/01/2020   09/30/2026   SOFTWARE MAINTENANCE                         12,240.00",
+        "context_first_line": 68,
+        "context": [
+          "   VSAA22101494   12/11/2020   EMERGENT LLC                           02/01/2020   09/30/2026   TECHNICAL SUPPORT                            29,988.00",
+          "   VSAA22101500   11/30/2020   EVERGREEN SYSTEMS INC                  10/01/2020   09/30/2026   SOFTWARE MAINTENANCE                         51,714.00",
+          "   VSAA22101501   11/30/2020   EVERGREEN SYSTEMS INC                  10/01/2020   09/30/2026   SOFTWARE MAINTENANCE                         12,240.00",
+          "   VSAA22101526   11/18/2020   GSA                                    08/31/2019   09/30/2026   FEES AND OTHER CHARGES                        1,000.00"
+        ],
+        "source_sha256": "sha256:f6feaf700b8d1b427647f6a80148cda0493168aae7c23c30f3aee2f919ca2afa",
+        "source_url": "https://www.govinfo.gov/content/pkg/GPO-CDOC-117sdoc5/pdf/GPO-CDOC-117sdoc5.pdf"
+      },
+      {
+        "source_id": "senate-2020-10-01-pdf-full",
+        "page": 374,
+        "native_text_line": 26,
+        "literal": "   VSAA22102371   12/17/2020   EVERGREEN SYSTEMS INC                   11/01/2020   09/30/2026   SOFTWARE MAINTENANCE                               12,240.00",
+        "context_first_line": 24,
+        "context": [
+          "   VSAA22102350   01/13/2021   VCLOUD TECH INC                         12/01/2020   09/30/2026   SOFTWARE MAINTENANCE                               88,001.16",
+          "   VSAA22102370   12/17/2020   EVERGREEN SYSTEMS INC                   11/01/2020   09/30/2026   SOFTWARE MAINTENANCE                               51,714.00",
+          "   VSAA22102371   12/17/2020   EVERGREEN SYSTEMS INC                   11/01/2020   09/30/2026   SOFTWARE MAINTENANCE                               12,240.00",
+          "   VSAA22102412   01/06/2021   PERSPECTA ENTERPRISE SOLUTIONS LLC      10/31/2020   09/30/2026   TECHNICAL SUPPORT                                  25,379.54",
+          "   VSAA22102449   01/07/2021   LEIDOS DIGITAL SOLUTIONS INC            10/01/2020   09/30/2026   SOFTWARE MAINTENANCE                                  339.00",
+          "   VSAA22102451   01/04/2021   LEIDOS DIGITAL SOLUTIONS INC            10/01/2020   09/30/2026   SOFTWARE MAINTENANCE                                  565.00",
+          "   VSAA22102615   01/12/2021   HEWLETT PACKARD ENTERPRISE COMPANY      10/21/2020   09/30/2026   EQUIPMENT/VEHICLE MAINTENANCE & REPAIR                797.04",
+          "                                                                                                 SOFTWARE MAINTENANCE                                  500.08",
+          "",
+          "",
+          ""
+        ],
+        "source_sha256": "sha256:f6feaf700b8d1b427647f6a80148cda0493168aae7c23c30f3aee2f919ca2afa",
+        "source_url": "https://www.govinfo.gov/content/pkg/GPO-CDOC-117sdoc5/pdf/GPO-CDOC-117sdoc5.pdf"
+      },
+      {
+        "source_id": "senate-2020-10-01-pdf-full",
+        "page": 374,
+        "native_text_line": 51,
+        "literal": "   VSAA22103320   01/26/2021   EVERGREEN SYSTEMS INC                   12/01/2020   09/30/2026   SOFTWARE MAINTENANCE                               12,240.00",
+        "context_first_line": 49,
+        "context": [
+          "   VSAA22103271   01/25/2021   LEIDOS DIGITAL SOLUTIONS INC            11/01/2020   09/30/2026   SOFTWARE MAINTENANCE                                  169.50",
+          "   VSAA22103318   01/26/2021   EVERGREEN SYSTEMS INC                   12/01/2020   09/30/2026   SOFTWARE MAINTENANCE                               51,714.00",
+          "   VSAA22103320   01/26/2021   EVERGREEN SYSTEMS INC                   12/01/2020   09/30/2026   SOFTWARE MAINTENANCE                               12,240.00",
+          "   VSAA22103357   02/05/2021   DYNAMIC SYSTEMS INC                     10/01/2020   09/30/2026   EQUIPMENT/VEHICLE MAINTENANCE & REPAIR             23,401.02",
+          "   VSAA22103390   01/29/2021   ZONES LLC                               12/28/2020   09/30/2026   SOFTWARE MAINTENANCE                               17,849.45",
+          "   VSAA22103427   01/29/2021   BIAS CORPORATION                        10/03/2020   09/30/2026   SOFTWARE MAINTENANCE                               23,983.17",
+          "   VSAA22103431   01/27/2021   DLT SOLUTIONS LLC                       03/23/2020   09/30/2026   SOFTWARE MAINTENANCE                                  624.32",
+          "   VSAA22103449   01/29/2021   HEWLETT PACKARD ENTERPRISE COMPANY      11/21/2020   09/30/2026   EQUIPMENT/VEHICLE MAINTENANCE & REPAIR                797.04",
+          "                                                                                                 SOFTWARE MAINTENANCE                                  500.08",
+          "   VSAA22103471   01/29/2021   PERSPECTA ENTERPRISE SOLUTIONS LLC      11/28/2020   09/30/2026   TECHNICAL SUPPORT                                  25,379.54",
+          "   VSAA22103516   01/29/2021   HEWLETT PACKARD ENTERPRISE COMPANY      10/21/2020   09/30/2026   EQUIPMENT/VEHICLE MAINTENANCE & REPAIR              1,297.12"
+        ],
+        "source_sha256": "sha256:f6feaf700b8d1b427647f6a80148cda0493168aae7c23c30f3aee2f919ca2afa",
+        "source_url": "https://www.govinfo.gov/content/pkg/GPO-CDOC-117sdoc5/pdf/GPO-CDOC-117sdoc5.pdf"
+      }
+    ],
+    "external_evidence": []
+  },
+  {
+    "id": "guidepoint-annual2021-start-year-page-391-line-15",
+    "rule": "independently-corroborated-service-date-v1",
+    "source_sha256": "sha256:30a3979394756d9b3589e7dc0cea711754aaee2b77a5687a11d4b35910fc179f",
+    "source_byte_size": 9469373,
+    "source_page": 391,
+    "printed_page": "B-375",
+    "raw_fields": {
+      "document": "VSAA22202584",
+      "date_posted": "02/10/2022",
+      "payee": "",
+      "service_start": "12/31/2022",
+      "service_end": "12/30/2022",
+      "description": "SOFT MAINT - ALL APPLICATIONS",
+      "amount": "$10,050.00"
+    },
+    "group_origin": {
+      "source_page": 391,
+      "line": 15
+    },
+    "changes": [
+      {
+        "field": "service_start",
+        "raw_before": "12/31/2022",
+        "normalized_before": "2022-12-31",
+        "normalized_after": "2021-12-31"
+      }
+    ],
+    "reason": "Approve the two start-year cells as a bounded recurring-renewal inference. The same maintenance/license amounts recur with Dec31 starts in2018,2019,2020; the2018 pair explicitly ends Dec30,2019, establishing the annual boundary. The Feb10,2022 target pair ends Dec30,2022. A2021 start preserves that annual series and printed day/month. Changing the end to2023 would skip the intervening renewal. The anomalous2026/2027 ends in later predecessor reports are not used as annual duration evidence. Four unrelated amount-search hits are excluded.",
+    "confidence": "high",
+    "evidence_url": "https://www.govinfo.gov/content/pkg/GPO-CDOC-117sdoc10/pdf/GPO-CDOC-117sdoc10.pdf",
+    "review_sha256": "sha256:2974c25921216dc9447c807b09c2acba409269402bd8598540ba9e94077a7e3a",
+    "proposal_sha256": "sha256:0ac0b6b5ca9a452344d765802814162886683db7090fc0c937752d42efb8545d",
+    "challenge_review_sha256": "sha256:d1b4df1df1b60e8cea1153faf78eaa17f5144efb183c62af467e7b60de477adc",
+    "corroborating_witnesses": [
+      {
+        "source_id": "senate-2018-10-01-pdf-full",
+        "page": 419,
+        "native_text_line": 60,
+        "literal": "                                                                                                  SOFTWARE MAINTENANCE                             10,050.00",
+        "context_first_line": 58,
+        "context": [
+          "   V21900005495   02/08/2019   GRASS VALLEY USA LLC                     01/01/2019   12/31/2019   EQUIPMENT/VEHICLE MAINTENANCE & REPAIR           12,413.00",
+          "   V21900005500   02/08/2019   GUIDEPOINT SECURITY GOVT SOLUTIONS LLC   12/31/2018   12/30/2019   EQUIPMENT/VEHICLE MAINTENANCE & REPAIR           16,125.03",
+          "                                                                                                  SOFTWARE MAINTENANCE                             10,050.00",
+          "   V21900005576   02/13/2019   DYNAMIC SYSTEMS INC                      10/01/2018   09/30/2019   EQUIPMENT/VEHICLE MAINTENANCE & REPAIR           28,567.57",
+          "   V21900005581   02/19/2019   GSL SOLUTIONS INC                        11/01/2018   11/30/2018   SOFTWARE MAINTENANCE                                320.00",
+          "   V21900005611   02/13/2019   GENERAL DYNAMICS INFORMATION TECH INC    12/29/2018   01/25/2019   TECHNICAL SUPPORT                                 1,433.57",
+          "   V21900005614   02/13/2019   DLT SOLUTIONS LLC                        01/15/2019   01/14/2020   SOFTWARE MAINTENANCE                            240,040.16",
+          "                                                                                                  TECHNICAL SUPPORT                                82,500.00",
+          "   V21900005629   02/19/2019   BWM OUTCOMES LLC                         01/01/2019   01/31/2019   TECHNICAL SUPPORT                               192,730.03",
+          "   V21900005699   02/19/2019   ACCU TECH CORPORATION                    10/24/2018   10/24/2018   EQUIPMENT/VEHICLE MAINTENANCE & REPAIR              104.88",
+          "   V21900005701   02/19/2019   NORFOLK WIRE & ELECTRONICS               10/24/2018   10/24/2018   EQUIPMENT/VEHICLE MAINTENANCE & REPAIR            1,747.72"
+        ],
+        "source_sha256": "sha256:155bbc2202b4742376d30f0071024bf621aca3f89cc52d8da92cdb9e8ac496b0",
+        "source_url": "https://www.govinfo.gov/content/pkg/GPO-CDOC-116sdoc2/pdf/GPO-CDOC-116sdoc2.pdf"
+      },
+      {
+        "source_id": "senate-2018-10-01-pdf-full",
+        "page": 427,
+        "native_text_line": 62,
+        "literal": "   V21900005500   02/08/2019   GUIDEPOINT SECURITY GOVT SOLUTIONS LLC    12/31/2018   12/30/2019   PURCHASED SOFTWARE (EXPENDABLE)           107,518.75",
+        "context_first_line": 60,
+        "context": [
+          "   V21900005489   02/07/2019   AT&T MOBILITY                             10/03/2018   10/03/2018   PURCHASED EQUIPMENT (EXPENDABLE)                0.99",
+          "   V21900005492   02/12/2019   GENERAL DYNAMICS INFORMATION TECH INC     10/01/2018   10/31/2018   PURCHASED EQUIPMENT (EXPENDABLE)           61,744.86",
+          "   V21900005500   02/08/2019   GUIDEPOINT SECURITY GOVT SOLUTIONS LLC    12/31/2018   12/30/2019   PURCHASED SOFTWARE (EXPENDABLE)           107,518.75",
+          "   V21900005502   02/08/2019   DLT SOLUTIONS LLC                         01/15/2019   01/14/2020   PURCHASED SOFTWARE (EXPENDABLE)            33,429.31",
+          "   V21900005528   02/08/2019   VERIZON WIRELESS                          10/03/2018   10/03/2018   PURCHASED EQUIPMENT (EXPENDABLE)            4,799.10",
+          "   V21900005529   02/08/2019   VERIZON WIRELESS                          10/03/2018   10/03/2018   PURCHASED EQUIPMENT (EXPENDABLE)            1,849.45",
+          "   V21900005530   02/08/2019   VERIZON WIRELESS                          10/03/2018   10/03/2018   PURCHASED EQUIPMENT (EXPENDABLE)              599.98",
+          "   V21900005532   02/08/2019   VERIZON WIRELESS                          10/03/2018   10/03/2018   PURCHASED EQUIPMENT (EXPENDABLE)           15,837.03",
+          "   V21900005549   02/08/2019   RICOH USA INC                             10/12/2018   10/12/2018   PURCHASED EQUIPMENT (EXPENDABLE)            8,004.00",
+          "   V21900005550   02/08/2019   RICOH USA INC                             10/12/2018   10/12/2018   PURCHASED EQUIPMENT (EXPENDABLE)           15,429.00",
+          "   V21900005551   02/12/2019   RICOH USA INC                             10/12/2018   10/12/2018   PURCHASED EQUIPMENT (EXPENDABLE)            7,425.00"
+        ],
+        "source_sha256": "sha256:155bbc2202b4742376d30f0071024bf621aca3f89cc52d8da92cdb9e8ac496b0",
+        "source_url": "https://www.govinfo.gov/content/pkg/GPO-CDOC-116sdoc2/pdf/GPO-CDOC-116sdoc2.pdf"
+      },
+      {
+        "source_id": "senate-2019-10-01-pdf-full",
+        "page": 404,
+        "native_text_line": 42,
+        "literal": "                                                                                                  SOFTWARE MAINTENANCE                             10,050.00",
+        "context_first_line": 40,
+        "context": [
+          "  VSAA22000667    02/03/2020   BART AND ASSOCIATES INC                  12/01/2019   09/30/2026   TECHNICAL SUPPORT                               226,384.47",
+          "  VSAA22000669    01/29/2020   GUIDEPOINT SECURITY GOVT SOLUTIONS LLC   12/31/2019   09/30/2026   EQUIPMENT/VEHICLE MAINTENANCE & REPAIR           16,125.03",
+          "                                                                                                  SOFTWARE MAINTENANCE                             10,050.00",
+          "   VSAA22000672   01/29/2020   TECHNOLOGY SOLUTIONS PROVIDER INC        01/01/2020   09/30/2026   SOFTWARE MAINTENANCE                             24,385.64",
+          "   VSAA22000728   02/03/2020   IBM CORPORATION                          01/01/2020   09/30/2026   SOFTWARE MAINTENANCE                             16,085.00",
+          "   VSAA22000744   02/06/2020   OMNI BUSINESS SYSTEMS INC                10/01/2019   09/30/2026   EQUIPMENT/VEHICLE MAINTENANCE & REPAIR              698.00",
+          "   VSAA22000758   02/19/2020   EMC CORPORATION                          11/03/2019   09/30/2026   TECHNICAL SUPPORT                                24,157.68",
+          "   VSAA22000775   01/30/2020   DYNAMIC SYSTEMS INC                      10/01/2019   09/30/2026   SOFTWARE MAINTENANCE                              6,944.68",
+          "   VSAA22000790   02/06/2020   OMNI BUSINESS SYSTEMS INC                10/01/2019   09/30/2026   EQUIPMENT/VEHICLE MAINTENANCE & REPAIR              750.00",
+          "   VSAA22000791   02/06/2020   OMNI BUSINESS SYSTEMS INC                10/01/2019   09/30/2026   EQUIPMENT/VEHICLE MAINTENANCE & REPAIR            2,646.00",
+          "   VSAA22000880   03/31/2020   PERSPECTA ENTERPRISE SOLUTIONS LLC       10/01/2019   09/30/2026   TECHNICAL SUPPORT                               628,528.83"
+        ],
+        "source_sha256": "sha256:e1663199d5c51612dc0b1d13b47258197a0899402827b11ed34a8f6961d5c7b8",
+        "source_url": "https://www.govinfo.gov/content/pkg/GPO-CDOC-116sdoc14/pdf/GPO-CDOC-116sdoc14.pdf"
+      },
+      {
+        "source_id": "senate-2019-10-01-pdf-full",
+        "page": 409,
+        "native_text_line": 35,
+        "literal": "   VSAA22000669   01/29/2020   GUIDEPOINT SECURITY GOVT SOLUTIONS LLC    12/31/2019   09/30/2026   PURCHASED SOFTWARE (EXPENDABLE)           107,518.75",
+        "context_first_line": 33,
+        "context": [
+          "",
+          "                                                                                                                                                          B-393",
+          "   VSAA22000669   01/29/2020   GUIDEPOINT SECURITY GOVT SOLUTIONS LLC    12/31/2019   09/30/2026   PURCHASED SOFTWARE (EXPENDABLE)           107,518.75",
+          "   VSAA22000674   02/03/2020   VERIZON WIRELESS                          10/01/2019   09/30/2026   PURCHASED EQUIPMENT (EXPENDABLE)              249.99",
+          "   VSAA22000675   02/12/2020   VERIZON WIRELESS                          10/01/2019   09/30/2026   PURCHASED EQUIPMENT (EXPENDABLE)              499.99",
+          "   VSAA22000676   02/12/2020   VERIZON WIRELESS                          10/01/2019   09/30/2026   PURCHASED EQUIPMENT (EXPENDABLE)              899.99",
+          "   VSAA22000677   02/12/2020   VERIZON WIRELESS                          10/01/2019   09/30/2026   PURCHASED EQUIPMENT (EXPENDABLE)              499.98",
+          "   VSAA22000679   03/31/2020   VERIZON WIRELESS                          10/01/2019   09/30/2026   PURCHASED EQUIPMENT (EXPENDABLE)               99.99",
+          "   VSAA22000680   02/11/2020   VERIZON WIRELESS                          10/01/2019   09/30/2026   PURCHASED EQUIPMENT (EXPENDABLE)            2,799.96",
+          "   VSAA22000681   02/12/2020   VERIZON WIRELESS                          10/01/2019   09/30/2026   PURCHASED EQUIPMENT (EXPENDABLE)               99.99",
+          "   VSAA22000682   02/12/2020   VERIZON WIRELESS                          10/01/2019   09/30/2026   PURCHASED EQUIPMENT (EXPENDABLE)              699.99"
+        ],
+        "source_sha256": "sha256:e1663199d5c51612dc0b1d13b47258197a0899402827b11ed34a8f6961d5c7b8",
+        "source_url": "https://www.govinfo.gov/content/pkg/GPO-CDOC-116sdoc14/pdf/GPO-CDOC-116sdoc14.pdf"
+      },
+      {
+        "source_id": "senate-2020-10-01-pdf-full",
+        "page": 399,
+        "native_text_line": 70,
+        "literal": "                                                                                                   SOFTWARE MAINTENANCE                         10,050.00",
+        "context_first_line": 68,
+        "context": [
+          "   VSAA22102940   01/21/2021   TECHNOLOGY SOLUTIONS PROVIDER INC         01/01/2021   09/30/2027   SOFTWARE MAINTENANCE                         26,010.31",
+          "   VSAA22102970   01/11/2021   GUIDEPOINT SECURITY LLC                   12/31/2020   09/30/2027   EQUIPMENT/VEHICLE MAINTENANCE & REPAIR       25,155.00",
+          "                                                                                                   SOFTWARE MAINTENANCE                         10,050.00",
+          "   VSAA22103005   01/19/2021   NORFOLK WIRE & ELECTRONICS                10/01/2020   09/30/2027   EQUIPMENT/VEHICLE MAINTENANCE & REPAIR          464.00"
+        ],
+        "source_sha256": "sha256:f6feaf700b8d1b427647f6a80148cda0493168aae7c23c30f3aee2f919ca2afa",
+        "source_url": "https://www.govinfo.gov/content/pkg/GPO-CDOC-117sdoc5/pdf/GPO-CDOC-117sdoc5.pdf"
+      },
+      {
+        "source_id": "senate-2020-10-01-pdf-full",
+        "page": 404,
+        "native_text_line": 28,
+        "literal": "   VSAA22102970   01/11/2021   GUIDEPOINT SECURITY LLC                   12/31/2020   09/30/2027   PURCHASED SOFTWARE (EXPENDABLE)           107,518.75",
+        "context_first_line": 26,
+        "context": [
+          "   VSAA22102908   01/08/2021   PERSPECTA ENTERPRISE SOLUTIONS LLC        12/04/2020   09/30/2027   PURCHASED EQUIPMENT (EXPENDABLE)            2,045.22",
+          "   VSAA22102929   01/11/2021   CELLEBRITE INC                            12/31/2020   09/30/2027   PURCHASED SOFTWARE (EXPENDABLE)            21,030.00",
+          "   VSAA22102970   01/11/2021   GUIDEPOINT SECURITY LLC                   12/31/2020   09/30/2027   PURCHASED SOFTWARE (EXPENDABLE)           107,518.75",
+          "   VSAA22103007   01/11/2021   SOFTWARE INFORMATION RESOURCE CORP        12/15/2020   09/30/2027   PURCHASED SOFTWARE (EXPENDABLE)            57,991.80",
+          "   VSAA22103052   01/12/2021   RF CODE INC                               12/04/2020   09/30/2027   PURCHASED EQUIPMENT (EXPENDABLE)            6,215.00",
+          "   VSAA22103059   01/13/2021   AUTOMATED SIGNATURE TECHNOLOGY INC        08/17/2020   09/30/2027   PURCHASED EQUIPMENT (EXPENDABLE)              160.00",
+          "",
+          "",
+          "",
+          "                                                                                                                                                          B-388",
+          "   VSAA22103060   01/13/2021   AUTOMATED SIGNATURE TECHNOLOGY INC        08/17/2020   09/30/2027   PURCHASED EQUIPMENT (EXPENDABLE)              160.00"
+        ],
+        "source_sha256": "sha256:f6feaf700b8d1b427647f6a80148cda0493168aae7c23c30f3aee2f919ca2afa",
+        "source_url": "https://www.govinfo.gov/content/pkg/GPO-CDOC-117sdoc5/pdf/GPO-CDOC-117sdoc5.pdf"
+      },
+      {
+        "source_id": "senate-2021-10-01-pdf-full",
+        "page": 391,
+        "native_text_line": 20,
+        "literal": "VSAA22202584     02/10/2022                                          12/31/2022   12/30/2022   SOFT MAINT - ALL APPLICATIONS                     $10,050.00",
+        "context_first_line": 18,
+        "context": [
+          "VSAA22202574     01/28/2022   IMMIXTECHNOLOGY, INC.                  11/19/2021   11/18/2022   SOFT MAINT - ALL APPLICATIONS                     $26,208.00",
+          "                              GUIDEPOINT SECURITY GOVT SOLUTIONS",
+          "VSAA22202584     02/10/2022                                          12/31/2022   12/30/2022   SOFT MAINT - ALL APPLICATIONS                     $10,050.00",
+          "                              LLC",
+          "VSAA22202590     01/18/2022   TAN & KAY REAL ESTATE INC              12/09/2021   12/09/2021   COMM OFFICE - GEN MAINTENANCE AND REPAIR            $650.00",
+          "VSAA22202593     01/21/2022   VISION TECHNOLOGIES, LLC               11/09/2021   11/09/2021   MAINT - IT & VOICE/DATA COMM EQUIP                $23,888.78",
+          "VSAA22202659     01/19/2022   TITANIUM LOCK SERVICE INC.             01/05/2022   01/31/2022   MAINT - AUDIO/VIDEO/PHOTO EQUIP                    $2,090.00",
+          "                              GENERAL DYNAMICS INFORMATION TECH",
+          "VSAA22202686     01/19/2022                                          10/30/2021   11/26/2021   TECH SUPPORT - OPERATIONAL SUPPORT                $63,135.07",
+          "                              INC",
+          "VSAA22202695     01/31/2022   PERSPECTA ENTERPRISE SOLUTIONS LLC     10/30/2021   11/26/2021   TECH SUPPORT - OPERATIONAL SUPPORT               $127,182.13"
+        ],
+        "source_sha256": "sha256:30a3979394756d9b3589e7dc0cea711754aaee2b77a5687a11d4b35910fc179f",
+        "source_url": "https://www.govinfo.gov/content/pkg/GPO-CDOC-117sdoc10/pdf/GPO-CDOC-117sdoc10.pdf"
+      },
+      {
+        "source_id": "senate-2021-10-01-pdf-full",
+        "page": 400,
+        "native_text_line": 7,
+        "literal": "VSAA22202584     02/10/2022                                           12/31/2022   12/30/2022   SOFTWARE-PURCH - LICENSES (EXP)                 $107,518.75",
+        "context_first_line": 5,
+        "context": [
+          "",
+          "                              GUIDEPOINT SECURITY GOVT SOLUTIONS",
+          "VSAA22202584     02/10/2022                                           12/31/2022   12/30/2022   SOFTWARE-PURCH - LICENSES (EXP)                 $107,518.75",
+          "                              LLC",
+          "VSAA22202660     03/08/2022   LEVIN PROFESSIONAL SERVICES, INC.       12/22/2021   12/22/2021   PURCH AUDIO/VIDEO/PHOTO EQUIP-EXPENDABLE          $7,290.00",
+          "                              GENERAL DYNAMICS INFORMATION TECH",
+          "VSAA22202685     01/19/2022                                           10/30/2021   11/26/2021   PURCH IT & VOICE/DATA COMM EQUIP (EXP)           $15,830.55",
+          "                              INC",
+          "                              GENERAL DYNAMICS INFORMATION TECH",
+          "VSAA22202686     01/19/2022                                           10/30/2021   11/26/2021   PURCH IT & VOICE/DATA COMM EQUIP (EXP)           $19,950.58",
+          "                              INC"
+        ],
+        "source_sha256": "sha256:30a3979394756d9b3589e7dc0cea711754aaee2b77a5687a11d4b35910fc179f",
+        "source_url": "https://www.govinfo.gov/content/pkg/GPO-CDOC-117sdoc10/pdf/GPO-CDOC-117sdoc10.pdf"
+      }
+    ],
+    "external_evidence": []
+  },
+  {
+    "id": "guidepoint-annual2021-start-year-page-400-line-2",
+    "rule": "independently-corroborated-service-date-v1",
+    "source_sha256": "sha256:30a3979394756d9b3589e7dc0cea711754aaee2b77a5687a11d4b35910fc179f",
+    "source_byte_size": 9469373,
+    "source_page": 400,
+    "printed_page": "B-384",
+    "raw_fields": {
+      "document": "VSAA22202584",
+      "date_posted": "02/10/2022",
+      "payee": "",
+      "service_start": "12/31/2022",
+      "service_end": "12/30/2022",
+      "description": "SOFTWARE-PURCH - LICENSES (EXP)",
+      "amount": "$107,518.75"
+    },
+    "group_origin": {
+      "source_page": 400,
+      "line": 2
+    },
+    "changes": [
+      {
+        "field": "service_start",
+        "raw_before": "12/31/2022",
+        "normalized_before": "2022-12-31",
+        "normalized_after": "2021-12-31"
+      }
+    ],
+    "reason": "Approve the two start-year cells as a bounded recurring-renewal inference. The same maintenance/license amounts recur with Dec31 starts in2018,2019,2020; the2018 pair explicitly ends Dec30,2019, establishing the annual boundary. The Feb10,2022 target pair ends Dec30,2022. A2021 start preserves that annual series and printed day/month. Changing the end to2023 would skip the intervening renewal. The anomalous2026/2027 ends in later predecessor reports are not used as annual duration evidence. Four unrelated amount-search hits are excluded.",
+    "confidence": "high",
+    "evidence_url": "https://www.govinfo.gov/content/pkg/GPO-CDOC-117sdoc10/pdf/GPO-CDOC-117sdoc10.pdf",
+    "review_sha256": "sha256:2974c25921216dc9447c807b09c2acba409269402bd8598540ba9e94077a7e3a",
+    "proposal_sha256": "sha256:0ac0b6b5ca9a452344d765802814162886683db7090fc0c937752d42efb8545d",
+    "challenge_review_sha256": "sha256:d1b4df1df1b60e8cea1153faf78eaa17f5144efb183c62af467e7b60de477adc",
+    "corroborating_witnesses": [
+      {
+        "source_id": "senate-2018-10-01-pdf-full",
+        "page": 419,
+        "native_text_line": 60,
+        "literal": "                                                                                                  SOFTWARE MAINTENANCE                             10,050.00",
+        "context_first_line": 58,
+        "context": [
+          "   V21900005495   02/08/2019   GRASS VALLEY USA LLC                     01/01/2019   12/31/2019   EQUIPMENT/VEHICLE MAINTENANCE & REPAIR           12,413.00",
+          "   V21900005500   02/08/2019   GUIDEPOINT SECURITY GOVT SOLUTIONS LLC   12/31/2018   12/30/2019   EQUIPMENT/VEHICLE MAINTENANCE & REPAIR           16,125.03",
+          "                                                                                                  SOFTWARE MAINTENANCE                             10,050.00",
+          "   V21900005576   02/13/2019   DYNAMIC SYSTEMS INC                      10/01/2018   09/30/2019   EQUIPMENT/VEHICLE MAINTENANCE & REPAIR           28,567.57",
+          "   V21900005581   02/19/2019   GSL SOLUTIONS INC                        11/01/2018   11/30/2018   SOFTWARE MAINTENANCE                                320.00",
+          "   V21900005611   02/13/2019   GENERAL DYNAMICS INFORMATION TECH INC    12/29/2018   01/25/2019   TECHNICAL SUPPORT                                 1,433.57",
+          "   V21900005614   02/13/2019   DLT SOLUTIONS LLC                        01/15/2019   01/14/2020   SOFTWARE MAINTENANCE                            240,040.16",
+          "                                                                                                  TECHNICAL SUPPORT                                82,500.00",
+          "   V21900005629   02/19/2019   BWM OUTCOMES LLC                         01/01/2019   01/31/2019   TECHNICAL SUPPORT                               192,730.03",
+          "   V21900005699   02/19/2019   ACCU TECH CORPORATION                    10/24/2018   10/24/2018   EQUIPMENT/VEHICLE MAINTENANCE & REPAIR              104.88",
+          "   V21900005701   02/19/2019   NORFOLK WIRE & ELECTRONICS               10/24/2018   10/24/2018   EQUIPMENT/VEHICLE MAINTENANCE & REPAIR            1,747.72"
+        ],
+        "source_sha256": "sha256:155bbc2202b4742376d30f0071024bf621aca3f89cc52d8da92cdb9e8ac496b0",
+        "source_url": "https://www.govinfo.gov/content/pkg/GPO-CDOC-116sdoc2/pdf/GPO-CDOC-116sdoc2.pdf"
+      },
+      {
+        "source_id": "senate-2018-10-01-pdf-full",
+        "page": 427,
+        "native_text_line": 62,
+        "literal": "   V21900005500   02/08/2019   GUIDEPOINT SECURITY GOVT SOLUTIONS LLC    12/31/2018   12/30/2019   PURCHASED SOFTWARE (EXPENDABLE)           107,518.75",
+        "context_first_line": 60,
+        "context": [
+          "   V21900005489   02/07/2019   AT&T MOBILITY                             10/03/2018   10/03/2018   PURCHASED EQUIPMENT (EXPENDABLE)                0.99",
+          "   V21900005492   02/12/2019   GENERAL DYNAMICS INFORMATION TECH INC     10/01/2018   10/31/2018   PURCHASED EQUIPMENT (EXPENDABLE)           61,744.86",
+          "   V21900005500   02/08/2019   GUIDEPOINT SECURITY GOVT SOLUTIONS LLC    12/31/2018   12/30/2019   PURCHASED SOFTWARE (EXPENDABLE)           107,518.75",
+          "   V21900005502   02/08/2019   DLT SOLUTIONS LLC                         01/15/2019   01/14/2020   PURCHASED SOFTWARE (EXPENDABLE)            33,429.31",
+          "   V21900005528   02/08/2019   VERIZON WIRELESS                          10/03/2018   10/03/2018   PURCHASED EQUIPMENT (EXPENDABLE)            4,799.10",
+          "   V21900005529   02/08/2019   VERIZON WIRELESS                          10/03/2018   10/03/2018   PURCHASED EQUIPMENT (EXPENDABLE)            1,849.45",
+          "   V21900005530   02/08/2019   VERIZON WIRELESS                          10/03/2018   10/03/2018   PURCHASED EQUIPMENT (EXPENDABLE)              599.98",
+          "   V21900005532   02/08/2019   VERIZON WIRELESS                          10/03/2018   10/03/2018   PURCHASED EQUIPMENT (EXPENDABLE)           15,837.03",
+          "   V21900005549   02/08/2019   RICOH USA INC                             10/12/2018   10/12/2018   PURCHASED EQUIPMENT (EXPENDABLE)            8,004.00",
+          "   V21900005550   02/08/2019   RICOH USA INC                             10/12/2018   10/12/2018   PURCHASED EQUIPMENT (EXPENDABLE)           15,429.00",
+          "   V21900005551   02/12/2019   RICOH USA INC                             10/12/2018   10/12/2018   PURCHASED EQUIPMENT (EXPENDABLE)            7,425.00"
+        ],
+        "source_sha256": "sha256:155bbc2202b4742376d30f0071024bf621aca3f89cc52d8da92cdb9e8ac496b0",
+        "source_url": "https://www.govinfo.gov/content/pkg/GPO-CDOC-116sdoc2/pdf/GPO-CDOC-116sdoc2.pdf"
+      },
+      {
+        "source_id": "senate-2019-10-01-pdf-full",
+        "page": 404,
+        "native_text_line": 42,
+        "literal": "                                                                                                  SOFTWARE MAINTENANCE                             10,050.00",
+        "context_first_line": 40,
+        "context": [
+          "  VSAA22000667    02/03/2020   BART AND ASSOCIATES INC                  12/01/2019   09/30/2026   TECHNICAL SUPPORT                               226,384.47",
+          "  VSAA22000669    01/29/2020   GUIDEPOINT SECURITY GOVT SOLUTIONS LLC   12/31/2019   09/30/2026   EQUIPMENT/VEHICLE MAINTENANCE & REPAIR           16,125.03",
+          "                                                                                                  SOFTWARE MAINTENANCE                             10,050.00",
+          "   VSAA22000672   01/29/2020   TECHNOLOGY SOLUTIONS PROVIDER INC        01/01/2020   09/30/2026   SOFTWARE MAINTENANCE                             24,385.64",
+          "   VSAA22000728   02/03/2020   IBM CORPORATION                          01/01/2020   09/30/2026   SOFTWARE MAINTENANCE                             16,085.00",
+          "   VSAA22000744   02/06/2020   OMNI BUSINESS SYSTEMS INC                10/01/2019   09/30/2026   EQUIPMENT/VEHICLE MAINTENANCE & REPAIR              698.00",
+          "   VSAA22000758   02/19/2020   EMC CORPORATION                          11/03/2019   09/30/2026   TECHNICAL SUPPORT                                24,157.68",
+          "   VSAA22000775   01/30/2020   DYNAMIC SYSTEMS INC                      10/01/2019   09/30/2026   SOFTWARE MAINTENANCE                              6,944.68",
+          "   VSAA22000790   02/06/2020   OMNI BUSINESS SYSTEMS INC                10/01/2019   09/30/2026   EQUIPMENT/VEHICLE MAINTENANCE & REPAIR              750.00",
+          "   VSAA22000791   02/06/2020   OMNI BUSINESS SYSTEMS INC                10/01/2019   09/30/2026   EQUIPMENT/VEHICLE MAINTENANCE & REPAIR            2,646.00",
+          "   VSAA22000880   03/31/2020   PERSPECTA ENTERPRISE SOLUTIONS LLC       10/01/2019   09/30/2026   TECHNICAL SUPPORT                               628,528.83"
+        ],
+        "source_sha256": "sha256:e1663199d5c51612dc0b1d13b47258197a0899402827b11ed34a8f6961d5c7b8",
+        "source_url": "https://www.govinfo.gov/content/pkg/GPO-CDOC-116sdoc14/pdf/GPO-CDOC-116sdoc14.pdf"
+      },
+      {
+        "source_id": "senate-2019-10-01-pdf-full",
+        "page": 409,
+        "native_text_line": 35,
+        "literal": "   VSAA22000669   01/29/2020   GUIDEPOINT SECURITY GOVT SOLUTIONS LLC    12/31/2019   09/30/2026   PURCHASED SOFTWARE (EXPENDABLE)           107,518.75",
+        "context_first_line": 33,
+        "context": [
+          "",
+          "                                                                                                                                                          B-393",
+          "   VSAA22000669   01/29/2020   GUIDEPOINT SECURITY GOVT SOLUTIONS LLC    12/31/2019   09/30/2026   PURCHASED SOFTWARE (EXPENDABLE)           107,518.75",
+          "   VSAA22000674   02/03/2020   VERIZON WIRELESS                          10/01/2019   09/30/2026   PURCHASED EQUIPMENT (EXPENDABLE)              249.99",
+          "   VSAA22000675   02/12/2020   VERIZON WIRELESS                          10/01/2019   09/30/2026   PURCHASED EQUIPMENT (EXPENDABLE)              499.99",
+          "   VSAA22000676   02/12/2020   VERIZON WIRELESS                          10/01/2019   09/30/2026   PURCHASED EQUIPMENT (EXPENDABLE)              899.99",
+          "   VSAA22000677   02/12/2020   VERIZON WIRELESS                          10/01/2019   09/30/2026   PURCHASED EQUIPMENT (EXPENDABLE)              499.98",
+          "   VSAA22000679   03/31/2020   VERIZON WIRELESS                          10/01/2019   09/30/2026   PURCHASED EQUIPMENT (EXPENDABLE)               99.99",
+          "   VSAA22000680   02/11/2020   VERIZON WIRELESS                          10/01/2019   09/30/2026   PURCHASED EQUIPMENT (EXPENDABLE)            2,799.96",
+          "   VSAA22000681   02/12/2020   VERIZON WIRELESS                          10/01/2019   09/30/2026   PURCHASED EQUIPMENT (EXPENDABLE)               99.99",
+          "   VSAA22000682   02/12/2020   VERIZON WIRELESS                          10/01/2019   09/30/2026   PURCHASED EQUIPMENT (EXPENDABLE)              699.99"
+        ],
+        "source_sha256": "sha256:e1663199d5c51612dc0b1d13b47258197a0899402827b11ed34a8f6961d5c7b8",
+        "source_url": "https://www.govinfo.gov/content/pkg/GPO-CDOC-116sdoc14/pdf/GPO-CDOC-116sdoc14.pdf"
+      },
+      {
+        "source_id": "senate-2020-10-01-pdf-full",
+        "page": 399,
+        "native_text_line": 70,
+        "literal": "                                                                                                   SOFTWARE MAINTENANCE                         10,050.00",
+        "context_first_line": 68,
+        "context": [
+          "   VSAA22102940   01/21/2021   TECHNOLOGY SOLUTIONS PROVIDER INC         01/01/2021   09/30/2027   SOFTWARE MAINTENANCE                         26,010.31",
+          "   VSAA22102970   01/11/2021   GUIDEPOINT SECURITY LLC                   12/31/2020   09/30/2027   EQUIPMENT/VEHICLE MAINTENANCE & REPAIR       25,155.00",
+          "                                                                                                   SOFTWARE MAINTENANCE                         10,050.00",
+          "   VSAA22103005   01/19/2021   NORFOLK WIRE & ELECTRONICS                10/01/2020   09/30/2027   EQUIPMENT/VEHICLE MAINTENANCE & REPAIR          464.00"
+        ],
+        "source_sha256": "sha256:f6feaf700b8d1b427647f6a80148cda0493168aae7c23c30f3aee2f919ca2afa",
+        "source_url": "https://www.govinfo.gov/content/pkg/GPO-CDOC-117sdoc5/pdf/GPO-CDOC-117sdoc5.pdf"
+      },
+      {
+        "source_id": "senate-2020-10-01-pdf-full",
+        "page": 404,
+        "native_text_line": 28,
+        "literal": "   VSAA22102970   01/11/2021   GUIDEPOINT SECURITY LLC                   12/31/2020   09/30/2027   PURCHASED SOFTWARE (EXPENDABLE)           107,518.75",
+        "context_first_line": 26,
+        "context": [
+          "   VSAA22102908   01/08/2021   PERSPECTA ENTERPRISE SOLUTIONS LLC        12/04/2020   09/30/2027   PURCHASED EQUIPMENT (EXPENDABLE)            2,045.22",
+          "   VSAA22102929   01/11/2021   CELLEBRITE INC                            12/31/2020   09/30/2027   PURCHASED SOFTWARE (EXPENDABLE)            21,030.00",
+          "   VSAA22102970   01/11/2021   GUIDEPOINT SECURITY LLC                   12/31/2020   09/30/2027   PURCHASED SOFTWARE (EXPENDABLE)           107,518.75",
+          "   VSAA22103007   01/11/2021   SOFTWARE INFORMATION RESOURCE CORP        12/15/2020   09/30/2027   PURCHASED SOFTWARE (EXPENDABLE)            57,991.80",
+          "   VSAA22103052   01/12/2021   RF CODE INC                               12/04/2020   09/30/2027   PURCHASED EQUIPMENT (EXPENDABLE)            6,215.00",
+          "   VSAA22103059   01/13/2021   AUTOMATED SIGNATURE TECHNOLOGY INC        08/17/2020   09/30/2027   PURCHASED EQUIPMENT (EXPENDABLE)              160.00",
+          "",
+          "",
+          "",
+          "                                                                                                                                                          B-388",
+          "   VSAA22103060   01/13/2021   AUTOMATED SIGNATURE TECHNOLOGY INC        08/17/2020   09/30/2027   PURCHASED EQUIPMENT (EXPENDABLE)              160.00"
+        ],
+        "source_sha256": "sha256:f6feaf700b8d1b427647f6a80148cda0493168aae7c23c30f3aee2f919ca2afa",
+        "source_url": "https://www.govinfo.gov/content/pkg/GPO-CDOC-117sdoc5/pdf/GPO-CDOC-117sdoc5.pdf"
+      },
+      {
+        "source_id": "senate-2021-10-01-pdf-full",
+        "page": 391,
+        "native_text_line": 20,
+        "literal": "VSAA22202584     02/10/2022                                          12/31/2022   12/30/2022   SOFT MAINT - ALL APPLICATIONS                     $10,050.00",
+        "context_first_line": 18,
+        "context": [
+          "VSAA22202574     01/28/2022   IMMIXTECHNOLOGY, INC.                  11/19/2021   11/18/2022   SOFT MAINT - ALL APPLICATIONS                     $26,208.00",
+          "                              GUIDEPOINT SECURITY GOVT SOLUTIONS",
+          "VSAA22202584     02/10/2022                                          12/31/2022   12/30/2022   SOFT MAINT - ALL APPLICATIONS                     $10,050.00",
+          "                              LLC",
+          "VSAA22202590     01/18/2022   TAN & KAY REAL ESTATE INC              12/09/2021   12/09/2021   COMM OFFICE - GEN MAINTENANCE AND REPAIR            $650.00",
+          "VSAA22202593     01/21/2022   VISION TECHNOLOGIES, LLC               11/09/2021   11/09/2021   MAINT - IT & VOICE/DATA COMM EQUIP                $23,888.78",
+          "VSAA22202659     01/19/2022   TITANIUM LOCK SERVICE INC.             01/05/2022   01/31/2022   MAINT - AUDIO/VIDEO/PHOTO EQUIP                    $2,090.00",
+          "                              GENERAL DYNAMICS INFORMATION TECH",
+          "VSAA22202686     01/19/2022                                          10/30/2021   11/26/2021   TECH SUPPORT - OPERATIONAL SUPPORT                $63,135.07",
+          "                              INC",
+          "VSAA22202695     01/31/2022   PERSPECTA ENTERPRISE SOLUTIONS LLC     10/30/2021   11/26/2021   TECH SUPPORT - OPERATIONAL SUPPORT               $127,182.13"
+        ],
+        "source_sha256": "sha256:30a3979394756d9b3589e7dc0cea711754aaee2b77a5687a11d4b35910fc179f",
+        "source_url": "https://www.govinfo.gov/content/pkg/GPO-CDOC-117sdoc10/pdf/GPO-CDOC-117sdoc10.pdf"
+      },
+      {
+        "source_id": "senate-2021-10-01-pdf-full",
+        "page": 400,
+        "native_text_line": 7,
+        "literal": "VSAA22202584     02/10/2022                                           12/31/2022   12/30/2022   SOFTWARE-PURCH - LICENSES (EXP)                 $107,518.75",
+        "context_first_line": 5,
+        "context": [
+          "",
+          "                              GUIDEPOINT SECURITY GOVT SOLUTIONS",
+          "VSAA22202584     02/10/2022                                           12/31/2022   12/30/2022   SOFTWARE-PURCH - LICENSES (EXP)                 $107,518.75",
+          "                              LLC",
+          "VSAA22202660     03/08/2022   LEVIN PROFESSIONAL SERVICES, INC.       12/22/2021   12/22/2021   PURCH AUDIO/VIDEO/PHOTO EQUIP-EXPENDABLE          $7,290.00",
+          "                              GENERAL DYNAMICS INFORMATION TECH",
+          "VSAA22202685     01/19/2022                                           10/30/2021   11/26/2021   PURCH IT & VOICE/DATA COMM EQUIP (EXP)           $15,830.55",
+          "                              INC",
+          "                              GENERAL DYNAMICS INFORMATION TECH",
+          "VSAA22202686     01/19/2022                                           10/30/2021   11/26/2021   PURCH IT & VOICE/DATA COMM EQUIP (EXP)           $19,950.58",
+          "                              INC"
+        ],
+        "source_sha256": "sha256:30a3979394756d9b3589e7dc0cea711754aaee2b77a5687a11d4b35910fc179f",
+        "source_url": "https://www.govinfo.gov/content/pkg/GPO-CDOC-117sdoc10/pdf/GPO-CDOC-117sdoc10.pdf"
+      }
+    ],
+    "external_evidence": []
+  },
+  {
+    "id": "toomey-dec2020-train-start-page-1871-line-2",
+    "rule": "independently-corroborated-service-date-v1",
+    "source_sha256": "sha256:f95f1f40b5f860ff0256a0ad2c57c28d777342aa73e57d5ebf2e5ad197aac940",
+    "source_byte_size": 9899121,
+    "source_page": 1871,
+    "printed_page": "B-1855",
+    "raw_fields": {
+      "document": "DTOO20210209",
+      "date_posted": "04/01/2021",
+      "payee": "CITIBANK - SENATOR IBA CARD",
+      "service_start": "12/30/2021",
+      "service_end": "03/16/2021",
+      "description": "SENATORS TRANSPORTATION",
+      "amount": "$534.00"
+    },
+    "group_origin": {
+      "source_page": 1871,
+      "line": 2
+    },
+    "changes": [
+      {
+        "field": "service_start",
+        "raw_before": "12/30/2021",
+        "normalized_before": "2021-12-30",
+        "normalized_after": "2020-12-30"
+      }
+    ],
+    "reason": "Approve Dec30,2020. The source separately prints Dec30,Jan1 andMar16 train legs and an unchangedMar16,2021 endpoint; neighboring staff travel also identifies theMarch2021 Wilmington leg. Original official Jan1,2021 roll calls list Toomey twice and corroborate the January Washington presence. This is supporting presence evidence, not a ticket match. Retain the explicitDec30 day and534.00 amount.",
+    "confidence": "high",
+    "evidence_url": "https://www.govinfo.gov/content/pkg/GPO-CDOC-117sdoc8/pdf/GPO-CDOC-117sdoc8.pdf",
+    "review_sha256": "sha256:2974c25921216dc9447c807b09c2acba409269402bd8598540ba9e94077a7e3a",
+    "proposal_sha256": "sha256:0ac0b6b5ca9a452344d765802814162886683db7090fc0c937752d42efb8545d",
+    "challenge_review_sha256": "sha256:d1b4df1df1b60e8cea1153faf78eaa17f5144efb183c62af467e7b60de477adc",
+    "corroborating_witnesses": [
+      {
+        "source_id": "senate-2021-04-01-pdf-full",
+        "page": 1871,
+        "native_text_line": 7,
+        "literal": "DTOO20210209     04/01/2021   CITIBANK - SENATOR IBA CARD   12/30/2021   03/16/2021   SENATORS TRANSPORTATION                                                   $534.00",
+        "context_first_line": 5,
+        "context": [
+          "",
+          "CR2021001221B    07/13/2021   FINANCIAL CLERK US SENATE     04/01/2021   03/31/2022   SENATORS TRANSPORTATION                                                    -$7.50",
+          "DTOO20210209     04/01/2021   CITIBANK - SENATOR IBA CARD   12/30/2021   03/16/2021   SENATORS TRANSPORTATION                                                   $534.00",
+          "                                                                                      TRAIN FARE FOR SEN TOOMEY AS FOLLOWS: 12/30, 1/1 WASHINGTON DC",
+          "                                                                                      TO WILMINGTON DE; 1/1, 3/16 WILMINGTON DE TO WASHINGTON DC",
+          "DTOO20210214     05/04/2021   ZIMSKIND,SUSAN L              03/01/2021   03/01/2021   STAFF TRANSPORTATION                                                      $100.02",
+          "                                                                                      ALLENTOWN TO NEWARK DE AND RETURN",
+          "DTOO20210215     05/04/2021   ZIMSKIND,SUSAN L              03/16/2021   03/23/2021   STAFF TRANSPORTATION                                                      $185.06",
+          "                                                                                      3/16, 23 ALLENTOWN TO WILMINGTON DE AND RETURN",
+          "DTOO20210216     05/04/2021   ZIMSKIND,SUSAN L              03/19/2021   03/19/2021   STAFF TRANSPORTATION                                                          $24.08",
+          "                                                                                      ALLENTOWN TO BETHLEHEM AND RETURN"
+        ],
+        "source_sha256": "sha256:f95f1f40b5f860ff0256a0ad2c57c28d777342aa73e57d5ebf2e5ad197aac940",
+        "source_url": "https://www.govinfo.gov/content/pkg/GPO-CDOC-117sdoc8/pdf/GPO-CDOC-117sdoc8.pdf"
+      }
+    ],
+    "external_evidence": [
+      {
+        "capture_receipt": {
+          "path": "/Users/mikewolfd/Work/corpora/supply-2026-09-02/receipts/congress-disbursements-2008-20261106/raw-review/senate-toomey-january2021-votes.json",
+          "sha256": "sha256:6b6fe18b5608154a1a35962e63c64df40da07d31d906a37c633e93793c81c637",
+          "bytes": 1498
+        },
+        "original": {
+          "path": "/Users/mikewolfd/Work/corpora/spicyregs/raw/objects/sha256/dc/dc851c6ca6e34264435a2afc173310b02ec4a67dbaec6e5c6c533f70b9a07de7",
+          "sha256": "sha256:dc851c6ca6e34264435a2afc173310b02ec4a67dbaec6e5c6c533f70b9a07de7",
+          "bytes": 16813
+        },
+        "url": "https://www.govinfo.gov/content/pkg/CREC-2021-01-01/html/CREC-2021-01-01-pt1-PgS8000-2.htm",
+        "fact": "The January 1, 2021 Congressional Record lists Toomey among the yeas in both roll calls.",
+        "limit": "Official floor attendance corroborates the itinerary year; it is not the transport invoice."
+      }
+    ]
+  },
+  {
+    "id": "collibee-dec2021-trip-start-page-516-line-9",
+    "rule": "independently-corroborated-service-date-v1",
+    "source_sha256": "sha256:30a3979394756d9b3589e7dc0cea711754aaee2b77a5687a11d4b35910fc179f",
+    "source_byte_size": 9469373,
+    "source_page": 516,
+    "printed_page": "B-500",
+    "raw_fields": {
+      "document": "DBLU20220118",
+      "date_posted": "01/25/2022",
+      "payee": "COLLIBEE,CHRISTOPHER M",
+      "service_start": "12/28/2022",
+      "service_end": "01/12/2022",
+      "description": "STAFF TRANSPORTATION",
+      "amount": "$159.13"
+    },
+    "group_origin": {
+      "source_page": 516,
+      "line": 9
+    },
+    "changes": [
+      {
+        "field": "service_start",
+        "raw_before": "12/28/2022",
+        "normalized_before": "2022-12-28",
+        "normalized_after": "2021-12-28"
+      }
+    ],
+    "reason": "Approve Dec28,2021. The same employee’s prior batch endsDec24,2021 and following batch beginsJan21,2022; the target separately listsDec28,Dec30,Dec31 andJan12 trips. Its printed day/month and Jan12,2022 endpoint fit exactly between those batches. This is source itinerary and neighboring-batch evidence, not report-year substitution.",
+    "confidence": "high",
+    "evidence_url": "https://www.govinfo.gov/content/pkg/GPO-CDOC-117sdoc10/pdf/GPO-CDOC-117sdoc10.pdf",
+    "review_sha256": "sha256:2974c25921216dc9447c807b09c2acba409269402bd8598540ba9e94077a7e3a",
+    "proposal_sha256": "sha256:0ac0b6b5ca9a452344d765802814162886683db7090fc0c937752d42efb8545d",
+    "challenge_review_sha256": "sha256:d1b4df1df1b60e8cea1153faf78eaa17f5144efb183c62af467e7b60de477adc",
+    "corroborating_witnesses": [
+      {
+        "source_id": "senate-2021-10-01-pdf-full",
+        "page": 513,
+        "native_text_line": 50,
+        "literal": "DBLU20220007     10/27/2021   COLLIBEE,CHRISTOPHER M    10/01/2021    10/14/2021   STAFF TRANSPORTATION                                                  $174.72",
+        "context_first_line": 48,
+        "context": [
+          "DBLU20220001     10/26/2021   BRANDON A RIZZO           10/04/2021    10/10/2021   STAFF TRANSPORTATION                                                  $168.00",
+          "                                                                                   10/4, 8, 10 HAMDEN TO GREENWICH AND RETURN",
+          "DBLU20220007     10/27/2021   COLLIBEE,CHRISTOPHER M    10/01/2021    10/14/2021   STAFF TRANSPORTATION                                                  $174.72",
+          "                                                                                   HARTFORD TO THE FOLLOWING AND RETURN: 10/1 NEW HAVEN; 10/4",
+          "                                                                                   STAMFORD; 10/14 NEW BRITAIN, ROCKY HILL",
+          "DBLU20220008     10/27/2021   BRANDON A RIZZO           10/12/2021    10/13/2021   STAFF TRANSPORTATION                                                  $112.00",
+          "                                                                                   10/12, 13 HAMDEN TO GREENWICH AND RETURN",
+          "DBLU20220009     10/26/2021   RIVERA,KEVIN O            10/14/2021    10/14/2021   STAFF TRANSPORTATION                                                      $15.68",
+          "                                                                                   HARTFORD TO NEW BRITAIN AND RETURN",
+          "DBLU20220012     10/29/2021   MILGRID GUZMAN            10/13/2021    10/13/2021   STAFF TRANSPORTATION                                                      $67.31",
+          "                                                                                   HARTFORD TO BRIDGEPORT AND RETURN"
+        ],
+        "source_sha256": "sha256:30a3979394756d9b3589e7dc0cea711754aaee2b77a5687a11d4b35910fc179f",
+        "source_url": "https://www.govinfo.gov/content/pkg/GPO-CDOC-117sdoc10/pdf/GPO-CDOC-117sdoc10.pdf"
+      },
+      {
+        "source_id": "senate-2021-10-01-pdf-full",
+        "page": 514,
+        "native_text_line": 13,
+        "literal": "DBLU20220018     11/09/2021   COLLIBEE,CHRISTOPHER M        10/22/2021   10/29/2021   STAFF TRANSPORTATION                                                               $76.16",
+        "context_first_line": 11,
+        "context": [
+          "DBLU20220017     11/09/2021   BRANDON A RIZZO               10/31/2021   10/31/2021   STAFF TRANSPORTATION                                                               $56.00",
+          "                                                                                      HAMDEN TO GREENWICH AND RETURN",
+          "DBLU20220018     11/09/2021   COLLIBEE,CHRISTOPHER M        10/22/2021   10/29/2021   STAFF TRANSPORTATION                                                               $76.16",
+          "                                                                                      HARTFORD TO THE FOLLOWING AND RETURN: 10/22 SEYMOUR; 10/29",
+          "                                                                                      MIDDLETOWN",
+          "DBLU20220019     11/23/2021   MILGRID GUZMAN                11/03/2021   11/03/2021   STAFF TRANSPORTATION                                                                $8.96",
+          "                                                                                      HARTFORD TO NEWINGTON AND RETURN",
+          "DBLU20220020     11/23/2021   BRANDON A RIZZO               11/01/2021   11/01/2021   STAFF TRANSPORTATION                                                               $56.00",
+          "                                                                                      HAMDEN TO GREENWICH AND RETURN",
+          "DBLU20220021     11/23/2021   RIVERA,KEVIN O                11/01/2021   11/01/2021   STAFF TRANSPORTATION                                                               $33.60",
+          "                                                                                      HARTFORD TO WATERBURY AND RETURN"
+        ],
+        "source_sha256": "sha256:30a3979394756d9b3589e7dc0cea711754aaee2b77a5687a11d4b35910fc179f",
+        "source_url": "https://www.govinfo.gov/content/pkg/GPO-CDOC-117sdoc10/pdf/GPO-CDOC-117sdoc10.pdf"
+      },
+      {
+        "source_id": "senate-2021-10-01-pdf-full",
+        "page": 515,
+        "native_text_line": 31,
+        "literal": "DBLU20220100     01/07/2022   COLLIBEE,CHRISTOPHER M        11/09/2021   12/24/2021   STAFF TRANSPORTATION                                                    $309.68",
+        "context_first_line": 29,
+        "context": [
+          "",
+          "                                                                                                                                                                           B-499",
+          "DBLU20220100     01/07/2022   COLLIBEE,CHRISTOPHER M        11/09/2021   12/24/2021   STAFF TRANSPORTATION                                                    $309.68",
+          "                                                                                      HARTFORD TO THE FOLLOWING AND RETURN: 11/9 NEW LONDON; 11/19",
+          "                                                                                      DERBY, GUILFORD; 11/22 WINDSOR; 11/23 WEST HARTFORD; 11/24",
+          "                                                                                      NEWINGTON; 12/3 HAMDEN; 12/10 NEW HAVEN; 12/13 BLOOMFIELD",
+          "DBLU20220101     01/06/2022   GRAHAM,ELLEN M                12/06/2021   12/15/2021   STAFF TRANSPORTATION                                                        $99.12",
+          "                                                                                      12/6 BRADFORD TO NEW HAVEN TO HARTFORD; BRANFORD TO THE",
+          "                                                                                      FOLOWING AND RETURN:12/14 WEST HAVEN; 12/15 DANBURY",
+          "DBLU20220102     01/10/2022   BRANDON A RIZZO               12/28/2022   12/31/2022   STAFF TRANSPORTATION                                                    $112.00",
+          "                                                                                      12/28, 31 HAMDEN TO GREENWICH AND RETURN"
+        ],
+        "source_sha256": "sha256:30a3979394756d9b3589e7dc0cea711754aaee2b77a5687a11d4b35910fc179f",
+        "source_url": "https://www.govinfo.gov/content/pkg/GPO-CDOC-117sdoc10/pdf/GPO-CDOC-117sdoc10.pdf"
+      },
+      {
+        "source_id": "senate-2021-10-01-pdf-full",
+        "page": 516,
+        "native_text_line": 14,
+        "literal": "DBLU20220118     01/25/2022   COLLIBEE,CHRISTOPHER M        12/28/2022   01/12/2022   STAFF TRANSPORTATION                                                          $159.13",
+        "context_first_line": 12,
+        "context": [
+          "DBLU20220117     01/19/2022   RIVERA,KEVIN O                01/10/2022   01/10/2022   STAFF TRANSPORTATION                                                              $35.10",
+          "                                                                                      HARTFORD TO WATERBURY AND RETURN",
+          "DBLU20220118     01/25/2022   COLLIBEE,CHRISTOPHER M        12/28/2022   01/12/2022   STAFF TRANSPORTATION                                                          $159.13",
+          "                                                                                      HARTFORD TO THE FOLLOWING AND RETURN: 12/28 MIDDLETOWN; 12/30",
+          "                                                                                      NORWICH; 12/31 WEST HARTFORD, NEW BRITAIN; 1/12 KILLINGWORTH",
+          "DBLU20220120     01/31/2022   BRANDON A RIZZO               01/20/2022   01/20/2022   STAFF TRANSPORTATION                                                              $58.50",
+          "                                                                                      HAMDEN TO GREENWICH AND RETURN",
+          "DBLU20220124     02/10/2022   BRANDON A RIZZO               01/25/2022   01/30/2022   STAFF TRANSPORTATION                                                          $175.50",
+          "                                                                                      1/25, 27, 30 HAMDEN TO GREENWICH AND RETURN",
+          "DBLU20220126     02/10/2022   CROSSWAITH,REBECCA N          01/31/2022   01/31/2022   STAFF TRANSPORTATION                                                              $31.01",
+          "                                                                                      NEWINGTON TO WATERBURY AND RETURN"
+        ],
+        "source_sha256": "sha256:30a3979394756d9b3589e7dc0cea711754aaee2b77a5687a11d4b35910fc179f",
+        "source_url": "https://www.govinfo.gov/content/pkg/GPO-CDOC-117sdoc10/pdf/GPO-CDOC-117sdoc10.pdf"
+      },
+      {
+        "source_id": "senate-2021-10-01-pdf-full",
+        "page": 516,
+        "native_text_line": 23,
+        "literal": "DBLU20220127     02/10/2022   COLLIBEE,CHRISTOPHER M        01/21/2022   01/31/2022   STAFF TRANSPORTATION                                                          $431.15",
+        "context_first_line": 21,
+        "context": [
+          "DBLU20220126     02/10/2022   CROSSWAITH,REBECCA N          01/31/2022   01/31/2022   STAFF TRANSPORTATION                                                              $31.01",
+          "                                                                                      NEWINGTON TO WATERBURY AND RETURN",
+          "DBLU20220127     02/10/2022   COLLIBEE,CHRISTOPHER M        01/21/2022   01/31/2022   STAFF TRANSPORTATION                                                          $431.15",
+          "                                                                                      HARTFORD TO THE FOLLOWING AND RETURN: 1/21 WINDSOR LOCKS, NEW",
+          "                                                                                      HAVEN; 1/24 NEW HAVEN, NEW BRITAIN; 1/25 MILFORD, WEST HARTFORD; 1",
+          "                                                                                      /27 DEEP RIVER, CHESTER, KILLINGWORTH, MADISON; 1/28 THOMPSON; 1",
+          "",
+          "",
+          "",
+          "                                                                                                                                                                                 B-500",
+          "                                                                                      /31 WATERBURY"
+        ],
+        "source_sha256": "sha256:30a3979394756d9b3589e7dc0cea711754aaee2b77a5687a11d4b35910fc179f",
+        "source_url": "https://www.govinfo.gov/content/pkg/GPO-CDOC-117sdoc10/pdf/GPO-CDOC-117sdoc10.pdf"
+      },
+      {
+        "source_id": "senate-2021-10-01-pdf-full",
+        "page": 516,
+        "native_text_line": 52,
+        "literal": "DBLU20220165     03/10/2022   COLLIBEE,CHRISTOPHER M        02/04/2022   02/28/2022   STAFF TRANSPORTATION                                                          $381.42",
+        "context_first_line": 50,
+        "context": [
+          "                                                                                      2/23 BRANDFORD TO NORWICH AND RETURN; 2/24 HARTFORD TO PUTNAM",
+          "                                                                                      AND RETURN; 2/28 BRANFORD TO NEW HAVEN TO HARTFORD",
+          "DBLU20220165     03/10/2022   COLLIBEE,CHRISTOPHER M        02/04/2022   02/28/2022   STAFF TRANSPORTATION                                                          $381.42",
+          "                                                                                      HARTFORD TO THE FOLLOWING AND RETURN: 2/4 MANCHESTER; 2/11",
+          "                                                                                      GUILFORD, ESSEX; 2/18 WEST HAVEN, WILLIMANTIC; 2/22 STAFFORD,",
+          "                                                                                      SOMERS; 2/23 NORWICH; 2/24 ROCKY HILL; 2/28 NEW HAVEN",
+          "DBLU20220166     03/15/2022   CITIBANK - TRAVEL CBA CARD    02/28/2022   03/02/2022   STAFF TRANSPORTATION                                                          $448.42",
+          "                                                                                      TICKET PREPARATION FEE                                                         $60.00",
+          "                                                                                      AIRFARE FOR D CRAIG, B DALTON WASHINGTON DC TO ORLANDO FL AND",
+          "                                                                                      RETURN",
+          "DBLU20220179     03/15/2022   BRANDON A RIZZO               03/03/2022   03/03/2022   STAFF TRANSPORTATION                                                              $58.50"
+        ],
+        "source_sha256": "sha256:30a3979394756d9b3589e7dc0cea711754aaee2b77a5687a11d4b35910fc179f",
+        "source_url": "https://www.govinfo.gov/content/pkg/GPO-CDOC-117sdoc10/pdf/GPO-CDOC-117sdoc10.pdf"
+      }
+    ],
+    "external_evidence": []
+  },
+  {
+    "id": "peper-dec2021-trip-start-page-539-line-35",
+    "rule": "independently-corroborated-service-date-v1",
+    "source_sha256": "sha256:30a3979394756d9b3589e7dc0cea711754aaee2b77a5687a11d4b35910fc179f",
+    "source_byte_size": 9469373,
+    "source_page": 539,
+    "printed_page": "B-523",
+    "raw_fields": {
+      "document": "DBLN20220331",
+      "date_posted": "01/19/2022",
+      "payee": "PEPER,AMANDA J",
+      "service_start": "12/26/2022",
+      "service_end": "01/05/2022",
+      "description": "STAFF PER DIEM",
+      "amount": "$16.27"
+    },
+    "group_origin": {
+      "source_page": 539,
+      "line": 35
+    },
+    "changes": [
+      {
+        "field": "service_start",
+        "raw_before": "12/26/2022",
+        "normalized_before": "2022-12-26",
+        "normalized_after": "2021-12-26"
+      }
+    ],
+    "reason": "Approve the start year for this voucher and its42.65 priced continuation. The same source page independently names A Peper on a Springfield→Washington flight datedJan5,2022, matching the target route’s return and its printed endpoint. The target was paidJan19,2022 and follows her separately documentedNov2021 trip. These jointly resolve the year-crossing trip toDec26,2021–Jan5,2022. The source does not print a common ticket reference, so the association remains explicitly evidence-qualified; neighboring Blunt future dates are not approved by analogy.",
+    "confidence": "high",
+    "evidence_url": "https://www.govinfo.gov/content/pkg/GPO-CDOC-117sdoc10/pdf/GPO-CDOC-117sdoc10.pdf",
+    "review_sha256": "sha256:2974c25921216dc9447c807b09c2acba409269402bd8598540ba9e94077a7e3a",
+    "proposal_sha256": "sha256:0ac0b6b5ca9a452344d765802814162886683db7090fc0c937752d42efb8545d",
+    "challenge_review_sha256": "sha256:d1b4df1df1b60e8cea1153faf78eaa17f5144efb183c62af467e7b60de477adc",
+    "corroborating_witnesses": [
+      {
+        "source_id": "senate-2021-10-01-pdf-full",
+        "page": 533,
+        "native_text_line": 32,
+        "literal": "                                                                                     AIRFARE FOR A PEPER WASHINGTON DC TO SPRINGFIELD AND RETURN",
+        "context_first_line": 30,
+        "context": [
+          "                                                                                                                                                                             B-517",
+          "DBLN20220144     12/08/2021   CITIBANK - TRAVEL CBA CARD   11/23/2021   11/28/2021   STAFF TRANSPORTATION                                                       $364.41",
+          "                                                                                     AIRFARE FOR A PEPER WASHINGTON DC TO SPRINGFIELD AND RETURN",
+          "DBLN20220145     11/29/2021   MEYER,JENNIFER L             11/03/2021   11/03/2021   STAFF TRANSPORTATION                                                           $34.72",
+          "                                                                                     O FALLON TO WARRENTON AND RETURN",
+          "DBLN20220146     11/29/2021   MEYER,JENNIFER L             11/08/2021   11/08/2021   STAFF TRANSPORTATION                                                           $38.08",
+          "                                                                                     O FALLON TO WARRENTON AND RETURN",
+          "DBLN20220147     12/01/2021   MEYER,JENNIFER L             11/05/2021   11/05/2021   STAFF TRANSPORTATION                                                           $21.28",
+          "                                                                                     O FALLON TO SAINT CHARLES AND RETURN",
+          "DBLN20220148     11/29/2021   MEYER,JENNIFER L             11/09/2021   11/09/2021   STAFF TRANSPORTATION                                                           $31.36",
+          "                                                                                     O FALLON TO TROY AND RETURN"
+        ],
+        "source_sha256": "sha256:30a3979394756d9b3589e7dc0cea711754aaee2b77a5687a11d4b35910fc179f",
+        "source_url": "https://www.govinfo.gov/content/pkg/GPO-CDOC-117sdoc10/pdf/GPO-CDOC-117sdoc10.pdf"
+      },
+      {
+        "source_id": "senate-2021-10-01-pdf-full",
+        "page": 539,
+        "native_text_line": 21,
+        "literal": "                                                                                     AIRFARE FOR A PEPER SPRINGFIELD TO WASHINGTON DC",
+        "context_first_line": 19,
+        "context": [
+          "                                                                                     AIRFARE FOR SEN BLUNT SAINT LOUIS TO WASHINGTON DC",
+          "DBLN20220321     03/02/2022   CITIBANK - TRAVEL CBA CARD   01/05/2022   01/05/2022   STAFF TRANSPORTATION                                                        $144.20",
+          "                                                                                     AIRFARE FOR A PEPER SPRINGFIELD TO WASHINGTON DC",
+          "DBLN20220322     01/10/2022   PEPER,AMANDA J               11/24/2021   11/28/2021   STAFF TRANSPORTATION                                                            $28.96",
+          "                                                                                     STAFF PER DIEM                                                                   $6.73",
+          "                                                                                     WASHINGTON DC TO SPRINGFIELD AND RETURN",
+          "DBLN20220324     01/20/2022   BLUNT,ROY                    12/28/2022   12/30/2022   SENATORS PER DIEM                                                           $360.43",
+          "                                                                                     SENATORS TRANSPORTATION                                                      $56.17",
+          "",
+          "",
+          ""
+        ],
+        "source_sha256": "sha256:30a3979394756d9b3589e7dc0cea711754aaee2b77a5687a11d4b35910fc179f",
+        "source_url": "https://www.govinfo.gov/content/pkg/GPO-CDOC-117sdoc10/pdf/GPO-CDOC-117sdoc10.pdf"
+      },
+      {
+        "source_id": "senate-2021-10-01-pdf-full",
+        "page": 539,
+        "native_text_line": 22,
+        "literal": "DBLN20220322     01/10/2022   PEPER,AMANDA J               11/24/2021   11/28/2021   STAFF TRANSPORTATION                                                            $28.96",
+        "context_first_line": 20,
+        "context": [
+          "DBLN20220321     03/02/2022   CITIBANK - TRAVEL CBA CARD   01/05/2022   01/05/2022   STAFF TRANSPORTATION                                                        $144.20",
+          "                                                                                     AIRFARE FOR A PEPER SPRINGFIELD TO WASHINGTON DC",
+          "DBLN20220322     01/10/2022   PEPER,AMANDA J               11/24/2021   11/28/2021   STAFF TRANSPORTATION                                                            $28.96",
+          "                                                                                     STAFF PER DIEM                                                                   $6.73",
+          "                                                                                     WASHINGTON DC TO SPRINGFIELD AND RETURN",
+          "DBLN20220324     01/20/2022   BLUNT,ROY                    12/28/2022   12/30/2022   SENATORS PER DIEM                                                           $360.43",
+          "                                                                                     SENATORS TRANSPORTATION                                                      $56.17",
+          "",
+          "",
+          "",
+          ""
+        ],
+        "source_sha256": "sha256:30a3979394756d9b3589e7dc0cea711754aaee2b77a5687a11d4b35910fc179f",
+        "source_url": "https://www.govinfo.gov/content/pkg/GPO-CDOC-117sdoc10/pdf/GPO-CDOC-117sdoc10.pdf"
+      },
+      {
+        "source_id": "senate-2021-10-01-pdf-full",
+        "page": 539,
+        "native_text_line": 45,
+        "literal": "DBLN20220331     01/19/2022   PEPER,AMANDA J               12/26/2022   01/05/2022   STAFF PER DIEM                                                                  $16.27",
+        "context_first_line": 43,
+        "context": [
+          "                                                                                     CAPE GIRARDEAU TO MILL SPRING TO POPLAR BLUFF",
+          "DBLN20220330     01/14/2022   CITIBANK - TRAVEL CBA CARD   01/04/2022   01/04/2022   TICKET PREPARATION FEE                                                          $40.00",
+          "DBLN20220331     01/19/2022   PEPER,AMANDA J               12/26/2022   01/05/2022   STAFF PER DIEM                                                                  $16.27",
+          "                                                                                     STAFF TRANSPORTATION                                                            $42.65",
+          "                                                                                     WASHINGTON DC TO SPRINGFIELD AND RETURN",
+          "DBLN20220338     01/24/2022   RUDDY,PAYTON P               01/12/2022   01/12/2022   STAFF TRANSPORTATION                                                            $55.22",
+          "                                                                                     COLUMBIA TO TIPTON AND RETURN",
+          "DBLN20220340     01/24/2022   CITIBANK - TRAVEL CBA CARD   01/12/2022   01/12/2022   TICKET PREPARATION FEE                                                       $40.00",
+          "DBLN20220341     01/24/2022   CITIBANK - TRAVEL CBA CARD   01/12/2022   01/12/2022   TICKET PREPARATION FEE                                                       $40.00",
+          "DBLN20220342     01/24/2022   CITIBANK - TRAVEL CBA CARD   01/11/2022   01/11/2022   TICKET PREPARATION FEE                                                       $40.00",
+          "DBLN20220343     01/24/2022   CITIBANK - TRAVEL CBA CARD   01/14/2022   01/14/2022   STAFF TRANSPORTATION                                                        $175.21"
+        ],
+        "source_sha256": "sha256:30a3979394756d9b3589e7dc0cea711754aaee2b77a5687a11d4b35910fc179f",
+        "source_url": "https://www.govinfo.gov/content/pkg/GPO-CDOC-117sdoc10/pdf/GPO-CDOC-117sdoc10.pdf"
+      }
+    ],
+    "external_evidence": []
+  },
+  {
+    "id": "peper-dec2021-trip-start-page-539-line-36",
+    "rule": "independently-corroborated-service-date-v1",
+    "source_sha256": "sha256:30a3979394756d9b3589e7dc0cea711754aaee2b77a5687a11d4b35910fc179f",
+    "source_byte_size": 9469373,
+    "source_page": 539,
+    "printed_page": "B-523",
+    "raw_fields": {
+      "document": "",
+      "date_posted": "",
+      "payee": "",
+      "service_start": "",
+      "service_end": "",
+      "description": "STAFF TRANSPORTATION",
+      "amount": "$42.65"
+    },
+    "group_origin": {
+      "source_page": 539,
+      "line": 35
+    },
+    "changes": [
+      {
+        "field": "service_start",
+        "raw_before": "",
+        "normalized_before": "2022-12-26",
+        "normalized_after": "2021-12-26"
+      }
+    ],
+    "reason": "Approve the start year for this voucher and its42.65 priced continuation. The same source page independently names A Peper on a Springfield→Washington flight datedJan5,2022, matching the target route’s return and its printed endpoint. The target was paidJan19,2022 and follows her separately documentedNov2021 trip. These jointly resolve the year-crossing trip toDec26,2021–Jan5,2022. The source does not print a common ticket reference, so the association remains explicitly evidence-qualified; neighboring Blunt future dates are not approved by analogy.",
+    "confidence": "high",
+    "evidence_url": "https://www.govinfo.gov/content/pkg/GPO-CDOC-117sdoc10/pdf/GPO-CDOC-117sdoc10.pdf",
+    "review_sha256": "sha256:2974c25921216dc9447c807b09c2acba409269402bd8598540ba9e94077a7e3a",
+    "proposal_sha256": "sha256:0ac0b6b5ca9a452344d765802814162886683db7090fc0c937752d42efb8545d",
+    "challenge_review_sha256": "sha256:d1b4df1df1b60e8cea1153faf78eaa17f5144efb183c62af467e7b60de477adc",
+    "corroborating_witnesses": [
+      {
+        "source_id": "senate-2021-10-01-pdf-full",
+        "page": 533,
+        "native_text_line": 32,
+        "literal": "                                                                                     AIRFARE FOR A PEPER WASHINGTON DC TO SPRINGFIELD AND RETURN",
+        "context_first_line": 30,
+        "context": [
+          "                                                                                                                                                                             B-517",
+          "DBLN20220144     12/08/2021   CITIBANK - TRAVEL CBA CARD   11/23/2021   11/28/2021   STAFF TRANSPORTATION                                                       $364.41",
+          "                                                                                     AIRFARE FOR A PEPER WASHINGTON DC TO SPRINGFIELD AND RETURN",
+          "DBLN20220145     11/29/2021   MEYER,JENNIFER L             11/03/2021   11/03/2021   STAFF TRANSPORTATION                                                           $34.72",
+          "                                                                                     O FALLON TO WARRENTON AND RETURN",
+          "DBLN20220146     11/29/2021   MEYER,JENNIFER L             11/08/2021   11/08/2021   STAFF TRANSPORTATION                                                           $38.08",
+          "                                                                                     O FALLON TO WARRENTON AND RETURN",
+          "DBLN20220147     12/01/2021   MEYER,JENNIFER L             11/05/2021   11/05/2021   STAFF TRANSPORTATION                                                           $21.28",
+          "                                                                                     O FALLON TO SAINT CHARLES AND RETURN",
+          "DBLN20220148     11/29/2021   MEYER,JENNIFER L             11/09/2021   11/09/2021   STAFF TRANSPORTATION                                                           $31.36",
+          "                                                                                     O FALLON TO TROY AND RETURN"
+        ],
+        "source_sha256": "sha256:30a3979394756d9b3589e7dc0cea711754aaee2b77a5687a11d4b35910fc179f",
+        "source_url": "https://www.govinfo.gov/content/pkg/GPO-CDOC-117sdoc10/pdf/GPO-CDOC-117sdoc10.pdf"
+      },
+      {
+        "source_id": "senate-2021-10-01-pdf-full",
+        "page": 539,
+        "native_text_line": 21,
+        "literal": "                                                                                     AIRFARE FOR A PEPER SPRINGFIELD TO WASHINGTON DC",
+        "context_first_line": 19,
+        "context": [
+          "                                                                                     AIRFARE FOR SEN BLUNT SAINT LOUIS TO WASHINGTON DC",
+          "DBLN20220321     03/02/2022   CITIBANK - TRAVEL CBA CARD   01/05/2022   01/05/2022   STAFF TRANSPORTATION                                                        $144.20",
+          "                                                                                     AIRFARE FOR A PEPER SPRINGFIELD TO WASHINGTON DC",
+          "DBLN20220322     01/10/2022   PEPER,AMANDA J               11/24/2021   11/28/2021   STAFF TRANSPORTATION                                                            $28.96",
+          "                                                                                     STAFF PER DIEM                                                                   $6.73",
+          "                                                                                     WASHINGTON DC TO SPRINGFIELD AND RETURN",
+          "DBLN20220324     01/20/2022   BLUNT,ROY                    12/28/2022   12/30/2022   SENATORS PER DIEM                                                           $360.43",
+          "                                                                                     SENATORS TRANSPORTATION                                                      $56.17",
+          "",
+          "",
+          ""
+        ],
+        "source_sha256": "sha256:30a3979394756d9b3589e7dc0cea711754aaee2b77a5687a11d4b35910fc179f",
+        "source_url": "https://www.govinfo.gov/content/pkg/GPO-CDOC-117sdoc10/pdf/GPO-CDOC-117sdoc10.pdf"
+      },
+      {
+        "source_id": "senate-2021-10-01-pdf-full",
+        "page": 539,
+        "native_text_line": 22,
+        "literal": "DBLN20220322     01/10/2022   PEPER,AMANDA J               11/24/2021   11/28/2021   STAFF TRANSPORTATION                                                            $28.96",
+        "context_first_line": 20,
+        "context": [
+          "DBLN20220321     03/02/2022   CITIBANK - TRAVEL CBA CARD   01/05/2022   01/05/2022   STAFF TRANSPORTATION                                                        $144.20",
+          "                                                                                     AIRFARE FOR A PEPER SPRINGFIELD TO WASHINGTON DC",
+          "DBLN20220322     01/10/2022   PEPER,AMANDA J               11/24/2021   11/28/2021   STAFF TRANSPORTATION                                                            $28.96",
+          "                                                                                     STAFF PER DIEM                                                                   $6.73",
+          "                                                                                     WASHINGTON DC TO SPRINGFIELD AND RETURN",
+          "DBLN20220324     01/20/2022   BLUNT,ROY                    12/28/2022   12/30/2022   SENATORS PER DIEM                                                           $360.43",
+          "                                                                                     SENATORS TRANSPORTATION                                                      $56.17",
+          "",
+          "",
+          "",
+          ""
+        ],
+        "source_sha256": "sha256:30a3979394756d9b3589e7dc0cea711754aaee2b77a5687a11d4b35910fc179f",
+        "source_url": "https://www.govinfo.gov/content/pkg/GPO-CDOC-117sdoc10/pdf/GPO-CDOC-117sdoc10.pdf"
+      },
+      {
+        "source_id": "senate-2021-10-01-pdf-full",
+        "page": 539,
+        "native_text_line": 45,
+        "literal": "DBLN20220331     01/19/2022   PEPER,AMANDA J               12/26/2022   01/05/2022   STAFF PER DIEM                                                                  $16.27",
+        "context_first_line": 43,
+        "context": [
+          "                                                                                     CAPE GIRARDEAU TO MILL SPRING TO POPLAR BLUFF",
+          "DBLN20220330     01/14/2022   CITIBANK - TRAVEL CBA CARD   01/04/2022   01/04/2022   TICKET PREPARATION FEE                                                          $40.00",
+          "DBLN20220331     01/19/2022   PEPER,AMANDA J               12/26/2022   01/05/2022   STAFF PER DIEM                                                                  $16.27",
+          "                                                                                     STAFF TRANSPORTATION                                                            $42.65",
+          "                                                                                     WASHINGTON DC TO SPRINGFIELD AND RETURN",
+          "DBLN20220338     01/24/2022   RUDDY,PAYTON P               01/12/2022   01/12/2022   STAFF TRANSPORTATION                                                            $55.22",
+          "                                                                                     COLUMBIA TO TIPTON AND RETURN",
+          "DBLN20220340     01/24/2022   CITIBANK - TRAVEL CBA CARD   01/12/2022   01/12/2022   TICKET PREPARATION FEE                                                       $40.00",
+          "DBLN20220341     01/24/2022   CITIBANK - TRAVEL CBA CARD   01/12/2022   01/12/2022   TICKET PREPARATION FEE                                                       $40.00",
+          "DBLN20220342     01/24/2022   CITIBANK - TRAVEL CBA CARD   01/11/2022   01/11/2022   TICKET PREPARATION FEE                                                       $40.00",
+          "DBLN20220343     01/24/2022   CITIBANK - TRAVEL CBA CARD   01/14/2022   01/14/2022   STAFF TRANSPORTATION                                                        $175.21"
+        ],
+        "source_sha256": "sha256:30a3979394756d9b3589e7dc0cea711754aaee2b77a5687a11d4b35910fc179f",
+        "source_url": "https://www.govinfo.gov/content/pkg/GPO-CDOC-117sdoc10/pdf/GPO-CDOC-117sdoc10.pdf"
+      }
+    ],
+    "external_evidence": []
+  },
+  {
+    "id": "mason-april12-additional-transport-page-1829-line-1",
+    "rule": "independently-corroborated-service-date-v1",
+    "source_sha256": "sha256:7dcde3fb4a0367f731a2c5c0f8abbf1da6df8c836a69e26950d3f0477b9eea9a",
+    "source_byte_size": 12738271,
+    "source_page": 1829,
+    "printed_page": "B-1813",
+    "raw_fields": {
+      "document": "DMRS20230382",
+      "date_posted": "05/01/2023",
+      "payee": "TYLER J MASON",
+      "service_start": "04/12/2023",
+      "service_end": "04/10/2023",
+      "description": "STAFF TRANSPORTATION",
+      "amount": "$150.65"
+    },
+    "group_origin": {
+      "source_page": 1829,
+      "line": 1
+    },
+    "changes": [
+      {
+        "field": "service_end",
+        "raw_before": "04/10/2023",
+        "normalized_before": "2023-04-10",
+        "normalized_after": "2023-04-12"
+      }
+    ],
+    "reason": "Approve Apr12,2023 for the end. The target expressly calls itself an additional trip expense and retainsApr12 as its start. Earlier voucherDMRS20230355 names the same employee and exact route onApr12–Apr12 but contains only31.00 per diem. The distinctApr11 trip already has its148.03 transportation charge. This supports the missingApr12 transportation component; swapping the reversed dates or extending toApr13 is unsupported.",
+    "confidence": "high",
+    "evidence_url": "https://www.govinfo.gov/content/pkg/GPO-CDOC-118sdoc8/pdf/GPO-CDOC-118sdoc8.pdf",
+    "review_sha256": "sha256:2974c25921216dc9447c807b09c2acba409269402bd8598540ba9e94077a7e3a",
+    "proposal_sha256": "sha256:0ac0b6b5ca9a452344d765802814162886683db7090fc0c937752d42efb8545d",
+    "challenge_review_sha256": "sha256:d1b4df1df1b60e8cea1153faf78eaa17f5144efb183c62af467e7b60de477adc",
+    "corroborating_witnesses": [
+      {
+        "source_id": "senate-2023-04-01-pdf-full",
+        "page": 1827,
+        "native_text_line": 33,
+        "literal": "DMRS20230354     04/18/2023   TYLER J MASON                 04/11/2023   04/11/2023   STAFF PER DIEM                                                           $18.00",
+        "context_first_line": 31,
+        "context": [
+          "                                                                                                                                                                           B-1811",
+          "                                                                                      WASHINGTON DC",
+          "DMRS20230354     04/18/2023   TYLER J MASON                 04/11/2023   04/11/2023   STAFF PER DIEM                                                           $18.00",
+          "                                                                                      STAFF TRANSPORTATION                                                    $148.03",
+          "                                                                                      JUNCTION CITY TO WICHITA AND RETURN",
+          "DMRS20230355     04/18/2023   TYLER J MASON                 04/12/2023   04/12/2023   STAFF PER DIEM                                                              $31.00",
+          "                                                                                      JUNCTION CITY TO WICHITA AND RETURN",
+          "DMRS20230356     04/25/2023   REBECCA L SWENDER             04/11/2023   04/11/2023   STAFF PER DIEM                                                            $6.89",
+          "                                                                                      STAFF TRANSPORTATION                                                    $161.13",
+          "                                                                                      GARDEN CITY TO GREAT BEND AND RETURN",
+          "DMRS20230357     04/26/2023   JOHN MUGLER                   04/12/2023   04/12/2023   STAFF PER DIEM                                                           $47.00"
+        ],
+        "source_sha256": "sha256:7dcde3fb4a0367f731a2c5c0f8abbf1da6df8c836a69e26950d3f0477b9eea9a",
+        "source_url": "https://www.govinfo.gov/content/pkg/GPO-CDOC-118sdoc8/pdf/GPO-CDOC-118sdoc8.pdf"
+      },
+      {
+        "source_id": "senate-2023-04-01-pdf-full",
+        "page": 1827,
+        "native_text_line": 36,
+        "literal": "DMRS20230355     04/18/2023   TYLER J MASON                 04/12/2023   04/12/2023   STAFF PER DIEM                                                              $31.00",
+        "context_first_line": 34,
+        "context": [
+          "                                                                                      STAFF TRANSPORTATION                                                    $148.03",
+          "                                                                                      JUNCTION CITY TO WICHITA AND RETURN",
+          "DMRS20230355     04/18/2023   TYLER J MASON                 04/12/2023   04/12/2023   STAFF PER DIEM                                                              $31.00",
+          "                                                                                      JUNCTION CITY TO WICHITA AND RETURN",
+          "DMRS20230356     04/25/2023   REBECCA L SWENDER             04/11/2023   04/11/2023   STAFF PER DIEM                                                            $6.89",
+          "                                                                                      STAFF TRANSPORTATION                                                    $161.13",
+          "                                                                                      GARDEN CITY TO GREAT BEND AND RETURN",
+          "DMRS20230357     04/26/2023   JOHN MUGLER                   04/12/2023   04/12/2023   STAFF PER DIEM                                                           $47.00",
+          "                                                                                      STAFF TRANSPORTATION                                                    $104.42",
+          "                                                                                      TOPEKA TO LEAVENWORTH, LECOMPTON AND RETURN",
+          "DMRS20230358     04/25/2023   JOHN MUGLER                   04/13/2023   04/14/2023   STAFF INCIDENTALS                                                        $21.00"
+        ],
+        "source_sha256": "sha256:7dcde3fb4a0367f731a2c5c0f8abbf1da6df8c836a69e26950d3f0477b9eea9a",
+        "source_url": "https://www.govinfo.gov/content/pkg/GPO-CDOC-118sdoc8/pdf/GPO-CDOC-118sdoc8.pdf"
+      },
+      {
+        "source_id": "senate-2023-04-01-pdf-full",
+        "page": 1829,
+        "native_text_line": 6,
+        "literal": "DMRS20230382     05/01/2023   TYLER J MASON                04/12/2023   04/10/2023   STAFF TRANSPORTATION                                                       $150.65",
+        "context_first_line": 4,
+        "context": [
+          "                                                            START          END",
+          "",
+          "DMRS20230382     05/01/2023   TYLER J MASON                04/12/2023   04/10/2023   STAFF TRANSPORTATION                                                       $150.65",
+          "                                                                                     ADDITIONAL EXPENSE FOR TRIP JUNCTION CITY TO WICHITA AND RETURN",
+          "DMRS20230383     05/02/2023   TUCKER A STEWART             04/03/2023   04/16/2023   STAFF INCIDENTALS                                                           $21.59",
+          "                                                                                     STAFF PER DIEM                                                           $1,373.46",
+          "                                                                                     STAFF TRANSPORTATION                                                     $2,279.93",
+          "                                                                                     WASHINGTON DC TO INDIANAPOLIS IN, KANSAS CITY, WASHINGTON,",
+          "                                                                                     STAFFORD, WASHINGTON, MANHATTAN, OTTAWA, KANSAS CITY AND",
+          "                                                                                     RETURN",
+          "DMRS20230384     05/04/2023   JOHN MUGLER                  04/24/2023   04/24/2023   STAFF PER DIEM                                                              $45.00"
+        ],
+        "source_sha256": "sha256:7dcde3fb4a0367f731a2c5c0f8abbf1da6df8c836a69e26950d3f0477b9eea9a",
+        "source_url": "https://www.govinfo.gov/content/pkg/GPO-CDOC-118sdoc8/pdf/GPO-CDOC-118sdoc8.pdf"
+      }
+    ],
+    "external_evidence": []
+  },
+  {
+    "id": "hirono-new-year-return-start-year",
+    "rule": "independently-reviewed-service-year-sequence-v1",
+    "source_sha256": "sha256:30a3979394756d9b3589e7dc0cea711754aaee2b77a5687a11d4b35910fc179f",
+    "source_byte_size": 9469373,
+    "source_page": 1090,
+    "printed_page": "B-1074",
+    "line": 3,
+    "raw_fields": {
+      "document": "DHIR20220053",
+      "date_posted": "01/06/2022",
+      "payee": "CITIBANK - TRAVEL CBA CARD",
+      "service_start": "12/31/2022",
+      "service_end": "01/01/2022",
+      "description": "SENATORS TRANSPORTATION",
+      "amount": "$2,008.62"
+    },
+    "group_origin": {
+      "source_page": 1090,
+      "line": 3
+    },
+    "changes": [
+      {
+        "field": "service_start",
+        "raw_before": "12/31/2022",
+        "normalized_before": "2022-12-31",
+        "normalized_after": "2021-12-31"
+      }
+    ],
+    "reason": "The original names Hirono on the December 21, 2021 Washington-to-Honolulu outbound flight and the Honolulu-to-Washington return ending January 1, 2022; both post January 6. December 31 is printed on the return itself. The only December 31 between that outbound and return endpoint is in 2021. Her independently printed January 5 roll-call vote corroborates the episode, but does not establish the departure day by itself.",
+    "confidence": "high",
+    "evidence_url": "https://www.govinfo.gov/content/pkg/GPO-CDOC-117sdoc10/pdf/GPO-CDOC-117sdoc10.pdf",
+    "proposal_sha256": "sha256:ab8b076bf416be54d5bedb83eca374912353ca6f9b7677032ac523a9b001448f",
+    "review_sha256": "sha256:7b72ac5def4344e398f9e52eef39c73d4c126fcbe6834e05cad8607508f0b0f3",
+    "raw_peer_witnesses": [
+      {
+        "source_sha256": "sha256:30a3979394756d9b3589e7dc0cea711754aaee2b77a5687a11d4b35910fc179f",
+        "source_byte_size": 9469373,
+        "source_url": "https://www.govinfo.gov/content/pkg/GPO-CDOC-117sdoc10/pdf/GPO-CDOC-117sdoc10.pdf",
+        "source_page": 1089,
+        "raw_fields": {
+          "document": "DHIR20220042",
+          "date_posted": "01/06/2022",
+          "payee": "CITIBANK - TRAVEL CBA CARD",
+          "service_start": "12/11/2021",
+          "service_end": "12/21/2021",
+          "description": "SENATORS TRANSPORTATION",
+          "amount": "$167.00"
+        },
+        "group_notes": "CAR SERVICE FOR SEN HIRONO 12/11, 18, 21 IN WASHINGTON DC",
+        "qualified_role": "Same named preceding Washington car-service dates through December 21, 2021",
+        "direct_original_words": [
+          {
+            "index": 349,
+            "text": "DHIR20220042",
+            "native_bbox": [
+              340.2826232910156,
+              565.05859375,
+              344.9326171875,
+              597.1063842773438
+            ]
+          },
+          {
+            "index": 350,
+            "text": "01/06/2022",
+            "native_bbox": [
+              340.2826232910156,
+              504.73876953125,
+              344.9326171875,
+              528.0073852539062
+            ]
+          },
+          {
+            "index": 351,
+            "text": "CITIBANK",
+            "native_bbox": [
+              340.2826232910156,
+              465.50531005859375,
+              344.9326171875,
+              486.95111083984375
+            ]
+          },
+          {
+            "index": 352,
+            "text": "-",
+            "native_bbox": [
+              340.2826232910156,
+              462.6641845703125,
+              344.9326171875,
+              464.212646484375
+            ]
+          },
+          {
+            "index": 353,
+            "text": "TRAVEL",
+            "native_bbox": [
+              340.2826232910156,
+              443.282958984375,
+              344.9326171875,
+              461.3714904785156
+            ]
+          },
+          {
+            "index": 354,
+            "text": "CBA",
+            "native_bbox": [
+              340.2826232910156,
+              432.4298400878906,
+              344.9326171875,
+              441.9902648925781
+            ]
+          },
+          {
+            "index": 355,
+            "text": "CARD",
+            "native_bbox": [
+              340.2826232910156,
+              417.96368408203125,
+              344.9326171875,
+              431.13714599609375
+            ]
+          },
+          {
+            "index": 356,
+            "text": "12/11/2021",
+            "native_bbox": [
+              340.2826232910156,
+              350.4984130859375,
+              344.9326171875,
+              373.76690673828125
+            ]
+          },
+          {
+            "index": 357,
+            "text": "12/21/2021",
+            "native_bbox": [
+              340.2826232910156,
+              311.94677734375,
+              344.9326171875,
+              335.21527099609375
+            ]
+          },
+          {
+            "index": 358,
+            "text": "SENATORS",
+            "native_bbox": [
+              340.2826232910156,
+              278.27001953125,
+              344.9326171875,
+              303.8497314453125
+            ]
+          },
+          {
+            "index": 359,
+            "text": "TRANSPORTATION",
+            "native_bbox": [
+              340.2826232910156,
+              234.09030151367188,
+              344.9326171875,
+              276.9773254394531
+            ]
+          },
+          {
+            "index": 360,
+            "text": "$167.00",
+            "native_bbox": [
+              340.2826232910156,
+              66.52281188964844,
+              344.9326171875,
+              83.327880859375
+            ]
+          },
+          {
+            "index": 361,
+            "text": "CAR",
+            "native_bbox": [
+              346.60662841796875,
+              294.0333251953125,
+              351.2566223144531,
+              303.8494873046875
+            ]
+          },
+          {
+            "index": 362,
+            "text": "SERVICE",
+            "native_bbox": [
+              346.60662841796875,
+              272.32708740234375,
+              351.2566223144531,
+              292.7406311035156
+            ]
+          },
+          {
+            "index": 363,
+            "text": "FOR",
+            "native_bbox": [
+              346.60662841796875,
+              261.2182312011719,
+              351.2566223144531,
+              271.0343933105469
+            ]
+          },
+          {
+            "index": 364,
+            "text": "SEN",
+            "native_bbox": [
+              346.60662841796875,
+              250.3651123046875,
+              351.2566223144531,
+              259.925537109375
+            ]
+          },
+          {
+            "index": 365,
+            "text": "HIRONO",
+            "native_bbox": [
+              346.60662841796875,
+              230.472412109375,
+              351.2566223144531,
+              249.07241821289062
+            ]
+          },
+          {
+            "index": 366,
+            "text": "12/11,",
+            "native_bbox": [
+              346.60662841796875,
+              216.25277709960938,
+              351.2566223144531,
+              229.17971801757812
+            ]
+          },
+          {
+            "index": 367,
+            "text": "18,",
+            "native_bbox": [
+              346.60662841796875,
+              208.49661254882812,
+              351.2566223144531,
+              214.9600830078125
+            ]
+          },
+          {
+            "index": 368,
+            "text": "21",
+            "native_bbox": [
+              346.60662841796875,
+              202.03306579589844,
+              351.2566223144531,
+              207.203857421875
+            ]
+          },
+          {
+            "index": 369,
+            "text": "IN",
+            "native_bbox": [
+              346.60662841796875,
+              196.09033203125,
+              351.2566223144531,
+              200.7403564453125
+            ]
+          },
+          {
+            "index": 370,
+            "text": "WASHINGTON",
+            "native_bbox": [
+              346.60662841796875,
+              162.7637939453125,
+              351.2566223144531,
+              194.797607421875
+            ]
+          },
+          {
+            "index": 371,
+            "text": "DC",
+            "native_bbox": [
+              346.60662841796875,
+              154.7564697265625,
+              351.2566223144531,
+              161.4710693359375
+            ]
+          }
+        ]
+      },
+      {
+        "source_sha256": "sha256:30a3979394756d9b3589e7dc0cea711754aaee2b77a5687a11d4b35910fc179f",
+        "source_byte_size": 9469373,
+        "source_url": "https://www.govinfo.gov/content/pkg/GPO-CDOC-117sdoc10/pdf/GPO-CDOC-117sdoc10.pdf",
+        "source_page": 1090,
+        "raw_fields": {
+          "document": "DHIR20220045",
+          "date_posted": "01/06/2022",
+          "payee": "CITIBANK - TRAVEL CBA CARD",
+          "service_start": "12/21/2021",
+          "service_end": "12/21/2021",
+          "description": "SENATORS TRANSPORTATION",
+          "amount": "$2,017.00"
+        },
+        "group_notes": "AIRFARE FOR SEN HIRONO WASHINGTON DC TO HONOLULU",
+        "qualified_role": "Same named December 2021 outbound episode",
+        "direct_original_words": [
+          {
+            "index": 13,
+            "text": "DHIR20220045",
+            "native_bbox": [
+              69.6974868774414,
+              565.1001586914062,
+              74.34748840332031,
+              597.14794921875
+            ]
+          },
+          {
+            "index": 14,
+            "text": "01/06/2022",
+            "native_bbox": [
+              69.6974868774414,
+              504.7803955078125,
+              74.34748840332031,
+              528.0489501953125
+            ]
+          },
+          {
+            "index": 15,
+            "text": "CITIBANK",
+            "native_bbox": [
+              69.6974868774414,
+              465.54693603515625,
+              74.34748840332031,
+              486.99273681640625
+            ]
+          },
+          {
+            "index": 16,
+            "text": "-",
+            "native_bbox": [
+              69.6974868774414,
+              462.7057800292969,
+              74.34748840332031,
+              464.2542419433594
+            ]
+          },
+          {
+            "index": 17,
+            "text": "TRAVEL",
+            "native_bbox": [
+              69.6974868774414,
+              443.3245544433594,
+              74.34748840332031,
+              461.4130859375
+            ]
+          },
+          {
+            "index": 18,
+            "text": "CBA",
+            "native_bbox": [
+              69.6974868774414,
+              432.471435546875,
+              74.34748840332031,
+              442.0318603515625
+            ]
+          },
+          {
+            "index": 19,
+            "text": "CARD",
+            "native_bbox": [
+              69.6974868774414,
+              418.0052795410156,
+              74.34748840332031,
+              431.1787414550781
+            ]
+          },
+          {
+            "index": 20,
+            "text": "12/21/2021",
+            "native_bbox": [
+              69.6974868774414,
+              350.53997802734375,
+              74.34748840332031,
+              373.8084716796875
+            ]
+          },
+          {
+            "index": 21,
+            "text": "12/21/2021",
+            "native_bbox": [
+              69.6974868774414,
+              311.98834228515625,
+              74.34748840332031,
+              335.2568359375
+            ]
+          },
+          {
+            "index": 22,
+            "text": "SENATORS",
+            "native_bbox": [
+              69.46964263916016,
+              278.31134033203125,
+              74.11964416503906,
+              303.89105224609375
+            ]
+          },
+          {
+            "index": 23,
+            "text": "TRANSPORTATION",
+            "native_bbox": [
+              69.46964263916016,
+              234.13162231445312,
+              74.11964416503906,
+              277.0186462402344
+            ]
+          },
+          {
+            "index": 24,
+            "text": "$2,017.00",
+            "native_bbox": [
+              69.6974868774414,
+              66.56901550292969,
+              74.34748840332031,
+              87.252197265625
+            ]
+          },
+          {
+            "index": 25,
+            "text": "AIRFARE",
+            "native_bbox": [
+              75.79363250732422,
+              283.7379150390625,
+              80.44363403320312,
+              303.89105224609375
+            ]
+          },
+          {
+            "index": 26,
+            "text": "FOR",
+            "native_bbox": [
+              75.79363250732422,
+              272.6290588378906,
+              80.44363403320312,
+              282.4452209472656
+            ]
+          },
+          {
+            "index": 27,
+            "text": "SEN",
+            "native_bbox": [
+              75.79363250732422,
+              261.77593994140625,
+              80.44363403320312,
+              271.33636474609375
+            ]
+          },
+          {
+            "index": 28,
+            "text": "HIRONO",
+            "native_bbox": [
+              75.79363250732422,
+              241.88323974609375,
+              80.44363403320312,
+              260.4832458496094
+            ]
+          },
+          {
+            "index": 29,
+            "text": "WASHINGTON",
+            "native_bbox": [
+              75.79363250732422,
+              208.55670166015625,
+              80.44363403320312,
+              240.59054565429688
+            ]
+          },
+          {
+            "index": 30,
+            "text": "DC",
+            "native_bbox": [
+              75.79363250732422,
+              200.54937744140625,
+              80.44363403320312,
+              207.26397705078125
+            ]
+          },
+          {
+            "index": 31,
+            "text": "TO",
+            "native_bbox": [
+              75.79363250732422,
+              192.79782104492188,
+              80.44363403320312,
+              199.25665283203125
+            ]
+          },
+          {
+            "index": 32,
+            "text": "HONOLULU",
+            "native_bbox": [
+              75.79363250732422,
+              165.6697998046875,
+              80.44363403320312,
+              191.505126953125
+            ]
+          }
+        ]
+      }
+    ],
+    "inference_limit": "Approve only the start year. Do not change the printed December 31 day, January 1 endpoint, amount, route, raw dates or occurrence. The separate November itinerary is excluded from corroboration.",
+    "external_evidence": {
+      "url": "https://www.govinfo.gov/content/pkg/CREC-2022-01-05/pdf/CREC-2022-01-05-senate.pdf",
+      "source_sha256": "sha256:7a86a66406d41e6df1fb108761718c9c3b76f563a824349a22b56dd8f79d668a",
+      "source_byte_size": 630623,
+      "physical_page": 6,
+      "printed_page": "S32",
+      "fact": "Hirono is listed among the YEAS for roll call 1 on January 5, 2022; the original page image was viewed."
+    }
+  },
+  {
+    "id": "perspecta-may2020-short-year",
+    "rule": "independently-reviewed-service-year-sequence-v1",
+    "source_sha256": "sha256:e1d12237da6e2ea334e55eb38ece9f57fd826d803f81648492fa5b7e302481e0",
+    "source_byte_size": 9519243,
+    "source_page": 358,
+    "printed_page": "B-342",
+    "line": 25,
+    "raw_fields": {
+      "document": "VSAA22005180",
+      "date_posted": "06/25/2020",
+      "payee": "PERSPECTA ENTERPRISE SOLUTIONS LLC",
+      "service_start": "05/02/220",
+      "service_end": "09/30/2025",
+      "description": "TECHNICAL SUPPORT",
+      "amount": "23,080.60"
+    },
+    "group_origin": {
+      "source_page": 358,
+      "line": 25
+    },
+    "changes": [
+      {
+        "field": "service_start",
+        "raw_before": "05/02/220",
+        "normalized_before": null,
+        "normalized_after": "2020-05-02"
+      }
+    ],
+    "reason": "The original visibly prints a three-digit 220. Another Perspecta technical-support component explicitly starts May 2, 2020; the two accounts independently share April 1 and May 30, 2020 starts, with the target account continuing July 4 and August 1. Inserting the missing zero to give 2020 preserves the printed May 2 and is supported by those separate dates, not simply the report year.",
+    "confidence": "high",
+    "evidence_url": "https://www.govinfo.gov/content/pkg/GPO-CDOC-116sdoc19/pdf/GPO-CDOC-116sdoc19.pdf",
+    "proposal_sha256": "sha256:327a25c7dcf6896a52ba08ffe3708fc1fced4eacff5ef9a3ece252eb78a5632d",
+    "review_sha256": "sha256:7b72ac5def4344e398f9e52eef39c73d4c126fcbe6834e05cad8607508f0b0f3",
+    "raw_peer_witnesses": [
+      {
+        "source_sha256": "sha256:e1d12237da6e2ea334e55eb38ece9f57fd826d803f81648492fa5b7e302481e0",
+        "source_byte_size": 9519243,
+        "source_url": "https://www.govinfo.gov/content/pkg/GPO-CDOC-116sdoc19/pdf/GPO-CDOC-116sdoc19.pdf",
+        "source_page": 358,
+        "raw_fields": {
+          "document": "VSAA22004777",
+          "date_posted": "06/12/2020",
+          "payee": "PERSPECTA ENTERPRISE SOLUTIONS LLC",
+          "service_start": "04/01/2020",
+          "service_end": "09/30/2025",
+          "description": "TECHNICAL SUPPORT",
+          "amount": "9,045.10"
+        },
+        "group_notes": null,
+        "qualified_role": "Same-vendor technical-support sequence in April through August 2020; the two accounts independently share April 1 and May 30 starts.",
+        "direct_original_words": [
+          {
+            "index": 186,
+            "text": "VSAA22004777",
+            "native_bbox": [
+              151.78807067871094,
+              558.0585327148438,
+              156.14207458496094,
+              589.0416259765625
+            ]
+          },
+          {
+            "index": 187,
+            "text": "06/12/2020",
+            "native_bbox": [
+              151.78807067871094,
+              512.5492553710938,
+              156.14207458496094,
+              534.336669921875
+            ]
+          },
+          {
+            "index": 188,
+            "text": "PERSPECTA",
+            "native_bbox": [
+              151.78807067871094,
+              468.2498779296875,
+              156.14207458496094,
+              494.62200927734375
+            ]
+          },
+          {
+            "index": 189,
+            "text": "ENTERPRISE",
+            "native_bbox": [
+              151.78807067871094,
+              439.2217712402344,
+              156.14207458496094,
+              467.0438232421875
+            ]
+          },
+          {
+            "index": 190,
+            "text": "SOLUTIONS",
+            "native_bbox": [
+              151.78807067871094,
+              412.84521484375,
+              156.14207458496094,
+              438.00701904296875
+            ]
+          },
+          {
+            "index": 191,
+            "text": "LLC",
+            "native_bbox": [
+              151.78807067871094,
+              403.6495361328125,
+              156.14207458496094,
+              411.6347961425781
+            ]
+          },
+          {
+            "index": 185,
+            "text": "04/01/2020",
+            "native_bbox": [
+              151.78807067871094,
+              349.3985900878906,
+              156.14207458496094,
+              371.1861267089844
+            ]
+          },
+          {
+            "index": 184,
+            "text": "09/30/2025",
+            "native_bbox": [
+              151.78807067871094,
+              311.14556884765625,
+              156.14207458496094,
+              332.93310546875
+            ]
+          },
+          {
+            "index": 182,
+            "text": "TECHNICAL",
+            "native_bbox": [
+              151.7880096435547,
+              277.7498779296875,
+              156.1420135498047,
+              302.42401123046875
+            ]
+          },
+          {
+            "index": 183,
+            "text": "SUPPORT",
+            "native_bbox": [
+              151.7880096435547,
+              255.48789978027344,
+              156.1420135498047,
+              276.5351257324219
+            ]
+          },
+          {
+            "index": 181,
+            "text": "9,045.10",
+            "native_bbox": [
+              151.78807067871094,
+              69.21504211425781,
+              156.14207458496094,
+              86.16082763671875
+            ]
+          }
+        ]
+      },
+      {
+        "source_sha256": "sha256:e1d12237da6e2ea334e55eb38ece9f57fd826d803f81648492fa5b7e302481e0",
+        "source_byte_size": 9519243,
+        "source_url": "https://www.govinfo.gov/content/pkg/GPO-CDOC-116sdoc19/pdf/GPO-CDOC-116sdoc19.pdf",
+        "source_page": 358,
+        "raw_fields": {
+          "document": "VSAA22005902",
+          "date_posted": "07/23/2020",
+          "payee": "PERSPECTA ENTERPRISE SOLUTIONS LLC",
+          "service_start": "05/30/2020",
+          "service_end": "09/30/2025",
+          "description": "TECHNICAL SUPPORT",
+          "amount": "28,226.95"
+        },
+        "group_notes": null,
+        "qualified_role": "Same-vendor technical-support sequence in April through August 2020; the two accounts independently share April 1 and May 30 starts.",
+        "direct_original_words": [
+          {
+            "index": 548,
+            "text": "VSAA22005902",
+            "native_bbox": [
+              334.2828674316406,
+              558.0585327148438,
+              338.6368408203125,
+              589.0416259765625
+            ]
+          },
+          {
+            "index": 549,
+            "text": "07/23/2020",
+            "native_bbox": [
+              334.2828674316406,
+              512.5492553710938,
+              338.6368408203125,
+              534.336669921875
+            ]
+          },
+          {
+            "index": 550,
+            "text": "PERSPECTA",
+            "native_bbox": [
+              334.2828674316406,
+              468.2498779296875,
+              338.6368408203125,
+              494.62200927734375
+            ]
+          },
+          {
+            "index": 551,
+            "text": "ENTERPRISE",
+            "native_bbox": [
+              334.2828674316406,
+              439.2217712402344,
+              338.6368408203125,
+              467.0438232421875
+            ]
+          },
+          {
+            "index": 552,
+            "text": "SOLUTIONS",
+            "native_bbox": [
+              334.2828674316406,
+              412.84521484375,
+              338.6368408203125,
+              438.00701904296875
+            ]
+          },
+          {
+            "index": 553,
+            "text": "LLC",
+            "native_bbox": [
+              334.2828674316406,
+              403.6495361328125,
+              338.6368408203125,
+              411.6347961425781
+            ]
+          },
+          {
+            "index": 547,
+            "text": "05/30/2020",
+            "native_bbox": [
+              334.2828674316406,
+              349.3985900878906,
+              338.6368408203125,
+              371.1861267089844
+            ]
+          },
+          {
+            "index": 546,
+            "text": "09/30/2025",
+            "native_bbox": [
+              334.2828674316406,
+              311.14556884765625,
+              338.6368408203125,
+              332.93310546875
+            ]
+          },
+          {
+            "index": 544,
+            "text": "TECHNICAL",
+            "native_bbox": [
+              334.2828063964844,
+              277.7498779296875,
+              338.63677978515625,
+              302.42401123046875
+            ]
+          },
+          {
+            "index": 545,
+            "text": "SUPPORT",
+            "native_bbox": [
+              334.2828063964844,
+              255.48789978027344,
+              338.63677978515625,
+              276.5351257324219
+            ]
+          },
+          {
+            "index": 543,
+            "text": "28,226.95",
+            "native_bbox": [
+              334.2828674316406,
+              69.22004699707031,
+              338.6368408203125,
+              88.586669921875
+            ]
+          }
+        ]
+      },
+      {
+        "source_sha256": "sha256:e1d12237da6e2ea334e55eb38ece9f57fd826d803f81648492fa5b7e302481e0",
+        "source_byte_size": 9519243,
+        "source_url": "https://www.govinfo.gov/content/pkg/GPO-CDOC-116sdoc19/pdf/GPO-CDOC-116sdoc19.pdf",
+        "source_page": 359,
+        "raw_fields": {
+          "document": "VSAA22006466",
+          "date_posted": "09/30/2020",
+          "payee": "PERSPECTA ENTERPRISE SOLUTIONS LLC",
+          "service_start": "07/04/2020",
+          "service_end": "09/30/2025",
+          "description": "TECHNICAL SUPPORT",
+          "amount": "23,548.45"
+        },
+        "group_notes": null,
+        "qualified_role": "Same-vendor technical-support sequence in April through August 2020; the two accounts independently share April 1 and May 30 starts.",
+        "direct_original_words": [
+          {
+            "index": 193,
+            "text": "VSAA22006466",
+            "native_bbox": [
+              161.92665100097656,
+              558.0585327148438,
+              166.28065490722656,
+              589.0416259765625
+            ]
+          },
+          {
+            "index": 194,
+            "text": "09/30/2020",
+            "native_bbox": [
+              161.92665100097656,
+              512.5492553710938,
+              166.28065490722656,
+              534.336669921875
+            ]
+          },
+          {
+            "index": 195,
+            "text": "PERSPECTA",
+            "native_bbox": [
+              161.92665100097656,
+              468.2498779296875,
+              166.28065490722656,
+              494.62200927734375
+            ]
+          },
+          {
+            "index": 196,
+            "text": "ENTERPRISE",
+            "native_bbox": [
+              161.92665100097656,
+              439.2217712402344,
+              166.28065490722656,
+              467.0438232421875
+            ]
+          },
+          {
+            "index": 197,
+            "text": "SOLUTIONS",
+            "native_bbox": [
+              161.92665100097656,
+              412.84521484375,
+              166.28065490722656,
+              438.00701904296875
+            ]
+          },
+          {
+            "index": 198,
+            "text": "LLC",
+            "native_bbox": [
+              161.92665100097656,
+              403.6495361328125,
+              166.28065490722656,
+              411.6347961425781
+            ]
+          },
+          {
+            "index": 192,
+            "text": "07/04/2020",
+            "native_bbox": [
+              161.92665100097656,
+              349.3985900878906,
+              166.28065490722656,
+              371.1861267089844
+            ]
+          },
+          {
+            "index": 191,
+            "text": "09/30/2025",
+            "native_bbox": [
+              161.92665100097656,
+              311.14556884765625,
+              166.28065490722656,
+              332.93310546875
+            ]
+          },
+          {
+            "index": 189,
+            "text": "TECHNICAL",
+            "native_bbox": [
+              161.9265899658203,
+              277.7498779296875,
+              166.2805938720703,
+              302.42401123046875
+            ]
+          },
+          {
+            "index": 190,
+            "text": "SUPPORT",
+            "native_bbox": [
+              161.9265899658203,
+              255.48789978027344,
+              166.2805938720703,
+              276.5351257324219
+            ]
+          },
+          {
+            "index": 188,
+            "text": "23,548.45",
+            "native_bbox": [
+              161.92665100097656,
+              69.22004699707031,
+              166.28065490722656,
+              88.586669921875
+            ]
+          }
+        ]
+      },
+      {
+        "source_sha256": "sha256:e1d12237da6e2ea334e55eb38ece9f57fd826d803f81648492fa5b7e302481e0",
+        "source_byte_size": 9519243,
+        "source_url": "https://www.govinfo.gov/content/pkg/GPO-CDOC-116sdoc19/pdf/GPO-CDOC-116sdoc19.pdf",
+        "source_page": 359,
+        "raw_fields": {
+          "document": "VSAA22007407",
+          "date_posted": "09/23/2020",
+          "payee": "PERSPECTA ENTERPRISE SOLUTIONS LLC",
+          "service_start": "08/01/2020",
+          "service_end": "09/30/2025",
+          "description": "TECHNICAL SUPPORT",
+          "amount": "23,080.60"
+        },
+        "group_notes": null,
+        "qualified_role": "Same account, vendor, description and 23,080.60 amount, explicitly starting August 1, 2020; recurring-service context, not the same invoice.",
+        "direct_original_words": [
+          {
+            "index": 483,
+            "text": "VSAA22007407",
+            "native_bbox": [
+              303.8670654296875,
+              558.0585327148438,
+              308.2210388183594,
+              589.0416259765625
+            ]
+          },
+          {
+            "index": 484,
+            "text": "09/23/2020",
+            "native_bbox": [
+              303.8670654296875,
+              512.5492553710938,
+              308.2210388183594,
+              534.336669921875
+            ]
+          },
+          {
+            "index": 485,
+            "text": "PERSPECTA",
+            "native_bbox": [
+              303.8670654296875,
+              468.2498779296875,
+              308.2210388183594,
+              494.62200927734375
+            ]
+          },
+          {
+            "index": 486,
+            "text": "ENTERPRISE",
+            "native_bbox": [
+              303.8670654296875,
+              439.2217712402344,
+              308.2210388183594,
+              467.0438232421875
+            ]
+          },
+          {
+            "index": 487,
+            "text": "SOLUTIONS",
+            "native_bbox": [
+              303.8670654296875,
+              412.84521484375,
+              308.2210388183594,
+              438.00701904296875
+            ]
+          },
+          {
+            "index": 488,
+            "text": "LLC",
+            "native_bbox": [
+              303.8670654296875,
+              403.6495361328125,
+              308.2210388183594,
+              411.6347961425781
+            ]
+          },
+          {
+            "index": 482,
+            "text": "08/01/2020",
+            "native_bbox": [
+              303.8670654296875,
+              349.3985900878906,
+              308.2210388183594,
+              371.1861267089844
+            ]
+          },
+          {
+            "index": 481,
+            "text": "09/30/2025",
+            "native_bbox": [
+              303.8670654296875,
+              311.14556884765625,
+              308.2210388183594,
+              332.93310546875
+            ]
+          },
+          {
+            "index": 479,
+            "text": "TECHNICAL",
+            "native_bbox": [
+              303.86700439453125,
+              277.7498779296875,
+              308.2209777832031,
+              302.42401123046875
+            ]
+          },
+          {
+            "index": 480,
+            "text": "SUPPORT",
+            "native_bbox": [
+              303.86700439453125,
+              255.48789978027344,
+              308.2209777832031,
+              276.5351257324219
+            ]
+          },
+          {
+            "index": 478,
+            "text": "23,080.60",
+            "native_bbox": [
+              303.8670654296875,
+              69.22004699707031,
+              308.2210388183594,
+              88.586669921875
+            ]
+          }
+        ]
+      },
+      {
+        "source_sha256": "sha256:e1d12237da6e2ea334e55eb38ece9f57fd826d803f81648492fa5b7e302481e0",
+        "source_byte_size": 9519243,
+        "source_url": "https://www.govinfo.gov/content/pkg/GPO-CDOC-116sdoc19/pdf/GPO-CDOC-116sdoc19.pdf",
+        "source_page": 371,
+        "raw_fields": {
+          "document": "VSAA22004399",
+          "date_posted": "06/02/2020",
+          "payee": "PERSPECTA ENTERPRISE SOLUTIONS LLC",
+          "service_start": "04/01/2020",
+          "service_end": "09/30/2026",
+          "description": "TECHNICAL SUPPORT",
+          "amount": "134,361.15"
+        },
+        "group_notes": null,
+        "qualified_role": "Same-vendor technical-support sequence in April through August 2020; the two accounts independently share April 1 and May 30 starts.",
+        "direct_original_words": [
+          {
+            "index": 185,
+            "text": "VSAA22004399",
+            "native_bbox": [
+              146.71876525878906,
+              558.0585327148438,
+              151.07276916503906,
+              589.0416259765625
+            ]
+          },
+          {
+            "index": 186,
+            "text": "06/02/2020",
+            "native_bbox": [
+              146.71876525878906,
+              512.5492553710938,
+              151.07276916503906,
+              534.336669921875
+            ]
+          },
+          {
+            "index": 187,
+            "text": "PERSPECTA",
+            "native_bbox": [
+              146.71876525878906,
+              468.2498779296875,
+              151.07276916503906,
+              494.62200927734375
+            ]
+          },
+          {
+            "index": 188,
+            "text": "ENTERPRISE",
+            "native_bbox": [
+              146.71876525878906,
+              439.2217712402344,
+              151.07276916503906,
+              467.0438232421875
+            ]
+          },
+          {
+            "index": 189,
+            "text": "SOLUTIONS",
+            "native_bbox": [
+              146.71876525878906,
+              412.84521484375,
+              151.07276916503906,
+              438.00701904296875
+            ]
+          },
+          {
+            "index": 190,
+            "text": "LLC",
+            "native_bbox": [
+              146.71876525878906,
+              403.6495361328125,
+              151.07276916503906,
+              411.6347961425781
+            ]
+          },
+          {
+            "index": 184,
+            "text": "04/01/2020",
+            "native_bbox": [
+              146.71876525878906,
+              349.3985900878906,
+              151.07276916503906,
+              371.1861267089844
+            ]
+          },
+          {
+            "index": 183,
+            "text": "09/30/2026",
+            "native_bbox": [
+              146.71876525878906,
+              311.14556884765625,
+              151.07276916503906,
+              332.93310546875
+            ]
+          },
+          {
+            "index": 181,
+            "text": "TECHNICAL",
+            "native_bbox": [
+              146.7187042236328,
+              277.7498779296875,
+              151.0727081298828,
+              302.42401123046875
+            ]
+          },
+          {
+            "index": 182,
+            "text": "SUPPORT",
+            "native_bbox": [
+              146.7187042236328,
+              255.48789978027344,
+              151.0727081298828,
+              276.5351257324219
+            ]
+          },
+          {
+            "index": 180,
+            "text": "134,361.15",
+            "native_bbox": [
+              146.71876525878906,
+              69.22499084472656,
+              151.07276916503906,
+              91.012451171875
+            ]
+          }
+        ]
+      },
+      {
+        "source_sha256": "sha256:e1d12237da6e2ea334e55eb38ece9f57fd826d803f81648492fa5b7e302481e0",
+        "source_byte_size": 9519243,
+        "source_url": "https://www.govinfo.gov/content/pkg/GPO-CDOC-116sdoc19/pdf/GPO-CDOC-116sdoc19.pdf",
+        "source_page": 371,
+        "raw_fields": {
+          "document": "VSAA22005218",
+          "date_posted": "07/09/2020",
+          "payee": "PERSPECTA ENTERPRISE SOLUTIONS LLC",
+          "service_start": "05/02/2020",
+          "service_end": "09/30/2026",
+          "description": "TECHNICAL SUPPORT",
+          "amount": "110,252.39"
+        },
+        "group_notes": null,
+        "qualified_role": "Same vendor and description, explicitly printed May 2, 2020 start in the other funding account; different amount, not an invoice identity claim.",
+        "direct_original_words": [
+          {
+            "index": 384,
+            "text": "VSAA22005218",
+            "native_bbox": [
+              243.0354461669922,
+              558.0585327148438,
+              247.3894500732422,
+              589.0416259765625
+            ]
+          },
+          {
+            "index": 385,
+            "text": "07/09/2020",
+            "native_bbox": [
+              243.0354461669922,
+              512.5492553710938,
+              247.3894500732422,
+              534.336669921875
+            ]
+          },
+          {
+            "index": 386,
+            "text": "PERSPECTA",
+            "native_bbox": [
+              243.0354461669922,
+              468.2498779296875,
+              247.3894500732422,
+              494.62200927734375
+            ]
+          },
+          {
+            "index": 387,
+            "text": "ENTERPRISE",
+            "native_bbox": [
+              243.0354461669922,
+              439.2217712402344,
+              247.3894500732422,
+              467.0438232421875
+            ]
+          },
+          {
+            "index": 388,
+            "text": "SOLUTIONS",
+            "native_bbox": [
+              243.0354461669922,
+              412.84521484375,
+              247.3894500732422,
+              438.00701904296875
+            ]
+          },
+          {
+            "index": 389,
+            "text": "LLC",
+            "native_bbox": [
+              243.0354461669922,
+              403.6495361328125,
+              247.3894500732422,
+              411.6347961425781
+            ]
+          },
+          {
+            "index": 383,
+            "text": "05/02/2020",
+            "native_bbox": [
+              243.0354461669922,
+              349.3985900878906,
+              247.3894500732422,
+              371.1861267089844
+            ]
+          },
+          {
+            "index": 382,
+            "text": "09/30/2026",
+            "native_bbox": [
+              243.0354461669922,
+              311.14556884765625,
+              247.3894500732422,
+              332.93310546875
+            ]
+          },
+          {
+            "index": 380,
+            "text": "TECHNICAL",
+            "native_bbox": [
+              243.03538513183594,
+              277.7498779296875,
+              247.38938903808594,
+              302.42401123046875
+            ]
+          },
+          {
+            "index": 381,
+            "text": "SUPPORT",
+            "native_bbox": [
+              243.03538513183594,
+              255.48789978027344,
+              247.38938903808594,
+              276.5351257324219
+            ]
+          },
+          {
+            "index": 379,
+            "text": "110,252.39",
+            "native_bbox": [
+              243.0354461669922,
+              69.22499084472656,
+              247.3894500732422,
+              91.012451171875
+            ]
+          }
+        ]
+      },
+      {
+        "source_sha256": "sha256:e1d12237da6e2ea334e55eb38ece9f57fd826d803f81648492fa5b7e302481e0",
+        "source_byte_size": 9519243,
+        "source_url": "https://www.govinfo.gov/content/pkg/GPO-CDOC-116sdoc19/pdf/GPO-CDOC-116sdoc19.pdf",
+        "source_page": 371,
+        "raw_fields": {
+          "document": "VSAA22005901",
+          "date_posted": "07/24/2020",
+          "payee": "PERSPECTA ENTERPRISE SOLUTIONS LLC",
+          "service_start": "05/30/2020",
+          "service_end": "09/30/2026",
+          "description": "TECHNICAL SUPPORT",
+          "amount": "153,112.71"
+        },
+        "group_notes": null,
+        "qualified_role": "Same-vendor technical-support sequence in April through August 2020; the two accounts independently share April 1 and May 30 starts.",
+        "direct_original_words": [
+          {
+            "index": 604,
+            "text": "VSAA22005901",
+            "native_bbox": [
+              349.4907531738281,
+              558.0585327148438,
+              353.8447265625,
+              589.0416259765625
+            ]
+          },
+          {
+            "index": 605,
+            "text": "07/24/2020",
+            "native_bbox": [
+              349.4907531738281,
+              512.5492553710938,
+              353.8447265625,
+              534.336669921875
+            ]
+          },
+          {
+            "index": 606,
+            "text": "PERSPECTA",
+            "native_bbox": [
+              349.4907531738281,
+              468.2498779296875,
+              353.8447265625,
+              494.62200927734375
+            ]
+          },
+          {
+            "index": 607,
+            "text": "ENTERPRISE",
+            "native_bbox": [
+              349.4907531738281,
+              439.2217712402344,
+              353.8447265625,
+              467.0438232421875
+            ]
+          },
+          {
+            "index": 608,
+            "text": "SOLUTIONS",
+            "native_bbox": [
+              349.4907531738281,
+              412.84521484375,
+              353.8447265625,
+              438.00701904296875
+            ]
+          },
+          {
+            "index": 609,
+            "text": "LLC",
+            "native_bbox": [
+              349.4907531738281,
+              403.6495361328125,
+              353.8447265625,
+              411.6347961425781
+            ]
+          },
+          {
+            "index": 603,
+            "text": "05/30/2020",
+            "native_bbox": [
+              349.4907531738281,
+              349.3985900878906,
+              353.8447265625,
+              371.1861267089844
+            ]
+          },
+          {
+            "index": 602,
+            "text": "09/30/2026",
+            "native_bbox": [
+              349.4907531738281,
+              311.14556884765625,
+              353.8447265625,
+              332.93310546875
+            ]
+          },
+          {
+            "index": 600,
+            "text": "TECHNICAL",
+            "native_bbox": [
+              349.4906921386719,
+              277.7498779296875,
+              353.84466552734375,
+              302.42401123046875
+            ]
+          },
+          {
+            "index": 601,
+            "text": "SUPPORT",
+            "native_bbox": [
+              349.4906921386719,
+              255.48789978027344,
+              353.84466552734375,
+              276.5351257324219
+            ]
+          },
+          {
+            "index": 599,
+            "text": "153,112.71",
+            "native_bbox": [
+              349.4907531738281,
+              69.22499084472656,
+              353.8447265625,
+              91.012451171875
+            ]
+          }
+        ]
+      }
+    ],
+    "inference_limit": "Different component amounts and funding accounts are not asserted to be one invoice. Preserve the original 09/30/2025 endpoint and future-service issue; no claim is made that the endpoint is semantically correct."
+  },
+  {
+    "id": "xerox-december2020-quarter-start-year",
+    "rule": "independently-reviewed-service-year-sequence-v1",
+    "source_sha256": "sha256:f95f1f40b5f860ff0256a0ad2c57c28d777342aa73e57d5ebf2e5ad197aac940",
+    "source_byte_size": 9899121,
+    "source_page": 375,
+    "printed_page": "B-359",
+    "line": 19,
+    "raw_fields": {
+      "document": "VSAA22106187",
+      "date_posted": "04/28/2021",
+      "payee": "XEROX CORP",
+      "service_start": "12/31/2021",
+      "service_end": "03/31/2021",
+      "description": "MAINT - PRODUCTION EQUIP.",
+      "amount": "$256.23"
+    },
+    "group_origin": {
+      "source_page": 375,
+      "line": 19
+    },
+    "changes": [
+      {
+        "field": "service_start",
+        "raw_before": "12/31/2021",
+        "normalized_before": "2021-12-31",
+        "normalized_after": "2020-12-31"
+      }
+    ],
+    "reason": "Three exact-spelling XEROX CORP maintenance entries share successive quarter-end boundaries: the malformed first ends March 31, 2021, then March 31–June 30 and June 30–September 30. Each posts after its quarter. Changing the first start year to 2020 preserves its December 31 day/month and supplies the preceding quarter boundary. The separate 165.00 XEROX CORPORATION series uses January 1/April 1/July 1 starts and must not overwrite this series.",
+    "confidence": "high",
+    "evidence_url": "https://www.govinfo.gov/content/pkg/GPO-CDOC-117sdoc8/pdf/GPO-CDOC-117sdoc8.pdf",
+    "proposal_sha256": "sha256:50529b6fb2142d72b3b58c863ca36ca768108517b1f84578432df516afb61587",
+    "review_sha256": "sha256:7b72ac5def4344e398f9e52eef39c73d4c126fcbe6834e05cad8607508f0b0f3",
+    "raw_peer_witnesses": [
+      {
+        "source_sha256": "sha256:f95f1f40b5f860ff0256a0ad2c57c28d777342aa73e57d5ebf2e5ad197aac940",
+        "source_byte_size": 9899121,
+        "source_url": "https://www.govinfo.gov/content/pkg/GPO-CDOC-117sdoc8/pdf/GPO-CDOC-117sdoc8.pdf",
+        "source_page": 380,
+        "raw_fields": {
+          "document": "VSAA22108782",
+          "date_posted": "07/21/2021",
+          "payee": "XEROX CORP",
+          "service_start": "03/31/2021",
+          "service_end": "06/30/2021",
+          "description": "MAINT - PRODUCTION EQUIP.",
+          "amount": "$297.50"
+        },
+        "group_notes": null,
+        "qualified_role": null,
+        "direct_original_words": [
+          {
+            "index": 167,
+            "text": "VSAA22108782",
+            "native_bbox": [
+              144.87680053710938,
+              567.8123779296875,
+              149.5343017578125,
+              600.9552001953125
+            ]
+          },
+          {
+            "index": 168,
+            "text": "07/21/2021",
+            "native_bbox": [
+              144.87680053710938,
+              508.4386291503906,
+              149.5343017578125,
+              531.7447509765625
+            ]
+          },
+          {
+            "index": 169,
+            "text": "XEROX",
+            "native_bbox": [
+              144.87680053710938,
+              474.3163757324219,
+              149.5343017578125,
+              490.622314453125
+            ]
+          },
+          {
+            "index": 170,
+            "text": "CORP",
+            "native_bbox": [
+              144.87680053710938,
+              459.5660705566406,
+              149.5343017578125,
+              473.0216064453125
+            ]
+          },
+          {
+            "index": 171,
+            "text": "03/31/2021",
+            "native_bbox": [
+              144.87680053710938,
+              353.9539794921875,
+              149.5343017578125,
+              377.2601318359375
+            ]
+          },
+          {
+            "index": 172,
+            "text": "06/30/2021",
+            "native_bbox": [
+              144.87680053710938,
+              315.34002685546875,
+              149.5343017578125,
+              338.64617919921875
+            ]
+          },
+          {
+            "index": 173,
+            "text": "MAINT",
+            "native_bbox": [
+              144.87680053710938,
+              292.74041748046875,
+              149.5343017578125,
+              307.22991943359375
+            ]
+          },
+          {
+            "index": 174,
+            "text": "-",
+            "native_bbox": [
+              144.87680053710938,
+              289.8946838378906,
+              149.5343017578125,
+              291.44561767578125
+            ]
+          },
+          {
+            "index": 175,
+            "text": "PRODUCTION",
+            "native_bbox": [
+              144.87680053710938,
+              257.2922058105469,
+              149.5343017578125,
+              288.5998840332031
+            ]
+          },
+          {
+            "index": 176,
+            "text": "EQUIP.",
+            "native_bbox": [
+              144.87680053710938,
+              240.2084503173828,
+              149.5343017578125,
+              255.99740600585938
+            ]
+          },
+          {
+            "index": 177,
+            "text": "$297.50",
+            "native_bbox": [
+              144.87680053710938,
+              69.52029418945312,
+              149.5343017578125,
+              86.3526611328125
+            ]
+          }
+        ]
+      },
+      {
+        "source_sha256": "sha256:30a3979394756d9b3589e7dc0cea711754aaee2b77a5687a11d4b35910fc179f",
+        "source_byte_size": 9469373,
+        "source_url": "https://www.govinfo.gov/content/pkg/GPO-CDOC-117sdoc10/pdf/GPO-CDOC-117sdoc10.pdf",
+        "source_page": 352,
+        "raw_fields": {
+          "document": "VSAA22200851",
+          "date_posted": "11/05/2021",
+          "payee": "XEROX CORP",
+          "service_start": "06/30/2021",
+          "service_end": "09/30/2021",
+          "description": "MAINT - PRODUCTION EQUIP.",
+          "amount": "$313.30"
+        },
+        "group_notes": null,
+        "qualified_role": null,
+        "direct_original_words": [
+          {
+            "index": 116,
+            "text": "VSAA22200851",
+            "native_bbox": [
+              133.45362854003906,
+              564.0819702148438,
+              138.10362243652344,
+              597.17138671875
+            ]
+          },
+          {
+            "index": 117,
+            "text": "11/05/2021",
+            "native_bbox": [
+              133.45362854003906,
+              504.80377197265625,
+              138.10362243652344,
+              528.0723876953125
+            ]
+          },
+          {
+            "index": 118,
+            "text": "XEROX",
+            "native_bbox": [
+              133.45362854003906,
+              470.7364501953125,
+              138.10362243652344,
+              487.01611328125
+            ]
+          },
+          {
+            "index": 119,
+            "text": "CORP",
+            "native_bbox": [
+              133.45362854003906,
+              456.0099182128906,
+              138.10362243652344,
+              469.44378662109375
+            ]
+          },
+          {
+            "index": 120,
+            "text": "06/30/2021",
+            "native_bbox": [
+              133.45362854003906,
+              350.56805419921875,
+              138.10362243652344,
+              373.8365478515625
+            ]
+          },
+          {
+            "index": 121,
+            "text": "09/30/2021",
+            "native_bbox": [
+              133.45362854003906,
+              312.01641845703125,
+              138.10362243652344,
+              335.284912109375
+            ]
+          },
+          {
+            "index": 122,
+            "text": "MAINT",
+            "native_bbox": [
+              133.45362854003906,
+              289.4532165527344,
+              138.10362243652344,
+              303.91937255859375
+            ]
+          },
+          {
+            "index": 123,
+            "text": "-",
+            "native_bbox": [
+              133.45362854003906,
+              286.612060546875,
+              138.10362243652344,
+              288.1605224609375
+            ]
+          },
+          {
+            "index": 124,
+            "text": "PRODUCTION",
+            "native_bbox": [
+              133.45362854003906,
+              254.06204223632812,
+              138.10362243652344,
+              285.3193664550781
+            ]
+          },
+          {
+            "index": 125,
+            "text": "EQUIP.",
+            "native_bbox": [
+              133.45362854003906,
+              237.00582885742188,
+              138.10362243652344,
+              252.76934814453125
+            ]
+          },
+          {
+            "index": 126,
+            "text": "$313.30",
+            "native_bbox": [
+              133.45362854003906,
+              66.59245300292969,
+              138.10362243652344,
+              83.39752197265625
+            ]
+          }
+        ]
+      }
+    ],
+    "inference_limit": "This is a bounded recurring-service inference; no equipment serial or common invoice identity is claimed. Do not merge the two printed vendor spellings or their amounts. Approve only the start-year cell."
+  }
+]

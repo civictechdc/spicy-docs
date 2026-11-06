@@ -1,0 +1,480 @@
+{
+  "review_sha256": "sha256:4905be2ae80f013ecc5cfad6d92b158ba7769e06999973c11179f4792f507579",
+  "cases": [
+    {
+      "id": "house-2010-10-01-pdf-full-p1078-l5-credit-billing-source",
+      "file": "house-2010-10-01-date-credits.pdf",
+      "source_page": 1078,
+      "line": 5,
+      "raw_facts": {
+        "start_literal": "02/25/10",
+        "end_literal": "02/21/10",
+        "start": "2010-02-25",
+        "end": "2010-02-21",
+        "amount": "-2097.00",
+        "description_source": "PUBLICATIONS/REFERENCE MAT’L .............................................................................................."
+      },
+      "approved_changes": [
+        {
+          "field": "service_end_date",
+          "original_literal": "02/21/10",
+          "original_normalized": "2010-02-21",
+          "proposed": "2011-02-24"
+        }
+      ],
+      "inference_limit": [
+        "No invoice identifier common to the positive and credit is printed. The association uses the same office, fiscal account, exact full amount, vendor, category and surviving start date together."
+      ]
+    },
+    {
+      "id": "house-2011-04-01-pdf-full-p1736-l17-credit-billing-source",
+      "file": "house-2011-04-01-date-credits.pdf",
+      "source_page": 1736,
+      "line": 17,
+      "raw_facts": {
+        "start_literal": "11/17/10",
+        "end_literal": "11/07/10",
+        "start": "2010-11-17",
+        "end": "2010-11-07",
+        "amount": "-12.33",
+        "description_source": "POSTAGE / COURIER / BOX RENTAL ............................................................................................"
+      },
+      "approved_changes": [
+        {
+          "field": "service_end_date",
+          "original_literal": "11/07/10",
+          "original_normalized": "2010-11-07",
+          "proposed": "2010-11-17"
+        }
+      ],
+      "inference_limit": [
+        "UPS and UNITED PARCEL SERVICE are retained as distinct literal source payees; no invoice reference common to the two rows is printed."
+      ]
+    },
+    {
+      "id": "house-2011-04-01-pdf-full-p2254-l31-credit-billing-source",
+      "file": "house-2011-04-01-date-credits.pdf",
+      "source_page": 2254,
+      "line": 31,
+      "raw_facts": {
+        "start_literal": "12/20/10",
+        "end_literal": "01/19/10",
+        "start": "2010-12-20",
+        "end": "2010-01-19",
+        "amount": "-103.99",
+        "description_source": "UTILITIES ....................................................................................................................................."
+      },
+      "approved_changes": [
+        {
+          "field": "service_end_date",
+          "original_literal": "01/19/10",
+          "original_normalized": "2010-01-19",
+          "proposed": "2011-01-19"
+        }
+      ],
+      "inference_limit": [
+        "The subsequent 1,306.07 annual charge is a separate interval, not a correction witness."
+      ]
+    },
+    {
+      "id": "house-2011-07-01-pdf-full-p1305-l36-credit-billing-source",
+      "file": "house-2011-07-01-date-credits.pdf",
+      "source_page": 1305,
+      "line": 36,
+      "raw_facts": {
+        "start_literal": "06/01/61",
+        "end_literal": "07/17/11",
+        "start": "2061-06-01",
+        "end": "2011-07-17",
+        "amount": "277.83",
+        "description_source": "OFFICE SUPPLIES (OUTSIDE) ......................................................................................................."
+      },
+      "approved_changes": [
+        {
+          "field": "service_start_date",
+          "original_literal": "06/01/61",
+          "original_normalized": "2061-06-01",
+          "proposed": "2011-06-01"
+        }
+      ],
+      "inference_limit": [
+        "This is a bounded year inference, not a printed corrected invoice. The first peer overlaps June 1–2; the review does not assume non-overlapping or monthly billing."
+      ]
+    },
+    {
+      "id": "house-2011-10-01-pdf-full-p2156-l42-credit-billing-source",
+      "file": "house-2011-10-01-date-credits.pdf",
+      "source_page": 2156,
+      "line": 42,
+      "raw_facts": {
+        "start_literal": "01/11/11",
+        "end_literal": "01/10/11",
+        "start": "2011-01-11",
+        "end": "2011-01-10",
+        "amount": "-826.25",
+        "description_source": "PUBLICATIONS/REFERENCE MAT’L .............................................................................................."
+      },
+      "approved_changes": [
+        {
+          "field": "service_end_date",
+          "original_literal": "01/10/11",
+          "original_normalized": "2011-01-10",
+          "proposed": "2012-01-10"
+        }
+      ],
+      "inference_limit": [
+        "The -826.25 credit is a partial refund of a 2,097.00 subscription; a shared invoice is not printed and equal amounts are not claimed."
+      ]
+    },
+    {
+      "id": "house-2012-07-01-pdf-full-p1116-l40-credit-billing-source",
+      "file": "house-2012-07-01-date-credits.pdf",
+      "source_page": 1116,
+      "line": 40,
+      "raw_facts": {
+        "start_literal": "12/27/12",
+        "end_literal": "01/26/12",
+        "start": "2012-12-27",
+        "end": "2012-01-26",
+        "amount": "-45.13",
+        "description_source": "UTILITIES ....................................................................................................................................."
+      },
+      "approved_changes": [
+        {
+          "field": "service_start_date",
+          "original_literal": "12/27/12",
+          "original_normalized": "2012-12-27",
+          "proposed": "2011-12-27"
+        }
+      ],
+      "inference_limit": [
+        "The original December/January charge is 68.23, not 45.13; this is a partial-credit interval association and no common invoice number is printed."
+      ]
+    },
+    {
+      "id": "house-2012-10-01-pdf-full-p470-l16-credit-billing-source",
+      "file": "house-2012-10-01-date-credits.pdf",
+      "source_page": 470,
+      "line": 16,
+      "raw_facts": {
+        "start_literal": "05/31/12",
+        "end_literal": "05/30/12",
+        "start": "2012-05-31",
+        "end": "2012-05-30",
+        "amount": "-14.00",
+        "description_source": "PUBLICATIONS/REFERENCE MAT’L .............................................................................................."
+      },
+      "approved_changes": [
+        {
+          "field": "service_end_date",
+          "original_literal": "05/30/12",
+          "original_normalized": "2012-05-30",
+          "proposed": "2013-05-30"
+        }
+      ],
+      "inference_limit": [
+        "Vendor wording differs between WOODFORD SUN, INC and THE WOODFORD SUN; both raw literals remain unchanged. The credit is half the charge, not a complete reversal."
+      ]
+    },
+    {
+      "id": "house-2012-10-01-pdf-full-p503-l40-credit-billing-source",
+      "file": "house-2012-10-01-date-credits.pdf",
+      "source_page": 503,
+      "line": 40,
+      "raw_facts": {
+        "start_literal": "11/07/13",
+        "end_literal": "05/07/13",
+        "start": "2013-11-07",
+        "end": "2013-05-07",
+        "amount": "-5.00",
+        "description_source": "INSURANCE ................................................................................................................................."
+      },
+      "approved_changes": [
+        {
+          "field": "service_start_date",
+          "original_literal": "11/07/13",
+          "original_normalized": "2013-11-07",
+          "proposed": "2012-11-07"
+        }
+      ],
+      "inference_limit": [
+        "The 5.00 credit differs from the 1,119.60 charge; no common invoice is printed. The same-page insurance interval, account and surviving date fields provide the association."
+      ]
+    },
+    {
+      "id": "house-2012-10-01-pdf-full-p597-l16-credit-billing-source",
+      "file": "house-2012-10-01-date-credits.pdf",
+      "source_page": 597,
+      "line": 16,
+      "raw_facts": {
+        "start_literal": "01/10/12",
+        "end_literal": "01/08/12",
+        "start": "2012-01-10",
+        "end": "2012-01-08",
+        "amount": "-53.61",
+        "description_source": "PUBLICATIONS/REFERENCE MAT’L .............................................................................................."
+      },
+      "approved_changes": [
+        {
+          "field": "service_end_date",
+          "original_literal": "01/08/12",
+          "original_normalized": "2012-01-08",
+          "proposed": "2013-01-08"
+        }
+      ],
+      "inference_limit": [
+        "The credit is 53.61 and the original charge is 223.20; the source does not print a shared invoice."
+      ]
+    },
+    {
+      "id": "house-2012-10-01-pdf-full-p1591-l19-credit-billing-source",
+      "file": "house-2012-10-01-date-credits.pdf",
+      "source_page": 1591,
+      "line": 19,
+      "raw_facts": {
+        "start_literal": "09/20/12",
+        "end_literal": "03/19/12",
+        "start": "2012-09-20",
+        "end": "2012-03-19",
+        "amount": "-18.82",
+        "description_source": "PUBLICATIONS/REFERENCE MAT’L .............................................................................................."
+      },
+      "approved_changes": [
+        {
+          "field": "service_end_date",
+          "original_literal": "03/19/12",
+          "original_normalized": "2012-03-19",
+          "proposed": "2013-03-19"
+        }
+      ],
+      "inference_limit": [
+        "The credit literally spells the vendor STILLWTER COUNTY NEWS; that missing A is preserved. The credit is 18.82 versus a 30.60 charge; no common invoice is printed."
+      ]
+    },
+    {
+      "id": "house-2013-01-01-pdf-full-p465-l44-credit-billing-source",
+      "file": "house-2013-01-01-date-credits.pdf",
+      "source_page": 465,
+      "line": 44,
+      "raw_facts": {
+        "start_literal": "10/01/13",
+        "end_literal": "10/31/12",
+        "start": "2013-10-01",
+        "end": "2012-10-31",
+        "amount": "-48.23",
+        "description_source": "SECURITY SERVICE ....................................................................................................................."
+      },
+      "approved_changes": [
+        {
+          "field": "service_start_date",
+          "original_literal": "10/01/13",
+          "original_normalized": "2013-10-01",
+          "proposed": "2012-10-01"
+        }
+      ],
+      "inference_limit": [
+        "Equal monthly amounts alone are not used: the October day/month pair and the distinct November/December periods identify the target component."
+      ]
+    },
+    {
+      "id": "house-2013-07-01-pdf-full-p1626-l27-credit-billing-source",
+      "file": "house-2013-07-01-date-credits.pdf",
+      "source_page": 1626,
+      "line": 27,
+      "raw_facts": {
+        "start_literal": "10/02/12",
+        "end_literal": "09/30/12",
+        "start": "2012-10-02",
+        "end": "2012-09-30",
+        "amount": "-54.18",
+        "description_source": "PUBLICATIONS/REFERENCE MAT’L .............................................................................................."
+      },
+      "approved_changes": [
+        {
+          "field": "service_end_date",
+          "original_literal": "09/30/12",
+          "original_normalized": "2012-09-30",
+          "proposed": "2013-09-30"
+        }
+      ],
+      "inference_limit": [
+        "The credit is 54.18 versus a 283.00 charge; no common invoice is printed."
+      ]
+    },
+    {
+      "id": "house-2013-10-01-pdf-full-p1209-l23-credit-billing-source",
+      "file": "house-2013-10-01-date-credits.pdf",
+      "source_page": 1209,
+      "line": 23,
+      "raw_facts": {
+        "start_literal": "03/16/14",
+        "end_literal": "03/14/14",
+        "start": "2014-03-16",
+        "end": "2014-03-14",
+        "amount": "-42.63",
+        "description_source": "PUBLICATIONS/REFERENCE MAT’L .............................................................................................."
+      },
+      "approved_changes": [
+        {
+          "field": "service_start_date",
+          "original_literal": "03/16/14",
+          "original_normalized": "2014-03-16",
+          "proposed": "2013-03-16"
+        }
+      ],
+      "inference_limit": [
+        "The March 15 subscription is a parallel subscription one day apart, not the next annual cycle. Equal charges and equal credits do not authorize collapsing or swapping their identities."
+      ]
+    },
+    {
+      "id": "house-2014-01-01-pdf-full-p1454-l37-credit-billing-source",
+      "file": "house-2014-01-01-date-credits.pdf",
+      "source_page": 1454,
+      "line": 37,
+      "raw_facts": {
+        "start_literal": "12/21/13",
+        "end_literal": "12/20/13",
+        "start": "2013-12-21",
+        "end": "2013-12-20",
+        "amount": "-96.54",
+        "description_source": "PUBLICATIONS/REFERENCE MAT’L .............................................................................................."
+      },
+      "approved_changes": [
+        {
+          "field": "service_start_date",
+          "original_literal": "12/21/13",
+          "original_normalized": "2013-12-21",
+          "proposed": "2012-12-21"
+        }
+      ],
+      "inference_limit": [
+        "The credit is 96.54 versus the 501.80 charge; no common invoice is printed. The directory establishes the publisher relationship only, not this invoice. Raw vendor names remain distinct."
+      ]
+    },
+    {
+      "id": "house-2014-10-01-pdf-full-p1260-l19-credit-billing-source",
+      "file": "house-2014-10-01-date-credits.pdf",
+      "source_page": 1260,
+      "line": 19,
+      "raw_facts": {
+        "start_literal": "01/17/14",
+        "end_literal": "01/16/14",
+        "start": "2014-01-17",
+        "end": "2014-01-16",
+        "amount": "-613.76",
+        "description_source": "PUBLICATIONS/REFERENCE MAT’L .............................................................................................."
+      },
+      "approved_changes": [
+        {
+          "field": "service_end_date",
+          "original_literal": "01/16/14",
+          "original_normalized": "2014-01-16",
+          "proposed": "2015-01-16"
+        }
+      ],
+      "inference_limit": [
+        "The credit is 613.76 versus a 1,061.30 charge; no common invoice is printed. The directory is publisher evidence only. Raw vendor names remain distinct."
+      ]
+    },
+    {
+      "id": "house-2014-10-01-pdf-full-p1327-l13-credit-billing-source",
+      "file": "house-2014-10-01-date-credits.pdf",
+      "source_page": 1327,
+      "line": 13,
+      "raw_facts": {
+        "start_literal": "11/07/44",
+        "end_literal": "11/07/14",
+        "start": "2044-11-07",
+        "end": "2014-11-07",
+        "amount": "-29.45",
+        "description_source": "POSTAGE / COURIER / BOX RENTAL ............................................................................................"
+      },
+      "approved_changes": [
+        {
+          "field": "service_start_date",
+          "original_literal": "11/07/44",
+          "original_normalized": "2044-11-07",
+          "proposed": "2014-11-07"
+        }
+      ],
+      "inference_limit": [
+        "The credit is 29.45 versus a 59.00 charge; no common invoice is printed. This is a date association, not an asserted full reversal."
+      ]
+    },
+    {
+      "id": "house-2015-01-01-pdf-full-p866-l39-credit-billing-source",
+      "file": "house-2015-01-01-date-credits.pdf",
+      "source_page": 866,
+      "line": 39,
+      "raw_facts": {
+        "start_literal": "10/16/14",
+        "end_literal": "10/16/04",
+        "start": "2014-10-16",
+        "end": "2004-10-16",
+        "amount": "-35.00",
+        "description_source": "PUBLICATIONS/REFERENCE MAT’L .............................................................................................."
+      },
+      "approved_changes": [
+        {
+          "field": "service_end_date",
+          "original_literal": "10/16/04",
+          "original_normalized": "2004-10-16",
+          "proposed": "2014-10-16"
+        }
+      ],
+      "inference_limit": [
+        "The credit is partial relative to the 5,735.00 publications charge. The 1,100.00 printing charge is preserved as a distinct occurrence, not a common invoice claim."
+      ]
+    },
+    {
+      "id": "house-2015-07-01-pdf-full-p1210-l10-credit-billing-source",
+      "file": "house-2015-07-01-date-credits.pdf",
+      "source_page": 1210,
+      "line": 10,
+      "raw_facts": {
+        "start_literal": "02/27/16",
+        "end_literal": "02/27/15",
+        "start": "2016-02-27",
+        "end": "2015-02-27",
+        "amount": "-6.80",
+        "description_source": "POSTAGE / COURIER / BOX RENTAL ............................................................................................"
+      },
+      "approved_changes": [
+        {
+          "field": "service_start_date",
+          "original_literal": "02/27/16",
+          "original_normalized": "2016-02-27",
+          "proposed": "2015-02-27"
+        }
+      ],
+      "inference_limit": [
+        "Both positive occurrences must remain. The source cannot select a unique credited invoice; the repair uses their common printed period only."
+      ]
+    },
+    {
+      "id": "house-2015-07-01-pdf-full-p1613-l41-credit-billing-source",
+      "file": "house-2015-07-01-date-credits.pdf",
+      "source_page": 1613,
+      "line": 41,
+      "raw_facts": {
+        "start_literal": "06/30/51",
+        "end_literal": "07/01/15",
+        "start": "2051-06-30",
+        "end": "2015-07-01",
+        "amount": "8.55",
+        "description_source": "POSTAGE / COURIER / BOX RENTAL ............................................................................................"
+      },
+      "approved_changes": [
+        {
+          "field": "service_start_date",
+          "original_literal": "06/30/51",
+          "original_normalized": "2051-06-30",
+          "proposed": "2015-06-30"
+        }
+      ],
+      "inference_limit": [
+        "This is a bounded year inference, not a corrected invoice. The separate June 19–24 charge is also 8.55 and must not supply the target start day or replace its printed June 30."
+      ]
+    }
+  ]
+}

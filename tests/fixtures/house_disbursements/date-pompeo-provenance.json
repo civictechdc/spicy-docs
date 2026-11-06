@@ -1,0 +1,44 @@
+{
+  "excerpts": [
+    {
+      "file": "house-2013-04-01-pompeo-followup.pdf",
+      "sha256": "sha256:7c0a4a23837d81554be043bdd1f4f0e237f659ff802c095310e9e11e92f8e596",
+      "bytes": 97982,
+      "original_sha256": "sha256:f48fcbeb278d7cd4c807d5056a0bd9c94f3ce342226bd2c071360a6dc858c9af",
+      "original_bytes": 8147155,
+      "source_url": "https://www.house.gov/sites/default/files/uploads/documents/2013q2_singlevolume.pdf",
+      "original_pages": [
+        858,
+        859,
+        860,
+        861,
+        1563,
+        1564,
+        1565,
+        1566,
+        1666,
+        1667,
+        1668,
+        1669,
+        1670,
+        1671,
+        1672
+      ],
+      "report_period_start": "2013-04-01",
+      "report_period_end": "2013-06-30"
+    }
+  ],
+  "controls": [],
+  "reviews": [
+    {
+      "path": "/Users/mikewolfd/Work/corpora/supply-2026-09-02/receipts/congress-disbursements-2008-20261106/raw-review/house-pre2016-v2-census/date-investigation/pompeo-maintenance-followup-date-proposal.json",
+      "sha256": "sha256:1b067d7cd470dd8e43c0975c0ff6f16e5c0291a26b97c2f528cea8c870c4662f",
+      "bytes": 30829
+    },
+    {
+      "path": "/Users/mikewolfd/Work/corpora/supply-2026-09-02/receipts/congress-disbursements-2008-20261106/date-review/pompeo-maintenance-followup-second-review/qualified-verdict.json",
+      "sha256": "sha256:056c679836522aa379847008e67c579f05100cec89f75ace994ccf201f68bbaf",
+      "bytes": 45327
+    }
+  ]
+}

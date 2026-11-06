@@ -1,0 +1,424 @@
+[
+  {
+    "id": "house-2011-04-01-pdf-full-opening-8",
+    "source_sha256": "sha256:2602450cf4815c529bfc99c3d1c0509ab36a301070b546e5189bcd2dd6834232",
+    "source_byte_size": 9290558,
+    "source_page": 7,
+    "printed_page": "VIII",
+    "line": 8,
+    "raw_fields": {
+      "closing_unexpended_balance": "6,447,773.75",
+      "net_disbursements": "848,697.16",
+      "opening_unexpended_balance": "6,794,470.91",
+      "transfers": "(500,000.00)"
+    },
+    "values_before": {
+      "closing_unexpended_balance": "6447773.75",
+      "net_disbursements": "848697.16",
+      "opening_unexpended_balance": "6794470.91",
+      "transfers": "-500000.00"
+    },
+    "row_context": {
+      "table_kind": "appropriation_summary",
+      "row_kind": "appropriation_funding_period",
+      "appropriation_title": "Hearing Room Activity",
+      "funding_period_literal": "no year",
+      "raw_label": "Hearing Room Activity (no year):",
+      "title_origin": {
+        "line": 8,
+        "source_page": 7,
+        "value": "Hearing Room Activity",
+        "word_indices": [
+          30,
+          31,
+          32,
+          33,
+          34
+        ]
+      },
+      "period_start": "2011-04-01",
+      "period_end": "2011-06-30",
+      "amended": false,
+      "period_origin": {
+        "amendment_word_indices": [],
+        "basis": "previous_contiguous_statement",
+        "line": 2,
+        "literal": "FROM APRIL 1, 2011 TO JUNE 30, 2011",
+        "source_page": 6,
+        "word_indices": [
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14
+        ]
+      }
+    },
+    "word_indices": [
+      30,
+      31,
+      32,
+      33,
+      34,
+      35,
+      36,
+      37,
+      38
+    ],
+    "money_word_indices": [
+      35,
+      36,
+      37,
+      38
+    ],
+    "source_word": {
+      "bbox": [
+        175.15318298339844,
+        114.66252899169922,
+        210.21958923339844,
+        121.35852813720703
+      ],
+      "index": 35,
+      "native_bbox": [
+        175.15318298339844,
+        114.66252899169922,
+        210.21958923339844,
+        121.35852813720703
+      ],
+      "text": "6,794,470.91",
+      "x": 192.68638610839844,
+      "y": 118.01052856445312
+    },
+    "field": "opening_unexpended_balance",
+    "normalized_after": "6796470.91",
+    "code": "opening_balance_from_cross_quarter_source_evidence",
+    "method": "reviewed_source_correction",
+    "reason": "The preceding current-quarter statement prints the exact proposed closing value for this same account. Its own arithmetic balances. The target quarter's remaining three cells and both following-quarter opening/closing chains agree. The two opening defects offset in the grand total, so total agreement alone would not have identified them.",
+    "cross_quarter_evidence": {
+      "receipt": "congress-disbursements-2008-20261106/house-financial-arithmetic-investigation-v1/cross-quarter-source-evidence.json",
+      "sha256": "sha256:18992f9cf3aaf2e712d307ee927bdbfaf35d87064f5edb6f2806721d6e62f4fb"
+    },
+    "independent_approval": {
+      "receipt": "congress-disbursements-2008-20261106/raw-review/house-three-opening-amounts-independent/verdict.json",
+      "sha256": "sha256:04cffe081d10978021c516fa625c5af4dff5fe6bc27014eb6b52d05264ae1301",
+      "confidence": "high",
+      "reason": "The preceding current-quarter statement prints the exact proposed closing value for this same account. Its own arithmetic balances. The target quarter's remaining three cells and both following-quarter opening/closing chains agree. The two opening defects offset in the grand total, so total agreement alone would not have identified them.",
+      "limits": [
+        "This is a source-bound normalized correction, not a claim that the target original was revised.",
+        "The current January-March 2011 table on physical pages 8-9 is the direct predecessor; the separate amended October-December 2010 table is not substituted."
+      ]
+    },
+    "source_witnesses": [
+      {
+        "source_id": "house-2011-01-01-pdf-full",
+        "source_sha256": "sha256:7bdbdefca6862d961d0e7c3fc6aea9c888243de84c23e03db70d9be1e66322ca",
+        "source_byte_size": 9915270,
+        "selected_pages": [
+          6,
+          7,
+          8,
+          9
+        ]
+      },
+      {
+        "source_id": "house-2011-07-01-pdf-full",
+        "source_sha256": "sha256:0374f6287760e39cf472c6749e358106ec0d2b1f53b124fce564946f3a3412af",
+        "source_byte_size": 8650681,
+        "selected_pages": [
+          6,
+          7
+        ]
+      },
+      {
+        "source_id": "house-2011-10-01-pdf-full",
+        "source_sha256": "sha256:b7459845c608d2a498ef82daf0b2058fdd3f78a3550f41c95145c9582450ea87",
+        "source_byte_size": 7986156,
+        "selected_pages": [
+          6,
+          7
+        ]
+      }
+    ],
+    "normalized_before": "6794470.91",
+    "raw_before": "6,794,470.91"
+  },
+  {
+    "id": "house-2011-04-01-pdf-full-opening-14",
+    "source_sha256": "sha256:2602450cf4815c529bfc99c3d1c0509ab36a301070b546e5189bcd2dd6834232",
+    "source_byte_size": 9290558,
+    "source_page": 7,
+    "printed_page": "VIII",
+    "line": 14,
+    "raw_fields": {
+      "closing_unexpended_balance": "5,433,689.75",
+      "net_disbursements": "1,060,650.46",
+      "opening_unexpended_balance": "6,496,340.21",
+      "transfers": "0.00"
+    },
+    "values_before": {
+      "closing_unexpended_balance": "5433689.75",
+      "net_disbursements": "1060650.46",
+      "opening_unexpended_balance": "6496340.21",
+      "transfers": "0.00"
+    },
+    "row_context": {
+      "table_kind": "appropriation_summary",
+      "row_kind": "appropriation_funding_period",
+      "appropriation_title": "Allowances and Expenses",
+      "funding_period_literal": "2010",
+      "raw_label": "2010",
+      "title_origin": {
+        "line": 12,
+        "source_page": 7,
+        "value": "Allowances and Expenses",
+        "word_indices": [
+          57,
+          58,
+          59
+        ]
+      },
+      "period_start": "2011-04-01",
+      "period_end": "2011-06-30",
+      "amended": false,
+      "period_origin": {
+        "amendment_word_indices": [],
+        "basis": "previous_contiguous_statement",
+        "line": 2,
+        "literal": "FROM APRIL 1, 2011 TO JUNE 30, 2011",
+        "source_page": 6,
+        "word_indices": [
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14
+        ]
+      }
+    },
+    "word_indices": [
+      65,
+      66,
+      67,
+      68,
+      69
+    ],
+    "money_word_indices": [
+      66,
+      67,
+      68,
+      69
+    ],
+    "source_word": {
+      "bbox": [
+        175.1328125,
+        162.36251831054688,
+        210.2057647705078,
+        169.0585174560547
+      ],
+      "index": 66,
+      "native_bbox": [
+        175.1328125,
+        162.36251831054688,
+        210.2057647705078,
+        169.0585174560547
+      ],
+      "text": "6,496,340.21",
+      "x": 192.6692886352539,
+      "y": 165.71051788330078
+    },
+    "field": "opening_unexpended_balance",
+    "normalized_after": "6494340.21",
+    "code": "opening_balance_from_cross_quarter_source_evidence",
+    "method": "reviewed_source_correction",
+    "reason": "The preceding current-quarter statement prints the exact proposed closing value for this same account. Its own arithmetic balances. The target quarter's remaining three cells and both following-quarter opening/closing chains agree. The two opening defects offset in the grand total, so total agreement alone would not have identified them.",
+    "cross_quarter_evidence": {
+      "receipt": "congress-disbursements-2008-20261106/house-financial-arithmetic-investigation-v1/cross-quarter-source-evidence.json",
+      "sha256": "sha256:18992f9cf3aaf2e712d307ee927bdbfaf35d87064f5edb6f2806721d6e62f4fb"
+    },
+    "independent_approval": {
+      "receipt": "congress-disbursements-2008-20261106/raw-review/house-three-opening-amounts-independent/verdict.json",
+      "sha256": "sha256:04cffe081d10978021c516fa625c5af4dff5fe6bc27014eb6b52d05264ae1301",
+      "confidence": "high",
+      "reason": "The preceding current-quarter statement prints the exact proposed closing value for this same account. Its own arithmetic balances. The target quarter's remaining three cells and both following-quarter opening/closing chains agree. The two opening defects offset in the grand total, so total agreement alone would not have identified them.",
+      "limits": [
+        "This is a source-bound normalized correction, not a claim that the target original was revised.",
+        "The current January-March 2011 table on physical pages 8-9 is the direct predecessor; the separate amended October-December 2010 table is not substituted."
+      ]
+    },
+    "source_witnesses": [
+      {
+        "source_id": "house-2011-01-01-pdf-full",
+        "source_sha256": "sha256:7bdbdefca6862d961d0e7c3fc6aea9c888243de84c23e03db70d9be1e66322ca",
+        "source_byte_size": 9915270,
+        "selected_pages": [
+          6,
+          7,
+          8,
+          9
+        ]
+      },
+      {
+        "source_id": "house-2011-07-01-pdf-full",
+        "source_sha256": "sha256:0374f6287760e39cf472c6749e358106ec0d2b1f53b124fce564946f3a3412af",
+        "source_byte_size": 8650681,
+        "selected_pages": [
+          6,
+          7
+        ]
+      },
+      {
+        "source_id": "house-2011-10-01-pdf-full",
+        "source_sha256": "sha256:b7459845c608d2a498ef82daf0b2058fdd3f78a3550f41c95145c9582450ea87",
+        "source_byte_size": 7986156,
+        "selected_pages": [
+          6,
+          7
+        ]
+      }
+    ],
+    "normalized_before": "6496340.21",
+    "raw_before": "6,496,340.21"
+  },
+  {
+    "id": "house-2025-10-01-pdf-full-opening-41",
+    "source_sha256": "sha256:3ca11153fc8431ed31ea8414a2448fb6349e9fdd6857befd5afce017941875af",
+    "source_byte_size": 9303635,
+    "source_page": 6,
+    "printed_page": "VII",
+    "line": 41,
+    "raw_fields": {
+      "closing_unexpended_balance": "7,089,794.66",
+      "net_disbursements": "50,756.89",
+      "opening_unexpended_balance": "7,140,561.56",
+      "transfers_appropriations": "0.00"
+    },
+    "values_before": {
+      "closing_unexpended_balance": "7089794.66",
+      "net_disbursements": "50756.89",
+      "opening_unexpended_balance": "7140561.56",
+      "transfers_appropriations": "0.00"
+    },
+    "row_context": {
+      "table_kind": "appropriation_summary",
+      "row_kind": "appropriation_funding_period",
+      "appropriation_title": "Members’ Representational Allowance",
+      "funding_period_literal": "2024",
+      "raw_label": "2024",
+      "title_origin": {
+        "line": 40,
+        "source_page": 6,
+        "value": "Members’ Representational Allowance",
+        "word_indices": [
+          187,
+          188,
+          189
+        ]
+      },
+      "period_start": "2025-10-01",
+      "period_end": "2025-12-31",
+      "amended": false,
+      "period_origin": {
+        "amendment_word_indices": [],
+        "basis": "printed_statement_heading",
+        "line": 2,
+        "literal": "FROM OCTOBER 1, 2025 TO DECEMBER 31, 2025",
+        "source_page": 6,
+        "word_indices": [
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14
+        ]
+      }
+    },
+    "word_indices": [
+      190,
+      191,
+      192,
+      193,
+      194
+    ],
+    "money_word_indices": [
+      191,
+      192,
+      193,
+      194
+    ],
+    "source_word": {
+      "bbox": [
+        168.86000061035156,
+        531.6099853515625,
+        203.90000915527344,
+        538.2999877929688
+      ],
+      "index": 191,
+      "native_bbox": [
+        168.86000061035156,
+        531.6099853515625,
+        203.90000915527344,
+        538.2999877929688
+      ],
+      "text": "7,140,561.56",
+      "x": 186.3800048828125,
+      "y": 534.9549865722656
+    },
+    "field": "opening_unexpended_balance",
+    "normalized_after": "7140551.55",
+    "code": "opening_balance_from_cross_quarter_source_evidence",
+    "method": "reviewed_source_correction",
+    "reason": "Three preceding MRA older-year closing values sum to 7,140,551.55. The next statement removes the 2022/2023 rows, retains the separate exact 2025 carryforward, and its 2024 row independently requires that same opening to reconcile with the printed net disbursement and closing balance. The complete 66-row opening-column sum is high by 10.01, while the other three column sums agree with their printed totals. The preceding 57-row closing sum, current upper accountability opening and current lower opening total all agree at 588,291,196.45. Later quarters repeat and continue the target closing balance.",
+    "cross_quarter_evidence": {
+      "receipt": "congress-disbursements-2008-20261106/house-financial-arithmetic-investigation-v1/cross-quarter-source-evidence.json",
+      "sha256": "sha256:18992f9cf3aaf2e712d307ee927bdbfaf35d87064f5edb6f2806721d6e62f4fb"
+    },
+    "independent_approval": {
+      "receipt": "congress-disbursements-2008-20261106/raw-review/house-three-opening-amounts-independent/verdict.json",
+      "sha256": "sha256:04cffe081d10978021c516fa625c5af4dff5fe6bc27014eb6b52d05264ae1301",
+      "confidence": "medium",
+      "reason": "Three preceding MRA older-year closing values sum to 7,140,551.55. The next statement removes the 2022/2023 rows, retains the separate exact 2025 carryforward, and its 2024 row independently requires that same opening to reconcile with the printed net disbursement and closing balance. The complete 66-row opening-column sum is high by 10.01, while the other three column sums agree with their printed totals. The preceding 57-row closing sum, current upper accountability opening and current lower opening total all agree at 588,291,196.45. Later quarters repeat and continue the target closing balance.",
+      "limits": [
+        "The source does not explicitly state that the three prior funding-year balances were consolidated. That relationship is an inference for this exact cell; no general fiscal-year consolidation rule is authorized.",
+        "The alternate official Part 1 repeats the original value and supplies no corrected value.",
+        "Preserve the literal 7,140,561.56 and all original raw-cell geometry. Change only this normalized opening value; do not alter a total, closing value, transfer or disbursement to force balance."
+      ]
+    },
+    "source_witnesses": [
+      {
+        "source_id": "house-2025-07-01-pdf-full",
+        "source_sha256": "sha256:51092e471398bb7a2ffc6d96d246ec8602013d84f139cd7156e911c190cc35f9",
+        "source_byte_size": 11140159,
+        "selected_pages": [
+          6
+        ]
+      },
+      {
+        "source_id": "house-2026-01-01-pdf-full",
+        "source_sha256": "sha256:887e24e5b849f2b76dbbc8cd84cf4d5180930f11fee3916fc2bf4690ed23bf5f",
+        "source_byte_size": 13188299,
+        "selected_pages": [
+          6
+        ]
+      },
+      {
+        "source_id": "house-2026-04-01-pdf-full",
+        "source_sha256": "sha256:05acf2f6068354ddac5b30e9c16ef69888056030eae564680eb76fd2e9d4831d",
+        "source_byte_size": 14406438,
+        "selected_pages": [
+          6
+        ]
+      }
+    ],
+    "normalized_before": "7140561.56",
+    "raw_before": "7,140,561.56"
+  }
+]

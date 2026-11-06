@@ -1,0 +1,8 @@
+{
+  "original_sha256": "sha256:cc37ba832b4986e1b3bddeaa3364c5798a84b0f6141ceaff1dc21ec0ad624389",
+  "original_url": "https://www.house.gov/sites/default/files/uploads/documents/2015q4_singlevolume.pdf",
+  "original_page": 1506,
+  "fixture_sha256": "sha256:ceb1d50dff4e2d0420ff749878a10807a8d69f5cdc6162af2157136e6969a3cd",
+  "source_review": "/Users/mikewolfd/Work/corpora/supply-2026-09-02/receipts/congress-disbursements-2008-20261106/raw-review/images/house-2015-census-exception-page1506.png",
+  "derivation": "Exact page copy; native words and coordinates verified. Bounded fixture only."
+}

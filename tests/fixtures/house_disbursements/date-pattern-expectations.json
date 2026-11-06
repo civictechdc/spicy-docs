@@ -1,0 +1,599 @@
+{
+  "review_sha256": "sha256:02dd0ec41f71311bce46b812506360b93ed195246af3a98fe1bad4667f69e958",
+  "cases": [
+    {
+      "id": "house-2011-04-01-pdf-full-p85-l9-source-pattern",
+      "file": "house-2011-04-01-date-patterns.pdf",
+      "source_page": 85,
+      "line": 9,
+      "raw_facts": {
+        "start": "2011-05-21",
+        "end": "2011-01-26",
+        "start_literal": "05/21/11",
+        "end_literal": "01/26/11",
+        "amount": "-1801.00",
+        "description": "FRAMING (TRANSFER)",
+        "payee": null,
+        "document": "FRM0008836",
+        "data_source": "GL"
+      },
+      "approved_changes": [
+        {
+          "field": "service_start_date",
+          "original_literal": "05/21/11",
+          "original_normalized": "2011-05-21",
+          "proposed": "2011-01-26"
+        },
+        {
+          "field": "service_end_date",
+          "original_literal": "01/26/11",
+          "original_normalized": "2011-01-26",
+          "proposed": "2011-05-21"
+        }
+      ],
+      "inference_limit": null
+    },
+    {
+      "id": "house-2011-04-01-pdf-full-p85-l10-source-pattern",
+      "file": "house-2011-04-01-date-patterns.pdf",
+      "source_page": 85,
+      "line": 10,
+      "raw_facts": {
+        "start": "2011-05-13",
+        "end": "2011-04-26",
+        "start_literal": "05/13/11",
+        "end_literal": "04/26/11",
+        "amount": "-1201.00",
+        "description": "FRAMING (TRANSFER)",
+        "payee": null,
+        "document": "FRM0008840",
+        "data_source": "GL"
+      },
+      "approved_changes": [
+        {
+          "field": "service_start_date",
+          "original_literal": "05/13/11",
+          "original_normalized": "2011-05-13",
+          "proposed": "2011-04-26"
+        },
+        {
+          "field": "service_end_date",
+          "original_literal": "04/26/11",
+          "original_normalized": "2011-04-26",
+          "proposed": "2011-05-13"
+        }
+      ],
+      "inference_limit": null
+    },
+    {
+      "id": "house-2013-01-01-pdf-full-p76-l28-source-pattern",
+      "file": "house-2013-01-01-date-patterns.pdf",
+      "source_page": 76,
+      "line": 28,
+      "raw_facts": {
+        "start": "2012-11-29",
+        "end": "2012-01-25",
+        "start_literal": "11/29/12",
+        "end_literal": "01/25/12",
+        "amount": "-1945.00",
+        "description": "FRAMING (TRANSFER)",
+        "payee": null,
+        "document": "FRM0026545",
+        "data_source": "GL"
+      },
+      "approved_changes": [
+        {
+          "field": "service_end_date",
+          "original_literal": "01/25/12",
+          "original_normalized": "2012-01-25",
+          "proposed": "2013-01-25"
+        }
+      ],
+      "inference_limit": null
+    },
+    {
+      "id": "house-2013-04-01-pdf-full-p70-l45-source-pattern",
+      "file": "house-2013-04-01-date-patterns.pdf",
+      "source_page": 70,
+      "line": 45,
+      "raw_facts": {
+        "start": "2013-05-29",
+        "end": "2013-04-17",
+        "start_literal": "05/29/13",
+        "end_literal": "04/17/13",
+        "amount": "-1230.00",
+        "description": "FRAMING (TRANSFER)",
+        "payee": null,
+        "document": "FRM0029914",
+        "data_source": "GL"
+      },
+      "approved_changes": [
+        {
+          "field": "service_start_date",
+          "original_literal": "05/29/13",
+          "original_normalized": "2013-05-29",
+          "proposed": "2013-04-17"
+        },
+        {
+          "field": "service_end_date",
+          "original_literal": "04/17/13",
+          "original_normalized": "2013-04-17",
+          "proposed": "2013-05-29"
+        }
+      ],
+      "inference_limit": null
+    },
+    {
+      "id": "house-2014-01-01-pdf-full-p85-l36-source-pattern",
+      "file": "house-2014-01-01-date-patterns.pdf",
+      "source_page": 85,
+      "line": 36,
+      "raw_facts": {
+        "start": "2014-02-05",
+        "end": "2013-03-10",
+        "start_literal": "02/05/14",
+        "end_literal": "03/10/13",
+        "amount": "-1781.00",
+        "description": "FRAMING (TRANSFER)",
+        "payee": null,
+        "document": "FRM0037823",
+        "data_source": "GL"
+      },
+      "approved_changes": [
+        {
+          "field": "service_end_date",
+          "original_literal": "03/10/13",
+          "original_normalized": "2013-03-10",
+          "proposed": "2014-03-10"
+        }
+      ],
+      "inference_limit": null
+    },
+    {
+      "id": "house-2013-01-01-pdf-full-p2921-l1-source-pattern",
+      "file": "house-2013-01-01-date-patterns.pdf",
+      "source_page": 2921,
+      "line": 1,
+      "raw_facts": {
+        "start": "2013-01-31",
+        "end": "2013-01-01",
+        "start_literal": "01/31/13",
+        "end_literal": "01/01/13",
+        "amount": "183253.75",
+        "description": "TRANSIT BENEFITS",
+        "payee": null,
+        "document": "DOT0027622",
+        "data_source": "GL"
+      },
+      "approved_changes": [
+        {
+          "field": "service_start_date",
+          "original_literal": "01/31/13",
+          "original_normalized": "2013-01-31",
+          "proposed": "2013-01-01"
+        },
+        {
+          "field": "service_end_date",
+          "original_literal": "01/01/13",
+          "original_normalized": "2013-01-01",
+          "proposed": "2013-01-31"
+        }
+      ],
+      "inference_limit": null
+    },
+    {
+      "id": "house-2013-01-01-pdf-full-p2922-l17-source-pattern",
+      "file": "house-2013-01-01-date-patterns.pdf",
+      "source_page": 2922,
+      "line": 17,
+      "raw_facts": {
+        "start": "2013-02-28",
+        "end": "2013-02-01",
+        "start_literal": "02/28/13",
+        "end_literal": "02/01/13",
+        "amount": "184706.25",
+        "description": "TRANSIT BENEFITS",
+        "payee": null,
+        "document": "DOT0027876",
+        "data_source": "GL"
+      },
+      "approved_changes": [
+        {
+          "field": "service_start_date",
+          "original_literal": "02/28/13",
+          "original_normalized": "2013-02-28",
+          "proposed": "2013-02-01"
+        },
+        {
+          "field": "service_end_date",
+          "original_literal": "02/01/13",
+          "original_normalized": "2013-02-01",
+          "proposed": "2013-02-28"
+        }
+      ],
+      "inference_limit": null
+    },
+    {
+      "id": "house-2014-07-01-pdf-full-p2288-l24-source-pattern",
+      "file": "house-2014-07-01-date-patterns.pdf",
+      "source_page": 2288,
+      "line": 24,
+      "raw_facts": {
+        "start": "2014-07-31",
+        "end": "2014-07-01",
+        "start_literal": "07/31/14",
+        "end_literal": "07/01/14",
+        "amount": "192722.48",
+        "description": "TRANSIT BENEFITS",
+        "payee": null,
+        "document": "DOT0041677",
+        "data_source": "GL"
+      },
+      "approved_changes": [
+        {
+          "field": "service_start_date",
+          "original_literal": "07/31/14",
+          "original_normalized": "2014-07-31",
+          "proposed": "2014-07-01"
+        },
+        {
+          "field": "service_end_date",
+          "original_literal": "07/01/14",
+          "original_normalized": "2014-07-01",
+          "proposed": "2014-07-31"
+        }
+      ],
+      "inference_limit": null
+    },
+    {
+      "id": "house-2014-07-01-pdf-full-p2343-l2-source-pattern",
+      "file": "house-2014-07-01-date-patterns.pdf",
+      "source_page": 2343,
+      "line": 2,
+      "raw_facts": {
+        "start": "2014-08-31",
+        "end": "2014-08-01",
+        "start_literal": "08/31/14",
+        "end_literal": "08/01/14",
+        "amount": "166488.16",
+        "description": "TRANSIT BENEFITS",
+        "payee": null,
+        "document": "DOT0042601",
+        "data_source": "GL"
+      },
+      "approved_changes": [
+        {
+          "field": "service_start_date",
+          "original_literal": "08/31/14",
+          "original_normalized": "2014-08-31",
+          "proposed": "2014-08-01"
+        },
+        {
+          "field": "service_end_date",
+          "original_literal": "08/01/14",
+          "original_normalized": "2014-08-01",
+          "proposed": "2014-08-31"
+        }
+      ],
+      "inference_limit": null
+    },
+    {
+      "id": "house-2014-10-01-pdf-full-p2328-l31-source-pattern",
+      "file": "house-2014-10-01-date-patterns.pdf",
+      "source_page": 2328,
+      "line": 31,
+      "raw_facts": {
+        "start": "2014-09-30",
+        "end": "2014-09-01",
+        "start_literal": "09/30/14",
+        "end_literal": "09/01/14",
+        "amount": "187809.12",
+        "description": "TRANSIT BENEFITS",
+        "payee": null,
+        "document": "DOT0043425",
+        "data_source": "GL"
+      },
+      "approved_changes": [
+        {
+          "field": "service_start_date",
+          "original_literal": "09/30/14",
+          "original_normalized": "2014-09-30",
+          "proposed": "2014-09-01"
+        },
+        {
+          "field": "service_end_date",
+          "original_literal": "09/01/14",
+          "original_normalized": "2014-09-01",
+          "proposed": "2014-09-30"
+        }
+      ],
+      "inference_limit": null
+    },
+    {
+      "id": "house-2013-07-01-pdf-full-p2534-l39-source-pattern",
+      "file": "house-2013-07-01-date-patterns.pdf",
+      "source_page": 2534,
+      "line": 39,
+      "raw_facts": {
+        "start": "2013-09-01",
+        "end": "2013-08-30",
+        "start_literal": "09/01/13",
+        "end_literal": "08/30/13",
+        "amount": "-3051.65",
+        "description": "REIMB MEM SVCS FERS",
+        "payee": "MEMBERS’ SERVICES",
+        "document": null,
+        "data_source": null
+      },
+      "approved_changes": [
+        {
+          "field": "service_end_date",
+          "original_literal": "08/30/13",
+          "original_normalized": "2013-08-30",
+          "proposed": "2013-09-30"
+        }
+      ],
+      "inference_limit": null
+    },
+    {
+      "id": "house-2013-07-01-pdf-full-p2534-l40-source-pattern",
+      "file": "house-2013-07-01-date-patterns.pdf",
+      "source_page": 2534,
+      "line": 40,
+      "raw_facts": {
+        "start": "2013-09-01",
+        "end": "2013-08-30",
+        "start_literal": "09/01/13",
+        "end_literal": "08/30/13",
+        "amount": "-1089.57",
+        "description": "REIMB MEM SVCS FICA",
+        "payee": "MEMBERS’ SERVICES",
+        "document": null,
+        "data_source": null
+      },
+      "approved_changes": [
+        {
+          "field": "service_end_date",
+          "original_literal": "08/30/13",
+          "original_normalized": "2013-08-30",
+          "proposed": "2013-09-30"
+        }
+      ],
+      "inference_limit": null
+    },
+    {
+      "id": "house-2013-07-01-pdf-full-p2534-l41-source-pattern",
+      "file": "house-2013-07-01-date-patterns.pdf",
+      "source_page": 2534,
+      "line": 41,
+      "raw_facts": {
+        "start": "2013-09-01",
+        "end": "2013-08-30",
+        "start_literal": "09/01/13",
+        "end_literal": "08/30/13",
+        "amount": "-419.29",
+        "description": "REIMB MEM SVCS MEDICARE",
+        "payee": "MEMBERS’ SERVICES",
+        "document": null,
+        "data_source": null
+      },
+      "approved_changes": [
+        {
+          "field": "service_end_date",
+          "original_literal": "08/30/13",
+          "original_normalized": "2013-08-30",
+          "proposed": "2013-09-30"
+        }
+      ],
+      "inference_limit": null
+    },
+    {
+      "id": "house-2013-07-01-pdf-full-p2534-l42-source-pattern",
+      "file": "house-2013-07-01-date-patterns.pdf",
+      "source_page": 2534,
+      "line": 42,
+      "raw_facts": {
+        "start": "2013-09-01",
+        "end": "2013-08-30",
+        "start_literal": "09/01/13",
+        "end_literal": "08/30/13",
+        "amount": "-870.92",
+        "description": "REIMB MEM SVCS CSRF",
+        "payee": "MEMBERS’ SERVICES",
+        "document": null,
+        "data_source": null
+      },
+      "approved_changes": [
+        {
+          "field": "service_end_date",
+          "original_literal": "08/30/13",
+          "original_normalized": "2013-08-30",
+          "proposed": "2013-09-30"
+        }
+      ],
+      "inference_limit": null
+    },
+    {
+      "id": "house-2013-07-01-pdf-full-p2534-l43-source-pattern",
+      "file": "house-2013-07-01-date-patterns.pdf",
+      "source_page": 2534,
+      "line": 43,
+      "raw_facts": {
+        "start": "2013-09-01",
+        "end": "2013-08-30",
+        "start_literal": "09/01/13",
+        "end_literal": "08/30/13",
+        "amount": "-476.81",
+        "description": "REIMB MEM SVCS TSP",
+        "payee": "MEMBERS’ SERVICES",
+        "document": null,
+        "data_source": null
+      },
+      "approved_changes": [
+        {
+          "field": "service_end_date",
+          "original_literal": "08/30/13",
+          "original_normalized": "2013-08-30",
+          "proposed": "2013-09-30"
+        }
+      ],
+      "inference_limit": null
+    },
+    {
+      "id": "house-2013-07-01-pdf-full-p2534-l44-source-pattern",
+      "file": "house-2013-07-01-date-patterns.pdf",
+      "source_page": 2534,
+      "line": 44,
+      "raw_facts": {
+        "start": "2013-09-01",
+        "end": "2013-08-30",
+        "start_literal": "09/01/13",
+        "end_literal": "08/30/13",
+        "amount": "-182.73",
+        "description": "REIMB MEM SVCS TSP 1 PCT.",
+        "payee": "MEMBERS’ SERVICES",
+        "document": null,
+        "data_source": null
+      },
+      "approved_changes": [
+        {
+          "field": "service_end_date",
+          "original_literal": "08/30/13",
+          "original_normalized": "2013-08-30",
+          "proposed": "2013-09-30"
+        }
+      ],
+      "inference_limit": null
+    },
+    {
+      "id": "house-2013-07-01-pdf-full-p2534-l45-source-pattern",
+      "file": "house-2013-07-01-date-patterns.pdf",
+      "source_page": 2534,
+      "line": 45,
+      "raw_facts": {
+        "start": "2013-09-01",
+        "end": "2013-08-30",
+        "start_literal": "09/01/13",
+        "end_literal": "08/30/13",
+        "amount": "-36.57",
+        "description": "REIMB MEM SVCS BASIC",
+        "payee": "MEMBERS’ SERVICES",
+        "document": null,
+        "data_source": null
+      },
+      "approved_changes": [
+        {
+          "field": "service_end_date",
+          "original_literal": "08/30/13",
+          "original_normalized": "2013-08-30",
+          "proposed": "2013-09-30"
+        }
+      ],
+      "inference_limit": null
+    },
+    {
+      "id": "house-2013-07-01-pdf-full-p2535-l1-source-pattern",
+      "file": "house-2013-07-01-date-patterns.pdf",
+      "source_page": 2535,
+      "line": 1,
+      "raw_facts": {
+        "start": "2013-09-01",
+        "end": "2013-08-30",
+        "start_literal": "09/01/13",
+        "end_literal": "08/30/13",
+        "amount": "-1334.22",
+        "description": "REIMB MEM SVCS HEALTH",
+        "payee": "MEMBERS’ SERVICES",
+        "document": null,
+        "data_source": null
+      },
+      "approved_changes": [
+        {
+          "field": "service_end_date",
+          "original_literal": "08/30/13",
+          "original_normalized": "2013-08-30",
+          "proposed": "2013-09-30"
+        }
+      ],
+      "inference_limit": null
+    },
+    {
+      "id": "house-2012-04-01-pdf-full-p143-l31-source-pattern",
+      "file": "house-2012-04-01-date-patterns.pdf",
+      "source_page": 143,
+      "line": 31,
+      "raw_facts": {
+        "start": "2012-02-01",
+        "end": "2001-02-02",
+        "start_literal": "02/01/12",
+        "end_literal": "02/02/01",
+        "amount": "3600.00",
+        "description": "TELECOMSRV/EQ/TOLL CHARGE",
+        "payee": "VERIZON BUSINESS",
+        "document": "00435797",
+        "data_source": "AP"
+      },
+      "approved_changes": [
+        {
+          "field": "service_end_date",
+          "original_literal": "02/02/01",
+          "original_normalized": "2001-02-02",
+          "proposed": "2012-02-29"
+        }
+      ],
+      "inference_limit": null
+    },
+    {
+      "id": "house-2014-07-01-pdf-full-p944-l10-source-pattern",
+      "file": "house-2014-07-01-date-patterns.pdf",
+      "source_page": 944,
+      "line": 10,
+      "raw_facts": {
+        "start": "2014-08-01",
+        "end": "2004-08-31",
+        "start_literal": "08/01/14",
+        "end_literal": "08/31/04",
+        "amount": "100.00",
+        "description": "WEB DEV HST,EMAIL & RLTD SERV",
+        "payee": "LOCKHEED MARTIN DESKTOP SOLUTIONS INC",
+        "document": "00752762",
+        "data_source": "AP"
+      },
+      "approved_changes": [
+        {
+          "field": "service_end_date",
+          "original_literal": "08/31/04",
+          "original_normalized": "2004-08-31",
+          "proposed": "2014-08-31"
+        }
+      ],
+      "inference_limit": null
+    },
+    {
+      "id": "house-2015-10-01-pdf-full-p575-l8-source-pattern",
+      "file": "house-2015-10-01-date-patterns.pdf",
+      "source_page": 575,
+      "line": 8,
+      "raw_facts": {
+        "start": "2015-10-12",
+        "end": "2015-10-09",
+        "start_literal": "10/12/15",
+        "end_literal": "10/09/15",
+        "amount": "929.00",
+        "description": "DISTRICT REPRESENTATIVE",
+        "payee": "GREENE,NICHOLAS J",
+        "document": null,
+        "data_source": null
+      },
+      "approved_changes": [
+        {
+          "field": "service_start_date",
+          "original_literal": "10/12/15",
+          "original_normalized": "2015-10-12",
+          "proposed": "2015-10-01"
+        }
+      ],
+      "inference_limit": "Prior ordinary salary rate is inferred unchanged despite the title change; no payroll authorization form or explicit corrected source pair was found."
+    }
+  ]
+}

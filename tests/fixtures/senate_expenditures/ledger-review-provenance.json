@@ -1,0 +1,311 @@
+{
+  "schema": "senate-ledger-review-excerpts/1",
+  "excerpts": [
+    {
+      "file": "2011-ledger-review.pdf",
+      "sha256": "sha256:8dd72a695bb1718c47d35e39aa2fbd172ae0485fc00ed8d12d7941f239f87b8a",
+      "bytes": 464043,
+      "original_sha256": "sha256:5ab0b3abed2c89f0fd891367cb0ed568de1cef2c9bf4de181f74573939a70860",
+      "original_path": "/Users/mikewolfd/Work/corpora/spicyregs/raw/objects/sha256/5a/5ab0b3abed2c89f0fd891367cb0ed568de1cef2c9bf4de181f74573939a70860",
+      "original_pages": [
+        102,
+        133,
+        282,
+        500,
+        1500,
+        2104,
+        2301,
+        2302,
+        2303,
+        2304
+      ],
+      "derivation": "Exact selected pages copied with PyMuPDF; native word sequences and coordinates compared to the full retained original. This excerpt is not a complete report."
+    },
+    {
+      "file": "2019-ledger-review.pdf",
+      "sha256": "sha256:2346e17dee70d2b850b0487b9c21de3ca668f68c43a57ad757ce5c271e6eade6",
+      "bytes": 259120,
+      "original_sha256": "sha256:89961dde837e138d420615b1c3644c5e22abd2c2f76533aeaf84fdf2429ced66",
+      "original_path": "/Users/mikewolfd/Work/corpora/spicyregs/raw/objects/sha256/89/89961dde837e138d420615b1c3644c5e22abd2c2f76533aeaf84fdf2429ced66",
+      "original_pages": [
+        500,
+        788,
+        800,
+        1500,
+        2543,
+        2544,
+        2545,
+        2546,
+        2547
+      ],
+      "derivation": "Exact selected pages copied with PyMuPDF; native word sequences and coordinates compared to the full retained original. This excerpt is not a complete report."
+    },
+    {
+      "file": "2020-apr-ledger-context-review.pdf",
+      "sha256": "sha256:a2e151dfc4e4ee14fa2d3b45b546de14155256aeb25b72bb7a2a822c550f5aae",
+      "bytes": 253447,
+      "original_sha256": "sha256:e1d12237da6e2ea334e55eb38ece9f57fd826d803f81648492fa5b7e302481e0",
+      "original_path": "/Users/mikewolfd/Work/corpora/spicyregs/raw/objects/sha256/e1/e1d12237da6e2ea334e55eb38ece9f57fd826d803f81648492fa5b7e302481e0",
+      "original_pages": [
+        780,
+        781,
+        788,
+        789,
+        790
+      ],
+      "derivation": "Exact selected pages copied with PyMuPDF; native word sequences and coordinates compared to the retained complete original."
+    },
+    {
+      "file": "2020-oct-committee-review.pdf",
+      "sha256": "sha256:9fe8d8ad19e3f475d3914fe276fd94d0cf0b1a66b6ad659967e0e8aec4267024",
+      "bytes": 224515,
+      "original_sha256": "sha256:f6feaf700b8d1b427647f6a80148cda0493168aae7c23c30f3aee2f919ca2afa",
+      "original_path": "/Users/mikewolfd/Work/corpora/spicyregs/raw/objects/sha256/f6/f6feaf700b8d1b427647f6a80148cda0493168aae7c23c30f3aee2f919ca2afa",
+      "original_pages": [
+        1579,
+        1580
+      ],
+      "derivation": "Exact selected pages copied with PyMuPDF; native word sequences and coordinates compared to the retained complete original."
+    },
+    {
+      "file": "2021-short-ledger-review.pdf",
+      "sha256": "sha256:d0706c7f8abfbf732f1e989de08b4c801b3d6f436f571a5bec510f087ff2b408",
+      "bytes": 193772,
+      "original_sha256": "sha256:f95f1f40b5f860ff0256a0ad2c57c28d777342aa73e57d5ebf2e5ad197aac940",
+      "original_path": "/Users/mikewolfd/Work/corpora/spicyregs/raw/objects/sha256/f9/f95f1f40b5f860ff0256a0ad2c57c28d777342aa73e57d5ebf2e5ad197aac940",
+      "original_pages": [
+        72,
+        73
+      ],
+      "derivation": "Exact selected pages copied with PyMuPDF; native word sequences and coordinates compared to the retained complete original."
+    },
+    {
+      "file": "2021-no-year-context-review.pdf",
+      "sha256": "sha256:28ac5fa78ca22782332d4bd3e70fe9516254035972953a6e1989608017a2b4da",
+      "bytes": 200600,
+      "original_sha256": "sha256:f95f1f40b5f860ff0256a0ad2c57c28d777342aa73e57d5ebf2e5ad197aac940",
+      "original_path": "/Users/mikewolfd/Work/corpora/spicyregs/raw/objects/sha256/f9/f95f1f40b5f860ff0256a0ad2c57c28d777342aa73e57d5ebf2e5ad197aac940",
+      "original_pages": [
+        306,
+        307,
+        323,
+        324
+      ],
+      "derivation": "Exact selected pages copied with PyMuPDF; native word sequences and coordinates compared to the full retained original. This excerpt is not a complete report."
+    },
+    {
+      "file": "senate-2022-10-01-payroll-review.pdf",
+      "sha256": "sha256:6a8dadd3b54c4e99515707f90c5d1fcf7da3ad4f38baa80e6f8c6d97c8420fb9",
+      "bytes": 198333,
+      "original_sha256": "sha256:60c7098943fd9de4b2f460fdaf617fd0c9b172cf2b979d241878a6f21f8b8674",
+      "original_path": "/Users/mikewolfd/Work/corpora/spicyregs/raw/objects/sha256/60/60c7098943fd9de4b2f460fdaf617fd0c9b172cf2b979d241878a6f21f8b8674",
+      "original_pages": [
+        1635,
+        2370,
+        2481
+      ],
+      "derivation": "Exact pages copied with PyMuPDF; native words and coordinates compared. Not a complete report."
+    },
+    {
+      "file": "senate-2025-10-01-payroll-review.pdf",
+      "sha256": "sha256:b352c5aedc6f0ec947b0e87c897adcbf6715de66482c29226dcb985736af3e9a",
+      "bytes": 180559,
+      "original_sha256": "sha256:78a3980b193166e1e82eba53df5ec3134bbcf1f98bb04ee424e223080ad865ff",
+      "original_path": "/Users/mikewolfd/Work/corpora/spicyregs/raw/objects/sha256/78/78a3980b193166e1e82eba53df5ec3134bbcf1f98bb04ee424e223080ad865ff",
+      "original_pages": [
+        1678
+      ],
+      "derivation": "Exact pages copied with PyMuPDF; native words and coordinates compared. Not a complete report."
+    },
+    {
+      "file": "senate-2021-10-01-payroll-review.pdf",
+      "sha256": "sha256:18bc8bbcf52660d206dfddd2913148cb93008604c65a41d1fdcee955166214b1",
+      "bytes": 177090,
+      "original_sha256": "sha256:30a3979394756d9b3589e7dc0cea711754aaee2b77a5687a11d4b35910fc179f",
+      "original_path": "/Users/mikewolfd/Work/corpora/spicyregs/raw/objects/sha256/30/30a3979394756d9b3589e7dc0cea711754aaee2b77a5687a11d4b35910fc179f",
+      "original_pages": [
+        1594
+      ],
+      "derivation": "Exact pages copied with PyMuPDF; native words and coordinates compared. Not a complete report."
+    },
+    {
+      "file": "senate-2023-04-01-payroll-review.pdf",
+      "sha256": "sha256:8da7b4d0b101211ff58bfd3096e57d3ae801862a29228695c74e1b0848496d26",
+      "bytes": 193197,
+      "original_sha256": "sha256:7dcde3fb4a0367f731a2c5c0f8abbf1da6df8c836a69e26950d3f0477b9eea9a",
+      "original_path": "/Users/mikewolfd/Work/corpora/spicyregs/raw/objects/sha256/7d/7dcde3fb4a0367f731a2c5c0f8abbf1da6df8c836a69e26950d3f0477b9eea9a",
+      "original_pages": [
+        2296,
+        2351
+      ],
+      "derivation": "Exact pages copied with PyMuPDF; native words and coordinates compared. Not a complete report."
+    },
+    {
+      "file": "senate-2024-04-01-payroll-review.pdf",
+      "sha256": "sha256:94f1b7eecaf193ced463ada9159c3365d460b2f00eed0b7ccfb99d1276dc4641",
+      "bytes": 165406,
+      "original_sha256": "sha256:abb7f9a430d8eb38a8db4118957f7e04b16462ac5231ead6a9b39d199becfa11",
+      "original_path": "/Users/mikewolfd/Work/corpora/spicyregs/raw/objects/sha256/ab/abb7f9a430d8eb38a8db4118957f7e04b16462ac5231ead6a9b39d199becfa11",
+      "original_pages": [
+        74
+      ],
+      "derivation": "Exact pages copied with PyMuPDF; native words and coordinates compared. Not a complete report."
+    },
+    {
+      "file": "senate-2024-10-01-payroll-review.pdf",
+      "sha256": "sha256:1c62a6241ee37c83ea48ba9574f7688bd1e2b4f467beecf575a7b311e7184738",
+      "bytes": 164930,
+      "original_sha256": "sha256:eed2f7347dd28d3ae2af19aff495906b474befcb5d9c6f324c2dd768bc6d80b2",
+      "original_path": "/Users/mikewolfd/Work/corpora/spicyregs/raw/objects/sha256/ee/eed2f7347dd28d3ae2af19aff495906b474befcb5d9c6f324c2dd768bc6d80b2",
+      "original_pages": [
+        2049
+      ],
+      "derivation": "Exact pages copied with PyMuPDF; native words and coordinates compared. Not a complete report."
+    },
+    {
+      "file": "senate-2021-04-01-payroll-review.pdf",
+      "sha256": "sha256:71e53d8126d9d5843dd8fda9c290fda0c5e4d3c14d1bd30e1f08bc0be9a83af3",
+      "bytes": 184106,
+      "original_sha256": "sha256:f95f1f40b5f860ff0256a0ad2c57c28d777342aa73e57d5ebf2e5ad197aac940",
+      "original_path": "/Users/mikewolfd/Work/corpora/spicyregs/raw/objects/sha256/f9/f95f1f40b5f860ff0256a0ad2c57c28d777342aa73e57d5ebf2e5ad197aac940",
+      "original_pages": [
+        61,
+        512,
+        1709
+      ],
+      "derivation": "Exact pages copied with PyMuPDF; native words and coordinates compared. Not a complete report."
+    },
+    {
+      "file": "2021-revolving-context-review.pdf",
+      "sha256": "sha256:f715fd883b6ba0efa4815de1cdb8a812e9b12d87f8d43e0d00f017116daf076f",
+      "bytes": 206223,
+      "original_sha256": "sha256:f95f1f40b5f860ff0256a0ad2c57c28d777342aa73e57d5ebf2e5ad197aac940",
+      "original_path": "/Users/mikewolfd/Work/corpora/spicyregs/raw/objects/sha256/f9/f95f1f40b5f860ff0256a0ad2c57c28d777342aa73e57d5ebf2e5ad197aac940",
+      "original_pages": [
+        2050,
+        2051,
+        2052,
+        2053,
+        2054
+      ],
+      "derivation": "Exact pages copied with PyMuPDF; native words and coordinates compared. Not a complete report."
+    },
+    {
+      "file": "senate-2014-10-01-date-review.pdf",
+      "sha256": "sha256:d8aa3079c2db46f216c3afba87602978cd0093e608b8fb18bcbbd5ba8024ad60",
+      "bytes": 276683,
+      "original_sha256": "sha256:763d51af7584fadd5a3b86517d35992e78d8c188361f366023891ed90f9b6627",
+      "original_path": "/Users/mikewolfd/Work/corpora/spicyregs/raw/objects/sha256/76/763d51af7584fadd5a3b86517d35992e78d8c188361f366023891ed90f9b6627",
+      "original_pages": [
+        389,
+        391
+      ],
+      "derivation": "Exact pages copied with PyMuPDF; native words and coordinates compared. Not a complete report."
+    },
+    {
+      "file": "senate-2015-04-01-date-review.pdf",
+      "sha256": "sha256:e388985936b43d7f2f105f734a380eb17ac8ba13d15ce48fec1c098349df6433",
+      "bytes": 223063,
+      "original_sha256": "sha256:b1306a054678d94958509753c7ec401b96e3cb2201a368552e472f6f927b8f6a",
+      "original_path": "/Users/mikewolfd/Work/corpora/spicyregs/raw/objects/sha256/b1/b1306a054678d94958509753c7ec401b96e3cb2201a368552e472f6f927b8f6a",
+      "original_pages": [
+        403
+      ],
+      "derivation": "Exact pages copied with PyMuPDF; native words and coordinates compared. Not a complete report."
+    },
+    {
+      "file": "senate-2018-10-01-date-review.pdf",
+      "sha256": "sha256:cd69765e320109f4f7d1625030b1eff5ad42b78863f5fea099203c74e7f610ba",
+      "bytes": 201519,
+      "original_sha256": "sha256:155bbc2202b4742376d30f0071024bf621aca3f89cc52d8da92cdb9e8ac496b0",
+      "original_path": "/Users/mikewolfd/Work/corpora/spicyregs/raw/objects/sha256/15/155bbc2202b4742376d30f0071024bf621aca3f89cc52d8da92cdb9e8ac496b0",
+      "original_pages": [
+        349
+      ],
+      "derivation": "Exact pages copied with PyMuPDF; native words and coordinates compared. Not a complete report."
+    },
+    {
+      "file": "senate-2019-10-01-date-review.pdf",
+      "sha256": "sha256:d59ea9597c54219e5aff36f26fd29bd3a0001761020298260ec05dff0cf7bd9c",
+      "bytes": 227644,
+      "original_sha256": "sha256:e1663199d5c51612dc0b1d13b47258197a0899402827b11ed34a8f6961d5c7b8",
+      "original_path": "/Users/mikewolfd/Work/corpora/spicyregs/raw/objects/sha256/e1/e1663199d5c51612dc0b1d13b47258197a0899402827b11ed34a8f6961d5c7b8",
+      "original_pages": [
+        170
+      ],
+      "derivation": "Exact pages copied with PyMuPDF; native words and coordinates compared. Not a complete report."
+    },
+    {
+      "file": "senate-2014-10-01-followup-review.pdf",
+      "sha256": "sha256:146296c91849c86d353cf045364bb66b55b0e422b6e597fc841fb7fbf2ddd1ea",
+      "bytes": 276445,
+      "original_sha256": "sha256:763d51af7584fadd5a3b86517d35992e78d8c188361f366023891ed90f9b6627",
+      "original_path": "/Users/mikewolfd/Work/corpora/spicyregs/raw/objects/sha256/76/763d51af7584fadd5a3b86517d35992e78d8c188361f366023891ed90f9b6627",
+      "original_pages": [
+        316
+      ],
+      "derivation": "Exact selected pages copied with PyMuPDF; native words and coordinates compared to the retained full original. This excerpt is not a complete report."
+    },
+    {
+      "file": "senate-2020-04-01-followup-review.pdf",
+      "sha256": "sha256:2a8ca652c3af13257c63e251e4fa2b71700d221058e0277b0a351a8e81d9752b",
+      "bytes": 105418,
+      "original_sha256": "sha256:e1d12237da6e2ea334e55eb38ece9f57fd826d803f81648492fa5b7e302481e0",
+      "original_path": "/Users/mikewolfd/Work/corpora/spicyregs/raw/objects/sha256/e1/e1d12237da6e2ea334e55eb38ece9f57fd826d803f81648492fa5b7e302481e0",
+      "original_pages": [
+        372
+      ],
+      "derivation": "Exact selected pages copied with PyMuPDF; native words and coordinates compared to the retained full original. This excerpt is not a complete report."
+    },
+    {
+      "file": "senate-2021-04-01-followup-review.pdf",
+      "sha256": "sha256:724b02601c5019d6c9de0300019b0443e0e94e0aeba1dec2c0072db138bf8ef7",
+      "bytes": 180442,
+      "original_sha256": "sha256:f95f1f40b5f860ff0256a0ad2c57c28d777342aa73e57d5ebf2e5ad197aac940",
+      "original_path": "/Users/mikewolfd/Work/corpora/spicyregs/raw/objects/sha256/f9/f95f1f40b5f860ff0256a0ad2c57c28d777342aa73e57d5ebf2e5ad197aac940",
+      "original_pages": [
+        345,
+        1871
+      ],
+      "derivation": "Exact selected pages copied with PyMuPDF; native words and coordinates compared to the retained full original. This excerpt is not a complete report."
+    },
+    {
+      "file": "senate-2021-10-01-followup-review.pdf",
+      "sha256": "sha256:47c12b4a047bcaffcb4a1cd9899b7233f73749ab30f749b045f64a61e8512613",
+      "bytes": 192348,
+      "original_sha256": "sha256:30a3979394756d9b3589e7dc0cea711754aaee2b77a5687a11d4b35910fc179f",
+      "original_path": "/Users/mikewolfd/Work/corpora/spicyregs/raw/objects/sha256/30/30a3979394756d9b3589e7dc0cea711754aaee2b77a5687a11d4b35910fc179f",
+      "original_pages": [
+        339,
+        391,
+        400,
+        501,
+        516,
+        539
+      ],
+      "derivation": "Exact selected pages copied with PyMuPDF; native words and coordinates compared to the retained full original. This excerpt is not a complete report."
+    },
+    {
+      "file": "senate-2023-04-01-followup-review.pdf",
+      "sha256": "sha256:693049995209aae1cf8c04747751cf3e6b7c4060ec6d01556d51efec0680aa9d",
+      "bytes": 177314,
+      "original_sha256": "sha256:7dcde3fb4a0367f731a2c5c0f8abbf1da6df8c836a69e26950d3f0477b9eea9a",
+      "original_path": "/Users/mikewolfd/Work/corpora/spicyregs/raw/objects/sha256/7d/7dcde3fb4a0367f731a2c5c0f8abbf1da6df8c836a69e26950d3f0477b9eea9a",
+      "original_pages": [
+        1829
+      ],
+      "derivation": "Exact selected pages copied with PyMuPDF; native words and coordinates compared to the retained full original. This excerpt is not a complete report."
+    },
+    {
+      "file": "senate-2024-04-01-followup-review.pdf",
+      "sha256": "sha256:cc75fd99a94207efd2f63e05829360bb6f2524fb4f9a7d64999b1a87b184b905",
+      "bytes": 165799,
+      "original_sha256": "sha256:abb7f9a430d8eb38a8db4118957f7e04b16462ac5231ead6a9b39d199becfa11",
+      "original_path": "/Users/mikewolfd/Work/corpora/spicyregs/raw/objects/sha256/ab/abb7f9a430d8eb38a8db4118957f7e04b16462ac5231ead6a9b39d199becfa11",
+      "original_pages": [
+        369
+      ],
+      "derivation": "Exact selected pages copied with PyMuPDF; native words and coordinates compared to the retained full original. This excerpt is not a complete report."
+    }
+  ]
+}

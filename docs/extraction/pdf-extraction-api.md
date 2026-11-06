@@ -134,7 +134,7 @@ OCR scale; that is distinct from a PDF rendered at a known resolution.
 
 | Component | Caller controls |
 | --- | --- |
-| `DefaultReader` | `dpi`, `max_pixels` |
+| `DefaultReader` | `dpi`, `max_pixels`, `table_strategy` (`lines`, `lines_strict`, or `text`) |
 | `DocumentExtractor` | strategy, reader, `max_input_bytes`, `tables`, selected pages, per-page overrides |
 | `RapidOCR` | injected engine or ONNX engine keyword options, including thread counts |
 | `AppleVision` | accurate/fast recognition, languages, injected engine factory |

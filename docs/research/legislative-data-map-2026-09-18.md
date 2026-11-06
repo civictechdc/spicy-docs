@@ -152,7 +152,7 @@ Measured 2026-09-18 by `tools/analysis/legislative_data_map.py` at spicy-docs `c
 | lobbying | House LDA filings | `lobbyingdisclosure.house.gov` | `candidate` | none |  | CDTF #81, continuous | the other half of LDA |
 | ethics | House Clerk disclosures (financial, travel, mass comms, post-employment) | clerk microsites | `rejected` | none |  | CDTF #70, daily | search-site PDFs; take per collection when a need names one |
 | ethics | Senate financial disclosure and gifts | `efdsearch.senate.gov` | `rejected` | none |  | CDTF #108, daily | agreement-gated search; not worth a driver |
-| spending | House Statement of Disbursements | `house.gov`, CSV since 2016 | `candidate` | none |  | CDTF #86, quarterly | USAspending excludes Congress |
+| spending | House Statement of Disbursements | `house.gov`, CSV since 2016 | `have` | none |  | CDTF #86, quarterly | `house_disbursements_index.py` reads current/archive CSV links; `house_disbursements.py` captures selected detail/summary files with row evidence. The normalizer preserves identifiers and totals, applies qualified corrections and flags unresolved dates. Samples span the 114th–119th Congresses. Whole-history coverage remains open. |
 | spending | PLUM report | `opm.gov`, annual | `candidate` | none |  | CDTF #64, annual | "thousands" of filled and vacant senior positions per the catalog; no count verified |
 | gao | GAO reports and testimony feed, files | `gao.gov` RSS, `files.gao.gov` | `have` | none |  | CDTF #19, continuous | `gao/rss.py`, `gao/files.py` |
 | gao | GAO product pages | `gao.gov` | `have` | Zyte |  |  | gated pages via `gao/native.py` |

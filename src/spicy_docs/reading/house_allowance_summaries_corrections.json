@@ -1,0 +1,119 @@
+[
+  {
+    "rule_id": "house-2013q1-annual-allowance-header-year",
+    "source_sha256": "sha256:a58292c5168c0bdf9ba79918df291fef2000545bad3fc93676c28ea866c6d21e",
+    "source_byte_size": 9293114,
+    "source_pages": [
+      2976,
+      2977,
+      2978,
+      2979,
+      2980,
+      2981,
+      2982,
+      2983,
+      2984,
+      2985,
+      2986,
+      2987,
+      2988,
+      2989,
+      2990
+    ],
+    "titles": {
+      "2976": "2013 Members\u2019 Representational Allowance",
+      "2977": "2013 Members\u2019 Representational Allowance (Continued)",
+      "2978": "2013 Members\u2019 Representational Allowance (Continued)",
+      "2979": "2013 Members\u2019 Representational Allowance (Continued)",
+      "2980": "2013 Members\u2019 Representational Allowance (Continued)",
+      "2981": "2013 Members\u2019 Representational Allowance (Continued)",
+      "2982": "2013 Members\u2019 Representational Allowance (Continued)",
+      "2983": "2013 Members\u2019 Representational Allowance (Continued)",
+      "2984": "2013 Members\u2019 Representational Allowance (Continued)",
+      "2985": "2013 Members\u2019 Representational Allowance (Continued)",
+      "2986": "2013 Members\u2019 Representational Allowance (Continued)",
+      "2987": "2013 Members\u2019 Representational Allowance (Continued)",
+      "2988": "2013 Members\u2019 Representational Allowance (Continued)",
+      "2989": "2013 Members\u2019 Representational Allowance (Continued)",
+      "2990": "2013 Members\u2019 Representational Allowance (Continued)"
+    },
+    "column_origin": {
+      "source_sha256": "sha256:a58292c5168c0bdf9ba79918df291fef2000545bad3fc93676c28ea866c6d21e",
+      "source_page": 2976,
+      "table": 0,
+      "row": 0,
+      "raw_fields": {
+        "name_literal": "Name",
+        "state_literal": "State",
+        "district_literal": "District",
+        "allowance_amount": "2012 MRA"
+      },
+      "cell_boxes": [
+        {
+          "x0": 0.07389403541306942,
+          "y0": 0.1116849182221806,
+          "x1": 0.4905797248877189,
+          "y1": 0.13849773436013604
+        },
+        {
+          "x0": 0.4905797248877189,
+          "y0": 0.1116849182221806,
+          "x1": 0.5872463650173612,
+          "y1": 0.13849773436013604
+        },
+        {
+          "x0": 0.5872463650173612,
+          "y0": 0.1116849182221806,
+          "x1": 0.7188405207389794,
+          "y1": 0.13849773436013604
+        },
+        {
+          "x0": 0.7188405207389794,
+          "y0": 0.1116849182221806,
+          "x1": 0.9495842237979317,
+          "y1": 0.13849773436013604
+        }
+      ],
+      "column_year": 2012
+    },
+    "printed_title_year": 2013,
+    "printed_column_year": 2012,
+    "normalized_after": 2013,
+    "field": "allowance_year",
+    "method": "source_specific_cross_quarter_reconciliation",
+    "confidence": "high",
+    "basis": "All 15 target table titles identify 2013. Every target name/state/district/amount row recurs unchanged in the next quarter with a 2013 MRA header. The preceding 2012 table differs on every shared identity amount. The preceding target formula describes recalculation and an explicit March 4, 2013 reduction.",
+    "source_originals": {
+      "house-2012-10-01-pdf-full": {
+        "path": "/Users/mikewolfd/Work/corpora/spicyregs/raw/objects/sha256/29/2925957f8de2c9f7c76b8b738c14b3f3b1e3028f7124f383648647d8242bfb1f",
+        "sha256": "sha256:2925957f8de2c9f7c76b8b738c14b3f3b1e3028f7124f383648647d8242bfb1f",
+        "bytes": 7650035
+      },
+      "house-2013-01-01-pdf-full": {
+        "path": "/Users/mikewolfd/Work/corpora/spicyregs/raw/objects/sha256/a5/a58292c5168c0bdf9ba79918df291fef2000545bad3fc93676c28ea866c6d21e",
+        "sha256": "sha256:a58292c5168c0bdf9ba79918df291fef2000545bad3fc93676c28ea866c6d21e",
+        "bytes": 9293114
+      },
+      "house-2013-04-01-pdf-full": {
+        "path": "/Users/mikewolfd/Work/corpora/spicyregs/raw/objects/sha256/f4/f48fcbeb278d7cd4c807d5056a0bd9c94f3ce342226bd2c071360a6dc858c9af",
+        "sha256": "sha256:f48fcbeb278d7cd4c807d5056a0bd9c94f3ce342226bd2c071360a6dc858c9af",
+        "bytes": 8147155
+      }
+    },
+    "source_evidence": {
+      "path": "/Users/mikewolfd/Work/corpora/supply-2026-09-02/receipts/congress-disbursements-2008-20261106/raw-review/house-native-appendix-census-v1/allowance-2013-header-reconciliation-proposal-v2.json",
+      "sha256": "sha256:339d6e2bfff7f582d847cc5f0978b940e8b13fa64c4c94d2afcd6ea604d9bb62",
+      "bytes": 428047
+    },
+    "independent_approval": {
+      "path": "/Users/mikewolfd/Work/corpora/supply-2026-09-02/receipts/congress-disbursements-2008-20261106/raw-review/house-allowance-year-and-blanks-independent/review.json",
+      "sha256": "sha256:d99f86e11fea1e2eab7532e92f480e40dafd7d2e14783f2f7e829090fd3ea4a7",
+      "bytes": 22210
+    },
+    "limits": [
+      "Preserve the literal 2012 MRA header and every printed 2013 table title.",
+      "The formula FY2012 funding reference is a separate fact and remains unchanged.",
+      "This correction governs only the exact original table and its contiguous header witness; no cross-source year substitution."
+    ]
+  }
+]

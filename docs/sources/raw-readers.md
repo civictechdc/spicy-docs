@@ -20,6 +20,28 @@ The latter feeds the public table. Preserve ordered columns, nulls, and source
 values; schemas and consumer checks establish output guarantees. Source-native
 classification separately retains original structure.
 
+## Congressional disbursements
+
+The [House guide](house-disbursements.md) covers official CSV discovery,
+capture, parsing and normalization. Normalization preserves every source row,
+raw value and correction reason. The [Senate guide](senate-disbursements.md)
+covers official PDF discovery and native ledger and summary readings. Both
+chambers reuse the HTML index and bounded acquisition components.
+
+Native PDF readers accept retained original bytes and an explicit report period;
+callers can select physical pages. Their page dictionaries retain source hashes,
+row coordinates, exact decimal strings and unresolved content. Financial and
+mailing summary readers preserve source tables separately from payments.
+Use the [scanned House reader](house-disbursements-ocr.md) or
+[Senate image-ledger reader](senate-disbursements.md#read-selected-image-ledgers)
+for associations over retained recognition evidence. An embedded OCR layer is not native financial
+text, and a visited page is not proof that its financial content was read.
+
+These APIs return source observations. The SpicyRegs congressional disbursement
+host owns selected-source manifests, checkpoints, typed tables and downstream
+generation admission. Source readers do not publish data or decide which
+overlapping full reports and parts should be combined.
+
 ## Mirrulations
 
 [`sources/mirrulations.py`](../../src/spicy_docs/sources/mirrulations.py) provides:

@@ -1,0 +1,1277 @@
+{
+  "schema": "independently-reviewed-senate-followup-cases/1",
+  "date_proposal_sha256": "sha256:0ac0b6b5ca9a452344d765802814162886683db7090fc0c937752d42efb8545d",
+  "date_approval_sha256": "sha256:2974c25921216dc9447c807b09c2acba409269402bd8598540ba9e94077a7e3a",
+  "name_expectation_sha256": "sha256:a66424c81a3b7a709f64f355b19c9b5b8871f4376b0cce349af998c4d7314542",
+  "dates": [
+    {
+      "file": "senate-2020-04-01-followup-review.pdf",
+      "source_page": 372,
+      "line": 9,
+      "raw_fields": {
+        "document": "VSAA22006350",
+        "date_posted": "08/11/2020",
+        "payee": "EVERGREEN SYSTEMS INC",
+        "service_start": "07/01/200",
+        "service_end": "09/30/2026",
+        "description": "SOFTWARE MAINTENANCE",
+        "amount": "12,240.00"
+      },
+      "group_origin": {
+        "source_page": 372,
+        "line": 9
+      },
+      "changes": [
+        {
+          "field": "service_start",
+          "before": null,
+          "after": "2020-07-01"
+        }
+      ]
+    },
+    {
+      "file": "senate-2021-10-01-followup-review.pdf",
+      "source_page": 391,
+      "line": 15,
+      "raw_fields": {
+        "document": "VSAA22202584",
+        "date_posted": "02/10/2022",
+        "payee": "",
+        "service_start": "12/31/2022",
+        "service_end": "12/30/2022",
+        "description": "SOFT MAINT - ALL APPLICATIONS",
+        "amount": "$10,050.00"
+      },
+      "group_origin": {
+        "source_page": 391,
+        "line": 15
+      },
+      "changes": [
+        {
+          "field": "service_start",
+          "before": "2022-12-31",
+          "after": "2021-12-31"
+        }
+      ]
+    },
+    {
+      "file": "senate-2021-10-01-followup-review.pdf",
+      "source_page": 400,
+      "line": 2,
+      "raw_fields": {
+        "document": "VSAA22202584",
+        "date_posted": "02/10/2022",
+        "payee": "",
+        "service_start": "12/31/2022",
+        "service_end": "12/30/2022",
+        "description": "SOFTWARE-PURCH - LICENSES (EXP)",
+        "amount": "$107,518.75"
+      },
+      "group_origin": {
+        "source_page": 400,
+        "line": 2
+      },
+      "changes": [
+        {
+          "field": "service_start",
+          "before": "2022-12-31",
+          "after": "2021-12-31"
+        }
+      ]
+    },
+    {
+      "file": "senate-2021-04-01-followup-review.pdf",
+      "source_page": 1871,
+      "line": 2,
+      "raw_fields": {
+        "document": "DTOO20210209",
+        "date_posted": "04/01/2021",
+        "payee": "CITIBANK - SENATOR IBA CARD",
+        "service_start": "12/30/2021",
+        "service_end": "03/16/2021",
+        "description": "SENATORS TRANSPORTATION",
+        "amount": "$534.00"
+      },
+      "group_origin": {
+        "source_page": 1871,
+        "line": 2
+      },
+      "changes": [
+        {
+          "field": "service_start",
+          "before": "2021-12-30",
+          "after": "2020-12-30"
+        }
+      ]
+    },
+    {
+      "file": "senate-2021-10-01-followup-review.pdf",
+      "source_page": 516,
+      "line": 9,
+      "raw_fields": {
+        "document": "DBLU20220118",
+        "date_posted": "01/25/2022",
+        "payee": "COLLIBEE,CHRISTOPHER M",
+        "service_start": "12/28/2022",
+        "service_end": "01/12/2022",
+        "description": "STAFF TRANSPORTATION",
+        "amount": "$159.13"
+      },
+      "group_origin": {
+        "source_page": 516,
+        "line": 9
+      },
+      "changes": [
+        {
+          "field": "service_start",
+          "before": "2022-12-28",
+          "after": "2021-12-28"
+        }
+      ]
+    },
+    {
+      "file": "senate-2021-10-01-followup-review.pdf",
+      "source_page": 539,
+      "line": 35,
+      "raw_fields": {
+        "document": "DBLN20220331",
+        "date_posted": "01/19/2022",
+        "payee": "PEPER,AMANDA J",
+        "service_start": "12/26/2022",
+        "service_end": "01/05/2022",
+        "description": "STAFF PER DIEM",
+        "amount": "$16.27"
+      },
+      "group_origin": {
+        "source_page": 539,
+        "line": 35
+      },
+      "changes": [
+        {
+          "field": "service_start",
+          "before": "2022-12-26",
+          "after": "2021-12-26"
+        }
+      ]
+    },
+    {
+      "file": "senate-2021-10-01-followup-review.pdf",
+      "source_page": 539,
+      "line": 36,
+      "raw_fields": {
+        "document": "",
+        "date_posted": "",
+        "payee": "",
+        "service_start": "",
+        "service_end": "",
+        "description": "STAFF TRANSPORTATION",
+        "amount": "$42.65"
+      },
+      "group_origin": {
+        "source_page": 539,
+        "line": 35
+      },
+      "changes": [
+        {
+          "field": "service_start",
+          "before": "2022-12-26",
+          "after": "2021-12-26"
+        }
+      ]
+    },
+    {
+      "file": "senate-2023-04-01-followup-review.pdf",
+      "source_page": 1829,
+      "line": 1,
+      "raw_fields": {
+        "document": "DMRS20230382",
+        "date_posted": "05/01/2023",
+        "payee": "TYLER J MASON",
+        "service_start": "04/12/2023",
+        "service_end": "04/10/2023",
+        "description": "STAFF TRANSPORTATION",
+        "amount": "$150.65"
+      },
+      "group_origin": {
+        "source_page": 1829,
+        "line": 1
+      },
+      "changes": [
+        {
+          "field": "service_end",
+          "before": "2023-04-10",
+          "after": "2023-04-12"
+        }
+      ]
+    }
+  ],
+  "names": [
+    {
+      "file": "senate-2014-10-01-followup-review.pdf",
+      "source_page": 316,
+      "line": 1,
+      "document": "JE150000224",
+      "amount": "-1763.00",
+      "raw_fields": {
+        "document": "JE150000224",
+        "date_posted": "03/04/2015",
+        "payee": "",
+        "service_start": "02/27/2015",
+        "service_end": "02/27/2015",
+        "description": "TRAINING/CONFERENCE/REGISTRATION FEES",
+        "amount": "-1,763.00"
+      },
+      "row_kind": "transaction",
+      "word_indices": [
+        117,
+        118,
+        116,
+        115,
+        113,
+        114,
+        112
+      ],
+      "group_origin": {
+        "source_page": 316,
+        "line": 1
+      },
+      "expected_payee": null,
+      "disposition": "preserve_printed_blank"
+    },
+    {
+      "file": "senate-2021-04-01-followup-review.pdf",
+      "source_page": 345,
+      "line": 4,
+      "document": "VSAA22108403",
+      "amount": "44687.00",
+      "raw_fields": {
+        "document": "VSAA22108403",
+        "date_posted": "07/09/2021",
+        "payee": "",
+        "service_start": "03/26/2021",
+        "service_end": "03/26/2021",
+        "description": "PURCH IT & VOICE/DATA COMM EQUIP (EXP)",
+        "amount": "$44,687.00"
+      },
+      "row_kind": "transaction",
+      "word_indices": [
+        39,
+        40,
+        45,
+        46,
+        47,
+        48,
+        49,
+        50,
+        51,
+        52,
+        53,
+        54
+      ],
+      "group_origin": {
+        "source_page": 345,
+        "line": 4
+      },
+      "expected_payee": "SOFTWARE INFORMATION RESOURCE CORP",
+      "disposition": "recover_printed_wrapped_name"
+    },
+    {
+      "file": "senate-2021-04-01-followup-review.pdf",
+      "source_page": 345,
+      "line": 33,
+      "document": "VSAA22110550",
+      "amount": "60866.93",
+      "raw_fields": {
+        "document": "VSAA22110550",
+        "date_posted": "09/23/2021",
+        "payee": "",
+        "service_start": "07/31/2021",
+        "service_end": "08/27/2021",
+        "description": "SOFTWARE-EXT DEV (EXP)",
+        "amount": "$60,866.93"
+      },
+      "row_kind": "transaction",
+      "word_indices": [
+        378,
+        379,
+        385,
+        386,
+        387,
+        388,
+        389,
+        390
+      ],
+      "group_origin": {
+        "source_page": 345,
+        "line": 33
+      },
+      "expected_payee": "GENERAL DYNAMICS INFORMATION TECH INC",
+      "disposition": "recover_printed_wrapped_name"
+    },
+    {
+      "file": "senate-2021-10-01-followup-review.pdf",
+      "source_page": 339,
+      "line": 7,
+      "document": "VSAA22110952",
+      "amount": "1297.12",
+      "raw_fields": {
+        "document": "VSAA22110952",
+        "date_posted": "10/12/2021",
+        "payee": "",
+        "service_start": "08/21/2021",
+        "service_end": "09/20/2021",
+        "description": "SOFT MAINT - ALL APPLICATIONS",
+        "amount": "$1,297.12"
+      },
+      "row_kind": "transaction",
+      "word_indices": [
+        75,
+        76,
+        81,
+        82,
+        83,
+        84,
+        85,
+        86,
+        87,
+        88
+      ],
+      "group_origin": {
+        "source_page": 339,
+        "line": 7
+      },
+      "expected_payee": "HEWLETT PACKARD ENTERPRISE COMPANY",
+      "disposition": "recover_printed_wrapped_name"
+    },
+    {
+      "file": "senate-2021-10-01-followup-review.pdf",
+      "source_page": 339,
+      "line": 10,
+      "document": "VSAA22110953",
+      "amount": "1297.12",
+      "raw_fields": {
+        "document": "VSAA22110953",
+        "date_posted": "10/13/2021",
+        "payee": "",
+        "service_start": "07/21/2021",
+        "service_end": "08/20/2021",
+        "description": "SOFT MAINT - ALL APPLICATIONS",
+        "amount": "$1,297.12"
+      },
+      "row_kind": "transaction",
+      "word_indices": [
+        89,
+        90,
+        95,
+        96,
+        97,
+        98,
+        99,
+        100,
+        101,
+        102
+      ],
+      "group_origin": {
+        "source_page": 339,
+        "line": 10
+      },
+      "expected_payee": "HEWLETT PACKARD ENTERPRISE COMPANY",
+      "disposition": "recover_printed_wrapped_name"
+    },
+    {
+      "file": "senate-2021-10-01-followup-review.pdf",
+      "source_page": 339,
+      "line": 21,
+      "document": "VSAA22200425",
+      "amount": "105563.94",
+      "raw_fields": {
+        "document": "VSAA22200425",
+        "date_posted": "10/21/2021",
+        "payee": "",
+        "service_start": "07/03/2021",
+        "service_end": "07/30/2021",
+        "description": "SOFT MAINT - ALL APPLICATIONS",
+        "amount": "$105,563.94"
+      },
+      "row_kind": "transaction",
+      "word_indices": [
+        201,
+        202,
+        208,
+        209,
+        210,
+        211,
+        212,
+        213,
+        214,
+        215
+      ],
+      "group_origin": {
+        "source_page": 339,
+        "line": 21
+      },
+      "expected_payee": "GENERAL DYNAMICS INFORMATION TECH INC",
+      "disposition": "recover_printed_wrapped_name"
+    },
+    {
+      "file": "senate-2021-10-01-followup-review.pdf",
+      "source_page": 339,
+      "line": 32,
+      "document": "VSAA22200738",
+      "amount": "1109.44",
+      "raw_fields": {
+        "document": "VSAA22200738",
+        "date_posted": "11/02/2021",
+        "payee": "",
+        "service_start": "09/21/2021",
+        "service_end": "10/20/2021",
+        "description": "SOFT MAINT - ALL APPLICATIONS",
+        "amount": "$1,109.44"
+      },
+      "row_kind": "transaction",
+      "word_indices": [
+        325,
+        326,
+        331,
+        332,
+        333,
+        334,
+        335,
+        336,
+        337,
+        338
+      ],
+      "group_origin": {
+        "source_page": 339,
+        "line": 32
+      },
+      "expected_payee": "HEWLETT PACKARD ENTERPRISE COMPANY",
+      "disposition": "recover_printed_wrapped_name"
+    },
+    {
+      "file": "senate-2021-10-01-followup-review.pdf",
+      "source_page": 339,
+      "line": 34,
+      "document": "VSAA22200738",
+      "amount": "187.68",
+      "raw_fields": {
+        "document": "",
+        "date_posted": "",
+        "payee": "",
+        "service_start": "",
+        "service_end": "",
+        "description": "MAINT - IT & VOICE/DATA COMM EQUIP",
+        "amount": "$187.68"
+      },
+      "row_kind": "transaction",
+      "word_indices": [
+        339,
+        340,
+        341,
+        342,
+        343,
+        344,
+        345,
+        346
+      ],
+      "group_origin": {
+        "source_page": 339,
+        "line": 32
+      },
+      "expected_payee": "HEWLETT PACKARD ENTERPRISE COMPANY",
+      "disposition": "recover_from_printed_group_name"
+    },
+    {
+      "file": "senate-2021-10-01-followup-review.pdf",
+      "source_page": 339,
+      "line": 44,
+      "document": "VSAA22201547",
+      "amount": "824.32",
+      "raw_fields": {
+        "document": "VSAA22201547",
+        "date_posted": "12/02/2021",
+        "payee": "",
+        "service_start": "10/21/2021",
+        "service_end": "11/20/2021",
+        "description": "MAINT - IT & VOICE/DATA COMM EQUIP",
+        "amount": "$824.32"
+      },
+      "row_kind": "transaction",
+      "word_indices": [
+        446,
+        447,
+        452,
+        453,
+        454,
+        455,
+        456,
+        457,
+        458,
+        459,
+        460,
+        461
+      ],
+      "group_origin": {
+        "source_page": 339,
+        "line": 44
+      },
+      "expected_payee": "HEWLETT PACKARD ENTERPRISE COMPANY",
+      "disposition": "recover_printed_wrapped_name"
+    },
+    {
+      "file": "senate-2021-10-01-followup-review.pdf",
+      "source_page": 391,
+      "line": 2,
+      "document": "VSAA22202464",
+      "amount": "56572.80",
+      "raw_fields": {
+        "document": "VSAA22202464",
+        "date_posted": "01/12/2022",
+        "payee": "",
+        "service_start": "11/01/2021",
+        "service_end": "11/30/2021",
+        "description": "MAINT - AUDIO/VIDEO/PHOTO EQUIP",
+        "amount": "$56,572.80"
+      },
+      "row_kind": "transaction",
+      "word_indices": [
+        13,
+        14,
+        19,
+        20,
+        21,
+        22,
+        23,
+        24,
+        25
+      ],
+      "group_origin": {
+        "source_page": 391,
+        "line": 2
+      },
+      "expected_payee": "JOHNSON CONTROLS SECURITY SOLUTIONS",
+      "disposition": "recover_printed_wrapped_name"
+    },
+    {
+      "file": "senate-2021-10-01-followup-review.pdf",
+      "source_page": 391,
+      "line": 4,
+      "document": "VSAA22202464",
+      "amount": "19294.59",
+      "raw_fields": {
+        "document": "",
+        "date_posted": "",
+        "payee": "",
+        "service_start": "",
+        "service_end": "",
+        "description": "MONITORING & GUARD SERVICES",
+        "amount": "$19,294.59"
+      },
+      "row_kind": "transaction",
+      "word_indices": [
+        26,
+        27,
+        28,
+        29,
+        30
+      ],
+      "group_origin": {
+        "source_page": 391,
+        "line": 2
+      },
+      "expected_payee": "JOHNSON CONTROLS SECURITY SOLUTIONS",
+      "disposition": "recover_from_printed_group_name"
+    },
+    {
+      "file": "senate-2021-10-01-followup-review.pdf",
+      "source_page": 391,
+      "line": 15,
+      "document": "VSAA22202584",
+      "amount": "10050.00",
+      "raw_fields": {
+        "document": "VSAA22202584",
+        "date_posted": "02/10/2022",
+        "payee": "",
+        "service_start": "12/31/2022",
+        "service_end": "12/30/2022",
+        "description": "SOFT MAINT - ALL APPLICATIONS",
+        "amount": "$10,050.00"
+      },
+      "row_kind": "transaction",
+      "word_indices": [
+        149,
+        150,
+        156,
+        157,
+        158,
+        159,
+        160,
+        161,
+        162,
+        163
+      ],
+      "group_origin": {
+        "source_page": 391,
+        "line": 15
+      },
+      "expected_payee": "GUIDEPOINT SECURITY GOVT SOLUTIONS LLC",
+      "disposition": "recover_printed_wrapped_name"
+    },
+    {
+      "file": "senate-2021-10-01-followup-review.pdf",
+      "source_page": 391,
+      "line": 21,
+      "document": "VSAA22202686",
+      "amount": "63135.07",
+      "raw_fields": {
+        "document": "VSAA22202686",
+        "date_posted": "01/19/2022",
+        "payee": "",
+        "service_start": "10/30/2021",
+        "service_end": "11/26/2021",
+        "description": "TECH SUPPORT - OPERATIONAL SUPPORT",
+        "amount": "$63,135.07"
+      },
+      "row_kind": "transaction",
+      "word_indices": [
+        210,
+        211,
+        217,
+        218,
+        219,
+        220,
+        221,
+        222,
+        223,
+        224
+      ],
+      "group_origin": {
+        "source_page": 391,
+        "line": 21
+      },
+      "expected_payee": "GENERAL DYNAMICS INFORMATION TECH INC",
+      "disposition": "recover_printed_wrapped_name"
+    },
+    {
+      "file": "senate-2021-10-01-followup-review.pdf",
+      "source_page": 391,
+      "line": 32,
+      "document": "VSAA22202738",
+      "amount": "264.99",
+      "raw_fields": {
+        "document": "VSAA22202738",
+        "date_posted": "01/25/2022",
+        "payee": "",
+        "service_start": "10/01/2021",
+        "service_end": "12/31/2022",
+        "description": "MAINT - PRODUCTION EQUIP.",
+        "amount": "$264.99"
+      },
+      "row_kind": "transaction",
+      "word_indices": [
+        330,
+        331,
+        338,
+        339,
+        340,
+        341,
+        342,
+        343,
+        344
+      ],
+      "group_origin": {
+        "source_page": 391,
+        "line": 32
+      },
+      "expected_payee": "KONICA MINOLTA BUSINESS SOLUTIONS U. S.A.",
+      "disposition": "recover_printed_wrapped_name"
+    },
+    {
+      "file": "senate-2021-10-01-followup-review.pdf",
+      "source_page": 391,
+      "line": 51,
+      "document": "VSAA22203017",
+      "amount": "429.00",
+      "raw_fields": {
+        "document": "VSAA22203017",
+        "date_posted": "01/31/2022",
+        "payee": "",
+        "service_start": "01/01/2022",
+        "service_end": "12/31/2022",
+        "description": "TRAINING/CONFERENCE FEES",
+        "amount": "$429.00"
+      },
+      "row_kind": "transaction",
+      "word_indices": [
+        548,
+        549,
+        556,
+        557,
+        558,
+        559,
+        560
+      ],
+      "group_origin": {
+        "source_page": 391,
+        "line": 51
+      },
+      "expected_payee": "ESCAL INST OF ADVANCED TECHNOLOGIES INC",
+      "disposition": "recover_printed_wrapped_name"
+    },
+    {
+      "file": "senate-2021-10-01-followup-review.pdf",
+      "source_page": 400,
+      "line": 2,
+      "document": "VSAA22202584",
+      "amount": "107518.75",
+      "raw_fields": {
+        "document": "VSAA22202584",
+        "date_posted": "02/10/2022",
+        "payee": "",
+        "service_start": "12/31/2022",
+        "service_end": "12/30/2022",
+        "description": "SOFTWARE-PURCH - LICENSES (EXP)",
+        "amount": "$107,518.75"
+      },
+      "row_kind": "transaction",
+      "word_indices": [
+        13,
+        14,
+        20,
+        21,
+        22,
+        23,
+        24,
+        25,
+        26
+      ],
+      "group_origin": {
+        "source_page": 400,
+        "line": 2
+      },
+      "expected_payee": "GUIDEPOINT SECURITY GOVT SOLUTIONS LLC",
+      "disposition": "recover_printed_wrapped_name"
+    },
+    {
+      "file": "senate-2021-10-01-followup-review.pdf",
+      "source_page": 400,
+      "line": 6,
+      "document": "VSAA22202685",
+      "amount": "15830.55",
+      "raw_fields": {
+        "document": "VSAA22202685",
+        "date_posted": "01/19/2022",
+        "payee": "",
+        "service_start": "10/30/2021",
+        "service_end": "11/26/2021",
+        "description": "PURCH IT & VOICE/DATA COMM EQUIP (EXP)",
+        "amount": "$15,830.55"
+      },
+      "row_kind": "transaction",
+      "word_indices": [
+        39,
+        40,
+        46,
+        47,
+        48,
+        49,
+        50,
+        51,
+        52,
+        53,
+        54,
+        55
+      ],
+      "group_origin": {
+        "source_page": 400,
+        "line": 6
+      },
+      "expected_payee": "GENERAL DYNAMICS INFORMATION TECH INC",
+      "disposition": "recover_printed_wrapped_name"
+    },
+    {
+      "file": "senate-2021-10-01-followup-review.pdf",
+      "source_page": 400,
+      "line": 9,
+      "document": "VSAA22202686",
+      "amount": "19950.58",
+      "raw_fields": {
+        "document": "VSAA22202686",
+        "date_posted": "01/19/2022",
+        "payee": "",
+        "service_start": "10/30/2021",
+        "service_end": "11/26/2021",
+        "description": "PURCH IT & VOICE/DATA COMM EQUIP (EXP)",
+        "amount": "$19,950.58"
+      },
+      "row_kind": "transaction",
+      "word_indices": [
+        56,
+        57,
+        63,
+        64,
+        65,
+        66,
+        67,
+        68,
+        69,
+        70,
+        71,
+        72
+      ],
+      "group_origin": {
+        "source_page": 400,
+        "line": 9
+      },
+      "expected_payee": "GENERAL DYNAMICS INFORMATION TECH INC",
+      "disposition": "recover_printed_wrapped_name"
+    },
+    {
+      "file": "senate-2021-10-01-followup-review.pdf",
+      "source_page": 400,
+      "line": 31,
+      "document": "VSAA22203336",
+      "amount": "13173.80",
+      "raw_fields": {
+        "document": "VSAA22203336",
+        "date_posted": "02/04/2022",
+        "payee": "",
+        "service_start": "11/27/2021",
+        "service_end": "12/24/2021",
+        "description": "PURCH IT & VOICE/DATA COMM EQUIP (EXP)",
+        "amount": "$13,173.80"
+      },
+      "row_kind": "transaction",
+      "word_indices": [
+        294,
+        295,
+        301,
+        302,
+        303,
+        304,
+        305,
+        306,
+        307,
+        308,
+        309,
+        310
+      ],
+      "group_origin": {
+        "source_page": 400,
+        "line": 31
+      },
+      "expected_payee": "GENERAL DYNAMICS INFORMATION TECH INC",
+      "disposition": "recover_printed_wrapped_name"
+    },
+    {
+      "file": "senate-2021-10-01-followup-review.pdf",
+      "source_page": 400,
+      "line": 34,
+      "document": "VSAA22203337",
+      "amount": "57756.70",
+      "raw_fields": {
+        "document": "VSAA22203337",
+        "date_posted": "02/10/2022",
+        "payee": "",
+        "service_start": "11/27/2021",
+        "service_end": "12/24/2021",
+        "description": "PURCH IT & VOICE/DATA COMM EQUIP (EXP)",
+        "amount": "$57,756.70"
+      },
+      "row_kind": "transaction",
+      "word_indices": [
+        311,
+        312,
+        318,
+        319,
+        320,
+        321,
+        322,
+        323,
+        324,
+        325,
+        326,
+        327
+      ],
+      "group_origin": {
+        "source_page": 400,
+        "line": 34
+      },
+      "expected_payee": "GENERAL DYNAMICS INFORMATION TECH INC",
+      "disposition": "recover_printed_wrapped_name"
+    },
+    {
+      "file": "senate-2021-10-01-followup-review.pdf",
+      "source_page": 501,
+      "line": 2,
+      "document": "DBLA20220812",
+      "amount": "93.60",
+      "raw_fields": {
+        "document": "DBLA20220812",
+        "date_posted": "03/21/2022",
+        "payee": "",
+        "service_start": "03/09/2022",
+        "service_end": "03/09/2022",
+        "description": "STAFF TRANSPORTATION",
+        "amount": "$93.60"
+      },
+      "row_kind": "transaction",
+      "word_indices": [
+        17,
+        18,
+        19,
+        20,
+        21,
+        22,
+        23
+      ],
+      "group_origin": {
+        "source_page": 501,
+        "line": 2
+      },
+      "expected_payee": null,
+      "disposition": "preserve_printed_blank"
+    },
+    {
+      "file": "senate-2021-10-01-followup-review.pdf",
+      "source_page": 501,
+      "line": 3,
+      "document": "DBLA20220812",
+      "amount": "8.41",
+      "raw_fields": {
+        "document": "",
+        "date_posted": "",
+        "payee": "",
+        "service_start": "",
+        "service_end": "",
+        "description": "STAFF PER DIEM",
+        "amount": "$8.41"
+      },
+      "row_kind": "transaction",
+      "word_indices": [
+        24,
+        25,
+        26,
+        27
+      ],
+      "group_origin": {
+        "source_page": 501,
+        "line": 2
+      },
+      "expected_payee": null,
+      "disposition": "preserve_blank_group_name"
+    },
+    {
+      "file": "senate-2024-04-01-followup-review.pdf",
+      "source_page": 369,
+      "line": 2,
+      "document": "VSAA22406975",
+      "amount": "2832.76",
+      "raw_fields": {
+        "document": "VSAA22406975",
+        "date_posted": "07/20/2024",
+        "payee": "",
+        "service_start": "05/21/2024",
+        "service_end": "06/20/2024",
+        "description": "VOICE, DATA COMM EQP MAINT",
+        "amount": "$2,832.76"
+      },
+      "row_kind": "transaction",
+      "word_indices": [
+        13,
+        14,
+        19,
+        20,
+        21,
+        22,
+        23,
+        24,
+        25,
+        26
+      ],
+      "group_origin": {
+        "source_page": 369,
+        "line": 2
+      },
+      "expected_payee": "HEWLETT PACKARD ENTERPRISE COMPANY",
+      "disposition": "recover_printed_wrapped_name"
+    },
+    {
+      "file": "senate-2024-04-01-followup-review.pdf",
+      "source_page": 369,
+      "line": 6,
+      "document": "VSAA22407240",
+      "amount": "1682.64",
+      "raw_fields": {
+        "document": "VSAA22407240",
+        "date_posted": "07/30/2024",
+        "payee": "",
+        "service_start": "06/21/2024",
+        "service_end": "07/20/2024",
+        "description": "VOICE, DATA COMM EQP MAINT",
+        "amount": "$1,682.64"
+      },
+      "row_kind": "transaction",
+      "word_indices": [
+        39,
+        40,
+        45,
+        46,
+        47,
+        48,
+        49,
+        50,
+        51,
+        52
+      ],
+      "group_origin": {
+        "source_page": 369,
+        "line": 6
+      },
+      "expected_payee": "HEWLETT PACKARD ENTERPRISE COMPANY",
+      "disposition": "recover_printed_wrapped_name"
+    },
+    {
+      "file": "senate-2024-04-01-followup-review.pdf",
+      "source_page": 369,
+      "line": 17,
+      "document": "VSAA22407944",
+      "amount": "1682.64",
+      "raw_fields": {
+        "document": "VSAA22407944",
+        "date_posted": "09/03/2024",
+        "payee": "",
+        "service_start": "07/21/2024",
+        "service_end": "08/20/2024",
+        "description": "VOICE, DATA COMM EQP MAINT",
+        "amount": "$1,682.64"
+      },
+      "row_kind": "transaction",
+      "word_indices": [
+        150,
+        151,
+        156,
+        157,
+        158,
+        159,
+        160,
+        161,
+        162,
+        163
+      ],
+      "group_origin": {
+        "source_page": 369,
+        "line": 17
+      },
+      "expected_payee": "HEWLETT PACKARD ENTERPRISE COMPANY",
+      "disposition": "recover_printed_wrapped_name"
+    },
+    {
+      "file": "senate-2024-04-01-followup-review.pdf",
+      "source_page": 369,
+      "line": 20,
+      "document": "VSAA22407968",
+      "amount": "2754.88",
+      "raw_fields": {
+        "document": "VSAA22407968",
+        "date_posted": "09/10/2024",
+        "payee": "",
+        "service_start": "06/21/2024",
+        "service_end": "07/20/2024",
+        "description": "VOICE, DATA COMM EQP MAINT",
+        "amount": "$2,754.88"
+      },
+      "row_kind": "transaction",
+      "word_indices": [
+        164,
+        165,
+        170,
+        171,
+        172,
+        173,
+        174,
+        175,
+        176,
+        177
+      ],
+      "group_origin": {
+        "source_page": 369,
+        "line": 20
+      },
+      "expected_payee": "HEWLETT PACKARD ENTERPRISE COMPANY",
+      "disposition": "recover_printed_wrapped_name"
+    },
+    {
+      "file": "senate-2024-04-01-followup-review.pdf",
+      "source_page": 369,
+      "line": 23,
+      "document": "VSAA22407969",
+      "amount": "2754.88",
+      "raw_fields": {
+        "document": "VSAA22407969",
+        "date_posted": "09/09/2024",
+        "payee": "",
+        "service_start": "07/21/2024",
+        "service_end": "08/20/2024",
+        "description": "VOICE, DATA COMM EQP MAINT",
+        "amount": "$2,754.88"
+      },
+      "row_kind": "transaction",
+      "word_indices": [
+        178,
+        179,
+        184,
+        185,
+        186,
+        187,
+        188,
+        189,
+        190,
+        191
+      ],
+      "group_origin": {
+        "source_page": 369,
+        "line": 23
+      },
+      "expected_payee": "HEWLETT PACKARD ENTERPRISE COMPANY",
+      "disposition": "recover_printed_wrapped_name"
+    },
+    {
+      "file": "senate-2024-04-01-followup-review.pdf",
+      "source_page": 369,
+      "line": 33,
+      "document": "VSAA22408667",
+      "amount": "77.88",
+      "raw_fields": {
+        "document": "VSAA22408667",
+        "date_posted": "09/20/2024",
+        "payee": "",
+        "service_start": "06/21/2024",
+        "service_end": "07/20/2024",
+        "description": "VOICE, DATA COMM EQP MAINT",
+        "amount": "$77.88"
+      },
+      "row_kind": "transaction",
+      "word_indices": [
+        277,
+        278,
+        283,
+        284,
+        285,
+        286,
+        287,
+        288,
+        289,
+        290
+      ],
+      "group_origin": {
+        "source_page": 369,
+        "line": 33
+      },
+      "expected_payee": "HEWLETT PACKARD ENTERPRISE COMPANY",
+      "disposition": "recover_printed_wrapped_name"
+    },
+    {
+      "file": "senate-2024-04-01-followup-review.pdf",
+      "source_page": 369,
+      "line": 36,
+      "document": "VSAA22408668",
+      "amount": "77.88",
+      "raw_fields": {
+        "document": "VSAA22408668",
+        "date_posted": "09/21/2024",
+        "payee": "",
+        "service_start": "07/21/2024",
+        "service_end": "08/20/2024",
+        "description": "VOICE, DATA COMM EQP MAINT",
+        "amount": "$77.88"
+      },
+      "row_kind": "transaction",
+      "word_indices": [
+        291,
+        292,
+        297,
+        298,
+        299,
+        300,
+        301,
+        302,
+        303,
+        304
+      ],
+      "group_origin": {
+        "source_page": 369,
+        "line": 36
+      },
+      "expected_payee": "HEWLETT PACKARD ENTERPRISE COMPANY",
+      "disposition": "recover_printed_wrapped_name"
+    },
+    {
+      "file": "senate-2024-04-01-followup-review.pdf",
+      "source_page": 369,
+      "line": 40,
+      "document": "00508836",
+      "amount": "-1250.00",
+      "raw_fields": {
+        "document": "00508836",
+        "date_posted": "05/13/2024",
+        "payee": "",
+        "service_start": "05/13/2024",
+        "service_end": "05/13/2024",
+        "description": "IT EQUIPMENT",
+        "amount": "-$1,250.00"
+      },
+      "row_kind": "transaction",
+      "word_indices": [
+        309,
+        310,
+        316,
+        317,
+        318,
+        319,
+        320
+      ],
+      "group_origin": {
+        "source_page": 369,
+        "line": 40
+      },
+      "expected_payee": "WHITAKER BROTHERS BUSINESS MACHINES INC",
+      "disposition": "recover_printed_wrapped_name"
+    },
+    {
+      "file": "senate-2024-04-01-followup-review.pdf",
+      "source_page": 369,
+      "line": 56,
+      "document": "VSAA22404042",
+      "amount": "1614.04",
+      "raw_fields": {
+        "document": "VSAA22404042",
+        "date_posted": "04/09/2024",
+        "payee": "",
+        "service_start": "10/01/2023",
+        "service_end": "10/31/2023",
+        "description": "VOICE & DATA COMM EQUIPMENT",
+        "amount": "$1,614.04"
+      },
+      "row_kind": "transaction",
+      "word_indices": [
+        476,
+        477,
+        483,
+        484,
+        485,
+        486,
+        487,
+        488,
+        489,
+        490
+      ],
+      "group_origin": {
+        "source_page": 369,
+        "line": 56
+      },
+      "expected_payee": "GENERAL DYNAMICS INFORMATION TECH INC",
+      "disposition": "recover_printed_wrapped_name"
+    }
+  ]
+}

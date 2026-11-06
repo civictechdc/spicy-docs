@@ -1,0 +1,61 @@
+{
+  "source_sha256": "sha256:7dcde3fb4a0367f731a2c5c0f8abbf1da6df8c836a69e26950d3f0477b9eea9a",
+  "source_page": 352,
+  "pixels": [
+    3200,
+    2061
+  ],
+  "files": [
+    {
+      "file": "image.png",
+      "original": {
+        "path": "/Users/mikewolfd/Work/corpora/supply-2026-09-02/receipts/congress-disbursements-2008-20261106/date-review/senate-corpus-review/senate-2023-04-01-pdf-full-page352-3200.png",
+        "sha256": "sha256:3f77121b6e33a8cd44a975d8861674757818e0069549cadf58240166a87d08fb",
+        "bytes": 416261
+      },
+      "sha256": "sha256:3f77121b6e33a8cd44a975d8861674757818e0069549cadf58240166a87d08fb",
+      "bytes": 416261
+    },
+    {
+      "file": "geometry.json",
+      "original": {
+        "path": "/Users/mikewolfd/Work/corpora/supply-2026-09-02/receipts/congress-disbursements-2008-20261106/historical-expansion/senate-2023-page352-apple-v1/full/result.json",
+        "sha256": "sha256:e8976bc0fddf25c142d0e263939dab532516be5a64cf69c87d781e9c1b66993e",
+        "bytes": 161715
+      },
+      "sha256": "sha256:e8976bc0fddf25c142d0e263939dab532516be5a64cf69c87d781e9c1b66993e",
+      "bytes": 161715
+    },
+    {
+      "file": "ledger.json",
+      "original": {
+        "path": "/Users/mikewolfd/Work/corpora/supply-2026-09-02/receipts/congress-disbursements-2008-20261106/historical-expansion/senate-2023-page352-adapter-v1/ledger/result.json",
+        "sha256": "sha256:069e55e41d4c4fb271c7c80ccddf1e00f5ecd04aad1351deef80f2b6eed3e4f9",
+        "bytes": 334118
+      },
+      "sha256": "sha256:069e55e41d4c4fb271c7c80ccddf1e00f5ecd04aad1351deef80f2b6eed3e4f9",
+      "bytes": 334118
+    },
+    {
+      "file": "context.json",
+      "original": {
+        "path": "/Users/mikewolfd/Work/corpora/supply-2026-09-02/receipts/congress-disbursements-2008-20261106/historical-expansion/senate-2023-page352-adapter-v1/context/result.json",
+        "sha256": "sha256:20c606834207c3642cccd1950a68781d0ebdbb8b811039f8c3c9a03a60400daa",
+        "bytes": 63221
+      },
+      "sha256": "sha256:20c606834207c3642cccd1950a68781d0ebdbb8b811039f8c3c9a03a60400daa",
+      "bytes": 63221
+    },
+    {
+      "file": "expectations.json",
+      "original": {
+        "path": "/Users/mikewolfd/Work/corpora/supply-2026-09-02/receipts/congress-disbursements-2008-20261106/date-review/senate-corpus-review/senate-page352-manual-source-expectations-v2.json",
+        "sha256": "sha256:6fc6974cf9071bb1e79a41a5f25bd7bedac4f38e3d235befdaa311955dd2e44c",
+        "bytes": 14429
+      },
+      "sha256": "sha256:6fc6974cf9071bb1e79a41a5f25bd7bedac4f38e3d235befdaa311955dd2e44c",
+      "bytes": 14429
+    }
+  ],
+  "scope": "Exact bounded original render and complete retained observations. Only the lower ledger and local account context are read. Summary and following pages remain outside this fixture."
+}

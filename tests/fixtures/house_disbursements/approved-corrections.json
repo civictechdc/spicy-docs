@@ -1,0 +1,172 @@
+[
+  {
+    "case": "wittman_vendor_alignment",
+    "source_sha256": "61550ceb2f699736a358c12f1ef8cbdfc381f599ccf43dc022043fddc41147ac",
+    "record_number": 92784,
+    "row_sha256": "a57f8c1e83ec8449bd1da023cb589b417d23c50cf7ba5fc4a8402b4eabd5e9a2",
+    "original_record": "2020 HON. ROBERT J. WITTMAN,OFFICIAL EXPENSES OF MEMBERS,OTHER SERVICES,DETAIL,9-Feb-21,AP,1382452,CITI PCARD-CNDTL CR,UDEMY ONLINE COU,4-Dec-20,4-Dec-20,TRAINING,-195.99\r\n",
+    "pdf_url": "https://www.house.gov/sites/default/files/uploads/documents/SODs/2021q1/2021q1_singlevolume.pdf",
+    "pdf_sha256": "712b932bec7822872ceb325aff43bdbf69f8849103938b4c582126a2906335f5",
+    "pdf_page": 2450,
+    "printed_page": 2442,
+    "decision": "supported_correction",
+    "expected_cells": [
+      "2020 HON. ROBERT J. WITTMAN",
+      "OFFICIAL EXPENSES OF MEMBERS",
+      "OTHER SERVICES",
+      "DETAIL",
+      "9-Feb-21",
+      "AP",
+      "1382452",
+      "CITI PCARD-CNDTL CR,UDEMY ONLINE COU",
+      "4-Dec-20",
+      "4-Dec-20",
+      "TRAINING",
+      "-195.99",
+      ""
+    ],
+    "expected_values": {
+      "vendor_name": "CITI PCARD-CNDTL CR,UDEMY ONLINE COU",
+      "perform_start_date": "2020-12-04",
+      "perform_end_date": "2020-12-04",
+      "description": "TRAINING",
+      "amount": "-195.99"
+    },
+    "observed_pdf_fields": {
+      "office": "2020 HON. ROBERT J. WITTMAN",
+      "transaction_date": "02-09",
+      "data_source": "AP",
+      "voucher": "01382452",
+      "payee": "CITI PCARD-CNDTL CR;UDEMY ONLINE COU",
+      "service_start": "12/04/20",
+      "service_end": "12/04/20",
+      "description": "TRAINING",
+      "quarterly_amount": "-195.99"
+    },
+    "reason": "The PDF confirms one payee cell and aligned later fields, with a semicolon at the CSV comma boundary. Quote the original CSV vendor name and restore the trailing empty field; preserve its comma and keep the PDF punctuation difference explicit."
+  },
+  {
+    "case": "hayes_service_year",
+    "source_sha256": "948ea680f24c2f654263e91641df4e3a1d7b9f2b3568f701be8b62421a5c3e92",
+    "record_number": 55393,
+    "row_sha256": "8430db119b80985696d8e166317dbf69341496a1682a6497ef5a604e9eab4e89",
+    "original_record": "2026 HON. JAHANA HAYES,LY2026,CT05HAJ,OFFICIAL EXPENSES OF MEMBERS,OTHER,TRAVEL,21,DETAIL,7-Apr-26,AP,1898641,CITIBANK GOV CARD SERVICE,33707,14-MAR-0026,14-Mar-26,AIRFARE COMMERCIAL TRANSPORT,2101,878\r\n",
+    "pdf_url": "https://www.house.gov/sites/default/files/2026-08/books/2026q2_singlevolume_signed.pdf",
+    "pdf_sha256": "05acf2f6068354ddac5b30e9c16ef69888056030eae564680eb76fd2e9d4831d",
+    "pdf_page": 1399,
+    "printed_page": 1391,
+    "decision": "supported_correction",
+    "expected_cells": [
+      "2026 HON. JAHANA HAYES",
+      "LY2026",
+      "CT05HAJ",
+      "OFFICIAL EXPENSES OF MEMBERS",
+      "OTHER",
+      "TRAVEL",
+      "21",
+      "DETAIL",
+      "7-Apr-26",
+      "AP",
+      "1898641",
+      "CITIBANK GOV CARD SERVICE",
+      "33707",
+      "14-Mar-26",
+      "14-Mar-26",
+      "AIRFARE COMMERCIAL TRANSPORT",
+      "2101",
+      "878"
+    ],
+    "expected_values": {
+      "perform_start_date": "2026-03-14"
+    },
+    "observed_pdf_fields": {
+      "office": "2026 HON. JAHANA HAYES (heading on preceding physical page 1398)",
+      "transaction_date": "04-07",
+      "data_source": "AP",
+      "voucher": "01898641",
+      "payee": "CITIBANK GOV CARD SERVICE",
+      "service_start": "03/14/26",
+      "service_end": "03/14/26",
+      "description": "AIRFARE COMMERCIAL TRANSPORT",
+      "quarterly_amount": "878.00"
+    },
+    "reason": "Matching official PDF transaction prints 03/14/26 for both service dates in the 2026 report, supporting the modern 2026 date rather than CSV year 0026."
+  },
+  {
+    "case": "claude_service_year",
+    "source_sha256": "948ea680f24c2f654263e91641df4e3a1d7b9f2b3568f701be8b62421a5c3e92",
+    "record_number": 130694,
+    "row_sha256": "3f1fc1b957d7c7ef38cf7f3e7bed62896a4bb72d9638aea36771c4294cbf59e8",
+    "original_record": "FISCAL YEAR 2026 STATIONERY,FY2026,30SR000,NON - PERSONNEL,NONPS,SUPPLIES AND MATERIALS,26,DETAIL,6-Apr-26,AP,1898669,CITI PCARD-CLAUDE.AI SUBSCRIPTION,33707,17-MAR-0026,17-Apr-26,SOFTWARE  LESS THAN  $1000,2623,21.2\r\n",
+    "pdf_url": "https://www.house.gov/sites/default/files/2026-08/books/2026q2_singlevolume_signed.pdf",
+    "pdf_sha256": "05acf2f6068354ddac5b30e9c16ef69888056030eae564680eb76fd2e9d4831d",
+    "pdf_page": 3294,
+    "printed_page": 3286,
+    "decision": "supported_correction",
+    "expected_cells": [
+      "FISCAL YEAR 2026 STATIONERY",
+      "FY2026",
+      "30SR000",
+      "NON - PERSONNEL",
+      "NONPS",
+      "SUPPLIES AND MATERIALS",
+      "26",
+      "DETAIL",
+      "6-Apr-26",
+      "AP",
+      "1898669",
+      "CITI PCARD-CLAUDE.AI SUBSCRIPTION",
+      "33707",
+      "17-Mar-26",
+      "17-Apr-26",
+      "SOFTWARE  LESS THAN  $1000",
+      "2623",
+      "21.2"
+    ],
+    "expected_values": {
+      "perform_start_date": "2026-03-17"
+    },
+    "observed_pdf_fields": {
+      "office": "FISCAL YEAR 2026 STATIONERY",
+      "transaction_date": "04-06",
+      "data_source": "AP",
+      "voucher": "01898669",
+      "payee": "CITI PCARD-CLAUDE.AI SUBSCRIPTION",
+      "service_start": "03/17/26",
+      "service_end": "04/17/26",
+      "description": "SOFTWARE LESS THAN $1000",
+      "quarterly_amount": "21.20"
+    },
+    "reason": "Matching official PDF transaction prints 03/17/26 to 04/17/26 in the 2026 report, supporting the modern 2026 start date rather than CSV year 0026."
+  },
+  {
+    "case": "bishop_service_end_unresolved",
+    "source_sha256": "948ea680f24c2f654263e91641df4e3a1d7b9f2b3568f701be8b62421a5c3e92",
+    "record_number": 19821,
+    "row_sha256": "27f0dd9ce61005de05b5cd09233ea3b43fb1121ad802b8d7b694fb9d4c65c3b9",
+    "original_record": "2026 HON. SANFORD D. BISHOP  JR.,LY2026,GA02BIS,OFFICIAL EXPENSES OF MEMBERS,OTHER,TRAVEL,21,DETAIL,17-Jun-26,AR,AC-23367,STAFFORD SOMER L,   ,16-Apr-26,16-Apr-16,PRIVATE AUTO MILEAGE,2130,-41.67\r\n",
+    "pdf_url": "https://www.house.gov/sites/default/files/2026-08/books/2026q2_singlevolume_signed.pdf",
+    "pdf_sha256": "05acf2f6068354ddac5b30e9c16ef69888056030eae564680eb76fd2e9d4831d",
+    "pdf_page": 502,
+    "printed_page": 494,
+    "decision": "unresolved_source_error_no_correction",
+    "expected_cells": null,
+    "expected_values": {
+      "perform_start_date": "2026-04-16",
+      "perform_end_date": "2016-04-16",
+      "warning": "service_end_precedes_start_publisher_repeats"
+    },
+    "observed_pdf_fields": {
+      "office": "2026 HON. SANFORD D. BISHOP JR.",
+      "transaction_date": "06-17",
+      "data_source": "AR",
+      "voucher": "AC-23367",
+      "payee": "STAFFORD SOMER L",
+      "service_start": "04/16/26",
+      "service_end": "04/16/16",
+      "description": "PRIVATE AUTO MILEAGE",
+      "quarterly_amount": "-41.67"
+    },
+    "reason": "The same official PDF row repeats the 2016 end year. A separate CR-23367 +41.67 row on physical page 503 / printed 495 has 04/16/26 for both service dates, but is not the same transaction and does not authorize substituting its date."
+  }
+]

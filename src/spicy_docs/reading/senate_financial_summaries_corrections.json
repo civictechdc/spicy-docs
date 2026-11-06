@@ -1,0 +1,109 @@
+[
+  {
+    "id": "senate-2021-oct-stationery-visible-digit",
+    "code": "visible_digit_differs_from_invisible_text",
+    "method": "reviewed_source_correction",
+    "source_sha256": "sha256:30a3979394756d9b3589e7dc0cea711754aaee2b77a5687a11d4b35910fc179f",
+    "source_byte_size": 9469373,
+    "source_page": 14,
+    "line": 3,
+    "row_context": {
+      "table": 0,
+      "ruled_row": 2,
+      "row_kind": "appropriation_funding_period",
+      "appropriation_title": "STATIONERY REVOLVING FUND",
+      "appropriation_number": "0140",
+      "funding_year_literal": "X (REVOLVING)"
+    },
+    "field": "net_expenditures",
+    "raw_before": "-602,323.90",
+    "normalized_before": "-602323.90",
+    "normalized_after": "-802323.90",
+    "printed_literal": "-802,323.90",
+    "raw_fields": {
+      "funds_available": "2,755,920.99",
+      "supplementals": "0.00",
+      "transfers": "0.00",
+      "rescissions_withdrawals": "0.00",
+      "net_expenditures": "-602,323.90",
+      "revolving_fund_receipts": "475,640.20",
+      "unexpended_balance": "2,429,237.29"
+    },
+    "values_before": {
+      "funds_available": "2755920.99",
+      "supplementals": "0.00",
+      "transfers": "0.00",
+      "rescissions_withdrawals": "0.00",
+      "net_expenditures": "-602323.90",
+      "revolving_fund_receipts": "475640.20",
+      "unexpended_balance": "2429237.29"
+    },
+    "word_indices": [
+      39,
+      40,
+      41,
+      42,
+      43,
+      44,
+      45,
+      46,
+      47
+    ],
+    "money_word_indices": [
+      41,
+      42,
+      43,
+      44,
+      45,
+      46,
+      47
+    ],
+    "source_word": {
+      "index": 45,
+      "text": "-602,323.90",
+      "native_bbox": [
+        109.67118835449219,
+        174.25851440429688,
+        117.54192352294922,
+        203.19866943359375
+      ],
+      "bbox": [
+        453.72930908203125,
+        109.67118835449219,
+        482.6694641113281,
+        117.54192352294922
+      ],
+      "x": 468.1993865966797,
+      "y": 113.6065559387207
+    },
+    "source_image": {
+      "path": "/Users/mikewolfd/Work/corpora/supply-2026-09-02/receipts/congress-disbursements-2008-20261106/date-review/senate-front-source-review-v1/stationery-residual-originals/stationery-row-crop.png",
+      "sha256": "sha256:0013a5f8b7cc3b323f37b13ae25342c4e0f23ff283c426b7ba9272ab8bed8040",
+      "bytes": 89897
+    },
+    "independent_review": {
+      "path": "/Users/mikewolfd/Work/corpora/supply-2026-09-02/receipts/congress-disbursements-2008-20261106/raw-review/senate-2021-stationery-visible-digit-independent/review.json",
+      "sha256": "sha256:3d0fe5ae925a22541e3a08694800c5ea7e251259603f41a09f7766d091073deb"
+    },
+    "reason": "The original pixels clearly have two closed bowls in the first digit (8). The original visible receipts control reads 475,640.20 with a 6. Both hidden-text positions use the same Times-Roman character 54/glyph 23, so a global font map would corrupt the control.",
+    "limits": [
+      "Source-word-bound interpretation only; preserve the original hidden text and visible source pin separately.",
+      "No production output inspected or qualified.",
+      "This is not a 2017 embedded-CFF mapping or a financial value inferred from balancing arithmetic."
+    ],
+    "complete_rendered_source_review": {
+      "path": "/Users/mikewolfd/Work/corpora/supply-2026-09-02/receipts/congress-disbursements-2008-20261106/date-review/senate-front-source-review-v1/2021-oct-image-oracles/review.json",
+      "sha256": "sha256:6b0d482e2d5b3377f802ac81b3f12614b22239c86e8eaf4f0259c7d523ef68f8"
+    },
+    "source_proposal": {
+      "path": "/Users/mikewolfd/Work/corpora/supply-2026-09-02/receipts/congress-disbursements-2008-20261106/date-review/senate-front-source-review-v1/2021-oct-image-oracles/exact-word-correction-proposal.json",
+      "sha256": "sha256:c4eb8d387cf6a4a49ee26e95bf86026bfd5d8c800f8c62d98d9fbc72563fffff",
+      "bytes": 3446
+    },
+    "adjacent_period_evidence": {
+      "path": "/Users/mikewolfd/Work/corpora/supply-2026-09-02/receipts/congress-disbursements-2008-20261106/date-review/senate-front-source-review-v1/stationery-residual-originals/adjacent-render-receipt.json",
+      "sha256": "sha256:a1dd4b422ccb61f179eedad2bdb0470a16a1c72d36588107cff972b65c7391e6",
+      "bytes": 2585
+    }
+  }
+]

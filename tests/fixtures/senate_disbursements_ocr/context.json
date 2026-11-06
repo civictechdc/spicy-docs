@@ -1,0 +1,955 @@
+{
+  "parent_image": {
+    "path": "/Users/mikewolfd/Work/corpora/supply-2026-09-02/receipts/congress-disbursements-2008-20261106/historical-expansion/senate-2023-page352-apple-v1/full/input.png",
+    "sha256": "sha256:3f77121b6e33a8cd44a975d8861674757818e0069549cadf58240166a87d08fb",
+    "bytes": 416261
+  },
+  "region": {
+    "x0": 0.085,
+    "y0": 0.1222707423580786,
+    "x1": 0.335,
+    "y1": 0.2513343037360505
+  },
+  "selected_row_ids": [],
+  "input": {
+    "path": "/Users/mikewolfd/Work/corpora/supply-2026-09-02/receipts/congress-disbursements-2008-20261106/historical-expansion/senate-2023-page352-adapter-v1/context/input.png",
+    "sha256": "sha256:46e0c87651930a1895ded974662490d77e31b77e033b5ee3488eefef55142807",
+    "bytes": 22116
+  },
+  "pixels": [
+    800,
+    266
+  ],
+  "seconds": 0.5794455409923103,
+  "observations": [
+    {
+      "id": "full",
+      "text": "SERGEANT AT ARMS AND DOORKEEPER OF THE SENATE\n\nFunding Year 2020-2024\n\nSERGEANT AT ARMS AND DOORKEEPER",
+      "text_format": "markdown",
+      "raw": {
+        "status": "SUCCESS",
+        "errors": [],
+        "document": {
+          "schema_name": "DoclingDocument",
+          "version": "1.10.0",
+          "name": "response",
+          "origin": {
+            "mimetype": "text/html",
+            "binary_hash": 7707669270037987037,
+            "filename": "response.html"
+          },
+          "furniture": {
+            "self_ref": "#/furniture",
+            "children": [],
+            "content_layer": "furniture",
+            "name": "_root_",
+            "label": "unspecified"
+          },
+          "body": {
+            "self_ref": "#/body",
+            "children": [
+              {
+                "$ref": "#/texts/0"
+              },
+              {
+                "$ref": "#/texts/1"
+              },
+              {
+                "$ref": "#/texts/2"
+              }
+            ],
+            "content_layer": "body",
+            "name": "_root_",
+            "label": "unspecified"
+          },
+          "groups": [],
+          "texts": [
+            {
+              "self_ref": "#/texts/0",
+              "parent": {
+                "$ref": "#/body"
+              },
+              "children": [],
+              "content_layer": "body",
+              "label": "text",
+              "prov": [],
+              "orig": "SERGEANT AT ARMS AND DOORKEEPER OF THE SENATE",
+              "text": "SERGEANT AT ARMS AND DOORKEEPER OF THE SENATE"
+            },
+            {
+              "self_ref": "#/texts/1",
+              "parent": {
+                "$ref": "#/body"
+              },
+              "children": [],
+              "content_layer": "body",
+              "label": "text",
+              "prov": [],
+              "orig": "Funding Year 2020-2024",
+              "text": "Funding Year 2020-2024"
+            },
+            {
+              "self_ref": "#/texts/2",
+              "parent": {
+                "$ref": "#/body"
+              },
+              "children": [],
+              "content_layer": "body",
+              "label": "text",
+              "prov": [],
+              "orig": "SERGEANT AT ARMS AND DOORKEEPER",
+              "text": "SERGEANT AT ARMS AND DOORKEEPER"
+            }
+          ],
+          "pictures": [],
+          "tables": [],
+          "key_value_items": [],
+          "form_items": [],
+          "pages": {}
+        },
+        "pages": [
+          {
+            "page_no": 1,
+            "size": {
+              "width": 800.0,
+              "height": 266.0
+            },
+            "parsed_page": null,
+            "predictions": {
+              "layout": null,
+              "tablestructure": null,
+              "figures_classification": null,
+              "equations_prediction": null,
+              "vlm_response": {
+                "text": "SERGEANT AT ARMS AND DOORKEEPER OF THE SENATE\n\nFunding Year 2020-2024\n\nSERGEANT AT ARMS AND DOORKEEPER",
+                "generated_tokens": [],
+                "generation_time": 0.5593547821044922,
+                "num_tokens": 47,
+                "usage": null,
+                "stop_reason": "unspecified",
+                "input_prompt": null,
+                "error_message": null
+              }
+            },
+            "assembled": null
+          }
+        ],
+        "timings": {},
+        "confidence": {
+          "parse_score": null,
+          "layout_score": null,
+          "table_score": null,
+          "ocr_score": null,
+          "pages": {},
+          "mean_grade": "unspecified",
+          "low_grade": "unspecified",
+          "mean_score": {
+            "nonfinite_float": "nan"
+          },
+          "low_score": {
+            "nonfinite_float": "nan"
+          }
+        },
+        "version": {
+          "docling_version": "2.131.0",
+          "docling_slim_version": "2.131.0",
+          "docling_core_version": "2.99.0",
+          "docling_ibm_models_version": "4.0.3",
+          "docling_parse_version": "7.22.1",
+          "platform_str": "macOS-26.6-arm64-arm-64bit",
+          "py_impl_version": "cpython-312",
+          "py_lang_version": "3.12.13"
+        },
+        "configuration": {
+          "backend": "docling",
+          "version": "2.131.0",
+          "versions": {
+            "docling": "2.131.0",
+            "docling-core": "2.99.0",
+            "docling-ibm-models": "4.0.3",
+            "docling-parse": "7.22.1",
+            "marko": "2.2.4",
+            "beautifulsoup4": "4.14.3",
+            "rapidocr": "3.9.2",
+            "ocrmac": "1.0.1",
+            "mlx-vlm": "0.7.0",
+            "mlx": "0.32.2",
+            "mlx-metal": "0.32.2",
+            "transformers": "5.17.0",
+            "torch": "2.14.0",
+            "tokenizers": "0.23.2",
+            "huggingface-hub": "1.31.0",
+            "safetensors": "0.8.0",
+            "numpy": "2.5.3"
+          },
+          "platform": "macOS-26.6-arm64-arm-64bit",
+          "python": "3.12.13",
+          "engine_injected": false,
+          "converter_identity": null,
+          "model_identity": {
+            "repo_id": "mlx-community/GLM-OCR-bf16",
+            "revision": "24f15402e83baa0a80eeeaecf5480e172abc6f2e",
+            "snapshot": "/Users/mikewolfd/.cache/huggingface/hub/models--mlx-community--GLM-OCR-bf16/snapshots/24f15402e83baa0a80eeeaecf5480e172abc6f2e",
+            "artifacts_path": "/Users/mikewolfd/Work/corpora/supply-2026-09-02/receipts/congress-disbursements-2008-20261106/historical-expansion/ocr-model-assets",
+            "prepared_path": "/Users/mikewolfd/Work/corpora/supply-2026-09-02/receipts/congress-disbursements-2008-20261106/historical-expansion/ocr-model-assets/mlx-community--GLM-OCR-bf16",
+            "processor_compatibility": null,
+            "files_sha256": {
+              "model.safetensors": "3e93839427cf081600cd96651ba4d9edf6d6120f042555eb9fcfa36153905f74",
+              "tokenizer_config.json": "7a76fcb27abbc2cb0249d81884fef972b2c27194e3e13db54baae50f58f141fb",
+              "config.json": "7bf6a133be2edf17779af72f5fb7e9252199ef58fe6b29c26bf249c071087354",
+              "tokenizer.json": "aa0fd058c73a5718bb191f6672dc16d122ee0147b20c123d1726514298f9968a",
+              "processor_config.json": "19dafea5bd6415c50e2da43a31583dab39f9496673260ad33d9fa6c638a1d077",
+              "generation_config.json": "4e2a3412f65b2a21d315d928986c55723d3e60dfb92c3982a5b9fd56835b0aa5",
+              "chat_template.jinja": "062e7ee4cc8defa88a5938b5d456dc60366ffd80647f918946ee747bf09ddc7c",
+              "model.safetensors.index.json": "b25dcc93cd6c638d344ee12f9a0da2352c7fe6673debc5c324d248637480549b",
+              "preprocessor_config.json": "02cc50c36240882ae35e8cd4077a25a379664108185d728d261cb785aefeccff"
+            }
+          },
+          "model_identity_resolved": true,
+          "pipeline": "vlm",
+          "markdown_conversion": "marko-gfm+docling-html-v1",
+          "ocr_engine": null,
+          "table_engine": null,
+          "vlm_model": "mlx-community/GLM-OCR-bf16",
+          "vlm_revision": "24f15402e83baa0a80eeeaecf5480e172abc6f2e",
+          "pipeline_options": {
+            "document_timeout": 120.0,
+            "accelerator_options": {
+              "num_threads": 4,
+              "device": "auto",
+              "cuda_use_flash_attention2": false
+            },
+            "enable_remote_services": false,
+            "allow_external_plugins": false,
+            "artifacts_path": "/Users/mikewolfd/Work/corpora/supply-2026-09-02/receipts/congress-disbursements-2008-20261106/historical-expansion/ocr-model-assets",
+            "do_picture_classification": false,
+            "picture_classification_options": {
+              "engine_options": {
+                "engine_type": "transformers",
+                "top_k": null,
+                "torch_dtype": null,
+                "compile_model": false
+              },
+              "model_spec": {
+                "name": "document_figure_classifier_v2",
+                "repo_id": "docling-project/DocumentFigureClassifier-v2.5",
+                "revision": "main",
+                "engine_overrides": {}
+              }
+            },
+            "do_picture_description": false,
+            "picture_description_options": {
+              "batch_size": 8,
+              "scale": 2.0,
+              "picture_area_threshold": 0.05,
+              "classification_allow": null,
+              "classification_deny": null,
+              "classification_min_confidence": 0.0,
+              "engine_options": {
+                "engine_type": "auto_inline",
+                "prefer_vllm": false
+              },
+              "model_spec": {
+                "name": "SmolVLM-256M-Instruct",
+                "default_repo_id": "HuggingFaceTB/SmolVLM-256M-Instruct",
+                "revision": "main",
+                "prompt": "Describe this image in a few sentences.",
+                "response_format": "plaintext",
+                "supported_engines": null,
+                "engine_overrides": {
+                  "mlx": {
+                    "repo_id": "moot20/SmolVLM-256M-Instruct-MLX",
+                    "revision": null,
+                    "torch_dtype": null,
+                    "min_engine_version": null,
+                    "extra_config": {}
+                  },
+                  "transformers": {
+                    "repo_id": null,
+                    "revision": null,
+                    "torch_dtype": "bfloat16",
+                    "min_engine_version": null,
+                    "extra_config": {
+                      "transformers_model_type": "automodel-imagetexttotext"
+                    }
+                  }
+                },
+                "api_overrides": {
+                  "api_lmstudio": {
+                    "params": {
+                      "model": "smolvlm-256m-instruct"
+                    }
+                  }
+                },
+                "trust_remote_code": false,
+                "stop_strings": [],
+                "temperature": 0.0,
+                "max_new_tokens": 4096,
+                "extra_generation_config": {}
+              },
+              "prompt": "Describe this image in a few sentences.",
+              "generation_config": {
+                "max_new_tokens": 200,
+                "do_sample": false
+              }
+            },
+            "do_chart_extraction": false,
+            "chart_extraction_options": {
+              "engine_options": {
+                "engine_type": "transformers",
+                "device": null,
+                "load_in_8bit": true,
+                "llm_int8_threshold": 6.0,
+                "quantized": false,
+                "torch_dtype": null,
+                "trust_remote_code": true,
+                "use_kv_cache": true,
+                "compile_model": false
+              },
+              "model_spec": {
+                "name": "Granite-Vision-4.1-4B",
+                "default_repo_id": "ibm-granite/granite-vision-4.1-4b",
+                "revision": "dd48e97503de471803850df70843cf9eb5da8712",
+                "prompt": "<chart2csv>",
+                "response_format": "plaintext",
+                "supported_engines": [
+                  "transformers",
+                  "api_openai",
+                  "api_lmstudio",
+                  "api_ollama"
+                ],
+                "engine_overrides": {
+                  "transformers": {
+                    "repo_id": null,
+                    "revision": null,
+                    "torch_dtype": "bfloat16",
+                    "min_engine_version": null,
+                    "extra_config": {
+                      "transformers_model_type": "automodel-imagetexttotext"
+                    }
+                  }
+                },
+                "api_overrides": {
+                  "api_lmstudio": {
+                    "params": {
+                      "model": "granite-vision-4.1-4b"
+                    }
+                  },
+                  "api_ollama": {
+                    "params": {
+                      "model": "granite-vision-4.1-4b"
+                    }
+                  },
+                  "api_openai": {
+                    "params": {
+                      "model": "granite-vision-4.1-4b"
+                    }
+                  }
+                },
+                "trust_remote_code": true,
+                "stop_strings": [],
+                "temperature": 0.0,
+                "max_new_tokens": 4096,
+                "extra_generation_config": {}
+              },
+              "chart2csv": true,
+              "chart2summary": false,
+              "chart2code": false,
+              "output_format": "granite_vision_charts",
+              "use_natural_language_prompts": false
+            },
+            "images_scale": 1.0,
+            "generate_page_images": true,
+            "generate_picture_images": false,
+            "force_backend_text": false,
+            "vlm_options": {
+              "engine_options": {
+                "engine_type": "mlx",
+                "trust_remote_code": false
+              },
+              "model_spec": {
+                "name": "GLM-OCR-0.9B",
+                "default_repo_id": "zai-org/GLM-OCR",
+                "revision": "main",
+                "prompt": "Text Recognition:",
+                "response_format": "markdown",
+                "supported_engines": null,
+                "engine_overrides": {
+                  "mlx": {
+                    "repo_id": "mlx-community/GLM-OCR-bf16",
+                    "revision": "24f15402e83baa0a80eeeaecf5480e172abc6f2e",
+                    "torch_dtype": null,
+                    "min_engine_version": null,
+                    "extra_config": {}
+                  },
+                  "transformers": {
+                    "repo_id": null,
+                    "revision": null,
+                    "torch_dtype": "bfloat16",
+                    "min_engine_version": null,
+                    "extra_config": {
+                      "transformers_model_type": "automodel-imagetexttotext",
+                      "transformers_prompt_style": "chat",
+                      "transformers_strip_stop_strings": true,
+                      "torch_dtype": "bfloat16"
+                    }
+                  },
+                  "vllm": {
+                    "repo_id": null,
+                    "revision": null,
+                    "torch_dtype": null,
+                    "min_engine_version": null,
+                    "extra_config": {
+                      "enforce_eager": true
+                    }
+                  }
+                },
+                "api_overrides": {
+                  "api": {
+                    "params": {
+                      "model": "zai-org/GLM-OCR",
+                      "max_tokens": 4096
+                    }
+                  },
+                  "api_openai": {
+                    "params": {
+                      "model": "glm-ocr",
+                      "max_tokens": 4096
+                    }
+                  },
+                  "api_ollama": {
+                    "params": {
+                      "model": "glm-ocr",
+                      "max_tokens": 4096
+                    }
+                  },
+                  "api_lmstudio": {
+                    "params": {
+                      "model": "glm-ocr",
+                      "max_tokens": 4096
+                    }
+                  }
+                },
+                "trust_remote_code": false,
+                "stop_strings": [
+                  "<|user|>",
+                  "<|endoftext|>"
+                ],
+                "temperature": 0,
+                "max_new_tokens": 8192,
+                "extra_generation_config": {}
+              },
+              "scale": 1.0,
+              "max_size": null,
+              "batch_size": 1,
+              "force_backend_text": false
+            }
+          },
+          "export_options": {
+            "compact_tables": false,
+            "strict_text": false,
+            "include_annotations": true
+          },
+          "media_type": "image/png"
+        },
+        "text": "SERGEANT AT ARMS AND DOORKEEPER OF THE SENATE\n\nFunding Year 2020-2024\n\nSERGEANT AT ARMS AND DOORKEEPER",
+        "upstream_document": {
+          "schema_name": "DoclingDocument",
+          "version": "1.10.0",
+          "name": "page",
+          "furniture": {
+            "self_ref": "#/furniture",
+            "children": [],
+            "content_layer": "furniture",
+            "name": "_root_",
+            "label": "unspecified"
+          },
+          "body": {
+            "self_ref": "#/body",
+            "children": [
+              {
+                "$ref": "#/texts/0"
+              },
+              {
+                "$ref": "#/texts/1"
+              },
+              {
+                "$ref": "#/texts/2"
+              }
+            ],
+            "content_layer": "body",
+            "name": "_root_",
+            "label": "unspecified"
+          },
+          "groups": [],
+          "texts": [
+            {
+              "self_ref": "#/texts/0",
+              "parent": {
+                "$ref": "#/body"
+              },
+              "children": [],
+              "content_layer": "body",
+              "label": "text",
+              "prov": [
+                {
+                  "page_no": 1,
+                  "bbox": {
+                    "l": 0.0,
+                    "t": 0.0,
+                    "r": 0.0,
+                    "b": 0.0,
+                    "coord_origin": "TOPLEFT"
+                  },
+                  "charspan": [
+                    0,
+                    0
+                  ]
+                }
+              ],
+              "orig": "SERGEANT AT ARMS AND DOORKEEPER OF THE SENATE",
+              "text": "SERGEANT AT ARMS AND DOORKEEPER OF THE SENATE"
+            },
+            {
+              "self_ref": "#/texts/1",
+              "parent": {
+                "$ref": "#/body"
+              },
+              "children": [],
+              "content_layer": "body",
+              "label": "text",
+              "prov": [
+                {
+                  "page_no": 1,
+                  "bbox": {
+                    "l": 0.0,
+                    "t": 0.0,
+                    "r": 0.0,
+                    "b": 0.0,
+                    "coord_origin": "TOPLEFT"
+                  },
+                  "charspan": [
+                    0,
+                    0
+                  ]
+                }
+              ],
+              "orig": "Funding Year 2020-2024",
+              "text": "Funding Year 2020-2024"
+            },
+            {
+              "self_ref": "#/texts/2",
+              "parent": {
+                "$ref": "#/body"
+              },
+              "children": [],
+              "content_layer": "body",
+              "label": "text",
+              "prov": [
+                {
+                  "page_no": 1,
+                  "bbox": {
+                    "l": 0.0,
+                    "t": 0.0,
+                    "r": 0.0,
+                    "b": 0.0,
+                    "coord_origin": "TOPLEFT"
+                  },
+                  "charspan": [
+                    0,
+                    0
+                  ]
+                }
+              ],
+              "orig": "SERGEANT AT ARMS AND DOORKEEPER",
+              "text": "SERGEANT AT ARMS AND DOORKEEPER"
+            }
+          ],
+          "pictures": [],
+          "tables": [],
+          "key_value_items": [],
+          "form_items": [],
+          "pages": {
+            "1": {
+              "size": {
+                "width": 800.0,
+                "height": 266.0
+              },
+              "image": {
+                "mimetype": "image/png",
+                "dpi": 72,
+                "size": {
+                  "width": 800.0,
+                  "height": 266.0
+                },
+                "uri": "data:image/png;base64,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"
+              },
+              "page_no": 1
+            }
+          }
+        },
+        "upstream_text": "SERGEANT AT ARMS AND DOORKEEPER OF THE SENATE\n\nFunding Year 2020-2024\n\nSERGEANT AT ARMS AND DOORKEEPER",
+        "markdown_conversion": {
+          "backend": "marko-gfm+docling-html-v1",
+          "source_sha256": "4ac1d3f94c47a71b4a9d39199da4fa1351729c4cbe7316a05f6d7683dd0b3e4a",
+          "html_sha256": "d426b4c2006e2cee0eda6f6b61449cb16f3d0ee82f2c6c526af7245d36cefedd",
+          "warnings": [],
+          "table_warnings": []
+        }
+      },
+      "configuration": {
+        "backend": "docling",
+        "version": "2.131.0",
+        "versions": {
+          "docling": "2.131.0",
+          "docling-core": "2.99.0",
+          "docling-ibm-models": "4.0.3",
+          "docling-parse": "7.22.1",
+          "marko": "2.2.4",
+          "beautifulsoup4": "4.14.3",
+          "rapidocr": "3.9.2",
+          "ocrmac": "1.0.1",
+          "mlx-vlm": "0.7.0",
+          "mlx": "0.32.2",
+          "mlx-metal": "0.32.2",
+          "transformers": "5.17.0",
+          "torch": "2.14.0",
+          "tokenizers": "0.23.2",
+          "huggingface-hub": "1.31.0",
+          "safetensors": "0.8.0",
+          "numpy": "2.5.3"
+        },
+        "platform": "macOS-26.6-arm64-arm-64bit",
+        "python": "3.12.13",
+        "engine_injected": false,
+        "converter_identity": null,
+        "model_identity": {
+          "repo_id": "mlx-community/GLM-OCR-bf16",
+          "revision": "24f15402e83baa0a80eeeaecf5480e172abc6f2e",
+          "snapshot": "/Users/mikewolfd/.cache/huggingface/hub/models--mlx-community--GLM-OCR-bf16/snapshots/24f15402e83baa0a80eeeaecf5480e172abc6f2e",
+          "artifacts_path": "/Users/mikewolfd/Work/corpora/supply-2026-09-02/receipts/congress-disbursements-2008-20261106/historical-expansion/ocr-model-assets",
+          "prepared_path": "/Users/mikewolfd/Work/corpora/supply-2026-09-02/receipts/congress-disbursements-2008-20261106/historical-expansion/ocr-model-assets/mlx-community--GLM-OCR-bf16",
+          "processor_compatibility": null,
+          "files_sha256": {
+            "model.safetensors": "3e93839427cf081600cd96651ba4d9edf6d6120f042555eb9fcfa36153905f74",
+            "tokenizer_config.json": "7a76fcb27abbc2cb0249d81884fef972b2c27194e3e13db54baae50f58f141fb",
+            "config.json": "7bf6a133be2edf17779af72f5fb7e9252199ef58fe6b29c26bf249c071087354",
+            "tokenizer.json": "aa0fd058c73a5718bb191f6672dc16d122ee0147b20c123d1726514298f9968a",
+            "processor_config.json": "19dafea5bd6415c50e2da43a31583dab39f9496673260ad33d9fa6c638a1d077",
+            "generation_config.json": "4e2a3412f65b2a21d315d928986c55723d3e60dfb92c3982a5b9fd56835b0aa5",
+            "chat_template.jinja": "062e7ee4cc8defa88a5938b5d456dc60366ffd80647f918946ee747bf09ddc7c",
+            "model.safetensors.index.json": "b25dcc93cd6c638d344ee12f9a0da2352c7fe6673debc5c324d248637480549b",
+            "preprocessor_config.json": "02cc50c36240882ae35e8cd4077a25a379664108185d728d261cb785aefeccff"
+          }
+        },
+        "model_identity_resolved": true,
+        "pipeline": "vlm",
+        "markdown_conversion": "marko-gfm+docling-html-v1",
+        "ocr_engine": null,
+        "table_engine": null,
+        "vlm_model": "mlx-community/GLM-OCR-bf16",
+        "vlm_revision": "24f15402e83baa0a80eeeaecf5480e172abc6f2e",
+        "pipeline_options": {
+          "document_timeout": 120.0,
+          "accelerator_options": {
+            "num_threads": 4,
+            "device": "auto",
+            "cuda_use_flash_attention2": false
+          },
+          "enable_remote_services": false,
+          "allow_external_plugins": false,
+          "artifacts_path": "/Users/mikewolfd/Work/corpora/supply-2026-09-02/receipts/congress-disbursements-2008-20261106/historical-expansion/ocr-model-assets",
+          "do_picture_classification": false,
+          "picture_classification_options": {
+            "engine_options": {
+              "engine_type": "transformers",
+              "top_k": null,
+              "torch_dtype": null,
+              "compile_model": false
+            },
+            "model_spec": {
+              "name": "document_figure_classifier_v2",
+              "repo_id": "docling-project/DocumentFigureClassifier-v2.5",
+              "revision": "main",
+              "engine_overrides": {}
+            }
+          },
+          "do_picture_description": false,
+          "picture_description_options": {
+            "batch_size": 8,
+            "scale": 2.0,
+            "picture_area_threshold": 0.05,
+            "classification_allow": null,
+            "classification_deny": null,
+            "classification_min_confidence": 0.0,
+            "engine_options": {
+              "engine_type": "auto_inline",
+              "prefer_vllm": false
+            },
+            "model_spec": {
+              "name": "SmolVLM-256M-Instruct",
+              "default_repo_id": "HuggingFaceTB/SmolVLM-256M-Instruct",
+              "revision": "main",
+              "prompt": "Describe this image in a few sentences.",
+              "response_format": "plaintext",
+              "supported_engines": null,
+              "engine_overrides": {
+                "mlx": {
+                  "repo_id": "moot20/SmolVLM-256M-Instruct-MLX",
+                  "revision": null,
+                  "torch_dtype": null,
+                  "min_engine_version": null,
+                  "extra_config": {}
+                },
+                "transformers": {
+                  "repo_id": null,
+                  "revision": null,
+                  "torch_dtype": "bfloat16",
+                  "min_engine_version": null,
+                  "extra_config": {
+                    "transformers_model_type": "automodel-imagetexttotext"
+                  }
+                }
+              },
+              "api_overrides": {
+                "api_lmstudio": {
+                  "params": {
+                    "model": "smolvlm-256m-instruct"
+                  }
+                }
+              },
+              "trust_remote_code": false,
+              "stop_strings": [],
+              "temperature": 0.0,
+              "max_new_tokens": 4096,
+              "extra_generation_config": {}
+            },
+            "prompt": "Describe this image in a few sentences.",
+            "generation_config": {
+              "max_new_tokens": 200,
+              "do_sample": false
+            }
+          },
+          "do_chart_extraction": false,
+          "chart_extraction_options": {
+            "engine_options": {
+              "engine_type": "transformers",
+              "device": null,
+              "load_in_8bit": true,
+              "llm_int8_threshold": 6.0,
+              "quantized": false,
+              "torch_dtype": null,
+              "trust_remote_code": true,
+              "use_kv_cache": true,
+              "compile_model": false
+            },
+            "model_spec": {
+              "name": "Granite-Vision-4.1-4B",
+              "default_repo_id": "ibm-granite/granite-vision-4.1-4b",
+              "revision": "dd48e97503de471803850df70843cf9eb5da8712",
+              "prompt": "<chart2csv>",
+              "response_format": "plaintext",
+              "supported_engines": [
+                "transformers",
+                "api_openai",
+                "api_lmstudio",
+                "api_ollama"
+              ],
+              "engine_overrides": {
+                "transformers": {
+                  "repo_id": null,
+                  "revision": null,
+                  "torch_dtype": "bfloat16",
+                  "min_engine_version": null,
+                  "extra_config": {
+                    "transformers_model_type": "automodel-imagetexttotext"
+                  }
+                }
+              },
+              "api_overrides": {
+                "api_lmstudio": {
+                  "params": {
+                    "model": "granite-vision-4.1-4b"
+                  }
+                },
+                "api_ollama": {
+                  "params": {
+                    "model": "granite-vision-4.1-4b"
+                  }
+                },
+                "api_openai": {
+                  "params": {
+                    "model": "granite-vision-4.1-4b"
+                  }
+                }
+              },
+              "trust_remote_code": true,
+              "stop_strings": [],
+              "temperature": 0.0,
+              "max_new_tokens": 4096,
+              "extra_generation_config": {}
+            },
+            "chart2csv": true,
+            "chart2summary": false,
+            "chart2code": false,
+            "output_format": "granite_vision_charts",
+            "use_natural_language_prompts": false
+          },
+          "images_scale": 1.0,
+          "generate_page_images": true,
+          "generate_picture_images": false,
+          "force_backend_text": false,
+          "vlm_options": {
+            "engine_options": {
+              "engine_type": "mlx",
+              "trust_remote_code": false
+            },
+            "model_spec": {
+              "name": "GLM-OCR-0.9B",
+              "default_repo_id": "zai-org/GLM-OCR",
+              "revision": "main",
+              "prompt": "Text Recognition:",
+              "response_format": "markdown",
+              "supported_engines": null,
+              "engine_overrides": {
+                "mlx": {
+                  "repo_id": "mlx-community/GLM-OCR-bf16",
+                  "revision": "24f15402e83baa0a80eeeaecf5480e172abc6f2e",
+                  "torch_dtype": null,
+                  "min_engine_version": null,
+                  "extra_config": {}
+                },
+                "transformers": {
+                  "repo_id": null,
+                  "revision": null,
+                  "torch_dtype": "bfloat16",
+                  "min_engine_version": null,
+                  "extra_config": {
+                    "transformers_model_type": "automodel-imagetexttotext",
+                    "transformers_prompt_style": "chat",
+                    "transformers_strip_stop_strings": true,
+                    "torch_dtype": "bfloat16"
+                  }
+                },
+                "vllm": {
+                  "repo_id": null,
+                  "revision": null,
+                  "torch_dtype": null,
+                  "min_engine_version": null,
+                  "extra_config": {
+                    "enforce_eager": true
+                  }
+                }
+              },
+              "api_overrides": {
+                "api": {
+                  "params": {
+                    "model": "zai-org/GLM-OCR",
+                    "max_tokens": 4096
+                  }
+                },
+                "api_openai": {
+                  "params": {
+                    "model": "glm-ocr",
+                    "max_tokens": 4096
+                  }
+                },
+                "api_ollama": {
+                  "params": {
+                    "model": "glm-ocr",
+                    "max_tokens": 4096
+                  }
+                },
+                "api_lmstudio": {
+                  "params": {
+                    "model": "glm-ocr",
+                    "max_tokens": 4096
+                  }
+                }
+              },
+              "trust_remote_code": false,
+              "stop_strings": [
+                "<|user|>",
+                "<|endoftext|>"
+              ],
+              "temperature": 0,
+              "max_new_tokens": 8192,
+              "extra_generation_config": {}
+            },
+            "scale": 1.0,
+            "max_size": null,
+            "batch_size": 1,
+            "force_backend_text": false
+          }
+        },
+        "export_options": {
+          "compact_tables": false,
+          "strict_text": false,
+          "include_annotations": true
+        },
+        "media_type": "image/png"
+      },
+      "blocks": [
+        {
+          "text": "SERGEANT AT ARMS AND DOORKEEPER OF THE SENATE\n\nFunding Year 2020-2024\n\nSERGEANT AT ARMS AND DOORKEEPER",
+          "box": null,
+          "confidence": null,
+          "observation": "full",
+          "inspected_region": null
+        }
+      ],
+      "images": [
+        {
+          "path": "/Users/mikewolfd/Work/corpora/supply-2026-09-02/receipts/congress-disbursements-2008-20261106/historical-expansion/senate-2023-page352-adapter-v1/context/full-actual-input-1.png",
+          "sha256": "sha256:46e0c87651930a1895ded974662490d77e31b77e033b5ee3488eefef55142807",
+          "bytes": 22116,
+          "pixels": [
+            800,
+            266
+          ],
+          "box": {
+            "x0": 0,
+            "y0": 0,
+            "x1": 1,
+            "y1": 1
+          }
+        }
+      ],
+      "issues": []
+    }
+  ],
+  "metadata": {
+    "source_sha256": "46e0c87651930a1895ded974662490d77e31b77e033b5ee3488eefef55142807",
+    "source_size_bytes": 22116,
+    "media_type": "image/png",
+    "page": 1,
+    "page_count": 1,
+    "geometry": {
+      "kind": "image",
+      "original_size": [
+        800,
+        266
+      ],
+      "exif_orientation": 1,
+      "pillow_version": "12.3.0",
+      "background": "white",
+      "display_size": [
+        800,
+        266
+      ]
+    },
+    "strategy": "FullPage",
+    "coordinates": "normalized displayed page; top-left origin"
+  },
+  "body_blocks": [
+    {
+      "text": "SERGEANT AT ARMS AND DOORKEEPER OF THE SENATE\n\nFunding Year 2020-2024\n\nSERGEANT AT ARMS AND DOORKEEPER",
+      "box": null,
+      "confidence": null,
+      "observation": "full",
+      "inspected_region": null
+    }
+  ],
+  "tables": [],
+  "status": "retained_observations_not_financial_acceptance"
+}

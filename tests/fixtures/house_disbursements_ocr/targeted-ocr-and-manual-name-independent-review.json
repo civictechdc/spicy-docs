@@ -1,0 +1,163 @@
+{
+  "schema": "independent-targeted-ocr-and-manual-transcription-review/1",
+  "checker": {
+    "path": "/Users/mikewolfd/Work/corpora/supply-2026-09-02/receipts/congress-disbursements-2008-20261106/raw-review/check_targeted_ocr_and_manual_name.py",
+    "sha256": "sha256:cec8ff8550969eacc7288a572e95e3fc06d908a39aa0929e79bc1099ea5f006b",
+    "byte_size": 4712
+  },
+  "source_only_oracle": {
+    "path": "/Users/mikewolfd/Work/corpora/supply-2026-09-02/receipts/congress-disbursements-2008-20261106/raw-review/targeted-ocr-original-image-witnesses.json",
+    "sha256": "sha256:42f0b204f284ab3d9b16a516606833163d9ea3bc3d5a3604c5cdccf905c9c7d1",
+    "byte_size": 5703
+  },
+  "recognized_rows": [
+    {
+      "source_row_id": "q1-part3:line-39",
+      "source_crop": {
+        "path": "/Users/mikewolfd/Work/corpora/supply-2026-09-02/receipts/congress-disbursements-2008-20261106/historical-expansion/ocr-layout-prototype-v1/targeted-witnesses/identical-row-first.png",
+        "sha256": "sha256:86115e204390ff5167f33b89a62be3c4f65079b41769f39007851191120f03d0",
+        "byte_size": 24608
+      },
+      "model_result": {
+        "path": "/Users/mikewolfd/Work/corpora/supply-2026-09-02/receipts/congress-disbursements-2008-20261106/historical-expansion/ocr-layout-prototype-v1/docling-targeted-v1/identical-row-first/result.json",
+        "sha256": "sha256:4e242750ecd31db510f7b4455ba057721903286ba57673f9dde8e2882509b781",
+        "byte_size": 66799
+      },
+      "model_text": {
+        "path": "/Users/mikewolfd/Work/corpora/supply-2026-09-02/receipts/congress-disbursements-2008-20261106/historical-expansion/ocr-layout-prototype-v1/docling-targeted-v1/identical-row-first/text.txt",
+        "sha256": "sha256:fac16f78d428d4d74e4e2505432f45f5f3165223ff7b70f4433971b038bb1d6e",
+        "byte_size": 72
+      },
+      "raw_model_text": "01-23 C1 NW200801803 DO ..... 12/31/07 12/31/07 BOTTLED WATER ..... 2.00",
+      "comparison_text": "01-23 C1 NW200801803 DO 12/31/07 12/31/07 BOTTLED WATER 2.00",
+      "fields": {
+        "posting_date_literal": "01-23",
+        "data_source_literal": "C1",
+        "voucher_literal": "NW200801803",
+        "payee_literal": "DO",
+        "service_start_literal": "12/31/07",
+        "service_end_literal": "12/31/07",
+        "description_literal": "BOTTLED WATER",
+        "quarterly_amount": "2.00"
+      },
+      "all_eight_fields_match": true
+    },
+    {
+      "source_row_id": "q1-part3:line-40",
+      "source_crop": {
+        "path": "/Users/mikewolfd/Work/corpora/supply-2026-09-02/receipts/congress-disbursements-2008-20261106/historical-expansion/ocr-layout-prototype-v1/targeted-witnesses/identical-row-second.png",
+        "sha256": "sha256:38511c9b26fabe9428f439f5c7681771565274633e11c0745270c319d07bf0b8",
+        "byte_size": 25583
+      },
+      "model_result": {
+        "path": "/Users/mikewolfd/Work/corpora/supply-2026-09-02/receipts/congress-disbursements-2008-20261106/historical-expansion/ocr-layout-prototype-v1/docling-targeted-scale3-v1/identical-row-second/result.json",
+        "sha256": "sha256:d02e90898e927966fa8acd36dd63a4834a446346888f9e07325b33af3d7e0201",
+        "byte_size": 227894
+      },
+      "model_text": {
+        "path": "/Users/mikewolfd/Work/corpora/supply-2026-09-02/receipts/congress-disbursements-2008-20261106/historical-expansion/ocr-layout-prototype-v1/docling-targeted-scale3-v1/identical-row-second/text.txt",
+        "sha256": "sha256:cb9bee88a63ec6383c405e8607e86da55ae35dd3a8b6c984f812693c9d788d2e",
+        "byte_size": 60
+      },
+      "raw_model_text": "01-23 C1 NW200801803 DO 12/31/07 12/31/07 BOTTLED WATER 2.00",
+      "comparison_text": "01-23 C1 NW200801803 DO 12/31/07 12/31/07 BOTTLED WATER 2.00",
+      "fields": {
+        "posting_date_literal": "01-23",
+        "data_source_literal": "C1",
+        "voucher_literal": "NW200801803",
+        "payee_literal": "DO",
+        "service_start_literal": "12/31/07",
+        "service_end_literal": "12/31/07",
+        "description_literal": "BOTTLED WATER",
+        "quarterly_amount": "2.00"
+      },
+      "all_eight_fields_match": true
+    }
+  ],
+  "recognized_money_occurrences": 2,
+  "recognized_sum": "4.00",
+  "manual_name_transcription": {
+    "method": "manual_review",
+    "source_row_id": "q1-part1:line-34",
+    "source_crop": {
+      "path": "/Users/mikewolfd/Work/corpora/supply-2026-09-02/receipts/congress-disbursements-2008-20261106/historical-expansion/ocr-layout-prototype-v1/targeted-witnesses/kimball-name.png",
+      "sha256": "sha256:4c65bf15ef920ab0312cef58458c57a4a1371fe7d7c98f9b7aeb712ccb6c00e8",
+      "byte_size": 6789
+    },
+    "source_parent_image": {
+      "path": "/Users/mikewolfd/Work/corpora/supply-2026-09-02/receipts/congress-disbursements-2008-20261106/historical-expansion/house-2008q1-page13-rotation90-300dpi.png",
+      "sha256": "sha256:d2b122c786da6ec654795cbe60015192ab10d4922dbe4c0fc5735b2bc625c433",
+      "byte_size": 1960857
+    },
+    "source_observation_indices": [
+      121
+    ],
+    "prior_association_output": {
+      "path": "/Users/mikewolfd/Work/corpora/supply-2026-09-02/receipts/congress-disbursements-2008-20261106/historical-expansion/ocr-layout-prototype-v1/row-associations-v2.json",
+      "sha256": "sha256:012b4053adaeda2d45db14c90d3f8c96bc01a46b3bc082fc8ded6c46e34c5230",
+      "byte_size": 1166749
+    },
+    "prior_model_reference": {
+      "page_id": "q1-part1",
+      "band": "q1-part1-band-04",
+      "raw_line_ordinal": 2,
+      "raw_text": "01-10 P2 MFP223802A KIMBALL INT L MARKETING 07/24/06 07/24/06 DESK-OPTION 1 1,568.39",
+      "model_box": null,
+      "inspected_crop": {
+        "x0": 0.08200455580865604,
+        "y0": 0.680594243268338,
+        "x1": 0.9399202733485194,
+        "y1": 0.9345403899721448
+      },
+      "parsed": {
+        "kind": "detail",
+        "amounts": [
+          "1,568.39"
+        ],
+        "prefix": "01-10 P2 MFP223802A KIMBALL INT L MARKETING 07/24/06 07/24/06 DESK-OPTION 1",
+        "fields": {
+          "posting_date_literal": "01-10",
+          "data_source_literal": "P2",
+          "voucher_literal": "MFP223802A",
+          "payee_literal": "KIMBALL INT L MARKETING",
+          "service_start_literal": "07/24/06",
+          "service_end_literal": "07/24/06",
+          "description_literal": "DESK-OPTION 1"
+        },
+        "model_fields_before_display_cleanup": {
+          "posting_date_literal": "01-10",
+          "data_source_literal": "P2",
+          "voucher_literal": "MFP223802A",
+          "payee_literal": "KIMBALL INT L MARKETING",
+          "service_start_literal": "07/24/06",
+          "service_end_literal": "07/24/06",
+          "description_literal": "DESK-OPTION 1"
+        },
+        "display_cleanup": []
+      }
+    },
+    "field": "payee_literal",
+    "original_ocr_text": "KIMBALL INT L MARKETING",
+    "source_transcription": "KIMBALL INT'L MARKETING",
+    "decision": "approve_exact_source_transcription",
+    "rationale": "Independently viewed the exact original-pixel name crop before targeted OCR. The mark between T and L is an apostrophe. This approves a narrowly pinned manual transcription, not a claim that recognition produced the apostrophe."
+  },
+  "planted_cases": [
+    {
+      "name": "drop_one_identical_payment_occurrence",
+      "baseline_passed": true,
+      "copy_rejected": true
+    },
+    {
+      "name": "assign_second_identical_row_to_first_source_crop",
+      "baseline_passed": true,
+      "copy_rejected": true
+    }
+  ],
+  "scope": [
+    "Both payment rows have all eight literal fields independently confirmed, with distinct crop/source positions despite identical text.",
+    "The first row uses the original targeted model run; the second uses maintained image_scale=3. Earlier failed recognition remains separate.",
+    "Only the KIMBALL payee literal is approved for manual transcription. Its recognition output remains retained and incorrect.",
+    "This comparison does not accept an as-yet-unreviewed adapter output or any other new transcription."
+  ]
+}

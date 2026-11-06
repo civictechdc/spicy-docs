@@ -1,0 +1,841 @@
+{
+  "2016-q1-detail.csv": {
+    "url": "https://www.house.gov/sites/default/files/uploads/documents/JAN-MAR-2016-SOD-DETAIL-GRID_REVISED_9_26_16.csv",
+    "observed_at": "2026-11-06T00:49:28.575505Z",
+    "source_sha256": "sha256:a62ead157eefe8cf4556bfcb3f826b62d7ff52daec7534af64ea07974f4129e3",
+    "source_byte_size": 18728442,
+    "source_records": 113129,
+    "encoding": "cp1252",
+    "expected_refusal": false,
+    "fixture_sha256": "sha256:e7848024b97fa100aad8e3d2f4204ec65f6c4e5d12635b938bf5f2fa6ebe1d26",
+    "sample_source_records": {
+      "first": 2,
+      "second": 3,
+      "subtotal": 3,
+      "third": 4,
+      "organization_total": 137,
+      "negative": 202,
+      "zero": 203,
+      "duplicate_first": 2255,
+      "duplicate_second": 2256,
+      "nonascii": 8994
+    },
+    "coordinates": [
+      {
+        "fixture_record_number": 2,
+        "source_record_number": 2,
+        "source_line_start": 2,
+        "source_line_end": 2
+      },
+      {
+        "fixture_record_number": 3,
+        "source_record_number": 3,
+        "source_line_start": 3,
+        "source_line_end": 3
+      },
+      {
+        "fixture_record_number": 4,
+        "source_record_number": 4,
+        "source_line_start": 4,
+        "source_line_end": 4
+      },
+      {
+        "fixture_record_number": 5,
+        "source_record_number": 137,
+        "source_line_start": 137,
+        "source_line_end": 137
+      },
+      {
+        "fixture_record_number": 6,
+        "source_record_number": 202,
+        "source_line_start": 202,
+        "source_line_end": 202
+      },
+      {
+        "fixture_record_number": 7,
+        "source_record_number": 203,
+        "source_line_start": 203,
+        "source_line_end": 203
+      },
+      {
+        "fixture_record_number": 8,
+        "source_record_number": 2255,
+        "source_line_start": 2255,
+        "source_line_end": 2255
+      },
+      {
+        "fixture_record_number": 9,
+        "source_record_number": 2256,
+        "source_line_start": 2256,
+        "source_line_end": 2256
+      },
+      {
+        "fixture_record_number": 10,
+        "source_record_number": 8994,
+        "source_line_start": 8994,
+        "source_line_end": 8994
+      }
+    ]
+  },
+  "2016-q1-summary.csv": {
+    "url": "https://www.house.gov/sites/default/files/uploads/documents/JAN-MAR-2016-SOD-SUMM-GRID.csv",
+    "observed_at": "2026-11-06T00:49:28.786538Z",
+    "source_sha256": "sha256:cfd2c77fb3a9748ae0c77406c82cd535e04abd0f370d6f3f8ae2fb819727722f",
+    "source_byte_size": 465275,
+    "source_records": 5043,
+    "encoding": "utf-8-sig",
+    "expected_refusal": false,
+    "fixture_sha256": "sha256:6ee3a0e5aa307e444fa4760762cf2202f93165cc1b52253dd86473b2c423423d",
+    "sample_source_records": {
+      "first": 2,
+      "second": 3,
+      "third": 4,
+      "zero": 51,
+      "negative": 262
+    },
+    "coordinates": [
+      {
+        "fixture_record_number": 2,
+        "source_record_number": 2,
+        "source_line_start": 2,
+        "source_line_end": 2
+      },
+      {
+        "fixture_record_number": 3,
+        "source_record_number": 3,
+        "source_line_start": 3,
+        "source_line_end": 3
+      },
+      {
+        "fixture_record_number": 4,
+        "source_record_number": 4,
+        "source_line_start": 4,
+        "source_line_end": 4
+      },
+      {
+        "fixture_record_number": 5,
+        "source_record_number": 51,
+        "source_line_start": 51,
+        "source_line_end": 51
+      },
+      {
+        "fixture_record_number": 6,
+        "source_record_number": 262,
+        "source_line_start": 262,
+        "source_line_end": 262
+      }
+    ]
+  },
+  "2017-q1-detail.csv": {
+    "url": "https://www.house.gov/sites/default/files/uploads/documents/SODs/JAN-MAR%202017%20DETAIL%20GRID.csv",
+    "observed_at": "2026-11-06T00:58:08.224918Z",
+    "source_sha256": "sha256:51572f2ce6e0174c206697a7cc97e0be5eba86b21ba57967412f67366fb0c0aa",
+    "source_byte_size": 18749710,
+    "source_records": 113089,
+    "encoding": "utf-8-sig",
+    "expected_refusal": false,
+    "fixture_sha256": "sha256:323b15b47e000952cd0222fe01371e0e7bb363d6186e464ffe1a6590fed3b143",
+    "sample_source_records": {
+      "first": 2,
+      "second": 3,
+      "third": 4,
+      "subtotal": 72,
+      "organization_total": 121,
+      "negative": 141,
+      "zero": 4572
+    },
+    "coordinates": [
+      {
+        "fixture_record_number": 2,
+        "source_record_number": 2,
+        "source_line_start": 2,
+        "source_line_end": 2
+      },
+      {
+        "fixture_record_number": 3,
+        "source_record_number": 3,
+        "source_line_start": 3,
+        "source_line_end": 3
+      },
+      {
+        "fixture_record_number": 4,
+        "source_record_number": 4,
+        "source_line_start": 4,
+        "source_line_end": 4
+      },
+      {
+        "fixture_record_number": 5,
+        "source_record_number": 72,
+        "source_line_start": 72,
+        "source_line_end": 72
+      },
+      {
+        "fixture_record_number": 6,
+        "source_record_number": 121,
+        "source_line_start": 121,
+        "source_line_end": 121
+      },
+      {
+        "fixture_record_number": 7,
+        "source_record_number": 141,
+        "source_line_start": 141,
+        "source_line_end": 141
+      },
+      {
+        "fixture_record_number": 8,
+        "source_record_number": 4572,
+        "source_line_start": 4572,
+        "source_line_end": 4572
+      }
+    ]
+  },
+  "2017-q1-summary.csv": {
+    "url": "https://www.house.gov/sites/default/files/uploads/documents/SODs/JAN-MAR%202017%20SUMM%20GRID.csv",
+    "observed_at": "2026-11-06T00:58:08.606611Z",
+    "source_sha256": "sha256:428f3ca7b00b27a04d3303b1fe888aa39fbcaed87a55497c32ead54cadb41258",
+    "source_byte_size": 469626,
+    "source_records": 5081,
+    "encoding": "utf-8-sig",
+    "expected_refusal": false,
+    "fixture_sha256": "sha256:38fe235a1432f6bb8f60de343a6d6dd6cd4712a43410a1eef01e8b70865a81eb",
+    "sample_source_records": {
+      "first": 2,
+      "second": 3,
+      "third": 4,
+      "zero": 54,
+      "negative": 130
+    },
+    "coordinates": [
+      {
+        "fixture_record_number": 2,
+        "source_record_number": 2,
+        "source_line_start": 2,
+        "source_line_end": 2
+      },
+      {
+        "fixture_record_number": 3,
+        "source_record_number": 3,
+        "source_line_start": 3,
+        "source_line_end": 3
+      },
+      {
+        "fixture_record_number": 4,
+        "source_record_number": 4,
+        "source_line_start": 4,
+        "source_line_end": 4
+      },
+      {
+        "fixture_record_number": 5,
+        "source_record_number": 54,
+        "source_line_start": 54,
+        "source_line_end": 54
+      },
+      {
+        "fixture_record_number": 6,
+        "source_record_number": 130,
+        "source_line_start": 130,
+        "source_line_end": 130
+      }
+    ]
+  },
+  "2019-q1-detail.csv": {
+    "url": "https://www.house.gov/sites/default/files/uploads/documents/SODs/JAN-MAR%202019%20SOD%20DETAIL%20GRID.CSV",
+    "observed_at": "2026-11-06T00:58:05.574173Z",
+    "source_sha256": "sha256:8a0f951ba6a060cc531f4f8e9093b33fedaa1dba57ca29db9f7795cfb9e5a637",
+    "source_byte_size": 35623049,
+    "source_records": 118348,
+    "encoding": "cp1252",
+    "expected_refusal": false,
+    "fixture_sha256": "sha256:9eeccbd72907e509c46cdce9919d1352a19c65588eaf63496097bca89d579607",
+    "sample_source_records": {
+      "first": 2,
+      "leading_zero_id": 2,
+      "second": 3,
+      "third": 4,
+      "subtotal": 4,
+      "negative": 264,
+      "organization_total": 275,
+      "zero": 2251,
+      "nonascii": 43218
+    },
+    "coordinates": [
+      {
+        "fixture_record_number": 2,
+        "source_record_number": 2,
+        "source_line_start": 2,
+        "source_line_end": 2
+      },
+      {
+        "fixture_record_number": 3,
+        "source_record_number": 3,
+        "source_line_start": 3,
+        "source_line_end": 3
+      },
+      {
+        "fixture_record_number": 4,
+        "source_record_number": 4,
+        "source_line_start": 4,
+        "source_line_end": 4
+      },
+      {
+        "fixture_record_number": 5,
+        "source_record_number": 264,
+        "source_line_start": 264,
+        "source_line_end": 264
+      },
+      {
+        "fixture_record_number": 6,
+        "source_record_number": 275,
+        "source_line_start": 275,
+        "source_line_end": 275
+      },
+      {
+        "fixture_record_number": 7,
+        "source_record_number": 2251,
+        "source_line_start": 2251,
+        "source_line_end": 2251
+      },
+      {
+        "fixture_record_number": 8,
+        "source_record_number": 43218,
+        "source_line_start": 43218,
+        "source_line_end": 43218
+      }
+    ]
+  },
+  "2019-q1-summary.csv": {
+    "url": "https://www.house.gov/sites/default/files/uploads/documents/SODs/JAN-MAR%202019%20SOD%20SUMMARY%20GRID.CSV",
+    "observed_at": "2026-11-06T00:58:05.906379Z",
+    "source_sha256": "sha256:c59defcfe8a260020ad9b97b371690f3b1c38923ab01b86b0ee993ba83e369a5",
+    "source_byte_size": 1283614,
+    "source_records": 5113,
+    "encoding": "utf-8-sig",
+    "expected_refusal": false,
+    "fixture_sha256": "sha256:8acaedf47e336de0a4d1549d16e5d611d680bd7d7e3cde3850a9585395dd70c4",
+    "sample_source_records": {
+      "first": 2,
+      "second": 3,
+      "third": 4,
+      "zero": 68,
+      "negative": 105
+    },
+    "coordinates": [
+      {
+        "fixture_record_number": 2,
+        "source_record_number": 2,
+        "source_line_start": 2,
+        "source_line_end": 2
+      },
+      {
+        "fixture_record_number": 3,
+        "source_record_number": 3,
+        "source_line_start": 3,
+        "source_line_end": 3
+      },
+      {
+        "fixture_record_number": 4,
+        "source_record_number": 4,
+        "source_line_start": 4,
+        "source_line_end": 4
+      },
+      {
+        "fixture_record_number": 5,
+        "source_record_number": 68,
+        "source_line_start": 68,
+        "source_line_end": 68
+      },
+      {
+        "fixture_record_number": 6,
+        "source_record_number": 105,
+        "source_line_start": 105,
+        "source_line_end": 105
+      }
+    ]
+  },
+  "2021-q1-detail.csv": {
+    "url": "https://www.house.gov/sites/default/files/uploads/documents/SODs/2021q1/JAN_MAR_2021_SOD_DETAIL_GRID_FINAL.csv",
+    "observed_at": "2026-11-06T00:58:01.304363Z",
+    "source_sha256": "sha256:61550ceb2f699736a358c12f1ef8cbdfc381f599ccf43dc022043fddc41147ac",
+    "source_byte_size": 18042592,
+    "source_records": 107325,
+    "encoding": "utf-8-sig",
+    "expected_refusal": true,
+    "fixture_sha256": "sha256:d2b127be5b7a9c5bd47d77e6e3ba53984f77c6ed70d3a1ef3809defb259ce768",
+    "sample_source_records": {
+      "first": 2,
+      "second": 3,
+      "third": 4,
+      "subtotal": 85,
+      "organization_total": 159,
+      "negative": 92784,
+      "misaligned_row": 92784
+    },
+    "coordinates": [
+      {
+        "fixture_record_number": 2,
+        "source_record_number": 2,
+        "source_line_start": 2,
+        "source_line_end": 2
+      },
+      {
+        "fixture_record_number": 3,
+        "source_record_number": 3,
+        "source_line_start": 3,
+        "source_line_end": 3
+      },
+      {
+        "fixture_record_number": 4,
+        "source_record_number": 4,
+        "source_line_start": 4,
+        "source_line_end": 4
+      },
+      {
+        "fixture_record_number": 5,
+        "source_record_number": 85,
+        "source_line_start": 85,
+        "source_line_end": 85
+      },
+      {
+        "fixture_record_number": 6,
+        "source_record_number": 159,
+        "source_line_start": 159,
+        "source_line_end": 159
+      },
+      {
+        "fixture_record_number": 7,
+        "source_record_number": 92784,
+        "source_line_start": 92784,
+        "source_line_end": 92784
+      }
+    ]
+  },
+  "2021-q1-summary.csv": {
+    "url": "https://www.house.gov/sites/default/files/uploads/documents/SODs/2021q1/JAN_MAR_2021_SOD_SUMM_GRID_FINAL.csv",
+    "observed_at": "2026-11-06T00:58:01.587906Z",
+    "source_sha256": "sha256:6086c1a65610b61c2d1a110c7e94aae92e345fac515ebd95d544d51abeea2153",
+    "source_byte_size": 545625,
+    "source_records": 6062,
+    "encoding": "utf-8-sig",
+    "expected_refusal": false,
+    "fixture_sha256": "sha256:b8491542323a51f7674fc5b318cf015a6ea2d71801f4d6b09e6d781f00557cba",
+    "sample_source_records": {
+      "first": 2,
+      "second": 3,
+      "third": 4,
+      "zero": 107,
+      "negative": 184
+    },
+    "coordinates": [
+      {
+        "fixture_record_number": 2,
+        "source_record_number": 2,
+        "source_line_start": 2,
+        "source_line_end": 2
+      },
+      {
+        "fixture_record_number": 3,
+        "source_record_number": 3,
+        "source_line_start": 3,
+        "source_line_end": 3
+      },
+      {
+        "fixture_record_number": 4,
+        "source_record_number": 4,
+        "source_line_start": 4,
+        "source_line_end": 4
+      },
+      {
+        "fixture_record_number": 5,
+        "source_record_number": 107,
+        "source_line_start": 107,
+        "source_line_end": 107
+      },
+      {
+        "fixture_record_number": 6,
+        "source_record_number": 184,
+        "source_line_start": 184,
+        "source_line_end": 184
+      }
+    ]
+  },
+  "2022-q4-detail.csv": {
+    "url": "https://www.house.gov/sites/default/files/2023-02/OCT-DEC-2022-SOD-DETAIL-GRID-FINAL.csv",
+    "observed_at": "2026-11-06T00:49:26.199121Z",
+    "source_sha256": "sha256:0b549f733d25f8cbafa82b27269459fd28c5056cafebb7bb62b5ee95b434aca0",
+    "source_byte_size": 22625448,
+    "source_records": 114609,
+    "encoding": "utf-8-sig",
+    "expected_refusal": false,
+    "fixture_sha256": "sha256:0e83e43c869d602d2a53ba421efce8ba6de3899a0ab009a7eaaaafa7a59de48f",
+    "sample_source_records": {
+      "first": 2,
+      "second": 3,
+      "third": 4,
+      "subtotal": 9,
+      "negative": 131,
+      "organization_total": 470,
+      "zero": 1639,
+      "duplicate_first": 2718,
+      "duplicate_second": 2719,
+      "vendor_code": 8087
+    },
+    "coordinates": [
+      {
+        "fixture_record_number": 2,
+        "source_record_number": 2,
+        "source_line_start": 2,
+        "source_line_end": 2
+      },
+      {
+        "fixture_record_number": 3,
+        "source_record_number": 3,
+        "source_line_start": 3,
+        "source_line_end": 3
+      },
+      {
+        "fixture_record_number": 4,
+        "source_record_number": 4,
+        "source_line_start": 4,
+        "source_line_end": 4
+      },
+      {
+        "fixture_record_number": 5,
+        "source_record_number": 9,
+        "source_line_start": 9,
+        "source_line_end": 9
+      },
+      {
+        "fixture_record_number": 6,
+        "source_record_number": 131,
+        "source_line_start": 131,
+        "source_line_end": 131
+      },
+      {
+        "fixture_record_number": 7,
+        "source_record_number": 470,
+        "source_line_start": 470,
+        "source_line_end": 470
+      },
+      {
+        "fixture_record_number": 8,
+        "source_record_number": 1639,
+        "source_line_start": 1639,
+        "source_line_end": 1639
+      },
+      {
+        "fixture_record_number": 9,
+        "source_record_number": 2718,
+        "source_line_start": 2718,
+        "source_line_end": 2718
+      },
+      {
+        "fixture_record_number": 10,
+        "source_record_number": 2719,
+        "source_line_start": 2719,
+        "source_line_end": 2719
+      },
+      {
+        "fixture_record_number": 11,
+        "source_record_number": 8087,
+        "source_line_start": 8087,
+        "source_line_end": 8087
+      }
+    ]
+  },
+  "2022-q4-summary.csv": {
+    "url": "https://www.house.gov/sites/default/files/2023-02/OCT-DEC-2022-SOD-SUMMARY-GRID-FINAL.csv",
+    "observed_at": "2026-11-06T00:49:26.329564Z",
+    "source_sha256": "sha256:12bae4b2ed872d79221ee78bc0e27dc16c655645868cc6fb29fbd154f4bb7830",
+    "source_byte_size": 604497,
+    "source_records": 6665,
+    "encoding": "utf-8-sig",
+    "expected_refusal": false,
+    "fixture_sha256": "sha256:fa3facf181824f47ceae57b84ee50f3eee5c1dca809a6d1ccb3eca0d4321bee7",
+    "sample_source_records": {
+      "first": 2,
+      "second": 3,
+      "third": 4,
+      "zero": 4,
+      "negative": 134
+    },
+    "coordinates": [
+      {
+        "fixture_record_number": 2,
+        "source_record_number": 2,
+        "source_line_start": 2,
+        "source_line_end": 2
+      },
+      {
+        "fixture_record_number": 3,
+        "source_record_number": 3,
+        "source_line_start": 3,
+        "source_line_end": 3
+      },
+      {
+        "fixture_record_number": 4,
+        "source_record_number": 4,
+        "source_line_start": 4,
+        "source_line_end": 4
+      },
+      {
+        "fixture_record_number": 5,
+        "source_record_number": 134,
+        "source_line_start": 134,
+        "source_line_end": 134
+      }
+    ]
+  },
+  "2023-q1-detail.csv": {
+    "url": "https://www.house.gov/sites/default/files/2023-05/JAN-MAR-2023-SOD-DETAIL-GRID-FINAL.csv",
+    "observed_at": "2026-11-06T00:57:58.738041Z",
+    "source_sha256": "sha256:12d39e99c97a62a3c7a0a881846000e3de08e1e9ba509089ebe7dc494464b133",
+    "source_byte_size": 27250513,
+    "source_records": 138181,
+    "encoding": "utf-8-sig",
+    "expected_refusal": false,
+    "fixture_sha256": "sha256:5f957fdc1d83063f0ba5eaf48e7761455e161254efb6a1f397f68c19e293095c",
+    "sample_source_records": {
+      "first": 2,
+      "second": 3,
+      "third": 4,
+      "subtotal": 61,
+      "organization_total": 317,
+      "negative": 329,
+      "zero": 1222
+    },
+    "coordinates": [
+      {
+        "fixture_record_number": 2,
+        "source_record_number": 2,
+        "source_line_start": 2,
+        "source_line_end": 2
+      },
+      {
+        "fixture_record_number": 3,
+        "source_record_number": 3,
+        "source_line_start": 3,
+        "source_line_end": 3
+      },
+      {
+        "fixture_record_number": 4,
+        "source_record_number": 4,
+        "source_line_start": 4,
+        "source_line_end": 4
+      },
+      {
+        "fixture_record_number": 5,
+        "source_record_number": 61,
+        "source_line_start": 61,
+        "source_line_end": 61
+      },
+      {
+        "fixture_record_number": 6,
+        "source_record_number": 317,
+        "source_line_start": 317,
+        "source_line_end": 317
+      },
+      {
+        "fixture_record_number": 7,
+        "source_record_number": 329,
+        "source_line_start": 329,
+        "source_line_end": 329
+      },
+      {
+        "fixture_record_number": 8,
+        "source_record_number": 1222,
+        "source_line_start": 1222,
+        "source_line_end": 1222
+      }
+    ]
+  },
+  "2023-q1-summary.csv": {
+    "url": "https://www.house.gov/sites/default/files/2023-05/JAN-MAR-2023-SOD-SUMMARY-GRID-FINAL.csv",
+    "observed_at": "2026-11-06T00:57:59.028659Z",
+    "source_sha256": "sha256:7bb2cd7f84e90e40bb9f864e89787e477afca05bdb958bfaad055cf78a3e712c",
+    "source_byte_size": 578123,
+    "source_records": 6394,
+    "encoding": "utf-8-sig",
+    "expected_refusal": false,
+    "fixture_sha256": "sha256:d6807e9b6edb55b129f15a0b9acc99a1b4fd73740561de9748cad8042f649a64",
+    "sample_source_records": {
+      "first": 2,
+      "second": 3,
+      "third": 4,
+      "zero": 77,
+      "negative": 143
+    },
+    "coordinates": [
+      {
+        "fixture_record_number": 2,
+        "source_record_number": 2,
+        "source_line_start": 2,
+        "source_line_end": 2
+      },
+      {
+        "fixture_record_number": 3,
+        "source_record_number": 3,
+        "source_line_start": 3,
+        "source_line_end": 3
+      },
+      {
+        "fixture_record_number": 4,
+        "source_record_number": 4,
+        "source_line_start": 4,
+        "source_line_end": 4
+      },
+      {
+        "fixture_record_number": 5,
+        "source_record_number": 77,
+        "source_line_start": 77,
+        "source_line_end": 77
+      },
+      {
+        "fixture_record_number": 6,
+        "source_record_number": 143,
+        "source_line_start": 143,
+        "source_line_end": 143
+      }
+    ]
+  },
+  "2026-q2-detail.csv": {
+    "url": "https://www.house.gov/sites/default/files/2026-08/grids/APRIL-JUNE%202026%20SOD%20DETAIL%20GRID-FINAL.csv",
+    "observed_at": "2026-11-06T00:49:23.200797Z",
+    "source_sha256": "sha256:948ea680f24c2f654263e91641df4e3a1d7b9f2b3568f701be8b62421a5c3e92",
+    "source_byte_size": 26169448,
+    "source_records": 133091,
+    "encoding": "utf-8-sig",
+    "expected_refusal": false,
+    "fixture_sha256": "sha256:c086aa0edbb14a63207078881403bc26b1f8ec42311ffe75ffc62826bf012f4c",
+    "sample_source_records": {
+      "first": 2,
+      "second": 3,
+      "third": 4,
+      "subtotal": 4,
+      "negative": 145,
+      "organization_total": 362,
+      "zero": 1053,
+      "duplicate_first": 3210,
+      "duplicate_second": 3211,
+      "vendor_code": 9327,
+      "older_transaction_date": 44107,
+      "unusual_year": 55393
+    },
+    "coordinates": [
+      {
+        "fixture_record_number": 2,
+        "source_record_number": 2,
+        "source_line_start": 2,
+        "source_line_end": 2
+      },
+      {
+        "fixture_record_number": 3,
+        "source_record_number": 3,
+        "source_line_start": 3,
+        "source_line_end": 3
+      },
+      {
+        "fixture_record_number": 4,
+        "source_record_number": 4,
+        "source_line_start": 4,
+        "source_line_end": 4
+      },
+      {
+        "fixture_record_number": 5,
+        "source_record_number": 145,
+        "source_line_start": 145,
+        "source_line_end": 145
+      },
+      {
+        "fixture_record_number": 6,
+        "source_record_number": 362,
+        "source_line_start": 362,
+        "source_line_end": 362
+      },
+      {
+        "fixture_record_number": 7,
+        "source_record_number": 1053,
+        "source_line_start": 1053,
+        "source_line_end": 1053
+      },
+      {
+        "fixture_record_number": 8,
+        "source_record_number": 3210,
+        "source_line_start": 3210,
+        "source_line_end": 3210
+      },
+      {
+        "fixture_record_number": 9,
+        "source_record_number": 3211,
+        "source_line_start": 3211,
+        "source_line_end": 3211
+      },
+      {
+        "fixture_record_number": 10,
+        "source_record_number": 9327,
+        "source_line_start": 9327,
+        "source_line_end": 9327
+      },
+      {
+        "fixture_record_number": 11,
+        "source_record_number": 44107,
+        "source_line_start": 44107,
+        "source_line_end": 44107
+      },
+      {
+        "fixture_record_number": 12,
+        "source_record_number": 55393,
+        "source_line_start": 55393,
+        "source_line_end": 55393
+      }
+    ]
+  },
+  "2026-q2-summary.csv": {
+    "url": "https://www.house.gov/sites/default/files/2026-08/grids/APRIL-JUNE%202026%20SOD%20SUMM%20GRID-FINAL.csv",
+    "observed_at": "2026-11-06T00:49:23.352679Z",
+    "source_sha256": "sha256:4828ceb94cc1dc67bbdc4faa276ef0cc0e36cbc3f4dcf0a84f9e1f54b005b28b",
+    "source_byte_size": 621267,
+    "source_records": 6812,
+    "encoding": "utf-8-sig",
+    "expected_refusal": false,
+    "fixture_sha256": "sha256:5aba070be894406628b52d241343dc9c55afa7e8cebfeec13edea73498e10d56",
+    "sample_source_records": {
+      "first": 2,
+      "second": 3,
+      "third": 4,
+      "zero": 129,
+      "negative": 584
+    },
+    "coordinates": [
+      {
+        "fixture_record_number": 2,
+        "source_record_number": 2,
+        "source_line_start": 2,
+        "source_line_end": 2
+      },
+      {
+        "fixture_record_number": 3,
+        "source_record_number": 3,
+        "source_line_start": 3,
+        "source_line_end": 3
+      },
+      {
+        "fixture_record_number": 4,
+        "source_record_number": 4,
+        "source_line_start": 4,
+        "source_line_end": 4
+      },
+      {
+        "fixture_record_number": 5,
+        "source_record_number": 129,
+        "source_line_start": 129,
+        "source_line_end": 129
+      },
+      {
+        "fixture_record_number": 6,
+        "source_record_number": 584,
+        "source_line_start": 584,
+        "source_line_end": 584
+      }
+    ]
+  }
+}

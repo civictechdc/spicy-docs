@@ -139,6 +139,67 @@ def test_table_observation_is_built_from_a_drawn_two_column_table():
 GPO_PDF_TABLE_FIXTURES = Path(__file__).parents[1] / "fixtures/gpo_pdf_tables"
 
 
+@pytest.mark.parametrize("rotation", [0, 90, 180, 270])
+def test_table_boxes_locate_their_printed_cells_after_page_rotation(rotation):
+    with pymupdf.open(stream=pdf_with_table(), filetype="pdf") as document:
+        document[0].set_rotation(rotation)
+        source = document.tobytes()
+    (result,) = DocumentExtractor(NativeText(), tables=True).extract(source, media_type="application/pdf")
+    found = []
+    with pymupdf.open(stream=source, filetype="pdf") as document:
+        page = document[0]
+        for table in result.tables:
+            for cells, boxes in zip(table.cells, table.cell_boxes, strict=True):
+                for cell, box in zip(cells, boxes, strict=True):
+                    if not cell:
+                        continue
+                    assert box is not None
+                    displayed = pymupdf.Rect(
+                        box.x0 * page.rect.width,
+                        box.y0 * page.rect.height,
+                        box.x1 * page.rect.width,
+                        box.y1 * page.rect.height,
+                    )
+                    assert page.get_textbox(displayed * page.derotation_matrix).strip() == cell
+                    found.append(cell)
+    assert sorted(found) == ["100", "Account", "Amount", "Widgets"]
+
+
+def test_rotated_original_senate_table_box_contains_its_governing_heading():
+    fixture = Path(__file__).parents[1] / "fixtures/senate_expenditures/2011-ledger-review.pdf"
+    source = fixture.read_bytes()
+    assert sha256(source).hexdigest() == "8dd72a695bb1718c47d35e39aa2fbd172ae0485fc00ed8d12d7941f239f87b8a"
+    (result,) = DocumentExtractor(NativeText(), tables=True).extract(source, media_type="application/pdf", pages=[1])
+    table = result.tables[0]
+    box = table.cell_boxes[0][6]
+    assert box is not None
+    with pymupdf.open(stream=source, filetype="pdf") as document:
+        page = document[0]
+        displayed = pymupdf.Rect(
+            box.x0 * page.rect.width,
+            box.y0 * page.rect.height,
+            box.x1 * page.rect.width,
+            box.y1 * page.rect.height,
+        )
+        text = page.get_textbox(displayed * page.derotation_matrix)
+    assert all(label in text for label in ("NET FUNDS", "AVAILABLE AS", "OF", "04/01/2011", "($)"))
+
+
+def test_table_detection_preserves_the_original_cropped_page_geometry_and_text():
+    fixture = Path(__file__).parents[1] / "fixtures/senate_expenditures/2021-no-year-context-review.pdf"
+    source = fixture.read_bytes()
+    with DefaultReader().open(source, "application/pdf") as document:
+        page = document.page(3)
+        before = page.native()
+        image_before = page.render()
+        tables = page.find_tables()
+        assert page.native() == before
+        assert page.render() == image_before
+    assert len(tables) == 1
+    assert tables[0].bbox.x1 < 1 and tables[0].bbox.y1 < 1
+    assert any(cell and "18,000,000.00" in cell for row in tables[0].cells for cell in row)
+
+
 def test_table_observation_on_a_real_committee_report_page():
     """Pinned to page 11 of CRPT-113srpt77 (sha256 asserted; provenance in fixtures/gpo_pdf_tables/README.md),
     an "Office of the Secretary and Executive Management" account table. GPO rules only the header, the

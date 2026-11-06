@@ -1,0 +1,857 @@
+{
+  "text": "01-24 P1 08NJ0900076 CITIBANK GOV CARD SERVICE ... 11/29/07 12/19/07 TRAIN/FARE (7) ... 478.00 01-24 HV 08A90300127 HON. STEVEN ROTHMAN ... 09/01/07 10/30/07 LOCAL TRANSPORTATION ... 32.00 01-24 HV 08A90300127 DO ... 09/01/07 10/30/07 CORR. 11/30/07 DOC 08NJ0900040 ... -32.00\n\nTRAVEL TOTALS: 510.00\n\nRENT, COMMUNICATION, UTILITIES 01-07 CB FXF080104A FEDERAL EXPRESS CORP ... 12/19/07 12/19/07 OVERNIGHT MAIL ... 7.35 01-09 C3 NW200800900 VELOCITA WIRELESS ... 12/01/07 12/01/07 BLACKBERRY SERVICE ... 42.74 01-15 P1 08NJ0900060 VERIZON ... 12/01/07 12/31/07 TELECOMMUNICATIONS CHARGES ... 592.96 01-22 P1 08NJ0900071 VERIZON WIRELESS ... 12/05/07 01/04/08 TELECOMMUNICATIONS CHARGES ... 405.96 01-23 S5 DY080100432 ... 12/01/07 12/31/07 DC TEL EQUIP (TRANSFER) ... 48.00 01-23 S5 DY080101038 ... 12/01/07 12/31/07 DC TEL SERVICE (TRANSFER) ... 120.50 01-23 S5 DY080104632 ... 12/01/07 12/31/07 DC TEL TOLLS (TRANSFER) ... 619.19 01-23 S5 DY080106894 ... 12/01/07 12/31/07 DISTRICT OFC TEL EQUIP (TRFR) ... 137.17 01-23 S5 DY080109100 ... 12/01/07 12/31/07 DISTRICT OFC TEL TOLLS (TRFR) ... 59.60 02-06 P1 08NJ0900082 VERIZON WIRELESS ... 12/10/07 01/04/08 TELECOMMUNICATIONS CHARGES ... 379.28 02-08 P1 08NJ0900084 DO ... 10/05/07 11/04/07 TELECOMMUNICATIONS CHARGES ... 326.56 02-25 C3 NW200805600 VELOCITA WIRELESS ... 01/01/08 01/01/08 BLACKBERRY SERVICE ... 42.74\n\nRENT, COMMUNICATION, UTILITIES TOTALS: 2,782.05\n\nPRINTING AND REPRODUCTION 01-15 P1 08NJ0900057 DAVID L. ANDRUKITUS, INC. ... 12/14/07 12/14/07 PRINTING AND REPRODUCTION ... 22.50 01-15 P1 08NJ0900059 XEROX CORPORATION ... 06/26/07 10/01/07 PRINTING AND REPRODUCTION ... 96.16 02-19 P1 08NJ0900086 DO ... 10/01/07 12/30/07 PRINTING AND REPRODUCTION ... 3.65 03-04 HR 340125 DO ... 06/26/07 10/01/07 REFUND; OVERPAYMENT ... -80.00\n\nPRINTING AND REPRODUCTION TOTALS: 42.31\n\nOTHER SERVICES 02-06 P1 08NJ0900083 DIALOGCONCEPTS, INC. ... 12/21/07 12/21/07 EMAIL AND WEB RELATED SERVICES ... 6,000.00\n\nOTHER SERVICES TOTALS: 6,000.00\n\nSUPPLIES AND MATERIALS 01-04 HV 08A90100072 ... 11/30/07 11/30/07 FRAMING (TRANSFER) ... 291.00 01-04 HV 08A90100072 ... 11/30/07 11/30/07 FRAMING (TRANSFER) ... 65.00 01-04 HV 08A90100072 ... 11/30/07 11/30/07 FRAMING (TRANSFER) ... 96.00 01-17 P1 08NJ0900063 STAPLES ... 11/28/07 11/28/07 OFFICE SUPPLIES ... 331.60 01-18 P1 08NJ0900058 IDEARC MEDIA CORP ... 12/02/07 12/02/07 PUBLICATION/REFERENCE MATERIAL ... 82.71 01-22 P1 08NJ0900073 LOU PIDI NEWS SERVICES ... 01/01/08 12/31/08 PUBLICATION/REFERENCE MATERIAL ... 1,970.80 01-23 C1 NW200801803 DEER PARK ... 12/31/07 12/31/07 BOTTLED WATER ... 12.99 01-23 C1 NW200801803 DO ... 12/31/07 12/31/07 BOTTLED WATER ... 21.99 01-23 C1 NW200801803 DO ... 12/18/07 12/18/07 BOTTLED WATER ... 35.60 01-23 C1 NW200801803 DO ... 12/18/07 12/18/07 BOTTLED WATER ... 35.00 01-23 C1 NW200801803 DO ... 12/31/07 12/31/07 BOTTLED WATER ... 2.00 01-23 C1 NW200801803 DO ... 12/31/07 12/31/07 BOTTLED WATER ... 2.00 01-31 SF DY080100143 ... 12/01/07 12/31/07 OFFICE SUPPLY (TRANSFER) ... -13.50 01-31 SF DY080100847 ... 12/01/07 12/31/07 OFFICE SUPPLY (TRANSFER) ... -4.05 01-31 S1 DY080100660 ... 12/01/07 12/31/07 OFFICE SUPPLY (TRANSFER) ... 13.50 02-05 P1 08NJ0900080 NEW YORK POST ... 12/30/07 12/30/08 PUBLICATION/REFERENCE MATERIAL ... 208.00 03-05 P1 08NJ0900099 STAPLES ... 11/28/07 11/28/07 OFFICE SUPPLIES ... 93.09 03-05 P1 08NJ0900098 THE BERGEN NEWSPAPER GROUP ... 01/01/07 01/01/08 EAST EDITION ... 46.00\n\nSUPPLIES AND MATERIALS TOTALS: 3,289.73\n\nEQUIPMENT 02-22 F1 NN000021995 AMERICAN BUSINESS TECHNOLOGY ... 12/28/07 12/28/07 T&amp;M SERVICE ... 115.00",
+  "configuration": {
+    "backend": "docling",
+    "version": "2.131.0",
+    "versions": {
+      "docling": "2.131.0",
+      "docling-core": "2.99.0",
+      "docling-ibm-models": "4.0.3",
+      "docling-parse": "7.22.1",
+      "marko": "2.2.4",
+      "beautifulsoup4": "4.14.3",
+      "rapidocr": "3.9.2",
+      "ocrmac": "1.0.1",
+      "mlx-vlm": "0.7.0",
+      "mlx": "0.32.2",
+      "mlx-metal": "0.32.2",
+      "transformers": "5.17.0",
+      "torch": "2.14.0",
+      "tokenizers": "0.23.2",
+      "huggingface-hub": "1.31.0",
+      "safetensors": "0.8.0",
+      "numpy": "2.5.3"
+    },
+    "platform": "macOS-26.6-arm64-arm-64bit",
+    "python": "3.12.13",
+    "engine_injected": false,
+    "converter_identity": null,
+    "model_identity": {
+      "repo_id": "mlx-community/GLM-OCR-bf16",
+      "revision": "24f15402e83baa0a80eeeaecf5480e172abc6f2e",
+      "snapshot": "/Users/mikewolfd/.cache/huggingface/hub/models--mlx-community--GLM-OCR-bf16/snapshots/24f15402e83baa0a80eeeaecf5480e172abc6f2e",
+      "artifacts_path": "/Users/mikewolfd/Work/corpora/supply-2026-09-02/receipts/congress-disbursements-2008-20261106/historical-expansion/ocr-model-assets",
+      "prepared_path": "/Users/mikewolfd/Work/corpora/supply-2026-09-02/receipts/congress-disbursements-2008-20261106/historical-expansion/ocr-model-assets/mlx-community--GLM-OCR-bf16",
+      "processor_compatibility": null,
+      "files_sha256": {
+        "model.safetensors": "3e93839427cf081600cd96651ba4d9edf6d6120f042555eb9fcfa36153905f74",
+        "tokenizer_config.json": "7a76fcb27abbc2cb0249d81884fef972b2c27194e3e13db54baae50f58f141fb",
+        "config.json": "7bf6a133be2edf17779af72f5fb7e9252199ef58fe6b29c26bf249c071087354",
+        "tokenizer.json": "aa0fd058c73a5718bb191f6672dc16d122ee0147b20c123d1726514298f9968a",
+        "processor_config.json": "19dafea5bd6415c50e2da43a31583dab39f9496673260ad33d9fa6c638a1d077",
+        "generation_config.json": "4e2a3412f65b2a21d315d928986c55723d3e60dfb92c3982a5b9fd56835b0aa5",
+        "chat_template.jinja": "062e7ee4cc8defa88a5938b5d456dc60366ffd80647f918946ee747bf09ddc7c",
+        "model.safetensors.index.json": "b25dcc93cd6c638d344ee12f9a0da2352c7fe6673debc5c324d248637480549b",
+        "preprocessor_config.json": "02cc50c36240882ae35e8cd4077a25a379664108185d728d261cb785aefeccff"
+      }
+    },
+    "model_identity_resolved": true,
+    "pipeline": "vlm",
+    "markdown_conversion": "marko-gfm+docling-html-v1",
+    "ocr_engine": null,
+    "table_engine": null,
+    "vlm_model": "mlx-community/GLM-OCR-bf16",
+    "vlm_revision": "24f15402e83baa0a80eeeaecf5480e172abc6f2e",
+    "pipeline_options": {
+      "document_timeout": 120.0,
+      "accelerator_options": {
+        "num_threads": 4,
+        "device": "auto",
+        "cuda_use_flash_attention2": false
+      },
+      "enable_remote_services": false,
+      "allow_external_plugins": false,
+      "artifacts_path": "/Users/mikewolfd/Work/corpora/supply-2026-09-02/receipts/congress-disbursements-2008-20261106/historical-expansion/ocr-model-assets",
+      "do_picture_classification": false,
+      "picture_classification_options": {
+        "engine_options": {
+          "engine_type": "transformers",
+          "top_k": null,
+          "torch_dtype": null,
+          "compile_model": false
+        },
+        "model_spec": {
+          "name": "document_figure_classifier_v2",
+          "repo_id": "docling-project/DocumentFigureClassifier-v2.5",
+          "revision": "main",
+          "engine_overrides": {}
+        }
+      },
+      "do_picture_description": false,
+      "picture_description_options": {
+        "batch_size": 8,
+        "scale": 2.0,
+        "picture_area_threshold": 0.05,
+        "classification_allow": null,
+        "classification_deny": null,
+        "classification_min_confidence": 0.0,
+        "engine_options": {
+          "engine_type": "auto_inline",
+          "prefer_vllm": false
+        },
+        "model_spec": {
+          "name": "SmolVLM-256M-Instruct",
+          "default_repo_id": "HuggingFaceTB/SmolVLM-256M-Instruct",
+          "revision": "main",
+          "prompt": "Describe this image in a few sentences.",
+          "response_format": "plaintext",
+          "supported_engines": null,
+          "engine_overrides": {
+            "mlx": {
+              "repo_id": "moot20/SmolVLM-256M-Instruct-MLX",
+              "revision": null,
+              "torch_dtype": null,
+              "min_engine_version": null,
+              "extra_config": {}
+            },
+            "transformers": {
+              "repo_id": null,
+              "revision": null,
+              "torch_dtype": "bfloat16",
+              "min_engine_version": null,
+              "extra_config": {
+                "transformers_model_type": "automodel-imagetexttotext"
+              }
+            }
+          },
+          "api_overrides": {
+            "api_lmstudio": {
+              "params": {
+                "model": "smolvlm-256m-instruct"
+              }
+            }
+          },
+          "trust_remote_code": false,
+          "stop_strings": [],
+          "temperature": 0.0,
+          "max_new_tokens": 4096,
+          "extra_generation_config": {}
+        },
+        "prompt": "Describe this image in a few sentences.",
+        "generation_config": {
+          "max_new_tokens": 200,
+          "do_sample": false
+        }
+      },
+      "do_chart_extraction": false,
+      "chart_extraction_options": {
+        "engine_options": {
+          "engine_type": "transformers",
+          "device": null,
+          "load_in_8bit": true,
+          "llm_int8_threshold": 6.0,
+          "quantized": false,
+          "torch_dtype": null,
+          "trust_remote_code": true,
+          "use_kv_cache": true,
+          "compile_model": false
+        },
+        "model_spec": {
+          "name": "Granite-Vision-4.1-4B",
+          "default_repo_id": "ibm-granite/granite-vision-4.1-4b",
+          "revision": "dd48e97503de471803850df70843cf9eb5da8712",
+          "prompt": "<chart2csv>",
+          "response_format": "plaintext",
+          "supported_engines": [
+            "transformers",
+            "api_ollama",
+            "api_openai",
+            "api_lmstudio"
+          ],
+          "engine_overrides": {
+            "transformers": {
+              "repo_id": null,
+              "revision": null,
+              "torch_dtype": "bfloat16",
+              "min_engine_version": null,
+              "extra_config": {
+                "transformers_model_type": "automodel-imagetexttotext"
+              }
+            }
+          },
+          "api_overrides": {
+            "api_lmstudio": {
+              "params": {
+                "model": "granite-vision-4.1-4b"
+              }
+            },
+            "api_ollama": {
+              "params": {
+                "model": "granite-vision-4.1-4b"
+              }
+            },
+            "api_openai": {
+              "params": {
+                "model": "granite-vision-4.1-4b"
+              }
+            }
+          },
+          "trust_remote_code": true,
+          "stop_strings": [],
+          "temperature": 0.0,
+          "max_new_tokens": 4096,
+          "extra_generation_config": {}
+        },
+        "chart2csv": true,
+        "chart2summary": false,
+        "chart2code": false,
+        "output_format": "granite_vision_charts",
+        "use_natural_language_prompts": false
+      },
+      "images_scale": 1.0,
+      "generate_page_images": true,
+      "generate_picture_images": false,
+      "force_backend_text": false,
+      "vlm_options": {
+        "engine_options": {
+          "engine_type": "mlx",
+          "trust_remote_code": false
+        },
+        "model_spec": {
+          "name": "GLM-OCR-0.9B",
+          "default_repo_id": "zai-org/GLM-OCR",
+          "revision": "main",
+          "prompt": "Text Recognition:",
+          "response_format": "markdown",
+          "supported_engines": null,
+          "engine_overrides": {
+            "mlx": {
+              "repo_id": "mlx-community/GLM-OCR-bf16",
+              "revision": "24f15402e83baa0a80eeeaecf5480e172abc6f2e",
+              "torch_dtype": null,
+              "min_engine_version": null,
+              "extra_config": {}
+            },
+            "transformers": {
+              "repo_id": null,
+              "revision": null,
+              "torch_dtype": "bfloat16",
+              "min_engine_version": null,
+              "extra_config": {
+                "transformers_model_type": "automodel-imagetexttotext",
+                "transformers_prompt_style": "chat",
+                "transformers_strip_stop_strings": true,
+                "torch_dtype": "bfloat16"
+              }
+            },
+            "vllm": {
+              "repo_id": null,
+              "revision": null,
+              "torch_dtype": null,
+              "min_engine_version": null,
+              "extra_config": {
+                "enforce_eager": true
+              }
+            }
+          },
+          "api_overrides": {
+            "api": {
+              "params": {
+                "model": "zai-org/GLM-OCR",
+                "max_tokens": 4096
+              }
+            },
+            "api_openai": {
+              "params": {
+                "model": "glm-ocr",
+                "max_tokens": 4096
+              }
+            },
+            "api_ollama": {
+              "params": {
+                "model": "glm-ocr",
+                "max_tokens": 4096
+              }
+            },
+            "api_lmstudio": {
+              "params": {
+                "model": "glm-ocr",
+                "max_tokens": 4096
+              }
+            }
+          },
+          "trust_remote_code": false,
+          "stop_strings": [
+            "<|user|>",
+            "<|endoftext|>"
+          ],
+          "temperature": 0,
+          "max_new_tokens": 8192,
+          "extra_generation_config": {}
+        },
+        "scale": 1.0,
+        "max_size": null,
+        "batch_size": 1,
+        "force_backend_text": false
+      }
+    },
+    "export_options": {
+      "compact_tables": false,
+      "strict_text": false,
+      "include_annotations": true
+    },
+    "media_type": "image/png"
+  },
+  "raw": {
+    "status": "SUCCESS",
+    "errors": [],
+    "document": {
+      "schema_name": "DoclingDocument",
+      "version": "1.10.0",
+      "name": "response",
+      "origin": {
+        "mimetype": "text/html",
+        "binary_hash": 11478977179210626003,
+        "filename": "response.html"
+      },
+      "furniture": {
+        "self_ref": "#/furniture",
+        "children": [],
+        "content_layer": "furniture",
+        "name": "_root_",
+        "label": "unspecified"
+      },
+      "body": {
+        "self_ref": "#/body",
+        "children": [
+          {
+            "$ref": "#/texts/0"
+          },
+          {
+            "$ref": "#/texts/1"
+          },
+          {
+            "$ref": "#/texts/2"
+          },
+          {
+            "$ref": "#/texts/3"
+          },
+          {
+            "$ref": "#/texts/4"
+          },
+          {
+            "$ref": "#/texts/5"
+          },
+          {
+            "$ref": "#/texts/6"
+          },
+          {
+            "$ref": "#/texts/7"
+          },
+          {
+            "$ref": "#/texts/8"
+          },
+          {
+            "$ref": "#/texts/9"
+          },
+          {
+            "$ref": "#/texts/10"
+          }
+        ],
+        "content_layer": "body",
+        "name": "_root_",
+        "label": "unspecified"
+      },
+      "groups": [],
+      "texts": [
+        {
+          "self_ref": "#/texts/0",
+          "parent": {
+            "$ref": "#/body"
+          },
+          "children": [],
+          "content_layer": "body",
+          "label": "text",
+          "prov": [],
+          "orig": "01-24 P1 08NJ0900076 CITIBANK GOV CARD SERVICE ... 11/29/07 12/19/07 TRAIN/FARE (7) ... 478.00 01-24 HV 08A90300127 HON. STEVEN ROTHMAN ... 09/01/07 10/30/07 LOCAL TRANSPORTATION ... 32.00 01-24 HV 08A90300127 DO ... 09/01/07 10/30/07 CORR. 11/30/07 DOC 08NJ0900040 ... -32.00",
+          "text": "01-24 P1 08NJ0900076 CITIBANK GOV CARD SERVICE ... 11/29/07 12/19/07 TRAIN/FARE (7) ... 478.00 01-24 HV 08A90300127 HON. STEVEN ROTHMAN ... 09/01/07 10/30/07 LOCAL TRANSPORTATION ... 32.00 01-24 HV 08A90300127 DO ... 09/01/07 10/30/07 CORR. 11/30/07 DOC 08NJ0900040 ... -32.00"
+        },
+        {
+          "self_ref": "#/texts/1",
+          "parent": {
+            "$ref": "#/body"
+          },
+          "children": [],
+          "content_layer": "body",
+          "label": "text",
+          "prov": [],
+          "orig": "TRAVEL TOTALS: 510.00",
+          "text": "TRAVEL TOTALS: 510.00"
+        },
+        {
+          "self_ref": "#/texts/2",
+          "parent": {
+            "$ref": "#/body"
+          },
+          "children": [],
+          "content_layer": "body",
+          "label": "text",
+          "prov": [],
+          "orig": "RENT, COMMUNICATION, UTILITIES 01-07 CB FXF080104A FEDERAL EXPRESS CORP ... 12/19/07 12/19/07 OVERNIGHT MAIL ... 7.35 01-09 C3 NW200800900 VELOCITA WIRELESS ... 12/01/07 12/01/07 BLACKBERRY SERVICE ... 42.74 01-15 P1 08NJ0900060 VERIZON ... 12/01/07 12/31/07 TELECOMMUNICATIONS CHARGES ... 592.96 01-22 P1 08NJ0900071 VERIZON WIRELESS ... 12/05/07 01/04/08 TELECOMMUNICATIONS CHARGES ... 405.96 01-23 S5 DY080100432 ... 12/01/07 12/31/07 DC TEL EQUIP (TRANSFER) ... 48.00 01-23 S5 DY080101038 ... 12/01/07 12/31/07 DC TEL SERVICE (TRANSFER) ... 120.50 01-23 S5 DY080104632 ... 12/01/07 12/31/07 DC TEL TOLLS (TRANSFER) ... 619.19 01-23 S5 DY080106894 ... 12/01/07 12/31/07 DISTRICT OFC TEL EQUIP (TRFR) ... 137.17 01-23 S5 DY080109100 ... 12/01/07 12/31/07 DISTRICT OFC TEL TOLLS (TRFR) ... 59.60 02-06 P1 08NJ0900082 VERIZON WIRELESS ... 12/10/07 01/04/08 TELECOMMUNICATIONS CHARGES ... 379.28 02-08 P1 08NJ0900084 DO ... 10/05/07 11/04/07 TELECOMMUNICATIONS CHARGES ... 326.56 02-25 C3 NW200805600 VELOCITA WIRELESS ... 01/01/08 01/01/08 BLACKBERRY SERVICE ... 42.74",
+          "text": "RENT, COMMUNICATION, UTILITIES 01-07 CB FXF080104A FEDERAL EXPRESS CORP ... 12/19/07 12/19/07 OVERNIGHT MAIL ... 7.35 01-09 C3 NW200800900 VELOCITA WIRELESS ... 12/01/07 12/01/07 BLACKBERRY SERVICE ... 42.74 01-15 P1 08NJ0900060 VERIZON ... 12/01/07 12/31/07 TELECOMMUNICATIONS CHARGES ... 592.96 01-22 P1 08NJ0900071 VERIZON WIRELESS ... 12/05/07 01/04/08 TELECOMMUNICATIONS CHARGES ... 405.96 01-23 S5 DY080100432 ... 12/01/07 12/31/07 DC TEL EQUIP (TRANSFER) ... 48.00 01-23 S5 DY080101038 ... 12/01/07 12/31/07 DC TEL SERVICE (TRANSFER) ... 120.50 01-23 S5 DY080104632 ... 12/01/07 12/31/07 DC TEL TOLLS (TRANSFER) ... 619.19 01-23 S5 DY080106894 ... 12/01/07 12/31/07 DISTRICT OFC TEL EQUIP (TRFR) ... 137.17 01-23 S5 DY080109100 ... 12/01/07 12/31/07 DISTRICT OFC TEL TOLLS (TRFR) ... 59.60 02-06 P1 08NJ0900082 VERIZON WIRELESS ... 12/10/07 01/04/08 TELECOMMUNICATIONS CHARGES ... 379.28 02-08 P1 08NJ0900084 DO ... 10/05/07 11/04/07 TELECOMMUNICATIONS CHARGES ... 326.56 02-25 C3 NW200805600 VELOCITA WIRELESS ... 01/01/08 01/01/08 BLACKBERRY SERVICE ... 42.74"
+        },
+        {
+          "self_ref": "#/texts/3",
+          "parent": {
+            "$ref": "#/body"
+          },
+          "children": [],
+          "content_layer": "body",
+          "label": "text",
+          "prov": [],
+          "orig": "RENT, COMMUNICATION, UTILITIES TOTALS: 2,782.05",
+          "text": "RENT, COMMUNICATION, UTILITIES TOTALS: 2,782.05"
+        },
+        {
+          "self_ref": "#/texts/4",
+          "parent": {
+            "$ref": "#/body"
+          },
+          "children": [],
+          "content_layer": "body",
+          "label": "text",
+          "prov": [],
+          "orig": "PRINTING AND REPRODUCTION 01-15 P1 08NJ0900057 DAVID L. ANDRUKITUS, INC. ... 12/14/07 12/14/07 PRINTING AND REPRODUCTION ... 22.50 01-15 P1 08NJ0900059 XEROX CORPORATION ... 06/26/07 10/01/07 PRINTING AND REPRODUCTION ... 96.16 02-19 P1 08NJ0900086 DO ... 10/01/07 12/30/07 PRINTING AND REPRODUCTION ... 3.65 03-04 HR 340125 DO ... 06/26/07 10/01/07 REFUND; OVERPAYMENT ... -80.00",
+          "text": "PRINTING AND REPRODUCTION 01-15 P1 08NJ0900057 DAVID L. ANDRUKITUS, INC. ... 12/14/07 12/14/07 PRINTING AND REPRODUCTION ... 22.50 01-15 P1 08NJ0900059 XEROX CORPORATION ... 06/26/07 10/01/07 PRINTING AND REPRODUCTION ... 96.16 02-19 P1 08NJ0900086 DO ... 10/01/07 12/30/07 PRINTING AND REPRODUCTION ... 3.65 03-04 HR 340125 DO ... 06/26/07 10/01/07 REFUND; OVERPAYMENT ... -80.00"
+        },
+        {
+          "self_ref": "#/texts/5",
+          "parent": {
+            "$ref": "#/body"
+          },
+          "children": [],
+          "content_layer": "body",
+          "label": "text",
+          "prov": [],
+          "orig": "PRINTING AND REPRODUCTION TOTALS: 42.31",
+          "text": "PRINTING AND REPRODUCTION TOTALS: 42.31"
+        },
+        {
+          "self_ref": "#/texts/6",
+          "parent": {
+            "$ref": "#/body"
+          },
+          "children": [],
+          "content_layer": "body",
+          "label": "text",
+          "prov": [],
+          "orig": "OTHER SERVICES 02-06 P1 08NJ0900083 DIALOGCONCEPTS, INC. ... 12/21/07 12/21/07 EMAIL AND WEB RELATED SERVICES ... 6,000.00",
+          "text": "OTHER SERVICES 02-06 P1 08NJ0900083 DIALOGCONCEPTS, INC. ... 12/21/07 12/21/07 EMAIL AND WEB RELATED SERVICES ... 6,000.00"
+        },
+        {
+          "self_ref": "#/texts/7",
+          "parent": {
+            "$ref": "#/body"
+          },
+          "children": [],
+          "content_layer": "body",
+          "label": "text",
+          "prov": [],
+          "orig": "OTHER SERVICES TOTALS: 6,000.00",
+          "text": "OTHER SERVICES TOTALS: 6,000.00"
+        },
+        {
+          "self_ref": "#/texts/8",
+          "parent": {
+            "$ref": "#/body"
+          },
+          "children": [],
+          "content_layer": "body",
+          "label": "text",
+          "prov": [],
+          "orig": "SUPPLIES AND MATERIALS 01-04 HV 08A90100072 ... 11/30/07 11/30/07 FRAMING (TRANSFER) ... 291.00 01-04 HV 08A90100072 ... 11/30/07 11/30/07 FRAMING (TRANSFER) ... 65.00 01-04 HV 08A90100072 ... 11/30/07 11/30/07 FRAMING (TRANSFER) ... 96.00 01-17 P1 08NJ0900063 STAPLES ... 11/28/07 11/28/07 OFFICE SUPPLIES ... 331.60 01-18 P1 08NJ0900058 IDEARC MEDIA CORP ... 12/02/07 12/02/07 PUBLICATION/REFERENCE MATERIAL ... 82.71 01-22 P1 08NJ0900073 LOU PIDI NEWS SERVICES ... 01/01/08 12/31/08 PUBLICATION/REFERENCE MATERIAL ... 1,970.80 01-23 C1 NW200801803 DEER PARK ... 12/31/07 12/31/07 BOTTLED WATER ... 12.99 01-23 C1 NW200801803 DO ... 12/31/07 12/31/07 BOTTLED WATER ... 21.99 01-23 C1 NW200801803 DO ... 12/18/07 12/18/07 BOTTLED WATER ... 35.60 01-23 C1 NW200801803 DO ... 12/18/07 12/18/07 BOTTLED WATER ... 35.00 01-23 C1 NW200801803 DO ... 12/31/07 12/31/07 BOTTLED WATER ... 2.00 01-23 C1 NW200801803 DO ... 12/31/07 12/31/07 BOTTLED WATER ... 2.00 01-31 SF DY080100143 ... 12/01/07 12/31/07 OFFICE SUPPLY (TRANSFER) ... -13.50 01-31 SF DY080100847 ... 12/01/07 12/31/07 OFFICE SUPPLY (TRANSFER) ... -4.05 01-31 S1 DY080100660 ... 12/01/07 12/31/07 OFFICE SUPPLY (TRANSFER) ... 13.50 02-05 P1 08NJ0900080 NEW YORK POST ... 12/30/07 12/30/08 PUBLICATION/REFERENCE MATERIAL ... 208.00 03-05 P1 08NJ0900099 STAPLES ... 11/28/07 11/28/07 OFFICE SUPPLIES ... 93.09 03-05 P1 08NJ0900098 THE BERGEN NEWSPAPER GROUP ... 01/01/07 01/01/08 EAST EDITION ... 46.00",
+          "text": "SUPPLIES AND MATERIALS 01-04 HV 08A90100072 ... 11/30/07 11/30/07 FRAMING (TRANSFER) ... 291.00 01-04 HV 08A90100072 ... 11/30/07 11/30/07 FRAMING (TRANSFER) ... 65.00 01-04 HV 08A90100072 ... 11/30/07 11/30/07 FRAMING (TRANSFER) ... 96.00 01-17 P1 08NJ0900063 STAPLES ... 11/28/07 11/28/07 OFFICE SUPPLIES ... 331.60 01-18 P1 08NJ0900058 IDEARC MEDIA CORP ... 12/02/07 12/02/07 PUBLICATION/REFERENCE MATERIAL ... 82.71 01-22 P1 08NJ0900073 LOU PIDI NEWS SERVICES ... 01/01/08 12/31/08 PUBLICATION/REFERENCE MATERIAL ... 1,970.80 01-23 C1 NW200801803 DEER PARK ... 12/31/07 12/31/07 BOTTLED WATER ... 12.99 01-23 C1 NW200801803 DO ... 12/31/07 12/31/07 BOTTLED WATER ... 21.99 01-23 C1 NW200801803 DO ... 12/18/07 12/18/07 BOTTLED WATER ... 35.60 01-23 C1 NW200801803 DO ... 12/18/07 12/18/07 BOTTLED WATER ... 35.00 01-23 C1 NW200801803 DO ... 12/31/07 12/31/07 BOTTLED WATER ... 2.00 01-23 C1 NW200801803 DO ... 12/31/07 12/31/07 BOTTLED WATER ... 2.00 01-31 SF DY080100143 ... 12/01/07 12/31/07 OFFICE SUPPLY (TRANSFER) ... -13.50 01-31 SF DY080100847 ... 12/01/07 12/31/07 OFFICE SUPPLY (TRANSFER) ... -4.05 01-31 S1 DY080100660 ... 12/01/07 12/31/07 OFFICE SUPPLY (TRANSFER) ... 13.50 02-05 P1 08NJ0900080 NEW YORK POST ... 12/30/07 12/30/08 PUBLICATION/REFERENCE MATERIAL ... 208.00 03-05 P1 08NJ0900099 STAPLES ... 11/28/07 11/28/07 OFFICE SUPPLIES ... 93.09 03-05 P1 08NJ0900098 THE BERGEN NEWSPAPER GROUP ... 01/01/07 01/01/08 EAST EDITION ... 46.00"
+        },
+        {
+          "self_ref": "#/texts/9",
+          "parent": {
+            "$ref": "#/body"
+          },
+          "children": [],
+          "content_layer": "body",
+          "label": "text",
+          "prov": [],
+          "orig": "SUPPLIES AND MATERIALS TOTALS: 3,289.73",
+          "text": "SUPPLIES AND MATERIALS TOTALS: 3,289.73"
+        },
+        {
+          "self_ref": "#/texts/10",
+          "parent": {
+            "$ref": "#/body"
+          },
+          "children": [],
+          "content_layer": "body",
+          "label": "text",
+          "prov": [],
+          "orig": "EQUIPMENT 02-22 F1 NN000021995 AMERICAN BUSINESS TECHNOLOGY ... 12/28/07 12/28/07 T&M SERVICE ... 115.00",
+          "text": "EQUIPMENT 02-22 F1 NN000021995 AMERICAN BUSINESS TECHNOLOGY ... 12/28/07 12/28/07 T&M SERVICE ... 115.00"
+        }
+      ],
+      "pictures": [],
+      "tables": [],
+      "key_value_items": [],
+      "form_items": [],
+      "pages": {}
+    },
+    "pages": [
+      {
+        "page_no": 1,
+        "size": {
+          "width": 2110.0,
+          "height": 1242.0
+        },
+        "parsed_page": null,
+        "predictions": {
+          "layout": null,
+          "tablestructure": null,
+          "figures_classification": null,
+          "equations_prediction": null,
+          "vlm_response": {
+            "text": "01-24 P1 08NJ0900076 CITIBANK GOV CARD SERVICE ... 11/29/07 12/19/07 TRAIN/FARE (7) ... 478.00\n01-24 HV 08A90300127 HON. STEVEN ROTHMAN ... 09/01/07 10/30/07 LOCAL TRANSPORTATION ... 32.00\n01-24 HV 08A90300127 DO ... 09/01/07 10/30/07 CORR. 11/30/07 DOC 08NJ0900040 ... -32.00\n\nTRAVEL TOTALS: 510.00\n\nRENT, COMMUNICATION, UTILITIES\n01-07 CB FXF080104A FEDERAL EXPRESS CORP ... 12/19/07 12/19/07 OVERNIGHT MAIL ... 7.35\n01-09 C3 NW200800900 VELOCITA WIRELESS ... 12/01/07 12/01/07 BLACKBERRY SERVICE ... 42.74\n01-15 P1 08NJ0900060 VERIZON ... 12/01/07 12/31/07 TELECOMMUNICATIONS CHARGES ... 592.96\n01-22 P1 08NJ0900071 VERIZON WIRELESS ... 12/05/07 01/04/08 TELECOMMUNICATIONS CHARGES ... 405.96\n01-23 S5 DY080100432 ... 12/01/07 12/31/07 DC TEL EQUIP (TRANSFER) ... 48.00\n01-23 S5 DY080101038 ... 12/01/07 12/31/07 DC TEL SERVICE (TRANSFER) ... 120.50\n01-23 S5 DY080104632 ... 12/01/07 12/31/07 DC TEL TOLLS (TRANSFER) ... 619.19\n01-23 S5 DY080106894 ... 12/01/07 12/31/07 DISTRICT OFC TEL EQUIP (TRFR) ... 137.17\n01-23 S5 DY080109100 ... 12/01/07 12/31/07 DISTRICT OFC TEL TOLLS (TRFR) ... 59.60\n02-06 P1 08NJ0900082 VERIZON WIRELESS ... 12/10/07 01/04/08 TELECOMMUNICATIONS CHARGES ... 379.28\n02-08 P1 08NJ0900084 DO ... 10/05/07 11/04/07 TELECOMMUNICATIONS CHARGES ... 326.56\n02-25 C3 NW200805600 VELOCITA WIRELESS ... 01/01/08 01/01/08 BLACKBERRY SERVICE ... 42.74\n\nRENT, COMMUNICATION, UTILITIES TOTALS: 2,782.05\n\nPRINTING AND REPRODUCTION\n01-15 P1 08NJ0900057 DAVID L. ANDRUKITUS, INC. ... 12/14/07 12/14/07 PRINTING AND REPRODUCTION ... 22.50\n01-15 P1 08NJ0900059 XEROX CORPORATION ... 06/26/07 10/01/07 PRINTING AND REPRODUCTION ... 96.16\n02-19 P1 08NJ0900086 DO ... 10/01/07 12/30/07 PRINTING AND REPRODUCTION ... 3.65\n03-04 HR 340125 DO ... 06/26/07 10/01/07 REFUND; OVERPAYMENT ... -80.00\n\nPRINTING AND REPRODUCTION TOTALS: 42.31\n\nOTHER SERVICES\n02-06 P1 08NJ0900083 DIALOGCONCEPTS, INC. ... 12/21/07 12/21/07 EMAIL AND WEB RELATED SERVICES ... 6,000.00\n\nOTHER SERVICES TOTALS: 6,000.00\n\nSUPPLIES AND MATERIALS\n01-04 HV 08A90100072 ... 11/30/07 11/30/07 FRAMING (TRANSFER) ... 291.00\n01-04 HV 08A90100072 ... 11/30/07 11/30/07 FRAMING (TRANSFER) ... 65.00\n01-04 HV 08A90100072 ... 11/30/07 11/30/07 FRAMING (TRANSFER) ... 96.00\n01-17 P1 08NJ0900063 STAPLES ... 11/28/07 11/28/07 OFFICE SUPPLIES ... 331.60\n01-18 P1 08NJ0900058 IDEARC MEDIA CORP ... 12/02/07 12/02/07 PUBLICATION/REFERENCE MATERIAL ... 82.71\n01-22 P1 08NJ0900073 LOU PIDI NEWS SERVICES ... 01/01/08 12/31/08 PUBLICATION/REFERENCE MATERIAL ... 1,970.80\n01-23 C1 NW200801803 DEER PARK ... 12/31/07 12/31/07 BOTTLED WATER ... 12.99\n01-23 C1 NW200801803 DO ... 12/31/07 12/31/07 BOTTLED WATER ... 21.99\n01-23 C1 NW200801803 DO ... 12/18/07 12/18/07 BOTTLED WATER ... 35.60\n01-23 C1 NW200801803 DO ... 12/18/07 12/18/07 BOTTLED WATER ... 35.00\n01-23 C1 NW200801803 DO ... 12/31/07 12/31/07 BOTTLED WATER ... 2.00\n01-23 C1 NW200801803 DO ... 12/31/07 12/31/07 BOTTLED WATER ... 2.00\n01-31 SF DY080100143 ... 12/01/07 12/31/07 OFFICE SUPPLY (TRANSFER) ... -13.50\n01-31 SF DY080100847 ... 12/01/07 12/31/07 OFFICE SUPPLY (TRANSFER) ... -4.05\n01-31 S1 DY080100660 ... 12/01/07 12/31/07 OFFICE SUPPLY (TRANSFER) ... 13.50\n02-05 P1 08NJ0900080 NEW YORK POST ... 12/30/07 12/30/08 PUBLICATION/REFERENCE MATERIAL ... 208.00\n03-05 P1 08NJ0900099 STAPLES ... 11/28/07 11/28/07 OFFICE SUPPLIES ... 93.09\n03-05 P1 08NJ0900098 THE BERGEN NEWSPAPER GROUP ... 01/01/07 01/01/08 EAST EDITION ... 46.00\n\nSUPPLIES AND MATERIALS TOTALS: 3,289.73\n\nEQUIPMENT\n02-22 F1 NN000021995 AMERICAN BUSINESS TECHNOLOGY ... 12/28/07 12/28/07 T&M SERVICE ... 115.00",
+            "generated_tokens": [],
+            "generation_time": 22.807444095611572,
+            "num_tokens": 2448,
+            "usage": null,
+            "stop_reason": "unspecified",
+            "input_prompt": null,
+            "error_message": null
+          }
+        },
+        "assembled": null
+      }
+    ],
+    "timings": {},
+    "confidence": {
+      "parse_score": null,
+      "layout_score": null,
+      "table_score": null,
+      "ocr_score": null,
+      "pages": {},
+      "mean_grade": "unspecified",
+      "low_grade": "unspecified",
+      "mean_score": {
+        "nonfinite_float": "nan"
+      },
+      "low_score": {
+        "nonfinite_float": "nan"
+      }
+    },
+    "version": {
+      "docling_version": "2.131.0",
+      "docling_slim_version": "2.131.0",
+      "docling_core_version": "2.99.0",
+      "docling_ibm_models_version": "4.0.3",
+      "docling_parse_version": "7.22.1",
+      "platform_str": "macOS-26.6-arm64-arm-64bit",
+      "py_impl_version": "cpython-312",
+      "py_lang_version": "3.12.13"
+    },
+    "configuration": {
+      "backend": "docling",
+      "version": "2.131.0",
+      "versions": {
+        "docling": "2.131.0",
+        "docling-core": "2.99.0",
+        "docling-ibm-models": "4.0.3",
+        "docling-parse": "7.22.1",
+        "marko": "2.2.4",
+        "beautifulsoup4": "4.14.3",
+        "rapidocr": "3.9.2",
+        "ocrmac": "1.0.1",
+        "mlx-vlm": "0.7.0",
+        "mlx": "0.32.2",
+        "mlx-metal": "0.32.2",
+        "transformers": "5.17.0",
+        "torch": "2.14.0",
+        "tokenizers": "0.23.2",
+        "huggingface-hub": "1.31.0",
+        "safetensors": "0.8.0",
+        "numpy": "2.5.3"
+      },
+      "platform": "macOS-26.6-arm64-arm-64bit",
+      "python": "3.12.13",
+      "engine_injected": false,
+      "converter_identity": null,
+      "model_identity": {
+        "repo_id": "mlx-community/GLM-OCR-bf16",
+        "revision": "24f15402e83baa0a80eeeaecf5480e172abc6f2e",
+        "snapshot": "/Users/mikewolfd/.cache/huggingface/hub/models--mlx-community--GLM-OCR-bf16/snapshots/24f15402e83baa0a80eeeaecf5480e172abc6f2e",
+        "artifacts_path": "/Users/mikewolfd/Work/corpora/supply-2026-09-02/receipts/congress-disbursements-2008-20261106/historical-expansion/ocr-model-assets",
+        "prepared_path": "/Users/mikewolfd/Work/corpora/supply-2026-09-02/receipts/congress-disbursements-2008-20261106/historical-expansion/ocr-model-assets/mlx-community--GLM-OCR-bf16",
+        "processor_compatibility": null,
+        "files_sha256": {
+          "model.safetensors": "3e93839427cf081600cd96651ba4d9edf6d6120f042555eb9fcfa36153905f74",
+          "tokenizer_config.json": "7a76fcb27abbc2cb0249d81884fef972b2c27194e3e13db54baae50f58f141fb",
+          "config.json": "7bf6a133be2edf17779af72f5fb7e9252199ef58fe6b29c26bf249c071087354",
+          "tokenizer.json": "aa0fd058c73a5718bb191f6672dc16d122ee0147b20c123d1726514298f9968a",
+          "processor_config.json": "19dafea5bd6415c50e2da43a31583dab39f9496673260ad33d9fa6c638a1d077",
+          "generation_config.json": "4e2a3412f65b2a21d315d928986c55723d3e60dfb92c3982a5b9fd56835b0aa5",
+          "chat_template.jinja": "062e7ee4cc8defa88a5938b5d456dc60366ffd80647f918946ee747bf09ddc7c",
+          "model.safetensors.index.json": "b25dcc93cd6c638d344ee12f9a0da2352c7fe6673debc5c324d248637480549b",
+          "preprocessor_config.json": "02cc50c36240882ae35e8cd4077a25a379664108185d728d261cb785aefeccff"
+        }
+      },
+      "model_identity_resolved": true,
+      "pipeline": "vlm",
+      "markdown_conversion": "marko-gfm+docling-html-v1",
+      "ocr_engine": null,
+      "table_engine": null,
+      "vlm_model": "mlx-community/GLM-OCR-bf16",
+      "vlm_revision": "24f15402e83baa0a80eeeaecf5480e172abc6f2e",
+      "pipeline_options": {
+        "document_timeout": 120.0,
+        "accelerator_options": {
+          "num_threads": 4,
+          "device": "auto",
+          "cuda_use_flash_attention2": false
+        },
+        "enable_remote_services": false,
+        "allow_external_plugins": false,
+        "artifacts_path": "/Users/mikewolfd/Work/corpora/supply-2026-09-02/receipts/congress-disbursements-2008-20261106/historical-expansion/ocr-model-assets",
+        "do_picture_classification": false,
+        "picture_classification_options": {
+          "engine_options": {
+            "engine_type": "transformers",
+            "top_k": null,
+            "torch_dtype": null,
+            "compile_model": false
+          },
+          "model_spec": {
+            "name": "document_figure_classifier_v2",
+            "repo_id": "docling-project/DocumentFigureClassifier-v2.5",
+            "revision": "main",
+            "engine_overrides": {}
+          }
+        },
+        "do_picture_description": false,
+        "picture_description_options": {
+          "batch_size": 8,
+          "scale": 2.0,
+          "picture_area_threshold": 0.05,
+          "classification_allow": null,
+          "classification_deny": null,
+          "classification_min_confidence": 0.0,
+          "engine_options": {
+            "engine_type": "auto_inline",
+            "prefer_vllm": false
+          },
+          "model_spec": {
+            "name": "SmolVLM-256M-Instruct",
+            "default_repo_id": "HuggingFaceTB/SmolVLM-256M-Instruct",
+            "revision": "main",
+            "prompt": "Describe this image in a few sentences.",
+            "response_format": "plaintext",
+            "supported_engines": null,
+            "engine_overrides": {
+              "mlx": {
+                "repo_id": "moot20/SmolVLM-256M-Instruct-MLX",
+                "revision": null,
+                "torch_dtype": null,
+                "min_engine_version": null,
+                "extra_config": {}
+              },
+              "transformers": {
+                "repo_id": null,
+                "revision": null,
+                "torch_dtype": "bfloat16",
+                "min_engine_version": null,
+                "extra_config": {
+                  "transformers_model_type": "automodel-imagetexttotext"
+                }
+              }
+            },
+            "api_overrides": {
+              "api_lmstudio": {
+                "params": {
+                  "model": "smolvlm-256m-instruct"
+                }
+              }
+            },
+            "trust_remote_code": false,
+            "stop_strings": [],
+            "temperature": 0.0,
+            "max_new_tokens": 4096,
+            "extra_generation_config": {}
+          },
+          "prompt": "Describe this image in a few sentences.",
+          "generation_config": {
+            "max_new_tokens": 200,
+            "do_sample": false
+          }
+        },
+        "do_chart_extraction": false,
+        "chart_extraction_options": {
+          "engine_options": {
+            "engine_type": "transformers",
+            "device": null,
+            "load_in_8bit": true,
+            "llm_int8_threshold": 6.0,
+            "quantized": false,
+            "torch_dtype": null,
+            "trust_remote_code": true,
+            "use_kv_cache": true,
+            "compile_model": false
+          },
+          "model_spec": {
+            "name": "Granite-Vision-4.1-4B",
+            "default_repo_id": "ibm-granite/granite-vision-4.1-4b",
+            "revision": "dd48e97503de471803850df70843cf9eb5da8712",
+            "prompt": "<chart2csv>",
+            "response_format": "plaintext",
+            "supported_engines": [
+              "transformers",
+              "api_ollama",
+              "api_openai",
+              "api_lmstudio"
+            ],
+            "engine_overrides": {
+              "transformers": {
+                "repo_id": null,
+                "revision": null,
+                "torch_dtype": "bfloat16",
+                "min_engine_version": null,
+                "extra_config": {
+                  "transformers_model_type": "automodel-imagetexttotext"
+                }
+              }
+            },
+            "api_overrides": {
+              "api_lmstudio": {
+                "params": {
+                  "model": "granite-vision-4.1-4b"
+                }
+              },
+              "api_ollama": {
+                "params": {
+                  "model": "granite-vision-4.1-4b"
+                }
+              },
+              "api_openai": {
+                "params": {
+                  "model": "granite-vision-4.1-4b"
+                }
+              }
+            },
+            "trust_remote_code": true,
+            "stop_strings": [],
+            "temperature": 0.0,
+            "max_new_tokens": 4096,
+            "extra_generation_config": {}
+          },
+          "chart2csv": true,
+          "chart2summary": false,
+          "chart2code": false,
+          "output_format": "granite_vision_charts",
+          "use_natural_language_prompts": false
+        },
+        "images_scale": 1.0,
+        "generate_page_images": true,
+        "generate_picture_images": false,
+        "force_backend_text": false,
+        "vlm_options": {
+          "engine_options": {
+            "engine_type": "mlx",
+            "trust_remote_code": false
+          },
+          "model_spec": {
+            "name": "GLM-OCR-0.9B",
+            "default_repo_id": "zai-org/GLM-OCR",
+            "revision": "main",
+            "prompt": "Text Recognition:",
+            "response_format": "markdown",
+            "supported_engines": null,
+            "engine_overrides": {
+              "mlx": {
+                "repo_id": "mlx-community/GLM-OCR-bf16",
+                "revision": "24f15402e83baa0a80eeeaecf5480e172abc6f2e",
+                "torch_dtype": null,
+                "min_engine_version": null,
+                "extra_config": {}
+              },
+              "transformers": {
+                "repo_id": null,
+                "revision": null,
+                "torch_dtype": "bfloat16",
+                "min_engine_version": null,
+                "extra_config": {
+                  "transformers_model_type": "automodel-imagetexttotext",
+                  "transformers_prompt_style": "chat",
+                  "transformers_strip_stop_strings": true,
+                  "torch_dtype": "bfloat16"
+                }
+              },
+              "vllm": {
+                "repo_id": null,
+                "revision": null,
+                "torch_dtype": null,
+                "min_engine_version": null,
+                "extra_config": {
+                  "enforce_eager": true
+                }
+              }
+            },
+            "api_overrides": {
+              "api": {
+                "params": {
+                  "model": "zai-org/GLM-OCR",
+                  "max_tokens": 4096
+                }
+              },
+              "api_openai": {
+                "params": {
+                  "model": "glm-ocr",
+                  "max_tokens": 4096
+                }
+              },
+              "api_ollama": {
+                "params": {
+                  "model": "glm-ocr",
+                  "max_tokens": 4096
+                }
+              },
+              "api_lmstudio": {
+                "params": {
+                  "model": "glm-ocr",
+                  "max_tokens": 4096
+                }
+              }
+            },
+            "trust_remote_code": false,
+            "stop_strings": [
+              "<|user|>",
+              "<|endoftext|>"
+            ],
+            "temperature": 0,
+            "max_new_tokens": 8192,
+            "extra_generation_config": {}
+          },
+          "scale": 1.0,
+          "max_size": null,
+          "batch_size": 1,
+          "force_backend_text": false
+        }
+      },
+      "export_options": {
+        "compact_tables": false,
+        "strict_text": false,
+        "include_annotations": true
+      },
+      "media_type": "image/png"
+    },
+    "text": "01-24 P1 08NJ0900076 CITIBANK GOV CARD SERVICE ... 11/29/07 12/19/07 TRAIN/FARE (7) ... 478.00 01-24 HV 08A90300127 HON. STEVEN ROTHMAN ... 09/01/07 10/30/07 LOCAL TRANSPORTATION ... 32.00 01-24 HV 08A90300127 DO ... 09/01/07 10/30/07 CORR. 11/30/07 DOC 08NJ0900040 ... -32.00\n\nTRAVEL TOTALS: 510.00\n\nRENT, COMMUNICATION, UTILITIES 01-07 CB FXF080104A FEDERAL EXPRESS CORP ... 12/19/07 12/19/07 OVERNIGHT MAIL ... 7.35 01-09 C3 NW200800900 VELOCITA WIRELESS ... 12/01/07 12/01/07 BLACKBERRY SERVICE ... 42.74 01-15 P1 08NJ0900060 VERIZON ... 12/01/07 12/31/07 TELECOMMUNICATIONS CHARGES ... 592.96 01-22 P1 08NJ0900071 VERIZON WIRELESS ... 12/05/07 01/04/08 TELECOMMUNICATIONS CHARGES ... 405.96 01-23 S5 DY080100432 ... 12/01/07 12/31/07 DC TEL EQUIP (TRANSFER) ... 48.00 01-23 S5 DY080101038 ... 12/01/07 12/31/07 DC TEL SERVICE (TRANSFER) ... 120.50 01-23 S5 DY080104632 ... 12/01/07 12/31/07 DC TEL TOLLS (TRANSFER) ... 619.19 01-23 S5 DY080106894 ... 12/01/07 12/31/07 DISTRICT OFC TEL EQUIP (TRFR) ... 137.17 01-23 S5 DY080109100 ... 12/01/07 12/31/07 DISTRICT OFC TEL TOLLS (TRFR) ... 59.60 02-06 P1 08NJ0900082 VERIZON WIRELESS ... 12/10/07 01/04/08 TELECOMMUNICATIONS CHARGES ... 379.28 02-08 P1 08NJ0900084 DO ... 10/05/07 11/04/07 TELECOMMUNICATIONS CHARGES ... 326.56 02-25 C3 NW200805600 VELOCITA WIRELESS ... 01/01/08 01/01/08 BLACKBERRY SERVICE ... 42.74\n\nRENT, COMMUNICATION, UTILITIES TOTALS: 2,782.05\n\nPRINTING AND REPRODUCTION 01-15 P1 08NJ0900057 DAVID L. ANDRUKITUS, INC. ... 12/14/07 12/14/07 PRINTING AND REPRODUCTION ... 22.50 01-15 P1 08NJ0900059 XEROX CORPORATION ... 06/26/07 10/01/07 PRINTING AND REPRODUCTION ... 96.16 02-19 P1 08NJ0900086 DO ... 10/01/07 12/30/07 PRINTING AND REPRODUCTION ... 3.65 03-04 HR 340125 DO ... 06/26/07 10/01/07 REFUND; OVERPAYMENT ... -80.00\n\nPRINTING AND REPRODUCTION TOTALS: 42.31\n\nOTHER SERVICES 02-06 P1 08NJ0900083 DIALOGCONCEPTS, INC. ... 12/21/07 12/21/07 EMAIL AND WEB RELATED SERVICES ... 6,000.00\n\nOTHER SERVICES TOTALS: 6,000.00\n\nSUPPLIES AND MATERIALS 01-04 HV 08A90100072 ... 11/30/07 11/30/07 FRAMING (TRANSFER) ... 291.00 01-04 HV 08A90100072 ... 11/30/07 11/30/07 FRAMING (TRANSFER) ... 65.00 01-04 HV 08A90100072 ... 11/30/07 11/30/07 FRAMING (TRANSFER) ... 96.00 01-17 P1 08NJ0900063 STAPLES ... 11/28/07 11/28/07 OFFICE SUPPLIES ... 331.60 01-18 P1 08NJ0900058 IDEARC MEDIA CORP ... 12/02/07 12/02/07 PUBLICATION/REFERENCE MATERIAL ... 82.71 01-22 P1 08NJ0900073 LOU PIDI NEWS SERVICES ... 01/01/08 12/31/08 PUBLICATION/REFERENCE MATERIAL ... 1,970.80 01-23 C1 NW200801803 DEER PARK ... 12/31/07 12/31/07 BOTTLED WATER ... 12.99 01-23 C1 NW200801803 DO ... 12/31/07 12/31/07 BOTTLED WATER ... 21.99 01-23 C1 NW200801803 DO ... 12/18/07 12/18/07 BOTTLED WATER ... 35.60 01-23 C1 NW200801803 DO ... 12/18/07 12/18/07 BOTTLED WATER ... 35.00 01-23 C1 NW200801803 DO ... 12/31/07 12/31/07 BOTTLED WATER ... 2.00 01-23 C1 NW200801803 DO ... 12/31/07 12/31/07 BOTTLED WATER ... 2.00 01-31 SF DY080100143 ... 12/01/07 12/31/07 OFFICE SUPPLY (TRANSFER) ... -13.50 01-31 SF DY080100847 ... 12/01/07 12/31/07 OFFICE SUPPLY (TRANSFER) ... -4.05 01-31 S1 DY080100660 ... 12/01/07 12/31/07 OFFICE SUPPLY (TRANSFER) ... 13.50 02-05 P1 08NJ0900080 NEW YORK POST ... 12/30/07 12/30/08 PUBLICATION/REFERENCE MATERIAL ... 208.00 03-05 P1 08NJ0900099 STAPLES ... 11/28/07 11/28/07 OFFICE SUPPLIES ... 93.09 03-05 P1 08NJ0900098 THE BERGEN NEWSPAPER GROUP ... 01/01/07 01/01/08 EAST EDITION ... 46.00\n\nSUPPLIES AND MATERIALS TOTALS: 3,289.73\n\nEQUIPMENT 02-22 F1 NN000021995 AMERICAN BUSINESS TECHNOLOGY ... 12/28/07 12/28/07 T&amp;M SERVICE ... 115.00",
+    "upstream_text": "01-24 P1 08NJ0900076 CITIBANK GOV CARD SERVICE ... 11/29/07 12/19/07 TRAIN/FARE (7) ... 478.00 01-24 HV 08A90300127 HON. STEVEN ROTHMAN ... 09/01/07 10/30/07 LOCAL TRANSPORTATION ... 32.00 01-24 HV 08A90300127 DO ... 09/01/07 10/30/07 CORR. 11/30/07 DOC 08NJ0900040 ... -32.00\n\nTRAVEL TOTALS: 510.00\n\nRENT, COMMUNICATION, UTILITIES 01-07 CB FXF080104A FEDERAL EXPRESS CORP ... 12/19/07 12/19/07 OVERNIGHT MAIL ... 7.35 01-09 C3 NW200800900 VELOCITA WIRELESS ... 12/01/07 12/01/07 BLACKBERRY SERVICE ... 42.74 01-15 P1 08NJ0900060 VERIZON ... 12/01/07 12/31/07 TELECOMMUNICATIONS CHARGES ... 592.96 01-22 P1 08NJ0900071 VERIZON WIRELESS ... 12/05/07 01/04/08 TELECOMMUNICATIONS CHARGES ... 405.96 01-23 S5 DY080100432 ... 12/01/07 12/31/07 DC TEL EQUIP (TRANSFER) ... 48.00 01-23 S5 DY080101038 ... 12/01/07 12/31/07 DC TEL SERVICE (TRANSFER) ... 120.50 01-23 S5 DY080104632 ... 12/01/07 12/31/07 DC TEL TOLLS (TRANSFER) ... 619.19 01-23 S5 DY080106894 ... 12/01/07 12/31/07 DISTRICT OFC TEL EQUIP (TRFR) ... 137.17 01-23 S5 DY080109100 ... 12/01/07 12/31/07 DISTRICT OFC TEL TOLLS (TRFR) ... 59.60 02-06 P1 08NJ0900082 VERIZON WIRELESS ... 12/10/07 01/04/08 TELECOMMUNICATIONS CHARGES ... 379.28 02-08 P1 08NJ0900084 DO ... 10/05/07 11/04/07 TELECOMMUNICATIONS CHARGES ... 326.56 02-25 C3 NW200805600 VELOCITA WIRELESS ... 01/01/08 01/01/08 BLACKBERRY SERVICE ... 42.74\n\nRENT, COMMUNICATION, UTILITIES TOTALS: 2,782.05\n\nPRINTING AND REPRODUCTION 01-15 P1 08NJ0900057 DAVID L. ANDRUKITUS, INC. ... 12/14/07 12/14/07 PRINTING AND REPRODUCTION ... 22.50 01-15 P1 08NJ0900059 XEROX CORPORATION ... 06/26/07 10/01/07 PRINTING AND REPRODUCTION ... 96.16 02-19 P1 08NJ0900086 DO ... 10/01/07 12/30/07 PRINTING AND REPRODUCTION ... 3.65 03-04 HR 340125 DO ... 06/26/07 10/01/07 REFUND; OVERPAYMENT ... -80.00\n\nPRINTING AND REPRODUCTION TOTALS: 42.31\n\nOTHER SERVICES 02-06 P1 08NJ0900083 DIALOGCONCEPTS, INC. ... 12/21/07 12/21/07 EMAIL AND WEB RELATED SERVICES ... 6,000.00\n\nOTHER SERVICES TOTALS: 6,000.00\n\nSUPPLIES AND MATERIALS 01-04 HV 08A90100072 ... 11/30/07 11/30/07 FRAMING (TRANSFER) ... 291.00 01-04 HV 08A90100072 ... 11/30/07 11/30/07 FRAMING (TRANSFER) ... 65.00 01-04 HV 08A90100072 ... 11/30/07 11/30/07 FRAMING (TRANSFER) ... 96.00 01-17 P1 08NJ0900063 STAPLES ... 11/28/07 11/28/07 OFFICE SUPPLIES ... 331.60 01-18 P1 08NJ0900058 IDEARC MEDIA CORP ... 12/02/07 12/02/07 PUBLICATION/REFERENCE MATERIAL ... 82.71 01-22 P1 08NJ0900073 LOU PIDI NEWS SERVICES ... 01/01/08 12/31/08 PUBLICATION/REFERENCE MATERIAL ... 1,970.80 01-23 C1 NW200801803 DEER PARK ... 12/31/07 12/31/07 BOTTLED WATER ... 12.99 01-23 C1 NW200801803 DO ... 12/31/07 12/31/07 BOTTLED WATER ... 21.99 01-23 C1 NW200801803 DO ... 12/18/07 12/18/07 BOTTLED WATER ... 35.60 01-23 C1 NW200801803 DO ... 12/18/07 12/18/07 BOTTLED WATER ... 35.00 01-23 C1 NW200801803 DO ... 12/31/07 12/31/07 BOTTLED WATER ... 2.00 01-23 C1 NW200801803 DO ... 12/31/07 12/31/07 BOTTLED WATER ... 2.00 01-31 SF DY080100143 ... 12/01/07 12/31/07 OFFICE SUPPLY (TRANSFER) ... -13.50 01-31 SF DY080100847 ... 12/01/07 12/31/07 OFFICE SUPPLY (TRANSFER) ... -4.05 01-31 S1 DY080100660 ... 12/01/07 12/31/07 OFFICE SUPPLY (TRANSFER) ... 13.50 02-05 P1 08NJ0900080 NEW YORK POST ... 12/30/07 12/30/08 PUBLICATION/REFERENCE MATERIAL ... 208.00 03-05 P1 08NJ0900099 STAPLES ... 11/28/07 11/28/07 OFFICE SUPPLIES ... 93.09 03-05 P1 08NJ0900098 THE BERGEN NEWSPAPER GROUP ... 01/01/07 01/01/08 EAST EDITION ... 46.00\n\nSUPPLIES AND MATERIALS TOTALS: 3,289.73\n\nEQUIPMENT 02-22 F1 NN000021995 AMERICAN BUSINESS TECHNOLOGY ... 12/28/07 12/28/07 T&amp;M SERVICE ... 115.00",
+    "markdown_conversion": {
+      "backend": "marko-gfm+docling-html-v1",
+      "source_sha256": "8b5f56c8bdaa2892d429a770e20eea26db279864f515d41477a2c842d00fda15",
+      "html_sha256": "579c7eb3d7956e7581eec057d020d424154fa868e4e7223d9f4d84ed1faa33d3",
+      "warnings": [],
+      "table_warnings": []
+    }
+  },
+  "blocks": [],
+  "images": [],
+  "text_format": "plain",
+  "issues": [],
+  "inspected_region": null,
+  "tables": []
+}

@@ -82,4 +82,8 @@ def test_a_module_with_no_source_refuses_rather_than_digesting_nothing(monkeypat
 # within 003 when the unmapped-code check became fail-open (a malformed font dictionary is flagged
 # instead of aborting the document), and again for the owner's 2026-10-31 answers (the AGsddV01
 # cover ornament is dropped; issues carry a box); 003 has not shipped, so no host holds texts under it.
-PINNED_DIGEST = "sha256:170ce596225a46de59b175e061c2f3f95289af4f0acdf71ba4f2bb0a67bc41ce"
+# Table geometry now uses a private page copy to preserve display coordinates.
+# body_text leaves tables=False and does not supply the new table_strategy or
+# reviewed font mappings. Their defaults preserve the existing detector and
+# FONT_GLYPHS mapping, so these opt-in extensions keep body-text version 003.
+PINNED_DIGEST = "sha256:b483a57d7c26f263f0192320a71423e7ec468d0e4840d2dc3fbe2b56dce4ecdc"

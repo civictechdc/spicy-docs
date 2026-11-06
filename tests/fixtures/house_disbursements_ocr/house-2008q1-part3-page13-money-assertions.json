@@ -1,0 +1,440 @@
+{
+  "schema": "independent-house-scan-page-monetary-fixture/1",
+  "source": {
+    "path": "/Users/mikewolfd/Work/corpora/spicyregs/raw/objects/sha256/f6/f66e1eb9bb1a1e9a9e7323ee5b5974fefd316c255007d455b26953085eec77de",
+    "sha256": "sha256:f66e1eb9bb1a1e9a9e7323ee5b5974fefd316c255007d455b26953085eec77de",
+    "bytes": 74666879
+  },
+  "source_url": "https://archive.org/download/statementofdisbu20083unit/statementofdisbu20083unit.pdf",
+  "physical_page": 13,
+  "printed_page": "2413",
+  "part": 3,
+  "period": [
+    "2008-01-01",
+    "2008-03-31"
+  ],
+  "image": {
+    "path": "/Users/mikewolfd/Work/corpora/supply-2026-09-02/receipts/congress-disbursements-2008-20261106/raw-review/images/house-2008q1-part3-page13-rotation90-300dpi.png",
+    "sha256": "sha256:17830267d31fc6351c32945f640b64a9ec3594a3d250066108c330f9e6b7ad3d",
+    "bytes": 1521817
+  },
+  "context_image": {
+    "path": "/Users/mikewolfd/Work/corpora/supply-2026-09-02/receipts/congress-disbursements-2008-20261106/raw-review/images/house-2008q1-part3-page12-rotation90.png",
+    "sha256": "sha256:950be82a8896e10586bdb1da930e57dffe7fc07bfa196431e8364338319ea617",
+    "bytes": 453803
+  },
+  "context": {
+    "office_account_literal": "2007 HON. STEVEN R. ROTHMAN",
+    "program": "OFFICIAL EXPENSES OF MEMBERS"
+  },
+  "method": "Every monetary occurrence was manually read from the independently rendered original page image before any OCR output was viewed. The source order, signs, details and category totals were separately counted. No producer, OCR text or normalization output was used.",
+  "rows": [
+    {
+      "monetary_ordinal": 1,
+      "detail_ordinal": 1,
+      "row_kind": "transaction",
+      "cost_category": "TRAVEL",
+      "amount": "478.00"
+    },
+    {
+      "monetary_ordinal": 2,
+      "detail_ordinal": 2,
+      "row_kind": "transaction",
+      "cost_category": "TRAVEL",
+      "amount": "32.00"
+    },
+    {
+      "monetary_ordinal": 3,
+      "detail_ordinal": 3,
+      "row_kind": "transaction",
+      "cost_category": "TRAVEL",
+      "amount": "-32.00"
+    },
+    {
+      "monetary_ordinal": 4,
+      "row_kind": "subtotal",
+      "cost_category": "TRAVEL",
+      "label": "TRAVEL TOTALS:",
+      "amount": "510.00"
+    },
+    {
+      "monetary_ordinal": 5,
+      "detail_ordinal": 4,
+      "row_kind": "transaction",
+      "cost_category": "RENT, COMMUNICATION, UTILITIES",
+      "amount": "7.35"
+    },
+    {
+      "monetary_ordinal": 6,
+      "detail_ordinal": 5,
+      "row_kind": "transaction",
+      "cost_category": "RENT, COMMUNICATION, UTILITIES",
+      "amount": "42.74"
+    },
+    {
+      "monetary_ordinal": 7,
+      "detail_ordinal": 6,
+      "row_kind": "transaction",
+      "cost_category": "RENT, COMMUNICATION, UTILITIES",
+      "amount": "592.96"
+    },
+    {
+      "monetary_ordinal": 8,
+      "detail_ordinal": 7,
+      "row_kind": "transaction",
+      "cost_category": "RENT, COMMUNICATION, UTILITIES",
+      "amount": "405.96"
+    },
+    {
+      "monetary_ordinal": 9,
+      "detail_ordinal": 8,
+      "row_kind": "transaction",
+      "cost_category": "RENT, COMMUNICATION, UTILITIES",
+      "amount": "48.00"
+    },
+    {
+      "monetary_ordinal": 10,
+      "detail_ordinal": 9,
+      "row_kind": "transaction",
+      "cost_category": "RENT, COMMUNICATION, UTILITIES",
+      "amount": "120.50"
+    },
+    {
+      "monetary_ordinal": 11,
+      "detail_ordinal": 10,
+      "row_kind": "transaction",
+      "cost_category": "RENT, COMMUNICATION, UTILITIES",
+      "amount": "619.19"
+    },
+    {
+      "monetary_ordinal": 12,
+      "detail_ordinal": 11,
+      "row_kind": "transaction",
+      "cost_category": "RENT, COMMUNICATION, UTILITIES",
+      "amount": "137.17"
+    },
+    {
+      "monetary_ordinal": 13,
+      "detail_ordinal": 12,
+      "row_kind": "transaction",
+      "cost_category": "RENT, COMMUNICATION, UTILITIES",
+      "amount": "59.60"
+    },
+    {
+      "monetary_ordinal": 14,
+      "detail_ordinal": 13,
+      "row_kind": "transaction",
+      "cost_category": "RENT, COMMUNICATION, UTILITIES",
+      "amount": "379.28"
+    },
+    {
+      "monetary_ordinal": 15,
+      "detail_ordinal": 14,
+      "row_kind": "transaction",
+      "cost_category": "RENT, COMMUNICATION, UTILITIES",
+      "amount": "326.56"
+    },
+    {
+      "monetary_ordinal": 16,
+      "detail_ordinal": 15,
+      "row_kind": "transaction",
+      "cost_category": "RENT, COMMUNICATION, UTILITIES",
+      "amount": "42.74"
+    },
+    {
+      "monetary_ordinal": 17,
+      "row_kind": "subtotal",
+      "cost_category": "RENT, COMMUNICATION, UTILITIES",
+      "label": "RENT, COMMUNICATION, UTILITIES TOTALS:",
+      "amount": "2782.05"
+    },
+    {
+      "monetary_ordinal": 18,
+      "detail_ordinal": 16,
+      "row_kind": "transaction",
+      "cost_category": "PRINTING AND REPRODUCTION",
+      "amount": "22.50"
+    },
+    {
+      "monetary_ordinal": 19,
+      "detail_ordinal": 17,
+      "row_kind": "transaction",
+      "cost_category": "PRINTING AND REPRODUCTION",
+      "amount": "96.16"
+    },
+    {
+      "monetary_ordinal": 20,
+      "detail_ordinal": 18,
+      "row_kind": "transaction",
+      "cost_category": "PRINTING AND REPRODUCTION",
+      "amount": "3.65"
+    },
+    {
+      "monetary_ordinal": 21,
+      "detail_ordinal": 19,
+      "row_kind": "transaction",
+      "cost_category": "PRINTING AND REPRODUCTION",
+      "amount": "-80.00"
+    },
+    {
+      "monetary_ordinal": 22,
+      "row_kind": "subtotal",
+      "cost_category": "PRINTING AND REPRODUCTION",
+      "label": "PRINTING AND REPRODUCTION TOTALS:",
+      "amount": "42.31"
+    },
+    {
+      "monetary_ordinal": 23,
+      "detail_ordinal": 20,
+      "row_kind": "transaction",
+      "cost_category": "OTHER SERVICES",
+      "amount": "6000.00"
+    },
+    {
+      "monetary_ordinal": 24,
+      "row_kind": "subtotal",
+      "cost_category": "OTHER SERVICES",
+      "label": "OTHER SERVICES TOTALS:",
+      "amount": "6000.00"
+    },
+    {
+      "monetary_ordinal": 25,
+      "detail_ordinal": 21,
+      "row_kind": "transaction",
+      "cost_category": "SUPPLIES AND MATERIALS",
+      "amount": "291.00"
+    },
+    {
+      "monetary_ordinal": 26,
+      "detail_ordinal": 22,
+      "row_kind": "transaction",
+      "cost_category": "SUPPLIES AND MATERIALS",
+      "amount": "65.00"
+    },
+    {
+      "monetary_ordinal": 27,
+      "detail_ordinal": 23,
+      "row_kind": "transaction",
+      "cost_category": "SUPPLIES AND MATERIALS",
+      "amount": "96.00"
+    },
+    {
+      "monetary_ordinal": 28,
+      "detail_ordinal": 24,
+      "row_kind": "transaction",
+      "cost_category": "SUPPLIES AND MATERIALS",
+      "amount": "331.60"
+    },
+    {
+      "monetary_ordinal": 29,
+      "detail_ordinal": 25,
+      "row_kind": "transaction",
+      "cost_category": "SUPPLIES AND MATERIALS",
+      "amount": "82.71"
+    },
+    {
+      "monetary_ordinal": 30,
+      "detail_ordinal": 26,
+      "row_kind": "transaction",
+      "cost_category": "SUPPLIES AND MATERIALS",
+      "amount": "1970.80"
+    },
+    {
+      "monetary_ordinal": 31,
+      "detail_ordinal": 27,
+      "row_kind": "transaction",
+      "cost_category": "SUPPLIES AND MATERIALS",
+      "amount": "12.99"
+    },
+    {
+      "monetary_ordinal": 32,
+      "detail_ordinal": 28,
+      "row_kind": "transaction",
+      "cost_category": "SUPPLIES AND MATERIALS",
+      "amount": "21.99"
+    },
+    {
+      "monetary_ordinal": 33,
+      "detail_ordinal": 29,
+      "row_kind": "transaction",
+      "cost_category": "SUPPLIES AND MATERIALS",
+      "amount": "35.60"
+    },
+    {
+      "monetary_ordinal": 34,
+      "detail_ordinal": 30,
+      "row_kind": "transaction",
+      "cost_category": "SUPPLIES AND MATERIALS",
+      "amount": "35.00"
+    },
+    {
+      "monetary_ordinal": 35,
+      "detail_ordinal": 31,
+      "row_kind": "transaction",
+      "cost_category": "SUPPLIES AND MATERIALS",
+      "amount": "2.00"
+    },
+    {
+      "monetary_ordinal": 36,
+      "detail_ordinal": 32,
+      "row_kind": "transaction",
+      "cost_category": "SUPPLIES AND MATERIALS",
+      "amount": "2.00"
+    },
+    {
+      "monetary_ordinal": 37,
+      "detail_ordinal": 33,
+      "row_kind": "transaction",
+      "cost_category": "SUPPLIES AND MATERIALS",
+      "amount": "-13.50"
+    },
+    {
+      "monetary_ordinal": 38,
+      "detail_ordinal": 34,
+      "row_kind": "transaction",
+      "cost_category": "SUPPLIES AND MATERIALS",
+      "amount": "-4.05"
+    },
+    {
+      "monetary_ordinal": 39,
+      "detail_ordinal": 35,
+      "row_kind": "transaction",
+      "cost_category": "SUPPLIES AND MATERIALS",
+      "amount": "13.50"
+    },
+    {
+      "monetary_ordinal": 40,
+      "detail_ordinal": 36,
+      "row_kind": "transaction",
+      "cost_category": "SUPPLIES AND MATERIALS",
+      "amount": "208.00"
+    },
+    {
+      "monetary_ordinal": 41,
+      "detail_ordinal": 37,
+      "row_kind": "transaction",
+      "cost_category": "SUPPLIES AND MATERIALS",
+      "amount": "93.09"
+    },
+    {
+      "monetary_ordinal": 42,
+      "detail_ordinal": 38,
+      "row_kind": "transaction",
+      "cost_category": "SUPPLIES AND MATERIALS",
+      "amount": "46.00"
+    },
+    {
+      "monetary_ordinal": 43,
+      "row_kind": "subtotal",
+      "cost_category": "SUPPLIES AND MATERIALS",
+      "label": "SUPPLIES AND MATERIALS TOTALS:",
+      "amount": "3289.73"
+    },
+    {
+      "monetary_ordinal": 44,
+      "detail_ordinal": 39,
+      "row_kind": "transaction",
+      "cost_category": "EQUIPMENT",
+      "amount": "115.00"
+    }
+  ],
+  "counts": {
+    "detail_occurrences": 39,
+    "subtotal_occurrences": 5,
+    "summary_occurrences": 0,
+    "all_monetary_occurrences": 44,
+    "negative_detail_occurrences": 4
+  },
+  "signed_detail_sum": "12707.09",
+  "category_detail_sums": {
+    "TRAVEL": "478.00",
+    "RENT, COMMUNICATION, UTILITIES": "2782.05",
+    "PRINTING AND REPRODUCTION": "42.31",
+    "OTHER SERVICES": "6000.00",
+    "SUPPLIES AND MATERIALS": "3289.73",
+    "EQUIPMENT": "115.00"
+  },
+  "reconciliations": [
+    {
+      "category": "TRAVEL",
+      "visible_detail_sum": "478.00",
+      "printed_subtotal": "510.00",
+      "complete_on_this_page": false,
+      "basis": "Visible travel478.00 plus preceding physical page12 local transportation32.00 equals printed510.00."
+    },
+    {
+      "category": "RENT, COMMUNICATION, UTILITIES",
+      "visible_detail_sum": "2782.05",
+      "printed_subtotal": "2782.05",
+      "complete_on_this_page": true,
+      "basis": "The four complete category groups match their separately printed totals."
+    },
+    {
+      "category": "PRINTING AND REPRODUCTION",
+      "visible_detail_sum": "42.31",
+      "printed_subtotal": "42.31",
+      "complete_on_this_page": true,
+      "basis": "The four complete category groups match their separately printed totals."
+    },
+    {
+      "category": "OTHER SERVICES",
+      "visible_detail_sum": "6000.00",
+      "printed_subtotal": "6000.00",
+      "complete_on_this_page": true,
+      "basis": "The four complete category groups match their separately printed totals."
+    },
+    {
+      "category": "SUPPLIES AND MATERIALS",
+      "visible_detail_sum": "3289.73",
+      "printed_subtotal": "3289.73",
+      "complete_on_this_page": true,
+      "basis": "The four complete category groups match their separately printed totals."
+    }
+  ],
+  "selected_literals": [
+    {
+      "detail_ordinal": 3,
+      "document": "08A90300127",
+      "payee_literal": "DO",
+      "amount": "-32.00",
+      "service_start": "09/01/07",
+      "service_end": "10/30/07",
+      "description": "CORR. 11/30/07 DOC 08NJ0900040"
+    },
+    {
+      "detail_ordinal": 19,
+      "document": "340125",
+      "payee_literal": "DO",
+      "amount": "-80.00",
+      "description": "REFUND; OVERPAYMENT"
+    },
+    {
+      "detail_ordinal": 33,
+      "document": "DY080100143",
+      "payee_literal": null,
+      "amount": "-13.50"
+    },
+    {
+      "detail_ordinal": 34,
+      "document": "DY080100847",
+      "payee_literal": null,
+      "amount": "-4.05"
+    },
+    {
+      "detail_ordinal": 35,
+      "document": "DY080100660",
+      "payee_literal": null,
+      "amount": "13.50"
+    },
+    {
+      "detail_ordinal": 37,
+      "payee_literal": "STAPLES",
+      "amount": "93.09"
+    }
+  ],
+  "limitations": [
+    "This is complete monetary-occurrence qualification for one page, with selected identity/date/name witnesses. Full-field transcription of all39 rows is not claimed.",
+    "Equipment continues;115.00 is the visible page portion only. Travel includes one32.00 charge from the preceding page.",
+    "All other pages, including the rest of the2008 Q1 report, are outside this monetary fixture."
+  ]
+}

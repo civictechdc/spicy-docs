@@ -1,0 +1,266 @@
+[
+  {
+    "bytes": 71522,
+    "copy_verification": "All copied native words, coordinates and page rectangles exactly equal the selected original pages.",
+    "file": "house-2011-01-01-variants.pdf",
+    "original": {
+      "bytes": 9915270,
+      "path": "/Users/mikewolfd/Work/corpora/spicyregs/raw/objects/sha256/7b/7bdbdefca6862d961d0e7c3fc6aea9c888243de84c23e03db70d9be1e66322ca",
+      "sha256": "sha256:7bdbdefca6862d961d0e7c3fc6aea9c888243de84c23e03db70d9be1e66322ca"
+    },
+    "original_pages": [
+      6,
+      7,
+      8,
+      9,
+      10
+    ],
+    "raw_source_census": {
+      "bytes": 732540,
+      "path": "/Users/mikewolfd/Work/corpora/supply-2026-09-02/receipts/congress-disbursements-2008-20261106/raw-review/house-native-front-census-v4/sources/house-2011-01-01-pdf-full/source-census.json",
+      "sha256": "sha256:8fc3e94f02d57af36ca5a2816d66945328549b803dfbb3381b32e2b1b7769739"
+    },
+    "report_period_end": "2011-03-31",
+    "report_period_start": "2011-01-01",
+    "sha256": "sha256:dee454f5dcc034d15e5dd62ea4816eb4aa6f96c2b57710cba1520a24a840a3e9"
+  },
+  {
+    "bytes": 62289,
+    "copy_verification": "All copied native words, coordinates and page rectangles exactly equal the selected original pages.",
+    "file": "house-2011-10-01-variants.pdf",
+    "original": {
+      "bytes": 7986156,
+      "path": "/Users/mikewolfd/Work/corpora/spicyregs/raw/objects/sha256/b7/b7459845c608d2a498ef82daf0b2058fdd3f78a3550f41c95145c9582450ea87",
+      "sha256": "sha256:b7459845c608d2a498ef82daf0b2058fdd3f78a3550f41c95145c9582450ea87"
+    },
+    "original_pages": [
+      6,
+      7,
+      8
+    ],
+    "raw_source_census": {
+      "bytes": 366298,
+      "path": "/Users/mikewolfd/Work/corpora/supply-2026-09-02/receipts/congress-disbursements-2008-20261106/raw-review/house-native-front-census-v4/sources/house-2011-10-01-pdf-full/source-census.json",
+      "sha256": "sha256:8dda10855f406dec109b06d9b518c0a2dbdfb1bd89a9b5d749c7693113cca66b"
+    },
+    "report_period_end": "2011-12-31",
+    "report_period_start": "2011-10-01",
+    "sha256": "sha256:ff81abcd42ae57733f171332f3fd8d35b0d1303ab2cdd0d12b561c2ff9fe5764"
+  },
+  {
+    "bytes": 54826,
+    "copy_verification": "All copied native words, coordinates and page rectangles exactly equal the selected original pages.",
+    "file": "house-2012-07-01-variants.pdf",
+    "original": {
+      "bytes": 7847423,
+      "path": "/Users/mikewolfd/Work/corpora/spicyregs/raw/objects/sha256/64/64d9a483b4be22d7af0cacbae0cd6b1f2ac6712ff7ff1dbf606398e8628d0ab7",
+      "sha256": "sha256:64d9a483b4be22d7af0cacbae0cd6b1f2ac6712ff7ff1dbf606398e8628d0ab7"
+    },
+    "original_pages": [
+      6
+    ],
+    "raw_source_census": {
+      "bytes": 368829,
+      "path": "/Users/mikewolfd/Work/corpora/supply-2026-09-02/receipts/congress-disbursements-2008-20261106/raw-review/house-native-front-census-v4/sources/house-2012-07-01-pdf-full/source-census.json",
+      "sha256": "sha256:faf19020ab0492a04be27d3ac7aeaed7706e80eb17668dfff7fa72f6756fa6f0"
+    },
+    "report_period_end": "2012-09-30",
+    "report_period_start": "2012-07-01",
+    "sha256": "sha256:ab9642778ccb214a9df72928c271ebff5b0889bd87f024bdd145dde9e5fd06a9"
+  },
+  {
+    "bytes": 71918,
+    "copy_verification": "All copied native words, coordinates and page rectangles exactly equal the selected original pages.",
+    "file": "house-2015-01-01-variants.pdf",
+    "original": {
+      "bytes": 8927811,
+      "path": "/Users/mikewolfd/Work/corpora/spicyregs/raw/objects/sha256/12/1261404f5ce9a0b5bebf6ad1c6f173ba289d3dc2bc24bf0ea499a863e5ca2c83",
+      "sha256": "sha256:1261404f5ce9a0b5bebf6ad1c6f173ba289d3dc2bc24bf0ea499a863e5ca2c83"
+    },
+    "original_pages": [
+      6,
+      7,
+      8
+    ],
+    "raw_source_census": {
+      "bytes": 399792,
+      "path": "/Users/mikewolfd/Work/corpora/supply-2026-09-02/receipts/congress-disbursements-2008-20261106/raw-review/house-native-front-census-v4/sources/house-2015-01-01-pdf-full/source-census.json",
+      "sha256": "sha256:e248af0c7605336e8ab8f2f60c147b917a3f59def40f81429c241817f7679e25"
+    },
+    "report_period_end": "2015-03-31",
+    "report_period_start": "2015-01-01",
+    "sha256": "sha256:bd89400e7d8258348d12f5fbe8e49d63225109a8534a5c2c1047ba72dd6af3df"
+  },
+  {
+    "bytes": 63059,
+    "copy_verification": "All copied native words, coordinates and page rectangles exactly equal the selected original pages.",
+    "file": "house-2016-07-01-variants.pdf",
+    "original": {
+      "bytes": 8086798,
+      "path": "/Users/mikewolfd/Work/corpora/spicyregs/raw/objects/sha256/10/10365050addabe3cea0cc7dee1970840b7bbef7d7d8a039fa98775c03d6bc6a1",
+      "sha256": "sha256:10365050addabe3cea0cc7dee1970840b7bbef7d7d8a039fa98775c03d6bc6a1"
+    },
+    "original_pages": [
+      6
+    ],
+    "raw_source_census": {
+      "bytes": 387968,
+      "path": "/Users/mikewolfd/Work/corpora/supply-2026-09-02/receipts/congress-disbursements-2008-20261106/raw-review/house-native-front-census-v4/sources/house-2016-07-01-pdf-full/source-census.json",
+      "sha256": "sha256:9432a62cf05cac930feff994e576c2ca7482c138242665343612e6bc90e39056"
+    },
+    "report_period_end": "2016-09-30",
+    "report_period_start": "2016-07-01",
+    "sha256": "sha256:f4eb5fc16f3bdbda04a324faddedaf24e6a5af3b78964cd10bf867fc67585e49"
+  },
+  {
+    "bytes": 257050,
+    "copy_verification": "All copied native words, coordinates and page rectangles exactly equal the selected original pages.",
+    "file": "house-2018-10-01-variants.pdf",
+    "original": {
+      "bytes": 8698142,
+      "path": "/Users/mikewolfd/Work/corpora/spicyregs/raw/objects/sha256/63/633422e84c33187f3ea51ed808217c368d4b5702e869856f56e27303e65478fa",
+      "sha256": "sha256:633422e84c33187f3ea51ed808217c368d4b5702e869856f56e27303e65478fa"
+    },
+    "original_pages": [
+      6
+    ],
+    "raw_source_census": {
+      "bytes": 393464,
+      "path": "/Users/mikewolfd/Work/corpora/supply-2026-09-02/receipts/congress-disbursements-2008-20261106/raw-review/house-native-front-census-v4/sources/house-2018-10-01-pdf-full/source-census.json",
+      "sha256": "sha256:82047e9477e9edcc4affe62f19bc59bdcd08dbb86bbb9a678e263cf2699ecb6d"
+    },
+    "report_period_end": "2018-12-31",
+    "report_period_start": "2018-10-01",
+    "sha256": "sha256:26e4010b6ab180e38d4129168bcc29e58255aec41dc87eb59b66295a291f9f02"
+  },
+  {
+    "bytes": 84152,
+    "copy_verification": "All copied native words, coordinates and page rectangles exactly equal the selected original pages.",
+    "file": "house-2020-01-01-variants.pdf",
+    "original": {
+      "bytes": 11498487,
+      "path": "/Users/mikewolfd/Work/corpora/spicyregs/raw/objects/sha256/19/1918a10fc1809ed061563a5f8fed73340421c1b0f785f98252883844c621644c",
+      "sha256": "sha256:1918a10fc1809ed061563a5f8fed73340421c1b0f785f98252883844c621644c"
+    },
+    "original_pages": [
+      6,
+      7
+    ],
+    "raw_source_census": {
+      "bytes": 388881,
+      "path": "/Users/mikewolfd/Work/corpora/supply-2026-09-02/receipts/congress-disbursements-2008-20261106/raw-review/house-native-front-census-v4/sources/house-2020-01-01-pdf-full/source-census.json",
+      "sha256": "sha256:1aaf16ed237b8c1e206f560dda51bd700700268818d3a9f0721583507b96753d"
+    },
+    "report_period_end": "2020-03-31",
+    "report_period_start": "2020-01-01",
+    "sha256": "sha256:4f2bb36519defdbddb912e12c7c2bd41707351463ba5eeac916230484494f1c8"
+  },
+  {
+    "bytes": 234811,
+    "copy_verification": "All copied native words, coordinates and page rectangles exactly equal the selected original pages.",
+    "file": "house-2020-04-01-variants.pdf",
+    "original": {
+      "bytes": 8108270,
+      "path": "/Users/mikewolfd/Work/corpora/spicyregs/raw/objects/sha256/84/847fe7b2e4294fc7b6a16e358c33de8bb8b91e64f8746bfaf8c5f5c4eca77fb4",
+      "sha256": "sha256:847fe7b2e4294fc7b6a16e358c33de8bb8b91e64f8746bfaf8c5f5c4eca77fb4"
+    },
+    "original_pages": [
+      6,
+      7,
+      8
+    ],
+    "raw_source_census": {
+      "bytes": 388139,
+      "path": "/Users/mikewolfd/Work/corpora/supply-2026-09-02/receipts/congress-disbursements-2008-20261106/raw-review/house-native-front-census-v4/sources/house-2020-04-01-pdf-full/source-census.json",
+      "sha256": "sha256:b4869978ceec103c3e1bf5d13635b90aa604b04ee8c54cf086e834f5e4c57e5e"
+    },
+    "report_period_end": "2020-06-30",
+    "report_period_start": "2020-04-01",
+    "sha256": "sha256:1c9a9b517fed2d37c34443f9bec6b503bbbc1c09b27d6520a47499e03acb6154"
+  },
+  {
+    "bytes": 85877,
+    "copy_verification": "All copied native words, coordinates and page rectangles exactly equal the selected original pages.",
+    "file": "house-2020-10-01-variants.pdf",
+    "original": {
+      "bytes": 8081860,
+      "path": "/Users/mikewolfd/Work/corpora/spicyregs/raw/objects/sha256/c0/c01b8da94a67fdc96bda284c7a2eb8e760aed48c789cbb76e7caa78e08f6c38b",
+      "sha256": "sha256:c01b8da94a67fdc96bda284c7a2eb8e760aed48c789cbb76e7caa78e08f6c38b"
+    },
+    "original_pages": [
+      6,
+      7
+    ],
+    "raw_source_census": {
+      "bytes": 457911,
+      "path": "/Users/mikewolfd/Work/corpora/supply-2026-09-02/receipts/congress-disbursements-2008-20261106/raw-review/house-native-front-census-v4/sources/house-2020-10-01-pdf-full/source-census.json",
+      "sha256": "sha256:2b1b7ada78b5acbc6d807ad08181a836f3d422e403c003ca313ced8d315dbfb1"
+    },
+    "report_period_end": "2020-12-31",
+    "report_period_start": "2020-10-01",
+    "sha256": "sha256:ca7da3dd6e3ec3dfdd82777af799b99896eaaf8a8a00f8b633ddccd986d1bd96"
+  },
+  {
+    "bytes": 225722,
+    "copy_verification": "All copied native words, coordinates and page rectangles exactly equal the selected original pages.",
+    "file": "house-2021-07-01-variants.pdf",
+    "original": {
+      "bytes": 9591145,
+      "path": "/Users/mikewolfd/Work/corpora/spicyregs/raw/objects/sha256/9f/9fe826017811243dfd560a696d9b538b802a0e81bbce68af22bde4fc9a758a08",
+      "sha256": "sha256:9fe826017811243dfd560a696d9b538b802a0e81bbce68af22bde4fc9a758a08"
+    },
+    "original_pages": [
+      6
+    ],
+    "raw_source_census": {
+      "bytes": 415462,
+      "path": "/Users/mikewolfd/Work/corpora/supply-2026-09-02/receipts/congress-disbursements-2008-20261106/raw-review/house-native-front-census-v4/sources/house-2021-07-01-pdf-full/source-census.json",
+      "sha256": "sha256:c01567f9c2fc7dd9bbf57789c6cc6466888391034a4a8543767c2bb27d7fd530"
+    },
+    "report_period_end": "2021-09-30",
+    "report_period_start": "2021-07-01",
+    "sha256": "sha256:31f8b1d2bc7e4d81a5344e2027daf1c3057d7a8e39b5459ae30e6ae001a2d7ac"
+  },
+  {
+    "bytes": 298060,
+    "copy_verification": "All copied native words, coordinates and page rectangles exactly equal the selected original pages.",
+    "file": "house-2022-04-01-variants.pdf",
+    "original": {
+      "bytes": 10198326,
+      "path": "/Users/mikewolfd/Work/corpora/spicyregs/raw/objects/sha256/5d/5db949010e1840fa6d380e7f6b0feb7946eb80b861f4fd225bd040a26ba0b491",
+      "sha256": "sha256:5db949010e1840fa6d380e7f6b0feb7946eb80b861f4fd225bd040a26ba0b491"
+    },
+    "original_pages": [
+      6
+    ],
+    "raw_source_census": {
+      "bytes": 447607,
+      "path": "/Users/mikewolfd/Work/corpora/supply-2026-09-02/receipts/congress-disbursements-2008-20261106/raw-review/house-native-front-census-v4/sources/house-2022-04-01-pdf-full/source-census.json",
+      "sha256": "sha256:8ee0a867d31b5508654aad1e24770c7cd4d30479354c7669f221d0820370ed4a"
+    },
+    "report_period_end": "2022-06-30",
+    "report_period_start": "2022-04-01",
+    "sha256": "sha256:1fee05dee6656ea3e672ec3398df777c463c2d7b9a8b22d7e3e9ea324b7a84d0"
+  },
+  {
+    "bytes": 222691,
+    "copy_verification": "All copied native words, coordinates and page rectangles exactly equal the selected original pages.",
+    "file": "house-2025-10-01-variants.pdf",
+    "original": {
+      "bytes": 9303635,
+      "path": "/Users/mikewolfd/Work/corpora/spicyregs/raw/objects/sha256/3c/3ca11153fc8431ed31ea8414a2448fb6349e9fdd6857befd5afce017941875af",
+      "sha256": "sha256:3ca11153fc8431ed31ea8414a2448fb6349e9fdd6857befd5afce017941875af"
+    },
+    "original_pages": [
+      6
+    ],
+    "raw_source_census": {
+      "bytes": 505388,
+      "path": "/Users/mikewolfd/Work/corpora/supply-2026-09-02/receipts/congress-disbursements-2008-20261106/raw-review/house-native-front-census-v4/sources/house-2025-10-01-pdf-full/source-census.json",
+      "sha256": "sha256:2e90984d6e02c5fb1ffb2ce9244607a2ff5e152fe9407f6010bea786f200bf37"
+    },
+    "report_period_end": "2025-12-31",
+    "report_period_start": "2025-10-01",
+    "sha256": "sha256:676f8ed2f183fe00e2ede3a9683052a27baa9a5f20da1624ea9bd59a933ad625"
+  }
+]

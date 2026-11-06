@@ -1,0 +1,116 @@
+[
+  {
+    "id": "senate-2017-apr-reviewed-summary-fonts",
+    "source_sha256": "sha256:a297cbc3121ea980bfb448d607649b5d74ea3c0eb26a2c48ea57ecbf1afc51ee",
+    "source_byte_size": 13242422,
+    "source_pages": [
+      11,
+      12,
+      13,
+      14,
+      15,
+      16
+    ],
+    "fonts": [
+      {
+        "font": "TimesNewRoman,Bold",
+        "font_bytes": {
+          "path": "/Users/mikewolfd/Work/corpora/supply-2026-09-02/receipts/congress-disbursements-2008-20261106/raw-review/senate-2017-summary-font-source/font-xref9357.cff",
+          "sha256": "sha256:cfb4bd3c1143fc1a99448cd8b432152d16c7bd0d7bf1af577acf29aff997ab7b",
+          "bytes": 48945
+        },
+        "encoding_object_text_sha256": "sha256:faeaa5c6091090fc621924c0d121c860c1c1f6bf11766f7d40cab860bdee7ef8",
+        "mapping": {
+          "!": "F",
+          "\"": "O",
+          "#": "Y",
+          "$": "R",
+          "%": "A",
+          "&": "M",
+          "'": "U",
+          "(": "E",
+          ")": "S",
+          "*": "J",
+          ",": "G",
+          ".": "D",
+          "0": "P",
+          "2": "B",
+          "4": "I",
+          "6": "C",
+          "8": "N",
+          "9": ")",
+          ":": "T",
+          ";": "$",
+          "<": "("
+        }
+      },
+      {
+        "font": "Arial,Bold",
+        "font_bytes": {
+          "path": "/Users/mikewolfd/Work/corpora/supply-2026-09-02/receipts/congress-disbursements-2008-20261106/raw-review/senate-2017-summary-font-source/font-xref9359.cff",
+          "sha256": "sha256:d65278c6f4e84a5f1303300cdacaed65ee36934dd838355fe09ae14ca5da5166",
+          "bytes": 29049
+        },
+        "encoding_object_text_sha256": "sha256:b59b18d5ee27b3ad474e0bb020e83473553b4f3b05d65fd63bf4fd73e21acf20",
+        "mapping": {
+          "!": "T",
+          "\"": "b",
+          "#": "I",
+          "$": "m",
+          "%": "O",
+          "&": "t",
+          "'": "R",
+          "(": "p",
+          ")": "e",
+          "*": "P",
+          "+": "B",
+          ",": "A",
+          "-": "X",
+          ".": "5",
+          "/": "l",
+          "0": "i",
+          "1": "H",
+          "2": "W",
+          "3": "/",
+          "4": "7",
+          "5": "1",
+          "6": "2",
+          "7": ",",
+          "8": "C",
+          "9": "D",
+          ":": "G",
+          ";": "V",
+          "<": "F",
+          "=": "M",
+          ">": "U",
+          "?": "S",
+          "@": ".",
+          "A": "E",
+          "B": "Q",
+          "C": "K",
+          "D": "Y",
+          "E": "J",
+          "F": "8",
+          "G": "4",
+          "H": "6",
+          "I": "9",
+          "J": "-",
+          "K": "L",
+          "L": "0",
+          "M": "3",
+          "N": "N",
+          "O": "r"
+        }
+      }
+    ],
+    "source_evidence": {
+      "path": "/Users/mikewolfd/Work/corpora/supply-2026-09-02/receipts/congress-disbursements-2008-20261106/raw-review/senate-2017-summary-font-source/source-font-map-v1.json",
+      "sha256": "sha256:a75b5b6d41d7945f73fbb587d51cb70ef268fdf28d5fe96adf4dc2f7bc24f268"
+    },
+    "reason": "Original rendered glyphs independently identify custom embedded font codes; exact font and encoding identities limit the mapping. Raw native words remain unchanged.",
+    "independent_review": {
+      "path": "/Users/mikewolfd/Work/corpora/supply-2026-09-02/receipts/congress-disbursements-2008-20261106/date-review/senate-2017-font-map-second-review/review.json",
+      "sha256": "sha256:8c86ed2e60751d7e4775eda6a16005e39669b6d7e3061459caa03ff48e4997d4"
+    }
+  }
+]

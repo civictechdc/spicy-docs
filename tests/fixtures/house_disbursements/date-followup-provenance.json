@@ -1,0 +1,99 @@
+{
+  "excerpts": [
+    {
+      "file": "house-2012-10-01-date-followups.pdf",
+      "sha256": "sha256:0eb51d5548b992624c6a73be7b40d6ad3ed2f460cc9d14e8576e4d957d330f1c",
+      "bytes": 77644,
+      "original_sha256": "sha256:2925957f8de2c9f7c76b8b738c14b3f3b1e3028f7124f383648647d8242bfb1f",
+      "original_bytes": 7650035,
+      "source_url": "https://www.house.gov/sites/default/files/uploads/documents/2012q4_singlevolume.pdf",
+      "original_pages": [
+        550,
+        551,
+        552,
+        553,
+        554,
+        555,
+        556,
+        557
+      ],
+      "report_period_start": "2012-10-01",
+      "report_period_end": "2012-12-31"
+    },
+    {
+      "file": "house-2012-07-01-date-followups.pdf",
+      "sha256": "sha256:da3b1b6dca2219f3d2e7a73eb80dea3064e73b42a8774549eb29ad3e35bda306",
+      "bytes": 72035,
+      "original_sha256": "sha256:64d9a483b4be22d7af0cacbae0cd6b1f2ac6712ff7ff1dbf606398e8628d0ab7",
+      "original_bytes": 7847423,
+      "source_url": "https://www.house.gov/sites/default/files/uploads/documents/2012q3_singlevolume.pdf",
+      "original_pages": [
+        88,
+        89,
+        90,
+        91,
+        92,
+        93,
+        94
+      ],
+      "report_period_start": "2012-07-01",
+      "report_period_end": "2012-09-30"
+    },
+    {
+      "file": "house-2014-01-01-date-followups.pdf",
+      "sha256": "sha256:d80e6a9aeffd811ef7c16c886cc9cec694512dc26b6445191ddb24c280b9ce27",
+      "bytes": 83279,
+      "original_sha256": "sha256:8d4ff74c463fbe6abfe41f4ac1aabdac7c5d76b6d470b924bd3db1b210953f1a",
+      "original_bytes": 8256046,
+      "source_url": "https://www.house.gov/sites/default/files/uploads/documents/2014q1_singlevolume.pdf",
+      "original_pages": [
+        952,
+        953,
+        954,
+        955,
+        956,
+        957,
+        958,
+        959,
+        2696,
+        2697
+      ],
+      "report_period_start": "2014-01-01",
+      "report_period_end": "2014-03-31"
+    },
+    {
+      "file": "house-2014-07-01-date-followups.pdf",
+      "sha256": "sha256:a9e19eac25b8112dc9e68b2dba23e7064074e713b637f7c173a120a45663bb86",
+      "bytes": 79170,
+      "original_sha256": "sha256:3aa57abca702f2907752d99a142fc40f1db581bbd1541e24d4d5c44c0b12d818",
+      "original_bytes": 7675638,
+      "source_url": "https://www.house.gov/sites/default/files/uploads/documents/2014q3_singlevolume.pdf",
+      "original_pages": [
+        1462,
+        1463,
+        1464,
+        1465,
+        1466,
+        1467,
+        1468,
+        1469
+      ],
+      "report_period_start": "2014-07-01",
+      "report_period_end": "2014-09-30"
+    }
+  ],
+  "controls": [],
+  "reviews": [
+    {
+      "path": "/Users/mikewolfd/Work/corpora/supply-2026-09-02/receipts/congress-disbursements-2008-20261106/date-review/franklin-followup-second-review/verdict.json",
+      "sha256": "sha256:2c22d91972b5a3c4aa2b56c9cb037b3d15212e58bed93986278875c763019266",
+      "bytes": 38462
+    },
+    {
+      "path": "/Users/mikewolfd/Work/corpora/supply-2026-09-02/receipts/congress-disbursements-2008-20261106/date-review/four-house-counterparts-second-review/verdict.json",
+      "sha256": "sha256:0075ad381f748beae905f5d51d03195bc1528df5df438ee2244a77da01afbd3c",
+      "bytes": 244476
+    }
+  ],
+  "scope": "Only five approved source records/seven normalized date cells change. Raw cells, signed money, context, source words and separate occurrences remain identical."
+}

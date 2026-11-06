@@ -1,0 +1,330 @@
+{
+  "schema": "manual-senate-nonnative-ledger-expectations/2",
+  "source_capture": {
+    "id": "senate-2023-04-01-pdf-full",
+    "page": 352,
+    "source_sha256": "sha256:7dcde3fb4a0367f731a2c5c0f8abbf1da6df8c836a69e26950d3f0477b9eea9a",
+    "original_path": "/Users/mikewolfd/Work/corpora/spicyregs/raw/objects/sha256/7d/7dcde3fb4a0367f731a2c5c0f8abbf1da6df8c836a69e26950d3f0477b9eea9a",
+    "image": {
+      "path": "/Users/mikewolfd/Work/corpora/supply-2026-09-02/receipts/congress-disbursements-2008-20261106/date-review/senate-corpus-review/senate-2023-04-01-pdf-full-page352.png",
+      "sha256": "sha256:3732131288d8d12c6e515c39fefd16afd0b2b684d67daef56c5d5eed8a1eee83",
+      "bytes": 190567
+    },
+    "raw_native_page": {
+      "path": "/Users/mikewolfd/Work/corpora/supply-2026-09-02/receipts/congress-disbursements-2008-20261106/date-review/senate-corpus-review/senate-2023-04-01-pdf-full-page352.txt",
+      "sha256": "sha256:c2b3832c37eb86339e97c131f2dcaded357ef8d9a97e5f0bfcf58f7b67a12280",
+      "bytes": 6
+    },
+    "actual_page": {
+      "path": "/Users/mikewolfd/Work/corpora/supply-2026-09-02/receipts/congress-disbursements-2008-20261106/date-review/senate-corpus-review/senate-2023-04-01-pdf-full-page352.actual.json",
+      "sha256": "sha256:393d555c6faa19ae4bed56070dc2b38d25f96617d84be64bc61ca47a56853f37",
+      "bytes": 1278
+    },
+    "output": {
+      "path": "/Users/mikewolfd/Work/corpora/supply-2026-09-02/receipts/congress-disbursements-2008-20261106/senate-pages-v1/senate-2023-04-01-pdf-full.pages.jsonl.gz",
+      "sha256": "sha256:0de505ce9ff73d5d3df8ff814c308293fca8a27b09348d78508e0c132a43dd09",
+      "bytes": 59859462
+    },
+    "render_command": [
+      "pdftoppm",
+      "-f",
+      "352",
+      "-l",
+      "352",
+      "-singlefile",
+      "-scale-to",
+      "1600",
+      "-png",
+      "/Users/mikewolfd/Work/corpora/spicyregs/raw/objects/sha256/7d/7dcde3fb4a0367f731a2c5c0f8abbf1da6df8c836a69e26950d3f0477b9eea9a",
+      "/Users/mikewolfd/Work/corpora/supply-2026-09-02/receipts/congress-disbursements-2008-20261106/date-review/senate-corpus-review/senate-2023-04-01-pdf-full-page352"
+    ]
+  },
+  "high_resolution_image": {
+    "path": "/Users/mikewolfd/Work/corpora/supply-2026-09-02/receipts/congress-disbursements-2008-20261106/date-review/senate-corpus-review/senate-2023-04-01-pdf-full-page352-3200.png",
+    "sha256": "sha256:3f77121b6e33a8cd44a975d8861674757818e0069549cadf58240166a87d08fb",
+    "bytes": 416261
+  },
+  "manual_context": {
+    "office": "SERGEANT AT ARMS AND DOORKEEPER OF THE SENATE",
+    "funding_year_start": "2020",
+    "funding_year_end": "2024",
+    "appropriation_title": "SERGEANT AT ARMS AND DOORKEEPER"
+  },
+  "transaction_records": [
+    {
+      "document": "VSAA22302997",
+      "date_posted_literal": "05/24/2023",
+      "payee": "PERSPECTA ENTERPRISE SOLUTIONS LLC",
+      "service_start_literal": "10/05/2022",
+      "service_end_literal": "10/05/2022",
+      "description": "APPLICATION SOFTWARE MAINT",
+      "amount": "1945.13",
+      "printed_ordinal": 1
+    },
+    {
+      "document": "VSAA22303012",
+      "date_posted_literal": "04/20/2023",
+      "payee": "VERTIV CORPORATION",
+      "service_start_literal": "02/02/2023",
+      "service_end_literal": "02/01/2024",
+      "description": "VOICE, DATA COMM EQP MAINT",
+      "amount": "9323.00",
+      "printed_ordinal": 2
+    },
+    {
+      "document": "VSAA22303058",
+      "date_posted_literal": "04/12/2023",
+      "payee": "K2 AUDIO LLC",
+      "service_start_literal": "03/20/2023",
+      "service_end_literal": "03/20/2023",
+      "description": "VOICE, DATA COMM EQP MAINT",
+      "amount": "8670.00",
+      "printed_ordinal": 3
+    },
+    {
+      "document": "VSAA22304173",
+      "date_posted_literal": "04/10/2023",
+      "payee": "HEWLETT PACKARD ENTERPRISE COMPANY",
+      "service_start_literal": "02/21/2023",
+      "service_end_literal": "03/20/2023",
+      "description": "VOICE, DATA COMM EQP MAINT",
+      "amount": "977.68",
+      "printed_ordinal": 4
+    },
+    {
+      "document": "VSAA22304278",
+      "date_posted_literal": "04/06/2023",
+      "payee": "PERSPECTA ENTERPRISE SOLUTIONS LLC",
+      "service_start_literal": "03/03/2023",
+      "service_end_literal": "03/03/2023",
+      "description": "APPLICATION SOFTWARE MAINT",
+      "amount": "1945.13",
+      "printed_ordinal": 5
+    },
+    {
+      "document": "VSAA22304289",
+      "date_posted_literal": "04/04/2023",
+      "payee": "PERSPECTA ENTERPRISE SOLUTIONS LLC",
+      "service_start_literal": "03/03/2023",
+      "service_end_literal": "03/03/2023",
+      "description": "APPLICATION SOFTWARE MAINT",
+      "amount": "8099.05",
+      "printed_ordinal": 6
+    },
+    {
+      "document": "VSAA22304332",
+      "date_posted_literal": "05/04/2023",
+      "payee": "MOTOROLA SOLUTIONS INC",
+      "service_start_literal": "02/01/2023",
+      "service_end_literal": "02/28/2023",
+      "description": "VOICE, DATA COMM EQP MAINT",
+      "amount": "2477.44",
+      "printed_ordinal": 7
+    },
+    {
+      "document": "VSAA22304333",
+      "date_posted_literal": "05/04/2023",
+      "payee": "MOTOROLA SOLUTIONS INC",
+      "service_start_literal": "02/23/2023",
+      "service_end_literal": "03/22/2023",
+      "description": "VOICE, DATA COMM EQP MAINT",
+      "amount": "7998.32",
+      "printed_ordinal": 8
+    },
+    {
+      "document": "VSAA22304609",
+      "date_posted_literal": "04/20/2023",
+      "payee": "PERSPECTA ENTERPRISE SOLUTIONS LLC",
+      "service_start_literal": "03/03/2023",
+      "service_end_literal": "04/01/2023",
+      "description": "APPLICATION SOFTWARE MAINT",
+      "amount": "353.66",
+      "printed_ordinal": 9
+    },
+    {
+      "document": "VSAA22304624",
+      "date_posted_literal": "05/04/2023",
+      "payee": "MOTOROLA SOLUTIONS INC",
+      "service_start_literal": "03/01/2023",
+      "service_end_literal": "03/31/2023",
+      "description": "VOICE, DATA COMM EQP MAINT",
+      "amount": "2477.44",
+      "printed_ordinal": 10
+    },
+    {
+      "document": "VSAA22304703",
+      "date_posted_literal": "04/20/2023",
+      "payee": "HEWLETT PACKARD ENTERPRISE COMPANY",
+      "service_start_literal": "02/21/2023",
+      "service_end_literal": "03/202023",
+      "description": "VOICE, DATA COMM EQP MAINT",
+      "amount": "2448.64",
+      "printed_ordinal": 11
+    },
+    {
+      "document": "VSAA22304942",
+      "date_posted_literal": "05/02/2023",
+      "payee": "HEWLETT PACKARD ENTERPRISE COMPANY",
+      "service_start_literal": "03/21/2023",
+      "service_end_literal": "04/20/2023",
+      "description": "VOICE, DATA COMM EQP MAINT",
+      "amount": "977.68",
+      "printed_ordinal": 12
+    },
+    {
+      "document": "VSAA22305000",
+      "date_posted_literal": "05/04/2023",
+      "payee": "MOTOROLA SOLUTIONS INC",
+      "service_start_literal": "03/23/2023",
+      "service_end_literal": "04/22/2023",
+      "description": "VOICE, DATA COMM EQP MAINT",
+      "amount": "7998.32",
+      "printed_ordinal": 13
+    },
+    {
+      "document": "VSAA22305183",
+      "date_posted_literal": "05/30/2023",
+      "payee": "MOTOROLA SOLUTIONS INC",
+      "service_start_literal": "04/01/2023",
+      "service_end_literal": "04/30/2023",
+      "description": "VOICE, DATA COMM EQP MAINT",
+      "amount": "2477.44",
+      "printed_ordinal": 14
+    },
+    {
+      "document": "VSAA22305354",
+      "date_posted_literal": "05/22/2023",
+      "payee": "PERSPECTA ENTERPRISE SOLUTIONS LLC",
+      "service_start_literal": "03/03/2023",
+      "service_end_literal": "03/03/2023",
+      "description": "APPLICATION SOFTWARE MAINT",
+      "amount": "1237.81",
+      "printed_ordinal": 15
+    },
+    {
+      "document": "VSAA22305540",
+      "date_posted_literal": "05/25/2023",
+      "payee": "HEWLETT PACKARD ENTERPRISE COMPANY",
+      "service_start_literal": "03/21/2023",
+      "service_end_literal": "04/20/2023",
+      "description": "VOICE, DATA COMM EQP MAINT",
+      "amount": "2448.64",
+      "printed_ordinal": 16
+    }
+  ],
+  "amount_count": 16,
+  "amount_sum": "61855.38",
+  "independent_amount_and_context_review": {
+    "path": "/Users/mikewolfd/Work/corpora/supply-2026-09-02/receipts/congress-disbursements-2008-20261106/raw-review/senate-2023-image-only-boundary-second-review.json",
+    "sha256": "sha256:c5966b4e5fb68c2212b95df7ab7ad6a61948eb2cf1c0b9161db487e00f128780",
+    "bytes": 4587
+  },
+  "fixture_erratum": {
+    "affected_context_pages": [
+      353,
+      354,
+      355
+    ],
+    "previous_raw_text_inference": "2019-2023 carried from page347",
+    "disposition": "withdraw_this_inference",
+    "reason": "The intervening page352 starts a different2020-2024 account. Native text contains only its printed page label and cannot support carrying the prior account. Native-only output should retain unknown context until an independently qualified reading supplies page352."
+  },
+  "neighboring_blank_control": {
+    "capture": {
+      "id": "senate-2023-04-01-pdf-full",
+      "page": 841,
+      "source_sha256": "sha256:7dcde3fb4a0367f731a2c5c0f8abbf1da6df8c836a69e26950d3f0477b9eea9a",
+      "original_path": "/Users/mikewolfd/Work/corpora/spicyregs/raw/objects/sha256/7d/7dcde3fb4a0367f731a2c5c0f8abbf1da6df8c836a69e26950d3f0477b9eea9a",
+      "image": {
+        "path": "/Users/mikewolfd/Work/corpora/supply-2026-09-02/receipts/congress-disbursements-2008-20261106/date-review/senate-corpus-review/senate-2023-04-01-pdf-full-page841.png",
+        "sha256": "sha256:22a97fabc7d046febd62638a42c2b0a9405fd7208b8003eecf9c66ab0369925e",
+        "bytes": 9525
+      },
+      "raw_native_page": {
+        "path": "/Users/mikewolfd/Work/corpora/supply-2026-09-02/receipts/congress-disbursements-2008-20261106/date-review/senate-corpus-review/senate-2023-04-01-pdf-full-page841.txt",
+        "sha256": "sha256:f76771394beb594b116b1361a81072f472d35835d4ef500dcfa6f374b124d858",
+        "bytes": 6
+      },
+      "actual_page": {
+        "path": "/Users/mikewolfd/Work/corpora/supply-2026-09-02/receipts/congress-disbursements-2008-20261106/date-review/senate-corpus-review/senate-2023-04-01-pdf-full-page841.actual.json",
+        "sha256": "sha256:beccba780a379592a9b68e25c99c11911d8d4328f2e1958c036996cad7f5c8a4",
+        "bytes": 1278
+      },
+      "output": {
+        "path": "/Users/mikewolfd/Work/corpora/supply-2026-09-02/receipts/congress-disbursements-2008-20261106/senate-pages-v1/senate-2023-04-01-pdf-full.pages.jsonl.gz",
+        "sha256": "sha256:0de505ce9ff73d5d3df8ff814c308293fca8a27b09348d78508e0c132a43dd09",
+        "bytes": 59859462
+      },
+      "render_command": [
+        "pdftoppm",
+        "-f",
+        "841",
+        "-l",
+        "841",
+        "-singlefile",
+        "-scale-to",
+        "1600",
+        "-png",
+        "/Users/mikewolfd/Work/corpora/spicyregs/raw/objects/sha256/7d/7dcde3fb4a0367f731a2c5c0f8abbf1da6df8c836a69e26950d3f0477b9eea9a",
+        "/Users/mikewolfd/Work/corpora/supply-2026-09-02/receipts/congress-disbursements-2008-20261106/date-review/senate-corpus-review/senate-2023-04-01-pdf-full-page841"
+      ]
+    },
+    "visual_result": "Physical page841 is blank except the B-825 page label and a tiny printing mark. It contains no visible financial rows."
+  },
+  "scope": "All 16 lower-ledger rows remain manually transcribed from the retained original image and independently second-reviewed, with this explicit one-cell source-literal erratum. All native-output and typed-output qualifications still exclude these image-only rows. No OCR or normalization output is qualified by this fixture.",
+  "prior_fixture": {
+    "path": "/Users/mikewolfd/Work/corpora/supply-2026-09-02/receipts/congress-disbursements-2008-20261106/date-review/senate-corpus-review/senate-page352-manual-source-expectations.json",
+    "sha256": "sha256:33a507345026cc2ef2e1ac5bdb583b2e3b8d3df2d3690caebf54f9ff92968135",
+    "bytes": 11563
+  },
+  "literal_erratum": {
+    "source_review": {
+      "path": "/Users/mikewolfd/Work/corpora/supply-2026-09-02/receipts/congress-disbursements-2008-20261106/raw-review/senate-page352-missing-slash-oracle-erratum.json",
+      "sha256": "sha256:8553275428aa2d9753d09911267205877a5c92447debb2a24cb354683683231c",
+      "bytes": 3063
+    },
+    "affected_ordinal": 11,
+    "document": "VSAA22304703",
+    "field": "service_end_literal",
+    "old": "03/20/2023",
+    "correct": "03/202023",
+    "viewed_original_image": {
+      "path": "/Users/mikewolfd/Work/corpora/supply-2026-09-02/receipts/congress-disbursements-2008-20261106/date-review/senate-corpus-review/senate-2023-04-01-pdf-full-page352-3200.png",
+      "sha256": "sha256:3f77121b6e33a8cd44a975d8861674757818e0069549cadf58240166a87d08fb",
+      "bytes": 416261
+    },
+    "viewed_original_crop": {
+      "path": "/Users/mikewolfd/Work/corpora/supply-2026-09-02/receipts/congress-disbursements-2008-20261106/raw-review/senate-page352-row11-original-crop.png",
+      "sha256": "sha256:d7d1cbbc79cc2f1f755f927f8728313aabe99976592e238edcccf6584e4f08ac",
+      "bytes": 73220,
+      "original_image_size": [
+        3200,
+        2061
+      ],
+      "original_pixel_rectangle": [
+        275,
+        1609,
+        1719,
+        1649
+      ],
+      "display_scale": 2,
+      "resampling": "Pillow default BICUBIC; no generated or recognized text"
+    },
+    "reason": "The original pixels visibly contain a slash only after 03; my prior fixture silently inserted a second slash. One literal changes; all other raw fields, amounts and contexts remain byte-for-byte values."
+  },
+  "separate_supported_normalization": {
+    "printed_ordinal": 11,
+    "document": "VSAA22304703",
+    "field": "service_end_date",
+    "raw": "03/202023",
+    "normalized": "2023-03-20",
+    "reason": "The source digits form 03 20 2023. Independently viewed HP row4 explicitly prints the same February21–March20 interval, and row16 has the same2448.64 amount for the following March21–April20 interval. This is separator restoration, not a common invoice assertion.",
+    "raw_literal_must_remain": "03/202023",
+    "scope": "Only this exact source/page/ordinal; no output application reviewed here."
+  },
+  "independent_transaction_fields_review": {
+    "path": "/Users/mikewolfd/Work/corpora/supply-2026-09-02/receipts/congress-disbursements-2008-20261106/raw-review/senate-page352-full-fields-second-review-v2.json",
+    "sha256": "sha256:8b1be27b22f40880da4f8523fcd7faf542d22f09aaa266445d9c41479046dd86",
+    "bytes": 9974
+  }
+}

@@ -11,6 +11,17 @@ from tools.analysis.measure_document_capture_provenance import ROOT, git, invent
 SIDECAR = ROOT / "docs/research/document-capture-provenance-2026-09-20.json"
 
 
+def current_fields(family, historical):
+    """Keep the historical receipt fixed while requiring restored source geometry."""
+    expected = copy.deepcopy(historical)
+    if family == "senate-expenditures-pdf":
+        # The current page17 fixture uses original PDF cell geometry. The old
+        # commit's missing cell boxes remain documented in the historical receipt.
+        for field in ("6.pageBox", "10.cellPageBox"):
+            expected[field]["present"] = expected[field]["total"]
+    return expected
+
+
 def test_measurement_replays_the_pinned_commits():
     """The measurement replays its pinned commits with zero requests and seven captures, and retained bytes digest to
     the recorded after state.
@@ -49,11 +60,12 @@ def test_field_measurement_detects_removed_source_records(family):
         r["observation"]["url"]: r["observation"]
         for r in json.loads((ROOT / receipt["observationInput"]["path"]).read_bytes())
     }
-    assert inventory(capture, observations) == row["after"]["fields"]
+    expected = current_fields(family, row["after"]["fields"])
+    assert inventory(capture, observations) == expected
     broken = copy.deepcopy(capture)
     broken["profile"]["ext"].pop("sourceRecords")
     measured = inventory(broken, observations)
-    assert measured != row["after"]["fields"]
+    assert measured != expected
     assert measured["4.acquisitionRecord"] == {"present": 0, "total": 1}
 
 
@@ -69,7 +81,7 @@ def test_measurement_detects_missing_geometry_and_restored_zip_url():
     next(n for n in capture["nodes"] if n["kind"] == "page")["source"].pop("box")
     assert (
         inventory(capture, observations)["6.pageBox"]["present"]
-        == senate["after"]["fields"]["6.pageBox"]["present"] - 1
+        == current_fields("senate-expenditures-pdf", senate["after"]["fields"])["6.pageBox"]["present"] - 1
     )
     law = next(r for r in receipt["families"] if r["family"] == "uslm-law")
     capture = json.loads((ROOT / law["path"]).read_bytes())

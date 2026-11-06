@@ -1,0 +1,707 @@
+{
+  "text": "LEADERSHIP LUMP SUM PERSONNEL PERSONNEL COMPENSATION 3,081,437.02 880,195.02 LEADERSHIP LUMP SUM PERSONNEL TOTALS: 3,081,437.02 880,195.02",
+  "configuration": {
+    "backend": "docling",
+    "version": "2.131.0",
+    "versions": {
+      "docling": "2.131.0",
+      "docling-core": "2.99.0",
+      "docling-ibm-models": "4.0.3",
+      "docling-parse": "7.22.1",
+      "marko": "2.2.4",
+      "beautifulsoup4": "4.14.3",
+      "rapidocr": "3.9.2",
+      "ocrmac": "1.0.1",
+      "mlx-vlm": "0.7.0",
+      "mlx": "0.32.2",
+      "mlx-metal": "0.32.2",
+      "transformers": "5.17.0",
+      "torch": "2.14.0",
+      "tokenizers": "0.23.2",
+      "huggingface-hub": "1.31.0",
+      "safetensors": "0.8.0",
+      "numpy": "2.5.3"
+    },
+    "platform": "macOS-26.6-arm64-arm-64bit",
+    "python": "3.12.13",
+    "engine_injected": false,
+    "converter_identity": null,
+    "model_identity": {
+      "repo_id": "mlx-community/GLM-OCR-bf16",
+      "revision": "24f15402e83baa0a80eeeaecf5480e172abc6f2e",
+      "snapshot": "/Users/mikewolfd/.cache/huggingface/hub/models--mlx-community--GLM-OCR-bf16/snapshots/24f15402e83baa0a80eeeaecf5480e172abc6f2e",
+      "artifacts_path": "/Users/mikewolfd/Work/corpora/supply-2026-09-02/receipts/congress-disbursements-2008-20261106/historical-expansion/ocr-model-assets",
+      "prepared_path": "/Users/mikewolfd/Work/corpora/supply-2026-09-02/receipts/congress-disbursements-2008-20261106/historical-expansion/ocr-model-assets/mlx-community--GLM-OCR-bf16",
+      "processor_compatibility": null,
+      "files_sha256": {
+        "model.safetensors": "3e93839427cf081600cd96651ba4d9edf6d6120f042555eb9fcfa36153905f74",
+        "tokenizer_config.json": "7a76fcb27abbc2cb0249d81884fef972b2c27194e3e13db54baae50f58f141fb",
+        "config.json": "7bf6a133be2edf17779af72f5fb7e9252199ef58fe6b29c26bf249c071087354",
+        "tokenizer.json": "aa0fd058c73a5718bb191f6672dc16d122ee0147b20c123d1726514298f9968a",
+        "processor_config.json": "19dafea5bd6415c50e2da43a31583dab39f9496673260ad33d9fa6c638a1d077",
+        "generation_config.json": "4e2a3412f65b2a21d315d928986c55723d3e60dfb92c3982a5b9fd56835b0aa5",
+        "chat_template.jinja": "062e7ee4cc8defa88a5938b5d456dc60366ffd80647f918946ee747bf09ddc7c",
+        "model.safetensors.index.json": "b25dcc93cd6c638d344ee12f9a0da2352c7fe6673debc5c324d248637480549b",
+        "preprocessor_config.json": "02cc50c36240882ae35e8cd4077a25a379664108185d728d261cb785aefeccff"
+      }
+    },
+    "model_identity_resolved": true,
+    "pipeline": "vlm",
+    "markdown_conversion": "marko-gfm+docling-html-v1",
+    "ocr_engine": null,
+    "table_engine": null,
+    "vlm_model": "mlx-community/GLM-OCR-bf16",
+    "vlm_revision": "24f15402e83baa0a80eeeaecf5480e172abc6f2e",
+    "pipeline_options": {
+      "document_timeout": 120.0,
+      "accelerator_options": {
+        "num_threads": 4,
+        "device": "auto",
+        "cuda_use_flash_attention2": false
+      },
+      "enable_remote_services": false,
+      "allow_external_plugins": false,
+      "artifacts_path": "/Users/mikewolfd/Work/corpora/supply-2026-09-02/receipts/congress-disbursements-2008-20261106/historical-expansion/ocr-model-assets",
+      "do_picture_classification": false,
+      "picture_classification_options": {
+        "engine_options": {
+          "engine_type": "transformers",
+          "top_k": null,
+          "torch_dtype": null,
+          "compile_model": false
+        },
+        "model_spec": {
+          "name": "document_figure_classifier_v2",
+          "repo_id": "docling-project/DocumentFigureClassifier-v2.5",
+          "revision": "main",
+          "engine_overrides": {}
+        }
+      },
+      "do_picture_description": false,
+      "picture_description_options": {
+        "batch_size": 8,
+        "scale": 2.0,
+        "picture_area_threshold": 0.05,
+        "classification_allow": null,
+        "classification_deny": null,
+        "classification_min_confidence": 0.0,
+        "engine_options": {
+          "engine_type": "auto_inline",
+          "prefer_vllm": false
+        },
+        "model_spec": {
+          "name": "SmolVLM-256M-Instruct",
+          "default_repo_id": "HuggingFaceTB/SmolVLM-256M-Instruct",
+          "revision": "main",
+          "prompt": "Describe this image in a few sentences.",
+          "response_format": "plaintext",
+          "supported_engines": null,
+          "engine_overrides": {
+            "mlx": {
+              "repo_id": "moot20/SmolVLM-256M-Instruct-MLX",
+              "revision": null,
+              "torch_dtype": null,
+              "min_engine_version": null,
+              "extra_config": {}
+            },
+            "transformers": {
+              "repo_id": null,
+              "revision": null,
+              "torch_dtype": "bfloat16",
+              "min_engine_version": null,
+              "extra_config": {
+                "transformers_model_type": "automodel-imagetexttotext"
+              }
+            }
+          },
+          "api_overrides": {
+            "api_lmstudio": {
+              "params": {
+                "model": "smolvlm-256m-instruct"
+              }
+            }
+          },
+          "trust_remote_code": false,
+          "stop_strings": [],
+          "temperature": 0.0,
+          "max_new_tokens": 4096,
+          "extra_generation_config": {}
+        },
+        "prompt": "Describe this image in a few sentences.",
+        "generation_config": {
+          "max_new_tokens": 200,
+          "do_sample": false
+        }
+      },
+      "do_chart_extraction": false,
+      "chart_extraction_options": {
+        "engine_options": {
+          "engine_type": "transformers",
+          "device": null,
+          "load_in_8bit": true,
+          "llm_int8_threshold": 6.0,
+          "quantized": false,
+          "torch_dtype": null,
+          "trust_remote_code": true,
+          "use_kv_cache": true,
+          "compile_model": false
+        },
+        "model_spec": {
+          "name": "Granite-Vision-4.1-4B",
+          "default_repo_id": "ibm-granite/granite-vision-4.1-4b",
+          "revision": "dd48e97503de471803850df70843cf9eb5da8712",
+          "prompt": "<chart2csv>",
+          "response_format": "plaintext",
+          "supported_engines": [
+            "api_lmstudio",
+            "api_openai",
+            "api_ollama",
+            "transformers"
+          ],
+          "engine_overrides": {
+            "transformers": {
+              "repo_id": null,
+              "revision": null,
+              "torch_dtype": "bfloat16",
+              "min_engine_version": null,
+              "extra_config": {
+                "transformers_model_type": "automodel-imagetexttotext"
+              }
+            }
+          },
+          "api_overrides": {
+            "api_lmstudio": {
+              "params": {
+                "model": "granite-vision-4.1-4b"
+              }
+            },
+            "api_ollama": {
+              "params": {
+                "model": "granite-vision-4.1-4b"
+              }
+            },
+            "api_openai": {
+              "params": {
+                "model": "granite-vision-4.1-4b"
+              }
+            }
+          },
+          "trust_remote_code": true,
+          "stop_strings": [],
+          "temperature": 0.0,
+          "max_new_tokens": 4096,
+          "extra_generation_config": {}
+        },
+        "chart2csv": true,
+        "chart2summary": false,
+        "chart2code": false,
+        "output_format": "granite_vision_charts",
+        "use_natural_language_prompts": false
+      },
+      "images_scale": 1.0,
+      "generate_page_images": true,
+      "generate_picture_images": false,
+      "force_backend_text": false,
+      "vlm_options": {
+        "engine_options": {
+          "engine_type": "mlx",
+          "trust_remote_code": false
+        },
+        "model_spec": {
+          "name": "GLM-OCR-0.9B",
+          "default_repo_id": "zai-org/GLM-OCR",
+          "revision": "main",
+          "prompt": "Text Recognition:",
+          "response_format": "markdown",
+          "supported_engines": null,
+          "engine_overrides": {
+            "mlx": {
+              "repo_id": "mlx-community/GLM-OCR-bf16",
+              "revision": "24f15402e83baa0a80eeeaecf5480e172abc6f2e",
+              "torch_dtype": null,
+              "min_engine_version": null,
+              "extra_config": {}
+            },
+            "transformers": {
+              "repo_id": null,
+              "revision": null,
+              "torch_dtype": "bfloat16",
+              "min_engine_version": null,
+              "extra_config": {
+                "transformers_model_type": "automodel-imagetexttotext",
+                "transformers_prompt_style": "chat",
+                "transformers_strip_stop_strings": true,
+                "torch_dtype": "bfloat16"
+              }
+            },
+            "vllm": {
+              "repo_id": null,
+              "revision": null,
+              "torch_dtype": null,
+              "min_engine_version": null,
+              "extra_config": {
+                "enforce_eager": true
+              }
+            }
+          },
+          "api_overrides": {
+            "api": {
+              "params": {
+                "model": "zai-org/GLM-OCR",
+                "max_tokens": 4096
+              }
+            },
+            "api_openai": {
+              "params": {
+                "model": "glm-ocr",
+                "max_tokens": 4096
+              }
+            },
+            "api_ollama": {
+              "params": {
+                "model": "glm-ocr",
+                "max_tokens": 4096
+              }
+            },
+            "api_lmstudio": {
+              "params": {
+                "model": "glm-ocr",
+                "max_tokens": 4096
+              }
+            }
+          },
+          "trust_remote_code": false,
+          "stop_strings": [
+            "<|user|>",
+            "<|endoftext|>"
+          ],
+          "temperature": 0,
+          "max_new_tokens": 8192,
+          "extra_generation_config": {}
+        },
+        "scale": 1.0,
+        "max_size": null,
+        "batch_size": 1,
+        "force_backend_text": false
+      }
+    },
+    "export_options": {
+      "compact_tables": false,
+      "strict_text": false,
+      "include_annotations": true
+    },
+    "media_type": "image/png"
+  },
+  "raw": {
+    "status": "SUCCESS",
+    "errors": [],
+    "document": {
+      "schema_name": "DoclingDocument",
+      "version": "1.10.0",
+      "name": "response",
+      "origin": {
+        "mimetype": "text/html",
+        "binary_hash": 17718734207754208006,
+        "filename": "response.html"
+      },
+      "furniture": {
+        "self_ref": "#/furniture",
+        "children": [],
+        "content_layer": "furniture",
+        "name": "_root_",
+        "label": "unspecified"
+      },
+      "body": {
+        "self_ref": "#/body",
+        "children": [
+          {
+            "$ref": "#/texts/0"
+          }
+        ],
+        "content_layer": "body",
+        "name": "_root_",
+        "label": "unspecified"
+      },
+      "groups": [],
+      "texts": [
+        {
+          "self_ref": "#/texts/0",
+          "parent": {
+            "$ref": "#/body"
+          },
+          "children": [],
+          "content_layer": "body",
+          "label": "text",
+          "prov": [],
+          "orig": "LEADERSHIP LUMP SUM PERSONNEL PERSONNEL COMPENSATION 3,081,437.02 880,195.02 LEADERSHIP LUMP SUM PERSONNEL TOTALS: 3,081,437.02 880,195.02",
+          "text": "LEADERSHIP LUMP SUM PERSONNEL PERSONNEL COMPENSATION 3,081,437.02 880,195.02 LEADERSHIP LUMP SUM PERSONNEL TOTALS: 3,081,437.02 880,195.02"
+        }
+      ],
+      "pictures": [],
+      "tables": [],
+      "key_value_items": [],
+      "form_items": [],
+      "pages": {}
+    },
+    "pages": [
+      {
+        "page_no": 1,
+        "size": {
+          "width": 2890.0,
+          "height": 109.0
+        },
+        "parsed_page": null,
+        "predictions": {
+          "layout": null,
+          "tablestructure": null,
+          "figures_classification": null,
+          "equations_prediction": null,
+          "vlm_response": {
+            "text": "LEADERSHIP LUMP SUM PERSONNEL\nPERSONNEL COMPENSATION 3,081,437.02 880,195.02\nLEADERSHIP LUMP SUM PERSONNEL TOTALS: 3,081,437.02 880,195.02",
+            "generated_tokens": [],
+            "generation_time": 0.9431309700012207,
+            "num_tokens": 89,
+            "usage": null,
+            "stop_reason": "unspecified",
+            "input_prompt": null,
+            "error_message": null
+          }
+        },
+        "assembled": null
+      }
+    ],
+    "timings": {},
+    "confidence": {
+      "parse_score": null,
+      "layout_score": null,
+      "table_score": null,
+      "ocr_score": null,
+      "pages": {},
+      "mean_grade": "unspecified",
+      "low_grade": "unspecified",
+      "mean_score": {
+        "nonfinite_float": "nan"
+      },
+      "low_score": {
+        "nonfinite_float": "nan"
+      }
+    },
+    "version": {
+      "docling_version": "2.131.0",
+      "docling_slim_version": "2.131.0",
+      "docling_core_version": "2.99.0",
+      "docling_ibm_models_version": "4.0.3",
+      "docling_parse_version": "7.22.1",
+      "platform_str": "macOS-26.6-arm64-arm-64bit",
+      "py_impl_version": "cpython-312",
+      "py_lang_version": "3.12.13"
+    },
+    "configuration": {
+      "backend": "docling",
+      "version": "2.131.0",
+      "versions": {
+        "docling": "2.131.0",
+        "docling-core": "2.99.0",
+        "docling-ibm-models": "4.0.3",
+        "docling-parse": "7.22.1",
+        "marko": "2.2.4",
+        "beautifulsoup4": "4.14.3",
+        "rapidocr": "3.9.2",
+        "ocrmac": "1.0.1",
+        "mlx-vlm": "0.7.0",
+        "mlx": "0.32.2",
+        "mlx-metal": "0.32.2",
+        "transformers": "5.17.0",
+        "torch": "2.14.0",
+        "tokenizers": "0.23.2",
+        "huggingface-hub": "1.31.0",
+        "safetensors": "0.8.0",
+        "numpy": "2.5.3"
+      },
+      "platform": "macOS-26.6-arm64-arm-64bit",
+      "python": "3.12.13",
+      "engine_injected": false,
+      "converter_identity": null,
+      "model_identity": {
+        "repo_id": "mlx-community/GLM-OCR-bf16",
+        "revision": "24f15402e83baa0a80eeeaecf5480e172abc6f2e",
+        "snapshot": "/Users/mikewolfd/.cache/huggingface/hub/models--mlx-community--GLM-OCR-bf16/snapshots/24f15402e83baa0a80eeeaecf5480e172abc6f2e",
+        "artifacts_path": "/Users/mikewolfd/Work/corpora/supply-2026-09-02/receipts/congress-disbursements-2008-20261106/historical-expansion/ocr-model-assets",
+        "prepared_path": "/Users/mikewolfd/Work/corpora/supply-2026-09-02/receipts/congress-disbursements-2008-20261106/historical-expansion/ocr-model-assets/mlx-community--GLM-OCR-bf16",
+        "processor_compatibility": null,
+        "files_sha256": {
+          "model.safetensors": "3e93839427cf081600cd96651ba4d9edf6d6120f042555eb9fcfa36153905f74",
+          "tokenizer_config.json": "7a76fcb27abbc2cb0249d81884fef972b2c27194e3e13db54baae50f58f141fb",
+          "config.json": "7bf6a133be2edf17779af72f5fb7e9252199ef58fe6b29c26bf249c071087354",
+          "tokenizer.json": "aa0fd058c73a5718bb191f6672dc16d122ee0147b20c123d1726514298f9968a",
+          "processor_config.json": "19dafea5bd6415c50e2da43a31583dab39f9496673260ad33d9fa6c638a1d077",
+          "generation_config.json": "4e2a3412f65b2a21d315d928986c55723d3e60dfb92c3982a5b9fd56835b0aa5",
+          "chat_template.jinja": "062e7ee4cc8defa88a5938b5d456dc60366ffd80647f918946ee747bf09ddc7c",
+          "model.safetensors.index.json": "b25dcc93cd6c638d344ee12f9a0da2352c7fe6673debc5c324d248637480549b",
+          "preprocessor_config.json": "02cc50c36240882ae35e8cd4077a25a379664108185d728d261cb785aefeccff"
+        }
+      },
+      "model_identity_resolved": true,
+      "pipeline": "vlm",
+      "markdown_conversion": "marko-gfm+docling-html-v1",
+      "ocr_engine": null,
+      "table_engine": null,
+      "vlm_model": "mlx-community/GLM-OCR-bf16",
+      "vlm_revision": "24f15402e83baa0a80eeeaecf5480e172abc6f2e",
+      "pipeline_options": {
+        "document_timeout": 120.0,
+        "accelerator_options": {
+          "num_threads": 4,
+          "device": "auto",
+          "cuda_use_flash_attention2": false
+        },
+        "enable_remote_services": false,
+        "allow_external_plugins": false,
+        "artifacts_path": "/Users/mikewolfd/Work/corpora/supply-2026-09-02/receipts/congress-disbursements-2008-20261106/historical-expansion/ocr-model-assets",
+        "do_picture_classification": false,
+        "picture_classification_options": {
+          "engine_options": {
+            "engine_type": "transformers",
+            "top_k": null,
+            "torch_dtype": null,
+            "compile_model": false
+          },
+          "model_spec": {
+            "name": "document_figure_classifier_v2",
+            "repo_id": "docling-project/DocumentFigureClassifier-v2.5",
+            "revision": "main",
+            "engine_overrides": {}
+          }
+        },
+        "do_picture_description": false,
+        "picture_description_options": {
+          "batch_size": 8,
+          "scale": 2.0,
+          "picture_area_threshold": 0.05,
+          "classification_allow": null,
+          "classification_deny": null,
+          "classification_min_confidence": 0.0,
+          "engine_options": {
+            "engine_type": "auto_inline",
+            "prefer_vllm": false
+          },
+          "model_spec": {
+            "name": "SmolVLM-256M-Instruct",
+            "default_repo_id": "HuggingFaceTB/SmolVLM-256M-Instruct",
+            "revision": "main",
+            "prompt": "Describe this image in a few sentences.",
+            "response_format": "plaintext",
+            "supported_engines": null,
+            "engine_overrides": {
+              "mlx": {
+                "repo_id": "moot20/SmolVLM-256M-Instruct-MLX",
+                "revision": null,
+                "torch_dtype": null,
+                "min_engine_version": null,
+                "extra_config": {}
+              },
+              "transformers": {
+                "repo_id": null,
+                "revision": null,
+                "torch_dtype": "bfloat16",
+                "min_engine_version": null,
+                "extra_config": {
+                  "transformers_model_type": "automodel-imagetexttotext"
+                }
+              }
+            },
+            "api_overrides": {
+              "api_lmstudio": {
+                "params": {
+                  "model": "smolvlm-256m-instruct"
+                }
+              }
+            },
+            "trust_remote_code": false,
+            "stop_strings": [],
+            "temperature": 0.0,
+            "max_new_tokens": 4096,
+            "extra_generation_config": {}
+          },
+          "prompt": "Describe this image in a few sentences.",
+          "generation_config": {
+            "max_new_tokens": 200,
+            "do_sample": false
+          }
+        },
+        "do_chart_extraction": false,
+        "chart_extraction_options": {
+          "engine_options": {
+            "engine_type": "transformers",
+            "device": null,
+            "load_in_8bit": true,
+            "llm_int8_threshold": 6.0,
+            "quantized": false,
+            "torch_dtype": null,
+            "trust_remote_code": true,
+            "use_kv_cache": true,
+            "compile_model": false
+          },
+          "model_spec": {
+            "name": "Granite-Vision-4.1-4B",
+            "default_repo_id": "ibm-granite/granite-vision-4.1-4b",
+            "revision": "dd48e97503de471803850df70843cf9eb5da8712",
+            "prompt": "<chart2csv>",
+            "response_format": "plaintext",
+            "supported_engines": [
+              "api_lmstudio",
+              "api_openai",
+              "api_ollama",
+              "transformers"
+            ],
+            "engine_overrides": {
+              "transformers": {
+                "repo_id": null,
+                "revision": null,
+                "torch_dtype": "bfloat16",
+                "min_engine_version": null,
+                "extra_config": {
+                  "transformers_model_type": "automodel-imagetexttotext"
+                }
+              }
+            },
+            "api_overrides": {
+              "api_lmstudio": {
+                "params": {
+                  "model": "granite-vision-4.1-4b"
+                }
+              },
+              "api_ollama": {
+                "params": {
+                  "model": "granite-vision-4.1-4b"
+                }
+              },
+              "api_openai": {
+                "params": {
+                  "model": "granite-vision-4.1-4b"
+                }
+              }
+            },
+            "trust_remote_code": true,
+            "stop_strings": [],
+            "temperature": 0.0,
+            "max_new_tokens": 4096,
+            "extra_generation_config": {}
+          },
+          "chart2csv": true,
+          "chart2summary": false,
+          "chart2code": false,
+          "output_format": "granite_vision_charts",
+          "use_natural_language_prompts": false
+        },
+        "images_scale": 1.0,
+        "generate_page_images": true,
+        "generate_picture_images": false,
+        "force_backend_text": false,
+        "vlm_options": {
+          "engine_options": {
+            "engine_type": "mlx",
+            "trust_remote_code": false
+          },
+          "model_spec": {
+            "name": "GLM-OCR-0.9B",
+            "default_repo_id": "zai-org/GLM-OCR",
+            "revision": "main",
+            "prompt": "Text Recognition:",
+            "response_format": "markdown",
+            "supported_engines": null,
+            "engine_overrides": {
+              "mlx": {
+                "repo_id": "mlx-community/GLM-OCR-bf16",
+                "revision": "24f15402e83baa0a80eeeaecf5480e172abc6f2e",
+                "torch_dtype": null,
+                "min_engine_version": null,
+                "extra_config": {}
+              },
+              "transformers": {
+                "repo_id": null,
+                "revision": null,
+                "torch_dtype": "bfloat16",
+                "min_engine_version": null,
+                "extra_config": {
+                  "transformers_model_type": "automodel-imagetexttotext",
+                  "transformers_prompt_style": "chat",
+                  "transformers_strip_stop_strings": true,
+                  "torch_dtype": "bfloat16"
+                }
+              },
+              "vllm": {
+                "repo_id": null,
+                "revision": null,
+                "torch_dtype": null,
+                "min_engine_version": null,
+                "extra_config": {
+                  "enforce_eager": true
+                }
+              }
+            },
+            "api_overrides": {
+              "api": {
+                "params": {
+                  "model": "zai-org/GLM-OCR",
+                  "max_tokens": 4096
+                }
+              },
+              "api_openai": {
+                "params": {
+                  "model": "glm-ocr",
+                  "max_tokens": 4096
+                }
+              },
+              "api_ollama": {
+                "params": {
+                  "model": "glm-ocr",
+                  "max_tokens": 4096
+                }
+              },
+              "api_lmstudio": {
+                "params": {
+                  "model": "glm-ocr",
+                  "max_tokens": 4096
+                }
+              }
+            },
+            "trust_remote_code": false,
+            "stop_strings": [
+              "<|user|>",
+              "<|endoftext|>"
+            ],
+            "temperature": 0,
+            "max_new_tokens": 8192,
+            "extra_generation_config": {}
+          },
+          "scale": 1.0,
+          "max_size": null,
+          "batch_size": 1,
+          "force_backend_text": false
+        }
+      },
+      "export_options": {
+        "compact_tables": false,
+        "strict_text": false,
+        "include_annotations": true
+      },
+      "media_type": "image/png"
+    },
+    "text": "LEADERSHIP LUMP SUM PERSONNEL PERSONNEL COMPENSATION 3,081,437.02 880,195.02 LEADERSHIP LUMP SUM PERSONNEL TOTALS: 3,081,437.02 880,195.02",
+    "upstream_text": "LEADERSHIP LUMP SUM PERSONNEL PERSONNEL COMPENSATION 3,081,437.02 880,195.02 LEADERSHIP LUMP SUM PERSONNEL TOTALS: 3,081,437.02 880,195.02",
+    "markdown_conversion": {
+      "backend": "marko-gfm+docling-html-v1",
+      "source_sha256": "0e587efbdf7db04723b594b51f233f4903d804138318b8d2854f7fdd0d3ef038",
+      "html_sha256": "af08b62bbad0e2cc5075d75e9957866c5deea3b3cb1ae3dcf5e596e252c08306",
+      "warnings": [],
+      "table_warnings": []
+    }
+  },
+  "blocks": [],
+  "images": [],
+  "text_format": "plain",
+  "issues": [],
+  "inspected_region": null,
+  "tables": []
+}

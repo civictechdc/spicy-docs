@@ -1,0 +1,127 @@
+{
+  "review": {
+    "path": "/Users/mikewolfd/Work/corpora/supply-2026-09-02/receipts/congress-disbursements-2008-20261106/raw-review/hirono-perspecta-xerox-independent-verdict.json",
+    "sha256": "sha256:7b72ac5def4344e398f9e52eef39c73d4c126fcbe6834e05cad8607508f0b0f3",
+    "bytes": 113960
+  },
+  "excerpts": [
+    {
+      "file": "senate-2020-04-01-three-years.pdf",
+      "sha256": "sha256:be7f005cc29b2d4112b3977e33a117b65b5aff0e37cb24f9f21d1ffa77c34691",
+      "bytes": 125462,
+      "original_sha256": "sha256:e1d12237da6e2ea334e55eb38ece9f57fd826d803f81648492fa5b7e302481e0",
+      "original_bytes": 9519243,
+      "source_url": "https://www.govinfo.gov/content/pkg/GPO-CDOC-116sdoc19/pdf/GPO-CDOC-116sdoc19.pdf",
+      "original_pages": [
+        358,
+        359,
+        371
+      ],
+      "report_period_start": "2020-04-01",
+      "report_period_end": "2020-09-30"
+    },
+    {
+      "file": "senate-2021-04-01-three-years.pdf",
+      "sha256": "sha256:810b93ac6648763f2e7dd8c815c2825e7d08064e5078e64bd8dd950c267af012",
+      "bytes": 180619,
+      "original_sha256": "sha256:f95f1f40b5f860ff0256a0ad2c57c28d777342aa73e57d5ebf2e5ad197aac940",
+      "original_bytes": 9899121,
+      "source_url": "https://www.govinfo.gov/content/pkg/GPO-CDOC-117sdoc8/pdf/GPO-CDOC-117sdoc8.pdf",
+      "original_pages": [
+        375,
+        380
+      ],
+      "report_period_start": "2021-04-01",
+      "report_period_end": "2021-09-30"
+    },
+    {
+      "file": "senate-2021-10-01-three-years.pdf",
+      "sha256": "sha256:96528e6c6e82ffc32c95d7bf23c7f461939ffc0464a37e26c26a2cbdca78a0c5",
+      "bytes": 183978,
+      "original_sha256": "sha256:30a3979394756d9b3589e7dc0cea711754aaee2b77a5687a11d4b35910fc179f",
+      "original_bytes": 9469373,
+      "source_url": "https://www.govinfo.gov/content/pkg/GPO-CDOC-117sdoc10/pdf/GPO-CDOC-117sdoc10.pdf",
+      "original_pages": [
+        352,
+        1089,
+        1090
+      ],
+      "report_period_start": "2021-10-01",
+      "report_period_end": "2022-03-31"
+    }
+  ],
+  "cases": [
+    {
+      "id": "hirono-new-year-return-start-year",
+      "source_id": "senate-2021-10-01-pdf-full",
+      "source_page": 1090,
+      "line": 3,
+      "raw_fields": {
+        "document": "DHIR20220053",
+        "date_posted": "01/06/2022",
+        "payee": "CITIBANK - TRAVEL CBA CARD",
+        "service_start": "12/31/2022",
+        "service_end": "01/01/2022",
+        "description": "SENATORS TRANSPORTATION",
+        "amount": "$2,008.62"
+      },
+      "approved_changes": [
+        {
+          "field": "service_start",
+          "original_literal": "12/31/2022",
+          "proposed": "2021-12-31"
+        }
+      ],
+      "original_service_end": "2022-01-01",
+      "original_amount": "2008.62"
+    },
+    {
+      "id": "perspecta-may2020-short-year",
+      "source_id": "senate-2020-04-01-pdf-full",
+      "source_page": 358,
+      "line": 25,
+      "raw_fields": {
+        "document": "VSAA22005180",
+        "date_posted": "06/25/2020",
+        "payee": "PERSPECTA ENTERPRISE SOLUTIONS LLC",
+        "service_start": "05/02/220",
+        "service_end": "09/30/2025",
+        "description": "TECHNICAL SUPPORT",
+        "amount": "23,080.60"
+      },
+      "approved_changes": [
+        {
+          "field": "service_start",
+          "original_literal": "05/02/220",
+          "proposed": "2020-05-02"
+        }
+      ],
+      "original_service_end": "2025-09-30",
+      "original_amount": "23080.60"
+    },
+    {
+      "id": "xerox-december2020-quarter-start-year",
+      "source_id": "senate-2021-04-01-pdf-full",
+      "source_page": 375,
+      "line": 19,
+      "raw_fields": {
+        "document": "VSAA22106187",
+        "date_posted": "04/28/2021",
+        "payee": "XEROX CORP",
+        "service_start": "12/31/2021",
+        "service_end": "03/31/2021",
+        "description": "MAINT - PRODUCTION EQUIP.",
+        "amount": "$256.23"
+      },
+      "approved_changes": [
+        {
+          "field": "service_start",
+          "original_literal": "12/31/2021",
+          "proposed": "2020-12-31"
+        }
+      ],
+      "original_service_end": "2021-03-31",
+      "original_amount": "256.23"
+    }
+  ]
+}

@@ -1,0 +1,1700 @@
+{
+  "original": {
+    "path": "/Users/mikewolfd/Work/corpora/spicyregs/raw/objects/sha256/30/30a3979394756d9b3589e7dc0cea711754aaee2b77a5687a11d4b35910fc179f",
+    "sha256": "sha256:30a3979394756d9b3589e7dc0cea711754aaee2b77a5687a11d4b35910fc179f",
+    "bytes": 9469373
+  },
+  "source_pages": [
+    11,
+    12,
+    13,
+    14,
+    15,
+    16
+  ],
+  "fixture": "2021-10-01-appropriation-native.pdf",
+  "fixture_sha256": "sha256:f82ee1fe3d642ab217a49557636156b0afc39512f0e78748b7719d46a5cd15e0",
+  "oracle_sha256": "sha256:aa6ed99867a04b3e06ad7417713c054b4986d0119d08788050bebc334d8b1dfd",
+  "oracle": "/Users/mikewolfd/Work/corpora/supply-2026-09-02/receipts/congress-disbursements-2008-20261106/date-review/senate-front-source-review-v1/source-oracles/senate-2021-10-01-pdf-full-page11.json",
+  "source_id": "senate-2021-10-01-pdf-full",
+  "period_start": "2021-10-01",
+  "period_end": "2022-03-31",
+  "page11_rows": [
+    {
+      "ordinal": 1,
+      "account_number": "0100",
+      "funding_period_literal": "2020",
+      "values": {
+        "funds_available": "1204930.40",
+        "supplementals": "0.00",
+        "transfers": "0.00",
+        "rescissions_withdrawals": "0.00",
+        "net_expenditures": "0.00",
+        "revolving_fund_receipts": "0.00",
+        "unexpended_balance": "1204930.40"
+      },
+      "visible_money_text": {
+        "funds_available": "1,204,930.40",
+        "supplementals": "0.00",
+        "transfers": "0.00",
+        "rescissions_withdrawals": "0.00",
+        "net_expenditures": "0.00",
+        "revolving_fund_receipts": "0.00",
+        "unexpended_balance": "1,204,930.40"
+      }
+    },
+    {
+      "ordinal": 2,
+      "account_number": "0100",
+      "funding_period_literal": "2021",
+      "values": {
+        "funds_available": "1010788.39",
+        "supplementals": "0.00",
+        "transfers": "0.00",
+        "rescissions_withdrawals": "0.00",
+        "net_expenditures": "0.00",
+        "revolving_fund_receipts": "0.00",
+        "unexpended_balance": "1010788.39"
+      },
+      "visible_money_text": {
+        "funds_available": "1,010,788.39",
+        "supplementals": "0.00",
+        "transfers": "0.00",
+        "rescissions_withdrawals": "0.00",
+        "net_expenditures": "0.00",
+        "revolving_fund_receipts": "0.00",
+        "unexpended_balance": "1,010,788.39"
+      }
+    },
+    {
+      "ordinal": 3,
+      "account_number": "0100",
+      "funding_period_literal": "2022",
+      "values": {
+        "funds_available": "24949150.00",
+        "supplementals": "0.00",
+        "transfers": "0.00",
+        "rescissions_withdrawals": "0.00",
+        "net_expenditures": "-12010030.97",
+        "revolving_fund_receipts": "0.00",
+        "unexpended_balance": "12939119.03"
+      },
+      "visible_money_text": {
+        "funds_available": "24,949,150.00",
+        "supplementals": "0.00",
+        "transfers": "0.00",
+        "rescissions_withdrawals": "0.00",
+        "net_expenditures": "-12,010,030.97",
+        "revolving_fund_receipts": "0.00",
+        "unexpended_balance": "12,939,119.03"
+      }
+    },
+    {
+      "ordinal": 4,
+      "account_number": "0107",
+      "funding_period_literal": "2020",
+      "values": {
+        "funds_available": "104222.53",
+        "supplementals": "0.00",
+        "transfers": "0.00",
+        "rescissions_withdrawals": "0.00",
+        "net_expenditures": "0.00",
+        "revolving_fund_receipts": "0.00",
+        "unexpended_balance": "104222.53"
+      },
+      "visible_money_text": {
+        "funds_available": "104,222.53",
+        "supplementals": "0.00",
+        "transfers": "0.00",
+        "rescissions_withdrawals": "0.00",
+        "net_expenditures": "0.00",
+        "revolving_fund_receipts": "0.00",
+        "unexpended_balance": "104,222.53"
+      }
+    },
+    {
+      "ordinal": 5,
+      "account_number": "0107",
+      "funding_period_literal": "2021",
+      "values": {
+        "funds_available": "147685.63",
+        "supplementals": "0.00",
+        "transfers": "0.00",
+        "rescissions_withdrawals": "0.00",
+        "net_expenditures": "-33355.17",
+        "revolving_fund_receipts": "0.00",
+        "unexpended_balance": "114330.46"
+      },
+      "visible_money_text": {
+        "funds_available": "147,685.63",
+        "supplementals": "0.00",
+        "transfers": "0.00",
+        "rescissions_withdrawals": "0.00",
+        "net_expenditures": "-33,355.17",
+        "revolving_fund_receipts": "0.00",
+        "unexpended_balance": "114,330.46"
+      }
+    },
+    {
+      "ordinal": 6,
+      "account_number": "0107",
+      "funding_period_literal": "2022",
+      "values": {
+        "funds_available": "195000.00",
+        "supplementals": "0.00",
+        "transfers": "0.00",
+        "rescissions_withdrawals": "0.00",
+        "net_expenditures": "-23995.83",
+        "revolving_fund_receipts": "0.00",
+        "unexpended_balance": "171004.17"
+      },
+      "visible_money_text": {
+        "funds_available": "195,000.00",
+        "supplementals": "0.00",
+        "transfers": "0.00",
+        "rescissions_withdrawals": "0.00",
+        "net_expenditures": "-23,995.83",
+        "revolving_fund_receipts": "0.00",
+        "unexpended_balance": "171,004.17"
+      }
+    },
+    {
+      "ordinal": 7,
+      "account_number": "0108",
+      "funding_period_literal": "2020",
+      "values": {
+        "funds_available": "26140.00",
+        "supplementals": "0.00",
+        "transfers": "0.00",
+        "rescissions_withdrawals": "0.00",
+        "net_expenditures": "0.00",
+        "revolving_fund_receipts": "0.00",
+        "unexpended_balance": "26140.00"
+      },
+      "visible_money_text": {
+        "funds_available": "26,140.00",
+        "supplementals": "0.00",
+        "transfers": "0.00",
+        "rescissions_withdrawals": "0.00",
+        "net_expenditures": "0.00",
+        "revolving_fund_receipts": "0.00",
+        "unexpended_balance": "26,140.00"
+      }
+    },
+    {
+      "ordinal": 8,
+      "account_number": "0108",
+      "funding_period_literal": "2021",
+      "values": {
+        "funds_available": "14070.00",
+        "supplementals": "0.00",
+        "transfers": "0.00",
+        "rescissions_withdrawals": "0.00",
+        "net_expenditures": "0.00",
+        "revolving_fund_receipts": "0.00",
+        "unexpended_balance": "14070.00"
+      },
+      "visible_money_text": {
+        "funds_available": "14,070.00",
+        "supplementals": "0.00",
+        "transfers": "0.00",
+        "rescissions_withdrawals": "0.00",
+        "net_expenditures": "0.00",
+        "revolving_fund_receipts": "0.00",
+        "unexpended_balance": "14,070.00"
+      }
+    },
+    {
+      "ordinal": 9,
+      "account_number": "0108",
+      "funding_period_literal": "2022",
+      "values": {
+        "funds_available": "30000.00",
+        "supplementals": "0.00",
+        "transfers": "0.00",
+        "rescissions_withdrawals": "0.00",
+        "net_expenditures": "0.00",
+        "revolving_fund_receipts": "0.00",
+        "unexpended_balance": "30000.00"
+      },
+      "visible_money_text": {
+        "funds_available": "30,000.00",
+        "supplementals": "0.00",
+        "transfers": "0.00",
+        "rescissions_withdrawals": "0.00",
+        "net_expenditures": "0.00",
+        "revolving_fund_receipts": "0.00",
+        "unexpended_balance": "30,000.00"
+      }
+    },
+    {
+      "ordinal": 10,
+      "account_number": "0110",
+      "funding_period_literal": "2020",
+      "values": {
+        "funds_available": "7745257.57",
+        "supplementals": "0.00",
+        "transfers": "0.00",
+        "rescissions_withdrawals": "0.00",
+        "net_expenditures": "0.00",
+        "revolving_fund_receipts": "0.00",
+        "unexpended_balance": "7745257.57"
+      },
+      "visible_money_text": {
+        "funds_available": "7,745,257.57",
+        "supplementals": "0.00",
+        "transfers": "0.00",
+        "rescissions_withdrawals": "0.00",
+        "net_expenditures": "0.00",
+        "revolving_fund_receipts": "0.00",
+        "unexpended_balance": "7,745,257.57"
+      }
+    },
+    {
+      "ordinal": 11,
+      "account_number": "0110",
+      "funding_period_literal": "2020-2022",
+      "values": {
+        "funds_available": "0.00",
+        "supplementals": "0.00",
+        "transfers": "10000.00",
+        "rescissions_withdrawals": "0.00",
+        "net_expenditures": "-10000.00",
+        "revolving_fund_receipts": "0.00",
+        "unexpended_balance": "0.00"
+      },
+      "visible_money_text": {
+        "funds_available": "0.00",
+        "supplementals": "0.00",
+        "transfers": "10,000.00",
+        "rescissions_withdrawals": "0.00",
+        "net_expenditures": "-10,000.00",
+        "revolving_fund_receipts": "0.00",
+        "unexpended_balance": "0.00"
+      }
+    },
+    {
+      "ordinal": 12,
+      "account_number": "0110",
+      "funding_period_literal": "2021",
+      "values": {
+        "funds_available": "8946092.81",
+        "supplementals": "0.00",
+        "transfers": "0.00",
+        "rescissions_withdrawals": "0.00",
+        "net_expenditures": "-66181.19",
+        "revolving_fund_receipts": "0.00",
+        "unexpended_balance": "8879911.62"
+      },
+      "visible_money_text": {
+        "funds_available": "8,946,092.81",
+        "supplementals": "0.00",
+        "transfers": "0.00",
+        "rescissions_withdrawals": "0.00",
+        "net_expenditures": "-66,181.19",
+        "revolving_fund_receipts": "0.00",
+        "unexpended_balance": "8,879,911.62"
+      }
+    },
+    {
+      "ordinal": 13,
+      "account_number": "0110",
+      "funding_period_literal": "2021-2023",
+      "values": {
+        "funds_available": "0.00",
+        "supplementals": "0.00",
+        "transfers": "25000.00",
+        "rescissions_withdrawals": "0.00",
+        "net_expenditures": "-25000.00",
+        "revolving_fund_receipts": "0.00",
+        "unexpended_balance": "0.00"
+      },
+      "visible_money_text": {
+        "funds_available": "0.00",
+        "supplementals": "0.00",
+        "transfers": "25,000.00",
+        "rescissions_withdrawals": "0.00",
+        "net_expenditures": "-25,000.00",
+        "revolving_fund_receipts": "0.00",
+        "unexpended_balance": "0.00"
+      }
+    },
+    {
+      "ordinal": 14,
+      "account_number": "0110",
+      "funding_period_literal": "2022",
+      "values": {
+        "funds_available": "239404000.00",
+        "supplementals": "0.00",
+        "transfers": "-105000.00",
+        "rescissions_withdrawals": "0.00",
+        "net_expenditures": "-107416293.96",
+        "revolving_fund_receipts": "0.00",
+        "unexpended_balance": "131882706.04"
+      },
+      "visible_money_text": {
+        "funds_available": "239,404,000.00",
+        "supplementals": "0.00",
+        "transfers": "-105,000.00",
+        "rescissions_withdrawals": "0.00",
+        "net_expenditures": "-107,416,293.96",
+        "revolving_fund_receipts": "0.00",
+        "unexpended_balance": "131,882,706.04"
+      }
+    }
+  ],
+  "complete_rendered_source_review": {
+    "path": "/Users/mikewolfd/Work/corpora/supply-2026-09-02/receipts/congress-disbursements-2008-20261106/date-review/senate-front-source-review-v1/2021-oct-image-oracles/review.json",
+    "sha256": "sha256:6b0d482e2d5b3377f802ac81b3f12614b22239c86e8eaf4f0259c7d523ef68f8"
+  },
+  "rendered_pages": [
+    {
+      "source_page": 11,
+      "oracle": {
+        "path": "/Users/mikewolfd/Work/corpora/supply-2026-09-02/receipts/congress-disbursements-2008-20261106/date-review/senate-front-source-review-v1/2021-oct-image-oracles/page11-manual.json",
+        "sha256": "sha256:48ddd22dcc114470a726994065dbf4ab74a021e4e0f62f36d82488f4131ab6bc",
+        "bytes": 7498
+      },
+      "rows": [
+        {
+          "ordinal": 1,
+          "account_number": "0100",
+          "funding_period_literal": "2020",
+          "values": {
+            "funds_available": "1204930.40",
+            "supplementals": "0.00",
+            "transfers": "0.00",
+            "rescissions_withdrawals": "0.00",
+            "net_expenditures": "0.00",
+            "revolving_fund_receipts": "0.00",
+            "unexpended_balance": "1204930.40"
+          }
+        },
+        {
+          "ordinal": 2,
+          "account_number": "0100",
+          "funding_period_literal": "2021",
+          "values": {
+            "funds_available": "1010788.39",
+            "supplementals": "0.00",
+            "transfers": "0.00",
+            "rescissions_withdrawals": "0.00",
+            "net_expenditures": "0.00",
+            "revolving_fund_receipts": "0.00",
+            "unexpended_balance": "1010788.39"
+          }
+        },
+        {
+          "ordinal": 3,
+          "account_number": "0100",
+          "funding_period_literal": "2022",
+          "values": {
+            "funds_available": "24949150.00",
+            "supplementals": "0.00",
+            "transfers": "0.00",
+            "rescissions_withdrawals": "0.00",
+            "net_expenditures": "-12010030.97",
+            "revolving_fund_receipts": "0.00",
+            "unexpended_balance": "12939119.03"
+          }
+        },
+        {
+          "ordinal": 4,
+          "account_number": "0107",
+          "funding_period_literal": "2020",
+          "values": {
+            "funds_available": "104222.53",
+            "supplementals": "0.00",
+            "transfers": "0.00",
+            "rescissions_withdrawals": "0.00",
+            "net_expenditures": "0.00",
+            "revolving_fund_receipts": "0.00",
+            "unexpended_balance": "104222.53"
+          }
+        },
+        {
+          "ordinal": 5,
+          "account_number": "0107",
+          "funding_period_literal": "2021",
+          "values": {
+            "funds_available": "147685.63",
+            "supplementals": "0.00",
+            "transfers": "0.00",
+            "rescissions_withdrawals": "0.00",
+            "net_expenditures": "-33355.17",
+            "revolving_fund_receipts": "0.00",
+            "unexpended_balance": "114330.46"
+          }
+        },
+        {
+          "ordinal": 6,
+          "account_number": "0107",
+          "funding_period_literal": "2022",
+          "values": {
+            "funds_available": "195000.00",
+            "supplementals": "0.00",
+            "transfers": "0.00",
+            "rescissions_withdrawals": "0.00",
+            "net_expenditures": "-23995.83",
+            "revolving_fund_receipts": "0.00",
+            "unexpended_balance": "171004.17"
+          }
+        },
+        {
+          "ordinal": 7,
+          "account_number": "0108",
+          "funding_period_literal": "2020",
+          "values": {
+            "funds_available": "26140.00",
+            "supplementals": "0.00",
+            "transfers": "0.00",
+            "rescissions_withdrawals": "0.00",
+            "net_expenditures": "0.00",
+            "revolving_fund_receipts": "0.00",
+            "unexpended_balance": "26140.00"
+          }
+        },
+        {
+          "ordinal": 8,
+          "account_number": "0108",
+          "funding_period_literal": "2021",
+          "values": {
+            "funds_available": "14070.00",
+            "supplementals": "0.00",
+            "transfers": "0.00",
+            "rescissions_withdrawals": "0.00",
+            "net_expenditures": "0.00",
+            "revolving_fund_receipts": "0.00",
+            "unexpended_balance": "14070.00"
+          }
+        },
+        {
+          "ordinal": 9,
+          "account_number": "0108",
+          "funding_period_literal": "2022",
+          "values": {
+            "funds_available": "30000.00",
+            "supplementals": "0.00",
+            "transfers": "0.00",
+            "rescissions_withdrawals": "0.00",
+            "net_expenditures": "0.00",
+            "revolving_fund_receipts": "0.00",
+            "unexpended_balance": "30000.00"
+          }
+        },
+        {
+          "ordinal": 10,
+          "account_number": "0110",
+          "funding_period_literal": "2020",
+          "values": {
+            "funds_available": "7745257.57",
+            "supplementals": "0.00",
+            "transfers": "0.00",
+            "rescissions_withdrawals": "0.00",
+            "net_expenditures": "0.00",
+            "revolving_fund_receipts": "0.00",
+            "unexpended_balance": "7745257.57"
+          }
+        },
+        {
+          "ordinal": 11,
+          "account_number": "0110",
+          "funding_period_literal": "2020-2022",
+          "values": {
+            "funds_available": "0.00",
+            "supplementals": "0.00",
+            "transfers": "10000.00",
+            "rescissions_withdrawals": "0.00",
+            "net_expenditures": "-10000.00",
+            "revolving_fund_receipts": "0.00",
+            "unexpended_balance": "0.00"
+          }
+        },
+        {
+          "ordinal": 12,
+          "account_number": "0110",
+          "funding_period_literal": "2021",
+          "values": {
+            "funds_available": "8946092.81",
+            "supplementals": "0.00",
+            "transfers": "0.00",
+            "rescissions_withdrawals": "0.00",
+            "net_expenditures": "-66181.19",
+            "revolving_fund_receipts": "0.00",
+            "unexpended_balance": "8879911.62"
+          }
+        },
+        {
+          "ordinal": 13,
+          "account_number": "0110",
+          "funding_period_literal": "2021-2023",
+          "values": {
+            "funds_available": "0.00",
+            "supplementals": "0.00",
+            "transfers": "25000.00",
+            "rescissions_withdrawals": "0.00",
+            "net_expenditures": "-25000.00",
+            "revolving_fund_receipts": "0.00",
+            "unexpended_balance": "0.00"
+          }
+        },
+        {
+          "ordinal": 14,
+          "account_number": "0110",
+          "funding_period_literal": "2022",
+          "values": {
+            "funds_available": "239404000.00",
+            "supplementals": "0.00",
+            "transfers": "-105000.00",
+            "rescissions_withdrawals": "0.00",
+            "net_expenditures": "-107416293.96",
+            "revolving_fund_receipts": "0.00",
+            "unexpended_balance": "131882706.04"
+          }
+        }
+      ]
+    },
+    {
+      "source_page": 12,
+      "oracle": {
+        "path": "/Users/mikewolfd/Work/corpora/supply-2026-09-02/receipts/congress-disbursements-2008-20261106/date-review/senate-front-source-review-v1/2021-oct-image-oracles/page12-manual.json",
+        "sha256": "sha256:0d0b61e8c43ac792068c25f0ec22efcc361ef4c4f83a06e6a62579fc6c318f85",
+        "bytes": 13276
+      },
+      "rows": [
+        {
+          "ordinal": 1,
+          "account_number": "0123",
+          "funding_period_literal": "2018-2020",
+          "values": {
+            "funds_available": "4140554.57",
+            "supplementals": "0.00",
+            "transfers": "0.00",
+            "rescissions_withdrawals": "0.00",
+            "net_expenditures": "-320.00",
+            "revolving_fund_receipts": "0.00",
+            "unexpended_balance": "4140234.57"
+          }
+        },
+        {
+          "ordinal": 2,
+          "account_number": "0123",
+          "funding_period_literal": "2019-2021",
+          "values": {
+            "funds_available": "3016781.47",
+            "supplementals": "0.00",
+            "transfers": "0.00",
+            "rescissions_withdrawals": "0.00",
+            "net_expenditures": "-51011.09",
+            "revolving_fund_receipts": "0.00",
+            "unexpended_balance": "2965770.38"
+          }
+        },
+        {
+          "ordinal": 3,
+          "account_number": "0123",
+          "funding_period_literal": "2020",
+          "values": {
+            "funds_available": "86202.27",
+            "supplementals": "0.00",
+            "transfers": "0.00",
+            "rescissions_withdrawals": "0.00",
+            "net_expenditures": "0.00",
+            "revolving_fund_receipts": "0.00",
+            "unexpended_balance": "86202.27"
+          }
+        },
+        {
+          "ordinal": 4,
+          "account_number": "0123",
+          "funding_period_literal": "2020-2022",
+          "values": {
+            "funds_available": "6195068.18",
+            "supplementals": "0.00",
+            "transfers": "-10000.00",
+            "rescissions_withdrawals": "0.00",
+            "net_expenditures": "-923727.87",
+            "revolving_fund_receipts": "0.00",
+            "unexpended_balance": "5261340.31"
+          }
+        },
+        {
+          "ordinal": 5,
+          "account_number": "0123",
+          "funding_period_literal": "2021",
+          "values": {
+            "funds_available": "315781.59",
+            "supplementals": "0.00",
+            "transfers": "0.00",
+            "rescissions_withdrawals": "0.00",
+            "net_expenditures": "-92620.80",
+            "revolving_fund_receipts": "0.00",
+            "unexpended_balance": "223160.79"
+          }
+        },
+        {
+          "ordinal": 6,
+          "account_number": "0123",
+          "funding_period_literal": "2021-2023",
+          "values": {
+            "funds_available": "8653850.45",
+            "supplementals": "0.00",
+            "transfers": "-25000.00",
+            "rescissions_withdrawals": "0.00",
+            "net_expenditures": "-112308.10",
+            "revolving_fund_receipts": "0.00",
+            "unexpended_balance": "8516542.35"
+          }
+        },
+        {
+          "ordinal": 7,
+          "account_number": "0123",
+          "funding_period_literal": "2022",
+          "values": {
+            "funds_available": "0.00",
+            "supplementals": "0.00",
+            "transfers": "105000.00",
+            "rescissions_withdrawals": "0.00",
+            "net_expenditures": "-41539.09",
+            "revolving_fund_receipts": "0.00",
+            "unexpended_balance": "63460.91"
+          }
+        },
+        {
+          "ordinal": 8,
+          "account_number": "0123",
+          "funding_period_literal": "2022-2024",
+          "values": {
+            "funds_available": "23021500.00",
+            "supplementals": "0.00",
+            "transfers": "0.00",
+            "rescissions_withdrawals": "0.00",
+            "net_expenditures": "-6444008.72",
+            "revolving_fund_receipts": "0.00",
+            "unexpended_balance": "16577491.28"
+          }
+        },
+        {
+          "ordinal": 9,
+          "account_number": "0123",
+          "funding_period_literal": "X (NO-YEAR)",
+          "values": {
+            "funds_available": "37283805.66",
+            "supplementals": "0.00",
+            "transfers": "0.00",
+            "rescissions_withdrawals": "0.00",
+            "net_expenditures": "-1774036.05",
+            "revolving_fund_receipts": "0.00",
+            "unexpended_balance": "35509769.61"
+          }
+        },
+        {
+          "ordinal": 10,
+          "account_number": "0126",
+          "funding_period_literal": "2016-2020",
+          "values": {
+            "funds_available": "0.34",
+            "supplementals": "0.00",
+            "transfers": "0.00",
+            "rescissions_withdrawals": "0.00",
+            "net_expenditures": "0.00",
+            "revolving_fund_receipts": "0.00",
+            "unexpended_balance": "0.34"
+          }
+        },
+        {
+          "ordinal": 11,
+          "account_number": "0126",
+          "funding_period_literal": "2017-2021",
+          "values": {
+            "funds_available": "1.10",
+            "supplementals": "0.00",
+            "transfers": "0.00",
+            "rescissions_withdrawals": "0.00",
+            "net_expenditures": "0.00",
+            "revolving_fund_receipts": "0.00",
+            "unexpended_balance": "1.10"
+          }
+        },
+        {
+          "ordinal": 12,
+          "account_number": "0126",
+          "funding_period_literal": "2018-2022",
+          "values": {
+            "funds_available": "4963.14",
+            "supplementals": "0.00",
+            "transfers": "0.00",
+            "rescissions_withdrawals": "0.00",
+            "net_expenditures": "-231.87",
+            "revolving_fund_receipts": "0.00",
+            "unexpended_balance": "4731.27"
+          }
+        },
+        {
+          "ordinal": 13,
+          "account_number": "0126",
+          "funding_period_literal": "2019-2023",
+          "values": {
+            "funds_available": "78588.36",
+            "supplementals": "0.00",
+            "transfers": "0.00",
+            "rescissions_withdrawals": "0.00",
+            "net_expenditures": "-23435.55",
+            "revolving_fund_receipts": "0.00",
+            "unexpended_balance": "55152.81"
+          }
+        },
+        {
+          "ordinal": 14,
+          "account_number": "0126",
+          "funding_period_literal": "2020-2024",
+          "values": {
+            "funds_available": "4721204.97",
+            "supplementals": "0.00",
+            "transfers": "0.00",
+            "rescissions_withdrawals": "0.00",
+            "net_expenditures": "-511704.26",
+            "revolving_fund_receipts": "0.00",
+            "unexpended_balance": "4209500.71"
+          }
+        },
+        {
+          "ordinal": 15,
+          "account_number": "0126",
+          "funding_period_literal": "2021-2025",
+          "values": {
+            "funds_available": "3202206.51",
+            "supplementals": "0.00",
+            "transfers": "0.00",
+            "rescissions_withdrawals": "0.00",
+            "net_expenditures": "-2420332.66",
+            "revolving_fund_receipts": "0.00",
+            "unexpended_balance": "781873.85"
+          }
+        },
+        {
+          "ordinal": 16,
+          "account_number": "0126",
+          "funding_period_literal": "2022-2026",
+          "values": {
+            "funds_available": "8936000.00",
+            "supplementals": "0.00",
+            "transfers": "0.00",
+            "rescissions_withdrawals": "0.00",
+            "net_expenditures": "-1298805.75",
+            "revolving_fund_receipts": "0.00",
+            "unexpended_balance": "7637194.25"
+          }
+        },
+        {
+          "ordinal": 17,
+          "account_number": "0126",
+          "funding_period_literal": "X (NO-YEAR)",
+          "values": {
+            "funds_available": "21346645.27",
+            "supplementals": "0.00",
+            "transfers": "0.00",
+            "rescissions_withdrawals": "0.00",
+            "net_expenditures": "-2283763.83",
+            "revolving_fund_receipts": "0.00",
+            "unexpended_balance": "19062881.44"
+          }
+        },
+        {
+          "ordinal": 18,
+          "account_number": "0127",
+          "funding_period_literal": "2016-2020",
+          "values": {
+            "funds_available": "1030293.07",
+            "supplementals": "0.00",
+            "transfers": "0.00",
+            "rescissions_withdrawals": "0.00",
+            "net_expenditures": "-731738.30",
+            "revolving_fund_receipts": "0.00",
+            "unexpended_balance": "298554.77"
+          }
+        },
+        {
+          "ordinal": 19,
+          "account_number": "0127",
+          "funding_period_literal": "2017-2021",
+          "values": {
+            "funds_available": "3592934.08",
+            "supplementals": "0.00",
+            "transfers": "0.00",
+            "rescissions_withdrawals": "0.00",
+            "net_expenditures": "-1447622.00",
+            "revolving_fund_receipts": "0.00",
+            "unexpended_balance": "2145312.08"
+          }
+        },
+        {
+          "ordinal": 20,
+          "account_number": "0127",
+          "funding_period_literal": "2018-2022",
+          "values": {
+            "funds_available": "10706542.73",
+            "supplementals": "0.00",
+            "transfers": "0.00",
+            "rescissions_withdrawals": "0.00",
+            "net_expenditures": "-3670732.14",
+            "revolving_fund_receipts": "0.00",
+            "unexpended_balance": "7035810.59"
+          }
+        },
+        {
+          "ordinal": 21,
+          "account_number": "0127",
+          "funding_period_literal": "2019-2023",
+          "values": {
+            "funds_available": "23208317.82",
+            "supplementals": "0.00",
+            "transfers": "0.00",
+            "rescissions_withdrawals": "0.00",
+            "net_expenditures": "-5972624.05",
+            "revolving_fund_receipts": "0.00",
+            "unexpended_balance": "17235693.77"
+          }
+        },
+        {
+          "ordinal": 22,
+          "account_number": "0127",
+          "funding_period_literal": "2020",
+          "values": {
+            "funds_available": "502500.70",
+            "supplementals": "0.00",
+            "transfers": "0.00",
+            "rescissions_withdrawals": "0.00",
+            "net_expenditures": "0.00",
+            "revolving_fund_receipts": "0.00",
+            "unexpended_balance": "502500.70"
+          }
+        },
+        {
+          "ordinal": 23,
+          "account_number": "0127",
+          "funding_period_literal": "2020-2024",
+          "values": {
+            "funds_available": "42050638.67",
+            "supplementals": "0.00",
+            "transfers": "0.00",
+            "rescissions_withdrawals": "0.00",
+            "net_expenditures": "-9816806.77",
+            "revolving_fund_receipts": "0.00",
+            "unexpended_balance": "32233831.90"
+          }
+        },
+        {
+          "ordinal": 24,
+          "account_number": "0127",
+          "funding_period_literal": "2021",
+          "values": {
+            "funds_available": "1250000.00",
+            "supplementals": "0.00",
+            "transfers": "0.00",
+            "rescissions_withdrawals": "0.00",
+            "net_expenditures": "0.00",
+            "revolving_fund_receipts": "0.00",
+            "unexpended_balance": "1250000.00"
+          }
+        },
+        {
+          "ordinal": 25,
+          "account_number": "0127",
+          "funding_period_literal": "2021-2025",
+          "values": {
+            "funds_available": "64942767.73",
+            "supplementals": "0.00",
+            "transfers": "0.00",
+            "rescissions_withdrawals": "0.00",
+            "net_expenditures": "-21257308.63",
+            "revolving_fund_receipts": "0.00",
+            "unexpended_balance": "43685459.10"
+          }
+        },
+        {
+          "ordinal": 26,
+          "account_number": "0127",
+          "funding_period_literal": "2021-2026",
+          "values": {
+            "funds_available": "7832856.00",
+            "supplementals": "0.00",
+            "transfers": "0.00",
+            "rescissions_withdrawals": "0.00",
+            "net_expenditures": "-711718.96",
+            "revolving_fund_receipts": "0.00",
+            "unexpended_balance": "7121137.04"
+          }
+        },
+        {
+          "ordinal": 27,
+          "account_number": "0127",
+          "funding_period_literal": "2022-2026",
+          "values": {
+            "funds_available": "147820874.00",
+            "supplementals": "0.00",
+            "transfers": "0.00",
+            "rescissions_withdrawals": "0.00",
+            "net_expenditures": "-24771433.35",
+            "revolving_fund_receipts": "0.00",
+            "unexpended_balance": "123049440.65"
+          }
+        },
+        {
+          "ordinal": 28,
+          "account_number": "0127",
+          "funding_period_literal": "X (NO-YEAR)",
+          "values": {
+            "funds_available": "8740497.78",
+            "supplementals": "0.00",
+            "transfers": "0.00",
+            "rescissions_withdrawals": "0.00",
+            "net_expenditures": "0.00",
+            "revolving_fund_receipts": "0.00",
+            "unexpended_balance": "8740497.78"
+          }
+        }
+      ]
+    },
+    {
+      "source_page": 13,
+      "oracle": {
+        "path": "/Users/mikewolfd/Work/corpora/supply-2026-09-02/receipts/congress-disbursements-2008-20261106/date-review/senate-front-source-review-v1/2021-oct-image-oracles/page13-manual.json",
+        "sha256": "sha256:41dd6a2b2224514fab47673a683245db8bd77bd63e41da344c7394843f8866f9",
+        "bytes": 10766
+      },
+      "rows": [
+        {
+          "ordinal": 1,
+          "account_number": "0128",
+          "funding_period_literal": "2018-2020",
+          "values": {
+            "funds_available": "650000.00",
+            "supplementals": "0.00",
+            "transfers": "0.00",
+            "rescissions_withdrawals": "0.00",
+            "net_expenditures": "0.00",
+            "revolving_fund_receipts": "0.00",
+            "unexpended_balance": "650000.00"
+          }
+        },
+        {
+          "ordinal": 2,
+          "account_number": "0128",
+          "funding_period_literal": "2019-2021",
+          "values": {
+            "funds_available": "5650000.00",
+            "supplementals": "0.00",
+            "transfers": "0.00",
+            "rescissions_withdrawals": "0.00",
+            "net_expenditures": "0.00",
+            "revolving_fund_receipts": "0.00",
+            "unexpended_balance": "5650000.00"
+          }
+        },
+        {
+          "ordinal": 3,
+          "account_number": "0128",
+          "funding_period_literal": "2020",
+          "values": {
+            "funds_available": "2713971.72",
+            "supplementals": "0.00",
+            "transfers": "0.00",
+            "rescissions_withdrawals": "0.00",
+            "net_expenditures": "-269161.46",
+            "revolving_fund_receipts": "0.00",
+            "unexpended_balance": "2444810.26"
+          }
+        },
+        {
+          "ordinal": 4,
+          "account_number": "0128",
+          "funding_period_literal": "2020-2022",
+          "values": {
+            "funds_available": "26650000.00",
+            "supplementals": "0.00",
+            "transfers": "0.00",
+            "rescissions_withdrawals": "0.00",
+            "net_expenditures": "-19000000.00",
+            "revolving_fund_receipts": "0.00",
+            "unexpended_balance": "7650000.00"
+          }
+        },
+        {
+          "ordinal": 5,
+          "account_number": "0128",
+          "funding_period_literal": "2021",
+          "values": {
+            "funds_available": "5734834.70",
+            "supplementals": "0.00",
+            "transfers": "0.00",
+            "rescissions_withdrawals": "0.00",
+            "net_expenditures": "-1816447.01",
+            "revolving_fund_receipts": "0.00",
+            "unexpended_balance": "3918387.69"
+          }
+        },
+        {
+          "ordinal": 6,
+          "account_number": "0128",
+          "funding_period_literal": "2021-2023",
+          "values": {
+            "funds_available": "13350000.00",
+            "supplementals": "0.00",
+            "transfers": "0.00",
+            "rescissions_withdrawals": "0.00",
+            "net_expenditures": "0.00",
+            "revolving_fund_receipts": "0.00",
+            "unexpended_balance": "13350000.00"
+          }
+        },
+        {
+          "ordinal": 7,
+          "account_number": "0128",
+          "funding_period_literal": "2022",
+          "values": {
+            "funds_available": "122940000.00",
+            "supplementals": "0.00",
+            "transfers": "0.00",
+            "rescissions_withdrawals": "0.00",
+            "net_expenditures": "-49702268.00",
+            "revolving_fund_receipts": "0.00",
+            "unexpended_balance": "73237732.00"
+          }
+        },
+        {
+          "ordinal": 8,
+          "account_number": "0128",
+          "funding_period_literal": "2022-2024",
+          "values": {
+            "funds_available": "13660000.00",
+            "supplementals": "0.00",
+            "transfers": "0.00",
+            "rescissions_withdrawals": "0.00",
+            "net_expenditures": "0.00",
+            "revolving_fund_receipts": "0.00",
+            "unexpended_balance": "13660000.00"
+          }
+        },
+        {
+          "ordinal": 9,
+          "account_number": "0129",
+          "funding_period_literal": "2020",
+          "values": {
+            "funds_available": "172143.62",
+            "supplementals": "0.00",
+            "transfers": "0.00",
+            "rescissions_withdrawals": "0.00",
+            "net_expenditures": "0.00",
+            "revolving_fund_receipts": "0.00",
+            "unexpended_balance": "172143.62"
+          }
+        },
+        {
+          "ordinal": 10,
+          "account_number": "0129",
+          "funding_period_literal": "2021",
+          "values": {
+            "funds_available": "189423.87",
+            "supplementals": "0.00",
+            "transfers": "0.00",
+            "rescissions_withdrawals": "0.00",
+            "net_expenditures": "-860.32",
+            "revolving_fund_receipts": "0.00",
+            "unexpended_balance": "188563.55"
+          }
+        },
+        {
+          "ordinal": 11,
+          "account_number": "0129",
+          "funding_period_literal": "2022",
+          "values": {
+            "funds_available": "530000.00",
+            "supplementals": "0.00",
+            "transfers": "0.00",
+            "rescissions_withdrawals": "0.00",
+            "net_expenditures": "-173391.01",
+            "revolving_fund_receipts": "0.00",
+            "unexpended_balance": "356608.99"
+          }
+        },
+        {
+          "ordinal": 12,
+          "account_number": "0130",
+          "funding_period_literal": "2018-2020",
+          "values": {
+            "funds_available": "8950.00",
+            "supplementals": "0.00",
+            "transfers": "0.00",
+            "rescissions_withdrawals": "0.00",
+            "net_expenditures": "0.00",
+            "revolving_fund_receipts": "0.00",
+            "unexpended_balance": "8950.00"
+          }
+        },
+        {
+          "ordinal": 13,
+          "account_number": "0130",
+          "funding_period_literal": "2019-2021",
+          "values": {
+            "funds_available": "228950.00",
+            "supplementals": "0.00",
+            "transfers": "0.00",
+            "rescissions_withdrawals": "0.00",
+            "net_expenditures": "-200000.00",
+            "revolving_fund_receipts": "0.00",
+            "unexpended_balance": "28950.00"
+          }
+        },
+        {
+          "ordinal": 14,
+          "account_number": "0130",
+          "funding_period_literal": "2020",
+          "values": {
+            "funds_available": "17753.08",
+            "supplementals": "0.00",
+            "transfers": "0.00",
+            "rescissions_withdrawals": "0.00",
+            "net_expenditures": "65448.75",
+            "revolving_fund_receipts": "0.00",
+            "unexpended_balance": "83201.83"
+          }
+        },
+        {
+          "ordinal": 15,
+          "account_number": "0130",
+          "funding_period_literal": "2020-2022",
+          "values": {
+            "funds_available": "3128950.00",
+            "supplementals": "0.00",
+            "transfers": "0.00",
+            "rescissions_withdrawals": "0.00",
+            "net_expenditures": "-2370000.00",
+            "revolving_fund_receipts": "0.00",
+            "unexpended_balance": "758950.00"
+          }
+        },
+        {
+          "ordinal": 16,
+          "account_number": "0130",
+          "funding_period_literal": "2021",
+          "values": {
+            "funds_available": "4407165.80",
+            "supplementals": "0.00",
+            "transfers": "0.00",
+            "rescissions_withdrawals": "0.00",
+            "net_expenditures": "-2905096.30",
+            "revolving_fund_receipts": "0.00",
+            "unexpended_balance": "1502069.50"
+          }
+        },
+        {
+          "ordinal": 17,
+          "account_number": "0130",
+          "funding_period_literal": "2021-2023",
+          "values": {
+            "funds_available": "20128950.00",
+            "supplementals": "0.00",
+            "transfers": "0.00",
+            "rescissions_withdrawals": "0.00",
+            "net_expenditures": "-3000000.00",
+            "revolving_fund_receipts": "0.00",
+            "unexpended_balance": "17128950.00"
+          }
+        },
+        {
+          "ordinal": 18,
+          "account_number": "0130",
+          "funding_period_literal": "2022",
+          "values": {
+            "funds_available": "466145250.00",
+            "supplementals": "0.00",
+            "transfers": "0.00",
+            "rescissions_withdrawals": "0.00",
+            "net_expenditures": "-225455666.77",
+            "revolving_fund_receipts": "0.00",
+            "unexpended_balance": "240689583.23"
+          }
+        },
+        {
+          "ordinal": 19,
+          "account_number": "0130",
+          "funding_period_literal": "2022-2024",
+          "values": {
+            "funds_available": "20128950.00",
+            "supplementals": "0.00",
+            "transfers": "0.00",
+            "rescissions_withdrawals": "0.00",
+            "net_expenditures": "0.00",
+            "revolving_fund_receipts": "0.00",
+            "unexpended_balance": "20128950.00"
+          }
+        },
+        {
+          "ordinal": 20,
+          "account_number": "0132",
+          "funding_period_literal": "2020",
+          "values": {
+            "funds_available": "182714.92",
+            "supplementals": "0.00",
+            "transfers": "0.00",
+            "rescissions_withdrawals": "0.00",
+            "net_expenditures": "0.00",
+            "revolving_fund_receipts": "0.00",
+            "unexpended_balance": "182714.92"
+          }
+        },
+        {
+          "ordinal": 21,
+          "account_number": "0132",
+          "funding_period_literal": "2021",
+          "values": {
+            "funds_available": "190105.14",
+            "supplementals": "0.00",
+            "transfers": "0.00",
+            "rescissions_withdrawals": "0.00",
+            "net_expenditures": "-12089.41",
+            "revolving_fund_receipts": "0.00",
+            "unexpended_balance": "178015.73"
+          }
+        },
+        {
+          "ordinal": 22,
+          "account_number": "0132",
+          "funding_period_literal": "2022",
+          "values": {
+            "funds_available": "300000.00",
+            "supplementals": "0.00",
+            "transfers": "0.00",
+            "rescissions_withdrawals": "0.00",
+            "net_expenditures": "-71072.65",
+            "revolving_fund_receipts": "0.00",
+            "unexpended_balance": "228927.35"
+          }
+        }
+      ]
+    },
+    {
+      "source_page": 14,
+      "oracle": {
+        "path": "/Users/mikewolfd/Work/corpora/supply-2026-09-02/receipts/congress-disbursements-2008-20261106/date-review/senate-front-source-review-v1/2021-oct-image-oracles/page14-manual.json",
+        "sha256": "sha256:467afc63325f04612116908ca06282e0e26264f73063e7706a32bb4d8db877b8",
+        "bytes": 7891
+      },
+      "rows": [
+        {
+          "ordinal": 1,
+          "account_number": "0140",
+          "funding_period_literal": "X (REVOLVING)",
+          "values": {
+            "funds_available": "2755920.99",
+            "supplementals": "0.00",
+            "transfers": "0.00",
+            "rescissions_withdrawals": "0.00",
+            "net_expenditures": "-802323.90",
+            "revolving_fund_receipts": "475640.20",
+            "unexpended_balance": "2429237.29"
+          }
+        },
+        {
+          "ordinal": 2,
+          "account_number": "0171",
+          "funding_period_literal": "2020",
+          "values": {
+            "funds_available": "282998.31",
+            "supplementals": "0.00",
+            "transfers": "0.00",
+            "rescissions_withdrawals": "0.00",
+            "net_expenditures": "-411.61",
+            "revolving_fund_receipts": "0.00",
+            "unexpended_balance": "282586.70"
+          }
+        },
+        {
+          "ordinal": 3,
+          "account_number": "0171",
+          "funding_period_literal": "2021",
+          "values": {
+            "funds_available": "239532.71",
+            "supplementals": "0.00",
+            "transfers": "0.00",
+            "rescissions_withdrawals": "0.00",
+            "net_expenditures": "-557.00",
+            "revolving_fund_receipts": "0.00",
+            "unexpended_balance": "238975.71"
+          }
+        },
+        {
+          "ordinal": 4,
+          "account_number": "0171",
+          "funding_period_literal": "2022",
+          "values": {
+            "funds_available": "1299000.00",
+            "supplementals": "0.00",
+            "transfers": "0.00",
+            "rescissions_withdrawals": "0.00",
+            "net_expenditures": "-503108.91",
+            "revolving_fund_receipts": "0.00",
+            "unexpended_balance": "795891.09"
+          }
+        },
+        {
+          "ordinal": 5,
+          "account_number": "0172",
+          "funding_period_literal": "2020",
+          "values": {
+            "funds_available": "9750.17",
+            "supplementals": "0.00",
+            "transfers": "0.00",
+            "rescissions_withdrawals": "0.00",
+            "net_expenditures": "0.00",
+            "revolving_fund_receipts": "0.00",
+            "unexpended_balance": "9750.17"
+          }
+        },
+        {
+          "ordinal": 6,
+          "account_number": "0172",
+          "funding_period_literal": "2020-2024",
+          "values": {
+            "funds_available": "0.39",
+            "supplementals": "0.00",
+            "transfers": "0.00",
+            "rescissions_withdrawals": "0.00",
+            "net_expenditures": "0.00",
+            "revolving_fund_receipts": "0.00",
+            "unexpended_balance": "0.39"
+          }
+        },
+        {
+          "ordinal": 7,
+          "account_number": "0172",
+          "funding_period_literal": "2021",
+          "values": {
+            "funds_available": "13074.63",
+            "supplementals": "0.00",
+            "transfers": "0.00",
+            "rescissions_withdrawals": "0.00",
+            "net_expenditures": "-2037.57",
+            "revolving_fund_receipts": "0.00",
+            "unexpended_balance": "11037.06"
+          }
+        },
+        {
+          "ordinal": 8,
+          "account_number": "0172",
+          "funding_period_literal": "2022",
+          "values": {
+            "funds_available": "30000.00",
+            "supplementals": "0.00",
+            "transfers": "0.00",
+            "rescissions_withdrawals": "0.00",
+            "net_expenditures": "-8959.54",
+            "revolving_fund_receipts": "0.00",
+            "unexpended_balance": "21040.46"
+          }
+        },
+        {
+          "ordinal": 9,
+          "account_number": "0175",
+          "funding_period_literal": "X (NO-YEAR)",
+          "values": {
+            "funds_available": "25000000.00",
+            "supplementals": "0.00",
+            "transfers": "0.00",
+            "rescissions_withdrawals": "0.00",
+            "net_expenditures": "0.00",
+            "revolving_fund_receipts": "0.00",
+            "unexpended_balance": "25000000.00"
+          }
+        },
+        {
+          "ordinal": 10,
+          "account_number": "0181",
+          "funding_period_literal": "2020",
+          "values": {
+            "funds_available": "405261.74",
+            "supplementals": "0.00",
+            "transfers": "0.00",
+            "rescissions_withdrawals": "0.00",
+            "net_expenditures": "-640.00",
+            "revolving_fund_receipts": "0.00",
+            "unexpended_balance": "404621.74"
+          }
+        },
+        {
+          "ordinal": 11,
+          "account_number": "0181",
+          "funding_period_literal": "2021",
+          "values": {
+            "funds_available": "798309.28",
+            "supplementals": "0.00",
+            "transfers": "0.00",
+            "rescissions_withdrawals": "0.00",
+            "net_expenditures": "-61856.31",
+            "revolving_fund_receipts": "0.00",
+            "unexpended_balance": "736452.97"
+          }
+        },
+        {
+          "ordinal": 12,
+          "account_number": "0181",
+          "funding_period_literal": "2022",
+          "values": {
+            "funds_available": "4283000.00",
+            "supplementals": "0.00",
+            "transfers": "0.00",
+            "rescissions_withdrawals": "0.00",
+            "net_expenditures": "-1716958.54",
+            "revolving_fund_receipts": "0.00",
+            "unexpended_balance": "2566041.46"
+          }
+        },
+        {
+          "ordinal": 13,
+          "account_number": "0185",
+          "funding_period_literal": "2020",
+          "values": {
+            "funds_available": "211720.62",
+            "supplementals": "0.00",
+            "transfers": "0.00",
+            "rescissions_withdrawals": "0.00",
+            "net_expenditures": "0.00",
+            "revolving_fund_receipts": "0.00",
+            "unexpended_balance": "211720.62"
+          }
+        },
+        {
+          "ordinal": 14,
+          "account_number": "0185",
+          "funding_period_literal": "2021",
+          "values": {
+            "funds_available": "259189.16",
+            "supplementals": "0.00",
+            "transfers": "0.00",
+            "rescissions_withdrawals": "0.00",
+            "net_expenditures": "-12340.10",
+            "revolving_fund_receipts": "0.00",
+            "unexpended_balance": "246849.06"
+          }
+        },
+        {
+          "ordinal": 15,
+          "account_number": "0185",
+          "funding_period_literal": "2022",
+          "values": {
+            "funds_available": "7353000.00",
+            "supplementals": "0.00",
+            "transfers": "0.00",
+            "rescissions_withdrawals": "0.00",
+            "net_expenditures": "-3321338.02",
+            "revolving_fund_receipts": "0.00",
+            "unexpended_balance": "4031661.98"
+          }
+        }
+      ]
+    },
+    {
+      "source_page": 15,
+      "oracle": {
+        "path": "/Users/mikewolfd/Work/corpora/supply-2026-09-02/receipts/congress-disbursements-2008-20261106/date-review/senate-front-source-review-v1/2021-oct-image-oracles/page15-manual.json",
+        "sha256": "sha256:c728b553561808fbdad060e3e51d25c637d256051d263961d1e3647ef5d7030e",
+        "bytes": 6747
+      },
+      "rows": [
+        {
+          "ordinal": 1,
+          "account_number": "0186",
+          "funding_period_literal": "2020-2021",
+          "values": {
+            "funds_available": "347679.34",
+            "supplementals": "0.00",
+            "transfers": "0.00",
+            "rescissions_withdrawals": "0.00",
+            "net_expenditures": "-28214.78",
+            "revolving_fund_receipts": "0.00",
+            "unexpended_balance": "319464.56"
+          }
+        },
+        {
+          "ordinal": 2,
+          "account_number": "0190",
+          "funding_period_literal": "2020",
+          "values": {
+            "funds_available": "393510.39",
+            "supplementals": "0.00",
+            "transfers": "0.00",
+            "rescissions_withdrawals": "0.00",
+            "net_expenditures": "0.00",
+            "revolving_fund_receipts": "0.00",
+            "unexpended_balance": "393510.39"
+          }
+        },
+        {
+          "ordinal": 3,
+          "account_number": "0190",
+          "funding_period_literal": "2021",
+          "values": {
+            "funds_available": "360792.75",
+            "supplementals": "0.00",
+            "transfers": "0.00",
+            "rescissions_withdrawals": "0.00",
+            "net_expenditures": "-973.23",
+            "revolving_fund_receipts": "0.00",
+            "unexpended_balance": "359819.52"
+          }
+        },
+        {
+          "ordinal": 4,
+          "account_number": "0190",
+          "funding_period_literal": "2022",
+          "values": {
+            "funds_available": "1606000.00",
+            "supplementals": "0.00",
+            "transfers": "0.00",
+            "rescissions_withdrawals": "0.00",
+            "net_expenditures": "-652405.17",
+            "revolving_fund_receipts": "0.00",
+            "unexpended_balance": "953594.83"
+          }
+        },
+        {
+          "ordinal": 5,
+          "account_number": "0190",
+          "funding_period_literal": "X (NO-YEAR)",
+          "values": {
+            "funds_available": "100000.00",
+            "supplementals": "0.00",
+            "transfers": "0.00",
+            "rescissions_withdrawals": "0.00",
+            "net_expenditures": "-50000.00",
+            "revolving_fund_receipts": "0.00",
+            "unexpended_balance": "50000.00"
+          }
+        },
+        {
+          "ordinal": 6,
+          "account_number": "4046",
+          "funding_period_literal": "X (REVOLVING)",
+          "values": {
+            "funds_available": "10000.00",
+            "supplementals": "0.00",
+            "transfers": "0.00",
+            "rescissions_withdrawals": "0.00",
+            "net_expenditures": "0.00",
+            "revolving_fund_receipts": "0.00",
+            "unexpended_balance": "10000.00"
+          }
+        },
+        {
+          "ordinal": 7,
+          "account_number": "4051",
+          "funding_period_literal": "X (REVOLVING)",
+          "values": {
+            "funds_available": "4775.40",
+            "supplementals": "0.00",
+            "transfers": "0.00",
+            "rescissions_withdrawals": "0.00",
+            "net_expenditures": "0.00",
+            "revolving_fund_receipts": "0.00",
+            "unexpended_balance": "4775.40"
+          }
+        },
+        {
+          "ordinal": 8,
+          "account_number": "4052",
+          "funding_period_literal": "X (REVOLVING)",
+          "values": {
+            "funds_available": "283507.18",
+            "supplementals": "0.00",
+            "transfers": "0.00",
+            "rescissions_withdrawals": "0.00",
+            "net_expenditures": "0.00",
+            "revolving_fund_receipts": "86.30",
+            "unexpended_balance": "283593.48"
+          }
+        },
+        {
+          "ordinal": 9,
+          "account_number": "4062",
+          "funding_period_literal": "X (REVOLVING)",
+          "values": {
+            "funds_available": "6373899.56",
+            "supplementals": "0.00",
+            "transfers": "0.00",
+            "rescissions_withdrawals": "0.00",
+            "net_expenditures": "-661533.94",
+            "revolving_fund_receipts": "819894.67",
+            "unexpended_balance": "6532260.29"
+          }
+        },
+        {
+          "ordinal": 10,
+          "account_number": "4086",
+          "funding_period_literal": "X (REVOLVING)",
+          "values": {
+            "funds_available": "1028812.96",
+            "supplementals": "0.00",
+            "transfers": "0.00",
+            "rescissions_withdrawals": "0.00",
+            "net_expenditures": "12974.42",
+            "revolving_fund_receipts": "3106.30",
+            "unexpended_balance": "1044893.68"
+          }
+        },
+        {
+          "ordinal": 11,
+          "account_number": "4087",
+          "funding_period_literal": "X (REVOLVING)",
+          "values": {
+            "funds_available": "2054175.33",
+            "supplementals": "0.00",
+            "transfers": "0.00",
+            "rescissions_withdrawals": "0.00",
+            "net_expenditures": "-218309.56",
+            "revolving_fund_receipts": "4394.00",
+            "unexpended_balance": "1840259.77"
+          }
+        },
+        {
+          "ordinal": 12,
+          "account_number": "4101",
+          "funding_period_literal": "X (REVOLVING)",
+          "values": {
+            "funds_available": "631330.50",
+            "supplementals": "0.00",
+            "transfers": "0.00",
+            "rescissions_withdrawals": "0.00",
+            "net_expenditures": "-110868.55",
+            "revolving_fund_receipts": "141752.44",
+            "unexpended_balance": "662214.39"
+          }
+        }
+      ]
+    },
+    {
+      "source_page": 16,
+      "oracle": {
+        "path": "/Users/mikewolfd/Work/corpora/supply-2026-09-02/receipts/congress-disbursements-2008-20261106/date-review/senate-front-source-review-v1/2021-oct-image-oracles/page16-manual.json",
+        "sha256": "sha256:a05896cc8b88a302337c42d46fa12daf577e47d6c21be16922d9cb202c4ad34c",
+        "bytes": 2263
+      },
+      "rows": [
+        {
+          "ordinal": 1,
+          "account_number": "4326",
+          "funding_period_literal": "X (REVOLVING)",
+          "values": {
+            "funds_available": "151697.87",
+            "supplementals": "0.00",
+            "transfers": "0.00",
+            "rescissions_withdrawals": "0.00",
+            "net_expenditures": "-103463.11",
+            "revolving_fund_receipts": "107937.25",
+            "unexpended_balance": "156172.01"
+          }
+        }
+      ]
+    }
+  ]
+}

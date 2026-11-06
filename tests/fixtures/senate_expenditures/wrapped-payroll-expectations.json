@@ -1,0 +1,215 @@
+{
+  "independent_review_sha256": "sha256:9680e9f1d2501e3e3ae21f8eccc91fcd2d12034be3e6811ef3c19dc76c43f9d7",
+  "cases": [
+    {
+      "file": "senate-2022-10-01-payroll-review.pdf",
+      "source_page": 1635,
+      "classification": "wrapped_payroll",
+      "expected": {
+        "payee": "CRABTREE, GABRIEL LAWRENCE GARDIOLA",
+        "description": "STAFF ASSISTANT FROM DEC. 1",
+        "amount": "14625.00",
+        "document": null,
+        "date_posted": null,
+        "service_start": null,
+        "service_end": null
+      },
+      "expected_occurrences": 1
+    },
+    {
+      "file": "senate-2022-10-01-payroll-review.pdf",
+      "source_page": 2370,
+      "classification": "wrapped_payroll",
+      "expected": {
+        "payee": "MCDONOUGH DARGUSCH, LINDSAY CLINTON",
+        "description": "DIRECTOR OF SCHEDULING AND OPERATIONS TO DEC. 11",
+        "amount": "23272.19",
+        "document": null,
+        "date_posted": null,
+        "service_start": null,
+        "service_end": null
+      },
+      "expected_occurrences": 1
+    },
+    {
+      "file": "senate-2022-10-01-payroll-review.pdf",
+      "source_page": 2481,
+      "classification": "wrapped_payroll",
+      "expected": {
+        "payee": "MCDONOUGH DARGUSCH, LINDSAY CLINTON",
+        "description": "CHIEF CLERK FROM DEC. 12",
+        "amount": "39361.07",
+        "document": null,
+        "date_posted": null,
+        "service_start": null,
+        "service_end": null
+      },
+      "expected_occurrences": 1
+    },
+    {
+      "file": "senate-2022-10-01-payroll-review.pdf",
+      "source_page": 1635,
+      "classification": "ordinary_payroll",
+      "expected": {
+        "payee": "PERRY, JOSHUA",
+        "description": "SYSTEM ADMINISTRATOR",
+        "amount": "27499.96",
+        "document": null,
+        "date_posted": null,
+        "service_start": null,
+        "service_end": null
+      },
+      "expected_occurrences": 1
+    },
+    {
+      "file": "senate-2025-10-01-payroll-review.pdf",
+      "source_page": 1678,
+      "classification": "wrapped_payroll",
+      "expected": {
+        "payee": "CRABTREE, GABRIEL LAWRENCE GARDIOLA",
+        "description": "STAFF ASSISTANT",
+        "amount": "25416.15",
+        "document": null,
+        "date_posted": null,
+        "service_start": null,
+        "service_end": null
+      },
+      "expected_occurrences": 1
+    },
+    {
+      "file": "senate-2021-10-01-payroll-review.pdf",
+      "source_page": 1594,
+      "classification": "wrapped_payroll",
+      "expected": {
+        "payee": "HERNANDEZ-ORRETJER, VICTORIA ALEJANDRA",
+        "description": "CONSTITUENT SERVICES REPRESENTATIVE FROM MAR. 28",
+        "amount": "358.33",
+        "document": null,
+        "date_posted": null,
+        "service_start": null,
+        "service_end": null
+      },
+      "expected_occurrences": 1
+    },
+    {
+      "file": "senate-2023-04-01-payroll-review.pdf",
+      "source_page": 2296,
+      "classification": "wrapped_payroll",
+      "expected": {
+        "payee": "REICHARD VALDINIESO, MATTHIAS JUAN FRANC",
+        "description": "PAID INTERN FROM JUL. 5 TO AUG. 25",
+        "amount": "2550.00",
+        "document": null,
+        "date_posted": null,
+        "service_start": null,
+        "service_end": null
+      },
+      "expected_occurrences": 1
+    },
+    {
+      "file": "senate-2023-04-01-payroll-review.pdf",
+      "source_page": 2351,
+      "classification": "wrapped_payroll",
+      "expected": {
+        "payee": "FREITAS-PRATT, KAUILAOKAHEKILIOKALANI PR",
+        "description": "INTERN FROM AUG. 22",
+        "amount": "1018.31",
+        "document": null,
+        "date_posted": null,
+        "service_start": null,
+        "service_end": null
+      },
+      "expected_occurrences": 1
+    },
+    {
+      "file": "senate-2024-04-01-payroll-review.pdf",
+      "source_page": 74,
+      "classification": "wrapped_payroll",
+      "expected": {
+        "payee": "GOMEZ RIVA-VAZQUEZ, CAROLINA VICTORIA",
+        "description": "SCHEDULING COORDINATOR FROM MAY 20",
+        "amount": "20559.66",
+        "document": null,
+        "date_posted": null,
+        "service_start": null,
+        "service_end": null
+      },
+      "expected_occurrences": 1
+    },
+    {
+      "file": "senate-2024-10-01-payroll-review.pdf",
+      "source_page": 2049,
+      "classification": "wrapped_payroll",
+      "expected": {
+        "payee": "OLATUNDE, SHEKINAH RUTH OLUWATOMIWA",
+        "description": "INTERN FROM FEB. 25 TO FEB. 28",
+        "amount": "1500.00",
+        "document": null,
+        "date_posted": null,
+        "service_start": null,
+        "service_end": null
+      },
+      "expected_occurrences": 1
+    },
+    {
+      "file": "senate-2021-04-01-payroll-review.pdf",
+      "source_page": 61,
+      "classification": "unnamed_annuitant_component",
+      "expected": {
+        "payee": null,
+        "description": null,
+        "amount": "56594.00",
+        "document": null,
+        "date_posted": null,
+        "service_start": null,
+        "service_end": null
+      },
+      "expected_occurrences": 1
+    },
+    {
+      "file": "senate-2021-04-01-payroll-review.pdf",
+      "source_page": 512,
+      "classification": "unnamed_annuitant_component",
+      "expected": {
+        "payee": null,
+        "description": null,
+        "amount": "25164.00",
+        "document": null,
+        "date_posted": null,
+        "service_start": null,
+        "service_end": null
+      },
+      "expected_occurrences": 1
+    },
+    {
+      "file": "senate-2021-04-01-payroll-review.pdf",
+      "source_page": 61,
+      "classification": "ordinary_payroll",
+      "expected": {
+        "payee": "MENCHER, DANIEL",
+        "description": "PROFESSIONAL STAFF MEMBER FROM AUG. 16",
+        "amount": "21018.75",
+        "document": null,
+        "date_posted": null,
+        "service_start": null,
+        "service_end": null
+      },
+      "expected_occurrences": 1
+    },
+    {
+      "file": "senate-2021-04-01-payroll-review.pdf",
+      "source_page": 1709,
+      "classification": "unnamed_payroll_adjustment",
+      "expected": {
+        "payee": null,
+        "description": "SALARIES-PERMANENT FULL-TIME (INTERFACE)",
+        "amount": "-100000.00",
+        "document": null,
+        "date_posted": null,
+        "service_start": null,
+        "service_end": null
+      },
+      "expected_occurrences": 1
+    }
+  ]
+}

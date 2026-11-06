@@ -41,6 +41,9 @@
 - [Publisher list pages](sources/listings.md): Congress.gov, GovInfo, GAO feed, Month in Review, major-rule listing and old major-rule index, LDA, CourtListener search, SAM.gov, USAspending and FCC ECFS on one traversal rule; `spicy-docs-list` walks any of them from the [command line](cli.md).
 - [USAspending current monthly archive inventory](sources/usaspending-monthly-files.md): one selected POST metadata capture; no archive fetch or completeness claim.
 - [Treasury Fiscal Data](sources/treasury-fiscal.md): explicit-date Debt to the Penny and Monthly Treasury Statement table reads through the bounded paged JSON transport.
+- [House Statement of Disbursements](sources/house-disbursements.md): discover official CSV links, read detail/summary files, and normalize fields with correction evidence and source row references.
+- [Historical House page recognition](sources/house-disbursements-ocr.md): retain source crops and model observations, resolve printed rows, and preserve unread content and review evidence.
+- [Senate disbursements](sources/senate-disbursements.md): discover official reports and read native ledger and summary pages with exact amounts, context and reviewed corrections.
 - [CMS drug spending releases](sources/cms-drug-spending.md): versioned DCAT release selection, dictionary and stats capture, never the mutable latest API alias.
 - [Census ACS county observations](sources/census-acs.md): retained five-year estimates, margins of error and annotations for one vintage and one state's counties, source strings and JSON nulls preserved.
 - [Grants.gov opportunity snapshots](sources/grants-gov.md): one explicit dated v2 ZIP acquired with expected size and ETag, kept compressed in the blob store.

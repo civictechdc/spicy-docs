@@ -1,0 +1,512 @@
+{
+  "schema": "independent-house-summary-addendum-manual-oracle/1",
+  "status": "frozen-before-ocr-output-review",
+  "method": "Human read of complete original raster only; no native text, OCR output, producer or registry. Arithmetic performed only after manual transcription.",
+  "target_manifest": {
+    "path": "/Users/mikewolfd/Work/corpora/supply-2026-09-02/receipts/congress-disbursements-2008-20261106/historical-expansion/ocr-expansion-targets/targets-and-capacity-plan.json",
+    "sha256": "sha256:b2dea065162c522c4bfba1c317f22b3f3b805d0061db96e9adf73b891596d160",
+    "bytes": 3129
+  },
+  "source": {
+    "source_path": "/Users/mikewolfd/Work/corpora/spicyregs/raw/objects/sha256/67/6795c60d5e2465a34d4444b56c6f49effffaabb3e2b31e3c4096a5167564ef3f",
+    "source_sha256": "sha256:6795c60d5e2465a34d4444b56c6f49effffaabb3e2b31e3c4096a5167564ef3f",
+    "source_byte_size": 14396234,
+    "physical_page": 7,
+    "printed_page": "1",
+    "period": [
+      "2008-07-01",
+      "2008-09-30"
+    ],
+    "component_role": "updated_summary_addendum",
+    "native_pdf_rotation": 0,
+    "page_rect": [
+      0.0,
+      0.0,
+      486.17999267578125,
+      779.9000244140625
+    ],
+    "render_clockwise_degrees": 90,
+    "render_dpi": 300,
+    "image": {
+      "path": "/Users/mikewolfd/Work/corpora/supply-2026-09-02/receipts/congress-disbursements-2008-20261106/historical-expansion/ocr-expansion-targets/house-2008q3-addendum-page7-rotation90-300dpi.png",
+      "sha256": "sha256:474cff66eb302245643ed669583b6966fffb61b93bc25cec4435119e6a3cc675",
+      "byte_size": 5543515,
+      "pixels": [
+        3250,
+        2026
+      ]
+    }
+  },
+  "source_role": "updated_summary_addendum",
+  "row_scope": "aggregate_summary_update",
+  "printed_page": "1",
+  "counts": {
+    "transaction_rows": 0,
+    "two_column_financial_rows": 30,
+    "money_occurrences": 60,
+    "zero_money_occurrences": 2,
+    "negative_money_occurrences": 0
+  },
+  "rows": [
+    {
+      "row_ordinal": 1,
+      "row_kind": "summary",
+      "office": "COMMUNICATIONS",
+      "funding_year": 2008,
+      "program": "MODULAR FURNITURE",
+      "description_literal": "OTHER SERVICES",
+      "ytd_amount": "168059.97",
+      "quarterly_amount": "23826.95"
+    },
+    {
+      "row_ordinal": 2,
+      "row_kind": "summary",
+      "office": "COMMUNICATIONS",
+      "funding_year": 2008,
+      "program": "MODULAR FURNITURE",
+      "description_literal": "SUPPLIES AND MATERIALS",
+      "ytd_amount": "7592.06",
+      "quarterly_amount": "100.60"
+    },
+    {
+      "row_ordinal": 3,
+      "row_kind": "summary",
+      "office": "COMMUNICATIONS",
+      "funding_year": 2008,
+      "program": "MODULAR FURNITURE",
+      "description_literal": "EQUIPMENT",
+      "ytd_amount": "951560.08",
+      "quarterly_amount": "317752.81"
+    },
+    {
+      "row_ordinal": 4,
+      "row_kind": "subtotal",
+      "office": "COMMUNICATIONS",
+      "funding_year": 2008,
+      "program": "MODULAR FURNITURE",
+      "description_literal": "MODULAR FURNITURE TOTALS:",
+      "ytd_amount": "1127212.11",
+      "quarterly_amount": "341680.36"
+    },
+    {
+      "row_ordinal": 5,
+      "row_kind": "organization_total",
+      "office": "COMMUNICATIONS",
+      "funding_year": 2008,
+      "program": "MODULAR FURNITURE",
+      "description_literal": "OFFICE TOTALS:",
+      "ytd_amount": "1127212.11",
+      "quarterly_amount": "341680.36"
+    },
+    {
+      "row_ordinal": 6,
+      "row_kind": "summary",
+      "office": "OFFICE OF THE SPEAKER",
+      "funding_year": 2008,
+      "program": "LEADERSHIP STATUTORY",
+      "description_literal": "PERSONNEL COMPENSATION",
+      "ytd_amount": "559629.63",
+      "quarterly_amount": "125849.97"
+    },
+    {
+      "row_ordinal": 7,
+      "row_kind": "subtotal",
+      "office": "OFFICE OF THE SPEAKER",
+      "funding_year": 2008,
+      "program": "LEADERSHIP STATUTORY",
+      "description_literal": "LEADERSHIP STATUTORY TOTALS:",
+      "ytd_amount": "559629.63",
+      "quarterly_amount": "125849.97"
+    },
+    {
+      "row_ordinal": 8,
+      "row_kind": "summary",
+      "office": "OFFICE OF THE SPEAKER",
+      "funding_year": 2008,
+      "program": "LEADERSHIP LUMP SUM PERSONNEL",
+      "description_literal": "PERSONNEL COMPENSATION",
+      "ytd_amount": "3081437.02",
+      "quarterly_amount": "880195.02"
+    },
+    {
+      "row_ordinal": 9,
+      "row_kind": "subtotal",
+      "office": "OFFICE OF THE SPEAKER",
+      "funding_year": 2008,
+      "program": "LEADERSHIP LUMP SUM PERSONNEL",
+      "description_literal": "LEADERSHIP LUMP SUM PERSONNEL TOTALS:",
+      "ytd_amount": "3081437.02",
+      "quarterly_amount": "880195.02"
+    },
+    {
+      "row_ordinal": 10,
+      "row_kind": "summary",
+      "office": "OFFICE OF THE SPEAKER",
+      "funding_year": 2008,
+      "program": "LEADERSHIP LUMP SUM NONPERS.",
+      "description_literal": "PERSONNEL BENEFITS",
+      "ytd_amount": "9569.57",
+      "quarterly_amount": "2065.83"
+    },
+    {
+      "row_ordinal": 11,
+      "row_kind": "summary",
+      "office": "OFFICE OF THE SPEAKER",
+      "funding_year": 2008,
+      "program": "LEADERSHIP LUMP SUM NONPERS.",
+      "description_literal": "TRAVEL",
+      "ytd_amount": "73474.65",
+      "quarterly_amount": "17841.17"
+    },
+    {
+      "row_ordinal": 12,
+      "row_kind": "summary",
+      "office": "OFFICE OF THE SPEAKER",
+      "funding_year": 2008,
+      "program": "LEADERSHIP LUMP SUM NONPERS.",
+      "description_literal": "RENT, COMMUNICATION, UTILITIES",
+      "ytd_amount": "13627.00",
+      "quarterly_amount": "2513.33"
+    },
+    {
+      "row_ordinal": 13,
+      "row_kind": "summary",
+      "office": "OFFICE OF THE SPEAKER",
+      "funding_year": 2008,
+      "program": "LEADERSHIP LUMP SUM NONPERS.",
+      "description_literal": "PRINTING AND REPRODUCTION",
+      "ytd_amount": "8483.03",
+      "quarterly_amount": "1198.68"
+    },
+    {
+      "row_ordinal": 14,
+      "row_kind": "summary",
+      "office": "OFFICE OF THE SPEAKER",
+      "funding_year": 2008,
+      "program": "LEADERSHIP LUMP SUM NONPERS.",
+      "description_literal": "OTHER SERVICES",
+      "ytd_amount": "107615.06",
+      "quarterly_amount": "23746.43"
+    },
+    {
+      "row_ordinal": 15,
+      "row_kind": "summary",
+      "office": "OFFICE OF THE SPEAKER",
+      "funding_year": 2008,
+      "program": "LEADERSHIP LUMP SUM NONPERS.",
+      "description_literal": "SUPPLIES AND MATERIALS",
+      "ytd_amount": "212543.57",
+      "quarterly_amount": "18214.22"
+    },
+    {
+      "row_ordinal": 16,
+      "row_kind": "summary",
+      "office": "OFFICE OF THE SPEAKER",
+      "funding_year": 2008,
+      "program": "LEADERSHIP LUMP SUM NONPERS.",
+      "description_literal": "EQUIPMENT",
+      "ytd_amount": "17994.00",
+      "quarterly_amount": "0.00"
+    },
+    {
+      "row_ordinal": 17,
+      "row_kind": "subtotal",
+      "office": "OFFICE OF THE SPEAKER",
+      "funding_year": 2008,
+      "program": "LEADERSHIP LUMP SUM NONPERS.",
+      "description_literal": "LEADERSHIP LUMP SUM NONPERS. TOTALS:",
+      "ytd_amount": "443306.88",
+      "quarterly_amount": "65579.66"
+    },
+    {
+      "row_ordinal": 18,
+      "row_kind": "summary",
+      "office": "OFFICE OF THE SPEAKER",
+      "funding_year": 2008,
+      "program": "LEADERSHIP OFFICIAL EXPENSES",
+      "description_literal": "SUPPLIES AND MATERIALS",
+      "ytd_amount": "23952.00",
+      "quarterly_amount": "5867.04"
+    },
+    {
+      "row_ordinal": 19,
+      "row_kind": "subtotal",
+      "office": "OFFICE OF THE SPEAKER",
+      "funding_year": 2008,
+      "program": "LEADERSHIP OFFICIAL EXPENSES",
+      "description_literal": "LEADERSHIP OFFICIAL EXPENSES TOTALS:",
+      "ytd_amount": "23952.00",
+      "quarterly_amount": "5867.04"
+    },
+    {
+      "row_ordinal": 20,
+      "row_kind": "organization_total",
+      "office": "OFFICE OF THE SPEAKER",
+      "funding_year": 2008,
+      "program": null,
+      "description_literal": "OFFICE TOTALS:",
+      "ytd_amount": "4108325.53",
+      "quarterly_amount": "1077491.69"
+    },
+    {
+      "row_ordinal": 21,
+      "row_kind": "summary",
+      "office": "OFFICE OF THE MAJORITY LEADER",
+      "funding_year": 2008,
+      "program": "LEADERSHIP STATUTORY",
+      "description_literal": "PERSONNEL COMPENSATION",
+      "ytd_amount": "274767.44",
+      "quarterly_amount": "83454.24"
+    },
+    {
+      "row_ordinal": 22,
+      "row_kind": "subtotal",
+      "office": "OFFICE OF THE MAJORITY LEADER",
+      "funding_year": 2008,
+      "program": "LEADERSHIP STATUTORY",
+      "description_literal": "LEADERSHIP STATUTORY TOTALS:",
+      "ytd_amount": "274767.44",
+      "quarterly_amount": "83454.24"
+    },
+    {
+      "row_ordinal": 23,
+      "row_kind": "summary",
+      "office": "OFFICE OF THE MAJORITY LEADER",
+      "funding_year": 2008,
+      "program": "LEADERSHIP LUMP SUM PERSONNEL",
+      "description_literal": "PERSONNEL COMPENSATION",
+      "ytd_amount": "1893073.43",
+      "quarterly_amount": "598132.36"
+    },
+    {
+      "row_ordinal": 24,
+      "row_kind": "subtotal",
+      "office": "OFFICE OF THE MAJORITY LEADER",
+      "funding_year": 2008,
+      "program": "LEADERSHIP LUMP SUM PERSONNEL",
+      "description_literal": "LEADERSHIP LUMP SUM PERSONNEL TOTALS:",
+      "ytd_amount": "1893073.43",
+      "quarterly_amount": "598132.36"
+    },
+    {
+      "row_ordinal": 25,
+      "row_kind": "summary",
+      "office": "OFFICE OF THE MAJORITY LEADER",
+      "funding_year": 2008,
+      "program": "LEADERSHIP LUMP SUM NONPERS.",
+      "description_literal": "PERSONNEL BENEFITS",
+      "ytd_amount": "4611.72",
+      "quarterly_amount": "1162.21"
+    },
+    {
+      "row_ordinal": 26,
+      "row_kind": "summary",
+      "office": "OFFICE OF THE MAJORITY LEADER",
+      "funding_year": 2008,
+      "program": "LEADERSHIP LUMP SUM NONPERS.",
+      "description_literal": "TRAVEL",
+      "ytd_amount": "8560.31",
+      "quarterly_amount": "16.00"
+    },
+    {
+      "row_ordinal": 27,
+      "row_kind": "summary",
+      "office": "OFFICE OF THE MAJORITY LEADER",
+      "funding_year": 2008,
+      "program": "LEADERSHIP LUMP SUM NONPERS.",
+      "description_literal": "RENT, COMMUNICATION, UTILITIES",
+      "ytd_amount": "724.87",
+      "quarterly_amount": "271.65"
+    },
+    {
+      "row_ordinal": 28,
+      "row_kind": "summary",
+      "office": "OFFICE OF THE MAJORITY LEADER",
+      "funding_year": 2008,
+      "program": "LEADERSHIP LUMP SUM NONPERS.",
+      "description_literal": "PRINTING AND REPRODUCTION",
+      "ytd_amount": "883.40",
+      "quarterly_amount": "70.20"
+    },
+    {
+      "row_ordinal": 29,
+      "row_kind": "summary",
+      "office": "OFFICE OF THE MAJORITY LEADER",
+      "funding_year": 2008,
+      "program": "LEADERSHIP LUMP SUM NONPERS.",
+      "description_literal": "OTHER SERVICES",
+      "ytd_amount": "5265.70",
+      "quarterly_amount": "0.00"
+    },
+    {
+      "row_ordinal": 30,
+      "row_kind": "summary",
+      "office": "OFFICE OF THE MAJORITY LEADER",
+      "funding_year": 2008,
+      "program": "LEADERSHIP LUMP SUM NONPERS.",
+      "description_literal": "SUPPLIES AND MATERIALS",
+      "ytd_amount": "99268.56",
+      "quarterly_amount": "71546.41"
+    }
+  ],
+  "arithmetic_checks": [
+    {
+      "component_rows": [
+        1,
+        2,
+        3
+      ],
+      "total_row": 4,
+      "column": "ytd_amount",
+      "sum": "1127212.11"
+    },
+    {
+      "component_rows": [
+        1,
+        2,
+        3
+      ],
+      "total_row": 4,
+      "column": "quarterly_amount",
+      "sum": "341680.36"
+    },
+    {
+      "component_rows": [
+        6
+      ],
+      "total_row": 7,
+      "column": "ytd_amount",
+      "sum": "559629.63"
+    },
+    {
+      "component_rows": [
+        6
+      ],
+      "total_row": 7,
+      "column": "quarterly_amount",
+      "sum": "125849.97"
+    },
+    {
+      "component_rows": [
+        8
+      ],
+      "total_row": 9,
+      "column": "ytd_amount",
+      "sum": "3081437.02"
+    },
+    {
+      "component_rows": [
+        8
+      ],
+      "total_row": 9,
+      "column": "quarterly_amount",
+      "sum": "880195.02"
+    },
+    {
+      "component_rows": [
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16
+      ],
+      "total_row": 17,
+      "column": "ytd_amount",
+      "sum": "443306.88"
+    },
+    {
+      "component_rows": [
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16
+      ],
+      "total_row": 17,
+      "column": "quarterly_amount",
+      "sum": "65579.66"
+    },
+    {
+      "component_rows": [
+        18
+      ],
+      "total_row": 19,
+      "column": "ytd_amount",
+      "sum": "23952.00"
+    },
+    {
+      "component_rows": [
+        18
+      ],
+      "total_row": 19,
+      "column": "quarterly_amount",
+      "sum": "5867.04"
+    },
+    {
+      "component_rows": [
+        7,
+        9,
+        17,
+        19
+      ],
+      "total_row": 20,
+      "column": "ytd_amount",
+      "sum": "4108325.53"
+    },
+    {
+      "component_rows": [
+        7,
+        9,
+        17,
+        19
+      ],
+      "total_row": 20,
+      "column": "quarterly_amount",
+      "sum": "1077491.69"
+    },
+    {
+      "component_rows": [
+        21
+      ],
+      "total_row": 22,
+      "column": "ytd_amount",
+      "sum": "274767.44"
+    },
+    {
+      "component_rows": [
+        21
+      ],
+      "total_row": 22,
+      "column": "quarterly_amount",
+      "sum": "83454.24"
+    },
+    {
+      "component_rows": [
+        23
+      ],
+      "total_row": 24,
+      "column": "ytd_amount",
+      "sum": "1893073.43"
+    },
+    {
+      "component_rows": [
+        23
+      ],
+      "total_row": 24,
+      "column": "quarterly_amount",
+      "sum": "598132.36"
+    }
+  ],
+  "observations": [
+    "The first block belongs to MODULAR FURNITURE PROGRAM NY / FISCAL YEAR 2008 COMMUNICATIONS.",
+    "The next two offices belong to HOUSE LEADERSHIP, each with a separate FISCAL YEAR 2008 heading.",
+    "This page supplies updated aggregate summaries; none of its amounts is a new payment occurrence.",
+    "YTD and quarterly values must remain separate, including repeated program and office totals.",
+    "The Majority Leader nonpersonnel block continues beyond the bottom of this page; no total for that block or office is visible here."
+  ],
+  "unread_scope": "Only this complete financial page is transcribed; the rest of the 176-page addendum and the continued Majority Leader subtotal are not covered."
+}

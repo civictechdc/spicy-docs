@@ -1,0 +1,215 @@
+{
+  "schema": "house-disbursements-manual-signed-rows/2",
+  "status": "frozen-before-selected-page-ocr",
+  "source": {
+    "path": "/Users/mikewolfd/Work/corpora/spicyregs/raw/objects/sha256/f6/f66e1eb9bb1a1e9a9e7323ee5b5974fefd316c255007d455b26953085eec77de",
+    "sha256": "sha256:f66e1eb9bb1a1e9a9e7323ee5b5974fefd316c255007d455b26953085eec77de",
+    "byte_size": 74666879
+  },
+  "source_url": "https://archive.org/download/statementofdisbu20083unit/statementofdisbu20083unit.pdf",
+  "physical_page": 13,
+  "printed_page": "2413",
+  "part": 3,
+  "report_period_start": "2008-01-01",
+  "report_period_end": "2008-03-31",
+  "render": {
+    "path": "/Users/mikewolfd/Work/corpora/supply-2026-09-02/receipts/congress-disbursements-2008-20261106/historical-expansion/house-2008q1-part3-page13-render.json",
+    "sha256": "sha256:b0492ed3d14473f168a5cd535082b0a1949d79b5ca14b5a39635836b1e167129",
+    "byte_size": 925
+  },
+  "crops": {
+    "path": "/Users/mikewolfd/Work/corpora/supply-2026-09-02/receipts/congress-disbursements-2008-20261106/historical-expansion/house-2008q1-part3-sign-crops.json",
+    "sha256": "sha256:36f2857c939f36b034d83cb66c397a5c9ee6e8116897231ac15142ada11b566a",
+    "byte_size": 1638
+  },
+  "detail_rows": [
+    {
+      "posting_date_literal": "01-24",
+      "data_source_literal": "HV",
+      "voucher_literal": "08A90300127",
+      "payee_literal": "DO",
+      "service_start_literal": "09/01/07",
+      "service_end_literal": "10/30/07",
+      "description_literal": "CORR. 11/30/07 DOC 08NJ0900040",
+      "quarterly_amount": "-32.00",
+      "target_id": "travel-negative",
+      "category_literal": "TRAVEL",
+      "record_role": "detail",
+      "ytd_amount": null,
+      "amount_sign": "negative",
+      "payee_state": "literal"
+    },
+    {
+      "posting_date_literal": "01-15",
+      "data_source_literal": "P1",
+      "voucher_literal": "08NJ0900057",
+      "payee_literal": "DAVID L. ANDRUKITUS, INC.",
+      "service_start_literal": "12/14/07",
+      "service_end_literal": "12/14/07",
+      "description_literal": "PRINTING AND REPRODUCTION",
+      "quarterly_amount": "22.50",
+      "target_id": "printing-1",
+      "category_literal": "PRINTING AND REPRODUCTION",
+      "record_role": "detail",
+      "ytd_amount": null,
+      "amount_sign": "positive",
+      "payee_state": "literal"
+    },
+    {
+      "posting_date_literal": "01-15",
+      "data_source_literal": "P1",
+      "voucher_literal": "08NJ0900059",
+      "payee_literal": "XEROX CORPORATION",
+      "service_start_literal": "06/26/07",
+      "service_end_literal": "10/01/07",
+      "description_literal": "PRINTING AND REPRODUCTION",
+      "quarterly_amount": "96.16",
+      "target_id": "printing-2",
+      "category_literal": "PRINTING AND REPRODUCTION",
+      "record_role": "detail",
+      "ytd_amount": null,
+      "amount_sign": "positive",
+      "payee_state": "literal"
+    },
+    {
+      "posting_date_literal": "02-19",
+      "data_source_literal": "P1",
+      "voucher_literal": "08NJ0900086",
+      "payee_literal": "DO",
+      "service_start_literal": "10/01/07",
+      "service_end_literal": "12/30/07",
+      "description_literal": "PRINTING AND REPRODUCTION",
+      "quarterly_amount": "3.65",
+      "target_id": "printing-3",
+      "category_literal": "PRINTING AND REPRODUCTION",
+      "record_role": "detail",
+      "ytd_amount": null,
+      "amount_sign": "positive",
+      "payee_state": "literal"
+    },
+    {
+      "posting_date_literal": "03-04",
+      "data_source_literal": "HR",
+      "voucher_literal": "340125",
+      "payee_literal": "DO",
+      "service_start_literal": "06/26/07",
+      "service_end_literal": "10/01/07",
+      "description_literal": "REFUND; OVERPAYMENT",
+      "quarterly_amount": "-80.00",
+      "target_id": "printing-refund",
+      "category_literal": "PRINTING AND REPRODUCTION",
+      "record_role": "detail",
+      "ytd_amount": null,
+      "amount_sign": "negative",
+      "payee_state": "literal"
+    },
+    {
+      "posting_date_literal": "01-31",
+      "data_source_literal": "SF",
+      "voucher_literal": "DY080100143",
+      "payee_literal": "",
+      "service_start_literal": "12/01/07",
+      "service_end_literal": "12/31/07",
+      "description_literal": "OFFICE SUPPLY (TRANSFER)",
+      "quarterly_amount": "-13.50",
+      "target_id": "supplies-negative-1",
+      "category_literal": "SUPPLIES AND MATERIALS",
+      "record_role": "detail",
+      "ytd_amount": null,
+      "amount_sign": "negative",
+      "payee_state": "blank"
+    },
+    {
+      "posting_date_literal": "01-31",
+      "data_source_literal": "SF",
+      "voucher_literal": "DY080100847",
+      "payee_literal": "",
+      "service_start_literal": "12/01/07",
+      "service_end_literal": "12/31/07",
+      "description_literal": "OFFICE SUPPLY (TRANSFER)",
+      "quarterly_amount": "-4.05",
+      "target_id": "supplies-negative-2",
+      "category_literal": "SUPPLIES AND MATERIALS",
+      "record_role": "detail",
+      "ytd_amount": null,
+      "amount_sign": "negative",
+      "payee_state": "blank"
+    },
+    {
+      "posting_date_literal": "01-31",
+      "data_source_literal": "S1",
+      "voucher_literal": "DY080100660",
+      "payee_literal": "",
+      "service_start_literal": "12/01/07",
+      "service_end_literal": "12/31/07",
+      "description_literal": "OFFICE SUPPLY (TRANSFER)",
+      "quarterly_amount": "13.50",
+      "target_id": "supplies-positive",
+      "category_literal": "SUPPLIES AND MATERIALS",
+      "record_role": "detail",
+      "ytd_amount": null,
+      "amount_sign": "positive",
+      "payee_state": "blank"
+    }
+  ],
+  "category_totals": [
+    {
+      "record_role": "category_total",
+      "description_literal": "PRINTING AND REPRODUCTION TOTALS",
+      "quarterly_amount": "42.31",
+      "ytd_amount": null
+    }
+  ],
+  "counts": {
+    "selected_detail_rows": 8,
+    "selected_category_totals": 1,
+    "monetary_occurrences": 9,
+    "negative_detail_occurrences": 4
+  },
+  "independent_arithmetic": {
+    "selected_complete_printing_category_sum": "42.31",
+    "printed_category_total": "42.31"
+  },
+  "literal_preservation": [
+    "DO remains a literal payee marker.",
+    "All three selected supply payees remain blank.",
+    "Minus signs are visible in the source raster, including the space-separated -13 50 typography.",
+    "Service dates are literal historical dates, independent of the 2008 reporting period."
+  ],
+  "independence": "Entered from the original rendered raster and tight row crops before OCR of this page; no producer/parser or model SQL used.",
+  "not_read_scope": [
+    "Every other row on physical page 13 is outside this field-accurate fixture.",
+    "All other pages and parts are outside this signed-row comparison.",
+    "The travel category continues from the previous page; its page-subset is not a complete-category arithmetic check."
+  ],
+  "supersedes": {
+    "path": "/Users/mikewolfd/Work/corpora/supply-2026-09-02/receipts/congress-disbursements-2008-20261106/historical-expansion/house-2008q1-part3-page13-signed-manual-assertions.json",
+    "sha256": "sha256:918b774a9edcbab1ef24d65482f4908555542c5fd77e044bb586815f3342b342",
+    "byte_size": 6859
+  },
+  "correction": {
+    "field": "detail_rows[1].payee_literal",
+    "previous_manual_reading": "DAVID L. ANDRUKITIS, INC.",
+    "corrected_manual_reading": "DAVID L. ANDRUKITUS, INC.",
+    "reason": "A tight original-raster crop resolves the vowel as U; independent reviewer confirmed it. OCR disagreement triggered this new visual check; values were not copied from OCR.",
+    "witness": {
+      "path": "/Users/mikewolfd/Work/corpora/supply-2026-09-02/receipts/congress-disbursements-2008-20261106/historical-expansion/house-2008q1-part3-printing-payee-inspection.png",
+      "sha256": "sha256:09cdb4ab74d5dadf110540bb64333d55c459d9323890e7c6870ba57bda4c6bd1",
+      "byte_size": 78497
+    },
+    "parent_image": {
+      "path": "/Users/mikewolfd/Work/corpora/supply-2026-09-02/receipts/congress-disbursements-2008-20261106/historical-expansion/house-2008q1-part3-page13-rotation90-300dpi.png",
+      "sha256": "sha256:744746bb8ef7784703de66c9b909ce18fd2f5a12353bf74639ef22aabf5f28dd",
+      "byte_size": 1521817
+    },
+    "pixel_box_pillow_ltrb": [
+      426,
+      469,
+      675,
+      503
+    ],
+    "display_enlargement_factor": 5,
+    "resize_method": "Pillow BICUBIC",
+    "unchanged": "All amounts, signs, dates, record roles and other selected fields."
+  }
+}

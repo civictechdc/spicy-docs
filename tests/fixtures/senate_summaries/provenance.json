@@ -1,0 +1,64 @@
+{
+  "schema": "senate-summary-fixtures/1",
+  "files": [
+    {
+      "fixture": "senate-2011-04-01-pdf-full.pdf",
+      "fixture_sha256": "sha256:1a9c9fbf0df6f9272c81d924f3695d0cb85a29118aa1394aa63b001ea65c9e90",
+      "bytes": 321495,
+      "original": {
+        "path": "/Users/mikewolfd/Work/corpora/spicyregs/raw/objects/sha256/5a/5ab0b3abed2c89f0fd891367cb0ed568de1cef2c9bf4de181f74573939a70860",
+        "sha256": "sha256:5ab0b3abed2c89f0fd891367cb0ed568de1cef2c9bf4de181f74573939a70860",
+        "bytes": 14630781
+      },
+      "original_pages": [
+        15,
+        102
+      ],
+      "derivation": "Exact selected original pages copied with PyMuPDF; native words and coordinates verified against each complete original."
+    },
+    {
+      "fixture": "senate-2021-04-01-pdf-full.pdf",
+      "fixture_sha256": "sha256:92011478df5d21b95021b629758cd7915ea5fcbd289c028f13619f1eab5dccb5",
+      "bytes": 194893,
+      "original": {
+        "path": "/Users/mikewolfd/Work/corpora/spicyregs/raw/objects/sha256/f9/f95f1f40b5f860ff0256a0ad2c57c28d777342aa73e57d5ebf2e5ad197aac940",
+        "sha256": "sha256:f95f1f40b5f860ff0256a0ad2c57c28d777342aa73e57d5ebf2e5ad197aac940",
+        "bytes": 9899121
+      },
+      "original_pages": [
+        306,
+        323
+      ],
+      "derivation": "Exact selected original pages copied with PyMuPDF; native words and coordinates verified against each complete original."
+    },
+    {
+      "fixture": "senate-2025-10-01-pdf-full.pdf",
+      "fixture_sha256": "sha256:0803ef51a780c186a798ad7c4e4ebd57bf258c659a47b5166f9b2a6adc15798a",
+      "bytes": 194960,
+      "original": {
+        "path": "/Users/mikewolfd/Work/corpora/spicyregs/raw/objects/sha256/78/78a3980b193166e1e82eba53df5ec3134bbcf1f98bb04ee424e223080ad865ff",
+        "sha256": "sha256:78a3980b193166e1e82eba53df5ec3134bbcf1f98bb04ee424e223080ad865ff",
+        "bytes": 9605304
+      },
+      "original_pages": [
+        11,
+        15
+      ],
+      "derivation": "Exact selected original pages copied with PyMuPDF; native words and coordinates verified against each complete original."
+    },
+    {
+      "fixture": "senate-2025-04-01-pdf-full.pdf",
+      "fixture_sha256": "sha256:cf7c435336e735a211f417fbed9e038d45b466c66b03700cd9d3074992ad53a2",
+      "bytes": 168185,
+      "original": {
+        "path": "/Users/mikewolfd/Work/corpora/spicyregs/raw/objects/sha256/b3/b332e128c82c54f1d377fce1574326b92733b4534be0b7fa642743fd4cc92f41",
+        "sha256": "sha256:b332e128c82c54f1d377fce1574326b92733b4534be0b7fa642743fd4cc92f41",
+        "bytes": 11659300
+      },
+      "original_pages": [
+        2818
+      ],
+      "derivation": "Exact selected original pages copied with PyMuPDF; native words and coordinates verified against each complete original."
+    }
+  ]
+}

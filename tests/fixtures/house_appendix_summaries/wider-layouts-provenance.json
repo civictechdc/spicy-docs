@@ -1,0 +1,35 @@
+{
+  "fixture": {
+    "file": "wider-layouts.json.gz",
+    "sha256": "sha256:4a51a5c5a37f93570239e6071f3c74a31c5f8e01fb850c600ff7e1dda47ddb64",
+    "bytes": 23786
+  },
+  "source_observations": [
+    {
+      "path": "/Users/mikewolfd/Work/corpora/supply-2026-09-02/receipts/congress-disbursements-2008-20261106/raw-review/house-native-appendix-census-v1/full-run-variant-review/house-2017-07-01-pdf-full-p2628-lines.json.gz",
+      "sha256": "sha256:02b8cb98e0de60b4f85211c3dabad7e85d536b81e86b61b735d41309089aa10c",
+      "bytes": 4330
+    },
+    {
+      "path": "/Users/mikewolfd/Work/corpora/supply-2026-09-02/receipts/congress-disbursements-2008-20261106/raw-review/house-native-appendix-census-v1/full-run-variant-review/house-2021-10-01-pdf-full-p2835-lines.json.gz",
+      "sha256": "sha256:236e5f5fe64b925fcc0e05a22b3363a33495c1f09f7db4f11363da25af54c571",
+      "bytes": 6056
+    },
+    {
+      "path": "/Users/mikewolfd/Work/corpora/supply-2026-09-02/receipts/congress-disbursements-2008-20261106/raw-review/house-native-appendix-census-v1/full-run-variant-review/house-2024-01-01-pdf-full-p3815-lines.json.gz",
+      "sha256": "sha256:99c4baf7db14c590fc278a9a26b893bab6dadb0ec833bdd7929e605d9f78d09f",
+      "bytes": 3290
+    },
+    {
+      "path": "/Users/mikewolfd/Work/corpora/supply-2026-09-02/receipts/congress-disbursements-2008-20261106/raw-review/house-native-appendix-census-v1/full-run-variant-review/house-2024-01-01-pdf-full-p3816-lines.json.gz",
+      "sha256": "sha256:d8697fe641d39ed91111aff38b2e0b3f5cdae33e60bfb4212723f02a8b5e261a",
+      "bytes": 6146
+    },
+    {
+      "path": "/Users/mikewolfd/Work/corpora/supply-2026-09-02/receipts/congress-disbursements-2008-20261106/raw-review/house-native-appendix-census-v1/full-run-variant-review/house-2025-01-01-pdf-full-p3565-lines.json.gz",
+      "sha256": "sha256:1b043abdcd4c297eb3ba5f009f88db72cb8f0b20eca3273d4812d54d76d585ad",
+      "bytes": 6912
+    }
+  ],
+  "scope": "Exact maintained native/table observations from five selected original pages. Four page images were visually reviewed; the following2024 table is a continuation-state fixture. Original render/native receipt remains at the cited source location."
+}

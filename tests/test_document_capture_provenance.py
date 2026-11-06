@@ -119,7 +119,7 @@ def test_committed_provenance_has_only_the_documented_evidence_gaps(path):
         "cfr-reconstruction": {"retrieval-timestamp": 1, "mods-record": 1},
         "federal-register-xml": {},
         "slip-opinion-pdf": {},
-        "senate-expenditures-pdf": {"coordinate-fields": 6},
+        "senate-expenditures-pdf": {},
     }
     assert Counter(f["code"] for f in check_provenance(capture)) == expected[capture["profile"]["name"]]
 

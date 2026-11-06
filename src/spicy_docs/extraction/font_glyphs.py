@@ -100,20 +100,23 @@ def map_line(
     spans: Sequence[Mapping[str, Any]],
     tally: Counter[tuple[str, str, str | None, str]],
     direction: Sequence[float] = (1.0, 0.0),
+    *,
+    mappings: Mapping[str, Mapping[str, tuple[str | None, str]]] = FONT_GLYPHS,
 ) -> str:
     """One native line's text with listed-font glyphs mapped, counting each mapping into ``tally``.
 
     ``spans`` are PyMuPDF ``dict`` spans of one line and ``direction`` its ``dir``; they are read,
     never changed, so the raw output keeps the literal glyph. A line with no span in a listed font is
-    the plain join.
+    the plain join. A source reader may supply separately reviewed ``mappings``
+    after verifying its exact original and embedded-font identities.
     """
     text = "".join(span["text"] for span in spans)
-    if not any(span["font"] in FONT_GLYPHS for span in spans):
+    if not any(span["font"] in mappings for span in spans):
         return text
     out = list(text)
     position = 0
     for k, span in enumerate(spans):
-        table = FONT_GLYPHS.get(span["font"])
+        table = mappings.get(span["font"])
         if table:
             for i, char in enumerate(span["text"], position):
                 entry = table.get(char)

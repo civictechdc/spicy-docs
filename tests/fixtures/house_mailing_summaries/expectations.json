@@ -1,0 +1,1414 @@
+{
+  "manual_oracle_sha256": "sha256:d84f08db03e798e6964d1b4f90260529dc51dee8c088d6a405c9026727920794",
+  "precision_oracle_sha256": "sha256:c031e9421a32cd091dbef04dcc27d6c28c9e4c87ccd016800397f5b82e4262b5",
+  "complete_page_cases": [
+    {
+      "source_id": "house-2009-07-01-pdf-full",
+      "physical_page": 3321,
+      "period_start": "2009-07-01",
+      "period_end": "2009-09-30",
+      "table_kind": "mailings_and_communications",
+      "amended": false,
+      "rows": [
+        {
+          "representative_literal": "Honorable Abercrombie, Neil",
+          "total_distributed": "75012",
+          "average_distributed_per_household": "0.3075",
+          "total_cost": "0.00",
+          "average_cost_per_household": "0.0000",
+          "ordinal": 1,
+          "raw_line_number": 27,
+          "raw_line": "Honorable Abercrombie, Neil            75,012        0.3075       0.00            0.0000",
+          "source_numeric_literals": [
+            "75,012",
+            "0.3075",
+            "0.00",
+            "0.0000"
+          ]
+        },
+        {
+          "representative_literal": "Honorable Ackerman, Gary L.",
+          "total_distributed": "309948",
+          "average_distributed_per_household": "1.6208",
+          "total_cost": "42440.07",
+          "average_cost_per_household": "0.2219",
+          "ordinal": 2,
+          "raw_line_number": 28,
+          "raw_line": "Honorable Ackerman, Gary L.           309,948        1.6208 42,440.07             0.2219",
+          "source_numeric_literals": [
+            "309,948",
+            "1.6208",
+            "42,440.07",
+            "0.2219"
+          ]
+        },
+        {
+          "representative_literal": "Honorable Aderholt, Robert B.",
+          "total_distributed": "97674",
+          "average_distributed_per_household": "0.3164",
+          "total_cost": "21932.03",
+          "average_cost_per_household": "0.0710",
+          "ordinal": 3,
+          "raw_line_number": 29,
+          "raw_line": "Honorable Aderholt, Robert B.          97,674        0.3164 21,932.03             0.0710",
+          "source_numeric_literals": [
+            "97,674",
+            "0.3164",
+            "21,932.03",
+            "0.0710"
+          ]
+        },
+        {
+          "representative_literal": "Honorable Adler, John",
+          "total_distributed": "305605",
+          "average_distributed_per_household": "0.9986",
+          "total_cost": "38825.63",
+          "average_cost_per_household": "0.1269",
+          "ordinal": 4,
+          "raw_line_number": 30,
+          "raw_line": "Honorable Adler, John                 305,605        0.9986 38,825.63             0.1269",
+          "source_numeric_literals": [
+            "305,605",
+            "0.9986",
+            "38,825.63",
+            "0.1269"
+          ]
+        },
+        {
+          "representative_literal": "Honorable Akin, W. Todd",
+          "total_distributed": "160591",
+          "average_distributed_per_household": "0.5586",
+          "total_cost": "7861.35",
+          "average_cost_per_household": "0.0273",
+          "ordinal": 5,
+          "raw_line_number": 31,
+          "raw_line": "Honorable Akin, W. Todd               160,591        0.5586   7,861.35            0.0273",
+          "source_numeric_literals": [
+            "160,591",
+            "0.5586",
+            "7,861.35",
+            "0.0273"
+          ]
+        },
+        {
+          "representative_literal": "Honorable Alexander, Rodney",
+          "total_distributed": "80000",
+          "average_distributed_per_household": "0.2842",
+          "total_cost": "5500.00",
+          "average_cost_per_household": "0.0195",
+          "ordinal": 6,
+          "raw_line_number": 32,
+          "raw_line": "Honorable Alexander, Rodney            80,000        0.2842   5,500.00            0.0195",
+          "source_numeric_literals": [
+            "80,000",
+            "0.2842",
+            "5,500.00",
+            "0.0195"
+          ]
+        },
+        {
+          "representative_literal": "Honorable Altmire, Jason",
+          "total_distributed": "694702",
+          "average_distributed_per_household": "2.3725",
+          "total_cost": "127558.10",
+          "average_cost_per_household": "0.4356",
+          "ordinal": 7,
+          "raw_line_number": 33,
+          "raw_line": "Honorable Altmire, Jason              694,702        2.3725 127,558.10            0.4356",
+          "source_numeric_literals": [
+            "694,702",
+            "2.3725",
+            "127,558.10",
+            "0.4356"
+          ]
+        },
+        {
+          "representative_literal": "Honorable Andrews, Robert E.",
+          "total_distributed": "74267",
+          "average_distributed_per_household": "0.2671",
+          "total_cost": "15938.00",
+          "average_cost_per_household": "0.0573",
+          "ordinal": 8,
+          "raw_line_number": 34,
+          "raw_line": "Honorable Andrews, Robert E.           74,267        0.2671 15,938.00             0.0573",
+          "source_numeric_literals": [
+            "74,267",
+            "0.2671",
+            "15,938.00",
+            "0.0573"
+          ]
+        },
+        {
+          "representative_literal": "Honorable Arcuri, Michael A.",
+          "total_distributed": "67317",
+          "average_distributed_per_household": "0.2367",
+          "total_cost": "12810.43",
+          "average_cost_per_household": "0.0450",
+          "ordinal": 9,
+          "raw_line_number": 35,
+          "raw_line": "Honorable Arcuri, Michael A.           67,317        0.2367 12,810.43             0.0450",
+          "source_numeric_literals": [
+            "67,317",
+            "0.2367",
+            "12,810.43",
+            "0.0450"
+          ]
+        },
+        {
+          "representative_literal": "Honorable Austria, Steve",
+          "total_distributed": "485677",
+          "average_distributed_per_household": "1.6802",
+          "total_cost": "87471.92",
+          "average_cost_per_household": "0.3026",
+          "ordinal": 10,
+          "raw_line_number": 36,
+          "raw_line": "Honorable Austria, Steve              485,677        1.6802 87,471.92             0.3026",
+          "source_numeric_literals": [
+            "485,677",
+            "1.6802",
+            "87,471.92",
+            "0.3026"
+          ]
+        },
+        {
+          "representative_literal": "Honorable Baca, Joe",
+          "total_distributed": "0",
+          "average_distributed_per_household": "0.0000",
+          "total_cost": "0.00",
+          "average_cost_per_household": "0.0000",
+          "ordinal": 11,
+          "raw_line_number": 37,
+          "raw_line": "Honorable Baca, Joe                         0        0.0000       0.00            0.0000",
+          "source_numeric_literals": [
+            "0",
+            "0.0000",
+            "0.00",
+            "0.0000"
+          ]
+        },
+        {
+          "representative_literal": "Honorable Bachmann, Michele",
+          "total_distributed": "1000534",
+          "average_distributed_per_household": "3.4157",
+          "total_cost": "51863.68",
+          "average_cost_per_household": "0.1771",
+          "ordinal": 12,
+          "raw_line_number": 38,
+          "raw_line": "Honorable Bachmann, Michele         1,000,534        3.4157 51,863.68             0.1771",
+          "source_numeric_literals": [
+            "1,000,534",
+            "3.4157",
+            "51,863.68",
+            "0.1771"
+          ]
+        },
+        {
+          "representative_literal": "Honorable Bachus, Spencer",
+          "total_distributed": "3505",
+          "average_distributed_per_household": "0.0107",
+          "total_cost": "1275.72",
+          "average_cost_per_household": "0.0039",
+          "ordinal": 13,
+          "raw_line_number": 39,
+          "raw_line": "Honorable Bachus, Spencer               3,505        0.0107   1,275.72            0.0039",
+          "source_numeric_literals": [
+            "3,505",
+            "0.0107",
+            "1,275.72",
+            "0.0039"
+          ]
+        },
+        {
+          "representative_literal": "Honorable Baird, Brian",
+          "total_distributed": "171148",
+          "average_distributed_per_household": "0.5219",
+          "total_cost": "16865.40",
+          "average_cost_per_household": "0.0514",
+          "ordinal": 14,
+          "raw_line_number": 40,
+          "raw_line": "Honorable Baird, Brian                171,148        0.5219 16,865.40             0.0514",
+          "source_numeric_literals": [
+            "171,148",
+            "0.5219",
+            "16,865.40",
+            "0.0514"
+          ]
+        },
+        {
+          "representative_literal": "Honorable Baldwin, Tammy",
+          "total_distributed": "0",
+          "average_distributed_per_household": "0.0000",
+          "total_cost": "0.00",
+          "average_cost_per_household": "0.0000",
+          "ordinal": 15,
+          "raw_line_number": 41,
+          "raw_line": "Honorable Baldwin, Tammy                    0        0.0000       0.00            0.0000",
+          "source_numeric_literals": [
+            "0",
+            "0.0000",
+            "0.00",
+            "0.0000"
+          ]
+        },
+        {
+          "representative_literal": "Honorable Barrett, J. Gresham",
+          "total_distributed": "9281",
+          "average_distributed_per_household": "0.0285",
+          "total_cost": "0.00",
+          "average_cost_per_household": "0.0000",
+          "ordinal": 16,
+          "raw_line_number": 42,
+          "raw_line": "Honorable Barrett, J. Gresham           9,281        0.0285       0.00            0.0000",
+          "source_numeric_literals": [
+            "9,281",
+            "0.0285",
+            "0.00",
+            "0.0000"
+          ]
+        },
+        {
+          "representative_literal": "Honorable Barrow, John",
+          "total_distributed": "4550510",
+          "average_distributed_per_household": "15.3808",
+          "total_cost": "34242.31",
+          "average_cost_per_household": "0.1157",
+          "ordinal": 17,
+          "raw_line_number": 43,
+          "raw_line": "Honorable Barrow, John              4,550,510       15.3808 34,242.31             0.1157",
+          "source_numeric_literals": [
+            "4,550,510",
+            "15.3808",
+            "34,242.31",
+            "0.1157"
+          ]
+        },
+        {
+          "representative_literal": "Honorable Bartlett, Roscoe G.",
+          "total_distributed": "0",
+          "average_distributed_per_household": "0.0000",
+          "total_cost": "0.00",
+          "average_cost_per_household": "0.0000",
+          "ordinal": 18,
+          "raw_line_number": 44,
+          "raw_line": "Honorable Bartlett, Roscoe G.               0        0.0000       0.00            0.0000",
+          "source_numeric_literals": [
+            "0",
+            "0.0000",
+            "0.00",
+            "0.0000"
+          ]
+        },
+        {
+          "representative_literal": "Honorable Barton, Joe",
+          "total_distributed": "231500",
+          "average_distributed_per_household": "0.7115",
+          "total_cost": "94337.36",
+          "average_cost_per_household": "0.2899",
+          "ordinal": 19,
+          "raw_line_number": 45,
+          "raw_line": "Honorable Barton, Joe                 231,500        0.7115 94,337.36             0.2899",
+          "source_numeric_literals": [
+            "231,500",
+            "0.7115",
+            "94,337.36",
+            "0.2899"
+          ]
+        },
+        {
+          "representative_literal": "Honorable Bean, Melissa L.",
+          "total_distributed": "394674",
+          "average_distributed_per_household": "1.3421",
+          "total_cost": "47424.20",
+          "average_cost_per_household": "0.1613",
+          "ordinal": 20,
+          "raw_line_number": 46,
+          "raw_line": "Honorable Bean, Melissa L.            394,674        1.3421 47,424.20             0.1613",
+          "source_numeric_literals": [
+            "394,674",
+            "1.3421",
+            "47,424.20",
+            "0.1613"
+          ]
+        },
+        {
+          "representative_literal": "Honorable Becerra, Xavier",
+          "total_distributed": "221681",
+          "average_distributed_per_household": "1.0699",
+          "total_cost": "55048.05",
+          "average_cost_per_household": "0.2657",
+          "ordinal": 21,
+          "raw_line_number": 47,
+          "raw_line": "Honorable Becerra, Xavier             221,681        1.0699 55,048.05             0.2657",
+          "source_numeric_literals": [
+            "221,681",
+            "1.0699",
+            "55,048.05",
+            "0.2657"
+          ]
+        },
+        {
+          "representative_literal": "Honorable Berkley, Shelley",
+          "total_distributed": "78982",
+          "average_distributed_per_household": "0.2413",
+          "total_cost": "7447.19",
+          "average_cost_per_household": "0.0228",
+          "ordinal": 22,
+          "raw_line_number": 48,
+          "raw_line": "Honorable Berkley, Shelley             78,982        0.2413   7,447.19            0.0228",
+          "source_numeric_literals": [
+            "78,982",
+            "0.2413",
+            "7,447.19",
+            "0.0228"
+          ]
+        },
+        {
+          "representative_literal": "Honorable Berman, Howard L.",
+          "total_distributed": "0",
+          "average_distributed_per_household": "0.0000",
+          "total_cost": "0.00",
+          "average_cost_per_household": "0.0000",
+          "ordinal": 23,
+          "raw_line_number": 49,
+          "raw_line": "Honorable Berman, Howard L.                 0        0.0000       0.00            0.0000",
+          "source_numeric_literals": [
+            "0",
+            "0.0000",
+            "0.00",
+            "0.0000"
+          ]
+        }
+      ]
+    },
+    {
+      "source_id": "house-2009-07-01-pdf-full",
+      "physical_page": 3334,
+      "period_start": "2009-04-01",
+      "period_end": "2009-06-30",
+      "table_kind": "mailings_and_communications",
+      "amended": true,
+      "rows": [
+        {
+          "representative_literal": "Honorable Carney, Chrisopher P.",
+          "total_distributed": "126771",
+          "average_distributed_per_household": "0.4199",
+          "total_cost": "28269.65",
+          "average_cost_per_household": "0.0936",
+          "ordinal": 1,
+          "raw_line_number": 29,
+          "raw_line": "Honorable Carney, Chrisopher P.      126,771         0.4199     28,269.65       0.0936",
+          "source_numeric_literals": [
+            "126,771",
+            "0.4199",
+            "28,269.65",
+            "0.0936"
+          ]
+        },
+        {
+          "representative_literal": "Honorable Honda, Michael M.",
+          "total_distributed": "85773",
+          "average_distributed_per_household": "0.3270",
+          "total_cost": "168.75",
+          "average_cost_per_household": "0.0006",
+          "ordinal": 2,
+          "raw_line_number": 30,
+          "raw_line": "Honorable Honda, Michael M.           85,773         0.3270        168.75       0.0006",
+          "source_numeric_literals": [
+            "85,773",
+            "0.3270",
+            "168.75",
+            "0.0006"
+          ]
+        },
+        {
+          "representative_literal": "Honorable Matheson, Jim",
+          "total_distributed": "383116",
+          "average_distributed_per_household": "1.1294",
+          "total_cost": "14348.15",
+          "average_cost_per_household": "0.0423",
+          "ordinal": 3,
+          "raw_line_number": 31,
+          "raw_line": "Honorable Matheson, Jim              383,116         1.1294     14,348.15       0.0423",
+          "source_numeric_literals": [
+            "383,116",
+            "1.1294",
+            "14,348.15",
+            "0.0423"
+          ]
+        },
+        {
+          "representative_literal": "Honorable Norton, Eleanor Holmes",
+          "total_distributed": "0",
+          "average_distributed_per_household": "0.0000",
+          "total_cost": "0.00",
+          "average_cost_per_household": "0.0000",
+          "ordinal": 4,
+          "raw_line_number": 32,
+          "raw_line": "Honorable Norton, Eleanor Holmes           0         0.0000          0.00       0.0000",
+          "source_numeric_literals": [
+            "0",
+            "0.0000",
+            "0.00",
+            "0.0000"
+          ]
+        },
+        {
+          "representative_literal": "Honorable Schmidt, Jean",
+          "total_distributed": "44381",
+          "average_distributed_per_household": "0.1489",
+          "total_cost": "14607.67",
+          "average_cost_per_household": "0.0490",
+          "ordinal": 5,
+          "raw_line_number": 33,
+          "raw_line": "Honorable Schmidt, Jean               44,381         0.1489     14,607.67       0.0490",
+          "source_numeric_literals": [
+            "44,381",
+            "0.1489",
+            "14,607.67",
+            "0.0490"
+          ]
+        },
+        {
+          "representative_literal": "Honorable Schrader, Kurt",
+          "total_distributed": "90313",
+          "average_distributed_per_household": "0.2793",
+          "total_cost": "25998.00",
+          "average_cost_per_household": "0.0804",
+          "ordinal": 6,
+          "raw_line_number": 34,
+          "raw_line": "Honorable Schrader, Kurt              90,313         0.2793     25,998.00       0.0804",
+          "source_numeric_literals": [
+            "90,313",
+            "0.2793",
+            "25,998.00",
+            "0.0804"
+          ]
+        }
+      ]
+    },
+    {
+      "source_id": "house-2015-10-01-pdf-full",
+      "physical_page": 2505,
+      "period_start": "2015-10-01",
+      "period_end": "2016-01-02",
+      "table_kind": "mailings",
+      "amended": false,
+      "rows": [
+        {
+          "representative_literal": "Honorable Abraham, Ralph Lee",
+          "total_distributed": "0",
+          "average_distributed_per_household": "0.0000",
+          "total_cost": "0.00",
+          "average_cost_per_household": "0.0000",
+          "ordinal": 1,
+          "raw_line_number": 26,
+          "raw_line": "Honorable Abraham, Ralph Lee                 0      0.0000          0.00         0.0000",
+          "source_numeric_literals": [
+            "0",
+            "0.0000",
+            "0.00",
+            "0.0000"
+          ]
+        },
+        {
+          "representative_literal": "Honorable Adams, Alma",
+          "total_distributed": "60071",
+          "average_distributed_per_household": "0.1744",
+          "total_cost": "33830.00",
+          "average_cost_per_household": "0.0982",
+          "ordinal": 2,
+          "raw_line_number": 27,
+          "raw_line": "Honorable Adams, Alma                   60,071      0.1744     33,830.00         0.0982",
+          "source_numeric_literals": [
+            "60,071",
+            "0.1744",
+            "33,830.00",
+            "0.0982"
+          ]
+        },
+        {
+          "representative_literal": "Honorable Aderholt, Robert B.",
+          "total_distributed": "0",
+          "average_distributed_per_household": "0.0000",
+          "total_cost": "0.00",
+          "average_cost_per_household": "0.0000",
+          "ordinal": 3,
+          "raw_line_number": 28,
+          "raw_line": "Honorable Aderholt, Robert B.                0      0.0000          0.00         0.0000",
+          "source_numeric_literals": [
+            "0",
+            "0.0000",
+            "0.00",
+            "0.0000"
+          ]
+        },
+        {
+          "representative_literal": "Honorable Aguilar, Pete",
+          "total_distributed": "107486",
+          "average_distributed_per_household": "0.5234",
+          "total_cost": "49443.34",
+          "average_cost_per_household": "0.2408",
+          "ordinal": 4,
+          "raw_line_number": 29,
+          "raw_line": "Honorable Aguilar, Pete                107,486      0.5234     49,443.34         0.2408",
+          "source_numeric_literals": [
+            "107,486",
+            "0.5234",
+            "49,443.34",
+            "0.2408"
+          ]
+        },
+        {
+          "representative_literal": "Honorable Allen, Rick",
+          "total_distributed": "94608",
+          "average_distributed_per_household": "0.3110",
+          "total_cost": "44898.96",
+          "average_cost_per_household": "0.1476",
+          "ordinal": 5,
+          "raw_line_number": 30,
+          "raw_line": "Honorable Allen, Rick                   94,608      0.3110     44,898.96         0.1476",
+          "source_numeric_literals": [
+            "94,608",
+            "0.3110",
+            "44,898.96",
+            "0.1476"
+          ]
+        },
+        {
+          "representative_literal": "Honorable Amash, Justin",
+          "total_distributed": "0",
+          "average_distributed_per_household": "0.0000",
+          "total_cost": "0.00",
+          "average_cost_per_household": "0.0000",
+          "ordinal": 6,
+          "raw_line_number": 31,
+          "raw_line": "Honorable Amash, Justin                      0      0.0000          0.00         0.0000",
+          "source_numeric_literals": [
+            "0",
+            "0.0000",
+            "0.00",
+            "0.0000"
+          ]
+        },
+        {
+          "representative_literal": "Honorable Amodei, Mark E.",
+          "total_distributed": "0",
+          "average_distributed_per_household": "0.0000",
+          "total_cost": "0.00",
+          "average_cost_per_household": "0.0000",
+          "ordinal": 7,
+          "raw_line_number": 32,
+          "raw_line": "Honorable Amodei, Mark E.                    0      0.0000          0.00         0.0000",
+          "source_numeric_literals": [
+            "0",
+            "0.0000",
+            "0.00",
+            "0.0000"
+          ]
+        },
+        {
+          "representative_literal": "Honorable Ashford, Brad",
+          "total_distributed": "0",
+          "average_distributed_per_household": "0.0000",
+          "total_cost": "0.00",
+          "average_cost_per_household": "0.0000",
+          "ordinal": 8,
+          "raw_line_number": 33,
+          "raw_line": "Honorable Ashford, Brad                      0      0.0000          0.00         0.0000",
+          "source_numeric_literals": [
+            "0",
+            "0.0000",
+            "0.00",
+            "0.0000"
+          ]
+        },
+        {
+          "representative_literal": "Honorable Babin, Brian",
+          "total_distributed": "96226",
+          "average_distributed_per_household": "0.3079",
+          "total_cost": "27760.86",
+          "average_cost_per_household": "0.0888",
+          "ordinal": 9,
+          "raw_line_number": 34,
+          "raw_line": "Honorable Babin, Brian                  96,226      0.3079     27,760.86         0.0888",
+          "source_numeric_literals": [
+            "96,226",
+            "0.3079",
+            "27,760.86",
+            "0.0888"
+          ]
+        },
+        {
+          "representative_literal": "Honorable Barletta, Lou",
+          "total_distributed": "13992",
+          "average_distributed_per_household": "0.0435",
+          "total_cost": "6856.08",
+          "average_cost_per_household": "0.0213",
+          "ordinal": 10,
+          "raw_line_number": 35,
+          "raw_line": "Honorable Barletta, Lou                 13,992      0.0435      6,856.08         0.0213",
+          "source_numeric_literals": [
+            "13,992",
+            "0.0435",
+            "6,856.08",
+            "0.0213"
+          ]
+        },
+        {
+          "representative_literal": "Honorable Barr IV, Garland \"Andy\"",
+          "total_distributed": "164528",
+          "average_distributed_per_household": "0.4888",
+          "total_cost": "84403.11",
+          "average_cost_per_household": "0.2507",
+          "ordinal": 11,
+          "raw_line_number": 36,
+          "raw_line": "Honorable Barr IV, Garland \"Andy\"      164,528      0.4888     84,403.11         0.2507",
+          "source_numeric_literals": [
+            "164,528",
+            "0.4888",
+            "84,403.11",
+            "0.2507"
+          ]
+        },
+        {
+          "representative_literal": "Honorable Barton, Joe",
+          "total_distributed": "0",
+          "average_distributed_per_household": "0.0000",
+          "total_cost": "0.00",
+          "average_cost_per_household": "0.0000",
+          "ordinal": 12,
+          "raw_line_number": 37,
+          "raw_line": "Honorable Barton, Joe                        0      0.0000          0.00         0.0000",
+          "source_numeric_literals": [
+            "0",
+            "0.0000",
+            "0.00",
+            "0.0000"
+          ]
+        },
+        {
+          "representative_literal": "Honorable Bass, Karen",
+          "total_distributed": "8513",
+          "average_distributed_per_household": "0.0295",
+          "total_cost": "4913.28",
+          "average_cost_per_household": "0.0170",
+          "ordinal": 13,
+          "raw_line_number": 38,
+          "raw_line": "Honorable Bass, Karen                    8,513      0.0295      4,913.28         0.0170",
+          "source_numeric_literals": [
+            "8,513",
+            "0.0295",
+            "4,913.28",
+            "0.0170"
+          ]
+        },
+        {
+          "representative_literal": "Honorable Beatty, Joyce",
+          "total_distributed": "0",
+          "average_distributed_per_household": "0.0000",
+          "total_cost": "0.00",
+          "average_cost_per_household": "0.0000",
+          "ordinal": 14,
+          "raw_line_number": 39,
+          "raw_line": "Honorable Beatty, Joyce                      0      0.0000          0.00         0.0000",
+          "source_numeric_literals": [
+            "0",
+            "0.0000",
+            "0.00",
+            "0.0000"
+          ]
+        },
+        {
+          "representative_literal": "Honorable Becerra, Xavier",
+          "total_distributed": "146029",
+          "average_distributed_per_household": "0.5665",
+          "total_cost": "74134.91",
+          "average_cost_per_household": "0.2876",
+          "ordinal": 15,
+          "raw_line_number": 40,
+          "raw_line": "Honorable Becerra, Xavier              146,029      0.5665     74,134.91         0.2876",
+          "source_numeric_literals": [
+            "146,029",
+            "0.5665",
+            "74,134.91",
+            "0.2876"
+          ]
+        },
+        {
+          "representative_literal": "Honorable Benishek, Dan",
+          "total_distributed": "0",
+          "average_distributed_per_household": "0.0000",
+          "total_cost": "0.00",
+          "average_cost_per_household": "0.0000",
+          "ordinal": 16,
+          "raw_line_number": 41,
+          "raw_line": "Honorable Benishek, Dan                      0      0.0000          0.00         0.0000",
+          "source_numeric_literals": [
+            "0",
+            "0.0000",
+            "0.00",
+            "0.0000"
+          ]
+        },
+        {
+          "representative_literal": "Honorable Bera, Ami",
+          "total_distributed": "111889",
+          "average_distributed_per_household": "0.3890",
+          "total_cost": "63777.86",
+          "average_cost_per_household": "0.2218",
+          "ordinal": 17,
+          "raw_line_number": 42,
+          "raw_line": "Honorable Bera, Ami                    111,889      0.3890     63,777.86         0.2218",
+          "source_numeric_literals": [
+            "111,889",
+            "0.3890",
+            "63,777.86",
+            "0.2218"
+          ]
+        },
+        {
+          "representative_literal": "Honorable Beyer, Donald S., Jr.",
+          "total_distributed": "176132",
+          "average_distributed_per_household": "0.5082",
+          "total_cost": "45945.98",
+          "average_cost_per_household": "0.1326",
+          "ordinal": 18,
+          "raw_line_number": 43,
+          "raw_line": "Honorable Beyer, Donald S., Jr.        176,132      0.5082     45,945.98         0.1326",
+          "source_numeric_literals": [
+            "176,132",
+            "0.5082",
+            "45,945.98",
+            "0.1326"
+          ]
+        },
+        {
+          "representative_literal": "Honorable Bilirakis, Gus M.",
+          "total_distributed": "40000",
+          "average_distributed_per_household": "0.1161",
+          "total_cost": "11594.11",
+          "average_cost_per_household": "0.0337",
+          "ordinal": 19,
+          "raw_line_number": 44,
+          "raw_line": "Honorable Bilirakis, Gus M.             40,000      0.1161     11,594.11         0.0337",
+          "source_numeric_literals": [
+            "40,000",
+            "0.1161",
+            "11,594.11",
+            "0.0337"
+          ]
+        },
+        {
+          "representative_literal": "Honorable Bishop, Mike",
+          "total_distributed": "162793",
+          "average_distributed_per_household": "0.5381",
+          "total_cost": "54508.66",
+          "average_cost_per_household": "0.1802",
+          "ordinal": 20,
+          "raw_line_number": 45,
+          "raw_line": "Honorable Bishop, Mike                 162,793      0.5381     54,508.66         0.1802",
+          "source_numeric_literals": [
+            "162,793",
+            "0.5381",
+            "54,508.66",
+            "0.1802"
+          ]
+        },
+        {
+          "representative_literal": "Honorable Bishop, Rob",
+          "total_distributed": "0",
+          "average_distributed_per_household": "0.0000",
+          "total_cost": "0.00",
+          "average_cost_per_household": "0.0000",
+          "ordinal": 21,
+          "raw_line_number": 46,
+          "raw_line": "Honorable Bishop, Rob                        0      0.0000          0.00         0.0000",
+          "source_numeric_literals": [
+            "0",
+            "0.0000",
+            "0.00",
+            "0.0000"
+          ]
+        },
+        {
+          "representative_literal": "Honorable Bishop, Sanford D., Jr.",
+          "total_distributed": "0",
+          "average_distributed_per_household": "0.0000",
+          "total_cost": "0.00",
+          "average_cost_per_household": "0.0000",
+          "ordinal": 22,
+          "raw_line_number": 47,
+          "raw_line": "Honorable Bishop, Sanford D., Jr.            0      0.0000          0.00         0.0000",
+          "source_numeric_literals": [
+            "0",
+            "0.0000",
+            "0.00",
+            "0.0000"
+          ]
+        },
+        {
+          "representative_literal": "Honorable Black, Diane",
+          "total_distributed": "56996",
+          "average_distributed_per_household": "0.1782",
+          "total_cost": "36987.17",
+          "average_cost_per_household": "0.1156",
+          "ordinal": 23,
+          "raw_line_number": 48,
+          "raw_line": "Honorable Black, Diane                  56,996      0.1782     36,987.17         0.1156",
+          "source_numeric_literals": [
+            "56,996",
+            "0.1782",
+            "36,987.17",
+            "0.1156"
+          ]
+        },
+        {
+          "representative_literal": "Honorable Blackburn, Marsha",
+          "total_distributed": "0",
+          "average_distributed_per_household": "0.0000",
+          "total_cost": "0.00",
+          "average_cost_per_household": "0.0000",
+          "ordinal": 24,
+          "raw_line_number": 49,
+          "raw_line": "Honorable Blackburn, Marsha                  0      0.0000          0.00         0.0000",
+          "source_numeric_literals": [
+            "0",
+            "0.0000",
+            "0.00",
+            "0.0000"
+          ]
+        }
+      ]
+    },
+    {
+      "source_id": "house-2015-10-01-pdf-full",
+      "physical_page": 2518,
+      "period_start": "2015-10-01",
+      "period_end": "2016-01-02",
+      "table_kind": "communications",
+      "amended": false,
+      "rows": [
+        {
+          "representative_literal": "Honorable Abraham, Ralph Lee",
+          "total_distributed": "3211",
+          "average_distributed_per_household": "0.0091",
+          "total_cost": "295.13",
+          "average_cost_per_household": "0.0008",
+          "ordinal": 1,
+          "raw_line_number": 27,
+          "raw_line": "Honorable Abraham, Ralph Lee        3,211          0.0091        295.13        0.0008",
+          "source_numeric_literals": [
+            "3,211",
+            "0.0091",
+            "295.13",
+            "0.0008"
+          ]
+        },
+        {
+          "representative_literal": "Honorable Adams, Alma",
+          "total_distributed": "27604",
+          "average_distributed_per_household": "0.0802",
+          "total_cost": "239.96",
+          "average_cost_per_household": "0.0007",
+          "ordinal": 2,
+          "raw_line_number": 28,
+          "raw_line": "Honorable Adams, Alma               27,604         0.0802        239.96        0.0007",
+          "source_numeric_literals": [
+            "27,604",
+            "0.0802",
+            "239.96",
+            "0.0007"
+          ]
+        },
+        {
+          "representative_literal": "Honorable Aderholt, Robert B.",
+          "total_distributed": "0",
+          "average_distributed_per_household": "0.0000",
+          "total_cost": "0.00",
+          "average_cost_per_household": "0.0000",
+          "ordinal": 3,
+          "raw_line_number": 29,
+          "raw_line": "Honorable Aderholt, Robert B.       0              0.0000        0.00          0.0000",
+          "source_numeric_literals": [
+            "0",
+            "0.0000",
+            "0.00",
+            "0.0000"
+          ]
+        },
+        {
+          "representative_literal": "Honorable Aguilar, Pete",
+          "total_distributed": "3233325",
+          "average_distributed_per_household": "15.7452",
+          "total_cost": "47678.23",
+          "average_cost_per_household": "0.2322",
+          "ordinal": 4,
+          "raw_line_number": 30,
+          "raw_line": "Honorable Aguilar, Pete             3,233,325      15.7452       47,678.23     0.2322",
+          "source_numeric_literals": [
+            "3,233,325",
+            "15.7452",
+            "47,678.23",
+            "0.2322"
+          ]
+        },
+        {
+          "representative_literal": "Honorable Allen, Rick",
+          "total_distributed": "83560",
+          "average_distributed_per_household": "0.2746",
+          "total_cost": "5432.00",
+          "average_cost_per_household": "0.0179",
+          "ordinal": 5,
+          "raw_line_number": 31,
+          "raw_line": "Honorable Allen, Rick               83,560         0.2746        5,432.00      0.0179",
+          "source_numeric_literals": [
+            "83,560",
+            "0.2746",
+            "5,432.00",
+            "0.0179"
+          ]
+        },
+        {
+          "representative_literal": "Honorable Amash, Justin",
+          "total_distributed": "0",
+          "average_distributed_per_household": "0.0000",
+          "total_cost": "0.00",
+          "average_cost_per_household": "0.0000",
+          "ordinal": 6,
+          "raw_line_number": 32,
+          "raw_line": "Honorable Amash, Justin             0              0.0000        0.00          0.0000",
+          "source_numeric_literals": [
+            "0",
+            "0.0000",
+            "0.00",
+            "0.0000"
+          ]
+        },
+        {
+          "representative_literal": "Honorable Amodei, Mark E.",
+          "total_distributed": "0",
+          "average_distributed_per_household": "0.0000",
+          "total_cost": "0.00",
+          "average_cost_per_household": "0.0000",
+          "ordinal": 7,
+          "raw_line_number": 33,
+          "raw_line": "Honorable Amodei, Mark E.           0              0.0000        0.00          0.0000",
+          "source_numeric_literals": [
+            "0",
+            "0.0000",
+            "0.00",
+            "0.0000"
+          ]
+        },
+        {
+          "representative_literal": "Honorable Ashford, Brad",
+          "total_distributed": "951672",
+          "average_distributed_per_household": "3.4890",
+          "total_cost": "2136.42",
+          "average_cost_per_household": "0.0078",
+          "ordinal": 8,
+          "raw_line_number": 34,
+          "raw_line": "Honorable Ashford, Brad             951,672        3.4890        2,136.42      0.0078",
+          "source_numeric_literals": [
+            "951,672",
+            "3.4890",
+            "2,136.42",
+            "0.0078"
+          ]
+        },
+        {
+          "representative_literal": "Honorable Babin, Brian",
+          "total_distributed": "1125797",
+          "average_distributed_per_household": "3.6017",
+          "total_cost": "14821.25",
+          "average_cost_per_household": "0.0474",
+          "ordinal": 9,
+          "raw_line_number": 35,
+          "raw_line": "Honorable Babin, Brian              1,125,797      3.6017        14,821.25     0.0474",
+          "source_numeric_literals": [
+            "1,125,797",
+            "3.6017",
+            "14,821.25",
+            "0.0474"
+          ]
+        },
+        {
+          "representative_literal": "Honorable Barletta, Lou",
+          "total_distributed": "94577",
+          "average_distributed_per_household": "0.2939",
+          "total_cost": "3327.56",
+          "average_cost_per_household": "0.0103",
+          "ordinal": 10,
+          "raw_line_number": 36,
+          "raw_line": "Honorable Barletta, Lou             94,577         0.2939        3,327.56      0.0103",
+          "source_numeric_literals": [
+            "94,577",
+            "0.2939",
+            "3,327.56",
+            "0.0103"
+          ]
+        },
+        {
+          "representative_literal": "Honorable Barr IV, Garland \"Andy\"",
+          "total_distributed": "98260",
+          "average_distributed_per_household": "0.2919",
+          "total_cost": "8400.00",
+          "average_cost_per_household": "0.0250",
+          "ordinal": 11,
+          "raw_line_number": 37,
+          "raw_line": "Honorable Barr IV, Garland \"Andy\"   98,260         0.2919        8,400.00      0.0250",
+          "source_numeric_literals": [
+            "98,260",
+            "0.2919",
+            "8,400.00",
+            "0.0250"
+          ]
+        },
+        {
+          "representative_literal": "Honorable Barton, Joe",
+          "total_distributed": "92390",
+          "average_distributed_per_household": "0.3098",
+          "total_cost": "550.00",
+          "average_cost_per_household": "0.0018",
+          "ordinal": 12,
+          "raw_line_number": 38,
+          "raw_line": "Honorable Barton, Joe               92,390         0.3098        550.00        0.0018",
+          "source_numeric_literals": [
+            "92,390",
+            "0.3098",
+            "550.00",
+            "0.0018"
+          ]
+        },
+        {
+          "representative_literal": "Honorable Bass, Karen",
+          "total_distributed": "231198",
+          "average_distributed_per_household": "0.8009",
+          "total_cost": "4732.05",
+          "average_cost_per_household": "0.0164",
+          "ordinal": 13,
+          "raw_line_number": 39,
+          "raw_line": "Honorable Bass, Karen               231,198        0.8009        4,732.05      0.0164",
+          "source_numeric_literals": [
+            "231,198",
+            "0.8009",
+            "4,732.05",
+            "0.0164"
+          ]
+        },
+        {
+          "representative_literal": "Honorable Beatty, Joyce",
+          "total_distributed": "134275",
+          "average_distributed_per_household": "0.3857",
+          "total_cost": "9353.25",
+          "average_cost_per_household": "0.0269",
+          "ordinal": 14,
+          "raw_line_number": 40,
+          "raw_line": "Honorable Beatty, Joyce             134,275        0.3857        9,353.25      0.0269",
+          "source_numeric_literals": [
+            "134,275",
+            "0.3857",
+            "9,353.25",
+            "0.0269"
+          ]
+        },
+        {
+          "representative_literal": "Honorable Becerra, Xavier",
+          "total_distributed": "404058",
+          "average_distributed_per_household": "1.5674",
+          "total_cost": "19946.68",
+          "average_cost_per_household": "0.0774",
+          "ordinal": 15,
+          "raw_line_number": 41,
+          "raw_line": "Honorable Becerra, Xavier           404,058        1.5674        19,946.68     0.0774",
+          "source_numeric_literals": [
+            "404,058",
+            "1.5674",
+            "19,946.68",
+            "0.0774"
+          ]
+        },
+        {
+          "representative_literal": "Honorable Benishek, Dan",
+          "total_distributed": "508",
+          "average_distributed_per_household": "0.0014",
+          "total_cost": "300.00",
+          "average_cost_per_household": "0.0008",
+          "ordinal": 16,
+          "raw_line_number": 42,
+          "raw_line": "Honorable Benishek, Dan             508            0.0014        300.00        0.0008",
+          "source_numeric_literals": [
+            "508",
+            "0.0014",
+            "300.00",
+            "0.0008"
+          ]
+        },
+        {
+          "representative_literal": "Honorable Bera, Ami",
+          "total_distributed": "2516127",
+          "average_distributed_per_household": "8.7487",
+          "total_cost": "17185.20",
+          "average_cost_per_household": "0.0598",
+          "ordinal": 17,
+          "raw_line_number": 43,
+          "raw_line": "Honorable Bera, Ami                 2,516,127      8.7487        17,185.20     0.0598",
+          "source_numeric_literals": [
+            "2,516,127",
+            "8.7487",
+            "17,185.20",
+            "0.0598"
+          ]
+        },
+        {
+          "representative_literal": "Honorable Beyer, Donald S., Jr.",
+          "total_distributed": "287489",
+          "average_distributed_per_household": "0.8296",
+          "total_cost": "7161.81",
+          "average_cost_per_household": "0.0207",
+          "ordinal": 18,
+          "raw_line_number": 44,
+          "raw_line": "Honorable Beyer, Donald S., Jr.     287,489        0.8296        7,161.81      0.0207",
+          "source_numeric_literals": [
+            "287,489",
+            "0.8296",
+            "7,161.81",
+            "0.0207"
+          ]
+        },
+        {
+          "representative_literal": "Honorable Bilirakis, Gus M.",
+          "total_distributed": "75223",
+          "average_distributed_per_household": "0.2184",
+          "total_cost": "6100.00",
+          "average_cost_per_household": "0.0177",
+          "ordinal": 19,
+          "raw_line_number": 45,
+          "raw_line": "Honorable Bilirakis, Gus M.         75,223         0.2184        6,100.00      0.0177",
+          "source_numeric_literals": [
+            "75,223",
+            "0.2184",
+            "6,100.00",
+            "0.0177"
+          ]
+        },
+        {
+          "representative_literal": "Honorable Bishop, Mike",
+          "total_distributed": "183100",
+          "average_distributed_per_household": "0.6053",
+          "total_cost": "2838.38",
+          "average_cost_per_household": "0.0094",
+          "ordinal": 20,
+          "raw_line_number": 46,
+          "raw_line": "Honorable Bishop, Mike              183,100        0.6053        2,838.38      0.0094",
+          "source_numeric_literals": [
+            "183,100",
+            "0.6053",
+            "2,838.38",
+            "0.0094"
+          ]
+        },
+        {
+          "representative_literal": "Honorable Bishop, Rob",
+          "total_distributed": "0",
+          "average_distributed_per_household": "0.0000",
+          "total_cost": "0.00",
+          "average_cost_per_household": "0.0000",
+          "ordinal": 21,
+          "raw_line_number": 47,
+          "raw_line": "Honorable Bishop, Rob               0              0.0000        0.00          0.0000",
+          "source_numeric_literals": [
+            "0",
+            "0.0000",
+            "0.00",
+            "0.0000"
+          ]
+        },
+        {
+          "representative_literal": "Honorable Bishop, Sanford D., Jr.",
+          "total_distributed": "0",
+          "average_distributed_per_household": "0.0000",
+          "total_cost": "0.00",
+          "average_cost_per_household": "0.0000",
+          "ordinal": 22,
+          "raw_line_number": 48,
+          "raw_line": "Honorable Bishop, Sanford D., Jr.   0              0.0000        0.00          0.0000",
+          "source_numeric_literals": [
+            "0",
+            "0.0000",
+            "0.00",
+            "0.0000"
+          ]
+        }
+      ]
+    },
+    {
+      "source_id": "house-2015-10-01-pdf-full",
+      "physical_page": 2531,
+      "period_start": "2015-07-01",
+      "period_end": "2015-09-30",
+      "table_kind": "communications",
+      "amended": true,
+      "rows": [
+        {
+          "representative_literal": "Honorable Barletta, Lou",
+          "total_distributed": "49862",
+          "average_distributed_per_household": "0.1550",
+          "total_cost": "3361.76",
+          "average_cost_per_household": "0.0104",
+          "ordinal": 1,
+          "raw_line_number": 27,
+          "raw_line": "Honorable Barletta, Lou             49,862    0.1550             3,361.76      0.0104",
+          "source_numeric_literals": [
+            "49,862",
+            "0.1550",
+            "3,361.76",
+            "0.0104"
+          ]
+        },
+        {
+          "representative_literal": "Honorable Hastings, Alcee L.",
+          "total_distributed": "21996",
+          "average_distributed_per_household": "0.0724",
+          "total_cost": "0.00",
+          "average_cost_per_household": "0.0000",
+          "ordinal": 2,
+          "raw_line_number": 28,
+          "raw_line": "Honorable Hastings, Alcee L.        21,996    0.0724             0.00          0.0000",
+          "source_numeric_literals": [
+            "21,996",
+            "0.0724",
+            "0.00",
+            "0.0000"
+          ]
+        },
+        {
+          "representative_literal": "Honorable Scott, Austin",
+          "total_distributed": "1027822",
+          "average_distributed_per_household": "3.3102",
+          "total_cost": "13105.95",
+          "average_cost_per_household": "0.0422",
+          "ordinal": 3,
+          "raw_line_number": 29,
+          "raw_line": "Honorable Scott, Austin             1,027,822 3.3102             13,105.95     0.0422",
+          "source_numeric_literals": [
+            "1,027,822",
+            "3.3102",
+            "13,105.95",
+            "0.0422"
+          ]
+        }
+      ]
+    }
+  ],
+  "partial_page_cases": [
+    {
+      "source_id": "house-2012-01-01-pdf-full",
+      "physical_page": 3204,
+      "representative_literal": "Honorable Ackerman, Gary L.",
+      "raw_fields": {
+        "total_distributed": "0",
+        "average_distributed_per_household": "0",
+        "total_cost": "0",
+        "average_cost_per_household": "0"
+      },
+      "values": {
+        "total_distributed": "0",
+        "average_distributed_per_household": "0.0000",
+        "total_cost": "0.00",
+        "average_cost_per_household": "0.0000"
+      },
+      "basis": "independent original image review"
+    },
+    {
+      "source_id": "house-2012-01-01-pdf-full",
+      "physical_page": 3204,
+      "representative_literal": "Honorable Altmire, Jason",
+      "raw_fields": {
+        "total_distributed": "95,894",
+        "average_distributed_per_household": "0.3252",
+        "total_cost": "47,182.24",
+        "average_cost_per_household": "0.16"
+      },
+      "values": {
+        "total_distributed": "95894",
+        "average_distributed_per_household": "0.3252",
+        "total_cost": "47182.24",
+        "average_cost_per_household": "0.1600"
+      },
+      "basis": "independent original image review"
+    },
+    {
+      "source_id": "house-2012-01-01-pdf-full",
+      "physical_page": 3209,
+      "representative_literal": "Honorable Holt, Rush D.",
+      "raw_fields": {
+        "total_distributed": "1,415",
+        "average_distributed_per_household": "0.0049",
+        "total_cost": "622.6",
+        "average_cost_per_household": "0.0022"
+      },
+      "values": {
+        "total_distributed": "1415",
+        "average_distributed_per_household": "0.0049",
+        "total_cost": "622.60",
+        "average_cost_per_household": "0.0022"
+      },
+      "basis": "independent original image review"
+    },
+    {
+      "source_id": "house-2012-01-01-pdf-full",
+      "physical_page": 3212,
+      "representative_literal": "Honorable Pitts, Joseph R.",
+      "raw_fields": {
+        "total_distributed": "632",
+        "average_distributed_per_household": "0.0022",
+        "total_cost": "278",
+        "average_cost_per_household": "0.001"
+      },
+      "values": {
+        "total_distributed": "632",
+        "average_distributed_per_household": "0.0022",
+        "total_cost": "278.00",
+        "average_cost_per_household": "0.0010"
+      },
+      "basis": "independent original image review"
+    },
+    {
+      "source_id": "house-2013-10-01-pdf-full",
+      "physical_page": 2361,
+      "representative_literal": "Honorable Cuellar, Henry",
+      "raw_fields": {
+        "total_distributed": "48,412,852",
+        "average_distributed_per_household": "2,189.52",
+        "total_cost": "33,097.40",
+        "average_cost_per_household": "0.1321"
+      },
+      "values": {
+        "total_distributed": "48412852",
+        "average_distributed_per_household": "2189.5200",
+        "total_cost": "33097.40",
+        "average_cost_per_household": "0.1321"
+      },
+      "basis": "independent full-original native precision census; visual challenge retained separately"
+    },
+    {
+      "source_id": "house-2014-04-01-pdf-full",
+      "physical_page": 2553,
+      "representative_literal": "Honorable Cuellar, Henry",
+      "raw_fields": {
+        "total_distributed": "60,783,023",
+        "average_distributed_per_household": "1,041.17",
+        "total_cost": "46,280.83",
+        "average_cost_per_household": "0.1847"
+      },
+      "values": {
+        "total_distributed": "60783023",
+        "average_distributed_per_household": "1041.1700",
+        "total_cost": "46280.83",
+        "average_cost_per_household": "0.1847"
+      },
+      "basis": "independent full-original native precision census; visual challenge retained separately"
+    }
+  ]
+}

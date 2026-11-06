@@ -1,0 +1,85 @@
+{
+  "fixture": "senate-2023-04-01-image-context-review.pdf",
+  "fixture_sha256": "sha256:d2a4b3dce8878d6d808fc1aa989733b0fbe44158d06a9f43779b11cc1ffffd77",
+  "original": {
+    "path": "/Users/mikewolfd/Work/corpora/spicyregs/raw/objects/sha256/7d/7dcde3fb4a0367f731a2c5c0f8abbf1da6df8c836a69e26950d3f0477b9eea9a",
+    "sha256": "sha256:7dcde3fb4a0367f731a2c5c0f8abbf1da6df8c836a69e26950d3f0477b9eea9a",
+    "bytes": 12738271
+  },
+  "original_pages": [
+    347,
+    348,
+    349,
+    350,
+    351,
+    352,
+    353,
+    354,
+    355,
+    356,
+    357
+  ],
+  "raw_review": {
+    "path": "/Users/mikewolfd/Work/corpora/supply-2026-09-02/receipts/congress-disbursements-2008-20261106/raw-review/senate-2023-image-context-continuity/review.json",
+    "sha256": "sha256:20f81a1928e41baaa35f9eee611ebb8141cba8844829769378b56dec13bb368c",
+    "bytes": 58704
+  },
+  "field_meaning_review": {
+    "path": "/Users/mikewolfd/Work/corpora/supply-2026-09-02/receipts/congress-disbursements-2008-20261106/raw-review/senate-2023-image-context-continuity/field-meaning-clarification.json",
+    "sha256": "sha256:6c224bb6d6a7ce742f2eec182b28b260aeefbc0ff1e94fa40bcab8ca0d1f7966",
+    "bytes": 1075
+  },
+  "context": {
+    "office": "SERGEANT AT ARMS AND DOORKEEPER OF THE SENATE",
+    "appropriation_title": "SERGEANT AT ARMS AND DOORKEEPER",
+    "funding_year": "2020",
+    "funding_year_end": "2024",
+    "account_label": null
+  },
+  "expected_page_counts": {
+    "353": 46,
+    "354": 44,
+    "355": 32
+  },
+  "first_transaction": {
+    "document": "VSAA22305776",
+    "date_posted": "2023-05-31",
+    "payee": "HEWLETT PACKARD ENTERPRISE COMPANY",
+    "service_start": "2023-04-21",
+    "service_end": "2023-05-20",
+    "description": "VOICE, DATA COMM EQP MAINT",
+    "amount": "977.68",
+    "source_page": 353,
+    "native_lines": [
+      "                              HEWLETT PACKARD ENTERPRISE",
+      "VSAA22305776     05/31/2023                                         04/21/2023   05/20/2023   VOICE, DATA COMM EQP MAINT                       $977.68",
+      "                              COMPANY"
+    ],
+    "requires_prior_page_transaction_group": false
+  },
+  "boundary": {
+    "physical_page": 356,
+    "printed_page": "B-340",
+    "office": "SERGEANT AT ARMS AND DOORKEEPER OF THE SENATE",
+    "funding_year": "2021",
+    "appropriation_title": "SERGEANT AT ARMS AND DOORKEEPER",
+    "basis": "explicit_native_and_image_heading",
+    "transaction_body": "printed_empty"
+  },
+  "cross_page_arithmetic_witnesses": [
+    {
+      "category": "OTHER CONTRACTUAL SERVICES",
+      "detail_count": 88,
+      "sum": "533525.60",
+      "printed_subtotal_page": 354,
+      "original_p352_summary_net_expenditure_visually_read": "-533525.60"
+    },
+    {
+      "category": "ACQUISITION OF ASSETS",
+      "detail_count": 48,
+      "sum": "1635363.71",
+      "printed_subtotal_page": 355,
+      "original_p352_summary_net_expenditure_visually_read": "-1635363.71"
+    }
+  ]
+}

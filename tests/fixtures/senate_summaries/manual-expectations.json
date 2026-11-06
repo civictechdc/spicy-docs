@@ -1,0 +1,1849 @@
+{
+  "schema": "independent-senate-summary-expectations/1",
+  "cases": [
+    {
+      "source_id": "senate-2011-04-01-pdf-full",
+      "original": {
+        "path": "/Users/mikewolfd/Work/corpora/spicyregs/raw/objects/sha256/5a/5ab0b3abed2c89f0fd891367cb0ed568de1cef2c9bf4de181f74573939a70860",
+        "sha256": "sha256:5ab0b3abed2c89f0fd891367cb0ed568de1cef2c9bf4de181f74573939a70860",
+        "bytes": 14630781
+      },
+      "physical_page": 102,
+      "printed_page": "B-86",
+      "period_start": "2011-04-01",
+      "period_end": "2011-09-30",
+      "rows": [
+        {
+          "label": "Authorization",
+          "role": "component",
+          "cells": {
+            "net_funds_available": "1763000.00",
+            "period_net_expenditures": null,
+            "total_funding_ytd": null
+          },
+          "raw_line_number": 9,
+          "raw_line": "                                                              Authorization                                            $1,763,000.00",
+          "source_literals_in_column_order": [
+            "$1,763,000.00"
+          ]
+        },
+        {
+          "label": "Supplementals",
+          "role": "component",
+          "cells": {
+            "net_funds_available": "0.00",
+            "period_net_expenditures": null,
+            "total_funding_ytd": null
+          },
+          "raw_line_number": 10,
+          "raw_line": "SALARIES, OFFICERS AND EMPLOYEES, SENATE                      Supplementals                                                     0.00",
+          "source_literals_in_column_order": [
+            "0.00"
+          ]
+        },
+        {
+          "label": "Transfers",
+          "role": "component",
+          "cells": {
+            "net_funds_available": "0.00",
+            "period_net_expenditures": null,
+            "total_funding_ytd": null
+          },
+          "raw_line_number": 11,
+          "raw_line": "                                                              Transfers                                                         0.00",
+          "source_literals_in_column_order": [
+            "0.00"
+          ]
+        },
+        {
+          "label": "Resc / Withdrawals",
+          "role": "component",
+          "cells": {
+            "net_funds_available": "-3526.00",
+            "period_net_expenditures": null,
+            "total_funding_ytd": null
+          },
+          "raw_line_number": 12,
+          "raw_line": "                                                              Resc / Withdrawals                                           -3,526.00",
+          "source_literals_in_column_order": [
+            "-3,526.00"
+          ]
+        },
+        {
+          "label": "Net Payroll Expenses",
+          "role": "component",
+          "cells": {
+            "net_funds_available": null,
+            "period_net_expenditures": "-799847.85",
+            "total_funding_ytd": "-1546427.08"
+          },
+          "raw_line_number": 13,
+          "raw_line": "                                                              Net Payroll Expenses                                                                                         -799,847.85          -1,546,427.08",
+          "source_literals_in_column_order": [
+            "-799,847.85",
+            "-1,546,427.08"
+          ]
+        },
+        {
+          "label": "ORGANIZATION TOTALS",
+          "role": "organization_total",
+          "cells": {
+            "net_funds_available": "1759474.00",
+            "period_net_expenditures": "-799847.85",
+            "total_funding_ytd": "-1546427.08"
+          },
+          "raw_line_number": 15,
+          "raw_line": "                                                              ORGANIZATION TOTALS                                      $1,759,474.00                                      -$799,847.85         -$1,546,427.08",
+          "source_literals_in_column_order": [
+            "$1,759,474.00",
+            "-$799,847.85",
+            "-$1,546,427.08"
+          ]
+        },
+        {
+          "label": "UNEXPENDED BALANCE AS OF 09/30/2011",
+          "role": "unexpended_balance",
+          "cells": {
+            "net_funds_available": null,
+            "period_net_expenditures": null,
+            "total_funding_ytd": "213046.92"
+          },
+          "raw_line_number": 17,
+          "raw_line": "                                                              UNEXPENDED BALANCE AS OF 09/30/2011                                                                                                    $213,046.92",
+          "source_literals_in_column_order": [
+            "$213,046.92"
+          ]
+        }
+      ],
+      "oracle_sha256": "sha256:1b3f68dfce3155883278b792641e5fe846d464af0664764853a381677890536c",
+      "oracle_name": "senate-office-summary-manual-oracle.json",
+      "header_numeric_annotations": [],
+      "fixture": "senate-2011-04-01-pdf-full.pdf",
+      "fixture_page": 2
+    },
+    {
+      "source_id": "senate-2021-04-01-pdf-full",
+      "original": {
+        "path": "/Users/mikewolfd/Work/corpora/spicyregs/raw/objects/sha256/f9/f95f1f40b5f860ff0256a0ad2c57c28d777342aa73e57d5ebf2e5ad197aac940",
+        "sha256": "sha256:f95f1f40b5f860ff0256a0ad2c57c28d777342aa73e57d5ebf2e5ad197aac940",
+        "bytes": 9899121
+      },
+      "physical_page": 306,
+      "printed_page": "B-290",
+      "period_start": "2021-04-01",
+      "period_end": "2021-09-30",
+      "rows": [
+        {
+          "label": "Authorization",
+          "role": "component",
+          "cells": {
+            "net_funds_available": "9000000.00",
+            "period_net_expenditures": null,
+            "total_funding_ytd": null
+          },
+          "raw_line_number": 9,
+          "raw_line": "MISCELLANEOUS ITEMS                                        Authorization                                               9,000,000.00",
+          "source_literals_in_column_order": [
+            "9,000,000.00"
+          ]
+        },
+        {
+          "label": "Supplementals",
+          "role": "component",
+          "cells": {
+            "net_funds_available": "0.00",
+            "period_net_expenditures": null,
+            "total_funding_ytd": null
+          },
+          "raw_line_number": 10,
+          "raw_line": "                                                           Supplementals                                                       0.00",
+          "source_literals_in_column_order": [
+            "0.00"
+          ]
+        },
+        {
+          "label": "Transfers",
+          "role": "component",
+          "cells": {
+            "net_funds_available": "0.00",
+            "period_net_expenditures": null,
+            "total_funding_ytd": null
+          },
+          "raw_line_number": 11,
+          "raw_line": "                                                           Transfers                                                           0.00",
+          "source_literals_in_column_order": [
+            "0.00"
+          ]
+        },
+        {
+          "label": "Resc / Withdrawals",
+          "role": "component",
+          "cells": {
+            "net_funds_available": "0.00",
+            "period_net_expenditures": null,
+            "total_funding_ytd": null
+          },
+          "raw_line_number": 12,
+          "raw_line": "                                                           Resc / Withdrawals                                                  0.00",
+          "source_literals_in_column_order": [
+            "0.00"
+          ]
+        },
+        {
+          "label": "Net Payroll Expenses",
+          "role": "component",
+          "cells": {
+            "net_funds_available": null,
+            "period_net_expenditures": "-1755.12",
+            "total_funding_ytd": "-74569.65"
+          },
+          "raw_line_number": 13,
+          "raw_line": "                                                           Net Payroll Expenses                                                                                     -1,755.12           -74,569.65",
+          "source_literals_in_column_order": [
+            "-1,755.12",
+            "-74,569.65"
+          ]
+        },
+        {
+          "label": "Rent, Communications and Utilities",
+          "role": "component",
+          "cells": {
+            "net_funds_available": null,
+            "period_net_expenditures": "51980.00",
+            "total_funding_ytd": "0.00"
+          },
+          "raw_line_number": 14,
+          "raw_line": "                                                           Rent, Communications and Utilities                                                                       51,980.00                 0.00",
+          "source_literals_in_column_order": [
+            "51,980.00",
+            "0.00"
+          ]
+        },
+        {
+          "label": "Other Contractual Services",
+          "role": "component",
+          "cells": {
+            "net_funds_available": null,
+            "period_net_expenditures": "-427297.29",
+            "total_funding_ytd": "-2400824.48"
+          },
+          "raw_line_number": 15,
+          "raw_line": "                                                           Other Contractual Services                                                                             -427,297.29        -2,400,824.48",
+          "source_literals_in_column_order": [
+            "-427,297.29",
+            "-2,400,824.48"
+          ]
+        },
+        {
+          "label": "Grants, Subsidies and Contrib Summary",
+          "role": "component",
+          "cells": {
+            "net_funds_available": null,
+            "period_net_expenditures": "-79430.52",
+            "total_funding_ytd": "-556979.49"
+          },
+          "raw_line_number": 16,
+          "raw_line": "                                                           Grants, Subsidies and Contrib Summary                                                                   -79,430.52          -556,979.49",
+          "source_literals_in_column_order": [
+            "-79,430.52",
+            "-556,979.49"
+          ]
+        },
+        {
+          "label": "ORGANIZATION TOTALS",
+          "role": "organization_total",
+          "cells": {
+            "net_funds_available": "9000000.00",
+            "period_net_expenditures": "-456502.93",
+            "total_funding_ytd": "-3032373.62"
+          },
+          "raw_line_number": 18,
+          "raw_line": "                                                           ORGANIZATION TOTALS                                         9,000,000.00                              -$456,502.93       -$3,032,373.62",
+          "source_literals_in_column_order": [
+            "9,000,000.00",
+            "-$456,502.93",
+            "-$3,032,373.62"
+          ]
+        },
+        {
+          "label": "UNEXPENDED BALANCE AS OF 09/30/2021",
+          "role": "unexpended_balance",
+          "cells": {
+            "net_funds_available": null,
+            "period_net_expenditures": null,
+            "total_funding_ytd": "5967626.38"
+          },
+          "raw_line_number": 20,
+          "raw_line": "                                                           UNEXPENDED BALANCE AS OF 09/30/2021                                                                                      $5,967,626.38",
+          "source_literals_in_column_order": [
+            "$5,967,626.38"
+          ]
+        }
+      ],
+      "oracle_sha256": "sha256:1b3f68dfce3155883278b792641e5fe846d464af0664764853a381677890536c",
+      "oracle_name": "senate-office-summary-manual-oracle.json",
+      "header_numeric_annotations": [
+        {
+          "literal": "0.00",
+          "position": "under YTD and above ($) within the last column heading",
+          "role": "printed_header_annotation",
+          "financial_row": false
+        }
+      ],
+      "fixture": "senate-2021-04-01-pdf-full.pdf",
+      "fixture_page": 1
+    },
+    {
+      "source_id": "senate-2021-04-01-pdf-full",
+      "original": {
+        "path": "/Users/mikewolfd/Work/corpora/spicyregs/raw/objects/sha256/f9/f95f1f40b5f860ff0256a0ad2c57c28d777342aa73e57d5ebf2e5ad197aac940",
+        "sha256": "sha256:f95f1f40b5f860ff0256a0ad2c57c28d777342aa73e57d5ebf2e5ad197aac940",
+        "bytes": 9899121
+      },
+      "physical_page": 323,
+      "printed_page": "B-307",
+      "period_start": "2021-04-01",
+      "period_end": "2021-09-30",
+      "rows": [
+        {
+          "label": "Authorization",
+          "role": "component",
+          "cells": {
+            "net_funds_available": "18000000.00",
+            "period_net_expenditures": null,
+            "total_funding_ytd": null
+          },
+          "raw_line_number": 8,
+          "raw_line": "                                                             Authorization                                             18,000,000.00",
+          "source_literals_in_column_order": [
+            "18,000,000.00"
+          ]
+        },
+        {
+          "label": "Supplementals",
+          "role": "component",
+          "cells": {
+            "net_funds_available": "0.00",
+            "period_net_expenditures": null,
+            "total_funding_ytd": null
+          },
+          "raw_line_number": 9,
+          "raw_line": "SECRETARY OF THE SENATE                                      Supplementals                                                      0.00",
+          "source_literals_in_column_order": [
+            "0.00"
+          ]
+        },
+        {
+          "label": "Transfers",
+          "role": "component",
+          "cells": {
+            "net_funds_available": "0.00",
+            "period_net_expenditures": null,
+            "total_funding_ytd": null
+          },
+          "raw_line_number": 10,
+          "raw_line": "                                                             Transfers                                                          0.00",
+          "source_literals_in_column_order": [
+            "0.00"
+          ]
+        },
+        {
+          "label": "Resc / Withdrawals",
+          "role": "component",
+          "cells": {
+            "net_funds_available": "0.00",
+            "period_net_expenditures": null,
+            "total_funding_ytd": null
+          },
+          "raw_line_number": 11,
+          "raw_line": "                                                             Resc / Withdrawals                                                 0.00",
+          "source_literals_in_column_order": [
+            "0.00"
+          ]
+        },
+        {
+          "label": "Rent, Communications and Utilities",
+          "role": "component",
+          "cells": {
+            "net_funds_available": null,
+            "period_net_expenditures": "0.00",
+            "total_funding_ytd": "-31080.00"
+          },
+          "raw_line_number": 12,
+          "raw_line": "                                                             Rent, Communications and Utilities                                                                          0.00           -31,080.00",
+          "source_literals_in_column_order": [
+            "0.00",
+            "-31,080.00"
+          ]
+        },
+        {
+          "label": "Other Contractual Services",
+          "role": "component",
+          "cells": {
+            "net_funds_available": null,
+            "period_net_expenditures": "-44071.23",
+            "total_funding_ytd": "-12632719.09"
+          },
+          "raw_line_number": 13,
+          "raw_line": "                                                             Other Contractual Services                                                                            -44,071.23       -12,632,719.09",
+          "source_literals_in_column_order": [
+            "-44,071.23",
+            "-12,632,719.09"
+          ]
+        },
+        {
+          "label": "Acquisition of Assets",
+          "role": "component",
+          "cells": {
+            "net_funds_available": null,
+            "period_net_expenditures": "-355060.00",
+            "total_funding_ytd": "-5275303.11"
+          },
+          "raw_line_number": 14,
+          "raw_line": "                                                             Acquisition of Assets                                                                                -355,060.00        -5,275,303.11",
+          "source_literals_in_column_order": [
+            "-355,060.00",
+            "-5,275,303.11"
+          ]
+        },
+        {
+          "label": "ORGANIZATION TOTALS",
+          "role": "organization_total",
+          "cells": {
+            "net_funds_available": "18000000.00",
+            "period_net_expenditures": "-399131.23",
+            "total_funding_ytd": "-17939102.20"
+          },
+          "raw_line_number": 16,
+          "raw_line": "                                                             ORGANIZATION TOTALS                                       18,000,000.00                             -$399,131.23      -$17,939,102.20",
+          "source_literals_in_column_order": [
+            "18,000,000.00",
+            "-$399,131.23",
+            "-$17,939,102.20"
+          ]
+        },
+        {
+          "label": "UNEXPENDED BALANCE AS OF 09/30/2021",
+          "role": "unexpended_balance",
+          "cells": {
+            "net_funds_available": null,
+            "period_net_expenditures": null,
+            "total_funding_ytd": "60897.80"
+          },
+          "raw_line_number": 18,
+          "raw_line": "                                                             UNEXPENDED BALANCE AS OF 09/30/2021                                                                                       $60,897.80",
+          "source_literals_in_column_order": [
+            "$60,897.80"
+          ]
+        }
+      ],
+      "oracle_sha256": "sha256:1b3f68dfce3155883278b792641e5fe846d464af0664764853a381677890536c",
+      "oracle_name": "senate-office-summary-manual-oracle.json",
+      "header_numeric_annotations": [
+        {
+          "literal": "0.00",
+          "position": "under YTD and above ($) within the last column heading",
+          "role": "printed_header_annotation",
+          "financial_row": false
+        }
+      ],
+      "fixture": "senate-2021-04-01-pdf-full.pdf",
+      "fixture_page": 2
+    },
+    {
+      "source_id": "senate-2011-04-01-pdf-full",
+      "original": {
+        "path": "/Users/mikewolfd/Work/corpora/spicyregs/raw/objects/sha256/5a/5ab0b3abed2c89f0fd891367cb0ed568de1cef2c9bf4de181f74573939a70860",
+        "sha256": "sha256:5ab0b3abed2c89f0fd891367cb0ed568de1cef2c9bf4de181f74573939a70860",
+        "bytes": 14630781
+      },
+      "physical_page": 15,
+      "printed_page": "A-5",
+      "period_start": "2011-04-01",
+      "period_end": "2011-09-30",
+      "rows": [
+        {
+          "appropriation_number": "4051",
+          "appropriation_title": "SENATE HEALTH PROMOTION REVOLVING FUND",
+          "funding_year_literal": "X",
+          "role": "appropriation_funding_period",
+          "cells": {
+            "funds_available": "5056.32",
+            "supplementals": "0.00",
+            "transfers": "0.00",
+            "rescissions_withdrawals": "0.00",
+            "net_expenditures": "-10374.00",
+            "revolving_fund_receipts": "11354.00",
+            "unexpended_balance": "6036.32"
+          },
+          "ordinal": 1,
+          "raw_line_number": 15,
+          "raw_line": "        X                                   5,056.32              0.00         0.00            0.00         -10,374.00       11,354.00             6,036.32",
+          "source_literals_in_column_order": [
+            "5,056.32",
+            "0.00",
+            "0.00",
+            "0.00",
+            "-10,374.00",
+            "11,354.00",
+            "6,036.32"
+          ]
+        },
+        {
+          "appropriation_number": "4052",
+          "appropriation_title": "SENATE OFFICE OF PUBLIC RECORDS REVOLVING FUND",
+          "funding_year_literal": "X",
+          "role": "appropriation_funding_period",
+          "cells": {
+            "funds_available": "212675.68",
+            "supplementals": "0.00",
+            "transfers": "0.00",
+            "rescissions_withdrawals": "0.00",
+            "net_expenditures": "0.00",
+            "revolving_fund_receipts": "10435.00",
+            "unexpended_balance": "223110.68"
+          },
+          "ordinal": 2,
+          "raw_line_number": 21,
+          "raw_line": "         X                                212,675.68              0.00         0.00            0.00              0.00        10,435.00           223,110.68",
+          "source_literals_in_column_order": [
+            "212,675.68",
+            "0.00",
+            "0.00",
+            "0.00",
+            "0.00",
+            "10,435.00",
+            "223,110.68"
+          ]
+        },
+        {
+          "appropriation_number": "4062",
+          "appropriation_title": "SENATE GIFT SHOP REVOLVING FUND",
+          "funding_year_literal": "X",
+          "role": "appropriation_funding_period",
+          "cells": {
+            "funds_available": "3050681.80",
+            "supplementals": "0.00",
+            "transfers": "0.00",
+            "rescissions_withdrawals": "0.00",
+            "net_expenditures": "-580493.84",
+            "revolving_fund_receipts": "641895.06",
+            "unexpended_balance": "3112083.02"
+          },
+          "ordinal": 3,
+          "raw_line_number": 26,
+          "raw_line": "        X                                3,050,681.80             0.00         0.00            0.00       -580,493.84       641,895.06         3,112,083.02",
+          "source_literals_in_column_order": [
+            "3,050,681.80",
+            "0.00",
+            "0.00",
+            "0.00",
+            "-580,493.84",
+            "641,895.06",
+            "3,112,083.02"
+          ]
+        },
+        {
+          "appropriation_number": "4086",
+          "appropriation_title": "SENATE PHOTOGRAPHIC STUDIO REVOLVING FUND",
+          "funding_year_literal": "X",
+          "role": "appropriation_funding_period",
+          "cells": {
+            "funds_available": "831154.49",
+            "supplementals": "0.00",
+            "transfers": "0.00",
+            "rescissions_withdrawals": "0.00",
+            "net_expenditures": "-51619.92",
+            "revolving_fund_receipts": "122211.75",
+            "unexpended_balance": "901746.32"
+          },
+          "ordinal": 4,
+          "raw_line_number": 33,
+          "raw_line": "         X                                831,154.49              0.00         0.00            0.00         -51,619.92      122,211.75           901,746.32",
+          "source_literals_in_column_order": [
+            "831,154.49",
+            "0.00",
+            "0.00",
+            "0.00",
+            "-51,619.92",
+            "122,211.75",
+            "901,746.32"
+          ]
+        },
+        {
+          "appropriation_number": "4087",
+          "appropriation_title": "SENATE RECORDING STUDIO REVOLVING FUND",
+          "funding_year_literal": "X",
+          "role": "appropriation_funding_period",
+          "cells": {
+            "funds_available": "1711569.48",
+            "supplementals": "0.00",
+            "transfers": "0.00",
+            "rescissions_withdrawals": "0.00",
+            "net_expenditures": "-80699.02",
+            "revolving_fund_receipts": "83934.16",
+            "unexpended_balance": "1714804.62"
+          },
+          "ordinal": 5,
+          "raw_line_number": 38,
+          "raw_line": "         X                               1,711,569.48             0.00         0.00            0.00         -80,699.02       83,934.16         1,714,804.62",
+          "source_literals_in_column_order": [
+            "1,711,569.48",
+            "0.00",
+            "0.00",
+            "0.00",
+            "-80,699.02",
+            "83,934.16",
+            "1,714,804.62"
+          ]
+        },
+        {
+          "appropriation_number": "4101",
+          "appropriation_title": "DANIEL WEBSTER SENATE PAGE RESIDENCE REVOLVING FUND",
+          "funding_year_literal": "X",
+          "role": "appropriation_funding_period",
+          "cells": {
+            "funds_available": "301230.00",
+            "supplementals": "0.00",
+            "transfers": "0.00",
+            "rescissions_withdrawals": "0.00",
+            "net_expenditures": "-120005.89",
+            "revolving_fund_receipts": "133057.98",
+            "unexpended_balance": "314282.09"
+          },
+          "ordinal": 6,
+          "raw_line_number": 44,
+          "raw_line": "         X                                301,230.00              0.00         0.00            0.00       -120,005.89       133,057.98           314,282.09",
+          "source_literals_in_column_order": [
+            "301,230.00",
+            "0.00",
+            "0.00",
+            "0.00",
+            "-120,005.89",
+            "133,057.98",
+            "314,282.09"
+          ]
+        },
+        {
+          "appropriation_number": "4326",
+          "appropriation_title": "SENATE HAIR CARE SERVICES REVOLVING FUND",
+          "funding_year_literal": "X",
+          "role": "appropriation_funding_period",
+          "cells": {
+            "funds_available": "224513.19",
+            "supplementals": "0.00",
+            "transfers": "0.00",
+            "rescissions_withdrawals": "0.00",
+            "net_expenditures": "-250841.73",
+            "revolving_fund_receipts": "264838.75",
+            "unexpended_balance": "238510.21"
+          },
+          "ordinal": 7,
+          "raw_line_number": 50,
+          "raw_line": "         X                                224,513.19              0.00         0.00            0.00       -250,841.73       264,838.75           238,510.21",
+          "source_literals_in_column_order": [
+            "224,513.19",
+            "0.00",
+            "0.00",
+            "0.00",
+            "-250,841.73",
+            "264,838.75",
+            "238,510.21"
+          ]
+        },
+        {
+          "appropriation_number": "6275",
+          "appropriation_title": "WITHHELD STATE AND LOCAL TAXES (CONTROL ACCOUNT)",
+          "funding_year_literal": "X",
+          "role": "appropriation_funding_period",
+          "cells": {
+            "funds_available": "4194877.17",
+            "supplementals": "0.00",
+            "transfers": "0.00",
+            "rescissions_withdrawals": "0.00",
+            "net_expenditures": "-1747113.50",
+            "revolving_fund_receipts": null,
+            "unexpended_balance": "2447763.67"
+          },
+          "ordinal": 8,
+          "raw_line_number": 56,
+          "raw_line": "        X                                4,194,877.17             0.00         0.00            0.00      -1,747,113.50                         2,447,763.67",
+          "source_literals_in_column_order": [
+            "4,194,877.17",
+            "0.00",
+            "0.00",
+            "0.00",
+            "-1,747,113.50",
+            "2,447,763.67"
+          ]
+        },
+        {
+          "appropriation_number": "6276",
+          "appropriation_title": "OTHER FEDERAL PAYROLL WITHHOLDINGS",
+          "funding_year_literal": "X",
+          "role": "appropriation_funding_period",
+          "cells": {
+            "funds_available": "-2330851.15",
+            "supplementals": "0.00",
+            "transfers": "0.00",
+            "rescissions_withdrawals": "0.00",
+            "net_expenditures": "-96029.03",
+            "revolving_fund_receipts": null,
+            "unexpended_balance": "-2426880.18"
+          },
+          "ordinal": 9,
+          "raw_line_number": 61,
+          "raw_line": "         X                              -2,330,851.15             0.00         0.00            0.00         -96,029.03                        -2,426,880.18",
+          "source_literals_in_column_order": [
+            "-2,330,851.15",
+            "0.00",
+            "0.00",
+            "0.00",
+            "-96,029.03",
+            "-2,426,880.18"
+          ]
+        },
+        {
+          "appropriation_number": null,
+          "appropriation_title": "TOTALS",
+          "funding_year_literal": null,
+          "role": "report_appropriation_total",
+          "cells": {
+            "funds_available": "784470645.50",
+            "supplementals": "0.00",
+            "transfers": "0.00",
+            "rescissions_withdrawals": "-47826416.71",
+            "net_expenditures": "-462538500.30",
+            "revolving_fund_receipts": "2810249.60",
+            "unexpended_balance": "276915978.09"
+          },
+          "ordinal": 10,
+          "raw_line_number": 63,
+          "raw_line": "           TOTALS                     784,470,645.50              0.00         0.00   -47,826,416.71   -462,538,500.30    2,810,249.60       276,915,978.09",
+          "source_literals_in_column_order": [
+            "784,470,645.50",
+            "0.00",
+            "0.00",
+            "-47,826,416.71",
+            "-462,538,500.30",
+            "2,810,249.60",
+            "276,915,978.09"
+          ]
+        }
+      ],
+      "oracle_sha256": "sha256:fb3f78ec87207c02f6c93bcd31cd8c11ebad790a4da2f63af32866cb6df08318",
+      "oracle_name": "senate-appropriation-grid-manual-oracle.json",
+      "header_numeric_annotations": [],
+      "fixture": "senate-2011-04-01-pdf-full.pdf",
+      "fixture_page": 1
+    },
+    {
+      "source_id": "senate-2025-10-01-pdf-full",
+      "original": {
+        "path": "/Users/mikewolfd/Work/corpora/spicyregs/raw/objects/sha256/78/78a3980b193166e1e82eba53df5ec3134bbcf1f98bb04ee424e223080ad865ff",
+        "sha256": "sha256:78a3980b193166e1e82eba53df5ec3134bbcf1f98bb04ee424e223080ad865ff",
+        "bytes": 9605304
+      },
+      "physical_page": 11,
+      "printed_page": "A-1",
+      "period_start": "2025-10-01",
+      "period_end": "2026-03-31",
+      "rows": [
+        {
+          "appropriation_number": "0100",
+          "appropriation_title": "COMPENSATION OF MEMBERS",
+          "funding_year_literal": "2024",
+          "role": "appropriation_funding_period",
+          "cells": {
+            "funds_available": "687218.83",
+            "supplementals": "0.00",
+            "transfers": "0.00",
+            "rescissions_withdrawals": "0.00",
+            "net_expenditures": "0.00",
+            "revolving_fund_receipts": "0.00",
+            "unexpended_balance": "687218.83"
+          },
+          "ordinal": 1,
+          "raw_line_number": 12,
+          "raw_line": "          2024                           687,218.83              0.00            0.00           0.00              0.00         0.00        687,218.83",
+          "source_literals_in_column_order": [
+            "687,218.83",
+            "0.00",
+            "0.00",
+            "0.00",
+            "0.00",
+            "0.00",
+            "687,218.83"
+          ]
+        },
+        {
+          "appropriation_number": "0100",
+          "appropriation_title": "COMPENSATION OF MEMBERS",
+          "funding_year_literal": "2025",
+          "role": "appropriation_funding_period",
+          "cells": {
+            "funds_available": "547729.77",
+            "supplementals": "0.00",
+            "transfers": "0.00",
+            "rescissions_withdrawals": "0.00",
+            "net_expenditures": "0.00",
+            "revolving_fund_receipts": "0.00",
+            "unexpended_balance": "547729.77"
+          },
+          "ordinal": 2,
+          "raw_line_number": 13,
+          "raw_line": "          2025                           547,729.77              0.00            0.00           0.00              0.00         0.00        547,729.77",
+          "source_literals_in_column_order": [
+            "547,729.77",
+            "0.00",
+            "0.00",
+            "0.00",
+            "0.00",
+            "0.00",
+            "547,729.77"
+          ]
+        },
+        {
+          "appropriation_number": "0100",
+          "appropriation_title": "COMPENSATION OF MEMBERS",
+          "funding_year_literal": "2026",
+          "role": "appropriation_funding_period",
+          "cells": {
+            "funds_available": "25250000.00",
+            "supplementals": "0.00",
+            "transfers": "0.00",
+            "rescissions_withdrawals": "0.00",
+            "net_expenditures": "-12240836.64",
+            "revolving_fund_receipts": "0.00",
+            "unexpended_balance": "13009163.36"
+          },
+          "ordinal": 3,
+          "raw_line_number": 14,
+          "raw_line": "          2026                        25,250,000.00              0.00            0.00           0.00     -12,240,836.64        0.00     13,009,163.36",
+          "source_literals_in_column_order": [
+            "25,250,000.00",
+            "0.00",
+            "0.00",
+            "0.00",
+            "-12,240,836.64",
+            "0.00",
+            "13,009,163.36"
+          ]
+        },
+        {
+          "appropriation_number": "0107",
+          "appropriation_title": "EXPENSE ALLOWANCES OF THE VICE PRESIDENT, PRESIDENT PRO TEMPORE, MAJORITY AND MINORITY LEADERS, MAJORITY AND MINORITY WHIPS, CHAIRMEN OF THE MAJORITY AND MINORITY CONFERENCE COMMITTEES AND CHAIRMEN OF THE MAJORITY AND MINORITY POLICY COMMITTEES",
+          "funding_year_literal": "2024",
+          "role": "appropriation_funding_period",
+          "cells": {
+            "funds_available": "93434.05",
+            "supplementals": "0.00",
+            "transfers": "0.00",
+            "rescissions_withdrawals": "0.00",
+            "net_expenditures": "0.00",
+            "revolving_fund_receipts": "0.00",
+            "unexpended_balance": "93434.05"
+          },
+          "ordinal": 4,
+          "raw_line_number": 28,
+          "raw_line": "          2024                            93,434.05              0.00            0.00           0.00              0.00         0.00         93,434.05",
+          "source_literals_in_column_order": [
+            "93,434.05",
+            "0.00",
+            "0.00",
+            "0.00",
+            "0.00",
+            "0.00",
+            "93,434.05"
+          ]
+        },
+        {
+          "appropriation_number": "0107",
+          "appropriation_title": "EXPENSE ALLOWANCES OF THE VICE PRESIDENT, PRESIDENT PRO TEMPORE, MAJORITY AND MINORITY LEADERS, MAJORITY AND MINORITY WHIPS, CHAIRMEN OF THE MAJORITY AND MINORITY CONFERENCE COMMITTEES AND CHAIRMEN OF THE MAJORITY AND MINORITY POLICY COMMITTEES",
+          "funding_year_literal": "2025",
+          "role": "appropriation_funding_period",
+          "cells": {
+            "funds_available": "98744.75",
+            "supplementals": "0.00",
+            "transfers": "0.00",
+            "rescissions_withdrawals": "0.00",
+            "net_expenditures": "-32522.87",
+            "revolving_fund_receipts": "0.00",
+            "unexpended_balance": "66221.88"
+          },
+          "ordinal": 5,
+          "raw_line_number": 30,
+          "raw_line": "          2025                            98,744.75              0.00            0.00           0.00         -32,522.87        0.00         66,221.88",
+          "source_literals_in_column_order": [
+            "98,744.75",
+            "0.00",
+            "0.00",
+            "0.00",
+            "-32,522.87",
+            "0.00",
+            "66,221.88"
+          ]
+        },
+        {
+          "appropriation_number": "0107",
+          "appropriation_title": "EXPENSE ALLOWANCES OF THE VICE PRESIDENT, PRESIDENT PRO TEMPORE, MAJORITY AND MINORITY LEADERS, MAJORITY AND MINORITY WHIPS, CHAIRMEN OF THE MAJORITY AND MINORITY CONFERENCE COMMITTEES AND CHAIRMEN OF THE MAJORITY AND MINORITY POLICY COMMITTEES",
+          "funding_year_literal": "2026",
+          "role": "appropriation_funding_period",
+          "cells": {
+            "funds_available": "195000.00",
+            "supplementals": "0.00",
+            "transfers": "0.00",
+            "rescissions_withdrawals": "0.00",
+            "net_expenditures": "-43858.48",
+            "revolving_fund_receipts": "0.00",
+            "unexpended_balance": "151141.52"
+          },
+          "ordinal": 6,
+          "raw_line_number": 31,
+          "raw_line": "          2026                           195,000.00              0.00            0.00           0.00         -43,858.48        0.00        151,141.52",
+          "source_literals_in_column_order": [
+            "195,000.00",
+            "0.00",
+            "0.00",
+            "0.00",
+            "-43,858.48",
+            "0.00",
+            "151,141.52"
+          ]
+        },
+        {
+          "appropriation_number": "0108",
+          "appropriation_title": "REPRESENTATION ALLOWANCES FOR THE MAJORITY AND MINORITY LEADERS",
+          "funding_year_literal": "2024",
+          "role": "appropriation_funding_period",
+          "cells": {
+            "funds_available": "30000.00",
+            "supplementals": "0.00",
+            "transfers": "0.00",
+            "rescissions_withdrawals": "0.00",
+            "net_expenditures": "0.00",
+            "revolving_fund_receipts": "0.00",
+            "unexpended_balance": "30000.00"
+          },
+          "ordinal": 7,
+          "raw_line_number": 37,
+          "raw_line": "          2024                            30,000.00              0.00            0.00           0.00              0.00         0.00         30,000.00",
+          "source_literals_in_column_order": [
+            "30,000.00",
+            "0.00",
+            "0.00",
+            "0.00",
+            "0.00",
+            "0.00",
+            "30,000.00"
+          ]
+        },
+        {
+          "appropriation_number": "0108",
+          "appropriation_title": "REPRESENTATION ALLOWANCES FOR THE MAJORITY AND MINORITY LEADERS",
+          "funding_year_literal": "2025",
+          "role": "appropriation_funding_period",
+          "cells": {
+            "funds_available": "30000.00",
+            "supplementals": "0.00",
+            "transfers": "0.00",
+            "rescissions_withdrawals": "0.00",
+            "net_expenditures": "0.00",
+            "revolving_fund_receipts": "0.00",
+            "unexpended_balance": "30000.00"
+          },
+          "ordinal": 8,
+          "raw_line_number": 38,
+          "raw_line": "          2025                            30,000.00              0.00            0.00           0.00              0.00         0.00         30,000.00",
+          "source_literals_in_column_order": [
+            "30,000.00",
+            "0.00",
+            "0.00",
+            "0.00",
+            "0.00",
+            "0.00",
+            "30,000.00"
+          ]
+        },
+        {
+          "appropriation_number": "0108",
+          "appropriation_title": "REPRESENTATION ALLOWANCES FOR THE MAJORITY AND MINORITY LEADERS",
+          "funding_year_literal": "2026",
+          "role": "appropriation_funding_period",
+          "cells": {
+            "funds_available": "30000.00",
+            "supplementals": "0.00",
+            "transfers": "0.00",
+            "rescissions_withdrawals": "0.00",
+            "net_expenditures": "0.00",
+            "revolving_fund_receipts": "0.00",
+            "unexpended_balance": "30000.00"
+          },
+          "ordinal": 9,
+          "raw_line_number": 39,
+          "raw_line": "          2026                            30,000.00              0.00            0.00           0.00              0.00         0.00         30,000.00",
+          "source_literals_in_column_order": [
+            "30,000.00",
+            "0.00",
+            "0.00",
+            "0.00",
+            "0.00",
+            "0.00",
+            "30,000.00"
+          ]
+        },
+        {
+          "appropriation_number": "0110",
+          "appropriation_title": "SALARIES, OFFICERS AND EMPLOYEES",
+          "funding_year_literal": "2024",
+          "role": "appropriation_funding_period",
+          "cells": {
+            "funds_available": "222980.72",
+            "supplementals": "0.00",
+            "transfers": "0.00",
+            "rescissions_withdrawals": "0.00",
+            "net_expenditures": "-1938.01",
+            "revolving_fund_receipts": "0.00",
+            "unexpended_balance": "221042.71"
+          },
+          "ordinal": 10,
+          "raw_line_number": 43,
+          "raw_line": "          2024                           222,980.72              0.00            0.00           0.00          -1,938.01        0.00        221,042.71",
+          "source_literals_in_column_order": [
+            "222,980.72",
+            "0.00",
+            "0.00",
+            "0.00",
+            "-1,938.01",
+            "0.00",
+            "221,042.71"
+          ]
+        },
+        {
+          "appropriation_number": "0110",
+          "appropriation_title": "SALARIES, OFFICERS AND EMPLOYEES",
+          "funding_year_literal": "2024-2028",
+          "role": "appropriation_funding_period",
+          "cells": {
+            "funds_available": "0.00",
+            "supplementals": "0.00",
+            "transfers": "0.00",
+            "rescissions_withdrawals": "0.00",
+            "net_expenditures": "0.00",
+            "revolving_fund_receipts": "0.00",
+            "unexpended_balance": "0.00"
+          },
+          "ordinal": 11,
+          "raw_line_number": 44,
+          "raw_line": "       2024-2028                               0.00              0.00            0.00           0.00              0.00         0.00              0.00",
+          "source_literals_in_column_order": [
+            "0.00",
+            "0.00",
+            "0.00",
+            "0.00",
+            "0.00",
+            "0.00",
+            "0.00"
+          ]
+        },
+        {
+          "appropriation_number": "0110",
+          "appropriation_title": "SALARIES, OFFICERS AND EMPLOYEES",
+          "funding_year_literal": "2025",
+          "role": "appropriation_funding_period",
+          "cells": {
+            "funds_available": "11425633.05",
+            "supplementals": "0.00",
+            "transfers": "-244.50",
+            "rescissions_withdrawals": "0.00",
+            "net_expenditures": "-49720.89",
+            "revolving_fund_receipts": "0.00",
+            "unexpended_balance": "11375667.66"
+          },
+          "ordinal": 12,
+          "raw_line_number": 45,
+          "raw_line": "          2025                        11,425,633.05              0.00         -244.50           0.00         -49,720.89        0.00     11,375,667.66",
+          "source_literals_in_column_order": [
+            "11,425,633.05",
+            "0.00",
+            "-244.50",
+            "0.00",
+            "-49,720.89",
+            "0.00",
+            "11,375,667.66"
+          ]
+        },
+        {
+          "appropriation_number": "0110",
+          "appropriation_title": "SALARIES, OFFICERS AND EMPLOYEES",
+          "funding_year_literal": "2025-2027",
+          "role": "appropriation_funding_period",
+          "cells": {
+            "funds_available": "0.00",
+            "supplementals": "0.00",
+            "transfers": "2000.00",
+            "rescissions_withdrawals": "0.00",
+            "net_expenditures": "-2000.00",
+            "revolving_fund_receipts": "0.00",
+            "unexpended_balance": "0.00"
+          },
+          "ordinal": 13,
+          "raw_line_number": 46,
+          "raw_line": "       2025-2027                               0.00              0.00        2,000.00           0.00          -2,000.00        0.00              0.00",
+          "source_literals_in_column_order": [
+            "0.00",
+            "0.00",
+            "2,000.00",
+            "0.00",
+            "-2,000.00",
+            "0.00",
+            "0.00"
+          ]
+        },
+        {
+          "appropriation_number": "0110",
+          "appropriation_title": "SALARIES, OFFICERS AND EMPLOYEES",
+          "funding_year_literal": "2025-2029",
+          "role": "appropriation_funding_period",
+          "cells": {
+            "funds_available": "0.00",
+            "supplementals": "0.00",
+            "transfers": "0.00",
+            "rescissions_withdrawals": "0.00",
+            "net_expenditures": "0.00",
+            "revolving_fund_receipts": "0.00",
+            "unexpended_balance": "0.00"
+          },
+          "ordinal": 14,
+          "raw_line_number": 47,
+          "raw_line": "       2025-2029                               0.00              0.00            0.00           0.00              0.00         0.00              0.00",
+          "source_literals_in_column_order": [
+            "0.00",
+            "0.00",
+            "0.00",
+            "0.00",
+            "0.00",
+            "0.00",
+            "0.00"
+          ]
+        },
+        {
+          "appropriation_number": "0110",
+          "appropriation_title": "SALARIES, OFFICERS AND EMPLOYEES",
+          "funding_year_literal": "2026",
+          "role": "appropriation_funding_period",
+          "cells": {
+            "funds_available": "311543000.00",
+            "supplementals": "0.00",
+            "transfers": "-66000.00",
+            "rescissions_withdrawals": "0.00",
+            "net_expenditures": "-131117744.21",
+            "revolving_fund_receipts": "0.00",
+            "unexpended_balance": "180359255.79"
+          },
+          "ordinal": 15,
+          "raw_line_number": 48,
+          "raw_line": "          2026                       311,543,000.00              0.00       -66,000.00          0.00    -131,117,744.21        0.00    180,359,255.79",
+          "source_literals_in_column_order": [
+            "311,543,000.00",
+            "0.00",
+            "-66,000.00",
+            "0.00",
+            "-131,117,744.21",
+            "0.00",
+            "180,359,255.79"
+          ]
+        },
+        {
+          "appropriation_number": "0110",
+          "appropriation_title": "SALARIES, OFFICERS AND EMPLOYEES",
+          "funding_year_literal": "X (NO-YEAR)",
+          "role": "appropriation_funding_period",
+          "cells": {
+            "funds_available": "0.00",
+            "supplementals": "0.00",
+            "transfers": "0.00",
+            "rescissions_withdrawals": "0.00",
+            "net_expenditures": "0.00",
+            "revolving_fund_receipts": "0.00",
+            "unexpended_balance": "0.00"
+          },
+          "ordinal": 16,
+          "raw_line_number": 49,
+          "raw_line": "      X (NO-YEAR)                              0.00              0.00            0.00           0.00              0.00         0.00              0.00",
+          "source_literals_in_column_order": [
+            "0.00",
+            "0.00",
+            "0.00",
+            "0.00",
+            "0.00",
+            "0.00",
+            "0.00"
+          ]
+        }
+      ],
+      "oracle_sha256": "sha256:fb3f78ec87207c02f6c93bcd31cd8c11ebad790a4da2f63af32866cb6df08318",
+      "oracle_name": "senate-appropriation-grid-manual-oracle.json",
+      "header_numeric_annotations": [],
+      "fixture": "senate-2025-10-01-pdf-full.pdf",
+      "fixture_page": 1
+    },
+    {
+      "source_id": "senate-2025-10-01-pdf-full",
+      "original": {
+        "path": "/Users/mikewolfd/Work/corpora/spicyregs/raw/objects/sha256/78/78a3980b193166e1e82eba53df5ec3134bbcf1f98bb04ee424e223080ad865ff",
+        "sha256": "sha256:78a3980b193166e1e82eba53df5ec3134bbcf1f98bb04ee424e223080ad865ff",
+        "bytes": 9605304
+      },
+      "physical_page": 15,
+      "printed_page": "A-5",
+      "period_start": "2025-10-01",
+      "period_end": "2026-03-31",
+      "rows": [
+        {
+          "appropriation_number": "0185",
+          "appropriation_title": "LEGISLATIVE COUNSEL",
+          "funding_year_literal": "2024",
+          "role": "appropriation_funding_period",
+          "cells": {
+            "funds_available": "254402.95",
+            "supplementals": "0.00",
+            "transfers": "0.00",
+            "rescissions_withdrawals": "0.00",
+            "net_expenditures": "0.00",
+            "revolving_fund_receipts": "0.00",
+            "unexpended_balance": "254402.95"
+          },
+          "ordinal": 1,
+          "raw_line_number": 12,
+          "raw_line": "         2024                           254,402.95              0.00           0.00          0.00              0.00          0.00         254,402.95",
+          "source_literals_in_column_order": [
+            "254,402.95",
+            "0.00",
+            "0.00",
+            "0.00",
+            "0.00",
+            "0.00",
+            "254,402.95"
+          ]
+        },
+        {
+          "appropriation_number": "0185",
+          "appropriation_title": "LEGISLATIVE COUNSEL",
+          "funding_year_literal": "2025",
+          "role": "appropriation_funding_period",
+          "cells": {
+            "funds_available": "33811.02",
+            "supplementals": "0.00",
+            "transfers": "0.00",
+            "rescissions_withdrawals": "0.00",
+            "net_expenditures": "-3788.12",
+            "revolving_fund_receipts": "0.00",
+            "unexpended_balance": "30022.90"
+          },
+          "ordinal": 2,
+          "raw_line_number": 13,
+          "raw_line": "         2025                            33,811.02              0.00           0.00          0.00         -3,788.12          0.00          30,022.90",
+          "source_literals_in_column_order": [
+            "33,811.02",
+            "0.00",
+            "0.00",
+            "0.00",
+            "-3,788.12",
+            "0.00",
+            "30,022.90"
+          ]
+        },
+        {
+          "appropriation_number": "0185",
+          "appropriation_title": "LEGISLATIVE COUNSEL",
+          "funding_year_literal": "2026",
+          "role": "appropriation_funding_period",
+          "cells": {
+            "funds_available": "9401000.00",
+            "supplementals": "0.00",
+            "transfers": "0.00",
+            "rescissions_withdrawals": "0.00",
+            "net_expenditures": "-4448211.03",
+            "revolving_fund_receipts": "0.00",
+            "unexpended_balance": "4952788.97"
+          },
+          "ordinal": 3,
+          "raw_line_number": 14,
+          "raw_line": "         2026                         9,401,000.00              0.00           0.00          0.00     -4,448,211.03          0.00       4,952,788.97",
+          "source_literals_in_column_order": [
+            "9,401,000.00",
+            "0.00",
+            "0.00",
+            "0.00",
+            "-4,448,211.03",
+            "0.00",
+            "4,952,788.97"
+          ]
+        },
+        {
+          "appropriation_number": "0186",
+          "appropriation_title": "JOINT COMMITTEE ON INAUGURAL CEREMONIES",
+          "funding_year_literal": "2024-2025",
+          "role": "appropriation_funding_period",
+          "cells": {
+            "funds_available": "940110.44",
+            "supplementals": "0.00",
+            "transfers": "0.00",
+            "rescissions_withdrawals": "0.00",
+            "net_expenditures": "-25665.86",
+            "revolving_fund_receipts": "0.00",
+            "unexpended_balance": "914444.58"
+          },
+          "ordinal": 4,
+          "raw_line_number": 18,
+          "raw_line": "      2024-2025                         940,110.44              0.00           0.00          0.00        -25,665.86          0.00         914,444.58",
+          "source_literals_in_column_order": [
+            "940,110.44",
+            "0.00",
+            "0.00",
+            "0.00",
+            "-25,665.86",
+            "0.00",
+            "914,444.58"
+          ]
+        },
+        {
+          "appropriation_number": "0190",
+          "appropriation_title": "CONGRESSIONAL ACCESSIBILITY SERVICES",
+          "funding_year_literal": "2024",
+          "role": "appropriation_funding_period",
+          "cells": {
+            "funds_available": "488207.79",
+            "supplementals": "0.00",
+            "transfers": "0.00",
+            "rescissions_withdrawals": "0.00",
+            "net_expenditures": "0.00",
+            "revolving_fund_receipts": "0.00",
+            "unexpended_balance": "488207.79"
+          },
+          "ordinal": 5,
+          "raw_line_number": 22,
+          "raw_line": "         2024                           488,207.79              0.00           0.00          0.00              0.00          0.00         488,207.79",
+          "source_literals_in_column_order": [
+            "488,207.79",
+            "0.00",
+            "0.00",
+            "0.00",
+            "0.00",
+            "0.00",
+            "488,207.79"
+          ]
+        },
+        {
+          "appropriation_number": "0190",
+          "appropriation_title": "CONGRESSIONAL ACCESSIBILITY SERVICES",
+          "funding_year_literal": "2025",
+          "role": "appropriation_funding_period",
+          "cells": {
+            "funds_available": "490303.31",
+            "supplementals": "0.00",
+            "transfers": "0.00",
+            "rescissions_withdrawals": "0.00",
+            "net_expenditures": "-9558.11",
+            "revolving_fund_receipts": "0.00",
+            "unexpended_balance": "480745.20"
+          },
+          "ordinal": 6,
+          "raw_line_number": 23,
+          "raw_line": "         2025                           490,303.31              0.00           0.00          0.00         -9,558.11          0.00         480,745.20",
+          "source_literals_in_column_order": [
+            "490,303.31",
+            "0.00",
+            "0.00",
+            "0.00",
+            "-9,558.11",
+            "0.00",
+            "480,745.20"
+          ]
+        },
+        {
+          "appropriation_number": "0190",
+          "appropriation_title": "CONGRESSIONAL ACCESSIBILITY SERVICES",
+          "funding_year_literal": "2026",
+          "role": "appropriation_funding_period",
+          "cells": {
+            "funds_available": "1819000.00",
+            "supplementals": "0.00",
+            "transfers": "0.00",
+            "rescissions_withdrawals": "0.00",
+            "net_expenditures": "-604742.73",
+            "revolving_fund_receipts": "0.00",
+            "unexpended_balance": "1214257.27"
+          },
+          "ordinal": 7,
+          "raw_line_number": 24,
+          "raw_line": "         2026                         1,819,000.00              0.00           0.00          0.00       -604,742.73          0.00       1,214,257.27",
+          "source_literals_in_column_order": [
+            "1,819,000.00",
+            "0.00",
+            "0.00",
+            "0.00",
+            "-604,742.73",
+            "0.00",
+            "1,214,257.27"
+          ]
+        },
+        {
+          "appropriation_number": "4046",
+          "appropriation_title": "SENATE COMPUTER CENTER REVOLVING FUND",
+          "funding_year_literal": "X (REVOLVING)",
+          "role": "appropriation_funding_period",
+          "cells": {
+            "funds_available": "10000.00",
+            "supplementals": "0.00",
+            "transfers": "0.00",
+            "rescissions_withdrawals": "0.00",
+            "net_expenditures": "0.00",
+            "revolving_fund_receipts": "0.00",
+            "unexpended_balance": "10000.00"
+          },
+          "ordinal": 8,
+          "raw_line_number": 30,
+          "raw_line": "    X (REVOLVING)                        10,000.00              0.00           0.00          0.00              0.00          0.00          10,000.00",
+          "source_literals_in_column_order": [
+            "10,000.00",
+            "0.00",
+            "0.00",
+            "0.00",
+            "0.00",
+            "0.00",
+            "10,000.00"
+          ]
+        },
+        {
+          "appropriation_number": "4051",
+          "appropriation_title": "SENATE HEALTH PROMOTION REVOLVING FUND",
+          "funding_year_literal": "X (REVOLVING)",
+          "role": "appropriation_funding_period",
+          "cells": {
+            "funds_available": "4775.40",
+            "supplementals": "0.00",
+            "transfers": "0.00",
+            "rescissions_withdrawals": "0.00",
+            "net_expenditures": "0.00",
+            "revolving_fund_receipts": "0.00",
+            "unexpended_balance": "4775.40"
+          },
+          "ordinal": 9,
+          "raw_line_number": 35,
+          "raw_line": "    X (REVOLVING)                         4,775.40              0.00           0.00          0.00              0.00          0.00           4,775.40",
+          "source_literals_in_column_order": [
+            "4,775.40",
+            "0.00",
+            "0.00",
+            "0.00",
+            "0.00",
+            "0.00",
+            "4,775.40"
+          ]
+        },
+        {
+          "appropriation_number": "4052",
+          "appropriation_title": "SENATE OFFICE OF PUBLIC RECORDS REVOLVING FUND",
+          "funding_year_literal": "X (REVOLVING)",
+          "role": "appropriation_funding_period",
+          "cells": {
+            "funds_available": "291361.88",
+            "supplementals": "0.00",
+            "transfers": "0.00",
+            "rescissions_withdrawals": "0.00",
+            "net_expenditures": "0.00",
+            "revolving_fund_receipts": "339.20",
+            "unexpended_balance": "291701.08"
+          },
+          "ordinal": 10,
+          "raw_line_number": 39,
+          "raw_line": "    X (REVOLVING)                       291,361.88              0.00           0.00          0.00              0.00        339.20         291,701.08",
+          "source_literals_in_column_order": [
+            "291,361.88",
+            "0.00",
+            "0.00",
+            "0.00",
+            "0.00",
+            "339.20",
+            "291,701.08"
+          ]
+        },
+        {
+          "appropriation_number": "4062",
+          "appropriation_title": "SENATE GIFT SHOP REVOLVING FUND",
+          "funding_year_literal": "X (REVOLVING)",
+          "role": "appropriation_funding_period",
+          "cells": {
+            "funds_available": "7474058.70",
+            "supplementals": "0.00",
+            "transfers": "0.00",
+            "rescissions_withdrawals": "0.00",
+            "net_expenditures": "-890735.47",
+            "revolving_fund_receipts": "1009546.48",
+            "unexpended_balance": "7592869.71"
+          },
+          "ordinal": 11,
+          "raw_line_number": 43,
+          "raw_line": "    X (REVOLVING)                     7,474,058.70              0.00           0.00          0.00       -890,735.47   1,009,546.48      7,592,869.71",
+          "source_literals_in_column_order": [
+            "7,474,058.70",
+            "0.00",
+            "0.00",
+            "0.00",
+            "-890,735.47",
+            "1,009,546.48",
+            "7,592,869.71"
+          ]
+        },
+        {
+          "appropriation_number": "4086",
+          "appropriation_title": "SENATE PHOTOGRAPHIC STUDIO REVOLVING FUND",
+          "funding_year_literal": "X (REVOLVING)",
+          "role": "appropriation_funding_period",
+          "cells": {
+            "funds_available": "1002590.55",
+            "supplementals": "0.00",
+            "transfers": "0.00",
+            "rescissions_withdrawals": "0.00",
+            "net_expenditures": "11845.05",
+            "revolving_fund_receipts": "2340.30",
+            "unexpended_balance": "1016775.90"
+          },
+          "ordinal": 12,
+          "raw_line_number": 47,
+          "raw_line": "    X (REVOLVING)                     1,002,590.55              0.00           0.00          0.00         11,845.05      2,340.30       1,016,775.90",
+          "source_literals_in_column_order": [
+            "1,002,590.55",
+            "0.00",
+            "0.00",
+            "0.00",
+            "11,845.05",
+            "2,340.30",
+            "1,016,775.90"
+          ]
+        },
+        {
+          "appropriation_number": "4087",
+          "appropriation_title": "SENATE RECORDING STUDIO REVOLVING FUND",
+          "funding_year_literal": "X (REVOLVING)",
+          "role": "appropriation_funding_period",
+          "cells": {
+            "funds_available": "1788048.05",
+            "supplementals": "0.00",
+            "transfers": "0.00",
+            "rescissions_withdrawals": "0.00",
+            "net_expenditures": "12779.75",
+            "revolving_fund_receipts": "2872.00",
+            "unexpended_balance": "1803699.80"
+          },
+          "ordinal": 13,
+          "raw_line_number": 51,
+          "raw_line": "    X (REVOLVING)                     1,788,048.05              0.00           0.00          0.00         12,779.75      2,872.00       1,803,699.80",
+          "source_literals_in_column_order": [
+            "1,788,048.05",
+            "0.00",
+            "0.00",
+            "0.00",
+            "12,779.75",
+            "2,872.00",
+            "1,803,699.80"
+          ]
+        }
+      ],
+      "oracle_sha256": "sha256:fb3f78ec87207c02f6c93bcd31cd8c11ebad790a4da2f63af32866cb6df08318",
+      "oracle_name": "senate-appropriation-grid-manual-oracle.json",
+      "header_numeric_annotations": [],
+      "fixture": "senate-2025-10-01-pdf-full.pdf",
+      "fixture_page": 2
+    },
+    {
+      "source_id": "senate-2025-04-01-pdf-full",
+      "original": {
+        "path": "/Users/mikewolfd/Work/corpora/spicyregs/raw/objects/sha256/b3/b332e128c82c54f1d377fce1574326b92733b4534be0b7fa642743fd4cc92f41",
+        "sha256": "sha256:b332e128c82c54f1d377fce1574326b92733b4534be0b7fa642743fd4cc92f41",
+        "bytes": 11659300
+      },
+      "physical_page": 2818,
+      "printed_page": "B-2782",
+      "period_start": "2025-04-01",
+      "period_end": "2025-09-30",
+      "rows": [
+        {
+          "label": "Authorization",
+          "role": "component",
+          "cells": {
+            "net_funds_available": "0.00",
+            "period_net_expenditures": null,
+            "total_funding_ytd": null
+          },
+          "source_row_ordinal": 1,
+          "label_occurrence": 1,
+          "raw_line_number": 10,
+          "raw_line": "DANIEL WEBSTER SENATE PAGE RESIDENCE                         Authorization                                                      0.00",
+          "source_literals_in_column_order": [
+            "0.00"
+          ]
+        },
+        {
+          "label": "Supplementals",
+          "role": "component",
+          "cells": {
+            "net_funds_available": "0.00",
+            "period_net_expenditures": null,
+            "total_funding_ytd": null
+          },
+          "source_row_ordinal": 2,
+          "label_occurrence": 1,
+          "raw_line_number": 11,
+          "raw_line": "REVOLVING FUND                                               Supplementals                                                      0.00",
+          "source_literals_in_column_order": [
+            "0.00"
+          ]
+        },
+        {
+          "label": "Transfers",
+          "role": "component",
+          "cells": {
+            "net_funds_available": "0.00",
+            "period_net_expenditures": null,
+            "total_funding_ytd": null
+          },
+          "source_row_ordinal": 3,
+          "label_occurrence": 1,
+          "raw_line_number": 12,
+          "raw_line": "                                                             Transfers                                                          0.00",
+          "source_literals_in_column_order": [
+            "0.00"
+          ]
+        },
+        {
+          "label": "Resc / Withdrawals",
+          "role": "component",
+          "cells": {
+            "net_funds_available": "0.00",
+            "period_net_expenditures": null,
+            "total_funding_ytd": null
+          },
+          "source_row_ordinal": 4,
+          "label_occurrence": 1,
+          "raw_line_number": 13,
+          "raw_line": "                                                             Resc / Withdrawals                                                 0.00",
+          "source_literals_in_column_order": [
+            "0.00"
+          ]
+        },
+        {
+          "label": "Net Payroll Expenses",
+          "role": "component",
+          "cells": {
+            "net_funds_available": null,
+            "period_net_expenditures": "0.00",
+            "total_funding_ytd": "-3956.00"
+          },
+          "source_row_ordinal": 5,
+          "label_occurrence": 1,
+          "raw_line_number": 14,
+          "raw_line": "                                                             Net Payroll Expenses                                                                                     0.00            -3,956.00",
+          "source_literals_in_column_order": [
+            "0.00",
+            "-3,956.00"
+          ]
+        },
+        {
+          "label": "Travel and Transportation of Persons",
+          "role": "component",
+          "cells": {
+            "net_funds_available": null,
+            "period_net_expenditures": "0.00",
+            "total_funding_ytd": "-115927.71"
+          },
+          "source_row_ordinal": 6,
+          "label_occurrence": 1,
+          "raw_line_number": 15,
+          "raw_line": "                                                             Travel and Transportation of Persons                                                                     0.00          -115,927.71",
+          "source_literals_in_column_order": [
+            "0.00",
+            "-115,927.71"
+          ]
+        },
+        {
+          "label": "Transportation of Things",
+          "role": "component",
+          "cells": {
+            "net_funds_available": null,
+            "period_net_expenditures": "0.00",
+            "total_funding_ytd": "-2872.79"
+          },
+          "source_row_ordinal": 7,
+          "label_occurrence": 1,
+          "raw_line_number": 16,
+          "raw_line": "                                                             Transportation of Things                                                                                 0.00            -2,872.79",
+          "source_literals_in_column_order": [
+            "0.00",
+            "-2,872.79"
+          ]
+        },
+        {
+          "label": "Rent, Communications and Utilities",
+          "role": "component",
+          "cells": {
+            "net_funds_available": null,
+            "period_net_expenditures": "0.00",
+            "total_funding_ytd": "-1071.57"
+          },
+          "source_row_ordinal": 8,
+          "label_occurrence": 1,
+          "raw_line_number": 17,
+          "raw_line": "                                                             Rent, Communications and Utilities                                                                       0.00            -1,071.57",
+          "source_literals_in_column_order": [
+            "0.00",
+            "-1,071.57"
+          ]
+        },
+        {
+          "label": "Printing and Reproduction",
+          "role": "component",
+          "cells": {
+            "net_funds_available": null,
+            "period_net_expenditures": "0.00",
+            "total_funding_ytd": "-18641.21"
+          },
+          "source_row_ordinal": 9,
+          "label_occurrence": 1,
+          "raw_line_number": 18,
+          "raw_line": "                                                             Printing and Reproduction                                                                                0.00           -18,641.21",
+          "source_literals_in_column_order": [
+            "0.00",
+            "-18,641.21"
+          ]
+        },
+        {
+          "label": "Other Contractual Services",
+          "role": "component",
+          "cells": {
+            "net_funds_available": null,
+            "period_net_expenditures": "-38215.09",
+            "total_funding_ytd": "-799169.18"
+          },
+          "source_row_ordinal": 10,
+          "label_occurrence": 1,
+          "raw_line_number": 19,
+          "raw_line": "                                                             Other Contractual Services                                                                         -38,215.09          -799,169.18",
+          "source_literals_in_column_order": [
+            "-38,215.09",
+            "-799,169.18"
+          ]
+        },
+        {
+          "label": "Supplies and Materials",
+          "role": "component",
+          "cells": {
+            "net_funds_available": null,
+            "period_net_expenditures": "-151268.49",
+            "total_funding_ytd": "-4063945.42"
+          },
+          "source_row_ordinal": 11,
+          "label_occurrence": 1,
+          "raw_line_number": 20,
+          "raw_line": "                                                             Supplies and Materials                                                                            -151,268.49        -4,063,945.42",
+          "source_literals_in_column_order": [
+            "-151,268.49",
+            "-4,063,945.42"
+          ]
+        },
+        {
+          "label": "Acquisition of Assets",
+          "role": "component",
+          "cells": {
+            "net_funds_available": null,
+            "period_net_expenditures": "-157.94",
+            "total_funding_ytd": "-47324.79"
+          },
+          "source_row_ordinal": 12,
+          "label_occurrence": 1,
+          "raw_line_number": 21,
+          "raw_line": "                                                             Acquisition of Assets                                                                                 -157.94           -47,324.79",
+          "source_literals_in_column_order": [
+            "-157.94",
+            "-47,324.79"
+          ]
+        },
+        {
+          "label": "Net Payroll Expenses",
+          "role": "component",
+          "cells": {
+            "net_funds_available": null,
+            "period_net_expenditures": "-21400.79",
+            "total_funding_ytd": "-542413.52"
+          },
+          "source_row_ordinal": 13,
+          "label_occurrence": 2,
+          "raw_line_number": 22,
+          "raw_line": "                                                             Net Payroll Expenses                                                                               -21,400.79          -542,413.52",
+          "source_literals_in_column_order": [
+            "-21,400.79",
+            "-542,413.52"
+          ]
+        },
+        {
+          "label": "Net Revenues",
+          "role": "component",
+          "cells": {
+            "net_funds_available": null,
+            "period_net_expenditures": "188797.52",
+            "total_funding_ytd": "6066609.79"
+          },
+          "source_row_ordinal": 14,
+          "label_occurrence": 1,
+          "raw_line_number": 27,
+          "raw_line": "                                                             Net Revenues                                                                                       188,797.52         6,066,609.79",
+          "source_literals_in_column_order": [
+            "188,797.52",
+            "6,066,609.79"
+          ]
+        },
+        {
+          "label": "ORGANIZATION TOTALS",
+          "role": "organization_total",
+          "cells": {
+            "net_funds_available": "0.00",
+            "period_net_expenditures": "-22244.79",
+            "total_funding_ytd": "471287.60"
+          },
+          "source_row_ordinal": 15,
+          "label_occurrence": 1,
+          "raw_line_number": 29,
+          "raw_line": "                                                             ORGANIZATION TOTALS                                                0.00                           -$22,244.79         $471,287.60",
+          "source_literals_in_column_order": [
+            "0.00",
+            "-$22,244.79",
+            "$471,287.60"
+          ]
+        },
+        {
+          "label": "UNEXPENDED BALANCE AS OF 09/30/2025",
+          "role": "unexpended_balance",
+          "cells": {
+            "net_funds_available": null,
+            "period_net_expenditures": null,
+            "total_funding_ytd": "471287.60"
+          },
+          "source_row_ordinal": 16,
+          "label_occurrence": 1,
+          "raw_line_number": 31,
+          "raw_line": "                                                             UNEXPENDED BALANCE AS OF 09/30/2025                                                                                   $471,287.60",
+          "source_literals_in_column_order": [
+            "$471,287.60"
+          ]
+        }
+      ],
+      "oracle_sha256": "sha256:07e9cdbefc7e8bf89072d3b46802618d20ab11825c7e16d1d419154f2f454d7a",
+      "oracle_name": "senate-revolving-office-summary-manual-oracle.json",
+      "header_numeric_annotations": [],
+      "fixture": "senate-2025-04-01-pdf-full.pdf",
+      "fixture_page": 1
+    }
+  ]
+}

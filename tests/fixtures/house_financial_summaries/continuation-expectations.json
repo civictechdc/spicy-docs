@@ -1,0 +1,851 @@
+{
+  "source_oracle_sha256": "sha256:eebe2dbdbfb517be60ec3fff6c00f2d16843c9267a35af50db701667c950652e",
+  "cases": [
+    {
+      "file": "house-2009-07-01.pdf",
+      "source_page": 7,
+      "printed_page": "VIII",
+      "rows": [
+        {
+          "category": "Attending Physician",
+          "funding_year_literal": "2009",
+          "source_literals_by_column": [
+            "2,673,889.56",
+            "2,344,700.88",
+            null,
+            "329,188.68"
+          ],
+          "signed_amounts_by_column": [
+            "2673889.56",
+            "2344700.88",
+            null,
+            "329188.68"
+          ]
+        },
+        {
+          "category": "Attending Physician Supplemental",
+          "funding_year_literal": null,
+          "source_literals_by_column": [
+            "438,285.57",
+            "(69,067.66)",
+            null,
+            "507,353.23"
+          ],
+          "signed_amounts_by_column": [
+            "438285.57",
+            "-69067.66",
+            null,
+            "507353.23"
+          ]
+        },
+        {
+          "category": "Special and Select Committees",
+          "funding_year_literal": "2005/2007",
+          "source_literals_by_column": [
+            "90,560.99",
+            "(1,200.00)",
+            "91,760.99",
+            "0.00"
+          ],
+          "signed_amounts_by_column": [
+            "90560.99",
+            "-1200.00",
+            "91760.99",
+            "0.00"
+          ]
+        },
+        {
+          "category": "Special and Select Committees",
+          "funding_year_literal": "2006/2007",
+          "source_literals_by_column": [
+            "68,196.84",
+            "(855.60)",
+            "69,052.44",
+            "0.00"
+          ],
+          "signed_amounts_by_column": [
+            "68196.84",
+            "-855.60",
+            "69052.44",
+            "0.00"
+          ]
+        },
+        {
+          "category": "Special and Select Committees",
+          "funding_year_literal": "2007/2009",
+          "source_literals_by_column": [
+            "155,939.23",
+            "43,277.94",
+            null,
+            "112,661.29"
+          ],
+          "signed_amounts_by_column": [
+            "155939.23",
+            "43277.94",
+            null,
+            "112661.29"
+          ]
+        },
+        {
+          "category": "Special and Select Committees",
+          "funding_year_literal": "2008/2009",
+          "source_literals_by_column": [
+            "2,966,175.64",
+            "44,440.05",
+            null,
+            "2,921,735.59"
+          ],
+          "signed_amounts_by_column": [
+            "2966175.64",
+            "44440.05",
+            null,
+            "2921735.59"
+          ]
+        },
+        {
+          "category": "Special and Select Committees",
+          "funding_year_literal": "2009/2011",
+          "source_literals_by_column": [
+            "52,080,306.78",
+            "34,535,584.77",
+            "(2,800,000.00)",
+            "20,344,722.01"
+          ],
+          "signed_amounts_by_column": [
+            "52080306.78",
+            "34535584.77",
+            "-2800000.00",
+            "20344722.01"
+          ]
+        },
+        {
+          "category": "House Child Care Center",
+          "funding_year_literal": "2009",
+          "source_literals_by_column": [
+            "169,511.35",
+            "(5,937.74)",
+            null,
+            "175,449.09"
+          ],
+          "signed_amounts_by_column": [
+            "169511.35",
+            "-5937.74",
+            null,
+            "175449.09"
+          ]
+        },
+        {
+          "category": "Statement of Appropriations",
+          "funding_year_literal": "2007",
+          "source_literals_by_column": [
+            "14,850.00",
+            null,
+            "14,850.00",
+            "0.00"
+          ],
+          "signed_amounts_by_column": [
+            "14850.00",
+            null,
+            "14850.00",
+            "0.00"
+          ]
+        },
+        {
+          "category": "Statement of Appropriations",
+          "funding_year_literal": "2008",
+          "source_literals_by_column": [
+            "15,000.00",
+            null,
+            null,
+            "15,000.00"
+          ],
+          "signed_amounts_by_column": [
+            "15000.00",
+            null,
+            null,
+            "15000.00"
+          ]
+        },
+        {
+          "category": "Statement of Appropriations",
+          "funding_year_literal": "2009",
+          "source_literals_by_column": [
+            "15,000.00",
+            null,
+            null,
+            "15,000.00"
+          ],
+          "signed_amounts_by_column": [
+            "15000.00",
+            null,
+            null,
+            "15000.00"
+          ]
+        },
+        {
+          "category": "Allowances and Expenses",
+          "funding_year_literal": "2007",
+          "source_literals_by_column": [
+            "6,751,240.39",
+            "1,740,881.75",
+            "5,010,358.64",
+            "0.00"
+          ],
+          "signed_amounts_by_column": [
+            "6751240.39",
+            "1740881.75",
+            "5010358.64",
+            "0.00"
+          ]
+        },
+        {
+          "category": "Allowances and Expenses",
+          "funding_year_literal": "2008",
+          "source_literals_by_column": [
+            "1,843,263.21",
+            "142,961.21",
+            null,
+            "1,700,302.00"
+          ],
+          "signed_amounts_by_column": [
+            "1843263.21",
+            "142961.21",
+            null,
+            "1700302.00"
+          ]
+        },
+        {
+          "category": "Allowances and Expenses",
+          "funding_year_literal": "2009",
+          "source_literals_by_column": [
+            "95,440,832.38",
+            "69,012,986.65",
+            "17,538,508.00",
+            "8,889,337.73"
+          ],
+          "signed_amounts_by_column": [
+            "95440832.38",
+            "69012986.65",
+            "17538508.00",
+            "8889337.73"
+          ]
+        },
+        {
+          "category": "Joint Committee on Taxation",
+          "funding_year_literal": "2007",
+          "source_literals_by_column": [
+            "37,023.07",
+            null,
+            "37,023.07",
+            "0.00"
+          ],
+          "signed_amounts_by_column": [
+            "37023.07",
+            null,
+            "37023.07",
+            "0.00"
+          ]
+        },
+        {
+          "category": "Joint Committee on Taxation",
+          "funding_year_literal": "2008",
+          "source_literals_by_column": [
+            "345,347.42",
+            null,
+            null,
+            "345,347.42"
+          ],
+          "signed_amounts_by_column": [
+            "345347.42",
+            null,
+            null,
+            "345347.42"
+          ]
+        },
+        {
+          "category": "Joint Committee on Taxation",
+          "funding_year_literal": "2009",
+          "source_literals_by_column": [
+            "3,892,697.37",
+            "2,530,942.36",
+            null,
+            "1,361,755.01"
+          ],
+          "signed_amounts_by_column": [
+            "3892697.37",
+            "2530942.36",
+            null,
+            "1361755.01"
+          ]
+        },
+        {
+          "category": "House Stationery revolving fund",
+          "funding_year_literal": "no year",
+          "source_literals_by_column": [
+            "6,207,035.14",
+            "165,740.45",
+            null,
+            "6,041,294.69"
+          ],
+          "signed_amounts_by_column": [
+            "6207035.14",
+            "165740.45",
+            null,
+            "6041294.69"
+          ]
+        },
+        {
+          "category": "Net Expenses of Equipment revolving fund",
+          "funding_year_literal": "no year",
+          "source_literals_by_column": [
+            "3,248,520.53",
+            "237,771.11",
+            null,
+            "3,010,749.42"
+          ],
+          "signed_amounts_by_column": [
+            "3248520.53",
+            "237771.11",
+            null,
+            "3010749.42"
+          ]
+        },
+        {
+          "category": "Net Expenses of Telecommunications revolving fund",
+          "funding_year_literal": "no year",
+          "source_literals_by_column": [
+            "2,316,439.32",
+            "94,749.88",
+            null,
+            "2,221,689.44"
+          ],
+          "signed_amounts_by_column": [
+            "2316439.32",
+            "94749.88",
+            null,
+            "2221689.44"
+          ]
+        },
+        {
+          "category": "House Services revolving fund",
+          "funding_year_literal": "no year",
+          "source_literals_by_column": [
+            "1,524,815.87",
+            "(114,696.83)",
+            "(5,000,000.00)",
+            "6,639,512.70"
+          ],
+          "signed_amounts_by_column": [
+            "1524815.87",
+            "-114696.83",
+            "-5000000.00",
+            "6639512.70"
+          ]
+        },
+        {
+          "category": "House Recording revolving fund",
+          "funding_year_literal": "no year",
+          "source_literals_by_column": [
+            "1,457,564.03",
+            "(161,311.27)",
+            null,
+            "1,618,875.30"
+          ],
+          "signed_amounts_by_column": [
+            "1457564.03",
+            "-161311.27",
+            null,
+            "1618875.30"
+          ]
+        },
+        {
+          "category": "Page revolving fund",
+          "funding_year_literal": "no year",
+          "source_literals_by_column": [
+            "1,218,396.74",
+            "57,613.39",
+            null,
+            "1,160,783.35"
+          ],
+          "signed_amounts_by_column": [
+            "1218396.74",
+            "57613.39",
+            null,
+            "1160783.35"
+          ]
+        },
+        {
+          "category": "Suspense account",
+          "funding_year_literal": "no year",
+          "source_literals_by_column": [
+            "9,684.54",
+            "111,879.65",
+            null,
+            "(102,195.11)"
+          ],
+          "signed_amounts_by_column": [
+            "9684.54",
+            "111879.65",
+            null,
+            "-102195.11"
+          ]
+        },
+        {
+          "category": "Gifts to United States for reduction of the public debt - Bureau of Government Financial Operations",
+          "funding_year_literal": null,
+          "source_literals_by_column": [
+            "0.00",
+            "(2,472.26)",
+            "2,472.26",
+            "0.00"
+          ],
+          "signed_amounts_by_column": [
+            "0.00",
+            "-2472.26",
+            "2472.26",
+            "0.00"
+          ]
+        },
+        {
+          "category": "General fund receipts",
+          "funding_year_literal": null,
+          "source_literals_by_column": [
+            "0.00",
+            "(75,882.59)",
+            "75,882.59",
+            "0.00"
+          ],
+          "signed_amounts_by_column": [
+            "0.00",
+            "-75882.59",
+            "75882.59",
+            "0.00"
+          ]
+        },
+        {
+          "category": "Total",
+          "funding_year_literal": null,
+          "source_literals_by_column": [
+            "504,399,371.87",
+            "319,675,534.46",
+            "13,428,093.88",
+            "171,295,743.53"
+          ],
+          "signed_amounts_by_column": [
+            "504399371.87",
+            "319675534.46",
+            "13428093.88",
+            "171295743.53"
+          ]
+        }
+      ]
+    },
+    {
+      "file": "house-2015-10-01.pdf",
+      "source_page": 7,
+      "printed_page": "VIII",
+      "rows": [
+        {
+          "category": "Special and Select Committees",
+          "funding_year_literal": "2013/2014",
+          "source_literals_by_column": [
+            "1,348,820.51",
+            "0.00",
+            "0.00",
+            "1,348,820.51"
+          ],
+          "signed_amounts_by_column": [
+            "1348820.51",
+            "0.00",
+            "0.00",
+            "1348820.51"
+          ]
+        },
+        {
+          "category": "Special and Select Committees",
+          "funding_year_literal": "2014/2015",
+          "source_literals_by_column": [
+            "258,878.85",
+            "0.00",
+            "(584.99)",
+            "259,463.84"
+          ],
+          "signed_amounts_by_column": [
+            "258878.85",
+            "0.00",
+            "-584.99",
+            "259463.84"
+          ]
+        },
+        {
+          "category": "Special and Select Committees",
+          "funding_year_literal": "2015/2017",
+          "source_literals_by_column": [
+            "8,750,981.14",
+            "0.00",
+            "1,020,375.26",
+            "7,730,605.88"
+          ],
+          "signed_amounts_by_column": [
+            "8750981.14",
+            "0.00",
+            "1020375.26",
+            "7730605.88"
+          ]
+        },
+        {
+          "category": "Special and Select Committees",
+          "funding_year_literal": "2016/2017",
+          "source_literals_by_column": [
+            "0.00",
+            "123,903,173.00",
+            "32,121,091.57",
+            "91,782,081.43"
+          ],
+          "signed_amounts_by_column": [
+            "0.00",
+            "123903173.00",
+            "32121091.57",
+            "91782081.43"
+          ]
+        },
+        {
+          "category": "Hearing Room Activity",
+          "funding_year_literal": "no year",
+          "source_literals_by_column": [
+            "31,152,910.42",
+            "0.00",
+            "222,901.82",
+            "30,930,008.60"
+          ],
+          "signed_amounts_by_column": [
+            "31152910.42",
+            "0.00",
+            "222901.82",
+            "30930008.60"
+          ]
+        },
+        {
+          "category": "House Child Care Center",
+          "funding_year_literal": "no year",
+          "source_literals_by_column": [
+            "5,047,378.65",
+            "0.00",
+            "(10,459.40)",
+            "5,057,838.05"
+          ],
+          "signed_amounts_by_column": [
+            "5047378.65",
+            "0.00",
+            "-10459.40",
+            "5057838.05"
+          ]
+        },
+        {
+          "category": "Allowances and Expenses",
+          "funding_year_literal": "2014",
+          "source_literals_by_column": [
+            "2,260,677.67",
+            "1,580,000.00",
+            "2,454,804.54",
+            "1,385,873.13"
+          ],
+          "signed_amounts_by_column": [
+            "2260677.67",
+            "1580000.00",
+            "2454804.54",
+            "1385873.13"
+          ]
+        },
+        {
+          "category": "Allowances and Expenses",
+          "funding_year_literal": "2015",
+          "source_literals_by_column": [
+            "6,400,180.43",
+            "0.00",
+            "2,431,864.35",
+            "3,968,316.08"
+          ],
+          "signed_amounts_by_column": [
+            "6400180.43",
+            "0.00",
+            "2431864.35",
+            "3968316.08"
+          ]
+        },
+        {
+          "category": "Allowances and Expenses",
+          "funding_year_literal": "2016",
+          "source_literals_by_column": [
+            "0.00",
+            "17,220,007.00",
+            "1,877,884.10",
+            "15,342,122.90"
+          ],
+          "signed_amounts_by_column": [
+            "0.00",
+            "17220007.00",
+            "1877884.10",
+            "15342122.90"
+          ]
+        },
+        {
+          "category": "Allowances and Expenses",
+          "funding_year_literal": "2014/2015",
+          "source_literals_by_column": [
+            "77,951.34",
+            "0.00",
+            "14,751.82",
+            "63,199.52"
+          ],
+          "signed_amounts_by_column": [
+            "77951.34",
+            "0.00",
+            "14751.82",
+            "63199.52"
+          ]
+        },
+        {
+          "category": "Allowances and Expenses",
+          "funding_year_literal": "2015/2016",
+          "source_literals_by_column": [
+            "56,231,254.78",
+            "0.00",
+            "41,227,236.11",
+            "15,004,018.67"
+          ],
+          "signed_amounts_by_column": [
+            "56231254.78",
+            "0.00",
+            "41227236.11",
+            "15004018.67"
+          ]
+        },
+        {
+          "category": "Allowances and Expenses",
+          "funding_year_literal": "2016/2017",
+          "source_literals_by_column": [
+            "0.00",
+            "251,509,425.00",
+            "21,206,527.94",
+            "230,302,897.06"
+          ],
+          "signed_amounts_by_column": [
+            "0.00",
+            "251509425.00",
+            "21206527.94",
+            "230302897.06"
+          ]
+        },
+        {
+          "category": "Joint Committee on Taxation",
+          "funding_year_literal": "2014",
+          "source_literals_by_column": [
+            "114,939.81",
+            "0.00",
+            "0.00",
+            "114,939.81"
+          ],
+          "signed_amounts_by_column": [
+            "114939.81",
+            "0.00",
+            "0.00",
+            "114939.81"
+          ]
+        },
+        {
+          "category": "Joint Committee on Taxation",
+          "funding_year_literal": "2015",
+          "source_literals_by_column": [
+            "490,077.23",
+            "0.00",
+            "326,755.90",
+            "163,321.33"
+          ],
+          "signed_amounts_by_column": [
+            "490077.23",
+            "0.00",
+            "326755.90",
+            "163321.33"
+          ]
+        },
+        {
+          "category": "Joint Committee on Taxation",
+          "funding_year_literal": "2016",
+          "source_literals_by_column": [
+            "0.00",
+            "10,095,000.00",
+            "2,316,361.32",
+            "7,778,638.68"
+          ],
+          "signed_amounts_by_column": [
+            "0.00",
+            "10095000.00",
+            "2316361.32",
+            "7778638.68"
+          ]
+        },
+        {
+          "category": "House Stationery revolving fund",
+          "funding_year_literal": "no year",
+          "source_literals_by_column": [
+            "7,640,059.82",
+            "0.00",
+            "(80,070.98)",
+            "7,720,130.80"
+          ],
+          "signed_amounts_by_column": [
+            "7640059.82",
+            "0.00",
+            "-80070.98",
+            "7720130.80"
+          ]
+        },
+        {
+          "category": "Net Expenses of Equipment revolving fund",
+          "funding_year_literal": "no year",
+          "source_literals_by_column": [
+            "3,349,004.47",
+            "0.00",
+            "13,780.56",
+            "3,335,223.91"
+          ],
+          "signed_amounts_by_column": [
+            "3349004.47",
+            "0.00",
+            "13780.56",
+            "3335223.91"
+          ]
+        },
+        {
+          "category": "Net Expenses of Telecommunications",
+          "funding_year_literal": "no year",
+          "source_literals_by_column": [
+            "5,420,006.26",
+            "0.00",
+            "(339,866.76)",
+            "5,759,873.02"
+          ],
+          "signed_amounts_by_column": [
+            "5420006.26",
+            "0.00",
+            "-339866.76",
+            "5759873.02"
+          ]
+        },
+        {
+          "category": "House Services revolving fund",
+          "funding_year_literal": "no year",
+          "source_literals_by_column": [
+            "6,933,771.19",
+            "0.00",
+            "(64,726.20)",
+            "6,998,497.39"
+          ],
+          "signed_amounts_by_column": [
+            "6933771.19",
+            "0.00",
+            "-64726.20",
+            "6998497.39"
+          ]
+        },
+        {
+          "category": "House Recording revolving fund",
+          "funding_year_literal": "no year",
+          "source_literals_by_column": [
+            "2,876,153.60",
+            "0.00",
+            "(88,488.85)",
+            "2,964,642.45"
+          ],
+          "signed_amounts_by_column": [
+            "2876153.60",
+            "0.00",
+            "-88488.85",
+            "2964642.45"
+          ]
+        },
+        {
+          "category": "Page revolving fund",
+          "funding_year_literal": "no year",
+          "source_literals_by_column": [
+            "1,212,976.64",
+            "0.00",
+            "0.00",
+            "1,212,976.64"
+          ],
+          "signed_amounts_by_column": [
+            "1212976.64",
+            "0.00",
+            "0.00",
+            "1212976.64"
+          ]
+        },
+        {
+          "category": "Suspense account",
+          "funding_year_literal": "no year",
+          "source_literals_by_column": [
+            "933.09",
+            "0.00",
+            "(42.63)",
+            "975.72"
+          ],
+          "signed_amounts_by_column": [
+            "933.09",
+            "0.00",
+            "-42.63",
+            "975.72"
+          ]
+        },
+        {
+          "category": "Gifts to United States for reduction of the public debt - Bureau of Government Financial Operations",
+          "funding_year_literal": null,
+          "source_literals_by_column": [
+            "0.00",
+            "18,426.02",
+            "18,426.02",
+            "0.00"
+          ],
+          "signed_amounts_by_column": [
+            "0.00",
+            "18426.02",
+            "18426.02",
+            "0.00"
+          ]
+        },
+        {
+          "category": "General fund receipts",
+          "funding_year_literal": null,
+          "source_literals_by_column": [
+            "0.00",
+            "30,245.68",
+            "30,245.68",
+            "0.00"
+          ],
+          "signed_amounts_by_column": [
+            "0.00",
+            "30245.68",
+            "30245.68",
+            "0.00"
+          ]
+        },
+        {
+          "category": "Total",
+          "funding_year_literal": null,
+          "source_literals_by_column": [
+            "296,248,359.49",
+            "1,194,663,671.70",
+            "310,985,591.20",
+            "1,179,926,439.99"
+          ],
+          "signed_amounts_by_column": [
+            "296248359.49",
+            "1194663671.70",
+            "310985591.20",
+            "1179926439.99"
+          ]
+        }
+      ]
+    }
+  ]
+}

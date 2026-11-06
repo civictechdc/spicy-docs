@@ -1,0 +1,745 @@
+{
+  "source_oracle": {
+    "path": "/Users/mikewolfd/Work/corpora/supply-2026-09-02/receipts/congress-disbursements-2008-20261106/house-financial-2026q2-v1/manual-expectations.json",
+    "sha256": "sha256:c868f8cac2be45cbed2e61a2dbea0323bfbadaf0f6823a598bc29f43ba415192",
+    "bytes": 27670
+  },
+  "independent_bounded_oracle": {
+    "path": "/Users/mikewolfd/Work/corpora/supply-2026-09-02/receipts/congress-disbursements-2008-20261106/raw-review/house-2026-summary-bounded-source-oracle-v2.json",
+    "sha256": "sha256:646eeee1b38070ce36e9c357dc8ef8ed83417651e10dc41ef752e6eb527ae8a4",
+    "bytes": 7293
+  },
+  "cases": [
+    {
+      "file": "house-2026-04-01.pdf",
+      "pages": [
+        {
+          "physical_page": 6,
+          "printed_page": "VII",
+          "accountability": [
+            {
+              "role": "opening_balance",
+              "source_label": "Unexpended balance, April 1, 2026",
+              "amount": "1712131709.74",
+              "amount_column": "right"
+            },
+            {
+              "role": "appropriations",
+              "source_label": "Appropriations",
+              "amount": "0.00",
+              "amount_column": "left"
+            },
+            {
+              "role": "receipts",
+              "source_label": "Receipts to be deposited in general fund of the Treasury",
+              "amount": "22255.31",
+              "amount_column": "left"
+            },
+            {
+              "role": "appropriations_and_receipts_subtotal",
+              "source_label": null,
+              "amount": "22255.31",
+              "amount_column": "right"
+            },
+            {
+              "role": "available_total",
+              "source_label": "Total funds available",
+              "amount": "1712153965.05",
+              "amount_column": "right"
+            },
+            {
+              "role": "disbursements",
+              "source_label": "Disbursements for salaries and expenses and canceled checks",
+              "amount": "449333548.30",
+              "amount_column": "left"
+            },
+            {
+              "role": "deposited_receipts",
+              "source_label": "Deposited in general fund of the Treasury",
+              "amount": "22255.31",
+              "amount_column": "left"
+            },
+            {
+              "role": "disbursed_total",
+              "source_label": "Total funds disbursed",
+              "amount": "449355803.61",
+              "amount_column": "right"
+            },
+            {
+              "role": "closing_balance",
+              "source_label": "Unexpended balance, June 30, 2026",
+              "amount": "1262798161.44",
+              "amount_column": "right"
+            }
+          ],
+          "appropriation_column_order": [
+            "opening_unexpended_balance",
+            "transfers_appropriations",
+            "net_disbursements",
+            "closing_unexpended_balance"
+          ],
+          "appropriation_rows": [
+            {
+              "appropriation_title": "House Leadership Offices",
+              "funding_period_literal": "2024/2025",
+              "values_in_source_column_order": [
+                "4590946.03",
+                "0.00",
+                "0.00",
+                "4590946.03"
+              ]
+            },
+            {
+              "appropriation_title": "House Leadership Offices",
+              "funding_period_literal": "2025/2026",
+              "values_in_source_column_order": [
+                "3381907.41",
+                "0.00",
+                "64669.66",
+                "3317237.75"
+              ]
+            },
+            {
+              "appropriation_title": "House Leadership Offices",
+              "funding_period_literal": "2026/2027",
+              "values_in_source_column_order": [
+                "29202270.86",
+                "0.00",
+                "7601946.24",
+                "21600324.62"
+              ]
+            },
+            {
+              "appropriation_title": "Intern Allowance",
+              "funding_period_literal": "2024/2025",
+              "values_in_source_column_order": [
+                "100134.81",
+                "0.00",
+                "0.00",
+                "100134.81"
+              ]
+            },
+            {
+              "appropriation_title": "Intern Allowance",
+              "funding_period_literal": "2025/2026",
+              "values_in_source_column_order": [
+                "97148.14",
+                "0.00",
+                "0.00",
+                "97148.14"
+              ]
+            },
+            {
+              "appropriation_title": "Intern Allowance",
+              "funding_period_literal": "2026/2027",
+              "values_in_source_column_order": [
+                "449018.93",
+                "0.00",
+                "161403.13",
+                "287615.80"
+              ]
+            },
+            {
+              "appropriation_title": "Salaries, Officers and Employees",
+              "funding_period_literal": "2024",
+              "values_in_source_column_order": [
+                "6474849.69",
+                "-379516.52",
+                "113792.34",
+                "5981540.83"
+              ]
+            },
+            {
+              "appropriation_title": "Salaries, Officers and Employees",
+              "funding_period_literal": "2025",
+              "values_in_source_column_order": [
+                "18549464.21",
+                "0.00",
+                "6561874.03",
+                "11987590.18"
+              ]
+            },
+            {
+              "appropriation_title": "Salaries, Officers and Employees",
+              "funding_period_literal": "2026",
+              "values_in_source_column_order": [
+                "183837211.00",
+                "0.00",
+                "54598060.45",
+                "129239150.55"
+              ]
+            },
+            {
+              "appropriation_title": "Salaries, Officers and Employees",
+              "funding_period_literal": "no year",
+              "values_in_source_column_order": [
+                "280311545.90",
+                "0.00",
+                "18987073.69",
+                "261324472.21"
+              ]
+            },
+            {
+              "appropriation_title": "House Technical Support",
+              "funding_period_literal": "no year",
+              "values_in_source_column_order": [
+                "21254.17",
+                "0.00",
+                "0.00",
+                "21254.17"
+              ]
+            },
+            {
+              "appropriation_title": "Members’ Representational Allowance",
+              "funding_period_literal": "2024",
+              "values_in_source_column_order": [
+                "7030067.19",
+                "0.00",
+                "63163.84",
+                "6966903.35"
+              ]
+            },
+            {
+              "appropriation_title": "Members’ Representational Allowance",
+              "funding_period_literal": "2025",
+              "values_in_source_column_order": [
+                "39021116.18",
+                "0.00",
+                "600244.87",
+                "38420871.31"
+              ]
+            },
+            {
+              "appropriation_title": "Members’ Representational Allowance",
+              "funding_period_literal": "2026",
+              "values_in_source_column_order": [
+                "428763229.65",
+                "-39597.75",
+                "194740937.39",
+                "233982694.51"
+              ]
+            },
+            {
+              "appropriation_title": "Intern Allowance",
+              "funding_period_literal": "2024/2025",
+              "values_in_source_column_order": [
+                "4336420.35",
+                "0.00",
+                "-154.02",
+                "4336574.37"
+              ]
+            },
+            {
+              "appropriation_title": "Intern Allowance",
+              "funding_period_literal": "2025/2026",
+              "values_in_source_column_order": [
+                "3861301.01",
+                "0.00",
+                "-2930.00",
+                "3864231.01"
+              ]
+            },
+            {
+              "appropriation_title": "Intern Allowance",
+              "funding_period_literal": "2026/2027",
+              "values_in_source_column_order": [
+                "16706505.92",
+                "0.00",
+                "4881549.38",
+                "11824956.54"
+              ]
+            }
+          ]
+        },
+        {
+          "physical_page": 7,
+          "printed_page": "VIII",
+          "appropriation_column_order": [
+            "opening_unexpended_balance",
+            "transfers_appropriations",
+            "net_disbursements",
+            "closing_unexpended_balance"
+          ],
+          "appropriation_rows": [
+            {
+              "appropriation_title": "Committee on Appropriations",
+              "funding_period_literal": "2023/2025",
+              "values_in_source_column_order": [
+                "201987.26",
+                "0.00",
+                "0.00",
+                "201987.26"
+              ]
+            },
+            {
+              "appropriation_title": "Committee on Appropriations",
+              "funding_period_literal": "2024/2025",
+              "values_in_source_column_order": [
+                "10103510.14",
+                "0.00",
+                "0.00",
+                "10103510.14"
+              ]
+            },
+            {
+              "appropriation_title": "Committee on Appropriations",
+              "funding_period_literal": "2025/2027",
+              "values_in_source_column_order": [
+                "1582997.30",
+                "0.00",
+                "1000703.99",
+                "582293.31"
+              ]
+            },
+            {
+              "appropriation_title": "Committee on Appropriations",
+              "funding_period_literal": "2026/2027",
+              "values_in_source_column_order": [
+                "31090195.45",
+                "0.00",
+                "5132203.48",
+                "25957991.97"
+              ]
+            },
+            {
+              "appropriation_title": "Intern Allowance-Committee on Approps",
+              "funding_period_literal": "2024",
+              "values_in_source_column_order": [
+                "327116.46",
+                "0.00",
+                "0.00",
+                "327116.46"
+              ]
+            },
+            {
+              "appropriation_title": "Intern Allowance-Committee on Approps",
+              "funding_period_literal": "2025",
+              "values_in_source_column_order": [
+                "277769.05",
+                "0.00",
+                "0.00",
+                "277769.05"
+              ]
+            },
+            {
+              "appropriation_title": "Intern Allowance-Committee on Approps",
+              "funding_period_literal": "2026",
+              "values_in_source_column_order": [
+                "373083.85",
+                "0.00",
+                "65903.57",
+                "307180.28"
+              ]
+            },
+            {
+              "appropriation_title": "Attending Physician",
+              "funding_period_literal": "2024",
+              "values_in_source_column_order": [
+                "157506.59",
+                "0.00",
+                "0.00",
+                "157506.59"
+              ]
+            },
+            {
+              "appropriation_title": "Attending Physician",
+              "funding_period_literal": "2025",
+              "values_in_source_column_order": [
+                "55571.48",
+                "0.00",
+                "420.40",
+                "55151.08"
+              ]
+            },
+            {
+              "appropriation_title": "Attending Physician",
+              "funding_period_literal": "2026",
+              "values_in_source_column_order": [
+                "3578428.79",
+                "0.00",
+                "1165898.23",
+                "2412530.56"
+              ]
+            },
+            {
+              "appropriation_title": "Attending Physician Supplemental",
+              "funding_period_literal": null,
+              "values_in_source_column_order": [
+                "278513.85",
+                "0.00",
+                "0.00",
+                "278513.85"
+              ]
+            },
+            {
+              "appropriation_title": "Attending Physician",
+              "funding_period_literal": "no year",
+              "values_in_source_column_order": [
+                "7410023.21",
+                "0.00",
+                "0.00",
+                "7410023.21"
+              ]
+            },
+            {
+              "appropriation_title": "Special and Select Committees",
+              "funding_period_literal": "2023/2025",
+              "values_in_source_column_order": [
+                "19392.75",
+                "0.00",
+                "0.00",
+                "19392.75"
+              ]
+            },
+            {
+              "appropriation_title": "Special and Select Committees",
+              "funding_period_literal": "2024/2025",
+              "values_in_source_column_order": [
+                "304291.67",
+                "0.00",
+                "8147.70",
+                "296143.97"
+              ]
+            },
+            {
+              "appropriation_title": "Special and Select Committees",
+              "funding_period_literal": "2025/2027",
+              "values_in_source_column_order": [
+                "2647345.85",
+                "0.00",
+                "64104.88",
+                "2583240.97"
+              ]
+            },
+            {
+              "appropriation_title": "Special and Select Committees",
+              "funding_period_literal": "2026/2027",
+              "values_in_source_column_order": [
+                "81796348.25",
+                "0.00",
+                "42930699.71",
+                "38865648.54"
+              ]
+            },
+            {
+              "appropriation_title": "Intern Allowance-SCSS",
+              "funding_period_literal": "2024/2025",
+              "values_in_source_column_order": [
+                "1028741.43",
+                "0.00",
+                "0.00",
+                "1028741.43"
+              ]
+            },
+            {
+              "appropriation_title": "Intern Allowance-SCSS",
+              "funding_period_literal": "2025/2026",
+              "values_in_source_column_order": [
+                "973404.98",
+                "0.00",
+                "-320.00",
+                "973724.98"
+              ]
+            },
+            {
+              "appropriation_title": "Intern Allowance-SCSS",
+              "funding_period_literal": "2026/2027",
+              "values_in_source_column_order": [
+                "2175891.39",
+                "0.00",
+                "558754.84",
+                "1617136.55"
+              ]
+            },
+            {
+              "appropriation_title": "Hearing Room Activity",
+              "funding_period_literal": "no year",
+              "values_in_source_column_order": [
+                "20151690.24",
+                "0.00",
+                "804551.38",
+                "19347138.86"
+              ]
+            },
+            {
+              "appropriation_title": "House Child Care Center revolving fund",
+              "funding_period_literal": "no year",
+              "values_in_source_column_order": [
+                "1306268.10",
+                "0.00",
+                "-125017.20",
+                "1431285.30"
+              ]
+            },
+            {
+              "appropriation_title": "Allowances and Expenses",
+              "funding_period_literal": "2024",
+              "values_in_source_column_order": [
+                "1503918.96",
+                "379516.52",
+                "56499.06",
+                "1826936.42"
+              ]
+            },
+            {
+              "appropriation_title": "Allowances and Expenses",
+              "funding_period_literal": "2025",
+              "values_in_source_column_order": [
+                "2908231.97",
+                "0.00",
+                "1000489.18",
+                "1907742.79"
+              ]
+            },
+            {
+              "appropriation_title": "Allowances and Expenses",
+              "funding_period_literal": "2026",
+              "values_in_source_column_order": [
+                "19461768.44",
+                "0.00",
+                "4449898.93",
+                "15011869.51"
+              ]
+            },
+            {
+              "appropriation_title": "Allowances and Expenses",
+              "funding_period_literal": "2023/2024",
+              "values_in_source_column_order": [
+                "21680.55",
+                "-21680.55",
+                "0.00",
+                "0.00"
+              ]
+            },
+            {
+              "appropriation_title": "Allowances and Expenses",
+              "funding_period_literal": "2024/2025",
+              "values_in_source_column_order": [
+                "138976.74",
+                "0.00",
+                "-265.81",
+                "139242.55"
+              ]
+            },
+            {
+              "appropriation_title": "Allowances and Expenses",
+              "funding_period_literal": "2025/2026",
+              "values_in_source_column_order": [
+                "68973.47",
+                "0.00",
+                "2777.16",
+                "66196.31"
+              ]
+            },
+            {
+              "appropriation_title": "Allowances and Expenses",
+              "funding_period_literal": "2026/2027",
+              "values_in_source_column_order": [
+                "214674559.68",
+                "0.00",
+                "96585192.78",
+                "118089366.90"
+              ]
+            },
+            {
+              "appropriation_title": "Allowances and Expenses",
+              "funding_period_literal": "no year",
+              "values_in_source_column_order": [
+                "233924129.58",
+                "61278.30",
+                "4134830.14",
+                "229850577.74"
+              ]
+            },
+            {
+              "appropriation_title": "House Modernization Initiatives",
+              "funding_period_literal": "no year",
+              "values_in_source_column_order": [
+                "21719296.09",
+                "0.00",
+                "360493.35",
+                "21358802.74"
+              ]
+            },
+            {
+              "appropriation_title": "Joint Committee on Taxation",
+              "funding_period_literal": "2024",
+              "values_in_source_column_order": [
+                "105050.68",
+                "0.00",
+                "0.00",
+                "105050.68"
+              ]
+            },
+            {
+              "appropriation_title": "Joint Committee on Taxation",
+              "funding_period_literal": "2025",
+              "values_in_source_column_order": [
+                "199763.54",
+                "0.00",
+                "1435.75",
+                "198327.79"
+              ]
+            },
+            {
+              "appropriation_title": "Joint Committee on Taxation",
+              "funding_period_literal": "2026",
+              "values_in_source_column_order": [
+                "8066748.10",
+                "0.00",
+                "3043326.53",
+                "5023421.57"
+              ]
+            },
+            {
+              "appropriation_title": "House Stationery revolving fund",
+              "funding_period_literal": "no year",
+              "values_in_source_column_order": [
+                "1769847.11",
+                "0.00",
+                "-99649.11",
+                "1869496.22"
+              ]
+            },
+            {
+              "appropriation_title": "Net Expenses of Equipment revolving fund",
+              "funding_period_literal": "no year",
+              "values_in_source_column_order": [
+                "3436176.26",
+                "0.00",
+                "-127968.26",
+                "3564144.52"
+              ]
+            },
+            {
+              "appropriation_title": "Net Expenses of Telecommunications",
+              "funding_period_literal": "no year",
+              "values_in_source_column_order": [
+                "5634691.11",
+                "0.00",
+                "388717.88",
+                "5245973.23"
+              ]
+            },
+            {
+              "appropriation_title": "House Services revolving fund",
+              "funding_period_literal": "no year",
+              "values_in_source_column_order": [
+                "2933032.55",
+                "0.00",
+                "-323623.64",
+                "3256656.19"
+              ]
+            },
+            {
+              "appropriation_title": "House Recording revolving fund",
+              "funding_period_literal": "no year",
+              "values_in_source_column_order": [
+                "2987430.89",
+                "0.00",
+                "-103589.50",
+                "3091020.39"
+              ]
+            },
+            {
+              "appropriation_title": "Page revolving fund",
+              "funding_period_literal": "no year",
+              "values_in_source_column_order": [
+                "0.64",
+                "0.00",
+                "0.00",
+                "0.64"
+              ]
+            },
+            {
+              "appropriation_title": "Suspense account",
+              "funding_period_literal": "no year",
+              "values_in_source_column_order": [
+                "2963.84",
+                "0.00",
+                "-12698.12",
+                "15661.96"
+              ]
+            },
+            {
+              "appropriation_title": "Gifts to United States for reduction of the public debt - Bureau of Government Financial Operations",
+              "funding_period_literal": null,
+              "values_in_source_column_order": [
+                "0.00",
+                "0.00",
+                "0.00",
+                "0.00"
+              ]
+            },
+            {
+              "appropriation_title": "General fund receipts",
+              "funding_period_literal": null,
+              "values_in_source_column_order": [
+                "0.00",
+                "22255.31",
+                "22255.31",
+                "0.00"
+              ]
+            },
+            {
+              "appropriation_title": "Total",
+              "funding_period_literal": null,
+              "values_in_source_column_order": [
+                "1712131709.74",
+                "22255.31",
+                "449355803.61",
+                "1262798161.44"
+              ]
+            }
+          ]
+        },
+        {
+          "physical_page": 8,
+          "printed_page": "IX",
+          "receipt_rows": [
+            {
+              "role": "miscellaneous_receipts",
+              "source_label": "Miscellaneous receipts and adjustments",
+              "amount": "22255.31",
+              "amount_column": "right"
+            },
+            {
+              "role": "member_salary_gift",
+              "source_label": null,
+              "amount": "0.00",
+              "amount_column": "left"
+            },
+            {
+              "role": "member_salary_gifts_subtotal",
+              "source_label": null,
+              "amount": "0.00",
+              "amount_column": "right"
+            },
+            {
+              "role": "general_fund_receipts_total",
+              "source_label": "Total general fund receipts",
+              "amount": "22255.31",
+              "amount_column": "right"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "checks": {
+    "appropriation_row_count": 60,
+    "money_occurrences": 253,
+    "complete_appropriation_column_sums": [
+      "1712131709.74",
+      "22255.31",
+      "449355803.61",
+      "1262798161.44"
+    ],
+    "all_appropriation_rows_balance": true
+  },
+  "independent_oracle_erratum": {
+    "path": "/Users/mikewolfd/Work/corpora/supply-2026-09-02/receipts/congress-disbursements-2008-20261106/raw-review/house-2026-summary-source-oracle-erratum.json",
+    "sha256": "sha256:bcb51d4e24454071b7db1231170a18b44fe557b3ec6febf2d39b45b748418792",
+    "bytes": 1565
+  }
+}

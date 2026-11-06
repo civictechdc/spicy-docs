@@ -1,0 +1,57 @@
+{
+  "file": "house-2026-04-01.pdf",
+  "source_id": "house-2026-04-01-pdf-full",
+  "original": {
+    "path": "/Users/mikewolfd/Work/corpora/spicyregs/raw/objects/sha256/05/05acf2f6068354ddac5b30e9c16ef69888056030eae564680eb76fd2e9d4831d",
+    "sha256": "sha256:05acf2f6068354ddac5b30e9c16ef69888056030eae564680eb76fd2e9d4831d",
+    "bytes": 14406438
+  },
+  "original_pages": [
+    6,
+    7,
+    8
+  ],
+  "report_period_start": "2026-04-01",
+  "report_period_end": "2026-06-30",
+  "sha256": "sha256:d3740c1a649e842eb00b6afab01554b932c1b388292b150783ee7df4e2fd04c2",
+  "bytes": 229889,
+  "derivation": "Exact selected-page copy; all native word tuples and page rectangles verified against the original.",
+  "manual_expectations": {
+    "path": "/Users/mikewolfd/Work/corpora/supply-2026-09-02/receipts/congress-disbursements-2008-20261106/house-financial-2026q2-v1/manual-expectations.json",
+    "sha256": "sha256:c868f8cac2be45cbed2e61a2dbea0323bfbadaf0f6823a598bc29f43ba415192",
+    "bytes": 27670
+  },
+  "independent_bounded_oracle": {
+    "path": "/Users/mikewolfd/Work/corpora/supply-2026-09-02/receipts/congress-disbursements-2008-20261106/raw-review/house-2026-summary-bounded-source-oracle-v2.json",
+    "sha256": "sha256:646eeee1b38070ce36e9c357dc8ef8ed83417651e10dc41ef752e6eb527ae8a4",
+    "bytes": 7293
+  },
+  "word_parity": [
+    {
+      "fixture_page": 1,
+      "source_page": 6,
+      "native_words_equal": true,
+      "native_word_count": 207,
+      "page_rect_equal": true
+    },
+    {
+      "fixture_page": 2,
+      "source_page": 7,
+      "native_words_equal": true,
+      "native_word_count": 317,
+      "page_rect_equal": true
+    },
+    {
+      "fixture_page": 3,
+      "source_page": 8,
+      "native_words_equal": true,
+      "native_word_count": 47,
+      "page_rect_equal": true
+    }
+  ],
+  "independent_oracle_erratum": {
+    "path": "/Users/mikewolfd/Work/corpora/supply-2026-09-02/receipts/congress-disbursements-2008-20261106/raw-review/house-2026-summary-source-oracle-erratum.json",
+    "sha256": "sha256:bcb51d4e24454071b7db1231170a18b44fe557b3ec6febf2d39b45b748418792",
+    "bytes": 1565
+  }
+}

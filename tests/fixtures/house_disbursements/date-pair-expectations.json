@@ -1,0 +1,401 @@
+{
+  "review_sha256": "sha256:a0676897563de23620b9c5d3ce50df3e6315b9767b3f8d94d5eadc44eb410d82",
+  "cases": [
+    {
+      "id": "house-2010-10-01-pdf-full-p92-l13-printed-correction",
+      "file": "house-2010-10-01-date-pairs.pdf",
+      "source_page": 92,
+      "line": 13,
+      "raw_facts": {
+        "posted": "11-15",
+        "voucher": "00027790",
+        "payee": "MIDTOWN PERSONNEL INC",
+        "start": "09/26/10",
+        "end": "09/26/02",
+        "description": "NON-TECHNOLOGY SERVICE CONTR",
+        "amount": "1203.12"
+      },
+      "approved_changes": [
+        {
+          "field": "service_end_date",
+          "original_literal": "09/26/02",
+          "proposed": "2010-09-26"
+        }
+      ]
+    },
+    {
+      "id": "house-2011-10-01-pdf-full-p106-l28-printed-correction",
+      "file": "house-2011-10-01-date-pairs.pdf",
+      "source_page": 106,
+      "line": 28,
+      "raw_facts": {
+        "posted": "11-04",
+        "voucher": "00301178",
+        "payee": "MIDTOWN PERSONNEL INC",
+        "start": "09/26/10",
+        "end": "09/26/02",
+        "description": "NON-TECHNOLOGY SERVICE CONTR",
+        "amount": "-1203.12"
+      },
+      "approved_changes": [
+        {
+          "field": "service_end_date",
+          "original_literal": "09/26/02",
+          "proposed": "2010-09-26"
+        }
+      ]
+    },
+    {
+      "id": "house-2011-01-01-pdf-full-p38-l39-printed-correction",
+      "file": "house-2011-01-01-date-pairs.pdf",
+      "source_page": 38,
+      "line": 39,
+      "raw_facts": {
+        "posted": "02-09",
+        "voucher": "00089091",
+        "payee": "RESENDEZ, MARVENE R.",
+        "start": "01/25/11",
+        "end": "01/02/11",
+        "description": "FOOD & BEVERAGE",
+        "amount": "14.58"
+      },
+      "approved_changes": [
+        {
+          "field": "service_end_date",
+          "original_literal": "01/02/11",
+          "proposed": "2011-01-25"
+        }
+      ]
+    },
+    {
+      "id": "house-2011-10-01-pdf-full-p32-l14-printed-correction",
+      "file": "house-2011-10-01-date-pairs.pdf",
+      "source_page": 32,
+      "line": 14,
+      "raw_facts": {
+        "posted": "11-04",
+        "voucher": "00301255",
+        "payee": "RESENDEZ, MARVENE R.",
+        "start": "01/25/11",
+        "end": "01/02/11",
+        "description": "FOOD & BEVERAGE",
+        "amount": "-14.58"
+      },
+      "approved_changes": [
+        {
+          "field": "service_end_date",
+          "original_literal": "01/02/11",
+          "proposed": "2011-01-25"
+        }
+      ]
+    },
+    {
+      "id": "house-2011-01-01-pdf-full-p811-l15-printed-correction",
+      "file": "house-2011-01-01-date-pairs.pdf",
+      "source_page": 811,
+      "line": 15,
+      "raw_facts": {
+        "posted": "03-29",
+        "voucher": "00129388",
+        "payee": "PROCOMM VOICE & DATA SOLUTIONS",
+        "start": "03/24/11",
+        "end": "03/24/01",
+        "description": "TELECOMSRV/EQ/TOLL CHARGE",
+        "amount": "229.00"
+      },
+      "approved_changes": [
+        {
+          "field": "service_end_date",
+          "original_literal": "03/24/01",
+          "proposed": "2011-03-24"
+        }
+      ]
+    },
+    {
+      "id": "house-2011-10-01-pdf-full-p681-l4-printed-correction",
+      "file": "house-2011-10-01-date-pairs.pdf",
+      "source_page": 681,
+      "line": 4,
+      "raw_facts": {
+        "posted": "11-04",
+        "voucher": "00300893",
+        "payee": "PROCOMM VOICE & DATA SOLUTIONS",
+        "start": "03/24/11",
+        "end": "03/24/01",
+        "description": "TELECOMSRV/EQ/TOLL CHARGE",
+        "amount": "-229.00"
+      },
+      "approved_changes": [
+        {
+          "field": "service_end_date",
+          "original_literal": "03/24/01",
+          "proposed": "2011-03-24"
+        }
+      ]
+    },
+    {
+      "id": "house-2011-01-01-pdf-full-p1347-l10-printed-correction",
+      "file": "house-2011-01-01-date-pairs.pdf",
+      "source_page": 1347,
+      "line": 10,
+      "raw_facts": {
+        "posted": "03-30",
+        "voucher": "00131233",
+        "payee": "HON. STEVE ISRAEL",
+        "start": "12/26/10",
+        "end": "12/02/10",
+        "description": "PUBLICATIONS/REFERENCE MAT\u2019L",
+        "amount": "12.99"
+      },
+      "approved_changes": [
+        {
+          "field": "service_end_date",
+          "original_literal": "12/02/10",
+          "proposed": "2010-12-26"
+        }
+      ]
+    },
+    {
+      "id": "house-2011-10-01-pdf-full-p1147-l24-printed-correction",
+      "file": "house-2011-10-01-date-pairs.pdf",
+      "source_page": 1147,
+      "line": 24,
+      "raw_facts": {
+        "posted": "11-04",
+        "voucher": "00301320",
+        "payee": "HON. STEVE ISRAEL",
+        "start": "12/26/10",
+        "end": "12/02/10",
+        "description": "PUBLICATIONS/REFERENCE MAT\u2019L",
+        "amount": "-12.99"
+      },
+      "approved_changes": [
+        {
+          "field": "service_end_date",
+          "original_literal": "12/02/10",
+          "proposed": "2010-12-26"
+        }
+      ]
+    },
+    {
+      "id": "house-2011-07-01-pdf-full-p23-l17-printed-correction",
+      "file": "house-2011-07-01-date-pairs.pdf",
+      "source_page": 23,
+      "line": 17,
+      "raw_facts": {
+        "posted": "07-21",
+        "voucher": "00222520",
+        "payee": "CITIBANK GOV CARD SERVICE",
+        "start": "06/15/11",
+        "end": "06/01/11",
+        "description": "FOOD & BEVERAGE",
+        "amount": "150.75"
+      },
+      "approved_changes": [
+        {
+          "field": "service_end_date",
+          "original_literal": "06/01/11",
+          "proposed": "2011-06-15"
+        }
+      ]
+    },
+    {
+      "id": "house-2011-10-01-pdf-full-p24-l30-printed-correction",
+      "file": "house-2011-10-01-date-pairs.pdf",
+      "source_page": 24,
+      "line": 30,
+      "raw_facts": {
+        "posted": "11-04",
+        "voucher": "00300840",
+        "payee": "CITIBANK GOV CARD SERVICE",
+        "start": "06/15/11",
+        "end": "06/01/11",
+        "description": "FOOD & BEVERAGE",
+        "amount": "-150.75"
+      },
+      "approved_changes": [
+        {
+          "field": "service_end_date",
+          "original_literal": "06/01/11",
+          "proposed": "2011-06-15"
+        }
+      ]
+    },
+    {
+      "id": "house-2011-04-01-pdf-full-p2735-l11-printed-correction",
+      "file": "house-2011-04-01-date-pairs.pdf",
+      "source_page": 2735,
+      "line": 11,
+      "raw_facts": {
+        "posted": "04-14",
+        "voucher": "00141783",
+        "payee": "RENTACRATE, INC.",
+        "start": "02/28/11",
+        "end": "02/02/11",
+        "description": "EQUIP RENTAL (EFF 1/3/03)",
+        "amount": "33.75"
+      },
+      "approved_changes": [
+        {
+          "field": "service_end_date",
+          "original_literal": "02/02/11",
+          "proposed": "2011-02-28"
+        }
+      ]
+    },
+    {
+      "id": "house-2011-10-01-pdf-full-p2471-l21-printed-correction",
+      "file": "house-2011-10-01-date-pairs.pdf",
+      "source_page": 2471,
+      "line": 21,
+      "raw_facts": {
+        "posted": "11-04",
+        "voucher": "00301332",
+        "payee": "RENTACRATE, INC.",
+        "start": "02/28/11",
+        "end": "02/02/11",
+        "description": "EQUIP RENTAL (EFF 1/3/03)",
+        "amount": "-33.75"
+      },
+      "approved_changes": [
+        {
+          "field": "service_end_date",
+          "original_literal": "02/02/11",
+          "proposed": "2011-02-28"
+        }
+      ]
+    },
+    {
+      "id": "house-2012-04-01-pdf-full-p1782-l32-printed-correction",
+      "file": "house-2012-04-01-date-pairs.pdf",
+      "source_page": 1782,
+      "line": 32,
+      "raw_facts": {
+        "posted": "06-12",
+        "voucher": "00464085",
+        "payee": "HON. TED POE",
+        "start": "05/21/12",
+        "end": "05/02/12",
+        "description": "PUBLICATIONS/REFERENCE MAT\u2019L",
+        "amount": "2.00"
+      },
+      "approved_changes": [
+        {
+          "field": "service_end_date",
+          "original_literal": "05/02/12",
+          "proposed": "2012-05-22"
+        }
+      ]
+    },
+    {
+      "id": "house-2012-07-01-pdf-full-p1606-l34-printed-correction",
+      "file": "house-2012-07-01-date-pairs.pdf",
+      "source_page": 1606,
+      "line": 34,
+      "raw_facts": {
+        "posted": "09-25",
+        "voucher": "00536663",
+        "payee": "HON. TED POE",
+        "start": "05/21/12",
+        "end": "05/02/12",
+        "description": "PUBLICATIONS/REFERENCE MAT\u2019L",
+        "amount": "-2.00"
+      },
+      "approved_changes": [
+        {
+          "field": "service_end_date",
+          "original_literal": "05/02/12",
+          "proposed": "2012-05-22"
+        }
+      ]
+    },
+    {
+      "id": "house-2010-10-01-pdf-full-p114-l37-printed-correction",
+      "file": "house-2010-10-01-date-pairs.pdf",
+      "source_page": 114,
+      "line": 37,
+      "raw_facts": {
+        "posted": "10-19",
+        "voucher": "00007569",
+        "payee": "RUTHERFORD C. LAKE III",
+        "start": "10/13/10",
+        "end": "10/01/01",
+        "description": "MISCELLANEOUS OTHER SERVICES",
+        "amount": "21566.66"
+      },
+      "approved_changes": [
+        {
+          "field": "service_end_date",
+          "original_literal": "10/01/01",
+          "proposed": "2010-10-13"
+        }
+      ]
+    },
+    {
+      "id": "house-2010-10-01-pdf-full-p114-l41-printed-correction",
+      "file": "house-2010-10-01-date-pairs.pdf",
+      "source_page": 114,
+      "line": 41,
+      "raw_facts": {
+        "posted": "10-27",
+        "voucher": "00016417",
+        "payee": "RUTHERFORD C. LAKE III",
+        "start": "10/13/10",
+        "end": "10/01/01",
+        "description": "MISCELLANEOUS OTHER SERVICES",
+        "amount": "-21566.66"
+      },
+      "approved_changes": [
+        {
+          "field": "service_end_date",
+          "original_literal": "10/01/01",
+          "proposed": "2010-10-13"
+        }
+      ]
+    },
+    {
+      "id": "house-2011-10-01-pdf-full-p126-l32-printed-correction",
+      "file": "house-2011-10-01-date-pairs.pdf",
+      "source_page": 126,
+      "line": 32,
+      "raw_facts": {
+        "posted": "11-04",
+        "voucher": "00301193",
+        "payee": "RUTHERFORD C LAKE III",
+        "start": "10/13/10",
+        "end": "10/01/01",
+        "description": "MISCELLANEOUS OTHER SERVICES",
+        "amount": "-21566.66"
+      },
+      "approved_changes": [
+        {
+          "field": "service_end_date",
+          "original_literal": "10/01/01",
+          "proposed": "2010-10-13"
+        }
+      ]
+    },
+    {
+      "id": "house-2011-10-01-pdf-full-p995-l5-printed-correction",
+      "file": "house-2011-10-01-date-pairs.pdf",
+      "source_page": 995,
+      "line": 5,
+      "raw_facts": {
+        "posted": "11-04",
+        "voucher": "00301234",
+        "payee": "THE PARIS NEWS",
+        "start": "03/16/11",
+        "end": "03/01/02",
+        "description": "PUBLICATIONS/REFERENCE MAT\u2019L",
+        "amount": "-153.00"
+      },
+      "approved_changes": [
+        {
+          "field": "service_end_date",
+          "original_literal": "03/01/02",
+          "proposed": "2012-03-15"
+        }
+      ]
+    }
+  ]
+}

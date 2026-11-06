@@ -1,1 +1,5 @@
 tests/fixtures/gao_recommendations/*.csv -text
+# Retained publisher bytes include significant line endings and padded cells.
+tests/fixtures/house_disbursements/*.csv -text -whitespace
+tests/fixtures/house_disbursements_index/*.html -text -whitespace
+tests/fixtures/senate_disbursements_index/*.html -text -whitespace

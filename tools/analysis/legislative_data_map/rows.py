@@ -302,8 +302,13 @@ ROWS = (
         NONE, "search-site PDFs; take per collection when a need names one", ("cdtf", "70")),
     Row(C, "ethics", "Senate financial disclosure and gifts", "`efdsearch.senate.gov`", "rejected", NONE,
         "agreement-gated search; not worth a driver", ("cdtf", "108")),
-    Row(C, "spending", "House Statement of Disbursements", "`house.gov`, CSV since 2016", "candidate", NONE,
-        "USAspending excludes Congress", ("cdtf", "86")),
+    Row(C, "spending", "House Statement of Disbursements", "`house.gov`, CSV since 2016", "have", NONE,
+        "`house_disbursements_index.py` reads current/archive CSV links; `house_disbursements.py` captures selected "
+        "detail/summary files with row evidence. The normalizer preserves identifiers and totals, applies qualified "
+        "corrections and flags unresolved dates. Samples span the 114th–119th Congresses. Whole-history coverage remains open.",
+        ("cdtf", "86"), ("src/spicy_docs/sources/house_disbursements.py",
+                         "src/spicy_docs/sources/house_disbursements_index.py",
+                         "src/spicy_docs/sources/house_disbursements_normalize.py")),
     Row(C, "spending", "PLUM report", "`opm.gov`, annual", "candidate", NONE,
         "\"thousands\" of filled and vacant senior positions per the catalog; no count verified", ("cdtf", "64")),
     Row(C, "gao", "GAO reports and testimony feed, files", "`gao.gov` RSS, `files.gao.gov`", "have", NONE,

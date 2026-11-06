@@ -6,8 +6,8 @@ content-addressed blob. `source.json` pins the full input path, full PDF digest,
 cut digest, page, package and extraction version. No request was made.
 
 The cut contains one 3-by-9 table: 19 observed cells, including one empty
-cell, and eight missing positions. Some nonempty cells have no box in the
-extractor observation. Both the full PDF's page and this cut were independently
+cell, and eight missing positions. Each observed cell has a box in displayed
+page coordinates. Both the full PDF's page and this cut were independently
 extracted with `DocumentExtractor(NativeText(), tables=True)`; page text,
 table text and normalized boxes agreed exactly after allowing for the page
 number changing from 17 to 1.
@@ -56,3 +56,11 @@ PY
 Regeneration records the new capture time and converter Git revision, so it
 changes the capture digest. XML measurements use the committed bytes by
 path and digest; they never erase those provenance fields to force equality.
+
+The geometry correction in `extraction.pages` regenerated the capture from
+these same source bytes. Previously the already displayed table coordinates
+were rotated again, moving boxes to the right margin and clipping the last
+columns. The corrected boxes follow the horizontal table in the original
+image. Observed cell text and evidence spans are unchanged; restored boxes
+remove only the corresponding missing-box issues. Text that cannot be tied
+to the page stream still requires review.

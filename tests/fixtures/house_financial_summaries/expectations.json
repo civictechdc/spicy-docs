@@ -1,0 +1,1109 @@
+{
+  "oracle_sha256": "sha256:6004b1f1d05e46ef56e21bc244bf3d42de568ac03452cb310208ac6565c551cb",
+  "cases": [
+    {
+      "file": "house-2009-07-01.pdf",
+      "pages": [
+        {
+          "physical_page": 6,
+          "printed_page": "VII",
+          "accountability": [
+            {
+              "source_label": "Unexpended balance, July 1, 2009",
+              "role": "opening_balance",
+              "amount_column": "right",
+              "amount": "504399371.87",
+              "raw_line_number": 5,
+              "raw_line": "Unexpended balance, July 1, 2009                                                        $    504,399,371.87",
+              "source_literals_in_column_order": [
+                "504,399,371.87"
+              ]
+            },
+            {
+              "source_label": "Appropriations",
+              "role": "appropriations",
+              "amount_column": "left",
+              "amount": "0.00",
+              "raw_line_number": 7,
+              "raw_line": "Appropriations                                               $                  0.00",
+              "source_literals_in_column_order": [
+                "0.00"
+              ]
+            },
+            {
+              "source_label": "Receipts to be deposited in general fund of the Treasury",
+              "role": "receipts",
+              "amount_column": "left",
+              "amount": "78354.85",
+              "raw_line_number": 10,
+              "raw_line": "  the Treasury                                                           78,354.85",
+              "source_literals_in_column_order": [
+                "78,354.85"
+              ]
+            },
+            {
+              "source_label": null,
+              "role": "appropriations_and_receipts_subtotal",
+              "amount_column": "right",
+              "amount": "78354.85",
+              "raw_line_number": 11,
+              "raw_line": "                                                                                                  78,354.85",
+              "source_literals_in_column_order": [
+                "78,354.85"
+              ]
+            },
+            {
+              "source_label": "Total funds available",
+              "role": "available_total",
+              "amount_column": "right",
+              "amount": "504477726.72",
+              "raw_line_number": 12,
+              "raw_line": "   Total funds available                                                                     504,477,726.72",
+              "source_literals_in_column_order": [
+                "504,477,726.72"
+              ]
+            },
+            {
+              "source_label": "Disbursements for salaries and expenses and canceled checks",
+              "role": "disbursements",
+              "amount_column": "left",
+              "amount": "319753889.31",
+              "raw_line_number": 16,
+              "raw_line": "    and canceled checks                                            319,753,889.31",
+              "source_literals_in_column_order": [
+                "319,753,889.31"
+              ]
+            },
+            {
+              "source_label": "Lapsed appropriations transferred to General fund of the Treasury",
+              "role": "lapsed_transfer",
+              "amount_column": "left",
+              "amount": "13349739.03",
+              "raw_line_number": 20,
+              "raw_line": "     General fund of the Treasury                                   13,349,739.03",
+              "source_literals_in_column_order": [
+                "13,349,739.03"
+              ]
+            },
+            {
+              "source_label": "Deposited in general fund of the Treasury",
+              "role": "deposited_receipts",
+              "amount_column": "left",
+              "amount": "78354.85",
+              "raw_line_number": 21,
+              "raw_line": "   Deposited in general fund of the Treasury                            78,354.85",
+              "source_literals_in_column_order": [
+                "78,354.85"
+              ]
+            },
+            {
+              "source_label": "Total funds disbursed",
+              "role": "disbursed_total",
+              "amount_column": "right",
+              "amount": "333181983.19",
+              "raw_line_number": 23,
+              "raw_line": "   Total funds disbursed                                                                     333,181,983.19",
+              "source_literals_in_column_order": [
+                "333,181,983.19"
+              ]
+            },
+            {
+              "source_label": "Unexpended balance, September 30, 2009",
+              "role": "closing_balance",
+              "amount_column": "right",
+              "amount": "171295743.53",
+              "raw_line_number": 25,
+              "raw_line": "Unexpended balance, September 30, 2009                                                  $    171,295,743.53",
+              "source_literals_in_column_order": [
+                "171,295,743.53"
+              ]
+            }
+          ],
+          "appropriation_column_order": [
+            "funds_available",
+            "net_disbursements",
+            "transfers",
+            "unexpended_balance"
+          ],
+          "appropriation_balance_equation": "funds available - net disbursements - transfers = ending balance",
+          "appropriation_rows": [
+            {
+              "appropriation_title": "House Leadership Offices",
+              "funding_period_literal": "2007",
+              "values_in_source_column_order": [
+                "2658203.19",
+                "-3932.34",
+                "2662135.53",
+                "0.00"
+              ],
+              "raw_line_number": 35,
+              "raw_line": "          2007                                      2,658,203.19         (3,932.34)      2,662,135.53                  0.00",
+              "source_literals_in_column_order": [
+                "2,658,203.19",
+                "(3,932.34)",
+                "2,662,135.53",
+                "0.00"
+              ]
+            },
+            {
+              "appropriation_title": "House Leadership Offices",
+              "funding_period_literal": "2008",
+              "values_in_source_column_order": [
+                "2969530.94",
+                "-16116.78",
+                null,
+                "2985647.72"
+              ],
+              "raw_line_number": 36,
+              "raw_line": "          2008                                      2,969,530.94        (16,116.78)                            2,985,647.72",
+              "source_literals_in_column_order": [
+                "2,969,530.94",
+                "(16,116.78)",
+                "2,985,647.72"
+              ]
+            },
+            {
+              "appropriation_title": "House Leadership Offices",
+              "funding_period_literal": "2009",
+              "values_in_source_column_order": [
+                "9722360.95",
+                "6227445.41",
+                null,
+                "3494915.54"
+              ],
+              "raw_line_number": 37,
+              "raw_line": "          2009                                      9,722,360.95      6,227,445.41                             3,494,915.54",
+              "source_literals_in_column_order": [
+                "9,722,360.95",
+                "6,227,445.41",
+                "3,494,915.54"
+              ]
+            },
+            {
+              "appropriation_title": "Salaries, Officers and Employees",
+              "funding_period_literal": "2007",
+              "values_in_source_column_order": [
+                "2684066.09",
+                "61176.86",
+                "2622889.23",
+                "0.00"
+              ],
+              "raw_line_number": 39,
+              "raw_line": "          2007                                      2,684,066.09         61,176.86       2,622,889.23                  0.00",
+              "source_literals_in_column_order": [
+                "2,684,066.09",
+                "61,176.86",
+                "2,622,889.23",
+                "0.00"
+              ]
+            },
+            {
+              "appropriation_title": "Salaries, Officers and Employees",
+              "funding_period_literal": "2008",
+              "values_in_source_column_order": [
+                "2987017.28",
+                "679283.05",
+                null,
+                "2307734.23"
+              ],
+              "raw_line_number": 40,
+              "raw_line": "          2008                                      2,987,017.28        679,283.05                             2,307,734.23",
+              "source_literals_in_column_order": [
+                "2,987,017.28",
+                "679,283.05",
+                "2,307,734.23"
+              ]
+            },
+            {
+              "appropriation_title": "Salaries, Officers and Employees",
+              "funding_period_literal": "2009",
+              "values_in_source_column_order": [
+                "70131924.08",
+                "43785547.71",
+                "-9738508.00",
+                "36084884.37"
+              ],
+              "raw_line_number": 41,
+              "raw_line": "          2009                                     70,131,924.08     43,785,547.71     (9,738,508.00)         36,084,884.37",
+              "source_literals_in_column_order": [
+                "70,131,924.08",
+                "43,785,547.71",
+                "(9,738,508.00)",
+                "36,084,884.37"
+              ]
+            },
+            {
+              "appropriation_title": "Salaries, Officers and Employees Supplemental",
+              "funding_period_literal": null,
+              "values_in_source_column_order": [
+                "19423160.20",
+                "2588764.12",
+                "84259.57",
+                "16750136.51"
+              ],
+              "raw_line_number": 42,
+              "raw_line": "Salaries, Officers and Employees Supplemental:     19,423,160.20      2,588,764.12          84,259.57         16,750,136.51",
+              "source_literals_in_column_order": [
+                "19,423,160.20",
+                "2,588,764.12",
+                "84,259.57",
+                "16,750,136.51"
+              ]
+            },
+            {
+              "appropriation_title": "Staff Payroll System Replacement",
+              "funding_period_literal": null,
+              "values_in_source_column_order": [
+                "1766.23",
+                null,
+                null,
+                "1766.23"
+              ],
+              "raw_line_number": 43,
+              "raw_line": "Staff Payroll System Replacement:                       1,766.23                                                   1,766.23",
+              "source_literals_in_column_order": [
+                "1,766.23",
+                "1,766.23"
+              ]
+            },
+            {
+              "appropriation_title": "Page Dormitory Telephone Upgrades",
+              "funding_period_literal": null,
+              "values_in_source_column_order": [
+                "48879.14",
+                null,
+                null,
+                "48879.14"
+              ],
+              "raw_line_number": 44,
+              "raw_line": "Page Dormitory Telephone Upgrades:                     48,879.14                                                  48,879.14",
+              "source_literals_in_column_order": [
+                "48,879.14",
+                "48,879.14"
+              ]
+            },
+            {
+              "appropriation_title": "House Technical Support",
+              "funding_period_literal": null,
+              "values_in_source_column_order": [
+                "10892529.45",
+                "2291972.03",
+                null,
+                "8600557.42"
+              ],
+              "raw_line_number": 45,
+              "raw_line": "House Technical Support:                           10,892,529.45      2,291,972.03                             8,600,557.42",
+              "source_literals_in_column_order": [
+                "10,892,529.45",
+                "2,291,972.03",
+                "8,600,557.42"
+              ]
+            },
+            {
+              "appropriation_title": "Members' Representational Allowance",
+              "funding_period_literal": "2007",
+              "values_in_source_column_order": [
+                "2082178.52",
+                "25542.87",
+                "2056635.65",
+                "0.00"
+              ],
+              "raw_line_number": 47,
+              "raw_line": "          2007                                      2,082,178.52         25,542.87       2,056,635.65                  0.00",
+              "source_literals_in_column_order": [
+                "2,082,178.52",
+                "25,542.87",
+                "2,056,635.65",
+                "0.00"
+              ]
+            },
+            {
+              "appropriation_title": "Members' Representational Allowance",
+              "funding_period_literal": "2008",
+              "values_in_source_column_order": [
+                "1513111.90",
+                "233586.07",
+                null,
+                "1279525.83"
+              ],
+              "raw_line_number": 48,
+              "raw_line": "          2008                                      1,513,111.90        233,586.07                             1,279,525.83",
+              "source_literals_in_column_order": [
+                "1,513,111.90",
+                "233,586.07",
+                "1,279,525.83"
+              ]
+            },
+            {
+              "appropriation_title": "Members' Representational Allowance",
+              "funding_period_literal": "2009",
+              "values_in_source_column_order": [
+                "184600639.21",
+                "145408217.00",
+                null,
+                "39192422.21"
+              ],
+              "raw_line_number": 49,
+              "raw_line": "          2009                                    184,600,639.21    145,408,217.00                            39,192,422.21",
+              "source_literals_in_column_order": [
+                "184,600,639.21",
+                "145,408,217.00",
+                "39,192,422.21"
+              ]
+            },
+            {
+              "appropriation_title": "Committee on Appropriations",
+              "funding_period_literal": "2005/2007",
+              "values_in_source_column_order": [
+                "149788.69",
+                null,
+                "149788.69",
+                "0.00"
+              ],
+              "raw_line_number": 51,
+              "raw_line": "        2005/2007                                     149,788.69                            149,788.69                 0.00",
+              "source_literals_in_column_order": [
+                "149,788.69",
+                "149,788.69",
+                "0.00"
+              ]
+            },
+            {
+              "appropriation_title": "Committee on Appropriations",
+              "funding_period_literal": "2006/2007",
+              "values_in_source_column_order": [
+                "313217.63",
+                null,
+                "313217.63",
+                "0.00"
+              ],
+              "raw_line_number": 52,
+              "raw_line": "        2006/2007                                     313,217.63                            313,217.63                 0.00",
+              "source_literals_in_column_order": [
+                "313,217.63",
+                "313,217.63",
+                "0.00"
+              ]
+            },
+            {
+              "appropriation_title": "Committee on Appropriations",
+              "funding_period_literal": "2007/2009",
+              "values_in_source_column_order": [
+                "8107.14",
+                null,
+                null,
+                "8107.14"
+              ],
+              "raw_line_number": 53,
+              "raw_line": "        2007/2009                                       8,107.14                                                   8,107.14",
+              "source_literals_in_column_order": [
+                "8,107.14",
+                "8,107.14"
+              ]
+            },
+            {
+              "appropriation_title": "Committee on Appropriations",
+              "funding_period_literal": "2008/2009",
+              "values_in_source_column_order": [
+                "74472.62",
+                null,
+                null,
+                "74472.62"
+              ],
+              "raw_line_number": 54,
+              "raw_line": "        2008/2009                                      74,472.62                                                  74,472.62",
+              "source_literals_in_column_order": [
+                "74,472.62",
+                "74,472.62"
+              ]
+            },
+            {
+              "appropriation_title": "Committee on Appropriations",
+              "funding_period_literal": "2009/2011",
+              "values_in_source_column_order": [
+                "10880654.84",
+                "7760416.64",
+                null,
+                "3120238.20"
+              ],
+              "raw_line_number": 55,
+              "raw_line": "        2009/2011                                  10,880,654.84      7,760,416.64                             3,120,238.20",
+              "source_literals_in_column_order": [
+                "10,880,654.84",
+                "7,760,416.64",
+                "3,120,238.20"
+              ]
+            },
+            {
+              "appropriation_title": "Attending Physician",
+              "funding_period_literal": "2007",
+              "values_in_source_column_order": [
+                "237767.59",
+                null,
+                "237767.59",
+                "0.00"
+              ],
+              "raw_line_number": 57,
+              "raw_line": "          2007                                        237,767.59                            237,767.59                 0.00",
+              "source_literals_in_column_order": [
+                "237,767.59",
+                "237,767.59",
+                "0.00"
+              ]
+            },
+            {
+              "appropriation_title": "Attending Physician",
+              "funding_period_literal": "2008",
+              "values_in_source_column_order": [
+                "39420.21",
+                "1525.68",
+                null,
+                "37894.53"
+              ],
+              "raw_line_number": 58,
+              "raw_line": "          2008                                         39,420.21          1,525.68                                37,894.53",
+              "source_literals_in_column_order": [
+                "39,420.21",
+                "1,525.68",
+                "37,894.53"
+              ]
+            }
+          ],
+          "money_occurrences": 71
+        },
+        {
+          "physical_page": 8,
+          "printed_page": "IX",
+          "receipt_rows": [
+            {
+              "source_label": "Miscellaneous receipts",
+              "role": "miscellaneous_receipts",
+              "amount": "75882.59",
+              "raw_line_number": 6,
+              "raw_line": "Miscellaneous receipts .........................................................................................   $75,882.59",
+              "source_literals_in_column_order": [
+                "75,882.59"
+              ]
+            },
+            {
+              "source_label": "Bachus, Spencer",
+              "role": "member_salary_gift",
+              "amount": "276.26",
+              "raw_line_number": 9,
+              "raw_line": "      Bachus, Spencer \u2026\u2026\u2026\u2026\u2026\u2026\u2026\u2026\u2026\u2026\u2026\u2026\u2026\u2026\u2026\u2026\u2026\u2026                               276.26",
+              "source_literals_in_column_order": [
+                "276.26"
+              ]
+            },
+            {
+              "source_label": "Walz, Timothy",
+              "role": "member_salary_gift",
+              "amount": "2196.00",
+              "raw_line_number": 10,
+              "raw_line": "      Walz, Timothy .........\u2026\u2026\u2026\u2026\u2026\u2026\u2026\u2026\u2026\u2026\u2026\u2026\u2026\u2026\u2026\u2026.. 2,196.00",
+              "source_literals_in_column_order": [
+                "2,196.00"
+              ]
+            },
+            {
+              "source_label": null,
+              "role": "member_salary_gifts_subtotal",
+              "amount": "2472.26",
+              "raw_line_number": 11,
+              "raw_line": "                                                                                                                     2,472.26",
+              "source_literals_in_column_order": [
+                "2,472.26"
+              ]
+            },
+            {
+              "source_label": "Total general fund receipts",
+              "role": "general_fund_receipts_total",
+              "amount": "78354.85",
+              "raw_line_number": 13,
+              "raw_line": "                        Total general fund receipts........................................................        $78,354.85",
+              "source_literals_in_column_order": [
+                "78,354.85"
+              ]
+            }
+          ],
+          "money_occurrences": 5
+        }
+      ]
+    },
+    {
+      "file": "house-2015-10-01.pdf",
+      "pages": [
+        {
+          "physical_page": 6,
+          "printed_page": "VII",
+          "accountability": [
+            {
+              "source_label": "Unexpended balance, October 1, 2015",
+              "role": "opening_balance",
+              "amount_column": "right",
+              "amount": "296248359.49",
+              "raw_line_number": 5,
+              "raw_line": "   Unexpended balance, October 1, 2015                                                    $ 296,248,359.49",
+              "source_literals_in_column_order": [
+                "296,248,359.49"
+              ]
+            },
+            {
+              "source_label": "Appropriations",
+              "role": "appropriations",
+              "amount_column": "left",
+              "amount": "1194615000.00",
+              "raw_line_number": 7,
+              "raw_line": "   Appropriations                                            $ 1,194,615,000.00",
+              "source_literals_in_column_order": [
+                "1,194,615,000.00"
+              ]
+            },
+            {
+              "source_label": "Receipts to be deposited in general fund of the Treasury",
+              "role": "receipts",
+              "amount_column": "left",
+              "amount": "48671.70",
+              "raw_line_number": 10,
+              "raw_line": "     the Treasury                                                       48,671.70",
+              "source_literals_in_column_order": [
+                "48,671.70"
+              ]
+            },
+            {
+              "source_label": null,
+              "role": "appropriations_and_receipts_subtotal",
+              "amount_column": "right",
+              "amount": "1194663671.70",
+              "raw_line_number": 11,
+              "raw_line": "                                                                                            1,194,663,671.70",
+              "source_literals_in_column_order": [
+                "1,194,663,671.70"
+              ]
+            },
+            {
+              "source_label": "Total funds available",
+              "role": "available_total",
+              "amount_column": "right",
+              "amount": "1490912031.19",
+              "raw_line_number": 12,
+              "raw_line": "       Total funds available                                                                1,490,912,031.19",
+              "source_literals_in_column_order": [
+                "1,490,912,031.19"
+              ]
+            },
+            {
+              "source_label": "Disbursements for salaries and expenses and canceled checks",
+              "role": "disbursements",
+              "amount_column": "left",
+              "amount": "310936919.50",
+              "raw_line_number": 16,
+              "raw_line": "       and canceled checks                                       310,936,919.50",
+              "source_literals_in_column_order": [
+                "310,936,919.50"
+              ]
+            },
+            {
+              "source_label": "Deposited in general fund of the Treasury",
+              "role": "deposited_receipts",
+              "amount_column": "left",
+              "amount": "48671.70",
+              "raw_line_number": 19,
+              "raw_line": "      Deposited in general fund of the Treasury                         48,671.70",
+              "source_literals_in_column_order": [
+                "48,671.70"
+              ]
+            },
+            {
+              "source_label": "Total funds disbursed",
+              "role": "disbursed_total",
+              "amount_column": "right",
+              "amount": "310985591.20",
+              "raw_line_number": 21,
+              "raw_line": "   Total funds disbursed                                                                      310,985,591.20",
+              "source_literals_in_column_order": [
+                "310,985,591.20"
+              ]
+            },
+            {
+              "source_label": "Unexpended balance, December 31, 2015",
+              "role": "closing_balance",
+              "amount_column": "right",
+              "amount": "1179926439.99",
+              "raw_line_number": 23,
+              "raw_line": "   Unexpended balance, December 31, 2015                                                  $ 1,179,926,439.99",
+              "source_literals_in_column_order": [
+                "1,179,926,439.99"
+              ]
+            }
+          ],
+          "appropriation_column_order": [
+            "opening_unexpended_balance",
+            "transfers_appropriations",
+            "net_disbursements",
+            "closing_unexpended_balance"
+          ],
+          "appropriation_balance_equation": "opening balance + transfers/appropriations - net disbursements = ending balance",
+          "appropriation_rows": [
+            {
+              "appropriation_title": "House Leadership Offices",
+              "funding_period_literal": "2012/2014",
+              "values_in_source_column_order": [
+                "215939.18",
+                "0.00",
+                "0.00",
+                "215939.18"
+              ],
+              "raw_line_number": 33,
+              "raw_line": "       2012/2014                                215,939.18                0.00                  0.00             215,939.18",
+              "source_literals_in_column_order": [
+                "215,939.18",
+                "0.00",
+                "0.00",
+                "215,939.18"
+              ]
+            },
+            {
+              "appropriation_title": "House Leadership Offices",
+              "funding_period_literal": "2013/2015",
+              "values_in_source_column_order": [
+                "193336.11",
+                "0.00",
+                "0.00",
+                "193336.11"
+              ],
+              "raw_line_number": 34,
+              "raw_line": "       2013/2015                                193,336.11                0.00                  0.00             193,336.11",
+              "source_literals_in_column_order": [
+                "193,336.11",
+                "0.00",
+                "0.00",
+                "193,336.11"
+              ]
+            },
+            {
+              "appropriation_title": "House Leadership Offices",
+              "funding_period_literal": "2014/2015",
+              "values_in_source_column_order": [
+                "1043712.27",
+                "0.00",
+                "7530.40",
+                "1036181.87"
+              ],
+              "raw_line_number": 35,
+              "raw_line": "       2014/2015                              1,043,712.27                0.00              7,530.40           1,036,181.87",
+              "source_literals_in_column_order": [
+                "1,043,712.27",
+                "0.00",
+                "7,530.40",
+                "1,036,181.87"
+              ]
+            },
+            {
+              "appropriation_title": "House Leadership Offices",
+              "funding_period_literal": "2015/2016",
+              "values_in_source_column_order": [
+                "6891672.11",
+                "0.00",
+                "5778278.27",
+                "1113393.84"
+              ],
+              "raw_line_number": 36,
+              "raw_line": "       2015/2016                              6,891,672.11                0.00          5,778,278.27           1,113,393.84",
+              "source_literals_in_column_order": [
+                "6,891,672.11",
+                "0.00",
+                "5,778,278.27",
+                "1,113,393.84"
+              ]
+            },
+            {
+              "appropriation_title": "House Leadership Offices",
+              "funding_period_literal": "2016/2017",
+              "values_in_source_column_order": [
+                "0.00",
+                "22278891.00",
+                "0.00",
+                "22278891.00"
+              ],
+              "raw_line_number": 37,
+              "raw_line": "       2016/2017                                      0.00       22,278,891.00                  0.00          22,278,891.00",
+              "source_literals_in_column_order": [
+                "0.00",
+                "22,278,891.00",
+                "0.00",
+                "22,278,891.00"
+              ]
+            },
+            {
+              "appropriation_title": "Salaries, Officers and Employees",
+              "funding_period_literal": "2014",
+              "values_in_source_column_order": [
+                "5574172.80",
+                "-1580000.00",
+                "554627.10",
+                "3439545.70"
+              ],
+              "raw_line_number": 39,
+              "raw_line": "           2014                               5,574,172.80       (1,580,000.00)           554,627.10           3,439,545.70",
+              "source_literals_in_column_order": [
+                "5,574,172.80",
+                "(1,580,000.00)",
+                "554,627.10",
+                "3,439,545.70"
+              ]
+            },
+            {
+              "appropriation_title": "Salaries, Officers and Employees",
+              "funding_period_literal": "2015",
+              "values_in_source_column_order": [
+                "32830088.31",
+                "0.00",
+                "12611582.87",
+                "20218505.44"
+              ],
+              "raw_line_number": 40,
+              "raw_line": "           2015                              32,830,088.31                 0.00        12,611,582.87          20,218,505.44",
+              "source_literals_in_column_order": [
+                "32,830,088.31",
+                "0.00",
+                "12,611,582.87",
+                "20,218,505.44"
+              ]
+            },
+            {
+              "appropriation_title": "Salaries, Officers and Employees",
+              "funding_period_literal": "2016",
+              "values_in_source_column_order": [
+                "0.00",
+                "172517539.00",
+                "29656360.88",
+                "142861178.12"
+              ],
+              "raw_line_number": 41,
+              "raw_line": "           2016                                       0.00      172,517,539.00         29,656,360.88         142,861,178.12",
+              "source_literals_in_column_order": [
+                "0.00",
+                "172,517,539.00",
+                "29,656,360.88",
+                "142,861,178.12"
+              ]
+            },
+            {
+              "appropriation_title": "Salaries, Officers and Employees",
+              "funding_period_literal": "no year",
+              "values_in_source_column_order": [
+                "42108774.67",
+                "10718229.00",
+                "4130677.06",
+                "48696326.61"
+              ],
+              "raw_line_number": 43,
+              "raw_line": "(no year):                                   42,108,774.67       10,718,229.00          4,130,677.06          48,696,326.61",
+              "source_literals_in_column_order": [
+                "42,108,774.67",
+                "10,718,229.00",
+                "4,130,677.06",
+                "48,696,326.61"
+              ]
+            },
+            {
+              "appropriation_title": "House Technical Support",
+              "funding_period_literal": "no year",
+              "values_in_source_column_order": [
+                "16462313.00",
+                "5000000.00",
+                "1557766.10",
+                "19904546.90"
+              ],
+              "raw_line_number": 44,
+              "raw_line": "House Technical Support (no year):           16,462,313.00        5,000,000.00          1,557,766.10          19,904,546.90",
+              "source_literals_in_column_order": [
+                "16,462,313.00",
+                "5,000,000.00",
+                "1,557,766.10",
+                "19,904,546.90"
+              ]
+            },
+            {
+              "appropriation_title": "Members\u2019 Representational Allowance",
+              "funding_period_literal": "2014",
+              "values_in_source_column_order": [
+                "3625674.74",
+                "0.00",
+                "43936.22",
+                "3581738.52"
+              ],
+              "raw_line_number": 46,
+              "raw_line": "           2014                               3,625,674.74                0.00             43,936.22           3,581,738.52",
+              "source_literals_in_column_order": [
+                "3,625,674.74",
+                "0.00",
+                "43,936.22",
+                "3,581,738.52"
+              ]
+            },
+            {
+              "appropriation_title": "Members\u2019 Representational Allowance",
+              "funding_period_literal": "2015",
+              "values_in_source_column_order": [
+                "40620551.74",
+                "0.00",
+                "9599042.88",
+                "31021508.86"
+              ],
+              "raw_line_number": 47,
+              "raw_line": "           2015                              40,620,551.74                0.00          9,599,042.88          31,021,508.86",
+              "source_literals_in_column_order": [
+                "40,620,551.74",
+                "0.00",
+                "9,599,042.88",
+                "31,021,508.86"
+              ]
+            },
+            {
+              "appropriation_title": "Members\u2019 Representational Allowance",
+              "funding_period_literal": "2016",
+              "values_in_source_column_order": [
+                "0.00",
+                "554317732.00",
+                "136001374.93",
+                "418316357.07"
+              ],
+              "raw_line_number": 48,
+              "raw_line": "           2016                                       0.00      554,317,732.00        136,001,374.93         418,316,357.07",
+              "source_literals_in_column_order": [
+                "0.00",
+                "554,317,732.00",
+                "136,001,374.93",
+                "418,316,357.07"
+              ]
+            },
+            {
+              "appropriation_title": "Committee on Appropriations",
+              "funding_period_literal": "2013/2014",
+              "values_in_source_column_order": [
+                "55602.79",
+                "0.00",
+                "0.00",
+                "55602.79"
+              ],
+              "raw_line_number": 50,
+              "raw_line": "        2013/2014                                55,602.79                0.00                  0.00              55,602.79",
+              "source_literals_in_column_order": [
+                "55,602.79",
+                "0.00",
+                "0.00",
+                "55,602.79"
+              ]
+            },
+            {
+              "appropriation_title": "Committee on Appropriations",
+              "funding_period_literal": "2014/2015",
+              "values_in_source_column_order": [
+                "20247.63",
+                "0.00",
+                "0.00",
+                "20247.63"
+              ],
+              "raw_line_number": 51,
+              "raw_line": "        2014/2015                                20,247.63                0.00                  0.00              20,247.63",
+              "source_literals_in_column_order": [
+                "20,247.63",
+                "0.00",
+                "0.00",
+                "20,247.63"
+              ]
+            },
+            {
+              "appropriation_title": "Committee on Appropriations",
+              "funding_period_literal": "2015/2017",
+              "values_in_source_column_order": [
+                "6135198.84",
+                "0.00",
+                "2143582.43",
+                "3991616.41"
+              ],
+              "raw_line_number": 52,
+              "raw_line": "        2015/2017                             6,135,198.84                0.00          2,143,582.43           3,991,616.41",
+              "source_literals_in_column_order": [
+                "6,135,198.84",
+                "0.00",
+                "2,143,582.43",
+                "3,991,616.41"
+              ]
+            },
+            {
+              "appropriation_title": "Committee on Appropriations",
+              "funding_period_literal": "2016/2017",
+              "values_in_source_column_order": [
+                "0.00",
+                "23271004.00",
+                "3996496.26",
+                "19274507.74"
+              ],
+              "raw_line_number": 53,
+              "raw_line": "        2016/2017                                     0.00       23,271,004.00          3,996,496.26          19,274,507.74",
+              "source_literals_in_column_order": [
+                "0.00",
+                "23,271,004.00",
+                "3,996,496.26",
+                "19,274,507.74"
+              ]
+            },
+            {
+              "appropriation_title": "Attending Physician",
+              "funding_period_literal": "2014",
+              "values_in_source_column_order": [
+                "392234.71",
+                "0.00",
+                "-1700.00",
+                "393934.71"
+              ],
+              "raw_line_number": 55,
+              "raw_line": "           2014                                392,234.71                 0.00             (1,700.00)            393,934.71",
+              "source_literals_in_column_order": [
+                "392,234.71",
+                "0.00",
+                "(1,700.00)",
+                "393,934.71"
+              ]
+            },
+            {
+              "appropriation_title": "Attending Physician",
+              "funding_period_literal": "2015",
+              "values_in_source_column_order": [
+                "303937.93",
+                "0.00",
+                "80059.02",
+                "223878.91"
+              ],
+              "raw_line_number": 56,
+              "raw_line": "           2015                                303,937.93                 0.00             80,059.02             223,878.91",
+              "source_literals_in_column_order": [
+                "303,937.93",
+                "0.00",
+                "80,059.02",
+                "223,878.91"
+              ]
+            },
+            {
+              "appropriation_title": "Attending Physician",
+              "funding_period_literal": "2016",
+              "values_in_source_column_order": [
+                "0.00",
+                "3784000.00",
+                "127209.60",
+                "3656790.40"
+              ],
+              "raw_line_number": 57,
+              "raw_line": "           2016                                      0.00         3,784,000.00            127,209.60           3,656,790.40",
+              "source_literals_in_column_order": [
+                "0.00",
+                "3,784,000.00",
+                "127,209.60",
+                "3,656,790.40"
+              ]
+            },
+            {
+              "appropriation_title": "Attending Physician Supplemental",
+              "funding_period_literal": null,
+              "values_in_source_column_order": [
+                "207946.76",
+                "0.00",
+                "0.00",
+                "207946.76"
+              ],
+              "raw_line_number": 58,
+              "raw_line": "Attending Physician Supplemental:              207,946.76                 0.00                   0.00            207,946.76",
+              "source_literals_in_column_order": [
+                "207,946.76",
+                "0.00",
+                "0.00",
+                "207,946.76"
+              ]
+            }
+          ],
+          "money_occurrences": 93
+        },
+        {
+          "physical_page": 8,
+          "printed_page": "IX",
+          "receipt_rows": [
+            {
+              "source_label": "Miscellaneous receipts and adjustments",
+              "role": "miscellaneous_receipts",
+              "amount": "30245.68",
+              "raw_line_number": 6,
+              "raw_line": "Miscellaneous receipts and adjustments.............................................................       $ 30,245.68",
+              "source_literals_in_column_order": [
+                "30,245.68"
+              ]
+            },
+            {
+              "source_label": "Costa, Jim",
+              "role": "member_salary_gift",
+              "amount": "2175.00",
+              "raw_line_number": 9,
+              "raw_line": "      Costa, Jim\u2026\u2026\u2026\u2026\u2026\u2026\u2026\u2026\u2026\u2026\u2026\u2026\u2026\u2026\u2026\u2026\u2026\u2026\u2026\u2026\u2026 2,175.00",
+              "source_literals_in_column_order": [
+                "2,175.00"
+              ]
+            },
+            {
+              "source_label": "Gibson, Christopher P.",
+              "role": "member_salary_gift",
+              "amount": "13071.30",
+              "raw_line_number": 10,
+              "raw_line": "      Gibson, Christopher P. \u2026\u2026\u2026\u2026\u2026\u2026\u2026\u2026\u2026\u2026\u2026\u2026\u2026\u2026\u2026.. 13,071.30",
+              "source_literals_in_column_order": [
+                "13,071.30"
+              ]
+            },
+            {
+              "source_label": "Stefanik, Elisa M.",
+              "role": "member_salary_gift",
+              "amount": "983.72",
+              "raw_line_number": 11,
+              "raw_line": "      Stefanik, Elisa M\u2026\u2026..\u2026\u2026\u2026\u2026\u2026\u2026\u2026\u2026\u2026\u2026\u2026\u2026\u2026\u2026\u2026...                           983.72",
+              "source_literals_in_column_order": [
+                "983.72"
+              ]
+            },
+            {
+              "source_label": "Walz, Timothy J.",
+              "role": "member_salary_gift",
+              "amount": "2196.00",
+              "raw_line_number": 12,
+              "raw_line": "      Walz, Timothy J. .....\u2026\u2026\u2026\u2026\u2026\u2026\u2026\u2026\u2026\u2026\u2026\u2026\u2026\u2026\u2026\u2026... 2,196.00",
+              "source_literals_in_column_order": [
+                "2,196.00"
+              ]
+            },
+            {
+              "source_label": null,
+              "role": "member_salary_gifts_subtotal",
+              "amount": "18426.02",
+              "raw_line_number": 13,
+              "raw_line": "                                                                                                           18,426.02",
+              "source_literals_in_column_order": [
+                "18,426.02"
+              ]
+            },
+            {
+              "source_label": "Total general fund receipts",
+              "role": "general_fund_receipts_total",
+              "amount": "48671.70",
+              "raw_line_number": 15,
+              "raw_line": "                     Total general fund receipts ......................................................   $ 48,671.70",
+              "source_literals_in_column_order": [
+                "48,671.70"
+              ]
+            }
+          ],
+          "money_occurrences": 7
+        }
+      ]
+    }
+  ]
+}

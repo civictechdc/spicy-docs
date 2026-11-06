@@ -1,0 +1,73 @@
+{
+  "independent_review_sha256": "sha256:79d6a0910e107e9c5937f573c947c9615f2c7efb1f63d4592cbe968163af2fa7",
+  "cases": [
+    {
+      "file": "senate-2014-10-01-date-review.pdf",
+      "source_page": 389,
+      "document": "V21500003890",
+      "amounts": [
+        "2990.04"
+      ],
+      "field": "service_start",
+      "normalized_after": "2015-01-02",
+      "raw_before": "01/02/215"
+    },
+    {
+      "file": "senate-2014-10-01-date-review.pdf",
+      "source_page": 391,
+      "document": "DSFM21500426",
+      "amounts": [
+        "239.95",
+        "79.95"
+      ],
+      "field": "service_start",
+      "normalized_after": "2014-11-28",
+      "raw_before": "11/28/2015"
+    },
+    {
+      "file": "senate-2015-04-01-date-review.pdf",
+      "source_page": 403,
+      "document": "DSFM21500735",
+      "amounts": [
+        "112.95",
+        "116.73"
+      ],
+      "field": "service_end",
+      "normalized_after": "2015-04-27",
+      "raw_before": "04/27/2014"
+    },
+    {
+      "file": "senate-2018-10-01-date-review.pdf",
+      "source_page": 349,
+      "document": "V21900002213",
+      "amounts": [
+        "320.00"
+      ],
+      "field": "service_start",
+      "normalized_after": "2018-10-01",
+      "raw_before": "10/01/118"
+    },
+    {
+      "file": "senate-2019-10-01-date-review.pdf",
+      "source_page": 170,
+      "document": "DDCC18200006",
+      "amounts": [
+        "500.00"
+      ],
+      "field": "service_end",
+      "normalized_after": "2019-07-31",
+      "raw_before": "07/31/2109"
+    },
+    {
+      "file": "senate-2019-10-01-date-review.pdf",
+      "source_page": 170,
+      "document": "DDCC18200007",
+      "amounts": [
+        "500.00"
+      ],
+      "field": "service_end",
+      "normalized_after": "2019-08-31",
+      "raw_before": "08/31/2109"
+    }
+  ]
+}

@@ -1,0 +1,10 @@
+{
+  "source_url": "https://www.senate.gov/legislative/common/generic/report_secsen.htm",
+  "transport": "playwright-browser-network-response",
+  "method": "GET",
+  "status_code": 200,
+  "observed_at": "2026-11-06T06:04:16.588321+00:00",
+  "response_representation": "browser network response body; not rendered DOM",
+  "byte_size": 36925,
+  "sha256": "sha256:6969a18a6a55de7b44d3237f7dbf58cfe8e94636fc948c844286324adf06ad49"
+}

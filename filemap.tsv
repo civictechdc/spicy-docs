@@ -70,6 +70,8 @@ docs/sources/govinfo-metadata.md	Read GovInfo metadata	doc
 docs/sources/govinfo-premis.md	Read GovInfo preservation metadata	doc
 docs/sources/grants-gov.md	Grants.gov opportunity snapshots	doc
 docs/sources/historical-regulations.md	Read retained regulatory history	doc
+docs/sources/house-disbursements-ocr.md	Read selected scanned House pages	doc
+docs/sources/house-disbursements.md	Discover House disbursement reports and normalize their CSVs	doc
 docs/sources/inspectors-general-archive.md	Read archived inspector-general report metadata	doc
 docs/sources/legislators.md	Community legislators crosswalk	doc
 docs/sources/listings.md	Walk publisher list pages	doc
@@ -194,6 +196,7 @@ docs/sources/scorecards.md	Congressional scorecard readers	doc
 docs/sources/scorecards/few.md	Federally Employed Women session PDFs	doc
 docs/sources/scorecards/wilberforce.md	21Wilberforce congressional scorecards	doc
 docs/sources/sec-comments.md	Capture SEC rulemaking comments	doc
+docs/sources/senate-disbursements.md	Read Senate disbursement reports	doc
 docs/sources/senate-secretary-report.md	Report of the Secretary of the Senate	doc
 docs/sources/source-catalog.md	Replay publisher catalog metadata	doc
 docs/sources/supreme-court.md	Capture Supreme Court slip opinions	doc
@@ -284,21 +287,43 @@ src/spicy_docs/public_tables/reader.py	Admitted public-table locations and exact
 src/spicy_docs/public_tables/verify.py	Public-table admission and the full bounded Parquet-row gate.	src
 src/spicy_docs/reading/__init__.py	Bounded reading mechanics shared by every publisher family.	src
 src/spicy_docs/reading/direct_url.py	The commit an installed distribution records in its PEP 610 ``direct_url.json``.	src
+src/spicy_docs/reading/disbursement_date_repairs.py	Apply reviewed date corrections only to their exact retained source rows.	src
 src/spicy_docs/reading/evidence_zip.py	Shared deterministic ZIP-member metadata for source acquisition evidence.	src
+src/spicy_docs/reading/financial_lines.py	Group positioned financial text without merging adjacent printed rows.	src
+src/spicy_docs/reading/financial_repairs.py	Apply reviewed financial cells only to their exact original page and row.	src
+src/spicy_docs/reading/house_allowance_summaries.py	Read annual House allowance tables, keeping their section and printed-year evidence.	src
+src/spicy_docs/reading/house_allowance_summaries_corrections.json		config
+src/spicy_docs/reading/house_disbursements_ocr.py	Associate retained House OCR readings with measured source rows.	src
+src/spicy_docs/reading/house_disbursements_pdf.py	Read the typeset House disbursement ledger while retaining every native word.	src
+src/spicy_docs/reading/house_disbursements_pdf_corrections.json		config
+src/spicy_docs/reading/house_financial_summaries.py	Read House accountability, appropriation and general-fund receipt summaries.	src
+src/spicy_docs/reading/house_financial_summaries_corrections.json		config
+src/spicy_docs/reading/house_mailing_summaries.py	Read House mailing tables with their own dates, amendments and units.	src
+src/spicy_docs/reading/html_index.py	Bounded, source-located HTML trees for publisher file indexes.	src
 src/spicy_docs/reading/image_header.py	Read declared PNG/GIF/JPEG dimensions without decoding image data.	src
 src/spicy_docs/reading/json_input.py	Parse source JSON without accepting ambiguous keys or unsupported numbers.	src
 src/spicy_docs/reading/literal_dates.py	Describe a source date without changing its spelling or interpreting an interval.	src
 src/spicy_docs/reading/markup.py	Ordered markup observations with original-byte text positions and no layout policy.	src
 src/spicy_docs/reading/markup_structure.py	Shared structural event tree promoted from the worked DocumentCapture converter.	src
 src/spicy_docs/reading/media_types.py	Media types stated by publishers, with a deterministic URL-suffix fallback to application/octet-stream.	src
+src/spicy_docs/reading/ocr_observations.py	Bind unplaced OCR text to an exact, measured source-image region.	src
 src/spicy_docs/reading/paged_json.py	Bounded traversal of a publisher's paged JSON list operation with exact page evidence.	src
 src/spicy_docs/reading/parquet_footer.py	Footer-only Parquet facts: column names and row count without a data scan.	src
 src/spicy_docs/reading/pdf_bytes.py	The PDF facts document routes check: the magic header, the trailer, the linearization length and the final xref.	src
+src/spicy_docs/reading/pdf_grid.py	Small positional primitives for source-owned PDF grid readers.	src
 src/spicy_docs/reading/refusals.py	Carry exact refused response bytes to the caller without changing the error.	src
 src/spicy_docs/reading/rss.py	Shared RSS 2.0 envelope reading: root/version, one channel, item elements, namespace-safe text.	src
 src/spicy_docs/reading/s3_listing.py	Read an explicitly scoped public S3 XML listing without fetching objects.	src
+src/spicy_docs/reading/senate_disbursement_summaries.py	Read native Senate financial summaries using maintained table geometry.	src
+src/spicy_docs/reading/senate_disbursements.py	Stream full Senate PDF page readings with exact-money ledger observations.	src
+src/spicy_docs/reading/senate_disbursements_context_corrections.json		config
+src/spicy_docs/reading/senate_disbursements_corrections.json		config
+src/spicy_docs/reading/senate_disbursements_ocr.py	Associate selected Senate image-ledger readings with measured money rows.	src
+src/spicy_docs/reading/senate_financial_summaries_corrections.json		config
 src/spicy_docs/reading/senate_payment_candidates.py	Bounded candidates from the visually reviewed Senate B payment-grid layout.	src
 src/spicy_docs/reading/senate_payment_review.py	Pinned, positional review evidence for Senate payment-line experiments.	src
+src/spicy_docs/reading/senate_summary_font_corrections.json		config
+src/spicy_docs/reading/summary_tables.py	Shared native observations and exact numeric cells for ruled summaries.	src
 src/spicy_docs/reading/xml.py	Bounded publisher XML parsing with inert external DTDs when explicitly allowed.	src
 src/spicy_docs/reading/xml_observations.py	Bounded XML element positions shared by source observation readers.	src
 src/spicy_docs/reading/xml_tree.py	Bounded source XML trees with ordered decoded text and namespace context.	src
@@ -357,7 +382,7 @@ src/spicy_docs/schemas/fec_committee_history.py	The FEC committee master as a ta
 src/spicy_docs/schemas/federal_register.py	Stable public Federal Register source columns and their faithful projection.	src
 src/spicy_docs/schemas/gao_decision_tables.py	The ``gao_decisions`` table: every legal decision page GAO's own Month in Review and Annual Index list.	src
 src/spicy_docs/schemas/gao_recommendation_tables.py	The ``gao_recommendations`` table: every recommendation GAO's open-recommendations export has listed, as last listed.	src
-src/spicy_docs/schemas/hearing_bill_link_tables.py	One row per (hearing, bill, source) stating a hearing was held on or noticed for a bill.	src
+src/spicy_docs/schemas/hearing_bill_link_tables.py	One row per (hearing revision, bill, source) stating a hearing was held on or noticed for a bill.	src
 src/spicy_docs/schemas/law_tables.py	The ``laws`` table (Congress.gov law list rows joined to their PLAW USLM citation), ``law_code_sections`` (OLRC…	src
 src/spicy_docs/schemas/legislator_tables.py	The ``members`` and ``member_terms`` tables: one row per legislator in one capture of the community crosswalk, and one…	src
 src/spicy_docs/schemas/native_reference_rows.py	The native legal-reference tables: literal U.S. Code and eCFR XML observations, and each complete read of an input.	src
@@ -444,6 +469,8 @@ src/spicy_docs/sources/courtlistener/listing.py	Pure parsing of CourtListener's 
 src/spicy_docs/sources/courtlistener/local.py	Decode a retained CourtListener export in record-aligned pieces, parsed by DuckDB in parallel.	src
 src/spicy_docs/sources/courtlistener/opinion_markdown.py	CourtListener opinion bodies as Markdown with inline citation links, one deterministic lxml walk per opinion.	src
 src/spicy_docs/sources/courtlistener/search.py	CourtListener v4 search: RECAP dockets and opinion clusters, page by page with exact evidence.	src
+src/spicy_docs/sources/disbursements_index.py	Shared source facts for House and Senate disbursement report indexes.	src
+src/spicy_docs/sources/disbursements_reports.py	Capture an explicitly selected disbursement PDF through shared source transport.	src
 src/spicy_docs/sources/fcc_ecfs.py	FCC ECFS proceedings and filings: explicit date selections with exact page evidence.	src
 src/spicy_docs/sources/fcc_ecfs_attachments.py	FCC ECFS filing documents: one bounded file per publisher-declared download URL.	src
 src/spicy_docs/sources/fcc_ecfs_capture.py	Durable FCC filing-to-document capture over the existing blob store.	src
@@ -529,6 +556,11 @@ src/spicy_docs/sources/govinfo/uslm.py	Explicit GovInfo USLM sources: public and
 src/spicy_docs/sources/govinfo/uslm_acquisition.py	Acquire explicit GovInfo USLM sources with exact bytes and bounded HTTP evidence.	src
 src/spicy_docs/sources/grants_gov.py	Literal Grants.gov daily XML records using the maintained ZIP and XML readers.	src
 src/spicy_docs/sources/grants_gov_profile.py	One admitted Grants.gov daily export through the existing source-release file stream.	src
+src/spicy_docs/sources/house_disbursements.py	Official House CSVs with source locations and evidence-qualified corrections.	src
+src/spicy_docs/sources/house_disbursements_corrections.json		config
+src/spicy_docs/sources/house_disbursements_index.py	Exact CSV and PDF links advertised by the House's disbursement pages.	src
+src/spicy_docs/sources/house_disbursements_normalize.py	Traceable House CSV normalization: named fields, exact decimals and explicit dates.	src
+src/spicy_docs/sources/house_disbursements_repairs.py	Exact-input House CSV corrections supported by independent source review.	src
 src/spicy_docs/sources/lda.py	Senate Lobbying Disclosure Act filings from lda.gov, page by page with exact evidence.	src
 src/spicy_docs/sources/legislators.py	Community legislators crosswalk: bioguide, Senate LIS and FEC candidate ids.	src
 src/spicy_docs/sources/mirrulations.py	Reader connector for the Mirrulations S3 mirror of regulations.gov.	src
@@ -690,6 +722,7 @@ src/spicy_docs/sources/sec_comments/acquisition.py	Keyless, paced capture of SEC
 src/spicy_docs/sources/sec_comments/join.py	The SEC comments join: rulemakings, retained regulations.gov SEC documents, and SEC comment files.	src
 src/spicy_docs/sources/sec_comments/pages.py	SEC rulemaking and comment-listing pages as sec.gov states them, read in one linear pass.	src
 src/spicy_docs/sources/sec_comments/reader.py	SEC rule pages discover listings, which state the files captured with their evidence.	src
+src/spicy_docs/sources/senate_disbursements_index.py	Actual full-report and part URLs from the Secretary of the Senate's index.	src
 src/spicy_docs/sources/source_catalog.py	Replay bounded publisher metadata as facts, without selecting data or routes.	src
 src/spicy_docs/sources/source_domains.py	Compare published column values with pinned publisher documentation.	src
 src/spicy_docs/sources/supreme_court.py	Supreme Court slip opinions: one term index, then the exact PDFs that index names.	src
@@ -779,6 +812,7 @@ tests/scaling.py	Whether a reader's cost grows linearly with its input, measured
 tests/source_fixtures.py	Routine fixture encoding and inspection shared across source tests.	test
 tests/source_json_input_oracle.py	Parse source JSON without accepting ambiguous keys or unsupported numbers.	test
 tests/source_native_release_fixtures.py	Hand-built source-native release fixtures for the receipt-helper tools.	test
+tests/summary_table_fixtures.py	Replay exact retained extraction observations, separately from original-PDF runs.	test
 tests/test_acquisition_policy_history.py	Only the selected profile's current acquisition policy version is admissible.	test
 tests/test_activity_events.py	What changed between two runs, built from the contracts' own shaped rows.	test
 tests/test_activity_report_congress.py	An activity report's bills are keyed in the Congress the report says it covers, not the one it was filed in.	test
@@ -852,6 +886,8 @@ tests/test_courtlistener_local.py	Record-aligned pieces parsed by DuckDB, held t
 tests/test_cross_filing_census.py	Fixture coverage for the ``tools/analysis/cross_filing_census.py`` receipt helper (SD-16, SD-17).	test
 tests/test_crs_files.py	A CRS report file is one explicit version, proved by its media type, magic and final URL.	test
 tests/test_datagov_catalog.py	Data.gov metadata keeps source identity and bounded, incomplete observations.	test
+tests/test_disbursements_index.py	Reporting intervals use stated dates, including malformed publisher labels.	test
+tests/test_disbursements_reports.py	Explicit report URLs, bounded PDF byte evidence and shared acquisition failures.	test
 tests/test_docs_index.py	Every source guide and top-level guide is reachable from ``docs/README.md`` (E5).	test
 tests/test_document_capture.py	The DocumentCapture v1 profiles and the six worked conversions, checked from what is committed.	test
 tests/test_document_capture_pdf_tables.py	Real retained PDF observations, exact ownership, and a comparison that can fail.	test
@@ -945,6 +981,15 @@ tests/test_hearing_dates_repair.py	Native date conservation and bounded historic
 tests/test_hearing_detail_and_report_selection.py	Two publisher-record reads a host used to restate: a hearing's meeting event id, and the Senate's expenditure report.	test
 tests/test_hearing_transcripts.py	A hearing transcript row carries what the package's own MODS states: event id, held date, witnesses, committees.	test
 tests/test_historical_regulations.py	Issue identity and native dated-snapshot scopes remain independent.	test
+tests/test_house_allowance_summaries.py	Annual allowance rows against the sealed original-only appendix census.	test
+tests/test_house_disbursement_pdf_dates.py	Reviewed date corrections preserve every original House occurrence.	test
+tests/test_house_disbursements.py	Official House CSV observations retain hierarchy, repeated rows and literal values.	test
+tests/test_house_disbursements_index.py	House listing replay keeps exact advertised CSVs and rejects changed or ambiguous page shapes.	test
+tests/test_house_disbursements_normalize.py	House corrections require evidence; normalization keeps amounts, IDs and row identity exact.	test
+tests/test_house_disbursements_ocr.py	Offline replay of measured geometry, retained model readings and raw-image assertions.	test
+tests/test_house_disbursements_pdf.py	Native House payments, summaries and headerless continuations from retained pages.	test
+tests/test_house_financial_summaries.py	House financial summaries against independent original-page observations.	test
+tests/test_house_mailing_summaries.py	Mailing quantities and costs against independently read historical originals.	test
 tests/test_identifier_shapes.py	Catalog identifier shapes, each rule pinned by the case that bought it.	test
 tests/test_image_header.py	Image-header parsing from the leading bytes: format and dimensions.	test
 tests/test_inspectors_general.py	Retained community IG metadata keeps source fields separate from archive paths.	test
@@ -1131,6 +1176,11 @@ tests/test_sec_comments_join.py	The SEC comments join connects rulemakings, reta
 tests/test_sec_comments_join_coverage_tool.py	SEC coverage receipts count actual mirror documents and retain the Federal Register chain independently.	test
 tests/test_sec_comments_rule_page_probe_tool.py	SEC probe receipts survive failures, requests go through the SEC acquirer, and trimming keeps the parser's statements.	test
 tests/test_section_diff.py	The DeltaTrack diff adapter: the rows it shapes, the provenance it keeps, and what upstream decides.	test
+tests/test_senate_disbursement_summaries.py	Compare native summary readings to independently transcribed original pages.	test
+tests/test_senate_disbursement_years.py	Original itinerary and vendor sequences repair only reviewed start years.	test
+tests/test_senate_disbursements.py	Full-report ledger reading against independently reviewed original-page excerpts.	test
+tests/test_senate_disbursements_index.py	Replay actual Senate index bytes and fail when links lose their source grouping.	test
+tests/test_senate_disbursements_ocr.py	Compare retained image readings with independently corrected source literals.	test
 tests/test_senate_expenditure_tables_tool.py	Pins the Senate expenditure census sidecar against the note that quotes it and an independent read of the print.	test
 tests/test_senate_expenditures.py	The Secretary of the Senate's ruled tables, read from two bounded page ranges.	test
 tests/test_senate_payment_candidates.py	Native B-grid candidates and synthetic fail-closed mutations, not corpus qualification.	test

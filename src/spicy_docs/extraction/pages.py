@@ -19,11 +19,11 @@ def _png(image) -> bytes:
 
 
 def _display_box(page, rect_like, width: float, height: float) -> Box | None:
-    """Map a PyMuPDF page-space rect into normalized displayed-page coordinates.
+    """Normalize native coordinates after applying this page's display rotation.
 
-    Shared by ``_PDFPage.native``'s line boxes and ``_PDFPage.find_tables``'s
-    table and cell boxes: the same rotation-matrix transform, clipped to the
-    displayed page rect. ``None`` means the rect has no area on the displayed
+    Native text uses the original page. Tables use the unrotated working copy,
+    whose rotation matrix is the identity, so neither is rotated twice.
+    ``None`` means the rect has no area on the displayed
     page (a table cell PyMuPDF reports no bounding box for, or geometry
     entirely outside the crop), not a zero-sized box.
     """
@@ -64,13 +64,18 @@ class DefaultReader:
     """Open PDFs through PyMuPDF and images through Pillow, loading each backend only when used.
 
     PDF pages expose their native text layer and render at ``dpi``; every render
-    is refused above ``max_pixels``. Encrypted PDFs are refused here.
+    is refused above ``max_pixels``. Encrypted PDFs are refused here. The optional
+    ``table_strategy`` selects PyMuPDF's maintained table detector; ``lines_strict``
+    excludes filled background rectangles that can split real financial columns.
     """
 
-    def __init__(self, *, dpi: int = 200, max_pixels: int = 20_000_000):
+    def __init__(self, *, dpi: int = 200, max_pixels: int = 20_000_000, table_strategy: str = "lines"):
         if not 36 <= dpi <= 1200 or max_pixels < 1:
             raise ValueError("dpi must be 36..1200 and max_pixels must be positive")
+        if table_strategy not in {"lines", "lines_strict", "text"}:
+            raise ValueError("table_strategy must be lines, lines_strict or text")
         self.dpi, self.max_pixels = dpi, max_pixels
+        self.table_strategy = table_strategy
 
     @contextmanager
     def open(self, source: bytes, media_type: str):
@@ -184,20 +189,33 @@ class _PDFPage:
     def find_tables(self):
         """PyMuPDF's ruled tables with cell text and normalized cell boxes.
 
-        A table with no displayed area is skipped.
+        Detect on a single-page copy. The table finder changes rotated pages'
+        crop geometry, so first make the visible crop the copy's media box and
+        remove rotation while preserving its appearance. The original page,
+        its native words and its render geometry remain unchanged.
         """
+        import pymupdf
+
         width, height = self.page.rect.width, self.page.rect.height
         observations = []
-        for table in self.page.find_tables().tables:
-            box = _display_box(self.page, table.bbox, width, height)
-            if box is None:
-                continue  # table geometry has no area on the displayed page
-            cells = tuple(tuple(row) for row in table.extract())
-            cell_boxes = tuple(
-                tuple(_display_box(self.page, cell, width, height) if cell is not None else None for cell in row.cells)
-                for row in table.rows
-            )
-            observations.append(TableObservation(self.number, box, table.row_count, table.col_count, cells, cell_boxes))
+        with pymupdf.open() as copied:
+            copied.insert_pdf(self.page.parent, from_page=self.page.number, to_page=self.page.number)
+            page = copied[0]
+            if page.rotation:
+                page.set_mediabox(page.cropbox)
+                page.remove_rotation()
+            for table in page.find_tables(strategy=self.reader.table_strategy).tables:
+                box = _display_box(page, table.bbox, width, height)
+                if box is None:
+                    continue
+                cells = tuple(tuple(row) for row in table.extract())
+                cell_boxes = tuple(
+                    tuple(_display_box(page, cell, width, height) if cell is not None else None for cell in row.cells)
+                    for row in table.rows
+                )
+                observations.append(
+                    TableObservation(self.number, box, table.row_count, table.col_count, cells, cell_boxes)
+                )
         return tuple(observations)
 
 

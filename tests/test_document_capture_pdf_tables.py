@@ -70,13 +70,15 @@ def test_real_page_kinds_geometry_empty_missing_and_unresolved(page, tmp_path):
             assert set(node["cell"]) == {"row", "column"}  # no inferred header or spans
     assert cells[2, 1]["ext"]["observedText"] == cells[2, 1]["text"] == ""
     assert cells[2, 1]["evidence"] == []
-    assert cells[0, 0]["source"]["box"] == [860, 329, 915, 520]
+    assert cells[0, 0]["source"]["box"] == [212, 132, 335, 217]
     assert cells[0, 0]["text"] == "APPROPRIATION TITLE"
     absent = cells[0, 6]
     assert absent["ext"]["observedText"] == "NET\nEXPENDITURES"
     assert absent["evidence"] == []
     assert absent["reviewStatus"] == "needs_review"
-    assert {i["code"] for i in absent["issues"]} >= {"pdf-cell-text-unresolved", "pdf-cell-box-missing"}
+    assert absent["source"]["box"] == [671, 132, 754, 217]
+    assert {i["code"] for i in absent["issues"]} >= {"pdf-cell-text-unresolved"}
+    assert all(i["code"] != "pdf-cell-box-missing" for i in absent["issues"])
     assert any(i.get("detail") == "text-not-in-page-stream" for i in absent["issues"])
     assert capture["unresolved"] == []  # the schema forbids a region without existing spans
     spans = {s["id"]: s for s in capture["evidence"]}

@@ -1,0 +1,159 @@
+{
+  "cases": [
+    {
+      "id": "house-2012-10-01-pdf-full-p557-l3-franklin-followup",
+      "file": "house-2012-10-01-date-followups.pdf",
+      "source_page": 557,
+      "line": 3,
+      "raw_facts": {
+        "amount": "-16.99",
+        "literal": "                                     12-13      AR   AC-06993                 FRANKLIN NEWSPAPERS INC ..........................................................................                         09/14/12   09/13/12          PUBLICATIONS/REFERENCE MAT’L ..............................................................................................                     -16.99"
+      },
+      "approved_changes": [
+        {
+          "field": "service_end_date",
+          "original_literal": "09/13/12",
+          "original_normalized": "2012-09-13",
+          "proposed": "2013-09-13",
+          "method": "same_office_publisher_credit_cohort_with_external_name_evidence",
+          "confidence": "medium"
+        }
+      ],
+      "inference_limit": [
+        "The target is a partial credit, not an exact full reversal of 34.00; no common invoice number is printed.",
+        "The 2015 county record and 2019 newspaper sale report are later publisher/name corroboration, not proof of the December 2012 refund or an official corrected payment date. The target and surviving bounds are established by the official House originals.",
+        "The earlier 2011 Hinckley charge is 100.00 for September 1, 2011-August 31, 2012 and does not support changing the target start year to 2011.",
+        "The two adjacent -34.00 credits and two positive 34.00 October subscriptions are all preserved without claiming a unique pair assignment."
+      ],
+      "confidence": "medium",
+      "review_sha256": "sha256:2c22d91972b5a3c4aa2b56c9cb037b3d15212e58bed93986278875c763019266"
+    },
+    {
+      "id": "house-2012-07-01-pdf-full-p94-l4-original-counterpart-followup",
+      "file": "house-2012-07-01-date-followups.pdf",
+      "source_page": 94,
+      "line": 4,
+      "raw_facts": {
+        "amount": "-623.23",
+        "literal": "                                     08-24 AR AC-06345             AMERICAN SYSTEMS CORPORATION ..............................................................                            09/09/10   04/15/10          OFFICE EQUIPMENT PURCH GREATER THAN OR =$25K ..............................................................                               -623.23"
+      },
+      "approved_changes": [
+        {
+          "field": "service_end_date",
+          "original_literal": "04/15/10",
+          "original_normalized": "2010-04-15",
+          "proposed": "2011-04-15",
+          "method": "same_account_original_charge_and_rebooking_period"
+        }
+      ],
+      "inference_limit": [
+        "The final AR credit has a different voucher from the AP entries; no printed common invoice identifier is claimed.",
+        "The four distinct signed occurrences balance to zero but remain separate. Equal amount alone is not the date evidence."
+      ],
+      "confidence": "high",
+      "review_sha256": "sha256:0075ad381f748beae905f5d51d03195bc1528df5df438ee2244a77da01afbd3c"
+    },
+    {
+      "id": "house-2014-01-01-pdf-full-p959-l1-original-counterpart-followup",
+      "file": "house-2014-01-01-date-followups.pdf",
+      "source_page": 959,
+      "line": 1,
+      "raw_facts": {
+        "amount": "-4550.03",
+        "literal": "15:19 May 12, 2014                     01-10   GL   GLA0035628                   ........................................................................................................................   03/21/13   03/14/13          TELECOMSRV/EQ/TOLL CHARGE ..................................................................................................                       -4,550.03"
+      },
+      "approved_changes": [
+        {
+          "field": "service_start_date",
+          "original_literal": "03/21/13",
+          "original_normalized": "2013-03-21",
+          "proposed": "2013-03-14",
+          "method": "same_office_original_charge_and_balanced_account_transfer"
+        },
+        {
+          "field": "service_end_date",
+          "original_literal": "03/14/13",
+          "original_normalized": "2013-03-14",
+          "proposed": "2013-03-21",
+          "method": "same_office_original_charge_and_balanced_account_transfer"
+        }
+      ],
+      "inference_limit": [
+        "The GL transfer payee is blank and must remain blank; the earlier Nutmeg literal is a corroborating record, not authority to fill that field.",
+        "No common invoice is printed between the original charge and GL pair. The same office, unique amount in the complete amount-search corpus, category and exact reversed date pair support association."
+      ],
+      "confidence": "high",
+      "review_sha256": "sha256:0075ad381f748beae905f5d51d03195bc1528df5df438ee2244a77da01afbd3c"
+    },
+    {
+      "id": "house-2014-01-01-pdf-full-p2697-l39-original-counterpart-followup",
+      "file": "house-2014-01-01-date-followups.pdf",
+      "source_page": 2697,
+      "line": 39,
+      "raw_facts": {
+        "amount": "4550.03",
+        "literal": "                                       01-10   GL GLA0035628        ........................................................................................................................                 03/21/13   03/14/13          TELECOMSRV/EQ/TOLL CHARGE ..................................................................................................                          4,550.03"
+      },
+      "approved_changes": [
+        {
+          "field": "service_start_date",
+          "original_literal": "03/21/13",
+          "original_normalized": "2013-03-21",
+          "proposed": "2013-03-14",
+          "method": "same_office_original_charge_and_balanced_account_transfer"
+        },
+        {
+          "field": "service_end_date",
+          "original_literal": "03/14/13",
+          "original_normalized": "2013-03-14",
+          "proposed": "2013-03-21",
+          "method": "same_office_original_charge_and_balanced_account_transfer"
+        }
+      ],
+      "inference_limit": [
+        "The GL transfer payee is blank and must remain blank; the earlier Nutmeg literal is a corroborating record, not authority to fill that field.",
+        "No common invoice is printed between the original charge and GL pair. The same office, unique amount in the complete amount-search corpus, category and exact reversed date pair support association."
+      ],
+      "confidence": "high",
+      "review_sha256": "sha256:0075ad381f748beae905f5d51d03195bc1528df5df438ee2244a77da01afbd3c"
+    },
+    {
+      "id": "house-2014-07-01-pdf-full-p1469-l39-original-counterpart-followup",
+      "file": "house-2014-07-01-date-followups.pdf",
+      "source_page": 1469,
+      "line": 39,
+      "raw_facts": {
+        "amount": "34.00",
+        "literal": "                                     09-29   GL   FRM0042914       ........................................................................................................................               09/24/14   02/24/14   FRAMING (TRANSFER) .................................................................................................................                   34.00"
+      },
+      "approved_changes": [
+        {
+          "field": "service_end_date",
+          "original_literal": "02/24/14",
+          "original_normalized": "2014-02-24",
+          "proposed": "2014-09-24",
+          "method": "complete_balanced_voucher_bounded_month_inference"
+        }
+      ],
+      "inference_limit": [
+        "The cohort contains many different September service days; they remain distinct.",
+        "The source does not print a corrected Palazzo row. This bounded month inference leaves the existing start, day, year and amount unchanged.",
+        "Other ambiguous framing vouchers remain unresolved; this conclusion depends on this complete balanced cohort and its independently agreeing bounds."
+      ],
+      "confidence": "medium",
+      "review_sha256": "sha256:0075ad381f748beae905f5d51d03195bc1528df5df438ee2244a77da01afbd3c"
+    }
+  ],
+  "reviews": [
+    {
+      "path": "/Users/mikewolfd/Work/corpora/supply-2026-09-02/receipts/congress-disbursements-2008-20261106/date-review/franklin-followup-second-review/verdict.json",
+      "sha256": "sha256:2c22d91972b5a3c4aa2b56c9cb037b3d15212e58bed93986278875c763019266",
+      "bytes": 38462
+    },
+    {
+      "path": "/Users/mikewolfd/Work/corpora/supply-2026-09-02/receipts/congress-disbursements-2008-20261106/date-review/four-house-counterparts-second-review/verdict.json",
+      "sha256": "sha256:0075ad381f748beae905f5d51d03195bc1528df5df438ee2244a77da01afbd3c",
+      "bytes": 244476
+    }
+  ]
+}
