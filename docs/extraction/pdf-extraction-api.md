@@ -369,6 +369,9 @@ and quality limitations behind each backend.
 
 ## Retained OCR processing and qualification
 
+The [remote qualification workflow](remote-qualification.md) adds Gemini and
+OpenAI standard, Flex and Batch execution to the same reviewed-page harness.
+
 Docling records effective pipeline and export options plus installed provider and
 platform versions. Its default layout models can name mutable upstream revisions;
 configuration recording alone does not pin those model bytes. Retained callers

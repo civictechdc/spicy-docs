@@ -2112,6 +2112,9 @@ pdf-gemini = [
 pdf-mlx = [
     { name = "mlx-vlm", marker = "platform_machine == 'arm64' and sys_platform == 'darwin'" },
 ]
+pdf-openai = [
+    { name = "httpx" },
+]
 pdf-pypdf = [
     { name = "pypdf" },
 ]
@@ -2153,6 +2156,7 @@ requires-dist = [
     { name = "duckdb", marker = "extra == 'courtlistener-local'", specifier = ">=1.5.5,<2" },
     { name = "httpx", marker = "extra == 'acquisition'" },
     { name = "httpx", marker = "extra == 'pdf-gemini'", specifier = ">=0.28,<1" },
+    { name = "httpx", marker = "extra == 'pdf-openai'", specifier = ">=0.28,<1" },
     { name = "indexed-bzip2", marker = "extra == 'courtlistener-local'", specifier = ">=1.7,<2" },
     { name = "jsonschema", specifier = ">=4.23" },
     { name = "loguru", marker = "extra == 'acquisition'" },
@@ -2172,7 +2176,7 @@ requires-dist = [
     { name = "tqdm", marker = "extra == 'acquisition'" },
     { name = "warcio", marker = "extra == 'acquisition'", specifier = "==1.7.5" },
 ]
-provides-extras = ["acquisition", "public-table", "courtlistener-local", "html", "yaml", "pdf", "pdf-pypdf", "pdf-rapidocr", "pdf-apple", "pdf-mlx", "pdf-gemini", "pdf-docling", "bill-diff", "record-speeches", "reconstruct"]
+provides-extras = ["acquisition", "public-table", "courtlistener-local", "html", "yaml", "pdf", "pdf-pypdf", "pdf-rapidocr", "pdf-apple", "pdf-mlx", "pdf-gemini", "pdf-openai", "pdf-docling", "bill-diff", "record-speeches", "reconstruct"]
 
 [package.metadata.requires-dev]
 dev = [

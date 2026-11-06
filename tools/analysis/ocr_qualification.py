@@ -12,6 +12,7 @@ import hashlib
 import json
 import platform
 import resource
+import sys
 import time
 from dataclasses import asdict, is_dataclass
 from pathlib import Path
@@ -149,12 +150,10 @@ def qualify(manifest_path, output, extractor, *, split="all", backend="injected"
     if not cases:
         raise ValueError("selected split has no cases")
     # Verify every source before the first provider call.
-    sources = {}
     for case in cases:
-        source = (manifest_path.parent / case["source"]).read_bytes()
-        if hashlib.sha256(source).hexdigest() != case["sha256"]:
-            raise ValueError(f"source digest differs for {case['id']}")
-        sources[case["id"]] = source
+        with (manifest_path.parent / case["source"]).open("rb") as source_file:
+            if hashlib.file_digest(source_file, "sha256").hexdigest() != case["sha256"]:
+                raise ValueError(f"source digest differs for {case['id']}")
     output.mkdir(parents=True, exist_ok=False)
     results = []
     for case in cases:
@@ -163,15 +162,19 @@ def qualify(manifest_path, output, extractor, *, split="all", backend="injected"
         started = time.monotonic()
         stream = None
         try:
+            # Keep one original in memory and check it again against changes since preflight.
+            source = (manifest_path.parent / case["source"]).read_bytes()
+            if hashlib.sha256(source).hexdigest() != case["sha256"]:
+                raise ValueError(f"source changed after preflight for {case['id']}")
             stream = extractor.extract(
-                sources[case["id"]],
+                source,
                 media_type=case["media_type"],
                 pages=None if case["whole_document"] else expected_pages,
             )
             for page in stream:
                 rows.append(page)  # noqa: PERF402 -- keep earlier pages when a later yield fails.
         except Exception as exc:  # noqa: BLE001 -- experiment failures are retained outcomes, not successes.
-            # Backend adapters own credential scrubbing; the CLI exposes only local providers.
+            # Backend adapters own credential scrubbing; the remote CLI uses the shared bounded transport.
             error = {
                 "type": type(exc).__name__,
                 "message": str(exc),
@@ -230,6 +233,11 @@ def qualify(manifest_path, output, extractor, *, split="all", backend="injected"
 
 
 def main(argv=None):
+    argv = sys.argv[1:] if argv is None else argv
+    if argv and argv[0] in {"remote", "batch"}:
+        from tools.analysis.ocr_remote import main as remote_main
+
+        return remote_main(argv[1:])
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("manifest", type=Path)
     parser.add_argument("output", type=Path, help="New receipt directory; existing outputs are never overwritten")

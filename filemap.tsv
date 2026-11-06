@@ -11,6 +11,7 @@ docs/extraction-gpo.md	Normalize GPO PDF text after extraction	doc
 docs/extraction/pdf-extraction-api.md	Extract PDF and image content through injected components	doc
 docs/extraction/pdf-extraction-choices.json		config
 docs/extraction/pdf-extraction-choices.md	Choose a PDF extraction approach	doc
+docs/extraction/remote-qualification.md	Qualify remote page extraction	doc
 docs/fetcher-formats.md		doc
 docs/image-headers.md	Read image header observations	doc
 docs/installation.md	Install what you need	doc
@@ -237,6 +238,7 @@ src/spicy_docs/cli/source_catalog.py	Explicit metadata replay and refresh; no au
 src/spicy_docs/cli/source_native.py	Publish, verify, or inspect source-native releases and public Parquet tables.	src
 src/spicy_docs/cli/sources.py	One registration per source: scope, acquisition, profile, and optional table.	src
 src/spicy_docs/extraction/__init__.py	Optional PDF/image extraction; importing this API loads no model or renderer.	src
+src/spicy_docs/extraction/_structured.py	Strict JSON and local-only schema checks shared by remote recognizers.	src
 src/spicy_docs/extraction/api.py	Page streaming and composition, independent of recognition providers.	src
 src/spicy_docs/extraction/body_text.py	One text derivation per fetched rendition, so every caller reads one text.	src
 src/spicy_docs/extraction/derivation.py	The body-text derivation's own version: what a host keys a re-read of extracted text on.	src
@@ -248,9 +250,11 @@ src/spicy_docs/extraction/gemini.py	Gemini image recognition with an injected cl
 src/spicy_docs/extraction/gpo_normalize.py	Post-extraction normalization of GPO-formatted legislative PDF text.	src
 src/spicy_docs/extraction/model.py	Small data types and injectable interfaces for page extraction.	src
 src/spicy_docs/extraction/ocr.py	Optional local recognition providers; engines load once on first use.	src
+src/spicy_docs/extraction/openai.py	OpenAI Responses image recognition with literal text or validated page outcomes.	src
 src/spicy_docs/extraction/pages.py	Lazy PDF rendering and image decoding; all optional imports stay at use sites.	src
 src/spicy_docs/extraction/prompts.py	Prompts retained from the FEC experiments; model output remains an observation.	src
 src/spicy_docs/extraction/pypdf.py	Raw embedded PDF page text through the optional pypdf backend.	src
+src/spicy_docs/extraction/remote.py	Bounded HTTP for remote recognition, sharing credential refusal and scrubbing.	src
 src/spicy_docs/interpretation/__init__.py	Shared interpretation of publisher facts: rules in tables, findings that name the rule.	src
 src/spicy_docs/interpretation/bill_actions.py	What a committee print says *happened to* a bill it names.	src
 src/spicy_docs/interpretation/bill_family.py	One pass over one bill: related tables, in an order where nothing reads another's output.	src
@@ -787,6 +791,7 @@ tests/extraction/test_gpo_corpus_table.py	Pins gap B6's corpus-validation aggreg
 tests/extraction/test_gpo_normalize.py	Port of BillTrax's ``pdf-normalize.test.ts`` (27 cases, 9 describes), re-derived for PyMuPDF's line layout: a GPO…	test
 tests/extraction/test_observations.py	Shared observations retain provider order and distinguish inspected from measured geometry.	test
 tests/extraction/test_ocr.py	OCR backend contract: RapidOCR, AppleVision and MLX accept injected engines, preserve raw detections and confidence,…	test
+tests/extraction/test_openai.py	Responses recognition retains exact image requests, refusals, schemas and tier evidence.	test
 tests/extraction/test_pypdf.py	PypdfReader contract: a pinned backend version over a retained publisher PDF, one-based integer page selection,…	test
 tests/govinfo_mods_oracle.py	Map MODS records without narrowing the publisher's vocabulary or date syntax.	test
 tests/house_formula_expectations.py	Compare retained formula output with a separately authored original-source oracle.	test
@@ -1019,6 +1024,7 @@ tests/test_native_reference_rows.py	Native U.S. Code and eCFR observations shape
 tests/test_native_table_types.py	Native repeated values and exact money pass source declarations unchanged.	test
 tests/test_native_vote_relationships.py	Native positive amendment/treaty blocks stay independent and publisher-spelled.	test
 tests/test_observation_census.py	Fixture coverage for the ``tools/analysis/observation_census.py`` receipt helper.	test
+tests/test_ocr_batch.py	Batch qualification retains asynchronous failures and replays ordinary extraction semantics.	test
 tests/test_ocr_qualification.py	The qualification gate detects omissions, reordered text, wrong cells and incomplete reads.	test
 tests/test_ofac.py	Source fidelity, exact selected-list admission and ordinary signed-redirect transport.	test
 tests/test_opinion_markdown.py	CourtListener opinion bodies as Markdown, read back by an independent parser (marko, GFM + footnotes).	test
@@ -1269,6 +1275,8 @@ tools/analysis/measure_document_capture_provenance.py	Measure committed Document
 tools/analysis/measure_document_capture_xml.py	Measure full capture XML reversibility from tracked local captures; zero requests.	src
 tools/analysis/observation_census.py	Census the multi-observation record identities in one published release.	src
 tools/analysis/ocr_qualification.py	Qualify an explicit extraction choice against pinned, reviewed page expectations.	src
+tools/analysis/ocr_remote.py	Qualify retained Gemini/OpenAI page requests in standard, Flex or Batch mode.	src
+tools/analysis/ocr_remote_providers.py	Provider-specific batch formats behind the shared OCR qualification lifecycle.	src
 tools/analysis/pdf_family_rollup.py	Measure what the PDF-only source families would add to the hosted tables.	src
 tools/analysis/pdf_yield_mods_recheck.py	Re-check the PDF-family rollup's "beyond the index" figures against the package MODS.	src
 tools/analysis/proxy_client_smoke.py	Probe each publisher target once through one proxy provider (Zyte or Firecrawl) and record the answers.	src
