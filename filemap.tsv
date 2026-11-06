@@ -1025,6 +1025,7 @@ tests/test_native_table_types.py	Native repeated values and exact money pass sou
 tests/test_native_vote_relationships.py	Native positive amendment/treaty blocks stay independent and publisher-spelled.	test
 tests/test_observation_census.py	Fixture coverage for the ``tools/analysis/observation_census.py`` receipt helper.	test
 tests/test_ocr_batch.py	Batch qualification retains asynchronous failures and replays ordinary extraction semantics.	test
+tests/test_ocr_capture.py	Capture must preserve literal outcomes and paid-request recovery without claiming accuracy.	test
 tests/test_ocr_qualification.py	The qualification gate detects omissions, reordered text, wrong cells and incomplete reads.	test
 tests/test_ofac.py	Source fidelity, exact selected-list admission and ordinary signed-redirect transport.	test
 tests/test_opinion_markdown.py	CourtListener opinion bodies as Markdown, read back by an independent parser (marko, GFM + footnotes).	test
@@ -1275,6 +1276,7 @@ tools/analysis/measure_document_capture_pdf_tables.py	Compare fresh PDF captures
 tools/analysis/measure_document_capture_provenance.py	Measure committed DocumentCapture files at two git revisions, without invoking a converter or making requests.	src
 tools/analysis/measure_document_capture_xml.py	Measure full capture XML reversibility from tracked local captures; zero requests.	src
 tools/analysis/observation_census.py	Census the multi-observation record identities in one published release.	src
+tools/analysis/ocr_capture.py	Stream explicit PDF pages through the remote harness, retaining unqualified observations.	src
 tools/analysis/ocr_qualification.py	Qualify an explicit extraction choice against pinned, reviewed page expectations.	src
 tools/analysis/ocr_remote.py	Qualify retained Gemini/OpenAI page requests in standard, Flex or Batch mode.	src
 tools/analysis/ocr_remote_providers.py	Provider-specific batch formats behind the shared OCR qualification lifecycle.	src

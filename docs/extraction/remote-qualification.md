@@ -112,6 +112,41 @@ aborts on 401/403. No provider SDK or new runtime dependency is required beyond
 HTTPX. The provider adapters implement only the documented request/job formats;
 page handling, evidence retention and scoring have one shared implementation.
 
+## Capture a larger explicit page selection
+
+For processing pages that have no reviewed answer key, use
+`python -m tools.analysis.ocr_capture prepare manifest.json output
+--configuration configuration.json`, then `python -m tools.analysis.ocr_capture
+run output --env-file /path/to/existing.env`. Capture uses the same recognizers,
+credential scrubber and paid-request journal as remote qualification. It records
+`observed_unqualified`; neither successful JSON nor complete page delivery claims
+financial accuracy.
+
+The manifest has `version: 1`, a nonempty `scope`, and `sources`. Each source
+declares a unique filename-safe `id`, an `original` pin (`path`, bare-hex `sha256`,
+`bytes`), `physical_pages`, and explicit increasing `pages`. The configuration
+uses the remote recognizer fields: `provider`, `model`, `mode`, `prompt`, `schema`,
+`generation`, `detail` and `service_tier`. Select `flex` explicitly. Prepare checks
+the original bytes without rendering or inference; run opens a needed original
+once per chunk and streams selected pages. Defaults bound the chunk, original,
+raster, request and free-disk reserve. Callers schedule bounded chunks and own
+the complete corpus inventory.
+
+Each exact request is retained once as gzip JSON. Complete provider responses
+retain their separate journals; compact observations reference those originals
+instead of copying encoded images. Resume validates page/request/response
+identity and reuses closed pages without opening the original. Uncertain paid
+requests still refuse automatic retry. Known failures stop that chunk and retain
+unattempted pages as incomplete. A caller can select failed and unattempted pages
+in a new explicit attempt; earlier attempts remain evidence.
+
+Optional `--orientation orientation.json` names pinned `binary` and `osd_data`
+files for Tesseract orientation detection. The original render hash, command,
+output, decision and exact rotated input are retained. An unresolved orientation
+keeps the publisher render and is recorded explicitly. No model-generated word
+coordinates are added. Remote retention or retirement of local staging belongs
+to the caller; preserve exact request/response bytes and a verified restore path.
+
 Official API references: [OpenAI Flex](https://developers.openai.com/api/docs/guides/flex-processing),
 [OpenAI Batch](https://developers.openai.com/api/docs/guides/batch),
 [OpenAI Structured Outputs](https://developers.openai.com/api/docs/guides/structured-outputs),

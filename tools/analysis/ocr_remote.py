@@ -550,6 +550,32 @@ def _online_response(output, index, member):
     return answer, snapshot
 
 
+def online_request(output, index, member, body, model, client):
+    """Journal one paid request once; both qualification and capture use this owner."""
+    receipt = output / f"response-{index:05}.json"
+    seal = output / f"response-pin-{index:05}.json"
+    intent = output / f"request-intent-{index:05}.json"
+    if seal.exists():
+        return _online_response(output, index, member)
+    if intent.exists() or receipt.exists():
+        raise ValueError("Online request outcome is unresolved; inspect retained evidence before a new run")
+    identity = _online_identity(output, member)
+    write_new(intent, identity)
+    try:
+        answer = {"request": identity, "response": client.generate(model, body)}
+    except Exception as error:
+        answer = {"request": identity, "error": _error(error)}
+        if isinstance(error, CredentialRefusedError):
+            snapshot = write_new(receipt, answer)
+            write_new(seal, snapshot)
+            raise
+    if getattr(client, "last_metadata", None):
+        answer["transport"] = copy.deepcopy(client.last_metadata)
+    snapshot = write_new(receipt, answer)
+    write_new(seal, snapshot)
+    return answer, snapshot
+
+
 def run(output, client):
     """Execute unattempted standard/Flex pages once, with durable intent and outcome."""
     output = Path(output).resolve()
@@ -561,30 +587,9 @@ def run(output, client):
             return cached
         answers, snapshots = {}, []
         for index, (key, body) in enumerate(_requests(plan).items()):
-            receipt = output / f"response-{index:05}.json"
-            seal = output / f"response-pin-{index:05}.json"
-            intent = output / f"request-intent-{index:05}.json"
-            if seal.exists():
-                answers[key], snapshot = _online_response(output, index, plan["requests"][index])
-                snapshots.append(snapshot)
-                _check_result_bound(plan, snapshots)
-                continue
-            if intent.exists():
-                raise ValueError("Online request outcome is unresolved; inspect retained evidence before a new run")
-            identity = _online_identity(output, plan["requests"][index])
-            write_new(intent, identity)
-            try:
-                answer = {"request": identity, "response": client.generate(plan["configuration"]["model"], body)}
-            except Exception as error:
-                answer = {"request": identity, "error": _error(error)}
-                if isinstance(error, CredentialRefusedError):
-                    snapshot = write_new(receipt, answer)
-                    write_new(seal, snapshot)
-                    raise
-            if getattr(client, "last_metadata", None):
-                answer["transport"] = copy.deepcopy(client.last_metadata)
-            snapshot = write_new(receipt, answer)
-            write_new(seal, snapshot)
+            answer, snapshot = online_request(
+                output, index, plan["requests"][index], body, plan["configuration"]["model"], client
+            )
             answers[key] = answer
             snapshots.append(snapshot)
             _check_result_bound(plan, snapshots)
