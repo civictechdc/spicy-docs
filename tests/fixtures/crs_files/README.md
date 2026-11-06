@@ -63,10 +63,9 @@ Three of six pairs flipped, including this module's own exact client headers
 on IF12853 (200 → 403). It is request-to-request flakiness, not a report- or
 header-driven rule: no combination of report and headers was reliable across
 both passes, and none should be trusted going forward either. This is why
-`acquire_report` prefers HTML and falls back to the versioned PDF on any
-refusal rather than treating one success as the answer, and why the refused
-capture is carried on the result (`html_refusal`) instead of only appearing in
-a caught, discarded exception.
+the direct `acquire_report_html` route keeps refusals and their bytes explicit
+rather than treating one successful request as continuing availability.
+`acquire_report` uses only the numbered PDF; it no longer substitutes HTML.
 
 IF12853's three pass-1 variants are byte-identical (the SHA-256 above).
 IF11830's one success is not fixtured here — the point is already made with
@@ -82,7 +81,7 @@ running prose (`CRS Report R48980`, `CRS In Focus IF12852`), and a page that
 happened to wrap one such citation in parentheses would satisfy an unscoped
 search without being that report's own page. Neither the cover line nor the
 URL carries a version anywhere — `.../IF/HTML/IF12853.html` has no version
-segment at all, unlike the PDF's `.../IF12853.10.pdf` — so this rendition only
-ever stands in for the version the same `formats[]` read called current;
-`CrsReportSelection` pairs the two so a caller cannot ask for one report's
-current HTML alongside another version's PDF by mistake.
+segment at all, unlike the PDF's `.../IF12853.10.pdf`. This HTML fixture is an
+unbound observation, even though metadata advertised that numbered PDF beside
+the HTML URL. The publisher can replace HTML between those two requests;
+`CrsReportSelection` checks report identity but proves no version correspondence.
