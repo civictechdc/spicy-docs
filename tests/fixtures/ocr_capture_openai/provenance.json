@@ -1,0 +1,44 @@
+{
+  "binding": {
+    "source_id": "house-2008-01-01-pdf-part-1",
+    "source_sha256": "sha256:6a2b8cdc5b34f8afdc1ff7df8c6a55daad0e4d19e829f0768600d560d1b1d4d1",
+    "source_byte_size": 81081273,
+    "page": 49,
+    "plan": {
+      "sha256": "sha256:78e986aa10a38559d013a4f86a75d1698a8ea90d992da41b8dd441f102239c98",
+      "bytes": 7070
+    },
+    "observation": {
+      "sha256": "sha256:96594fba8c733c7526bdc2c75b2b7d62a852dbeca2f3e8b7f9e1b1e81f5ab316",
+      "bytes": 16115
+    }
+  },
+  "files": {
+    "plan.json": {
+      "sha256": "sha256:78e986aa10a38559d013a4f86a75d1698a8ea90d992da41b8dd441f102239c98",
+      "bytes": 7070
+    },
+    "page-00000.json": {
+      "sha256": "sha256:c6c1904f2735f91fdde781dd78176ccc4a8fca0078124b985d0428389698d4f6",
+      "bytes": 1294
+    },
+    "response-00000.json": {
+      "sha256": "sha256:9ed87c848375a30ea7847b92b02e5e7e1bdb2fd324954b7fa62942f595ab5518",
+      "bytes": 25340
+    },
+    "observation-00000.json": {
+      "sha256": "sha256:96594fba8c733c7526bdc2c75b2b7d62a852dbeca2f3e8b7f9e1b1e81f5ab316",
+      "bytes": 16115
+    },
+    "request-00000.json.gz": {
+      "sha256": "sha256:9e687c06f19c3089ab756c256859d8a4ec44a03684200458168f7af02b3e9cde",
+      "bytes": 1453308
+    }
+  },
+  "source_scope": "House 2008 Q1 part 1, physical page 49; retained actual OpenAI Flex observation; offline byte replay only",
+  "limits": [
+    "The capture image is upside down relative to reviewed source orientation; exact paid input is intentionally preserved.",
+    "Raw outcome retains six shortened voucher literals and unrepresented YTD positions; replay is not source accuracy or ledger qualification."
+  ],
+  "request_storage": "One exact gzip request contains the image. Tests decode it without a second image asset."
+}

@@ -242,6 +242,46 @@ request retains their bytes, and configuration retains each image's hash, size,
 media type and original `Box`, including when provider output is refused. This
 does not automatically align records or establish complete source coverage.
 
+### Replay separated capture evidence offline
+
+For structured OpenAI captures written by `tools/analysis/ocr_capture.py`, use
+`spicy_docs.reading.ocr_observations.retained_capture_observation`. Supply the
+exact retained bytes, the complete input `Raster`, and a caller-selected binding:
+
+```python
+from spicy_docs.reading.ocr_observations import retained_capture_observation
+
+outcome, configuration = retained_capture_observation(
+    observation_bytes,
+    image,
+    page_bytes=page_metadata_bytes,
+    request_gzip=compressed_request_bytes,
+    response_bytes=provider_response_bytes,
+    plan_bytes=capture_plan_bytes,
+    binding=selected_binding,
+)
+```
+
+The binding contains `source_id`, `source_sha256`, `source_byte_size`, the
+one-based physical `page`, and `plan` and `observation` pins with `sha256` and
+`bytes`. Select those pins from retained evidence before replay; computing a new
+pin for an edited observation does not establish its authority. The helper checks
+the source/page membership and configuration in the pinned plan, linked file
+identities, the compressed and decoded request, and actual PNG dimensions. It
+then uses `OpenAI.prepare_request` and `OpenAI.recognize` with an offline replay
+client to verify the exact request and parse the original response. The request
+read is bounded by both the plan and the caller's `max_request_bytes`.
+
+Receipt paths are recorded locators; the helper never opens them or makes a
+network call. Restored request bytes can therefore be replayed without editing
+the original receipts. Explicit provider failures, refusals, incomplete responses
+and inconsistent observations fail. A replayed observation remains
+`observed_unqualified`, with uncertainties and unreadable cells preserved and no
+model geometry. Source-image fidelity, orientation, field meaning and page
+coverage require separate review. Apply approved exact-field corrections through
+`apply_reviewed_observation_fields` to a copy after replay. The existing
+`retained_structured_observation` API continues to read nested Gemini evidence.
+
 ## Small interfaces, explicit choices
 
 - `DocumentReader.open(bytes, media_type)` returns an owned document supporting

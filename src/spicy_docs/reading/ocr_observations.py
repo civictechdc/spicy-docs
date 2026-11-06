@@ -7,7 +7,9 @@ These shared objects retain input identity without assigning model geometry.
 from __future__ import annotations
 
 import base64
+import gzip
 import hashlib
+import io
 import json
 import re
 from copy import deepcopy
@@ -130,6 +132,160 @@ def retained_structured_observation(result, image):
     if observation.get("issues") or outcome.get("uncertainties"):
         raise ValueError("Structured observation has unresolved recognition issues")
     return outcome, config
+
+
+def _capture_digest(value):
+    if not isinstance(value, str) or not re.fullmatch(r"(?:sha256:)?[0-9a-f]{64}", value):
+        raise ValueError("Retained capture requires exact SHA-256 identities")
+    return value.removeprefix("sha256:")
+
+
+def _capture_bytes(data, pin, label):
+    if (
+        not isinstance(data, bytes)
+        or not isinstance(pin, dict)
+        or type(pin.get("bytes")) is not int
+        or pin["bytes"] != len(data)
+        or _capture_digest(pin.get("sha256")) != hashlib.sha256(data).hexdigest()
+    ):
+        raise ValueError(f"Retained capture {label} differs from its selected bytes")
+
+
+def retained_capture_observation(
+    observation_bytes,
+    image,
+    *,
+    page_bytes,
+    request_gzip,
+    response_bytes,
+    plan_bytes,
+    binding,
+    max_request_bytes=32 * 1024**2,
+):
+    """Replay separated OpenAI capture evidence offline, without qualifying it.
+
+    ``binding`` selects source_id, source_sha256, source_byte_size, page, and
+    exact ``plan`` and ``observation`` pins (sha256/bytes). Receipt paths are
+    locators only: a restored local copy must have the same bytes. The caller
+    retains the original, plan, request, response and observation, and separately
+    establishes source accuracy. This function neither fetches nor submits.
+    """
+    from PIL import Image
+
+    from spicy_docs.extraction._structured import _strict_json
+    from spicy_docs.extraction.openai import OpenAI
+
+    _capture_bytes(plan_bytes, binding["plan"], "plan")
+    _capture_bytes(observation_bytes, binding["observation"], "observation")
+    plan, observation = _strict_json(plan_bytes), _strict_json(observation_bytes)
+    if plan.get("purpose") != "capture" or plan.get("version") != 1:
+        raise ValueError("Retained capture requires its versioned capture plan")
+    config = plan["configuration"]
+    if set(config) != {"provider", "model", "mode", "prompt", "schema", "generation", "service_tier", "detail"} or (
+        config["provider"] != "openai" or config["mode"] != "structured"
+    ):
+        raise ValueError("Retained capture requires the selected OpenAI structured configuration")
+    sources = [source for source in plan["sources"] if source["id"] == binding["source_id"]]
+    if len(sources) != 1:
+        raise ValueError("Retained capture source identity is missing or ambiguous")
+    source = sources[0]
+    number = binding["page"]
+    if (
+        type(number) is not int
+        or type(source["physical_pages"]) is not int
+        or not 1 <= number <= source["physical_pages"]
+        or any(type(selected) is not int for selected in source["pages"])
+        or source["pages"].count(number) != 1
+        or type(binding["source_byte_size"]) is not int
+        or binding["source_byte_size"] < 1
+        or source["original"]["bytes"] != binding["source_byte_size"]
+        or _capture_digest(source["original"]["sha256"]) != _capture_digest(binding["source_sha256"])
+    ):
+        raise ValueError("Retained capture source/page differs from the selected original")
+    _capture_bytes(page_bytes, observation["page"], "page")
+    _capture_bytes(response_bytes, observation["response"], "response")
+    page, answer = _strict_json(page_bytes), _strict_json(response_bytes)
+    identity = {
+        "key": f"{binding['source_id']}-p{number}",
+        "plan_sha256": hashlib.sha256(plan_bytes).hexdigest(),
+        "request_sha256": page["request_sha256"],
+    }
+    if (
+        any(page.get(key) != value for key, value in identity.items())
+        or page.get("source_id") != binding["source_id"]
+        or page.get("source_sha256") != _capture_digest(binding["source_sha256"])
+        or type(page.get("page")) is not int
+        or page["page"] != number
+        or answer.get("request") != identity
+    ):
+        raise ValueError("Retained capture page/response belongs to another request")
+    _capture_bytes(request_gzip, page["request"], "compressed request")
+    limit = plan["limits"]["max_request_bytes"]
+    if type(limit) is not int or type(max_request_bytes) is not int or min(limit, max_request_bytes) < 1:
+        raise ValueError("Retained capture requires positive request bounds")
+    limit = min(limit, max_request_bytes)
+    if len(request_gzip) > limit + 1024:
+        raise ValueError("Retained compressed request exceeds its byte bound")
+    with gzip.GzipFile(fileobj=io.BytesIO(request_gzip)) as stream:
+        payload = stream.read(limit + 1)
+    if len(payload) > limit or hashlib.sha256(payload).hexdigest() != _capture_digest(page["request_sha256"]):
+        raise ValueError("Retained decoded request exceeds its bound or differs from its digest")
+    body = _strict_json(payload)
+    _capture_bytes(image.data, page["image"], "image")
+    if image.box != Box() or image.media_type != "image/png":
+        raise ValueError("Retained capture requires the complete PNG model input")
+    with Image.open(io.BytesIO(image.data)) as pixels:
+        if (
+            pixels.format != "PNG"
+            or pixels.size != (image.width, image.height)
+            or pixels.size
+            != (
+                page["image"]["width"],
+                page["image"]["height"],
+            )
+        ):
+            raise ValueError("Retained capture image dimensions differ from the actual PNG")
+        pixels.verify()
+    if "response" not in answer or "error" in answer:
+        raise ValueError("Retained capture has no successful provider response")
+    status = answer.get("transport", {}).get("status_code")
+    if status is not None and (type(status) is not int or not 200 <= status < 300):
+        raise ValueError("Retained capture transport did not succeed")
+
+    class Replay:
+        def generate(self, model, request):
+            # JSON equality must distinguish booleans from numbers (True == 1
+            # in Python), while permitting irrelevant object key ordering.
+            if model != config["model"] or json.dumps(request, sort_keys=True) != json.dumps(body, sort_keys=True):
+                raise ValueError("Retained capture configuration/image differs from its actual request")
+            return deepcopy(answer["response"])
+
+    recognizer = OpenAI(
+        Replay(),
+        model=config["model"],
+        mode=config["mode"],
+        prompt=config["prompt"],
+        outcome_schema=config["schema"],
+        generation=config["generation"],
+        service_tier=config["service_tier"],
+        detail=config["detail"],
+    )
+    reading = recognizer.recognize(image)
+    expected = {
+        "status": "observed_unqualified",
+        "model_geometry": None,
+        "configuration": reading.configuration,
+        "text": reading.text,
+        "outcome": reading.raw["outcome"],
+        "issues": list(reading.issues),
+    }
+    if not expected.keys() <= observation.keys() or json.dumps(
+        {key: observation[key] for key in expected}, sort_keys=True
+    ) != json.dumps(expected, sort_keys=True):
+        raise ValueError("Retained capture observation differs from its response replay")
+    # Unreadable cells and explicit uncertainties remain evidence, not an empty
+    # success or an implied source-review decision.
+    return reading.raw["outcome"], reading.configuration
 
 
 def apply_reviewed_observation_fields(outcome, *, binding, corrections):

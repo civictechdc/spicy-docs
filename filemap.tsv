@@ -1054,6 +1054,7 @@ tests/test_replay_federal_register_release.py	Offline replay through the product
 tests/test_report_blocks.py	Header precedence, full char-span coverage, page attribution, and the mid-word hyphen guard.	test
 tests/test_report_heading_fidelity.py	Native report headings survive without becoming resolved agency identities.	test
 tests/test_report_sections.py	Parametrized ports of BillTrax's two committee-report aggregate queries, over plain row mappings.	test
+tests/test_retained_capture_observation.py	Replay exact capture bytes; never infer source accuracy from recognizer parity.	test
 tests/test_retained_refusals.py	Retained refusals keep response evidence safe and recoverable.	test
 tests/test_sam_and_usaspending.py	SAM.gov and USAspending list routes: placeholder credentials dropped, POST pages recorded.	test
 tests/test_sam_extract.py	Hermetic tests for the SAM.gov bulk-extract path (no network).	test
