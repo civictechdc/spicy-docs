@@ -452,7 +452,7 @@ src/spicy_docs/sources/congress/bulk_bills.py	Read bill text in bulk: one GovInf
 src/spicy_docs/sources/congress/bulk_status.py	Back-fill BILLSTATUS one Congress and one bill type at a time from the GovInfo bulk zip.	src
 src/spicy_docs/sources/congress/committee_rosters.py	House Clerk ``MemberData.xml`` and Senate ``cvc_member_data.xml``: the current committee assignments.	src
 src/spicy_docs/sources/congress/crs_files.py	CRS report files on congress.gov: keyless PDF and HTML for one explicit report.	src
-src/spicy_docs/sources/congress/crs_summaries.py	Fetch CRS metadata and summaries from Congress.gov v3 using Parquet report ids.	src
+src/spicy_docs/sources/congress/crs_summaries.py	Fetch complete CRS details from Congress.gov v3 for selected Parquet revisions.	src
 src/spicy_docs/sources/congress/house_committee_repository.py	One House committee meeting as docs.house.gov states it: the agenda, typed.	src
 src/spicy_docs/sources/congress/listing.py	Explicit Congress.gov v3 list operations, page by page with exact evidence.	src
 src/spicy_docs/sources/congress/native_references.py	Literal references in retained bill XML, with bounded positional ancestry.	src
