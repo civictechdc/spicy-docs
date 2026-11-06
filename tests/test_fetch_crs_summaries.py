@@ -412,3 +412,19 @@ def test_streamed_detail_stops_at_byte_bound_before_parsing_or_claiming_complete
     ):
         module.fetch_one(client, "R1", "secret", capture=captures.append)
     assert chunks_read == [b'12345', b'67890'] and captures == []
+
+
+def test_capture_failure_stops_before_recording_success_or_asking_another_report(tmp_path):
+    from spicy_docs.sources.congress.crs_summaries import CrsCaptureError
+    parquet = _parquet(tmp_path, ["R1", "R2"])
+    output = tmp_path / "out.jsonl"
+    asked = []
+    def handler(request):
+        asked.append(request)
+        return httpx.Response(200, json=_report("R1"))
+    def failed_retention(response):
+        raise OSError("Raw archive unavailable")
+    with pytest.raises(CrsCaptureError, match="Cannot retain CRS detail original"):
+        run(parquet, output, api_key="secret", delay_seconds=0,
+            transport=_transport(handler), capture=failed_retention)
+    assert len(asked) == 1 and _rows(output) == []

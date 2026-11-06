@@ -52,6 +52,10 @@ class CrsRevisionMismatchError(ValueError):
     """The answer belongs to another metadata revision; retain it without attaching it."""
 
 
+class CrsCaptureError(RuntimeError):
+    """Original retention failed; continuing would leave source facts unproved."""
+
+
 def report_version(report: dict[str, Any]) -> Any:
     """Item JSON uses currentVersion; list JSON uses version. Keep both literal fields."""
     if ("version" in report and "currentVersion" in report
@@ -194,14 +198,19 @@ def run(
             responses = []
             def retain_response(response, responses=responses):
                 if capture is not None:
-                    capture(response)
+                    try:
+                        capture(response)
+                    except CredentialRefusedError:
+                        raise
+                    except Exception as error:
+                        raise CrsCaptureError("Cannot retain CRS detail original") from error
                 responses.append({"sha256": response.sha256, "bytes": response.byte_size,
                                   "url": response.requested_url, "status": response.status_code})
             try:
                 report = fetch_one(client, report_id, api_key,
                                    update_date=str(latest[report_id]["update_date"]) if revision_aware else None,
                                    version=latest[report_id].get("version"), capture=retain_response)
-            except CredentialRefusedError:
+            except (CredentialRefusedError, CrsCaptureError):
                 raise
             except Exception as error:  # noqa: BLE001 - recorded, then retried on resume
                 row = {
