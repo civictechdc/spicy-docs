@@ -252,3 +252,157 @@ def test_title_requires_the_reviewed_source_heading(titled_case, change):
     rebind_without_corrections(titled_case)
     with pytest.raises(ValueError, match="table title"):
         read(titled_case)
+
+
+@pytest.fixture
+def mixed_case():
+    return json.loads(FIXTURE.with_name("senate-2008-p527-capture.json").read_text())
+
+
+def test_actual_reviewed_summary_keeps_nonempty_unreviewed_ledger(mixed_case):
+    before = deepcopy(mixed_case)
+    page = read(mixed_case)
+    assert mixed_case == before
+    assert page["page"] == 527 and page["printed_page"] == "B-508"
+    assert page["context"]["office"] == "SENATOR JEFF BINGAMAN"
+    assert page["context"]["funding_year"] == "2008"
+    assert len(page["records"]) == 13 and len(page["grids"]) == 1
+    for actual, expected in zip(page["records"], mixed_case["expected"], strict=True):
+        assert actual["table"] == 0
+        assert actual["label"] == expected["label"]
+        assert list(actual["values"].values()) == expected["money"]
+        assert list(actual["raw_fields"].values()) == expected["raw_money"]
+        assert (actual["period_start"], actual["period_end"]) == ("2008-04-01", "2008-09-30")
+    values = [value for row in page["records"] for value in row["values"].values()]
+    assert len(values) == 39 and values.count(None) == 17 and values.count("0.00") == 3
+    assert page["structured_observation"] == page["normalized_observation"] == mixed_case["outcome"]
+    assert page["observation_corrections"] == [] and page["empty_ledgers"] == []
+    (pending,) = page["unreviewed_ledgers"]
+    assert pending == {
+        "table": 1,
+        "status": "nonempty_unreviewed",
+        "reason": mixed_case["qualification"]["table_roles"][1]["reason"],
+        "observed_rows": 25,
+        "source_qualified_rows": 0,
+        "complete_source_row_count": None,
+        "observation_field": ["structured_observation", "tables", 1],
+    }
+    table = page
+    for field in pending["observation_field"]:
+        table = table[field]
+    assert table == mixed_case["outcome"]["tables"][1]
+    assert table["rows"][-1]["cells"][2] is None
+    assert len(page["structured_observation"]["uncertainties"]) == 3
+    assert page["issues"] == ["text_not_fully_source_qualified", "unreviewed_ledger_present"]
+    assert page["structured_provenance"]["geometry"] is None
+    validate_senate_office_observation(json.loads(json.dumps(page)))
+
+
+@pytest.mark.parametrize("reason", [None, "", "  ", 1, [], {}])
+def test_unreviewed_ledger_requires_a_nonblank_reason(mixed_case, reason):
+    mixed_case["qualification"]["table_roles"][1]["reason"] = reason
+    with pytest.raises(ValueError, match="explicit reason"):
+        read(mixed_case)
+
+
+@pytest.mark.parametrize(
+    "change",
+    [
+        "missing_reason",
+        "claimed_qualified_rows",
+        "false_empty",
+        "summary_role",
+        "missing_role",
+        "missing_table",
+        "empty_rows",
+        "null_rows",
+        "null_columns",
+        "wrong_columns",
+        "null_title",
+        "short_row",
+        "extra_cell",
+        "extra_row_field",
+        "numeric_cell",
+        "null_context",
+    ],
+)
+def test_nonempty_ledger_role_and_observed_shape_refuse_inconsistent_claims(mixed_case, change):
+    role = mixed_case["qualification"]["table_roles"][1]
+    table = mixed_case["outcome"]["tables"][1]
+    if change == "missing_reason":
+        role.pop("reason")
+    elif change == "claimed_qualified_rows":
+        role["source_qualified_rows"] = 25
+    elif change == "false_empty":
+        role["role"] = "observed_empty_ledger"
+    elif change == "summary_role":
+        role["role"] = "office_summary"
+    elif change == "missing_role":
+        mixed_case["qualification"]["table_roles"].pop()
+    elif change == "missing_table":
+        mixed_case["outcome"]["tables"].pop()
+    elif change in {"empty_rows", "null_rows"}:
+        table["rows"] = [] if change == "empty_rows" else None
+    elif change == "null_columns":
+        table["columns"] = None
+    elif change == "wrong_columns":
+        table["columns"][-1] = "UNREVIEWED MEANING"
+    elif change == "null_title":
+        table["title"] = None
+    elif change == "short_row":
+        table["rows"][0]["cells"].pop()
+    elif change == "extra_cell":
+        table["rows"][0]["cells"].append("")
+    elif change == "extra_row_field":
+        table["rows"][0]["qualified"] = True
+    elif change == "numeric_cell":
+        table["rows"][0]["cells"][-1] = 0
+    else:
+        table["rows"][0]["context"] = None
+    rebind_without_corrections(mixed_case)
+    with pytest.raises(ValueError):
+        read(mixed_case)
+
+
+@pytest.mark.parametrize("column", [0, 6])
+def test_summary_review_cannot_correct_unreviewed_ledger_fields(mixed_case, column):
+    outcome, qualification = mixed_case["outcome"], mixed_case["qualification"]
+    before = outcome["tables"][1]["rows"][0]["cells"][column]
+    normalized = deepcopy(outcome)
+    normalized["tables"][1]["rows"][0]["cells"][column] = "0.00"
+    qualification["corrections"] = [
+        {
+            **qualification["binding"],
+            "id": "unqualified-ledger-edit",
+            "method": "manual_review",
+            "reason": "A summary review does not qualify this ledger edit.",
+            "review_evidence": qualification["review_evidence"],
+            "edits": [{"path": ["tables", 1, "rows", 0, "cells", column], "before": before, "after": "0.00"}],
+        }
+    ]
+    qualification["normalized_outcome_sha256"] = observation_sha256(normalized)
+    with pytest.raises(ValueError, match="cannot be corrected|cannot alter monetary"):
+        read(mixed_case)
+
+
+@pytest.mark.parametrize(
+    "change", ["ledger_money", "drop_ledger_row", "drop_uncertainty", "qualified_count", "reference", "scope", "issue"]
+)
+def test_typed_reconstruction_preserves_pending_ledger_evidence(mixed_case, change):
+    page = read(mixed_case)
+    if change == "ledger_money":
+        page["structured_observation"]["tables"][1]["rows"][0]["cells"][-1] = "0.00"
+    elif change == "drop_ledger_row":
+        page["normalized_observation"]["tables"][1]["rows"].pop()
+    elif change == "drop_uncertainty":
+        page["structured_observation"]["uncertainties"].pop()
+    elif change == "qualified_count":
+        page["unreviewed_ledgers"][0]["source_qualified_rows"] = 1
+    elif change == "reference":
+        page["unreviewed_ledgers"][0]["observation_field"][-1] = 0
+    elif change == "scope":
+        page.pop("unreviewed_ledgers")
+    else:
+        page["issues"].remove("unreviewed_ledger_present")
+    with pytest.raises(ValueError):
+        validate_senate_office_observation(page)

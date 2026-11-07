@@ -229,6 +229,19 @@ label corrections retain the raw observation and an exact before/after audit;
 this path refuses monetary edits. It preserves fully blank summary rows and
 records a reviewed empty ledger as `observed_empty`.
 
+A source-reviewed summary may share a page with a nonempty ledger whose rows
+remain unreviewed. Its `table_roles` entry must declare `unreviewed_ledger` and a
+nonblank `reason`. The reader checks the observed ledger columns and row shape,
+preserves all values and uncertainties, and emits no ledger payment records.
+`unreviewed_ledgers` records the observed row count, zero source-qualified rows,
+an unknown complete source-row count, and an `observation_field` reference to the
+original table in `structured_observation`; it does not copy the table again.
+The page carries `unreviewed_ledger_present` alongside its existing text-review
+issue. Ledger cells may remain null or unreadable text; this state makes no
+claim about their accuracy or source completeness. Missing table roles, a false
+empty-ledger claim, malformed ledger shapes, and corrections that change an
+unreviewed ledger refuse. Existing pages without this state retain their shape.
+
 The native and reviewed-summary readers share `funding_year_label`. It preserves
 the printed `X` designation used by no-year or revolving appropriations. A
 compact numeric label such as `0509` remains literal; it does not imply a report

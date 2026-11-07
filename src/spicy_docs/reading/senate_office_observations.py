@@ -108,6 +108,43 @@ def _row_contexts(outcome, qualification, context):
     return allowed
 
 
+def _unreviewed_ledger(source, declaration):
+    """Account for an observed ledger without interpreting its unreviewed cells."""
+    if (
+        set(declaration) != {"table", "role", "reason"}
+        or not isinstance(declaration["reason"], str)
+        or not declaration["reason"].strip()
+    ):
+        raise ValueError("Unreviewed Senate ledger requires an explicit reason and table role")
+    if (
+        source["title"] != ""
+        or type(source["columns"]) is not list
+        or tuple(source["columns"]) != _LEDGER_COLUMNS
+        or type(source["rows"]) is not list
+        or not source["rows"]
+    ):
+        raise ValueError("Unreviewed Senate ledger must be a nonempty observed ledger grid")
+    for row in source["rows"]:
+        if (
+            type(row) is not dict
+            or set(row) != {"context", "cells"}
+            or not isinstance(row["context"], str)
+            or type(row["cells"]) is not list
+            or len(row["cells"]) != len(_LEDGER_COLUMNS)
+            or any(cell is not None and not isinstance(cell, str) for cell in row["cells"])
+        ):
+            raise ValueError("Unreviewed Senate ledger row has an unsupported observed shape")
+    return {
+        "table": declaration["table"],
+        "status": "nonempty_unreviewed",
+        "reason": declaration["reason"],
+        "observed_rows": len(source["rows"]),
+        "source_qualified_rows": 0,
+        "complete_source_row_count": None,
+        "observation_field": ["structured_observation", "tables", declaration["table"]],
+    }
+
+
 def _rows(outcome, qualification, context):
     selected = qualification["table_roles"]
     funding_field, funding_index = qualification["context_fields"]["funding_label"]
@@ -122,7 +159,7 @@ def _rows(outcome, qualification, context):
     expected_period = (qualification["report_period_start"], qualification["report_period_end"])
     if not expected_period[0] <= expected_period[1]:
         raise ValueError("Senate office report period is reversed")
-    grids, records, empty = [], [], []
+    grids, records, empty, unreviewed = [], [], [], []
     for item, source in zip(selected, outcome["tables"], strict=True):
         table_index, kind = item["table"], item["role"]
         if set(source) != {"title", "columns", "rows"}:
@@ -145,6 +182,9 @@ def _rows(outcome, qualification, context):
             if tuple(source["columns"]) != _LEDGER_COLUMNS or source["rows"]:
                 raise ValueError("Senate ledger is not an observed empty grid")
             empty.append({"table": table_index, "status": "observed_empty", "observation": deepcopy(source)})
+            continue
+        if kind == "unreviewed_ledger":
+            unreviewed.append(_unreviewed_ledger(source, item))
             continue
         if kind != "office_summary" or len(source["columns"]) != len(roles) or not source["rows"]:
             raise ValueError("Unsupported or empty Senate office summary grid")
@@ -229,7 +269,7 @@ def _rows(outcome, qualification, context):
         )
     if not records or _structured_counts(records) != qualification["counts"]:
         raise ValueError("Senate office summary differs from its reviewed row/cell coverage")
-    return grids, records, empty
+    return grids, records, empty, unreviewed
 
 
 def read_senate_office_observation(outcome, *, binding, qualification, configuration):
@@ -255,11 +295,17 @@ def read_senate_office_observation(outcome, *, binding, qualification, configura
         outcome, binding=binding, qualification=qualification, schema=QUALIFICATION, status=STATUS
     )
     context = _context(normalized, qualification)
-    grids, records, empty = _rows(normalized, qualification, context)
+    grids, records, empty, unreviewed = _rows(normalized, qualification, context)
+    for ledger in unreviewed:
+        # Summary review supplies no authority to change a ledger's fields.
+        # Refer to the retained observation rather than copy its data again.
+        index = ledger["table"]
+        if normalized["tables"][index] != outcome["tables"][index]:
+            raise ValueError("Unreviewed Senate ledger fields cannot be corrected")
     for grid in grids:
         grid["observation"]["raw"] = deepcopy(outcome["tables"][grid["table"]])
         grid["observation_basis"] = "normalized_observation" if audit else "structured_observation"
-    return {
+    page = {
         "rule": RULE,
         "reading_method": METHOD,
         "source_sha256": binding["source_sha256"],
@@ -286,6 +332,10 @@ def read_senate_office_observation(outcome, *, binding, qualification, configura
             "geometry": None,
         },
     }
+    if unreviewed:
+        page["unreviewed_ledgers"] = unreviewed
+        page["issues"].append("unreviewed_ledger_present")
+    return page
 
 
 def validate_senate_office_observation(page):
