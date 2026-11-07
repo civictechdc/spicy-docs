@@ -4,11 +4,10 @@ A publisher that walls its own pages (cbo.gov behind DataDome, ``sources/cbo.py`
 can still be read where a public archive captured it: Common Crawl's per-crawl
 URL index names every capture's WARC file, offset and length, and one ranged GET
 on ``data.commoncrawl.org`` returns that capture's gzip member -- the archive's
-own bytes, retained as the original. The Wayback Machine is not read here:
-its CDX answered ``503 Temporarily Offline`` on every attempt (2026-09-20,
-2026-10-30), so no answer of it has ever been seen, parsed or reviewed. Its
-host stays off the allowlist until one is, and its CDX and ``id_`` replay
-helpers are written against a retained answer then, not guessed now.
+own bytes, retained as the original. For the Wayback Machine, an exact-URL,
+single-day CDX index lookup names captures. A selected successful row permits
+one raw ``id_`` replay. The bytes must match that row's payload digest; a
+different capture, rewritten response or redirect is a refusal.
 
 :class:`WebArchiveAcquirer` owns the archive-host allowlist, a fixed project
 user agent and **one** request budget for its whole life: every capture chains
@@ -37,21 +36,31 @@ import json
 import re
 from collections.abc import Callable
 from dataclasses import dataclass
-from datetime import datetime
+from datetime import UTC, date, datetime
+from email.utils import parsedate_to_datetime
 from typing import TYPE_CHECKING
 from urllib.parse import urlencode, urlsplit
 
 from spicy_docs.transport.captured import CapturedBodyResponse
-from spicy_docs.transport.source_acquirer import SourceAcquirer, check_byte_bound, check_timing, utc_now
+from spicy_docs.transport.source_acquirer import (
+    SourceAcquirer,
+    bare_media_type,
+    check_byte_bound,
+    check_final_url,
+    check_timing,
+    utc_now,
+)
 
 if TYPE_CHECKING:
     import httpx
 
 COMMON_CRAWL = "Common Crawl"
+WAYBACK = "Wayback Machine"
 CC_INDEX_HOST = "index.commoncrawl.org"
 CC_DATA_HOST = "data.commoncrawl.org"
+WAYBACK_HOST = "web.archive.org"
 #: Every host this module may request. A locator naming any other host refuses before a request is made.
-ARCHIVE_HOSTS = frozenset({CC_INDEX_HOST, CC_DATA_HOST})
+ARCHIVE_HOSTS = frozenset({CC_INDEX_HOST, CC_DATA_HOST, WAYBACK_HOST})
 ARCHIVE_USER_AGENT = "spicy-docs-web-archive/1.0 (+https://github.com/civictechdc/spicy-docs)"
 
 #: One crawl's index of www.cbo.gov/publication/* was 993,125 bytes on 2026-10-30; 32 MiB bounds any page.
@@ -66,6 +75,8 @@ _CRAWL_ID = re.compile(r"CC-MAIN-[0-9]{4}-[0-9]{2}")
 _TIMESTAMP = re.compile(r"[0-9]{14}")
 _DIGEST = re.compile(r"(?:sha1:)?([A-Z2-7]{32})")
 _WARC_FILENAME = re.compile(r"crawl-data/CC-MAIN-[0-9]{4}-[0-9]{2}/[A-Za-z0-9._/-]+\.warc\.gz")
+_WAYBACK_FIELDS = ("urlkey", "timestamp", "original", "mimetype", "statuscode", "digest", "length")
+_WAYBACK_HEADERS = ("memento-datetime", "x-archive-orig-content-type", "x-archive-orig-last-modified")
 
 
 class WebArchiveError(ValueError):
@@ -82,8 +93,9 @@ class WebArchiveUnavailableError(WebArchiveError):
 class ArchiveCandidate:
     """One archived capture as an archive's index lists it, every value as the index spelled it.
 
-    ``digest`` is the index's base32 SHA-1 of the payload; ``filename``,
-    ``offset`` and ``length`` locate the record in its WARC file.
+    ``digest`` is the index's base32 SHA-1 of the payload. ``length`` names
+    the WARC record length, not the payload length. Common Crawl also states
+    ``filename`` and ``offset`` to locate the record.
     """
 
     operator: str
@@ -107,7 +119,7 @@ class ArchiveCandidate:
 
 def _archive_url(url: str) -> str:
     parts = urlsplit(url)
-    if parts.scheme != "https" or parts.hostname not in ARCHIVE_HOSTS or parts.port is not None:
+    if parts.scheme != "https" or parts.netloc not in ARCHIVE_HOSTS or parts.fragment:
         raise WebArchiveError(f"refusing a request outside the web archives: {parts.hostname}")
     return url
 
@@ -134,6 +146,108 @@ def cc_record_locator(filename: str) -> str:
 
 def _int(value: object) -> int | None:
     return int(value) if isinstance(value, str) and value.isascii() and value.isdecimal() else None
+
+
+@dataclass(frozen=True, slots=True)
+class WaybackSelection:
+    """One exact public URL on one UTC day; the CDX query is a capped discovery view."""
+
+    original_url: str
+    day: str
+    limit: int = 20
+
+    def __post_init__(self) -> None:
+        if not isinstance(self.original_url, str):
+            raise WebArchiveError("Wayback selection needs an exact public URL")
+        parts = urlsplit(self.original_url)
+        if (
+            parts.scheme not in {"http", "https"}
+            or not parts.hostname
+            or parts.netloc != parts.hostname
+            or not parts.path.startswith("/")
+            or any(c in self.original_url for c in "?#*\\")
+            or any(c.isspace() or ord(c) < 32 for c in self.original_url)
+        ):
+            raise WebArchiveError("Wayback selection must name an exact public HTTP(S) URL without a query")
+        if not isinstance(self.day, str) or not re.fullmatch(r"[0-9]{8}", self.day):
+            raise WebArchiveError("Wayback index day must be YYYYMMDD")
+        try:
+            date.fromisoformat(self.day)
+        except ValueError as error:
+            raise WebArchiveError("Wayback index day is not a calendar date") from error
+        if type(self.limit) is not int or not 1 <= self.limit <= 100:
+            raise WebArchiveError("Wayback index limit must be 1..100")
+
+    @property
+    def index_url(self) -> str:
+        query = urlencode(
+            {
+                "url": self.original_url,
+                "matchType": "exact",
+                "from": self.day,
+                "to": self.day,
+                "output": "json",
+                "limit": self.limit,
+            }
+        )
+        return f"https://{WAYBACK_HOST}/cdx/search/cdx?{query}"
+
+
+def read_wayback_index(capture: CapturedBodyResponse, selection: WaybackSelection) -> IndexRead:
+    """Read an exact retained CDX answer; refuse other URLs or out-of-scope rows."""
+    _check_wayback_capture(capture, selection.index_url)
+    if bare_media_type(capture.content_type) not in INDEX_MEDIA_TYPES:
+        raise WebArchiveError("Wayback CDX content type does not name index data")
+    try:
+        rows = json.loads(capture.body)
+    except ValueError as error:
+        raise WebArchiveError("Wayback CDX answer is not JSON") from error
+    if rows == []:
+        return IndexRead((), capture)
+    if not isinstance(rows, list) or rows[:1] != [list(_WAYBACK_FIELDS)] or len(rows) - 1 > selection.limit:
+        raise WebArchiveError("Wayback CDX answer differs from the selected fields or limit")
+    candidates = []
+    for row in rows[1:]:
+        if (
+            not isinstance(row, list)
+            or len(row) != len(_WAYBACK_FIELDS)
+            or not all(isinstance(value, str) for value in row)
+        ):
+            raise WebArchiveError("Wayback CDX row differs from the stated fields")
+        _, timestamp, original, mime, status, digest, length = row
+        if (
+            original != selection.original_url
+            or not _TIMESTAMP.fullmatch(timestamp)
+            or not timestamp.startswith(selection.day)
+        ):
+            raise WebArchiveError("Wayback CDX row differs from the selected URL or day")
+        try:
+            datetime.strptime(timestamp + "+0000", "%Y%m%d%H%M%S%z")
+        except ValueError as error:
+            raise WebArchiveError("Wayback CDX timestamp is not a calendar instant") from error
+        candidates.append(
+            ArchiveCandidate(
+                operator=WAYBACK,
+                original_url=original,
+                timestamp=timestamp,
+                status=_int(status),
+                mime=mime,
+                digest=digest,
+                length=_int(length),
+            )
+        )
+    return IndexRead(tuple(candidates), capture)
+
+
+def _check_wayback_capture(capture: CapturedBodyResponse, url: str) -> None:
+    if capture.method != "GET" or capture.status_code != 200 or capture.requested_url != url:
+        raise WebArchiveError("Wayback capture does not match the exact requested GET")
+    check_final_url(
+        capture.resolved_url,
+        url,
+        error_type=WebArchiveError,
+        message="Wayback final URL differs from the exact requested capture",
+    )
 
 
 def parse_cc_num_pages(body: bytes) -> int:
@@ -256,6 +370,74 @@ class IndexRead:
     capture: CapturedBodyResponse
 
 
+def _wayback_replay_identity(
+    selection: WaybackSelection, index: CapturedBodyResponse, candidate: ArchiveCandidate
+) -> tuple[str, str, str]:
+    if candidate not in read_wayback_index(index, selection).candidates:
+        raise WebArchiveError("Wayback replay requires the selected row of an exact retained CDX answer")
+    if candidate.status != 200 or not candidate.mime or candidate.mime in {"-", "warc/revisit"}:
+        raise WebArchiveError("Wayback replay requires an indexed successful response with a media type")
+    digest = _bare_digest(candidate.digest, "Wayback CDX payload digest")
+    return f"https://{WAYBACK_HOST}/web/{candidate.timestamp}id_/{candidate.original_url}", candidate.mime, digest
+
+
+@dataclass(frozen=True, slots=True)
+class WaybackReplay:
+    """One raw replay, checked against an exact CDX row and separately retained index response."""
+
+    candidate: ArchiveCandidate
+    capture: CapturedBodyResponse
+    index: CapturedBodyResponse
+    payload_digest: str
+
+    def receipt_fields(self) -> dict[str, object]:
+        return {
+            "authority": "archive",
+            "archive_operator": self.candidate.operator,
+            "original_publisher_url": self.candidate.original_url,
+            "archive_timestamp": self.candidate.timestamp,
+            "index_url": self.index.requested_url,
+            "index_sha256": self.index.sha256,
+            "index_digest": self.candidate.digest,
+            "payload_sha1": self.payload_digest,
+            "warc_length": self.candidate.length,
+            "archived_http_status": self.candidate.status,
+        }
+
+
+def read_wayback_replay(
+    capture: CapturedBodyResponse, selection: WaybackSelection, index: CapturedBodyResponse, candidate: ArchiveCandidate
+) -> WaybackReplay:
+    """Prove a replay matches the indexed bytes, without interpreting the original document."""
+    url, mime, digest = _wayback_replay_identity(selection, index, candidate)
+    return _check_wayback_replay(capture, candidate, index, url, mime, digest)
+
+
+def _check_wayback_replay(
+    capture: CapturedBodyResponse,
+    candidate: ArchiveCandidate,
+    index: CapturedBodyResponse,
+    url: str,
+    mime: str,
+    digest: str,
+) -> WaybackReplay:
+    _check_wayback_capture(capture, url)
+    if bare_media_type(capture.content_type) != mime:
+        raise WebArchiveError("Wayback replay media type differs from the exact CDX row")
+    for name, value in capture.response_headers:
+        if name.lower() == "memento-datetime":
+            try:
+                observed = parsedate_to_datetime(value)
+            except ValueError as error:
+                raise WebArchiveError("Wayback replay has an invalid Memento-Datetime") from error
+            if observed.tzinfo is None or observed.astimezone(UTC).strftime("%Y%m%d%H%M%S") != candidate.timestamp:
+                raise WebArchiveError("Wayback replay Memento-Datetime differs from the exact CDX row")
+    actual = payload_sha1(capture.body)
+    if actual != digest:
+        raise WebArchiveError("Wayback replay payload SHA-1 differs from the exact CDX row")
+    return WaybackReplay(candidate, capture, index, actual)
+
+
 @dataclass(frozen=True, slots=True)
 class ArchivedRecord:
     """One archived capture fetched and verified: the archive's own bytes and the publisher response inside them."""
@@ -326,6 +508,7 @@ class WebArchiveAcquirer(SourceAcquirer):
             transport=transport,
             clock=clock,
             keyless=True,
+            response_header_names=_WAYBACK_HEADERS,
         )
 
     def _get[Result](
@@ -395,15 +578,45 @@ class WebArchiveAcquirer(SourceAcquirer):
         )
         return ArchivedRecord(candidate, capture, record)
 
+    def acquire_wayback_index(self, selection: WaybackSelection) -> IndexRead:
+        """Read one bounded exact-URL/day CDX answer; no page or date sweep."""
+        result, _ = self._get(
+            selection.index_url,
+            media_types=INDEX_MEDIA_TYPES,
+            parse=lambda capture, _: read_wayback_index(capture, selection),
+            max_bytes=self.max_index_bytes,
+            operation="wayback-index",
+            max_attempts=self.index_attempts,
+        )
+        return result
+
+    def acquire_wayback_replay(
+        self, selection: WaybackSelection, index: CapturedBodyResponse, candidate: ArchiveCandidate
+    ) -> WaybackReplay:
+        """Fetch the exact indexed raw replay once; a redirect or rewritten body refuses."""
+        url, mime, digest = _wayback_replay_identity(selection, index, candidate)
+        result, _ = self._get(
+            url,
+            media_types=(mime,),
+            parse=lambda capture, _: _check_wayback_replay(capture, candidate, index, url, mime, digest),
+            max_bytes=self.max_record_bytes,
+            operation="wayback-replay",
+            max_attempts=1,
+        )
+        return result
+
 
 __all__ = [
     "ARCHIVE_HOSTS",
     "ARCHIVE_USER_AGENT",
     "COMMON_CRAWL",
+    "WAYBACK",
     "ArchiveCandidate",
     "ArchivedRecord",
     "IndexRead",
     "WarcResponse",
+    "WaybackReplay",
+    "WaybackSelection",
     "WebArchiveAcquirer",
     "WebArchiveError",
     "WebArchiveUnavailableError",
@@ -413,4 +626,6 @@ __all__ = [
     "parse_cc_num_pages",
     "payload_sha1",
     "read_warc_response",
+    "read_wayback_index",
+    "read_wayback_replay",
 ]

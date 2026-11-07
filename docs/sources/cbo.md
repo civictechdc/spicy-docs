@@ -259,7 +259,9 @@ genuine pages and is never a marker. On 2026-10-30, at least 946 of the 1,196
 items of the 119th feed (79.1%) had an archived page; see
 [the coverage measurement](../research/cbo-archive-routes-2026-10-30.md) and
 [the visual review](../research/cbo-archive-visual-review-2026-10-30.md). The
-Wayback CDX answered 503 on every attempt; web.archive.org is not requested.
+Wayback CDX answered 503 on the CBO probes; the CBO acquisition still uses
+Common Crawl. The [source workflow](../source-workflows.md) documents the
+separately verified Wayback route for exact URL and day selections.
 
 ## Read the document shape correctly
 

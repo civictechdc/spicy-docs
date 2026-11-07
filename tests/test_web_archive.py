@@ -7,6 +7,7 @@ the payload and the digests it expects rather than trusting a fixture to.
 import gzip
 import io
 import json
+from dataclasses import replace
 
 import httpx
 import pytest
@@ -16,6 +17,7 @@ from warcio.warcwriter import WARCWriter
 from spicy_docs.sources.web_archive import (
     COMMON_CRAWL,
     ArchiveCandidate,
+    WaybackSelection,
     WebArchiveAcquirer,
     WebArchiveError,
     cc_index_locator,
@@ -125,6 +127,96 @@ def test_locators_name_only_the_common_crawl_hosts():
     for bad in ("../etc/passwd.warc.gz", "crawl-data/CC-MAIN-2026-43/../../x.warc.gz", "https://www.cbo.gov/x"):
         with pytest.raises(WebArchiveError):
             cc_record_locator(bad)
+
+
+WAYBACK_SELECTION = WaybackSelection("https://www.govinfo.gov/content/pkg/CRPT-119hrpt455.zip", "20260127", limit=5)
+WAYBACK_BODY = b"PK\x03\x04exact archived payload"
+WAYBACK_TIMESTAMP = "20260127142143"
+
+
+def wayback_index(*, original=WAYBACK_SELECTION.original_url, timestamp=WAYBACK_TIMESTAMP):
+    # Shape of the retained 2026-11-07 CDX response; replace the payload with a small independent witness.
+    body = json.dumps(
+        [
+            ["urlkey", "timestamp", "original", "mimetype", "statuscode", "digest", "length"],
+            [
+                "gov,govinfo)/content/pkg/crpt-119hrpt455.zip",
+                timestamp,
+                original,
+                "application/zip",
+                "200",
+                payload_sha1(WAYBACK_BODY),
+                "360613",
+            ],
+        ]
+    ).encode()
+    return httpx.Response(200, stream=httpx.ByteStream(body), headers={"content-type": "application/json"})
+
+
+def wayback_payload(*, body=WAYBACK_BODY, memento="Tue, 27 Jan 2026 14:21:43 GMT"):
+    return httpx.Response(
+        200,
+        stream=httpx.ByteStream(body),
+        headers={
+            "content-type": "application/zip",
+            "memento-datetime": memento,
+            "x-archive-orig-last-modified": "Tue, 27 Jan 2026 13:30:36 GMT",
+        },
+    )
+
+
+def test_wayback_exact_index_replay_preserves_distinct_archive_and_retrieval_facts():
+    transport = Transport(wayback_index(), wayback_payload())
+    with acquirer(transport, max_requests=2) as client:
+        index = client.acquire_wayback_index(WAYBACK_SELECTION)
+        (row,) = index.candidates
+        replay = client.acquire_wayback_replay(WAYBACK_SELECTION, index.capture, row)
+    assert [str(call.url) for call in transport.calls] == [
+        (
+            "https://web.archive.org/cdx/search/cdx?url=https%3A%2F%2Fwww.govinfo.gov%2Fcontent%2Fpkg%2F"
+            "CRPT-119hrpt455.zip&matchType=exact&from=20260127&to=20260127&output=json&limit=5"
+        ),
+        "https://web.archive.org/web/20260127142143id_/https://www.govinfo.gov/content/pkg/CRPT-119hrpt455.zip",
+    ]
+    assert replay.capture.body == WAYBACK_BODY
+    fields = replay.receipt_fields()
+    assert fields["authority"] == "archive" and fields["archive_operator"] == "Wayback Machine"
+    assert fields["original_publisher_url"] == WAYBACK_SELECTION.original_url
+    assert fields["archive_timestamp"] == WAYBACK_TIMESTAMP and fields["index_sha256"] == index.capture.sha256
+    assert fields["index_digest"] == fields["payload_sha1"] == payload_sha1(WAYBACK_BODY)
+    assert dict(replay.capture.response_headers)["x-archive-orig-last-modified"] == "Tue, 27 Jan 2026 13:30:36 GMT"
+    assert "last_modified" not in fields
+
+
+@pytest.mark.parametrize(
+    ("body", "memento"),
+    [
+        (b"PK\x03\x04a different archived payload", "Tue, 27 Jan 2026 14:21:43 GMT"),
+        (WAYBACK_BODY, "Tue, 27 Jan 2026 14:21:42 GMT"),
+    ],
+    ids=["other-bytes", "other-memento"],
+)
+def test_wayback_replay_refuses_other_bytes_or_capture_with_bounded_evidence(body, memento):
+    transport = Transport(wayback_index(), wayback_payload(body=body, memento=memento))
+    with acquirer(transport, max_requests=2) as client:
+        index = client.acquire_wayback_index(WAYBACK_SELECTION)
+        with pytest.raises(WebArchiveError, match="differs from the exact CDX row") as refusal:
+            client.acquire_wayback_replay(WAYBACK_SELECTION, index.capture, index.candidates[0])
+    assert len(transport.calls) == 2
+    assert refusal.value.capture.body == body
+
+
+def test_wayback_will_not_fetch_unindexed_or_out_of_scope_replay():
+    transport = Transport(wayback_index(), wayback_index(timestamp="20260128142143"))
+    with acquirer(transport, max_requests=2) as client:
+        index = client.acquire_wayback_index(WAYBACK_SELECTION)
+        with pytest.raises(WebArchiveError, match="requires the selected row"):
+            client.acquire_wayback_replay(
+                WAYBACK_SELECTION, index.capture, replace(index.candidates[0], timestamp="20260127142142")
+            )
+        assert len(transport.calls) == 1
+        with pytest.raises(WebArchiveError, match="differs from the selected URL or day"):
+            client.acquire_wayback_index(WAYBACK_SELECTION)
 
 
 # --- index parsing -----------------------------------------------------------------------------
@@ -269,8 +361,8 @@ def test_an_index_5xx_spends_at_most_index_attempts_of_the_run_budget():
     "url",
     [
         "https://www.cbo.gov/publication/62720",
-        # Wayback stays off the allowlist until one of its answers has been retained and reviewed.
-        "https://web.archive.org/web/20260917000000id_/https://www.cbo.gov/publication/62720",
+        "https://web.archive.org.example/web/20260917000000id_/https://www.cbo.gov/publication/62720",
+        "https://user@web.archive.org/web/20260917000000id_/https://www.cbo.gov/publication/62720",
         "http://data.commoncrawl.org/" + FILENAME,
     ],
 )
