@@ -79,8 +79,40 @@ def _context(outcome, qualification):
     }
 
 
+def _row_contexts(outcome, qualification, context):
+    """Link model context text to already reviewed source-field occurrences."""
+    allowed = {"", context["office"]}
+    declarations = qualification.get("row_context_fields", [])
+    if type(declarations) is not list:
+        raise ValueError("Senate row context references must be a list")
+    for declaration in declarations:
+        if type(declaration) is not dict or set(declaration) != {"fields", "separator"}:
+            raise ValueError("Senate row context must reference reviewed fields")
+        names = declaration["fields"]
+        if (
+            type(names) is not list
+            or not names
+            or any(
+                type(name) is not str or name not in {"office", "funding_label", "appropriation_title"}
+                for name in names
+            )
+            or len(set(names)) != len(names)
+            or declaration["separator"] != ("" if len(names) == 1 else "; ")
+        ):
+            raise ValueError("Senate row context field roles or separator are invalid")
+        values = []
+        for name in names:
+            field, index = qualification["context_fields"][name]
+            values.append(outcome[field][index])
+        allowed.add(declaration["separator"].join(values))
+    return allowed
+
+
 def _rows(outcome, qualification, context):
     selected = qualification["table_roles"]
+    funding_field, funding_index = qualification["context_fields"]["funding_label"]
+    funding_literal = outcome[funding_field][funding_index].split(None, 2)[2]
+    row_contexts = _row_contexts(outcome, qualification, context)
     if any(type(item["table"]) is not int for item in selected) or [item["table"] for item in selected] != list(
         range(len(outcome["tables"]))
     ):
@@ -137,7 +169,7 @@ def _rows(outcome, qualification, context):
                 set(row) != {"context", "cells"}
                 or len(row["cells"]) != len(roles)
                 or any(not isinstance(cell, str) for cell in row["cells"])
-                or row["context"] not in {"", context["office"]}
+                or row["context"] not in row_contexts
             ):
                 raise ValueError("Senate summary row is unreadable or conflicts with its office")
             label, *money = row["cells"]
@@ -165,8 +197,7 @@ def _rows(outcome, qualification, context):
                     "label": label,
                     "appropriation_title": context["appropriation_title"],
                     "appropriation_number": None,
-                    "funding_year_literal": context["funding_year"]
-                    + ("-" + context["funding_year_end"] if context["funding_year_end"] else ""),
+                    "funding_year_literal": funding_literal,
                     "period_start": expected_period[0],
                     "period_end": expected_period[1],
                     "values": values,

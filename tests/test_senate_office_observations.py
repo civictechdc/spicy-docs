@@ -76,6 +76,81 @@ def test_retained_json_page_roundtrip_is_exact(case):
     validate_senate_office_observation(retained)
 
 
+@pytest.mark.parametrize(
+    ("literal", "year", "end"),
+    [
+        ("X (NO-YEAR)", "X", None),
+        ("X (REVOLVING)", "X", None),
+        ("0509", "0509", None),
+        ("2021 - 2023", "2021", "2023"),
+    ],
+)
+def test_reviewed_funding_literal_keeps_annotation_and_span_spacing(case, literal, year, end):
+    case["outcome"] = deepcopy(read(case)["normalized_observation"])
+    field, index = case["qualification"]["context_fields"]["funding_label"]
+    case["outcome"][field][index] = "Funding Year " + literal
+    rebind_without_corrections(case)
+    result = read(case)
+    assert (result["context"]["funding_year"], result["context"]["funding_year_end"]) == (year, end)
+    assert {row["funding_year_literal"] for row in result["records"]} == {literal}
+    assert result["normalized_observation"][field][index] == "Funding Year " + literal
+    validate_senate_office_observation(result)
+
+
+@pytest.fixture(params=[26, 271])
+def referenced_context_case(request):
+    return json.loads(FIXTURE.with_name(f"senate-2008-p{request.param}-capture.json").read_text())
+
+
+def test_original_reviewed_context_references_preserve_every_source_slot(referenced_context_case):
+    case = referenced_context_case
+    result = read(case)
+    number = result["page"]
+    year = "2006" if number == 26 else "X"
+    assert result["context"]["funding_year"] == year
+    assert result["context"]["funding_year_end"] is None
+    assert result["printed_page"] == ("B-7" if number == 26 else "B-252")
+    for row, expected in zip(result["records"], case["expected"], strict=True):
+        assert row["label"] == expected["label"]
+        assert list(row["raw_fields"].values()) == expected["raw_money"]
+        assert list(row["values"].values()) == expected["money"]
+        assert row["funding_year_literal"] == year
+        assert (row["period_start"], row["period_end"]) == ("2008-04-01", "2008-09-30")
+    contexts = [row["context"] for row in case["outcome"]["tables"][0]["rows"]]
+    assert [row["source_origin"]["context_literal"] for row in result["records"]] == contexts
+    assert result["structured_observation"] == case["outcome"]
+    assert result["normalized_observation"]["uncertainties"] == case["outcome"]["uncertainties"]
+    assert result["empty_ledgers"][0]["status"] == "observed_empty"
+    validate_senate_office_observation(json.loads(json.dumps(result)))
+
+
+def test_context_alias_requires_its_reviewed_field_declaration(referenced_context_case):
+    case = referenced_context_case
+    case["qualification"].pop("row_context_fields")
+    with pytest.raises(ValueError, match="conflicts with its office"):
+        read(case)
+
+
+@pytest.mark.parametrize(
+    "declarations",
+    [
+        None,
+        {"fields": ["office"], "separator": ""},
+        [{"literal": "unreviewed", "fields": ["office"], "separator": ""}],
+        [{"fields": [], "separator": ""}],
+        [{"fields": "office", "separator": ""}],
+        [{"fields": [False], "separator": ""}],
+        [{"fields": ["section_heading"], "separator": ""}],
+        [{"fields": ["office", "office"], "separator": "; "}],
+        [{"fields": ["office", "funding_label"], "separator": " "}],
+    ],
+)
+def test_unreviewed_or_malformed_context_references_refuse(case, declarations):
+    case["qualification"]["row_context_fields"] = declarations
+    with pytest.raises(ValueError, match="row context"):
+        read(case)
+
+
 def test_observed_wrong_reporting_dates_require_the_source_correction(case):
     rebind_without_corrections(case)
     case["outcome"]["page_label"] = "B-1"

@@ -229,6 +229,24 @@ label corrections retain the raw observation and an exact before/after audit;
 this path refuses monetary edits. It preserves fully blank summary rows and
 records a reviewed empty ledger as `observed_empty`.
 
+The native and reviewed-summary readers share `funding_year_label`. It preserves
+the printed `X` designation used by no-year or revolving appropriations. A
+compact numeric label such as `0509` remains literal; it does not imply a report
+date or an expanded funding span. The original label remains in source evidence.
+Reviewed summary rows keep any printed annotation and span spacing in
+`funding_year_literal`, separate from the normalized year fields in page context.
+The generic `senate_expenditures` shaper records this context change with
+`extraction_rule_version=003`; the native ledger's established X readings stay
+unchanged.
+
+If a model repeats the appropriation title or joins office and funding labels in
+row context, `row_context_fields` links that text to the already reviewed
+`context_fields` roles. Each declaration names distinct roles in `fields` and an
+explicit `separator` (empty for one field, `; ` between multiple fields). The
+observed context must equal that exact composition. The reader preserves the
+model's context literal and does not claim that the combined text is a separate
+printed heading.
+
 When a model repeats the printed section heading as the summary table's title,
 the reviewed `table_roles` entry supplies `title_field`, pointing to that same
 `headings` or `other_text` occurrence used by `context_fields.section_heading`.

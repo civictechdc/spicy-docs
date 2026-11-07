@@ -18,6 +18,7 @@ from spicy_docs.extraction.model import TableObservation
 from spicy_docs.schemas import TABLE_CONTRACTS
 from spicy_docs.schemas.senate_expenditure_tables import (
     SENATE_EXPENDITURE_RULE_VERSION,
+    funding_year_label,
     grid_kind,
     page_context,
     parse_amount,
@@ -372,6 +373,40 @@ def test_the_page_context_reads_nothing_out_of_an_empty_page() -> None:
     assert empty.text_sha256 == digest("")
 
 
+@pytest.mark.parametrize(
+    ("literal", "expected"),
+    [
+        ("Funding Year X", ("X", None)),
+        ("Funding Year X (NO-YEAR)", ("X", None)),
+        ("Funding Year X (REVOLVING)", ("X", None)),
+        ("FUNDING YEAR X", ("X", None)),
+        ("Funding Year 0509", ("0509", None)),
+        ("Funding Year 2021-2023", ("2021", "2023")),
+        ("Funding Year X-2009", None),
+        ("Funding Year 2008-", None),
+        ("Funding Year XX", None),
+        ("Funding Year X (UNREVIEWED)", None),
+    ],
+)
+def test_funding_designations_preserve_literals_and_refuse_unread_formats(literal, expected):
+    assert funding_year_label(literal) == expected
+
+
+def test_no_year_source_block_retains_office_and_appropriation():
+    # The retained Apr–Sep2008 PartI p271 prints this block, including X.
+    context = page_context(
+        "DETAILED AND SUMMARY STATEMENT OF EXPENDITURES\n"
+        "EMERGENCY APPROPRIATION PUBLIC LAW 109-13\n"
+        "Funding Year X\nMISCELLANEOUS ITEMS\nB-252"
+    )
+    assert (context.office, context.funding_year, context.funding_year_end, context.appropriation_title) == (
+        "EMERGENCY APPROPRIATION PUBLIC LAW 109-13",
+        "X",
+        None,
+        "MISCELLANEOUS ITEMS",
+    )
+
+
 #: Printed page B-48 of `GPO-CDOC-119sdoc3-1.pdf` (PDF page 66), verbatim from
 #: the retained dump. A two-year appropriation, which is the spelling that
 #: broke the first funding-year rule.
@@ -526,9 +561,9 @@ def test_a_heading_directly_above_the_funding_year_states_no_office() -> None:
     assert context.funding_year == "2025"
 
 
-def test_the_wrapped_office_fix_moves_the_rule_version() -> None:
-    """A merge prefers the larger version, so held rows read under 001 are replaced by the re-read."""
-    assert SENATE_EXPENDITURE_RULE_VERSION == "002"
+def test_context_corrections_move_the_rule_version() -> None:
+    """A merge can replace older wrapped-office and no-year context readings."""
+    assert SENATE_EXPENDITURE_RULE_VERSION == "003"
 
 
 def test_shared_table_without_geometry_retains_null_bbox_and_cell_values() -> None:

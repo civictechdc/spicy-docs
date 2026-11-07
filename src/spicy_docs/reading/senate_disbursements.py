@@ -21,7 +21,7 @@ from itertools import pairwise
 from spicy_docs.reading.disbursement_date_repairs import apply_date_repairs
 from spicy_docs.reading.pdf_grid import display_words, label_words, literal, vertical_rules, visual_lines
 from spicy_docs.reading.senate_payment_candidates import FIELDS
-from spicy_docs.schemas.senate_expenditure_tables import page_context, parse_amount
+from spicy_docs.schemas.senate_expenditure_tables import funding_year_label, page_context, parse_amount
 
 RULE = "senate-disbursement-pages/1"
 MAX_BYTES = 128 * 1024 * 1024
@@ -29,10 +29,6 @@ MAX_PAGES = 10_000
 MAX_WORDS_PER_PAGE = 10_000
 _ANCHORS = ("DOCUMENT", "DATE", "PAYEE", "START", "END", "DESCRIPTION", "AMOUNT")
 _DATES = ("date_posted", "service_start", "service_end")
-_YEAR = re.compile(
-    r"Funding Year\s+(?:[0-9]{4}(?:\s*-\s*[0-9]{4})?|(?P<no_year>X)(?:\s+\((?:NO-YEAR|REVOLVING)\))?)\Z",
-    re.IGNORECASE,
-)
 _PAGE = re.compile(r"([A-Z]-(?:[0-9]+-)*)([0-9]+)\Z")
 _DATE = re.compile(r"[0-9]{2}/[0-9]{2}/[0-9]{4}\Z")
 _CONTEXT_FIELDS = ("office", "account_label", "funding_year", "funding_year_end", "appropriation_title")
@@ -220,7 +216,7 @@ def _office_context(words, rules, header, context):
     ]
     lines = visual_lines(selected)
     texts = [literal(line) for line in lines if literal(line).strip(" -–−")]
-    year = [index for index, text in enumerate(texts) if _YEAR.fullmatch(text)]
+    year = [index for index, text in enumerate(texts) if funding_year_label(text) is not None]
     if not funding and len(texts) >= 2 and texts[-1] == "EXPENSES OF INQUIRIES AND INVESTIGATIONS":
         # Older committee pages print a resolution/account label without a
         # Funding Year line. Preserve that absence and both printed labels.
@@ -238,21 +234,9 @@ def _office_context(words, rules, header, context):
         )
     if len(year) != 1 or year[0] == 0:
         return {**context, **dict.fromkeys(_CONTEXT_FIELDS)}, [], True
-    # The maintained context reader expects title case. Only this printed
-    # heading's case is standardized; the literal native text stays retained.
-    texts[year[0]] = re.sub(r"^funding year", "Funding Year", texts[year[0]], flags=re.IGNORECASE)
     text = "\n".join(["DETAILED AND SUMMARY STATEMENT OF EXPENDITURES", *texts, context["printed_page"] or ""])
     shaped = asdict(page_context(text))
     shaped["account_label"] = None
-    if _YEAR.fullmatch(texts[year[0]]).group("no_year"):
-        # Newer reports spell out the same X designation as X (NO-YEAR).
-        # The literal heading and its source-word indices remain retained.
-        shaped.update(
-            office=" ".join(texts[: year[0]]),
-            funding_year="X",
-            funding_year_end=None,
-            appropriation_title=" ".join(texts[year[0] + 1 :]) or None,
-        )
     return {**context, **{key: shaped[key] for key in _CONTEXT_FIELDS}}, _indices(selected), True
 
 

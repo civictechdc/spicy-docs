@@ -31,7 +31,7 @@ from spicy_docs.schemas.tables import (
 #: This module's own rule version, the column a merge prefers the larger value
 #: of.  Zero-padded decimal because the column is compared as a string, the
 #: same spelling ``document_citations.rule_version`` uses.
-SENATE_EXPENDITURE_RULE_VERSION = "002"
+SENATE_EXPENDITURE_RULE_VERSION = "003"
 
 #: Every header label the print states, whitespace collapsed, exactly as
 #: measured.  A cell is a header label when it equals one of these or ends one
@@ -87,7 +87,14 @@ _GRID_BY_FIRST_LABEL: tuple[tuple[str, str], ...] = (
 #: matched only a single year left those five pages with no office at all, and
 #: the documented forward-fill then attributed their rows to the *preceding*
 #: office -- a wrong answer that looked like a missing one.
-_FUNDING_YEAR = re.compile(r"^Funding Year\s+(\d{4})(?:\s*-\s*(\d{4}))?$")
+#: Historical and current no-year/revolving appropriations print X in this
+#: same field. Keep the literal marker; a compact numeric label such as 0509
+#: also remains literal rather than acquiring an inferred century or range.
+_FUNDING_YEAR = re.compile(
+    r"Funding Year\s+(?:(?P<year>[0-9]{4})(?:\s*-\s*(?P<end>[0-9]{4}))?"
+    r"|(?P<no_year>X)(?:\s+\((?:NO-YEAR|REVOLVING)\))?)\Z",
+    re.IGNORECASE,
+)
 _SLASHED = re.compile(r"\b(\d{2})/(\d{2})/(\d{4})\b")
 _LONG_DATE = re.compile(r"\b([A-Z][a-z]+) (\d{1,2}), (\d{4})\b")
 _PERIOD = re.compile(r"PERIOD OF\s+(\d{2}/\d{2}/\d{4})\s+THRU\s+(\d{2}/\d{2}/\d{4})")
@@ -191,7 +198,8 @@ SENATE_EXPENDITURES = table_contract(
         "funding_year": (
             "The funding year the page's own `Funding Year` line states, and the **first** of them where it "
             "states a span, so a single-year block and a multi-year appropriation are comparable on this "
-            "column.  NULL where the page states no funding-year line, which is every continuation page."
+            "column. The no-year or revolving marker remains `X`, and compact numeric labels remain literal. "
+            "NULL where the page states no funding-year line, which is every continuation page."
         ),
         "funding_year_end": (
             "The last year of a multi-year appropriation, which the print spells `Funding Year 2021-2023` and "
@@ -365,6 +373,14 @@ class PageContext:
     text_sha256: str | None
 
 
+def funding_year_label(text: str) -> tuple[str, str | None] | None:
+    """Read the printed funding designation without expanding compact labels."""
+    found = _FUNDING_YEAR.fullmatch(text)
+    if found is None:
+        return None
+    return found.group("year") or "X", found.group("end")
+
+
 def page_context(page_text: str) -> PageContext:
     """One page's printed locator and office block, from the page text alone.
 
@@ -382,10 +398,10 @@ def page_context(page_text: str) -> PageContext:
     heading = next((line for line in lines if line in SECTION_HEADINGS), None)
     office = year = year_end = title = None
     for index, line in enumerate(lines):
-        found = _FUNDING_YEAR.fullmatch(line)
+        found = funding_year_label(line)
         if found is None:
             continue
-        year, year_end = found.group(1), found.group(2)
+        year, year_end = found
         # A label too long for its line wraps (``CHAIRMAN MAJORITY POLICY COMMITTEE`` / ``(D)``): the office is every
         # line between the section heading and this one, which is one line on 276 of the 312 office pages the host
         # read from the eight files of the four reports it holds (CDOC-118sdoc13, -119sdoc3, -119sdoc5, -119sdoc6;
@@ -651,6 +667,7 @@ __all__ = [
     "SENATE_EXPENDITURE_RULE_VERSION",
     "ColumnTotal",
     "PageContext",
+    "funding_year_label",
     "grid_kind",
     "page_context",
     "parse_amount",
