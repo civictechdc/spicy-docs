@@ -69,6 +69,13 @@ def test_all_blank_component_and_empty_ledger_are_observed_states(case):
     assert result["records"][6]["row_kind"] == "unexpended_balance"
 
 
+def test_retained_json_page_roundtrip_is_exact(case):
+    result = read(case)
+    retained = json.loads(json.dumps(result))
+    assert retained == result
+    validate_senate_office_observation(retained)
+
+
 def test_observed_wrong_reporting_dates_require_the_source_correction(case):
     rebind_without_corrections(case)
     case["outcome"]["page_label"] = "B-1"

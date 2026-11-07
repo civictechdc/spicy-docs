@@ -5,6 +5,7 @@ Source review separately binds field roles and every amount or blank occurrence.
 Native geometry and ledger payments are never inferred from a summary grid.
 """
 
+import json
 from copy import deepcopy
 from dataclasses import asdict
 
@@ -177,7 +178,7 @@ def _rows(outcome, qualification, context):
                 "grid_kind": "organization_detail",
                 "period_start": expected_period[0],
                 "period_end": expected_period[1],
-                "observation": asdict(_table(qualification["page"], source)),
+                "observation": json.loads(json.dumps(asdict(_table(qualification["page"], source)))),
                 "coordinate_basis": "structured response order; no source cell geometry",
             }
         )
