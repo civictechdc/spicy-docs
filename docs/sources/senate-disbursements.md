@@ -229,6 +229,12 @@ label corrections retain the raw observation and an exact before/after audit;
 this path refuses monetary edits. It preserves fully blank summary rows and
 records a reviewed empty ledger as `observed_empty`.
 
+When a model repeats the printed section heading as the summary table's title,
+the reviewed `table_roles` entry supplies `title_field`, pointing to that same
+`headings` or `other_text` occurrence used by `context_fields.section_heading`.
+The reader requires equal text and preserves both observed references. A new,
+unreviewed title or a title reference on an empty title refuses.
+
 The financial-summary profile accepts these inputs using the existing
 `structured_observations` selection, with `capture_binding`, `page_record`,
 `request`, `response` and `plan` pins in addition to the result, image and

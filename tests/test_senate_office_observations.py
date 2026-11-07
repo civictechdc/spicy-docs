@@ -131,3 +131,49 @@ def test_unreviewed_observation_change_is_refused(case):
     case["outcome"]["tables"][0]["rows"][0]["cells"][1] = "$5,001.00"
     with pytest.raises(ValueError, match="reviewed identity"):
         read(case)
+
+
+@pytest.fixture
+def titled_case():
+    return json.loads(FIXTURE.with_name("senate-2008-p24-capture.json").read_text())
+
+
+def test_original_reviewed_title_reuses_its_printed_heading(titled_case):
+    result = read(titled_case)
+    title = "DETAILED AND SUMMARY STATEMENT OF EXPENDITURES"
+    assert result["structured_observation"]["tables"][0]["title"] == title
+    assert result["normalized_observation"]["tables"][0]["title"] == title
+    assert result["structured_provenance"]["qualification"]["table_roles"][0]["title_field"] == ["headings", 0]
+    assert result["printed_page"] == "B-5"
+    assert result["context"]["funding_year"] == "2007"
+    assert result["context"]["office"] == "CHAIRMAN MAJORITY POLICY COMMITTEE (D)"
+    for actual, expected in zip(result["records"], titled_case["expected"], strict=True):
+        assert actual["label"] == expected["label"]
+        assert list(actual["raw_fields"].values()) == expected["raw_money"]
+        assert list(actual["values"].values()) == expected["money"]
+        assert (actual["period_start"], actual["period_end"]) == ("2008-04-01", "2008-09-30")
+    retained = json.loads(json.dumps(result))
+    assert retained == result
+    validate_senate_office_observation(retained)
+
+
+@pytest.mark.parametrize(
+    "change", ["unreviewed", "office_reference", "boolean_reference", "different_title", "blank_title"]
+)
+def test_title_requires_the_reviewed_source_heading(titled_case, change):
+    titled_case["outcome"] = deepcopy(read(titled_case)["normalized_observation"])
+    role = titled_case["qualification"]["table_roles"][0]
+    if change == "unreviewed":
+        role.pop("title_field")
+    elif change == "office_reference":
+        role["title_field"] = ["headings", 1]
+        titled_case["outcome"]["tables"][0]["title"] = titled_case["outcome"]["headings"][1]
+    elif change == "boolean_reference":
+        role["title_field"] = ["headings", False]
+    elif change == "different_title":
+        titled_case["outcome"]["tables"][0]["title"] = "ANOTHER STATEMENT"
+    else:
+        titled_case["outcome"]["tables"][0]["title"] = ""
+    rebind_without_corrections(titled_case)
+    with pytest.raises(ValueError, match="table title"):
+        read(titled_case)

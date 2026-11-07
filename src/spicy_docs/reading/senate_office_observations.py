@@ -93,8 +93,22 @@ def _rows(outcome, qualification, context):
     grids, records, empty = [], [], []
     for item, source in zip(selected, outcome["tables"], strict=True):
         table_index, kind = item["table"], item["role"]
-        if set(source) != {"title", "columns", "rows"} or source["title"]:
-            raise ValueError("Unsupported Senate office table title or fields")
+        if set(source) != {"title", "columns", "rows"}:
+            raise ValueError("Unsupported Senate office table fields")
+        title_field = item.get("title_field")
+        if source["title"]:
+            heading_field, heading_index = qualification["context_fields"]["section_heading"]
+            if (
+                kind != "office_summary"
+                or type(title_field) is not list
+                or len(title_field) != 2
+                or type(title_field[1]) is not int
+                or title_field != [heading_field, heading_index]
+                or source["title"] != outcome[heading_field][heading_index]
+            ):
+                raise ValueError("Senate office table title lacks its reviewed section-heading occurrence")
+        elif title_field is not None:
+            raise ValueError("Senate office table title reference names a blank title")
         if kind == "observed_empty_ledger":
             if tuple(source["columns"]) != _LEDGER_COLUMNS or source["rows"]:
                 raise ValueError("Senate ledger is not an observed empty grid")
