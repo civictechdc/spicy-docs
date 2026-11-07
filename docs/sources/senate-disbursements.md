@@ -219,6 +219,24 @@ retained response and approved corrections, including its metadata and absent
 geometry. Native pages keep the existing reader; this path does not
 request another model call, re-render unchanged images, or qualify omitted pages.
 
+Office summaries captured through the OpenAI harness use the same retained
+capture replay as House ledgers, then
+`reading.senate_office_observations.read_senate_office_observation`. A separate
+`reviewed-senate-office-summary/1` declaration binds the original, capture,
+source review, context fields and complete table membership. The source's funding
+year remains separate from the dates printed in the summary headers. Reviewed
+label corrections retain the raw observation and an exact before/after audit;
+this path refuses monetary edits. It preserves fully blank summary rows and
+records a reviewed empty ledger as `observed_empty`.
+
+The financial-summary profile accepts these inputs using the existing
+`structured_observations` selection, with `capture_binding`, `page_record`,
+`request`, `response` and `plan` pins in addition to the result, image and
+qualification. Input replay and typed reconstruction share the same bounded
+loader. No new model call or native geometry follows from this interpretation.
+Source ambiguity remains explicit; see the original-reviewed capture fixture
+in `tests/fixtures/senate_structured_summaries`.
+
 The summary reader uses the maintained native table extractor and the same
 source-owned office context as the ledger reader:
 

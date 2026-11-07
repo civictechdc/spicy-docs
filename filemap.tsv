@@ -328,6 +328,7 @@ src/spicy_docs/reading/senate_disbursements_context_corrections.json		config
 src/spicy_docs/reading/senate_disbursements_corrections.json		config
 src/spicy_docs/reading/senate_disbursements_ocr.py	Associate selected Senate image-ledger readings with measured money rows.	src
 src/spicy_docs/reading/senate_financial_summaries_corrections.json		config
+src/spicy_docs/reading/senate_office_observations.py	Read source-reviewed Senate office summaries from retained model observations.	src
 src/spicy_docs/reading/senate_payment_candidates.py	Bounded candidates from the visually reviewed Senate B payment-grid layout.	src
 src/spicy_docs/reading/senate_payment_review.py	Pinned, positional review evidence for Senate payment-line experiments.	src
 src/spicy_docs/reading/senate_summary_font_corrections.json		config
@@ -1200,6 +1201,7 @@ tests/test_senate_disbursements_index.py	Replay actual Senate index bytes and fa
 tests/test_senate_disbursements_ocr.py	Compare retained image readings with independently corrected source literals.	test
 tests/test_senate_expenditure_tables_tool.py	Pins the Senate expenditure census sidecar against the note that quotes it and an independent read of the print.	test
 tests/test_senate_expenditures.py	The Secretary of the Senate's ruled tables, read from two bounded page ranges.	test
+tests/test_senate_office_observations.py	Original-reviewed office scope: reporting dates, funding year and blank rows.	test
 tests/test_senate_payment_candidates.py	Native B-grid candidates and synthetic fail-closed mutations, not corpus qualification.	test
 tests/test_senate_payment_review.py	Native positional truth set; successful comparison is not payment publication.	test
 tests/test_senate_structured_summaries.py	Actual retained observations against the independently read source cells.	test

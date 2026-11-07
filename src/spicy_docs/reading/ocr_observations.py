@@ -288,6 +288,32 @@ def retained_capture_observation(
     return reading.raw["outcome"], reading.configuration
 
 
+def observation_sha256(outcome):
+    """Identify an observed JSON value independently of object key order."""
+    return evidence_sha256(json.dumps(outcome, sort_keys=True, separators=(",", ":")).encode())
+
+
+def reviewed_observation(outcome, *, binding, qualification, schema, status):
+    """Check a source review and apply its exact retained field corrections."""
+    if (
+        qualification.get("schema") != schema
+        or qualification.get("status") != status
+        or not qualification.get("review_evidence")
+        or qualification.get("binding") != binding
+        or any(qualification.get(key) != binding.get(key) for key in ("source_sha256", "source_byte_size", "page"))
+        or qualification.get("raw_outcome_sha256") != observation_sha256(outcome)
+        or type(binding.get("page")) is not int
+        or not 1 <= binding["page"] <= qualification["physical_pages"]
+    ):
+        raise ValueError("Observation differs from its reviewed identity or scope")
+    normalized, audit = apply_reviewed_observation_fields(
+        outcome, binding=binding, corrections=qualification.get("corrections", [])
+    )
+    if qualification["normalized_outcome_sha256"] != observation_sha256(normalized):
+        raise ValueError("Observation differs from its reviewed corrected outcome")
+    return normalized, audit
+
+
 def apply_reviewed_observation_fields(outcome, *, binding, corrections):
     """Apply exactly reviewed existing fields to a copy; retain raw observations.
 

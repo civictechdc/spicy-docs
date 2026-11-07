@@ -662,6 +662,14 @@ def _appropriation(table, words, width, height):
     return records, headers, sorted(body_indices)
 
 
+def office_summary_kind(label):
+    """Keep office components, organization totals and closing balances distinct."""
+    label = label.upper()
+    if label.startswith("UNEXPENDED BALANCE AS OF"):
+        return "unexpended_balance"
+    return "organization_total" if label == "ORGANIZATION TOTALS" else "component"
+
+
 def _office(table, words, width, height):
     headers, header_row = _headers(table, _OFFICE_COLUMNS)
     if not headers or header_row + 1 >= table.row_count:
@@ -671,12 +679,9 @@ def _office(table, words, width, height):
     records = []
     for row in _money_rows(selected, headers, tuple(_OFFICE_COLUMNS)[1:], width):
         label = row["label"].upper()
-        kind = "organization_total" if label == "ORGANIZATION TOTALS" else "component"
-        if label.startswith("UNEXPENDED BALANCE AS OF"):
-            kind = "unexpended_balance"
         if not label:
             row["issues"].append("summary_label_unresolved")
-        row.update(ruled_row=header_row + 1, row_kind=kind)
+        row.update(ruled_row=header_row + 1, row_kind=office_summary_kind(label))
         records.append(row)
     return records, headers, [word["index"] for word in selected]
 

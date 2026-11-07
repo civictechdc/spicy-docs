@@ -1,0 +1,255 @@
+"""Read source-reviewed Senate office summaries from retained model observations.
+
+The caller replays the capture through the shared observation validator first.
+Source review separately binds field roles and every amount or blank occurrence.
+Native geometry and ledger payments are never inferred from a summary grid.
+"""
+
+from copy import deepcopy
+from dataclasses import asdict
+
+from spicy_docs.extraction import TableObservation
+from spicy_docs.reading.ocr_observations import reviewed_observation
+from spicy_docs.reading.senate_disbursement_summaries import (
+    _OFFICE_COLUMNS,
+    _STRUCTURED_MONEY,
+    _structured_counts,
+    office_summary_kind,
+)
+from spicy_docs.schemas.senate_expenditure_tables import page_context, parse_amount, table_period
+
+RULE = "senate-office-reviewed-observation/1"
+METHOD = "reviewed_structured_summary"
+QUALIFICATION = "reviewed-senate-office-summary/1"
+STATUS = "reviewed_fields_with_unresolved_text_or_context"
+_LEDGER_COLUMNS = (
+    "DOCUMENT NO.",
+    "DATE POSTED",
+    "PAYEE NAME",
+    "OBLIGATION/SERVICE DATES START",
+    "OBLIGATION/SERVICE DATES END",
+    "DESCRIPTION",
+    "AMOUNT ($)",
+)
+
+
+def _table(page, source):
+    cells = (tuple(source["columns"]), *(tuple(row["cells"]) for row in source["rows"]))
+    width = len(source["columns"])
+    return TableObservation(
+        page, None, len(cells), width, cells, tuple(tuple(None for _ in range(width)) for _ in cells), raw=source
+    )
+
+
+def _context(outcome, qualification):
+    fields = qualification["context_fields"]
+    names = ("section_heading", "office", "funding_label", "appropriation_title")
+    if set(fields) != set(names):
+        raise ValueError("Senate office summary requires reviewed context field roles")
+    values, positions = {}, []
+    for name in names:
+        field, index = fields[name]
+        if field not in {"headings", "other_text"} or type(index) is not int or index < 0:
+            raise ValueError("Senate office context must name an observed text occurrence")
+        value = outcome[field][index]
+        if not isinstance(value, str) or not value.strip():
+            raise ValueError("Senate office context field is blank or unreadable")
+        values[name] = value
+        positions.append((field, index))
+    if len(set(positions)) != len(positions):
+        raise ValueError("Senate office context repeats a text occurrence")
+    # Roles are independently reviewed; this order feeds the existing context
+    # reader and is not a claim about model or original-page coordinates.
+    context = page_context("\n".join([*(values[name] for name in names), outcome["page_label"]]))
+    if (
+        context.section_heading != "DETAILED AND SUMMARY STATEMENT OF EXPENDITURES"
+        or context.office != values["office"]
+        or context.appropriation_title != values["appropriation_title"]
+        or context.funding_year is None
+        or context.printed_page != outcome["page_label"]
+    ):
+        raise ValueError("Senate office context is inconsistent with its observed fields")
+    return {
+        "office": context.office,
+        "account_label": None,
+        "funding_year": context.funding_year,
+        "funding_year_end": context.funding_year_end,
+        "appropriation_title": context.appropriation_title,
+    }
+
+
+def _rows(outcome, qualification, context):
+    selected = qualification["table_roles"]
+    if any(type(item["table"]) is not int for item in selected) or [item["table"] for item in selected] != list(
+        range(len(outcome["tables"]))
+    ):
+        raise ValueError("Senate office review omits, repeats or reorders an observed table")
+    roles = tuple(_OFFICE_COLUMNS)
+    money_roles = roles[1:]
+    expected_period = (qualification["report_period_start"], qualification["report_period_end"])
+    if not expected_period[0] <= expected_period[1]:
+        raise ValueError("Senate office report period is reversed")
+    grids, records, empty = [], [], []
+    for item, source in zip(selected, outcome["tables"], strict=True):
+        table_index, kind = item["table"], item["role"]
+        if set(source) != {"title", "columns", "rows"} or source["title"]:
+            raise ValueError("Unsupported Senate office table title or fields")
+        if kind == "observed_empty_ledger":
+            if tuple(source["columns"]) != _LEDGER_COLUMNS or source["rows"]:
+                raise ValueError("Senate ledger is not an observed empty grid")
+            empty.append({"table": table_index, "status": "observed_empty", "observation": deepcopy(source)})
+            continue
+        if kind != "office_summary" or len(source["columns"]) != len(roles) or not source["rows"]:
+            raise ValueError("Unsupported or empty Senate office summary grid")
+        columns = source["columns"]
+        if columns[0] != "DESCRIPTION" or columns[3] != "TOTAL FUNDING YTD ($)":
+            raise ValueError("Senate office summary column roles or currency differ")
+        if any(
+            not columns[index].startswith(_OFFICE_COLUMNS[role] + " ") or not columns[index].endswith(" ($)")
+            for index, role in enumerate(roles)
+            if index in {1, 2}
+        ):
+            raise ValueError("Senate office summary lacks its dated currency headers")
+        header = _table(qualification["page"], {**source, "rows": []})
+        if table_period(header) != expected_period:
+            raise ValueError("Senate summary dates differ from the reviewed reporting period")
+        for index, wanted in ((1, (expected_period[0], None)), (2, expected_period)):
+            one = _table(qualification["page"], {"columns": [columns[index]], "rows": [], "title": ""})
+            if table_period(one) != wanted:
+                raise ValueError("Senate summary headers state conflicting reporting dates")
+        for row_index, row in enumerate(source["rows"]):
+            if (
+                set(row) != {"context", "cells"}
+                or len(row["cells"]) != len(roles)
+                or any(not isinstance(cell, str) for cell in row["cells"])
+                or row["context"] not in {"", context["office"]}
+            ):
+                raise ValueError("Senate summary row is unreadable or conflicts with its office")
+            label, *money = row["cells"]
+            if not label.strip():
+                raise ValueError("Senate summary row lacks its printed label")
+            row_kind = office_summary_kind(label)
+            if row_kind == "unexpended_balance":
+                closing = _table(qualification["page"], {"columns": [label], "rows": [], "title": ""})
+                if table_period(closing) != (None, expected_period[1]):
+                    raise ValueError("Senate closing balance date differs from the reporting period")
+            values = {}
+            for role, raw in zip(money_roles, money, strict=True):
+                if raw == "":
+                    values[role] = None
+                elif _STRUCTURED_MONEY.fullmatch(raw.strip()) is None or parse_amount(raw) is None:
+                    raise ValueError("Senate summary money cell is not an exact monetary literal")
+                else:
+                    values[role] = str(parse_amount(raw))
+            records.append(
+                {
+                    "table": table_index,
+                    "row": row_index,
+                    "grid_kind": "organization_detail",
+                    "row_kind": row_kind,
+                    "label": label,
+                    "appropriation_title": context["appropriation_title"],
+                    "appropriation_number": None,
+                    "funding_year_literal": context["funding_year"]
+                    + ("-" + context["funding_year_end"] if context["funding_year_end"] else ""),
+                    "period_start": expected_period[0],
+                    "period_end": expected_period[1],
+                    "values": values,
+                    "raw_fields": dict(zip(money_roles, money, strict=True)),
+                    "issues": [],
+                    "source_origin": {
+                        "method": "reviewed_structured_observation",
+                        "table": table_index,
+                        "row": row_index,
+                        "context_literal": row["context"],
+                        "box": None,
+                        "cells": {
+                            role: {"table": table_index, "row": row_index, "column": index}
+                            for index, role in enumerate(roles)
+                            if index
+                        },
+                    },
+                }
+            )
+        grids.append(
+            {
+                "table": table_index,
+                "grid_kind": "organization_detail",
+                "period_start": expected_period[0],
+                "period_end": expected_period[1],
+                "observation": asdict(_table(qualification["page"], source)),
+                "coordinate_basis": "structured response order; no source cell geometry",
+            }
+        )
+    if not records or _structured_counts(records) != qualification["counts"]:
+        raise ValueError("Senate office summary differs from its reviewed row/cell coverage")
+    return grids, records, empty
+
+
+def read_senate_office_observation(outcome, *, binding, qualification, configuration):
+    """Normalize source-reviewed office fields after shared offline capture replay."""
+    if set(outcome) != {"page_label", "headings", "tables", "other_text", "uncertainties"}:
+        raise ValueError("Unsupported structured Senate office fields")
+    for rule in qualification.get("corrections", []):
+        for edit in rule["edits"]:
+            path = edit["path"]
+            allowed = (
+                path == ["page_label"]
+                or len(path) == 4
+                and path[0] == "tables"
+                and path[2] == "columns"
+                or len(path) == 6
+                and path[0] == "tables"
+                and path[2] == "rows"
+                and path[4:] == ["cells", 0]
+            )
+            if not allowed:
+                raise ValueError("Senate office corrections cannot alter monetary cells or unrelated fields")
+    normalized, audit = reviewed_observation(
+        outcome, binding=binding, qualification=qualification, schema=QUALIFICATION, status=STATUS
+    )
+    context = _context(normalized, qualification)
+    grids, records, empty = _rows(normalized, qualification, context)
+    for grid in grids:
+        grid["observation"]["raw"] = deepcopy(outcome["tables"][grid["table"]])
+        grid["observation_basis"] = "normalized_observation" if audit else "structured_observation"
+    return {
+        "rule": RULE,
+        "reading_method": METHOD,
+        "source_sha256": binding["source_sha256"],
+        "source_byte_size": binding["source_byte_size"],
+        "page": binding["page"],
+        "source_page": binding["page"],
+        "physical_pages": qualification["physical_pages"],
+        "printed_page": normalized["page_label"],
+        "context": context,
+        "context_basis": "independent_source_field_review",
+        "context_origin": deepcopy(qualification["context_fields"]),
+        "records": records,
+        "grids": grids,
+        "empty_ledgers": empty,
+        "issues": ["text_not_fully_source_qualified"],
+        "status": STATUS,
+        "structured_observation": deepcopy(outcome),
+        "normalized_observation": normalized,
+        "observation_corrections": audit,
+        "structured_provenance": {
+            "qualification": deepcopy(qualification),
+            "binding": deepcopy(binding),
+            "configuration": deepcopy(configuration),
+            "geometry": None,
+        },
+    }
+
+
+def validate_senate_office_observation(page):
+    """Reconstruct every source field; the host separately replays capture bytes."""
+    provenance = page["structured_provenance"]
+    expected = read_senate_office_observation(
+        page["structured_observation"],
+        binding=provenance["binding"],
+        qualification=provenance["qualification"],
+        configuration=provenance["configuration"],
+    )
+    if page != expected:
+        raise ValueError("Senate office summary differs from its retained observation and reviewed fields")

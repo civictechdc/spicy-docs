@@ -6,15 +6,13 @@ roles and known context. Text that was not independently transcribed remains
 explicitly unqualified. This reader does not infer office continuity or payees.
 """
 
-import hashlib
-import json
 import re
 from copy import deepcopy
 from datetime import date
 from decimal import Decimal
 
 from spicy_docs.reading.house_disbursements_pdf import expand_house_ditto_payee, normalize_house_fields
-from spicy_docs.reading.ocr_observations import apply_reviewed_observation_fields
+from spicy_docs.reading.ocr_observations import reviewed_observation
 from spicy_docs.schemas.senate_expenditure_tables import parse_amount
 
 RULE = "house-disbursement-reviewed-observation/1"
@@ -34,10 +32,6 @@ RAW_FIELDS = (
 )
 CONTEXT_FIELDS = ("organizational_group", "organization", "fiscal_or_legislative_year", "program", "cost_category")
 ROW_KINDS = {"transaction", "summary", "subtotal", "organization_total"}
-
-
-def _digest(value):
-    return "sha256:" + hashlib.sha256(json.dumps(value, sort_keys=True, separators=(",", ":")).encode()).hexdigest()
 
 
 def _amount(value):
@@ -219,24 +213,9 @@ def read_house_ledger_observation(outcome, *, binding, qualification, configurat
     checks exact observation identity, applies the shared reviewed corrections,
     and preserves all row/cell occurrences. It grants no full-page qualification.
     """
-    if (
-        qualification.get("schema") != QUALIFICATION
-        or qualification.get("status") != STATUS
-        or not qualification.get("review_evidence")
-        or qualification.get("binding") != binding
-        or any(qualification.get(key) != binding.get(key) for key in ("source_sha256", "source_byte_size", "page"))
-        or qualification.get("raw_outcome_sha256") != _digest(outcome)
-        or type(binding.get("page")) is not int
-        or not 1 <= binding["page"] <= qualification["physical_pages"]
-    ):
-        raise ValueError("House observation differs from its reviewed identity or scope")
-    normalized, audit = apply_reviewed_observation_fields(
-        outcome,
-        binding=binding,
-        corrections=qualification.get("corrections", []),
+    normalized, audit = reviewed_observation(
+        outcome, binding=binding, qualification=qualification, schema=QUALIFICATION, status=STATUS
     )
-    if qualification["normalized_outcome_sha256"] != _digest(normalized):
-        raise ValueError("House observation differs from its reviewed corrected outcome")
     records = _records(normalized, qualification)
     issues = ["text_not_fully_source_qualified"]
     if any(
