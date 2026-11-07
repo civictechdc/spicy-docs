@@ -115,6 +115,8 @@ class BillTitle:
     bill_text_version_code: str | None
     bill_text_version_name: str | None
     update_date: str | None
+    title_type_code: str | None = None
+    parent_title_type: str | None = None
 
 
 @dataclass(frozen=True, slots=True)
@@ -192,6 +194,32 @@ class BillCommittee:
 
 
 @dataclass(frozen=True, slots=True)
+class ActionCommittee:
+    """A committee association stated on one action, in source order."""
+
+    system_code: str | None
+    name: str | None
+    url: str | None = None
+
+
+@dataclass(frozen=True, slots=True)
+class CalendarNumber:
+    """Literal calendar name and number, at the scope where the source states them."""
+
+    calendar: str | None
+    number: str | None
+
+
+@dataclass(frozen=True, slots=True)
+class BillChildWitness:
+    """Position and observation time of one API child in its exact page."""
+
+    sha256: str
+    observed_at: str
+    row_index: int
+
+
+@dataclass(frozen=True, slots=True)
 class BillAction:
     """``text`` is ``None`` when the publisher states the action without one.
 
@@ -210,6 +238,10 @@ class BillAction:
     source_system_code: str | None
     source_system_name: str | None
     recorded_votes: tuple[RecordedVote, ...] = ()
+    committees: tuple[ActionCommittee, ...] | None = None
+    calendar_numbers: tuple[CalendarNumber, ...] | None = None
+    child_witness: BillChildWitness | None = None
+    recorded_votes_present: bool | None = None
 
 
 @dataclass(frozen=True, slots=True)
@@ -272,6 +304,7 @@ class BillSummary:
     update_date: str | None
     last_summary_update_date: str | None = None
     source_schema_version: str | None = None
+    child_witness: BillChildWitness | None = None
 
 
 @dataclass(frozen=True, slots=True)
@@ -333,6 +366,11 @@ class BillStatus:
     cosponsors: tuple[BillCosponsor, ...] | None = None
     cosponsors_outcome: str | None = None
     input_sha256: str | None = None
+    title_list_present: bool | None = None
+    calendar_numbers: tuple[CalendarNumber, ...] | None = None
+    constitutional_authority_statement_text: str | None = None
+    source_create_date: str | None = None
+    origin_chamber_code: str | None = None
 
 
 def _validated_identity(identity: BillIdentity) -> BillIdentity:
@@ -588,6 +626,8 @@ def _title(element: Element) -> BillTitle:
         bill_text_version_code=_text(element, "billTextVersionCode"),
         bill_text_version_name=_text(element, "billTextVersionName"),
         update_date=_text(element, "updateDate"),
+        title_type_code=_text(element, "titleTypeCode"),
+        parent_title_type=_text(element, "parentTitleType"),
     )
 
 
@@ -626,9 +666,22 @@ def _committee(element: Element) -> BillCommittee:
     )
 
 
+def _calendar_number(item: Element) -> CalendarNumber:
+    return CalendarNumber(calendar=_text(item, "calendar"), number=_text(item, "number"))
+
+
 def _action(element: Element) -> BillAction:
     system = _one(element, "sourceSystem")
     text = _text(element, "text")
+    calendar = _one(element, "calendarNumber")
+    committees = (
+        None
+        if _one(element, "committees") is None
+        else tuple(
+            ActionCommittee(_text(item, "systemCode"), _text(item, "name"), _text(item, "url"))
+            for item in _items(element, "committees")
+        )
+    )
     return BillAction(
         text=text if text and text.strip() else None,
         action_date=_text(element, "actionDate"),
@@ -638,6 +691,9 @@ def _action(element: Element) -> BillAction:
         source_system_code=_text(system, "code"),
         source_system_name=_text(system, "name"),
         recorded_votes=tuple(_recorded_vote(item) for item in _items(element, "recordedVotes", "recordedVote")),
+        committees=committees,
+        calendar_numbers=None if calendar is None else (_calendar_number(calendar),),
+        recorded_votes_present=_one(element, "recordedVotes") is not None,
     )
 
 
@@ -760,12 +816,21 @@ def parse_bill_status(body: bytes, *, identity: BillIdentity, max_bytes: int = D
         cbo_cost_estimates_outcome=estimates_outcome,
         cosponsors_outcome="absent" if _one(bill, "cosponsors") is None else "populated" if cosponsors else "empty",
         input_sha256="sha256:" + hashlib.sha256(body).hexdigest(),
+        title_list_present=_one(bill, "titles") is not None,
+        calendar_numbers=None
+        if _one(bill, "calendarNumbers") is None
+        else tuple(_calendar_number(item) for item in _items(bill, "calendarNumbers")),
+        constitutional_authority_statement_text=_text(bill, "constitutionalAuthorityStatementText"),
+        source_create_date=_text(bill, "createDate"),
+        origin_chamber_code=_text(bill, "originChamberCode"),
     )
 
 
 __all__ = [
     "BILLSTATUS_BULKDATA",
+    "ActionCommittee",
     "BillAction",
+    "BillChildWitness",
     "BillCommittee",
     "BillCosponsor",
     "BillIdentity",
@@ -777,6 +842,7 @@ __all__ = [
     "BillTextFormat",
     "BillTextVersion",
     "BillTitle",
+    "CalendarNumber",
     "CboCostEstimate",
     "CommitteeActivity",
     "RecordedVote",
