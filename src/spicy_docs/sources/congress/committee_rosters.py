@@ -18,6 +18,7 @@ Congress.gov's own codes.
 from __future__ import annotations
 
 import re
+import zlib
 from collections.abc import Callable, Mapping
 from dataclasses import dataclass
 from types import MappingProxyType
@@ -579,6 +580,24 @@ def archived_url(url: str, archived_at: str | None) -> str:
     return f"https://web.archive.org/web/{archived_at}id_/{url}"
 
 
+def _decoded(response: CapturedBodyResponse, limit: int) -> bytes:
+    """The body, gunzipped within ``limit`` where the archive served it gzip-encoded despite asking for identity.
+
+    The Internet Archive's ``id_`` captures of both files arrive ``Content-Encoding: gzip`` (measured 2026-11-08);
+    the retained capture keeps the bytes as served.
+    """
+    if response.content_encoding != "gzip":
+        return response.body
+    decoder = zlib.decompressobj(16 + zlib.MAX_WBITS)
+    try:
+        body = decoder.decompress(response.body, limit + 1)
+    except zlib.error as error:
+        raise CommitteeRosterError("archived roster gzip body is malformed") from error
+    if len(body) > limit or decoder.unconsumed_tail:
+        raise CommitteeRosterError("archived roster decoded body exceeds its byte bound")
+    return body
+
+
 class CommitteeRosterAcquirer(SourceAcquirer):
     """Keyless capture of either chamber's current roster file, one request each.
 
@@ -632,9 +651,10 @@ class CommitteeRosterAcquirer(SourceAcquirer):
             roster, capture = self.capture_validated(
                 url,
                 media_types=MEDIA_TYPES,
-                parse=lambda response, _limit: parse_house_member_data(
-                    response.body, congress=congress, session=session
+                parse=lambda response, limit: parse_house_member_data(
+                    _decoded(response, limit), congress=congress, session=session
                 ),
+                allow_gzip=archived_at is not None,
                 max_bytes=narrow_byte_limit(self.budget.max_bytes, max_bytes),
                 unavailable=CommitteeRosterUnavailableError,
                 context={"operation": "house-member-data", "congress": congress, "session": session, "url": url},
@@ -650,7 +670,8 @@ class CommitteeRosterAcquirer(SourceAcquirer):
             roster, capture = self.capture_validated(
                 url,
                 media_types=MEDIA_TYPES,
-                parse=lambda response, _limit: parse_senate_cvc(response.body),
+                parse=lambda response, limit: parse_senate_cvc(_decoded(response, limit)),
+                allow_gzip=archived_at is not None,
                 max_bytes=narrow_byte_limit(self.budget.max_bytes, max_bytes),
                 unavailable=CommitteeRosterUnavailableError,
                 context={"operation": "senate-cvc", "url": url},

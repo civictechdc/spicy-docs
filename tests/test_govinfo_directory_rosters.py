@@ -185,3 +185,25 @@ def test_an_archived_chamber_file_is_read_at_its_capture_and_nothing_else():
     )
     with pytest.raises(CommitteeRosterError, match="14-digit"):
         archived_url(HOUSE_MEMBER_DATA_URL, "2024/../evil")
+
+
+def test_an_archived_chamber_file_served_gzip_encoded_is_read():
+    import gzip
+
+    import httpx
+
+    from spicy_docs.sources.congress.committee_rosters import CommitteeRosterAcquirer, CommitteeRosterBudget
+
+    xml = (Path(__file__).parent / "fixtures/congress_rosters/cvc-member-data-excerpt.xml").read_bytes()
+
+    def respond(request):
+        assert request.url.host == "web.archive.org"
+        return httpx.Response(200, headers={"content-type": "text/xml", "content-encoding": "gzip"},
+                              stream=httpx.ByteStream(gzip.compress(xml)))  # fmt: skip
+
+    budget = CommitteeRosterBudget(
+        max_requests=2, max_bytes=1 << 20, timeout_seconds=10, min_request_interval_seconds=0
+    )
+    with CommitteeRosterAcquirer(budget=budget, transport=httpx.MockTransport(respond)) as source:
+        senate = source.acquire_senate(archived_at="20240911154349")
+    assert senate.capture.content_encoding == "gzip" and senate.roster.senators
