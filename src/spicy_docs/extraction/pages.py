@@ -206,6 +206,10 @@ class _PDFPage:
             return Raster(pix.samples, pix.width, pix.height, media_type=RAW_RGB)
         return Raster(pix.tobytes("png"), pix.width, pix.height)
 
+    def image_count(self):
+        """How many raster images the page draws, inline and in forms included; resources it never draws are not."""
+        return len(self.page.get_image_info())
+
     def find_tables(self):
         """PyMuPDF's ruled tables with cell text and normalized cell boxes.
 
@@ -297,6 +301,10 @@ class _ImagePage:
     def render(self):
         """The oriented frame at its own size, as a PNG or raw RGB samples."""
         return _raster(self.image, self.raw_rgb)
+
+    def image_count(self):
+        """One: the page is the image."""
+        return 1
 
     def find_tables(self):
         """Empty, not an error: no table finder runs over image input."""

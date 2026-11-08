@@ -1,9 +1,10 @@
 """Extraction API contract: native and injected-backend observations carry source sha256 and page metadata,
 tables are off unless requested, and page or region selection is validated before any backend call. Reader
-injection is lazy and closes with the stream. Raw RGB rendering skips the PNG
-and crops stay raw.
+injection is lazy and closes with the stream. NativeOrOcr keeps a sane native layer and recognizes the rest,
+recording which and why; raw RGB rendering skips the PNG and crops stay raw.
 """
 
+import math
 import runpy
 from contextlib import contextmanager
 from hashlib import sha256
@@ -21,12 +22,14 @@ from spicy_docs.extraction import (
     DocumentExtractor,
     ExtractionError,
     FullPage,
+    NativeOrOcr,
     NativeText,
     NativeWithRegions,
     Raster,
     Recognition,
     TableObservation,
     TextBlock,
+    control_characters,
 )
 from spicy_docs.transport.credentials import CredentialRefusedError
 
@@ -411,6 +414,116 @@ def test_crop_can_cross_native_whitespace_without_refusing_meaningful_region():
     )
     assert "Preserve this line" in result.text
     assert result.content.observations[0].text == " \nPreserve this line"
+
+
+def text_pdf(*lines, image=False):
+    """One page per line of text; an empty line is a page without text, and ``image`` draws a picture on each."""
+    with pymupdf.open() as document:
+        for line in lines:
+            page = document.new_page(width=600, height=400)
+            if line:
+                page.insert_text((10, 40), line, fontsize=8)
+            if image:
+                page.insert_image(pymupdf.Rect(30, 80, 270, 160), stream=png())
+        return document.tobytes()
+
+
+def issue(observation):
+    (found,) = [i for i in observation.issues if i.code.startswith("native-text-")]
+    return found.code, found.message
+
+
+PROSE = "A native sentence long enough to pass the default fifty character rule."
+
+
+def test_native_or_ocr_keeps_a_sane_layer_and_recognizes_a_short_page_that_draws_an_image():
+    backend = Backend()
+    pages = list(
+        DocumentExtractor(NativeOrOcr(backend)).extract(
+            text_pdf(PROSE, "Caption", "", ""), media_type="application/pdf"
+        )
+    )
+    kept = pages[0].content.observations
+    assert pages[0].text == PROSE and [o.id for o in kept] == ["native"]
+    assert issue(kept[0]) == ("native-text-kept", "60 non-space characters")
+    assert pages[0].metadata["strategy"] == "NativeOrOcr"
+    # Short text and no image: nothing to recognize, so the empty or short native layer stands.
+    assert [p.text for p in pages[1:]] == ["Caption", "", ""]
+    assert issue(pages[3].content.observations[0]) == (
+        "native-text-kept",
+        "0 non-space characters, under 50; images drawn: 0",
+    )
+    assert backend.images == []
+
+    pages = list(
+        DocumentExtractor(NativeOrOcr(backend)).extract(text_pdf("Caption", image=True), media_type="application/pdf")
+    )
+    native, full = pages[0].content.observations
+    assert pages[0].text == "Image observation" and (native.id, full.id) == ("native", "full")
+    assert native.text == "Caption" and not [i for i in native.issues if i.code.startswith("native-text-")]
+    assert issue(full) == ("native-text-replaced", "7 non-space characters, under 50; images drawn: 1")
+    assert full.images == (backend.images[0],) and backend.images[0].data.startswith(b"\x89PNG")
+
+
+def test_native_or_ocr_without_require_images_recognizes_every_short_page():
+    backend = Backend()
+    page = next(
+        DocumentExtractor(NativeOrOcr(backend, require_images=False, min_chars=8)).extract(
+            text_pdf("Caption"), media_type="application/pdf"
+        )
+    )
+    assert page.text == "Image observation"
+    assert issue(page.content.observations[1]) == ("native-text-replaced", "7 non-space characters, under 8")
+    with pytest.raises(ValueError, match="min_chars"):
+        NativeOrOcr(backend, min_chars=-1)
+
+
+def test_native_or_ocr_recognizes_a_garbled_layer_by_the_default_or_an_injected_rule():
+    # MuPDF passes codes it cannot map through as characters; the shifted CID font of 15943874 put
+    # "Please complete the following fields." in the native layer as below.
+    shifted = text_pdf(PROSE + " OHDVH FRPSOHWH WKH IROORZLQJ ILHOGV\x11")
+    backend = Backend()
+    page = next(DocumentExtractor(NativeOrOcr(backend)).extract(shifted, media_type="application/pdf"))
+    assert page.text == "Image observation"
+    assert page.content.observations[0].text.endswith("ILHOGV\x11")
+    assert issue(page.content.observations[1]) == (
+        "native-text-replaced",
+        "garbled native text: 1 control or replacement characters",
+    )
+
+    def no_vowels(native):
+        words = native.text.split()
+        return "no vowels" if words and not any(set(w.lower()) & set("aeiou") for w in words) else None
+
+    strategy = NativeOrOcr(backend, garble=no_vowels)
+    pages = list(
+        DocumentExtractor(strategy).extract(text_pdf(PROSE, "XYZ QRST WRDS " * 5), media_type="application/pdf")
+    )
+    assert [p.text for p in pages] == [PROSE, "Image observation"]
+    assert issue(pages[1].content.observations[1])[1] == "garbled native text: no vowels"
+    # The default rule is a plain function over the native observation, for a caller to compose.
+    assert control_characters(pages[0].content.observations[0]) is None
+
+
+def test_native_or_ocr_recognizes_image_input_and_retains_native_evidence_on_failure():
+    backend = Backend()
+    page = next(DocumentExtractor(NativeOrOcr(backend)).extract(png(), media_type="image/png"))
+    (full,) = page.content.observations
+    assert page.text == "Image observation" and issue(full) == ("native-text-replaced", "no native text layer")
+
+    class Refuses(Backend):
+        def recognize(self, image):
+            raise ExtractionError("recognizer refused", details={"provider": "raw"})
+
+    with pytest.raises(ExtractionError) as error:
+        next(
+            DocumentExtractor(NativeOrOcr(Refuses())).extract(
+                text_pdf("Caption", image=True), media_type="application/pdf"
+            )
+        )
+    assert [o.text for o in error.value.details["observations"]] == ["Caption"]
+    assert error.value.details["failed_image"].width == math.ceil(600 * 200 / 72)
+    assert error.value.details["failure"] == {"provider": "raw"}
 
 
 def test_raw_rgb_reader_hands_over_unencoded_pixels_and_crops_stay_raw():

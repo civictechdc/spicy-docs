@@ -3,8 +3,9 @@
 from __future__ import annotations
 
 import hashlib
-from collections.abc import Iterator, Mapping, Sequence
-from dataclasses import dataclass, field, replace
+import re
+from collections.abc import Callable, Iterator, Mapping, Sequence
+from dataclasses import KW_ONLY, dataclass, field, replace
 
 from spicy_docs.transport.credentials import CredentialRefusedError
 
@@ -87,6 +88,80 @@ class FullPage:
         image = page.render()
         observation = _observation("full", self.backend.recognize(image), image)
         return PageContent(observation.blocks, (observation,))
+
+
+#: C0 and C1 controls but tab and line breaks, and U+FFFD: characters a sane native layer does not carry.
+_GARBLE = re.compile(r"[\x00-\x08\x0b\x0c\x0e-\x1f\x7f-\x9f\ufffd]")
+
+
+def control_characters(native: Observation) -> str | None:
+    """The default garble rule: a control character other than a tab or line break, or U+FFFD, in the native text.
+
+    MuPDF emits a code its font cannot map as the character itself, so a Type3 font numbered from zero (c9176f43)
+    and a CID font whose Unicode map omits lowercase and punctuation (the Caesar-shifted form 15943874: letters land
+    three places on, punctuation below U+0020) put C0 controls in the text. Over 660 pages of 82 archive PDFs those
+    two documents' pages were the only ones with any. A dictionary-word share does not separate them: the shifted
+    pages keep 0.80 while vote-record and reference pages fall to 0.46 (congressional-tech
+    ``pdf-text-native-or-ocr-20261108``).
+    """
+    found = len(_GARBLE.findall(native.text))
+    return f"{found} control or replacement characters" if found else None
+
+
+@dataclass(frozen=True)
+class NativeOrOcr:
+    """The native text layer when it passes a sanity rule, else the whole page recognized by ``backend``.
+
+    A page is recognized when it has no native layer (an image), when ``garble(native)`` returns a reason, or when
+    its native text has fewer than ``min_chars`` non-space characters and, with ``require_images``, the page draws
+    an image; a short page drawing none stays native (vector-drawn lettering then needs ``require_images=False``).
+    ``garble`` takes the native observation and returns a reason or None; :func:`control_characters` is the
+    default. The observation that supplies the page text records the path and its reason in a ``native-text-kept``
+    or ``native-text-replaced`` issue; a replaced native layer stays the first observation. Passing the rule does
+    not establish that a native layer is complete or correct.
+    """
+
+    backend: ImageBackend
+    _: KW_ONLY
+    min_chars: int = 50
+    require_images: bool = True
+    garble: Callable[[Observation], str | None] = control_characters
+
+    def __post_init__(self):
+        if self.min_chars < 0:
+            raise ValueError("min_chars must be nonnegative")
+
+    def _route(self, page: Page, native: Observation | None) -> tuple[bool, str]:
+        """Whether to recognize the page, and why."""
+        if native is None:
+            return True, "no native text layer"
+        garbled = self.garble(native)
+        if garbled:
+            return True, f"garbled native text: {garbled}"
+        chars = len("".join(native.text.split()))
+        if chars >= self.min_chars:
+            return False, f"{chars} non-space characters"
+        if not self.require_images:
+            return True, f"{chars} non-space characters, under {self.min_chars}"
+        images = page.image_count()
+        return bool(images), f"{chars} non-space characters, under {self.min_chars}; images drawn: {images}"
+
+    def extract(self, page: Page) -> PageContent:
+        native = NativeText().extract(page).observations[0] if page.has_native_layer else None
+        recognize, why = self._route(page, native)
+        if native is not None and not recognize:
+            kept = replace(native, issues=(*native.issues, ProcessingIssue("native-text-kept", why)))
+            return PageContent(kept.blocks, (kept,))
+        retained = () if native is None else (native,)
+        image = page.render()
+        try:
+            recognized = _observation("full", self.backend.recognize(image), image)
+        except (ExtractionError, CredentialRefusedError) as exc:
+            exc.details = {"observations": retained, "failed_image": image, "failure": exc.details}
+            raise
+        issue = ProcessingIssue("native-text-replaced", why)
+        recognized = replace(recognized, issues=(*recognized.issues, issue))
+        return PageContent(recognized.blocks, (*retained, recognized))
 
 
 def _default_backend() -> ImageBackend:

@@ -88,5 +88,6 @@ def test_a_module_with_no_source_refuses_rather_than_digesting_nothing(monkeypat
 # FONT_GLYPHS mapping, so these opt-in extensions keep body-text version 003.
 # Raw RGB rasters (DefaultReader(raw_rgb=True), RAW_RGB) are opt-in too: body_text reads native text
 # through the default PNG reader, and rendition_text over 82 archive PDFs digested identically before
-# and after (congressional-tech pdf-text-native-or-ocr-20261108).
-PINNED_DIGEST = "sha256:1a12fbf16185bebddeadc1db46327ea0cdd2586ae3eece11a434379d972961ec"
+# and after (congressional-tech pdf-text-native-or-ocr-20261108). So is NativeOrOcr with Page.image_count:
+# body_text never selects it, and NativeText's output is unchanged (the same 82-PDF digest).
+PINNED_DIGEST = "sha256:bd01f86e44a56ed7152284683ad5bb15c23d022b610bbe05e87490bede4b2547"

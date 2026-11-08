@@ -1,6 +1,6 @@
 """Optional PDF/image extraction; importing this API loads no model or renderer."""
 
-from .api import DocumentExtractor, FullPage, NativeText, NativeWithRegions
+from .api import DocumentExtractor, FullPage, NativeOrOcr, NativeText, NativeWithRegions, control_characters
 from .body_text import BodyText, BodyTextError, RenditionCleanup, body_text, rendition_text
 from .derivation import BODY_TEXT_DERIVATION_VERSION, derivation_code_digest
 from .docling import Docling, DoclingSettings, DoclingVlmSettings
@@ -41,6 +41,7 @@ __all__ = [
     "Extractor",
     "FullPage",
     "ImageBackend",
+    "NativeOrOcr",
     "NativeText",
     "NativeWithRegions",
     "Observation",
@@ -56,6 +57,7 @@ __all__ = [
     "TableObservation",
     "TextBlock",
     "body_text",
+    "control_characters",
     "derivation_code_digest",
     "rendition_text",
 ]

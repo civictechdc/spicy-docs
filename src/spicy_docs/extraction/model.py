@@ -220,7 +220,7 @@ class ImageBackend(Protocol):
 
 
 class Page(Protocol):
-    """One page of an opened document: native text, rendering and table detection."""
+    """One page of an opened document: native text, rendering, the images it draws and table detection."""
 
     number: int
     geometry: dict[str, Any]
@@ -228,6 +228,7 @@ class Page(Protocol):
 
     def native(self) -> Recognition: ...
     def render(self) -> Raster: ...
+    def image_count(self) -> int: ...
     def find_tables(self) -> tuple[TableObservation, ...]: ...
 
 
