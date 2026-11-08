@@ -24,6 +24,19 @@ def evidence_sha256(data):
     return "sha256:" + hashlib.sha256(data).hexdigest()
 
 
+def pixels_sha256(data):
+    """Identify an image by its decoded mode, size and pixels, not its encoded bytes.
+
+    One crop re-encodes to different PNG bytes per platform (Pillow's macOS
+    wheels compress with zlib-ng, its Linux wheels with zlib), so a replay can
+    reproduce the pixels a model saw but not always its exact input bytes.
+    """
+    from PIL import Image
+
+    with Image.open(io.BytesIO(data)) as image:
+        return evidence_sha256(f"{image.mode} {image.width}x{image.height}\n".encode() + image.tobytes())
+
+
 def box_coordinates(box):
     return [box.x0, box.y0, box.x1, box.y1]
 
@@ -70,11 +83,20 @@ class OcrView:
         }
 
 
+def _same_pixels(expected, actual):
+    try:
+        return pixels_sha256(expected) == pixels_sha256(actual)
+    except OSError:  # Undecodable bytes are not the claimed crop.
+        return False
+
+
 def validate_view_image(image, view):
     """Refuse claimed regions whose actual pixels differ from the source crop."""
     raster = view.region.raster
     expected = image if raster.box == Box() else crop(image, raster.box)
-    if expected.data != raster.data or (expected.width, expected.height) != (raster.width, raster.height):
+    if (expected.width, expected.height) != (raster.width, raster.height) or (
+        expected.data != raster.data and not _same_pixels(expected.data, raster.data)
+    ):
         raise ValueError("OCR view bytes do not match its claimed original-image crop")
 
 

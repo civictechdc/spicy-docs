@@ -57,5 +57,9 @@
       "bytes": 14429
     }
   ],
-  "scope": "Exact bounded original render and complete retained observations. Only the lower ledger and local account context are read. Summary and following pages remain outside this fixture."
+  "scope": "Exact bounded original render and complete retained observations. Only the lower ledger and local account context are read. Summary and following pages remain outside this fixture.",
+  "input_pixels_sha256": {
+    "ledger": "sha256:a570f0403884b0f0b870e160c0d45bb63bb3cfbe9556710500981dadea2a1e6a",
+    "context": "sha256:0b4dca27bfd86f42b25c71a5304bcf344d90e9b9fe9c98e3ea547ca135f1fd43"
+  }
 }

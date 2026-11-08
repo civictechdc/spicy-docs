@@ -18,6 +18,7 @@ from spicy_docs.reading.house_disbursements_ocr import (
     plan_house_disbursements_ocr,
     read_house_disbursements_ocr,
 )
+from spicy_docs.reading.ocr_observations import pixels_sha256
 
 FIXTURES = Path(__file__).parent / "fixtures/house_disbursements_ocr"
 
@@ -59,8 +60,13 @@ def cases():
                 region = house_ocr_witness_region(
                     plan, selected["targeted_row"], block_index=selected["field_block_index"]
                 )
+            if "input_file" in selected:
+                # Manual review binds this crop's exact model-input bytes, which a
+                # replay re-encoder need not reproduce; the retained file supplies them.
+                body = checked(selected["input_file"], selected["input_sha256"])
+                region = replace(region, raster=replace(region.raster, data=body))
+            assert pixels_sha256(region.raster.data) == selected["input_pixels_sha256"]
             view = HouseOcrView(region, recognition(checked(selected["reading_file"], selected["reading_file_sha256"])))
-            assert view.evidence["input_sha256"] == selected["input_sha256"]
             views.append(view)
         manual = spec["manual_transcriptions"]
         result[spec["id"]] = (
@@ -305,6 +311,34 @@ def test_wrong_row_crop_and_tampered_image_refuse(cases):
     )
     with pytest.raises(ValueError, match="bytes"):
         read_house_disbursements_ocr(plan, (views[0], corrupt))
+
+
+def test_crop_identity_is_its_pixels_not_one_encoder_s_bytes(cases):
+    import io
+
+    from PIL import Image
+
+    plan, views, _, _ = cases["q1-part3"]
+    target = views[-1]
+
+    def encoded(change):
+        with Image.open(io.BytesIO(target.region.raster.data)) as image:
+            image = image.copy()
+        change(image)
+        out = io.BytesIO()
+        image.save(out, format="PNG", compress_level=1)
+        assert out.getvalue() != target.region.raster.data
+        return replace(target, region=replace(target.region, raster=replace(target.region.raster, data=out.getvalue())))
+
+    def unchanged(image):
+        pass
+
+    def one_pixel(image):
+        image.putpixel((0, 0), tuple(255 - v for v in image.getpixel((0, 0))))
+
+    assert read_house_disbursements_ocr(plan, (views[0], encoded(unchanged)))
+    with pytest.raises(ValueError, match="bytes"):
+        read_house_disbursements_ocr(plan, (views[0], encoded(one_pixel)))
 
 
 def test_duplicate_view_ids_and_unknown_field_targets_refuse(cases):

@@ -10,7 +10,7 @@ from pathlib import Path
 import pytest
 
 from spicy_docs.extraction import Box, Raster, Recognition, TextBlock
-from spicy_docs.reading.ocr_observations import OcrView
+from spicy_docs.reading.ocr_observations import OcrView, pixels_sha256
 from spicy_docs.reading.senate_disbursements_ocr import (
     plan_senate_disbursements_ocr,
     read_senate_disbursements_ocr,
@@ -52,7 +52,7 @@ def case():
     for region in plan.regions:
         retained = _load(region.id + ".json")
         view = OcrView(region, _reading(retained["observations"][0]))
-        assert view.evidence["input_sha256"] == retained["input"]["sha256"]
+        assert pixels_sha256(region.raster.data) == spec["input_pixels_sha256"][region.id]
         assert list(region.row_ids) == retained["selected_row_ids"]
         views.append(view)
     return plan, tuple(views)
