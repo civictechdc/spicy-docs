@@ -29,7 +29,7 @@ flowchart LR
 ```
 
 ```python
-from spicy_docs.extraction import DocumentExtractor, FullPage, NativeText, NativeWithRegions, Box
+from spicy_docs.extraction import DefaultReader, DocumentExtractor, FullPage, NativeOrOcr, NativeText, NativeWithRegions, Box
 from spicy_docs.extraction.ocr import RapidOCR, AppleVision, MLX, Docling, DoclingSettings
 from spicy_docs.extraction.gemini import Gemini, GeminiClient
 
@@ -37,6 +37,8 @@ default = DocumentExtractor()  # Apple Vision + Egret Large + TableFormer V1; ma
 native = DocumentExtractor(NativeText())
 local_ocr = DocumentExtractor(FullPage(RapidOCR()))
 apple_ocr = DocumentExtractor(FullPage(AppleVision()))
+# Native text where sane, else Vision without language correction or a PNG.
+body = DocumentExtractor(NativeOrOcr(AppleVision(language_correction=False)), reader=DefaultReader(raw_rgb=True))
 local_vision = DocumentExtractor(FullPage(MLX.lighton()))
 tables = DocumentExtractor(FullPage(MLX.glm(task="table")))
 structured = DocumentExtractor(FullPage(Docling(settings=DoclingSettings(table_mode="accurate"))))
@@ -134,10 +136,11 @@ OCR scale; that is distinct from a PDF rendered at a known resolution.
 
 | Component | Caller controls |
 | --- | --- |
-| `DefaultReader` | `dpi`, `max_pixels`, `table_strategy` (`lines`, `lines_strict`, or `text`) |
+| `DefaultReader` | `dpi`, `max_pixels`, `table_strategy` (`lines`, `lines_strict`, or `text`), `raw_rgb` |
 | `DocumentExtractor` | strategy, reader, `max_input_bytes`, `tables`, selected pages, per-page overrides |
+| `NativeOrOcr` | recognition backend, `min_chars`, `require_images`, injected `garble` rule |
 | `RapidOCR` | injected engine or ONNX engine keyword options, including thread counts |
-| `AppleVision` | accurate/fast recognition, languages, injected engine factory |
+| `AppleVision` | accurate/fast recognition, languages, `language_correction`, injected engine |
 | `MLX` | Standalone model, revision, prompt, token limit, temperature, seed; `lighton()` and `glm(task=...)` supply saved defaults |
 | `Docling` | `DoclingSettings` for standard OCR/tables, or `DoclingVlmSettings` for the MLX alternatives; image scale, timeout, export, injected converter identity and prepared model artifact identity |
 | `Gemini` | injected generation client, model, single/multi-turn/structured mode, generation settings, prompts, structured outcome schema, covering strips |
@@ -148,6 +151,17 @@ references to the loaded model. Share a local engine across pages in one serial
 worker; create separate instances for concurrent workers. Callers own injected
 components and their cleanup. Iterate page results to exhaustion or explicitly
 close the generator when stopping early.
+
+`AppleVision` calls Vision through PyObjC, reusing one `VNRecognizeTextRequest`
+per instance. It reads PNG bytes directly or, from `DefaultReader(raw_rgb=True)`,
+raw RGB samples, which skip the PNG encode (52 ms a 200 DPI page) but leave 3 bytes
+a pixel in a retained observation; other backends need PNG. The default
+`language_correction=True` reproduces the earlier ocrmac text byte for byte; off is
+about twice as fast at the same agreement with the native layer. The configuration
+records that setting, the macOS version and build and the request revision;
+`require_reproducible_identity()` returns it, refusing an injected engine or a host
+without Vision. Measurements: congressional-tech
+`.cache/archive-release/investigations/pdf-text-{vision-path,native-or-ocr}-20261108`.
 
 An ordinary extractor remains the document default; override only selected pages:
 
@@ -286,11 +300,13 @@ coverage require separate review. Apply approved exact-field corrections through
 
 - `DocumentReader.open(bytes, media_type)` returns an owned document supporting
   page count and page access. The default uses PyMuPDF for PDFs and Pillow for images.
-- A `Page` provides native blocks and a rendered image on demand. Native extraction
-  does not render the page. Full-page and regional strategies render once per page.
+- A `Page` provides native blocks, a rendered image on demand and the number of
+  images it draws. Native extraction does not render the page. Full-page and
+  regional strategies render once per page.
 - A `PageStrategy.extract(page)` produces blocks and separately retained observations.
-  `NativeText`, `FullPage` and `NativeWithRegions` implement it. An injected strategy
-  can implement source-specific routing; built-ins never guess the best model.
+  `NativeText`, `FullPage`, `NativeWithRegions` and `NativeOrOcr` implement it. An
+  injected strategy can implement source-specific routing; built-ins never guess the
+  best model.
 - An `ImageBackend.recognize(image)` returns text, optional boxes, effective
   configuration and raw outputs. RapidOCR, Apple Vision, MLX, Docling and Gemini implement it.
   Gemini accepts an injected client; OCR backends retain their loaded engine across pages.
@@ -338,6 +354,18 @@ ligature) is an `unmapped-glyph-code` issue naming the line's index in `blocks`.
 fonts are not checked, and a font whose `/Encoding` resolves the code is not flagged. Each
 font's map is parsed once per document. Fixtures and the evidence behind every table entry:
 `tests/fixtures/gpo_symbol_font/README.md`.
+
+`NativeOrOcr(backend)` keeps the native text unless the page has no text layer, the
+`garble` rule names a reason, or under `min_chars` (50) non-space characters remain on
+a page that draws an image (any page, with `require_images=False`). Such a page is
+rendered once for the backend; the rejected native observation stays first. The
+observation supplying the text carries a `native-text-kept` or `native-text-replaced`
+issue with the reason. The default rule, `control_characters`, flags control characters
+other than tabs and line breaks, and U+FFFD; any function of the native observation,
+such as a dictionary-word share, can replace it. The unmapped-glyph check misses a
+Caesar-shifted layer: archive form 15943874 sets it in a CID font, which the check skips,
+whose map omits lowercase and punctuation codes that MuPDF then emits as characters.
+Passing the rule does not prove a native layer complete or correct.
 
 Regional replacement preserves native provider order and inserts a region at its
 first replaced native line. A region without a native anchor is appended in the
