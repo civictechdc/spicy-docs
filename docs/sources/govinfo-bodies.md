@@ -9,8 +9,9 @@ dates, attributes, exact input hashes, field locators and separate capture
 observations. The caller supplies the already qualified printing's body digest
 and locator; this reader never reopens or extracts that body.
 
-`GovInfoBodyAcquirer.acquire_bill_metadata(package_id)` reads SUMMARY, MODS and
-a closing SUMMARY under its existing request/byte budget. It uses the same
+`GovInfoBodyAcquirer.acquire_package_metadata(package_id)` reads SUMMARY, MODS and
+a closing SUMMARY under its existing request/byte budget, for BILLS and CDIR
+(`acquire_bill_metadata` is its BILLS-only spelling). It uses the same
 capture and refusal paths as body acquisition and makes no body request. The
 reader identifies an observed summary change explicitly. Equal brackets prove
 only the same observed SUMMARY bytes around MODS, not a frozen metadata/body
@@ -729,6 +730,32 @@ against a declared cap of 20): `CRPT-119hrpt455` yielded both parts at their
 Part 1 at the package stem (63,188 bytes, the same digest the rollup captured
 on 2026-09-22) and Part 2 at `-pt2`, a 1,490-byte supplemental report
 correcting Part 1's committee votes.
+
+## Congressional Directory committee rosters
+
+`sources.govinfo.directory_rosters` reads one CDIR edition's printed committee
+lists. Inputs are the package MODS, whose `extension/congress` states the
+Congress and whose `congMember` records state each member's bioguide id, and
+the granules whose titles name the standing, select and special, and joint
+committees (`roster_granules`; the publisher numbers granules per edition, and
+CDIR-2018-10-01's granules are named `CDIR-2018-10-29-*`). Each granule's `htm`
+is fixed-width text: a title, an office line, chair lines, then the majority in
+the left column and the minority in the right.
+
+`parse_directory_granule` returns every printed entry as a `PrintedSeat` (granule
+line, committee and subcommittee title, printed name, state, printed and
+normalized role, printed side, print order) and every line it read but could not
+seat as a `PrintedDisposition` (`vacancy`, `unread_text`). It maps no title to a
+committee code and no name to a member; that is the consumer's interpretation.
+Party organizations printed among the select committees are returned as printed.
+
+Measured 2026-11-08: the 113th-117th editions (CDIR-2014-02-18, -2016-02-12,
+-2018-10-01, -2020-07-22, -2022-10-26) each serve all five roster granules and
+MODS members. CDIR-2024-04-25 (118th) and CDIR-2026-02-20 (119th) serve no
+granules and no `congMember`; their package text is a PDF extraction that
+interleaves the two columns, so it is not read here. A MODS omits a few members
+(Heinrich and Leger Fernandez in the 117th, Duffy in the 113th). Fixtures and
+their exact reductions: `tests/fixtures/govinfo_directory/README.md`.
 
 ## Granule bodies for the Record
 

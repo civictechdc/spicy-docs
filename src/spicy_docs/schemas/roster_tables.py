@@ -1,6 +1,7 @@
 """The ``committees`` table (Congress.gov ``committee/{congress}`` list rows with the ``committee-detail`` record folded
 on where captured) and ``committee_assignments`` (today's seats from the House Clerk's ``MemberData.xml`` and the
-Senate's ``cvc_member_data.xml``), closing gap A9.
+Senate's ``cvc_member_data.xml``, closing gap A9; earlier Congresses' seats from one GovInfo Congressional Directory
+edition each, ``congress_basis = directory``).
 
 The committee list route is read whole, so nothing here relies on its order.  ``committee_assignments`` keys on
 ``bioguide_id`` because both roster files state it on every seated member, and its ``lis_id`` is the Senate file's own
@@ -25,8 +26,11 @@ from spicy_docs.schemas.tables import (
 )
 
 #: The Senate file states no Congress; a row shaped from it carries the
-#: Congress the caller supplied and says so here.
-CONGRESS_BASES = ("file", "caller")
+#: Congress the caller supplied and says so here. A directory row's Congress is
+#: the one the directory's package MODS states for its members.
+CONGRESS_BASES = ("file", "caller", "directory")
+#: Whether a directory row's ``position`` is printed, or inferred from print position (the first minority entry).
+POSITION_BASES = ("printed", "inferred")
 
 COMMITTEES = table_contract(
     "committees",
@@ -65,26 +69,30 @@ COMMITTEE_ASSIGNMENTS = table_contract(
         Reference(("bioguide_id",), "members", ("bioguide_id",)),
         Reference(("system_code",), "committees", ("system_code",)),
     ),
-    grain="One row per member per committee or subcommittee seat a chamber roster file lists today.",
+    grain=(
+        "One row per member per committee or subcommittee seat: today's from a chamber roster file, an earlier "
+        "Congress's from its Congressional Directory edition."
+    ),
     identity=("congress", "system_code", "bioguide_id"),
     version_column="observed_at",
     columns={
         "congress": "The Congress the assignment belongs to.",
         "congress_basis": (
             "`file` when the file states that Congress itself (the House file does), `caller` when it "
-            "states none and the caller supplied it (the Senate file states only its update date)."
+            "states none and the caller supplied it (the Senate file states only its update date), `directory` "
+            "when the row is from a Congressional Directory edition, whose package MODS states the Congress."
         ),
         "session": "The session the House file states; the Senate file states none.",
-        "chamber": "Which file the seat came from: house or senate.",
+        "chamber": "Which file the seat came from: house or senate; for a directory row, the member's chamber.",
         "system_code": (
             "Derived join code: House native standing/select type selects hs/hl; the Senate code is lowercased. "
             "Verified 119th Congress House joint codes use their Congress.gov counterparts; "
             "unresolved House joint codes keep their legacy spelling."
         ),
-        "committee_code": "The file's own committee code, verbatim.",
+        "committee_code": "The file's own committee code, verbatim; the directory prints none.",
         "is_subcommittee": "true for a House subcommittee seat; the Senate file lists full committees only.",
         "parent_system_code": "The parent committee's systemCode for a subcommittee seat.",
-        "committee_name": "The committee's name as the file itself states it.",
+        "committee_name": "The committee's name as the file or directory itself states it.",
         "bioguide_id": "The member's bioguide id, which both files state; the key's target is members.bioguide_id.",
         "lis_id": "The Senate file's own LIS id for the senator; the crosswalk table stays the LIS crosswalk.",
         "name_last": "The member's last name as the file spells it.",
@@ -92,10 +100,27 @@ COMMITTEE_ASSIGNMENTS = table_contract(
         "party": "The member's party as the file states it.",
         "state": "The member's state code as the file states it.",
         "district": "The House member's district as the file states it.",
-        "rank": "The House file's rank on the committee; the Senate file states none.",
-        "position": "The seat's stated role, verbatim: the House leadership attribute or the Senate position attribute.",
-        "file_date": "The date the file states for itself: the House publish-date or the Senate lastUpdate date.",
+        "rank": (
+            "The House file's rank on the committee; the Senate file states none. A directory row's rank is its "
+            "print order within its column, the chair first on the majority side; null for another line printed "
+            "above the columns (a vice chair)."
+        ),
+        "position": (
+            "The seat's stated role, verbatim: the House leadership attribute or the Senate position attribute. "
+            "A directory row's role is normalized (Chairman becomes Chair); see position_basis."
+        ),
+        "file_date": (
+            "The date the file states for itself: the House publish-date or the Senate lastUpdate date; for a "
+            "directory row, the edition's dateIssued."
+        ),
         "observed_at": "When the file was captured; the merge prefers the larger value.",
+        "source_granule": "The GovInfo directory granule the seat is printed in, which names its edition.",
+        "source_line": "The 1-based line of the granule's text where the seat's entry starts.",
+        "edition_date": "For a directory row, the edition's dateIssued: the date the printed roster describes.",
+        "position_basis": (
+            "For a directory row with a position: `printed`, or `inferred` for a Ranking Member taken from print "
+            "position (the first minority-column entry) where none is printed."
+        ),
     },
 )
 
@@ -159,6 +184,10 @@ def shape_committee(record: Mapping[str, Any], detail: Mapping[str, Any] | None 
     }
 
 
+#: The directory columns a chamber-file row leaves empty.
+_NOT_DIRECTORY: Row = {"source_granule": None, "source_line": None, "edition_date": None, "position_basis": None}
+
+
 def shape_house_assignment(member: object, assignment: object, *, roster: object, observed_at: str) -> Row:
     """One ``committee_assignments`` row from a ``HouseMember`` and one of its ``HouseAssignment`` entries.
 
@@ -190,6 +219,7 @@ def shape_house_assignment(member: object, assignment: object, *, roster: object
         "position": text(assignment.leadership),
         "file_date": text(roster.publish_date),
         "observed_at": text(observed_at),
+        **_NOT_DIRECTORY,
     }
 
 
@@ -222,6 +252,56 @@ def shape_senate_assignment(
         "position": text(assignment.position),
         "file_date": text(roster.last_update_date),
         "observed_at": text(observed_at),
+        **_NOT_DIRECTORY,
+    }
+
+
+def shape_directory_assignment(
+    seat: object,
+    *,
+    congress: str,
+    date_issued: str,
+    chamber: str,
+    system_code: str,
+    parent_system_code: str | None,
+    member: Mapping[str, Any],
+    rank: int | None,
+    position: str | None,
+    position_basis: str | None,
+    observed_at: str,
+) -> Row:
+    """One ``committee_assignments`` row from a printed directory seat the caller has mapped and resolved.
+
+    ``seat`` is a ``spicy_docs.sources.govinfo.directory_rosters.PrintedSeat``; ``member`` carries the resolved
+    ``bioguide_id`` and, where known, ``name_last``, ``name_first`` and ``party``.
+    """
+    if position_basis not in (None, *POSITION_BASES) or (position is None) != (position_basis is None):
+        raise TableContractError(f"position_basis {position_basis!r} does not fit position {position!r}")
+    return {
+        "congress": text(congress),
+        "congress_basis": "directory",
+        "session": None,
+        "chamber": text(chamber),
+        "system_code": text(system_code),
+        "committee_code": None,
+        "is_subcommittee": flag(parent_system_code is not None),
+        "parent_system_code": parent_system_code,
+        "committee_name": text(seat.subcommittee or seat.committee),
+        "bioguide_id": text(member["bioguide_id"]),
+        "lis_id": None,
+        "name_last": text(member.get("name_last")),
+        "name_first": text(member.get("name_first")),
+        "party": text(member.get("party")),
+        "state": text(seat.state),
+        "district": None,
+        "rank": None if rank is None else text(rank),
+        "position": text(position),
+        "file_date": text(date_issued),
+        "observed_at": text(observed_at),
+        "source_granule": text(seat.granule_id),
+        "source_line": text(seat.line),
+        "edition_date": text(date_issued),
+        "position_basis": position_basis,
     }
 
 
@@ -229,7 +309,9 @@ __all__ = [
     "COMMITTEES",
     "COMMITTEE_ASSIGNMENTS",
     "CONGRESS_BASES",
+    "POSITION_BASES",
     "shape_committee",
+    "shape_directory_assignment",
     "shape_house_assignment",
     "shape_senate_assignment",
 ]

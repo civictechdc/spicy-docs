@@ -71,6 +71,10 @@ _USER_AGENT = "spicy-docs-govinfo-bodies/1.0"
 _REDIRECT_STATUSES = (301, 302, 303, 307, 308)
 
 
+#: Collections whose package metadata is acquired without a body (``acquire_package_metadata``).
+METADATA_COLLECTIONS = frozenset({"BILLS", "CDIR"})
+
+
 @dataclass(frozen=True, slots=True)
 class GovInfoBodyBudget:
     """Per-acquisition request/byte bounds and per-client request-start pacing.
@@ -361,17 +365,30 @@ class GovInfoBodyAcquirer:
         self,
         package_id: str,
     ) -> tuple[CapturedBodyResponse, CapturedBodyResponse, CapturedBodyResponse]:
-        """BILLS SUMMARY, MODS, SUMMARY under the existing shared request budget.
+        """BILLS SUMMARY, MODS, SUMMARY under the existing shared request budget (:meth:`acquire_package_metadata`)."""
+        if parse_package_id(package_id).collection != "BILLS":
+            raise GovInfoBodySourceError("Bill metadata acquisition requires a BILLS printing")
+        return self.acquire_package_metadata(package_id)
+
+    def acquire_package_metadata(
+        self,
+        package_id: str,
+    ) -> tuple[CapturedBodyResponse, CapturedBodyResponse, CapturedBodyResponse]:
+        """SUMMARY, MODS, SUMMARY for a collection whose MODS is read without its body.
 
         No body request or extraction. The closing summary detects an observed
         metadata change; equal summaries still do not establish an atomic
-        snapshot or the publication time of retained body bytes.
+        snapshot or the publication time of retained body bytes. Admitted for
+        ``METADATA_COLLECTIONS``: BILLS, and CDIR, whose package MODS states each
+        member's bioguide id beside committee granules read one by one.
         """
         if self._closed:
             raise ValueError("GovInfo body acquirer is closed")
         identity = parse_package_id(package_id)
-        if identity.collection != "BILLS":
-            raise GovInfoBodySourceError("Bill metadata acquisition requires a BILLS printing")
+        if identity.collection not in METADATA_COLLECTIONS:
+            raise GovInfoBodySourceError(
+                f"Package metadata acquisition requires one of {', '.join(sorted(METADATA_COLLECTIONS))}"
+            )
         self._api.reset_budget()
         self._content.reset_budget()
         captures = []

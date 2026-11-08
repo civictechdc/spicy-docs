@@ -555,6 +555,7 @@ src/spicy_docs/sources/govinfo/activity_reports.py	Which CRPT package is a commi
 src/spicy_docs/sources/govinfo/bill_publication.py	Literal BILLS date evidence; package identity does not prove a body-version date.	src
 src/spicy_docs/sources/govinfo/bodies.py	Locate and prove one GovInfo package or granule body, offline.	src
 src/spicy_docs/sources/govinfo/body_acquisition.py	Acquire one GovInfo package or granule body: keyed summary, keyed MODS, then the keyless rendition.	src
+src/spicy_docs/sources/govinfo/directory_rosters.py	Printed committee rosters from a GovInfo Congressional Directory (``CDIR``) package.	src
 src/spicy_docs/sources/govinfo/discovery.py	Bounded GovInfo JSON discovery: what packages a collection published or changed, and a package's granules.	src
 src/spicy_docs/sources/govinfo/error_page.py	The one GovInfo error page and its two independent witnesses.	src
 src/spicy_docs/sources/govinfo/law_text.py	Read native sections from retained, identity-validated public/private-law USLM.	src
@@ -977,6 +978,7 @@ tests/test_gao_source_native_cli.py	GAO has a real source-native operator path w
 tests/test_gao_topic_example.py	Retained topic examples preserve literal fields or explicit refusal evidence.	test
 tests/test_govinfo_activity_reports.py	The CRPT activity-report title rule, offline.	test
 tests/test_govinfo_body_acquisition.py	Exercise bounded, source-only GovInfo capture with real HTTPX streams.	test
+tests/test_govinfo_directory_rosters.py	Printed committee rosters from Congressional Directory granules (fixtures: tests/fixtures/govinfo_directory).	test
 tests/test_govinfo_discovery.py	GovInfo discovery routes name explicit windows and read empty pages as observations.	test
 tests/test_govinfo_granule_bodies.py	Granule locators and body identity rules, offline (B2: granule bodies for the Record).	test
 tests/test_govinfo_granule_body_acquisition.py	Acquire one GovInfo granule body over real HTTPX streams, offline (B2).	test
