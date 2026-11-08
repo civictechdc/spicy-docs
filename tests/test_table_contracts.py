@@ -1201,6 +1201,37 @@ def _roster_cases() -> list[ShapedCase]:
             ("119", senator.committees[0].system_code, senator.bioguide_id),
         )
     )
+    from spicy_docs.schemas.roster_tables import shape_directory_assignment, shape_directory_entry
+    from spicy_docs.sources.govinfo.directory_rosters import parse_directory_granule
+
+    joint = parse_directory_granule(
+        (FIXTURES / "govinfo_directory/CDIR-2014-02-18-HOUSECOMMITTEES-4.htm").read_bytes(),
+        "CDIR-2014-02-18-HOUSECOMMITTEES-4",
+        "joint",
+    )
+    seat = joint.seats[0]
+    cases.append(
+        _case(
+            "committee_assignments",
+            shape_directory_assignment(
+                seat, congress="113", date_issued="2014-02-18", chamber="house", system_code="jsec00",
+                parent_system_code=None, member={"bioguide_id": "B000755"}, rank=1, position="Chair",
+                position_basis="printed", observed_at=observed,
+            ),
+            ("113", "jsec00", "B000755"),
+        )
+    )  # fmt: skip
+    cases.append(
+        _case(
+            "committee_directory_entries",
+            shape_directory_entry(
+                congress="113", congress_basis="directory", granule_id=seat.granule_id, line=12, side="minority",
+                date_issued="2014-02-18", kind="vacancy", context="Joint Economic Committee", text_printed="Vacant",
+                note=None, observed_at=observed,
+            ),
+            ("113", seat.granule_id, "12", "minority"),
+        )
+    )  # fmt: skip
     return cases
 
 
@@ -2078,6 +2109,7 @@ FILLED_BY: dict[str, tuple[str, ...]] = {
     "table3_records": ("schemas/law_tables.py",),
     "committees": ("schemas/roster_tables.py",),
     "committee_assignments": ("schemas/roster_tables.py", "sources/congress/committee_rosters.py"),
+    "committee_directory_entries": ("schemas/roster_tables.py", "sources/govinfo/directory_rosters.py"),
     # The rollup's build order, step 1: the shared link table over the densest
     # PDF-only family.
     "bill_committee_actions": ("schemas/bill_action_tables.py", "interpretation/bill_actions.py"),

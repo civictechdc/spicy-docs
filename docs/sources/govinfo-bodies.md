@@ -757,6 +757,13 @@ interleaves the two columns, so it is not read here. A MODS omits a few members
 (Heinrich and Leger Fernandez in the 117th, Duffy in the 113th). Fixtures and
 their exact reductions: `tests/fixtures/govinfo_directory/README.md`.
 
+A printed entry that is not a seat keeps its column (`PrintedDisposition.side`),
+so `committee_directory_entries` can publish it beside the seats
+(`schemas.roster_tables`). For a Congress whose edition the reader cannot read,
+`CommitteeRosterAcquirer.acquire_house/acquire_senate(archived_at=...)` read the
+Internet Archive's capture of a chamber file at a 14-digit timestamp
+(`archived_url`); the House file's stated-Congress proof still applies.
+
 ## Granule bodies for the Record
 
 The daily Record is `pdf`-only at package level, but its granules — one

@@ -81,7 +81,7 @@ from spicy_docs.schemas.regulations_attribute_tables import (
     DOCKET_ATTRIBUTES,
     DOCUMENT_ATTRIBUTES,
 )
-from spicy_docs.schemas.roster_tables import COMMITTEE_ASSIGNMENTS, COMMITTEES
+from spicy_docs.schemas.roster_tables import COMMITTEE_ASSIGNMENTS, COMMITTEE_DIRECTORY_ENTRIES, COMMITTEES
 from spicy_docs.schemas.scorecard_tables import SCORECARD_TABLES
 from spicy_docs.schemas.senate_expenditure_tables import SENATE_EXPENDITURES
 from spicy_docs.schemas.tables import COLUMN_TYPES, Reference, Row, TableContract, TableContractError
@@ -134,6 +134,7 @@ _REGISTERED: tuple[TableContract, ...] = (
     TABLE3_RECORDS,
     COMMITTEES,
     COMMITTEE_ASSIGNMENTS,
+    COMMITTEE_DIRECTORY_ENTRIES,
     # The first PDF-only family contract and the shared link table it is built
     # on (the rollup's build order, step 1).
     DOCUMENT_CITATIONS,
@@ -212,6 +213,7 @@ __all__ = [
     "COMMENT_ATTRIBUTES",
     "COMMITTEES",
     "COMMITTEE_ASSIGNMENTS",
+    "COMMITTEE_DIRECTORY_ENTRIES",
     "COMMITTEE_MEETINGS",
     "COMMITTEE_REPORTS",
     "COMMITTEE_REPORT_CBO_LETTERS",

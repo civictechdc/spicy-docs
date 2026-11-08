@@ -103,8 +103,10 @@ def normalize_role(printed: str | None) -> str | None:
 
 def normalize_name(text: str) -> str:
     """Lower-case ASCII words: the form printed names and MODS names are compared in."""
+    # Apostrophes vanish rather than split a name ("D’Esposito" and "D'Esposito" are "desposito"), and a dotless i
+    # printed under an accent ("Garcı́a", CDIR-2024-04-25) is an i.
+    text = re.sub(r"[’‘'`]", "", text.replace("ı", "i"))
     text = unicodedata.normalize("NFKD", text).encode("ascii", "ignore").decode()
-    text = text.replace("``", "").replace("''", "")
     return re.sub(r"\s+", " ", re.sub(r"[^a-z0-9 ]", " ", text.lower())).strip()
 
 
@@ -236,6 +238,7 @@ class PrintedDisposition:
     context: str
     kind: str
     text: str
+    side: str = "line"  # the column a vacancy or leftover fragment was printed in, else the whole line
 
 
 @dataclass
@@ -379,8 +382,8 @@ def parse_directory_granule(body: bytes, granule_id: str, chamber: str) -> Print
     def context() -> str:
         return f"{committee}/{sub}" if sub else str(committee)
 
-    def dispose(line_no: int, kind: str, text: str) -> None:
-        result.dispositions.append(PrintedDisposition(granule_id, line_no, context(), kind, text[:200]))
+    def dispose(line_no: int, kind: str, text: str, side: str = "line") -> None:
+        result.dispositions.append(PrintedDisposition(granule_id, line_no, context(), kind, text[:200], side))
 
     def start_list(title_committee: str | None, title_sub: str | None) -> None:
         nonlocal committee, sub, order, hint, ex_officio, list_column
@@ -467,13 +470,13 @@ def parse_directory_granule(body: bytes, granule_id: str, chamber: str) -> Print
                 entries, leftovers = _entries(fragments)
                 for line_no, text in entries:
                     if text == "Vacant.":
-                        dispose(line_no, "vacancy", "Vacant")
+                        dispose(line_no, "vacancy", "Vacant", side)
                         continue
                     match = ENTRY.match(text)
                     assert match is not None
                     seat(line_no, match, side, match["role"] or ("Ex Officio" if ex_officio else None))
                 for line_no, text in leftovers:
-                    dispose(line_no, "unread_text", text)
+                    dispose(line_no, "unread_text", text, side)
             continue
         upper = stripped.upper()
         if mode == "staff" and _indent(line) <= 12 and not ADDRESS.search(stripped):

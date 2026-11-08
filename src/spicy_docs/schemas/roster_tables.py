@@ -28,9 +28,11 @@ from spicy_docs.schemas.tables import (
 #: The Senate file states no Congress; a row shaped from it carries the
 #: Congress the caller supplied and says so here. A directory row's Congress is
 #: the one the directory's package MODS states for its members.
-CONGRESS_BASES = ("file", "caller", "directory")
+CONGRESS_BASES = ("file", "caller", "directory", "directory-manual")
 #: Whether a directory row's ``position`` is printed, or inferred from print position (the first minority entry).
 POSITION_BASES = ("printed", "inferred")
+#: What a directory row's ``entry_label`` says about its printed entry; ``printed_entry`` keeps the printed text.
+ENTRY_LABELS = ("corrected", "after_departure", "no_congress_gov_code")
 
 COMMITTEES = table_contract(
     "committees",
@@ -80,7 +82,8 @@ COMMITTEE_ASSIGNMENTS = table_contract(
         "congress_basis": (
             "`file` when the file states that Congress itself (the House file does), `caller` when it "
             "states none and the caller supplied it (the Senate file states only its update date), `directory` "
-            "when the row is from a Congressional Directory edition, whose package MODS states the Congress."
+            "when the row is from a Congressional Directory edition, whose package MODS states the Congress, "
+            "`directory-manual` when it is from a reviewed one-off reading of an edition's PDF."
         ),
         "session": "The session the House file states; the Senate file states none.",
         "chamber": "Which file the seat came from: house or senate; for a directory row, the member's chamber.",
@@ -114,12 +117,24 @@ COMMITTEE_ASSIGNMENTS = table_contract(
             "directory row, the edition's dateIssued."
         ),
         "observed_at": "When the file was captured; the merge prefers the larger value.",
-        "source_granule": "The GovInfo directory granule the seat is printed in, which names its edition.",
-        "source_line": "The 1-based line of the granule's text where the seat's entry starts.",
+        "source_granule": (
+            "The GovInfo directory granule the seat is printed in, which names its edition; for a manual reading, the "
+            "edition's package; for an archived chamber file, its archive URL."
+        ),
+        "source_line": (
+            "The 1-based line of the granule's text where the seat's entry starts; for a manual reading, PDF "
+            "page:line of its layout text."
+        ),
         "edition_date": "For a directory row, the edition's dateIssued: the date the printed roster describes.",
         "position_basis": (
             "For a directory row with a position: `printed`, or `inferred` for a Ranking Member taken from print "
             "position (the first minority-column entry) where none is printed."
+        ),
+        "printed_entry": "For a directory row, the entry as printed (name and state), kept when a value was corrected.",
+        "entry_label": (
+            "For a directory row: `corrected` when a printed value was corrected (printed_entry keeps it), "
+            "`after_departure` when the edition prints a member who had left, `no_congress_gov_code` when the "
+            "printed body has no Congress.gov code (system_code is then directory-defined)."
         ),
     },
 )
@@ -184,8 +199,76 @@ def shape_committee(record: Mapping[str, Any], detail: Mapping[str, Any] | None 
     }
 
 
+COMMITTEE_DIRECTORY_ENTRIES = table_contract(
+    "committee_directory_entries",
+    grain=(
+        "One row per printed Congressional Directory roster entry that is not a committee seat: a vacancy, a party "
+        "organization's member, or printed text read but not seated."
+    ),
+    identity=("congress", "source_granule", "source_line", "side"),
+    version_column="observed_at",
+    columns={
+        "congress": "The Congress of the edition that prints the entry.",
+        "congress_basis": "`directory`, or `directory-manual` for a reviewed one-off reading of an edition's PDF.",
+        "source_granule": "The GovInfo directory granule (or, for a manual reading, package) that prints it.",
+        "source_line": "The 1-based granule line (or, for a manual reading, PDF page:line) where the entry starts.",
+        "side": "The printed column: chair, majority, minority, single, or line for text read as a whole line.",
+        "edition_date": "The edition's dateIssued.",
+        "kind": (
+            "`vacancy`, `not_a_committee` (a party organization such as the NRCC), `unread_text` (printed text the "
+            "reader could not seat), `unresolved_seat` (a seat whose committee or member could not be resolved) or "
+            "`duplicate_seat` (a second printing of a seat already published)."
+        ),
+        "committee_name": "The committee or organization title the entry is printed under.",
+        "subcommittee_name": "The subcommittee title, where the entry is printed under one.",
+        "printed_text": "The entry as printed.",
+        "note": "Why it is not a seat, where the reader or interpreter states a reason.",
+        "observed_at": "When the edition was captured; the merge prefers the larger value.",
+    },
+)
+
+
+def shape_directory_entry(
+    *,
+    congress: str,
+    congress_basis: str,
+    granule_id: str,
+    line: object,
+    side: str,
+    date_issued: str,
+    kind: str,
+    context: str,
+    text_printed: str,
+    note: str | None,
+    observed_at: str,
+) -> Row:
+    """One ``committee_directory_entries`` row; ``context`` is ``committee`` or ``committee/subcommittee``."""
+    committee, _, sub = context.partition("/")
+    return {
+        "congress": text(congress),
+        "congress_basis": text(congress_basis),
+        "source_granule": text(granule_id),
+        "source_line": text(line),
+        "side": text(side),
+        "edition_date": text(date_issued),
+        "kind": text(kind),
+        "committee_name": text(committee),
+        "subcommittee_name": text(sub) if sub else None,
+        "printed_text": text(text_printed),
+        "note": text(note) if note else None,
+        "observed_at": text(observed_at),
+    }
+
+
 #: The directory columns a chamber-file row leaves empty.
-_NOT_DIRECTORY: Row = {"source_granule": None, "source_line": None, "edition_date": None, "position_basis": None}
+_NOT_DIRECTORY: Row = {
+    "source_granule": None,
+    "source_line": None,
+    "edition_date": None,
+    "position_basis": None,
+    "printed_entry": None,
+    "entry_label": None,
+}
 
 
 def shape_house_assignment(member: object, assignment: object, *, roster: object, observed_at: str) -> Row:
@@ -269,6 +352,8 @@ def shape_directory_assignment(
     position: str | None,
     position_basis: str | None,
     observed_at: str,
+    congress_basis: str = "directory",
+    entry_label: str | None = None,
 ) -> Row:
     """One ``committee_assignments`` row from a printed directory seat the caller has mapped and resolved.
 
@@ -277,9 +362,13 @@ def shape_directory_assignment(
     """
     if position_basis not in (None, *POSITION_BASES) or (position is None) != (position_basis is None):
         raise TableContractError(f"position_basis {position_basis!r} does not fit position {position!r}")
+    if congress_basis not in ("directory", "directory-manual") or entry_label not in (None, *ENTRY_LABELS):
+        raise TableContractError(
+            f"congress_basis {congress_basis!r} or entry_label {entry_label!r} is not a directory value"
+        )
     return {
         "congress": text(congress),
-        "congress_basis": "directory",
+        "congress_basis": congress_basis,
         "session": None,
         "chamber": text(chamber),
         "system_code": text(system_code),
@@ -302,16 +391,21 @@ def shape_directory_assignment(
         "source_line": text(seat.line),
         "edition_date": text(date_issued),
         "position_basis": position_basis,
+        "printed_entry": text(f"{seat.name} ({seat.state})"),
+        "entry_label": entry_label,
     }
 
 
 __all__ = [
     "COMMITTEES",
     "COMMITTEE_ASSIGNMENTS",
+    "COMMITTEE_DIRECTORY_ENTRIES",
     "CONGRESS_BASES",
+    "ENTRY_LABELS",
     "POSITION_BASES",
     "shape_committee",
     "shape_directory_assignment",
+    "shape_directory_entry",
     "shape_house_assignment",
     "shape_senate_assignment",
 ]

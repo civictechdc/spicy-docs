@@ -17,6 +17,7 @@ Congress.gov's own codes.
 
 from __future__ import annotations
 
+import re
 from collections.abc import Callable, Mapping
 from dataclasses import dataclass
 from types import MappingProxyType
@@ -563,6 +564,21 @@ class SenateRosterAcquisition:
     budget: CommitteeRosterBudget
 
 
+_ARCHIVE_TIMESTAMP = re.compile(r"\d{14}")
+
+
+def archived_url(url: str, archived_at: str | None) -> str:
+    """``url`` itself, or the Internet Archive's original-bytes (``id_``) capture of it at ``archived_at``.
+
+    Only a 14-digit capture timestamp is admitted, so the address is always one of the two chamber files' own.
+    """
+    if archived_at is None:
+        return url
+    if not _ARCHIVE_TIMESTAMP.fullmatch(archived_at):
+        raise CommitteeRosterError(f"archived_at must be a 14-digit capture timestamp, not {archived_at!r}")
+    return f"https://web.archive.org/web/{archived_at}id_/{url}"
+
+
 class CommitteeRosterAcquirer(SourceAcquirer):
     """Keyless capture of either chamber's current roster file, one request each.
 
@@ -599,10 +615,19 @@ class CommitteeRosterAcquirer(SourceAcquirer):
         return self._budget
 
     def acquire_house(
-        self, *, congress: int, session: int | None = None, max_bytes: int | None = None
+        self,
+        *,
+        congress: int,
+        session: int | None = None,
+        max_bytes: int | None = None,
+        archived_at: str | None = None,
     ) -> HouseRosterAcquisition:
-        """Capture ``MemberData.xml`` and prove its stated Congress (and session) is the one requested."""
-        url = HOUSE_MEMBER_DATA_URL
+        """Capture ``MemberData.xml`` and prove its stated Congress (and session) is the one requested.
+
+        ``archived_at`` reads the Internet Archive's capture of the file at that 14-digit timestamp instead of
+        today's file (:func:`archived_url`); the stated-Congress proof is the same.
+        """
+        url = archived_url(HOUSE_MEMBER_DATA_URL, archived_at)
         with named_challenge(url, error_type=CommitteeRosterRefusedError, context_key=self.context_key):
             roster, capture = self.capture_validated(
                 url,
@@ -616,9 +641,11 @@ class CommitteeRosterAcquirer(SourceAcquirer):
             )
         return HouseRosterAcquisition(roster, capture, self.request_count, self.budget)
 
-    def acquire_senate(self, *, max_bytes: int | None = None) -> SenateRosterAcquisition:
+    def acquire_senate(
+        self, *, max_bytes: int | None = None, archived_at: str | None = None
+    ) -> SenateRosterAcquisition:
         """Capture ``cvc_member_data.xml``. The file states no Congress, so none can be proved here."""
-        url = SENATE_CVC_URL
+        url = archived_url(SENATE_CVC_URL, archived_at)
         with named_challenge(url, error_type=CommitteeRosterRefusedError, context_key=self.context_key):
             roster, capture = self.capture_validated(
                 url,
@@ -654,6 +681,7 @@ __all__ = [
     "SenateCvc",
     "SenateRosterAcquisition",
     "Senator",
+    "archived_url",
     "house_committee_prefix",
     "house_system_code",
     "parse_house_member_data",

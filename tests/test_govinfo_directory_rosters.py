@@ -158,3 +158,30 @@ def test_a_directory_package_mods_is_acquired_without_its_body():
             source.acquire_bill_metadata(package)
     assert urls == [package_summary_locator(package), package_mods_locator(package), package_summary_locator(package)]
     assert read_directory_mods(captured.body).congress == "113"
+
+
+def test_names_compare_without_apostrophes_or_a_dotless_i():
+    from spicy_docs.sources.govinfo.directory_rosters import normalize_name
+
+    assert normalize_name("Anthony D’Esposito") == normalize_name("Anthony D'Esposito") == "anthony desposito"
+    assert normalize_name("Jesús G. ‘‘Chuy’’ Garcı́a") == "jesus g chuy garcia"
+
+
+def test_a_vacancy_keeps_the_column_it_is_printed_in():
+    parsed = granule("CDIR-2022-10-26-HOUSECOMMITTEES-2.htm", "house")
+    assert [(d.kind, d.side) for d in parsed.dispositions] == [("vacancy", "minority")]
+
+
+def test_an_archived_chamber_file_is_read_at_its_capture_and_nothing_else():
+    from spicy_docs.sources.congress.committee_rosters import (
+        HOUSE_MEMBER_DATA_URL,
+        CommitteeRosterError,
+        archived_url,
+    )
+
+    assert archived_url(HOUSE_MEMBER_DATA_URL, None) == HOUSE_MEMBER_DATA_URL
+    assert archived_url(HOUSE_MEMBER_DATA_URL, "20240501161500") == (
+        "https://web.archive.org/web/20240501161500id_/https://clerk.house.gov/xml/lists/MemberData.xml"
+    )
+    with pytest.raises(CommitteeRosterError, match="14-digit"):
+        archived_url(HOUSE_MEMBER_DATA_URL, "2024/../evil")
