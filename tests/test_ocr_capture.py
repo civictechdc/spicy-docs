@@ -96,8 +96,11 @@ class Client:
         }
 
 
-def test_cli_request_bound_refuses_before_submission_and_allows_explicit_recovery(tmp_path):
+def test_cli_request_bound_refuses_before_submission_and_allows_explicit_recovery(tmp_path, monkeypatch):
     _, initial = setup(tmp_path)
+    # The CLI keeps its default 8 GiB disk reserve; report ample space so the host's
+    # free disk (low on CI runners after installing every extra) cannot decide this test.
+    monkeypatch.setattr(capture.shutil, "disk_usage", lambda path: SimpleNamespace(free=2**63))
     configuration = tmp_path / "configuration.json"
     configuration.write_text(json.dumps(json.loads((initial / "plan.json").read_text())["configuration"]))
     for name, bound in (("too-small", 1), ("recovered", 32 * 1024**2)):
