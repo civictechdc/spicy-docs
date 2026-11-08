@@ -48,15 +48,27 @@ class Box:
         return Box(self.x0 + child.x0 * w, self.y0 + child.y0 * h, self.x0 + child.x1 * w, self.y0 + child.y1 * h)
 
 
+#: ``Raster.media_type`` of unencoded pixels: 8-bit RGB samples, rows top to bottom, ``width * 3`` bytes a row.
+RAW_RGB = "image/x-raw-rgb"
+
+
 @dataclass(frozen=True, slots=True)
 class Raster:
-    """Encoded image bytes plus their pixel size and normalized page region."""
+    """Image bytes plus their pixel size and normalized page region.
+
+    ``data`` is an encoded image (PNG unless ``media_type`` says otherwise), or with ``RAW_RGB`` the unencoded
+    samples, whose length is checked here because a reader of raw pixels trusts it.
+    """
 
     data: bytes
     width: int
     height: int
     box: Box = field(default_factory=Box)
     media_type: str = "image/png"
+
+    def __post_init__(self):
+        if self.media_type == RAW_RGB and len(self.data) != self.width * self.height * 3:
+            raise ValueError("raw RGB raster data must be width * height * 3 bytes")
 
 
 @dataclass(frozen=True, slots=True)

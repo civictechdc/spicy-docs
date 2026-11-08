@@ -27,6 +27,7 @@ pdf = ["pymupdf>=1.28,<2", "pillow>=12,<13"]
 # Raw page text for consumers that use pypdf's extraction behavior.
 pdf-pypdf = ["pypdf>=6,<7"]
 pdf-rapidocr = ["rapidocr-onnxruntime>=1.4.4,<2"]
+# AppleVision calls Vision directly, through the PyObjC Vision and Quartz bindings ocrmac installs.
 pdf-apple = ["ocrmac>=1.0.1,<2; sys_platform == 'darwin'"]
 pdf-mlx = ["mlx-vlm==0.7.0; sys_platform == 'darwin' and platform_machine == 'arm64'"]
 pdf-gemini = ["httpx>=0.28,<1"]

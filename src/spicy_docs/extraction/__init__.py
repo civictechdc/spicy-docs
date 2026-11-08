@@ -5,6 +5,7 @@ from .body_text import BodyText, BodyTextError, RenditionCleanup, body_text, ren
 from .derivation import BODY_TEXT_DERIVATION_VERSION, derivation_code_digest
 from .docling import Docling, DoclingSettings, DoclingVlmSettings
 from .model import (
+    RAW_RGB,
     Box,
     DocumentReader,
     ExtractionError,
@@ -26,6 +27,7 @@ from .pages import DefaultReader
 
 __all__ = [
     "BODY_TEXT_DERIVATION_VERSION",
+    "RAW_RGB",
     "BodyText",
     "BodyTextError",
     "Box",

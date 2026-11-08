@@ -2,8 +2,9 @@
 
 from __future__ import annotations
 
-import io
+import functools
 import platform
+import plistlib
 from importlib.metadata import PackageNotFoundError, version
 from pathlib import Path
 from tempfile import TemporaryDirectory
@@ -11,7 +12,7 @@ from typing import Any, cast
 
 # The Docling adapter is separate so importing OCR providers does not load Docling.
 from .docling import Docling, DoclingSettings, DoclingVlmSettings  # noqa: F401
-from .model import Box, ExtractionError, Raster, Recognition, TextBlock
+from .model import RAW_RGB, Box, ExtractionError, Raster, Recognition, TextBlock
 
 
 def _version(package):
@@ -60,37 +61,134 @@ class RapidOCR:
         )
 
 
+@functools.cache
+def _vision_host() -> dict[str, str | None]:
+    """The PyObjC binding and the running macOS version and build (``ProductBuildVersion``), read once a process."""
+    try:
+        with open("/System/Library/CoreServices/SystemVersion.plist", "rb") as plist:
+            build = plistlib.load(plist).get("ProductBuildVersion")
+    except (OSError, plistlib.InvalidFileException):
+        build = None
+    return {"version": _version("pyobjc-framework-Vision"), "macos": platform.mac_ver()[0], "macos_build": build}
+
+
+class _Vision:
+    """One ``VNRecognizeTextRequest``, configured once and performed per raster.
+
+    An encoded raster goes to Vision as bytes (Vision decodes it); ``RAW_RGB`` samples go as a ``CGImage``, so no
+    image is encoded or decoded. Detections keep ocrmac's shape, so output matches the ocrmac path it replaced.
+    """
+
+    def __init__(self, level: str, languages: tuple[str, ...], language_correction: bool):
+        if platform.system() != "Darwin":
+            raise ExtractionError("Apple Vision requires macOS")
+        import Quartz
+        import Vision
+
+        self.quartz, self.vision = Quartz, Vision
+        self.request = request = Vision.VNRecognizeTextRequest.alloc().init()
+        request.setRecognitionLevel_(1 if level == "fast" else 0)
+        supported = request.supportedRecognitionLanguagesAndReturnError_(None)[0]
+        if not set(languages) <= set(supported):
+            raise ValueError(f"languages must be among Vision's {sorted(supported)}")
+        request.setRecognitionLanguages_(list(languages))
+        request.setUsesLanguageCorrection_(language_correction)
+        self.revision = int(request.revision())
+
+    def __call__(self, image: Raster) -> list[tuple[str, float, list[float]]]:
+        import objc
+
+        with objc.autorelease_pool():
+            handler = self.vision.VNImageRequestHandler.alloc()
+            if image.media_type == RAW_RGB:
+                handler = handler.initWithCGImage_options_(self._cgimage(image), None)
+            else:
+                handler = handler.initWithData_options_(image.data, None)
+            done = handler.performRequests_error_([self.request], None)
+            ok, error = done if isinstance(done, tuple) else (bool(done), None)
+            if not ok or error is not None:
+                raise ExtractionError("Apple Vision recognition failed", details={"error": str(error)})
+            detections = []
+            for result in self.request.results() or ():
+                box = result.boundingBox()
+                detections.append(
+                    (
+                        str(result.text()),
+                        float(result.confidence()),
+                        [box.origin.x, box.origin.y, box.size.width, box.size.height],
+                    )
+                )
+            return detections
+
+    def _cgimage(self, image: Raster):
+        q = self.quartz
+        provider = q.CGDataProviderCreateWithData(None, image.data, len(image.data), None)
+        return q.CGImageCreate(
+            image.width,
+            image.height,
+            8,
+            24,
+            image.width * 3,
+            q.CGColorSpaceCreateDeviceRGB(),
+            q.kCGBitmapByteOrderDefault | q.kCGImageAlphaNone,
+            provider,
+            None,
+            False,
+            q.kCGRenderingIntentDefault,
+        )
+
+
 class AppleVision:
-    def __init__(self, *, recognition_level="accurate", languages=("en-US",), engine_factory=None):
+    """Apple Vision text recognition through PyObjC, one request per instance reused for every page.
+
+    Takes an encoded raster or, from ``DefaultReader(raw_rgb=True)``, raw RGB samples without any PNG step.
+    ``language_correction`` sets Vision's ``usesLanguageCorrection``; the default, on, reproduces the earlier
+    ocrmac output byte for byte. Off, a 200-DPI page took 0.19 s instead of 0.36 s at the same agreement with
+    the native text layer (congressional-tech investigation ``pdf-text-vision-path-20261108``). An injected
+    ``engine`` is called with each raster and returns ``(text, confidence, [x, y, width, height])`` detections
+    in Vision's normalized bottom-left coordinates. The request is not shared across threads: one instance
+    per serial worker.
+    """
+
+    def __init__(self, *, recognition_level="accurate", languages=("en-US",), language_correction=True, engine=None):
         if recognition_level not in {"accurate", "fast"}:
             raise ValueError("recognition_level must be accurate or fast")
-        self.level, self.languages, self.engine_factory = recognition_level, tuple(languages), engine_factory
+        self.level, self.languages, self.language_correction = recognition_level, tuple(languages), language_correction
+        self.engine, self._injected = engine, engine is not None
+
+    def configuration(self) -> dict[str, Any]:
+        """Effective settings and the macOS build, which names Vision's models; the request revision once built."""
+        return {
+            "backend": "apple-vision",
+            **_vision_host(),
+            "recognition_level": self.level,
+            "languages": list(self.languages),
+            "language_correction": self.language_correction,
+            "engine_injected": self._injected,
+            "request_revision": getattr(self.engine, "revision", None) if not self._injected else None,
+        }
+
+    def require_reproducible_identity(self) -> dict[str, Any]:
+        """The configuration a host keys a re-read on; refuses an injected engine, whose model is unknown."""
+        if self._injected:
+            raise ValueError("an injected Apple Vision engine has no reproducible identity")
+        self._engine()
+        return self.configuration()
+
+    def _engine(self):
+        if self.engine is None:
+            self.engine = _Vision(self.level, self.languages, self.language_correction)
+        return self.engine
 
     def recognize(self, image: Raster) -> Recognition:
-        from PIL import Image
-
-        factory = self.engine_factory
-        if factory is None:
-            if platform.system() != "Darwin":
-                raise ExtractionError("Apple Vision requires macOS")
-            from ocrmac import ocrmac
-
-            factory = ocrmac.OCR
-        with Image.open(io.BytesIO(image.data)) as source:
-            result = factory(source, recognition_level=self.level, language_preference=list(self.languages)).recognize()
+        detections = self._engine()(image)
         blocks = tuple(
-            TextBlock(text, _box(x, 1 - y - h, x + w, 1 - y), float(conf)) for text, conf, (x, y, w, h) in result
+            TextBlock(text, _box(x, 1 - y - h, x + w, 1 - y), float(conf)) for text, conf, (x, y, w, h) in detections
         )
         return Recognition(
             "\n".join(b.text for b in blocks),
-            {
-                "backend": "apple-vision",
-                "version": _version("ocrmac"),
-                "macos": platform.mac_ver()[0],
-                "recognition_level": self.level,
-                "languages": list(self.languages),
-            },
-            {"detections": result, "coordinates": "normalized x/y/width/height; bottom-left origin"},
+            self.configuration(),
+            {"detections": detections, "coordinates": "normalized x/y/width/height; bottom-left origin"},
             blocks,
         )
 

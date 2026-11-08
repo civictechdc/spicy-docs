@@ -1,17 +1,21 @@
 """OCR backend contract: RapidOCR, AppleVision and MLX accept injected engines, preserve raw detections and
 confidence, convert Apple's bottom-left coordinates to top-left, and refuse partial MLX generation; Docling
-converts a rendered page once per converter and refuses a failed conversion.
+converts a rendered page once per converter and refuses a failed conversion. On macOS, Apple Vision reads a PNG
+and raw pixels alike through one reused request.
 """
 
+import platform
 import sys
+from importlib.util import find_spec
 from io import BytesIO
 from pathlib import Path
 from types import ModuleType, SimpleNamespace
 
+import pymupdf
 import pytest
 from PIL import Image
 
-from spicy_docs.extraction import Box, ExtractionError, Raster
+from spicy_docs.extraction import Box, DefaultReader, ExtractionError, Raster
 from spicy_docs.extraction.ocr import MLX, AppleVision, Docling, RapidOCR
 
 
@@ -39,19 +43,63 @@ def test_rapidocr_accepts_injected_engine_and_preserves_quad_confidence_and_text
 
 
 def test_apple_bottom_left_coordinates_become_top_left_without_losing_raw():
-    class Engine:
-        def __init__(self, image, **options):
-            assert image.size == (100, 100)
-            assert options["recognition_level"] == "accurate"
+    seen = []
 
-        def recognize(self):
-            return [("stamp", 0.8, (0.1, 0.6, 0.3, 0.2))]
+    def engine(image):
+        seen.append(image)
+        return [("stamp", 0.8, [0.1, 0.6, 0.3, 0.2])]
 
-    result = AppleVision(engine_factory=Engine).recognize(raster())
+    backend = AppleVision(language_correction=False, engine=engine)
+    result = backend.recognize(image := raster())
+    assert seen == [image]  # The raster itself: no decode or re-encode before the engine.
     assert result.text == "stamp"
     assert abs(result.blocks[0].box.y0 - 0.2) < 1e-9
     assert result.blocks[0].box.y1 == 0.4
-    assert result.raw["detections"][0][2] == (0.1, 0.6, 0.3, 0.2)
+    assert result.raw["detections"][0][2] == [0.1, 0.6, 0.3, 0.2]
+    configuration = result.configuration
+    assert configuration["language_correction"] is False and configuration["engine_injected"] is True
+    assert configuration["request_revision"] is None and "macos_build" in configuration
+    with pytest.raises(ValueError, match="no reproducible identity"):
+        backend.require_reproducible_identity()
+
+
+def test_apple_vision_refuses_a_host_without_vision(monkeypatch):
+    monkeypatch.setattr("spicy_docs.extraction.ocr.platform.system", lambda: "Linux")
+    backend = AppleVision()
+    assert backend.configuration()["language_correction"] is True  # Settings are readable before any engine.
+    for call in (lambda: backend.recognize(raster()), backend.require_reproducible_identity):
+        with pytest.raises(ExtractionError, match="requires macOS"):
+            call()
+
+
+needs_vision = pytest.mark.skipif(
+    platform.system() != "Darwin" or find_spec("Vision") is None,
+    reason="Apple Vision runs on macOS with the pdf-apple extra",
+)
+
+
+@needs_vision
+@pytest.mark.parametrize("language_correction", [True, False])
+def test_apple_vision_reads_png_and_raw_pixels_alike_with_one_request(language_correction):
+    with pymupdf.open() as document:
+        page = document.new_page(width=300, height=120)
+        page.insert_text((20, 60), "Keep this sentence.", fontsize=20)
+        source = document.tobytes()
+    rasters = []
+    for raw in (False, True):
+        with DefaultReader(dpi=200, raw_rgb=raw).open(source, "application/pdf") as document:
+            rasters.append(document.page(1).render())
+    backend = AppleVision(language_correction=language_correction)
+    png, raw = (backend.recognize(image) for image in rasters)
+    assert png.text == raw.text == "Keep this sentence."
+    assert png.raw["detections"] == raw.raw["detections"] and png.blocks[0].confidence > 0
+    request = backend.engine.request
+    assert backend.recognize(rasters[0]).text == png.text and backend.engine.request is request
+    identity = backend.require_reproducible_identity()
+    assert identity["language_correction"] is language_correction and identity["engine_injected"] is False
+    assert isinstance(identity["request_revision"], int) and identity["macos_build"]
+    with pytest.raises(ValueError, match="languages must be among"):
+        AppleVision(languages=("tlh",)).recognize(rasters[0])
 
 
 def test_model_factories_are_configurable_and_lazy():

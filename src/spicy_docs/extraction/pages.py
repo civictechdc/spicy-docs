@@ -9,13 +9,16 @@ from contextlib import contextmanager
 from importlib.metadata import version
 
 from .font_glyphs import counts, map_line, unmapped_by_font
-from .model import Box, ExtractionError, ProcessingIssue, Raster, Recognition, TableObservation, TextBlock
+from .model import RAW_RGB, Box, ExtractionError, ProcessingIssue, Raster, Recognition, TableObservation, TextBlock
 
 
-def _png(image) -> bytes:
+def _raster(image, raw: bool, box: Box | None = None) -> Raster:
+    """A Pillow RGB image as a raster: unencoded samples when ``raw``, else PNG."""
+    if raw:
+        return Raster(image.tobytes(), image.width, image.height, box or Box(), RAW_RGB)
     out = io.BytesIO()
     image.save(out, format="PNG")
-    return out.getvalue()
+    return Raster(out.getvalue(), image.width, image.height, box or Box())
 
 
 def _display_box(page, rect_like, width: float, height: float) -> Box | None:
@@ -52,12 +55,16 @@ def rounded(box: Box, image: Raster) -> Box:
 
 
 def crop(image: Raster, box: Box) -> Raster:
-    """Crop to pixel-rounded bounds and return a PNG whose box is the actual rounded region."""
+    """Crop to pixel-rounded bounds; the part keeps raw pixels raw, else is a PNG; its box is the rounded region."""
     from PIL import Image
 
-    with Image.open(io.BytesIO(image.data)) as source:
+    raw = image.media_type == RAW_RGB
+    source = (
+        Image.frombytes("RGB", (image.width, image.height), image.data) if raw else Image.open(io.BytesIO(image.data))
+    )
+    with source:
         part = source.crop(_pixel_bounds(box, source.width, source.height))
-        return Raster(_png(part), part.width, part.height, rounded(box, image))
+        return _raster(part, raw, rounded(box, image))
 
 
 class DefaultReader:
@@ -67,15 +74,26 @@ class DefaultReader:
     is refused above ``max_pixels``. Encrypted PDFs are refused here. The optional
     ``table_strategy`` selects PyMuPDF's maintained table detector; ``lines_strict``
     excludes filled background rectangles that can split real financial columns.
+
+    ``raw_rgb=True`` renders unencoded ``RAW_RGB`` samples instead of a PNG, for a backend
+    that reads pixels (``AppleVision``; the others need an encoded image). It skips the PNG
+    encode, 52 ms of a 200-DPI page, but a retained observation then holds 3 bytes a pixel.
     """
 
-    def __init__(self, *, dpi: int = 200, max_pixels: int = 20_000_000, table_strategy: str = "lines"):
+    def __init__(
+        self,
+        *,
+        dpi: int = 200,
+        max_pixels: int = 20_000_000,
+        table_strategy: str = "lines",
+        raw_rgb: bool = False,
+    ):
         if not 36 <= dpi <= 1200 or max_pixels < 1:
             raise ValueError("dpi must be 36..1200 and max_pixels must be positive")
         if table_strategy not in {"lines", "lines_strict", "text"}:
             raise ValueError("table_strategy must be lines, lines_strict or text")
         self.dpi, self.max_pixels = dpi, max_pixels
-        self.table_strategy = table_strategy
+        self.table_strategy, self.raw_rgb = table_strategy, raw_rgb
 
     @contextmanager
     def open(self, source: bytes, media_type: str):
@@ -178,12 +196,14 @@ class _PDFPage:
         )
 
     def render(self):
-        """Render the page at the reader's DPI as an alpha-free PNG, bounded by ``max_pixels``."""
+        """Render the page at the reader's DPI, alpha-free RGB as PNG or raw samples, bounded by ``max_pixels``."""
         width = math.ceil(self.page.rect.width * self.reader.dpi / 72)
         height = math.ceil(self.page.rect.height * self.reader.dpi / 72)
         self.reader.check_pixels(width, height)
         pix = self.page.get_pixmap(dpi=self.reader.dpi, alpha=False)
         self.reader.check_pixels(pix.width, pix.height)
+        if self.reader.raw_rgb:
+            return Raster(pix.samples, pix.width, pix.height, media_type=RAW_RGB)
         return Raster(pix.tobytes("png"), pix.width, pix.height)
 
     def find_tables(self):
@@ -261,22 +281,22 @@ class _Images:
         else:
             oriented = oriented.convert("RGB")
         geometry["display_size"] = list(oriented.size)
-        return _ImagePage(oriented, number, geometry)
+        return _ImagePage(oriented, number, geometry, self.reader.raw_rgb)
 
 
 class _ImagePage:
     has_native_layer = False
 
-    def __init__(self, image, number, geometry):
-        self.image, self.number, self.geometry = image, number, geometry
+    def __init__(self, image, number, geometry, raw_rgb=False):
+        self.image, self.number, self.geometry, self.raw_rgb = image, number, geometry, raw_rgb
 
     def native(self):
         """Refuse: an image carries no native text layer."""
         raise ExtractionError("image has no native text layer")
 
     def render(self):
-        """The oriented frame as a PNG at its own size."""
-        return Raster(_png(self.image), self.image.width, self.image.height)
+        """The oriented frame at its own size, as a PNG or raw RGB samples."""
+        return _raster(self.image, self.raw_rgb)
 
     def find_tables(self):
         """Empty, not an error: no table finder runs over image input."""

@@ -1,6 +1,7 @@
 """Extraction API contract: native and injected-backend observations carry source sha256 and page metadata,
 tables are off unless requested, and page or region selection is validated before any backend call. Reader
-injection is lazy and closes with the stream.
+injection is lazy and closes with the stream. Raw RGB rendering skips the PNG
+and crops stay raw.
 """
 
 import runpy
@@ -14,6 +15,7 @@ import pytest
 from PIL import Image
 
 from spicy_docs.extraction import (
+    RAW_RGB,
     Box,
     DefaultReader,
     DocumentExtractor,
@@ -21,6 +23,7 @@ from spicy_docs.extraction import (
     FullPage,
     NativeText,
     NativeWithRegions,
+    Raster,
     Recognition,
     TableObservation,
     TextBlock,
@@ -408,6 +411,31 @@ def test_crop_can_cross_native_whitespace_without_refusing_meaningful_region():
     )
     assert "Preserve this line" in result.text
     assert result.content.observations[0].text == " \nPreserve this line"
+
+
+def test_raw_rgb_reader_hands_over_unencoded_pixels_and_crops_stay_raw():
+    backend = Backend()
+    reader = DefaultReader(dpi=72, raw_rgb=True)
+    pdf_page = next(DocumentExtractor(FullPage(backend), reader=reader).extract(pdf(), media_type="application/pdf"))
+    image = backend.images[0]
+    assert image.media_type == RAW_RGB and (image.width, image.height) == (300, 400)
+    assert len(image.data) == 300 * 400 * 3 and pdf_page.content.observations[0].images == (image,)
+    with pymupdf.open(stream=pdf(), filetype="pdf") as document:
+        assert image.data == document[0].get_pixmap(dpi=72, alpha=False).samples
+
+    next(DocumentExtractor(FullPage(backend), reader=reader).extract(png(), media_type="image/png"))
+    assert backend.images[1].media_type == RAW_RGB and backend.images[1].data == b"\xff" * (100 * 80 * 3)
+
+    next(
+        DocumentExtractor(NativeWithRegions(backend, {1: [Box(0, 0, 1, 0.18)]}), reader=reader).extract(
+            pdf(), media_type="application/pdf", pages=[1]
+        )
+    )
+    region = backend.images[2]
+    assert region.media_type == RAW_RGB and len(region.data) == region.width * region.height * 3
+    assert region.data == image.data[: len(region.data)]  # The top rows, uncut: a full-width crop.
+    with pytest.raises(ValueError, match="width \\* height \\* 3"):
+        Raster(b"\x00" * 5, 1, 2, media_type=RAW_RGB)
 
 
 @pytest.mark.parametrize("rotation", [0, 90, 180, 270])

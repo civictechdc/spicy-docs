@@ -11,7 +11,7 @@ with no DocSpec, SpicyRegs or sibling checkout dependency.
 | `[acquisition,public-table]` | Live community-comment capture or CRS summaries read from Parquet. |
 | `[pdf]` | PDF/image decoding and native PDF text; adds PyMuPDF and Pillow. |
 | `[pdf,pdf-rapidocr]` | Local ONNX OCR through RapidOCR. |
-| `[pdf,pdf-apple]` | Apple Vision OCR through ocrmac on macOS. |
+| `[pdf,pdf-apple]` | Apple Vision OCR on macOS, through the PyObjC Vision bindings ocrmac installs. |
 | `[pdf,pdf-docling]` | Default Apple Vision + Egret Large + TableFormer V1 stack on macOS; explicit Docling RapidOCR alternative on other platforms. |
 | `[pdf,pdf-docling,pdf-mlx]` | Docling full-page GLM-OCR, LightOnOCR and Qwen2.5-VL-3B alternatives through MLX on Apple Silicon. |
 | `[pdf,pdf-mlx]` | Configurable MLX-VLM models on Apple Silicon; pinned LightOnOCR and GLM-OCR presets. |
