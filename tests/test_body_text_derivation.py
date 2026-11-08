@@ -90,4 +90,4 @@ def test_a_module_with_no_source_refuses_rather_than_digesting_nothing(monkeypat
 # through the default PNG reader, and rendition_text over 82 archive PDFs digested identically before
 # and after (congressional-tech pdf-text-native-or-ocr-20261108). So is NativeOrOcr with Page.image_count:
 # body_text never selects it, and NativeText's output is unchanged (the same 82-PDF digest).
-PINNED_DIGEST = "sha256:bd01f86e44a56ed7152284683ad5bb15c23d022b610bbe05e87490bede4b2547"
+PINNED_DIGEST = "sha256:b4b10e6e3343998ba9700a722594a253ccac8201086366762632726b07f70724"

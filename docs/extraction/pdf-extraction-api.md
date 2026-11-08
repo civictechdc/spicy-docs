@@ -29,7 +29,8 @@ flowchart LR
 ```
 
 ```python
-from spicy_docs.extraction import DefaultReader, DocumentExtractor, FullPage, NativeOrOcr, NativeText, NativeWithRegions, Box
+from spicy_docs.extraction import DocumentExtractor, FullPage, NativeText, NativeWithRegions, Box
+from spicy_docs.extraction import DefaultReader, NativeOrOcr
 from spicy_docs.extraction.ocr import RapidOCR, AppleVision, MLX, Docling, DoclingSettings
 from spicy_docs.extraction.gemini import Gemini, GeminiClient
 

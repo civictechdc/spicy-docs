@@ -101,7 +101,7 @@ def control_characters(native: Observation) -> str | None:
     and a CID font whose Unicode map omits lowercase and punctuation (the Caesar-shifted form 15943874: letters land
     three places on, punctuation below U+0020) put C0 controls in the text. Over 660 pages of 82 archive PDFs those
     two documents' pages were the only ones with any. A dictionary-word share does not separate them: the shifted
-    pages keep 0.80 while vote-record and reference pages fall to 0.46 (congressional-tech
+    pages keep at least 0.79 while vote-record and reference pages fall to 0.46 (congressional-tech
     ``pdf-text-native-or-ocr-20261108``).
     """
     found = len(_GARBLE.findall(native.text))
