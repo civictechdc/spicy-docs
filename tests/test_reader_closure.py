@@ -41,6 +41,7 @@ _HEAVY_MODULES = (
     "rapidocr_onnxruntime",
     "ocrmac",
     "objc",
+    "Foundation",
     "Vision",
     "Quartz",
     "mlx",

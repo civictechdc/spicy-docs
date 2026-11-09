@@ -82,10 +82,11 @@ class _Vision:
     def __init__(self, level: str, languages: tuple[str, ...], language_correction: bool):
         if platform.system() != "Darwin":
             raise ExtractionError("Apple Vision requires macOS")
+        import Foundation
         import Quartz
         import Vision
 
-        self.quartz, self.vision = Quartz, Vision
+        self.foundation, self.quartz, self.vision = Foundation, Quartz, Vision
         self.request = request = Vision.VNRecognizeTextRequest.alloc().init()
         request.setRecognitionLevel_(1 if level == "fast" else 0)
         supported = request.supportedRecognitionLanguagesAndReturnError_(None)[0]
@@ -121,8 +122,13 @@ class _Vision:
             return detections
 
     def _cgimage(self, image: Raster):
+        # CGDataProviderCreateWithData(None, data, ...) leaks the whole buffer under PyObjC, with or without a release
+        # callback: 10.2 MB a 200-DPI page (congressional-tech pdf-text-census-20261108, leak/). An NSData copy is
+        # Objective-C's to free with the autorelease pool: 0.2 MB a page, the same text and speed.
         q = self.quartz
-        provider = q.CGDataProviderCreateWithData(None, image.data, len(image.data), None)
+        provider = q.CGDataProviderCreateWithCFData(
+            self.foundation.NSData.dataWithBytes_length_(image.data, len(image.data))
+        )
         return q.CGImageCreate(
             image.width,
             image.height,

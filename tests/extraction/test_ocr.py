@@ -5,6 +5,7 @@ and raw pixels alike through one reused request.
 """
 
 import platform
+import subprocess
 import sys
 from importlib.util import find_spec
 from io import BytesIO
@@ -572,3 +573,32 @@ def test_docling_new_models_do_not_mutate_upstream_presets():
     for model in ("ovisocr2", "nuextract3"):
         DoclingVlmSettings(model=model).options()
     assert VlmConvertOptions.from_preset("glm_ocr").model_dump(mode="json") == before
+
+
+LEAK_PROBE = """
+import resource
+import pymupdf
+from spicy_docs.extraction import DefaultReader
+from spicy_docs.extraction.ocr import AppleVision
+with pymupdf.open() as document:
+    document.new_page(width=612, height=792).insert_text((72, 72), "Keep this sentence.", fontsize=12)
+    source = document.tobytes()
+with DefaultReader(dpi=200, raw_rgb=True).open(source, "application/pdf") as document:
+    page, backend = document.page(1), AppleVision(language_correction=False)
+    for _ in range(20):
+        backend.recognize(page.render())
+    before = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss
+    for _ in range(50):
+        assert backend.recognize(page.render()).text == "Keep this sentence."
+    print(resource.getrusage(resource.RUSAGE_SELF).ru_maxrss - before)
+"""
+
+
+@needs_vision
+def test_apple_vision_does_not_keep_each_pages_pixels():
+    """50 raw 200-DPI pages through one instance, in a fresh process so peak RSS starts low. The provider made with
+    CGDataProviderCreateWithData leaked each 11 MB page here (533 MiB over 50); through NSData Vision's own caches
+    settle within about 25 MiB over the first 100 pages."""
+    completed = subprocess.run([sys.executable, "-c", LEAK_PROBE], capture_output=True, text=True, check=False)
+    assert completed.returncode == 0, completed.stderr
+    assert int(completed.stdout) < 32 * 2**20
