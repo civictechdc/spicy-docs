@@ -89,5 +89,6 @@ def test_a_module_with_no_source_refuses_rather_than_digesting_nothing(monkeypat
 # Raw RGB rasters (DefaultReader(raw_rgb=True), RAW_RGB) are opt-in too: body_text reads native text
 # through the default PNG reader, and rendition_text over 82 archive PDFs digested identically before
 # and after (congressional-tech pdf-text-native-or-ocr-20261108). So is NativeOrOcr with Page.image_count:
-# body_text never selects it, and NativeText's output is unchanged (the same 82-PDF digest).
-PINNED_DIGEST = "sha256:b4b10e6e3343998ba9700a722594a253ccac8201086366762632726b07f70724"
+# body_text never selects it, and NativeText's output is unchanged (the same 82-PDF digest), nor
+# does NativeOrOcr's optional normalize step reach it.
+PINNED_DIGEST = "sha256:bc0f8aad8391e4625f74674ae81f1c8295c8877242efc5be6758559c3280aecc"

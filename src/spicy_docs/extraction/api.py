@@ -116,9 +116,13 @@ class NativeOrOcr:
     its native text has fewer than ``min_chars`` non-space characters and, with ``require_images``, the page draws
     an image; a short page drawing none stays native (vector-drawn lettering then needs ``require_images=False``).
     ``garble`` takes the native observation and returns a reason or None; :func:`control_characters` is the
-    default. The observation that supplies the page text records the path and its reason in a ``native-text-kept``
-    or ``native-text-replaced`` issue; a replaced native layer stays the first observation. Passing the rule does
-    not establish that a native layer is complete or correct.
+    default. ``normalize``, when given, maps the native text before ``garble`` and the count see it; the page text
+    stays native. GPO normalization belongs there for GPO prints: a page whose body is an inserted scan keeps the
+    ``VerDate``/``Frm``/``Fmt`` footer, 50 or more characters alone, and counting raw text missed 78% of those pages
+    (7,606 of 9,793) in congressional-tech's 200-body census (``pdf-text-census-20261108``). The observation that
+    supplies the page text records the path and its reason in a ``native-text-kept`` or ``native-text-replaced``
+    issue; a replaced native layer stays the first observation. Passing the rule does not establish that a native
+    layer is complete or correct.
     """
 
     backend: ImageBackend
@@ -126,6 +130,7 @@ class NativeOrOcr:
     min_chars: int = 50
     require_images: bool = True
     garble: Callable[[Observation], str | None] = control_characters
+    normalize: Callable[[str], str] | None = None
 
     def __post_init__(self):
         if self.min_chars < 0:
@@ -135,16 +140,19 @@ class NativeOrOcr:
         """Whether to recognize the page, and why."""
         if native is None:
             return True, "no native text layer"
+        if self.normalize is not None:
+            native = replace(native, text=self.normalize(native.text))
         garbled = self.garble(native)
         if garbled:
             return True, f"garbled native text: {garbled}"
         chars = len("".join(native.text.split()))
+        count = f"{chars} non-space characters" + ("" if self.normalize is None else " after normalize")
         if chars >= self.min_chars:
-            return False, f"{chars} non-space characters"
+            return False, count
         if not self.require_images:
-            return True, f"{chars} non-space characters, under {self.min_chars}"
+            return True, f"{count}, under {self.min_chars}"
         images = page.image_count()
-        return bool(images), f"{chars} non-space characters, under {self.min_chars}; images drawn: {images}"
+        return bool(images), f"{count}, under {self.min_chars}; images drawn: {images}"
 
     def extract(self, page: Page) -> PageContent:
         native = NativeText().extract(page).observations[0] if page.has_native_layer else None

@@ -139,7 +139,7 @@ OCR scale; that is distinct from a PDF rendered at a known resolution.
 | --- | --- |
 | `DefaultReader` | `dpi`, `max_pixels`, `table_strategy` (`lines`, `lines_strict`, or `text`), `raw_rgb` |
 | `DocumentExtractor` | strategy, reader, `max_input_bytes`, `tables`, selected pages, per-page overrides |
-| `NativeOrOcr` | recognition backend, `min_chars`, `require_images`, injected `garble` rule |
+| `NativeOrOcr` | recognition backend, `min_chars`, `require_images`, injected `garble` rule and `normalize` |
 | `RapidOCR` | injected engine or ONNX engine keyword options, including thread counts |
 | `AppleVision` | accurate/fast recognition, languages, `language_correction`, injected engine |
 | `MLX` | Standalone model, revision, prompt, token limit, temperature, seed; `lighton()` and `glm(task=...)` supply saved defaults |
@@ -361,12 +361,15 @@ font's map is parsed once per document. Fixtures and the evidence behind every t
 a page that draws an image (any page, with `require_images=False`). Such a page is
 rendered once for the backend; the rejected native observation stays first. The
 observation supplying the text carries a `native-text-kept` or `native-text-replaced`
-issue with the reason. The default rule, `control_characters`, flags control characters
-other than tabs and line breaks, and U+FFFD; any function of the native observation,
-such as a dictionary-word share, can replace it. The unmapped-glyph check misses a
-Caesar-shifted layer: archive form 15943874 sets it in a CID font, which the check skips,
-whose map omits lowercase and punctuation codes that MuPDF then emits as characters.
-Passing the rule does not prove a native layer complete or correct.
+issue with the reason. The default rule, `control_characters`, flags control
+characters other than tabs and line breaks, and U+FFFD; any function of the native
+observation, such as a dictionary-word share, can replace it. `normalize` maps the
+native text before the rule and the count; for GPO prints pass GPO normalization
+(`normalize_gpo_pages`), because a page whose body is an inserted scan keeps a footer
+of 50 or more characters. The page text itself stays native. The unmapped-glyph check
+misses a Caesar-shifted layer: archive form 15943874 sets it in a CID font, which the
+check skips, whose map omits lowercase and punctuation codes that MuPDF then emits as
+characters. Passing the rule does not prove a native layer complete or correct.
 
 Regional replacement preserves native provider order and inserts a region at its
 first replaced native line. A region without a native anchor is appended in the

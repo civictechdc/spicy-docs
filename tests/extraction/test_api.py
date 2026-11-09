@@ -31,6 +31,7 @@ from spicy_docs.extraction import (
     TextBlock,
     control_characters,
 )
+from spicy_docs.extraction.gpo_normalize import normalize_gpo_pages
 from spicy_docs.transport.credentials import CredentialRefusedError
 
 
@@ -503,6 +504,38 @@ def test_native_or_ocr_recognizes_a_garbled_layer_by_the_default_or_an_injected_
     assert issue(pages[1].content.observations[1])[1] == "garbled native text: no vowels"
     # The default rule is a plain function over the native observation, for a caller to compose.
     assert control_characters(pages[0].content.observations[0]) is None
+
+
+def test_native_or_ocr_judges_normalized_text_so_a_gpo_footer_alone_does_not_pass():
+    # The footer of a GPO hearing page whose body is an inserted scan (126680a5 p557's, retyped): 50+ characters raw.
+    footer = [
+        "VerDate Nov 24 2008",
+        "10:22 Feb 03, 2020",
+        "Jkt 000000",
+        "PO 00000",
+        "Frm 00558",
+        "Fmt 6601",
+        "Sfmt 6602",
+        "C:\\USERS\\WR47328\\DESKTOP\\39567",
+        "WILDA",
+    ]
+    with pymupdf.open() as document:
+        page = document.new_page(width=600, height=800)
+        page.insert_image(pymupdf.Rect(60, 60, 540, 700), stream=png())
+        for i, line in enumerate(footer):
+            page.insert_text((30, 720 + 8 * i), line, fontsize=6)
+        source = document.tobytes()
+    backend = Backend()
+    raw = next(DocumentExtractor(NativeOrOcr(backend)).extract(source, media_type="application/pdf"))
+    assert raw.text.startswith("VerDate") and issue(raw.content.observations[0])[0] == "native-text-kept"
+
+    def gpo(text):
+        return normalize_gpo_pages([text])[0][0]
+
+    page = next(DocumentExtractor(NativeOrOcr(backend, normalize=gpo)).extract(source, media_type="application/pdf"))
+    native, full = page.content.observations
+    assert page.text == "Image observation" and native.text.startswith("VerDate")  # Retained as read, not normalized.
+    assert issue(full) == ("native-text-replaced", "0 non-space characters after normalize, under 50; images drawn: 1")
 
 
 def test_native_or_ocr_recognizes_image_input_and_retains_native_evidence_on_failure():
