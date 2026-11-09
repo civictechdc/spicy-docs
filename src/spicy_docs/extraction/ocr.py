@@ -3,6 +3,8 @@
 from __future__ import annotations
 
 import functools
+import io
+import math
 import platform
 import plistlib
 from importlib.metadata import PackageNotFoundError, version
@@ -144,6 +146,72 @@ class _Vision:
         )
 
 
+#: Each band reaches this share of the page height past its boundaries, as the census's band probe did.
+_BAND_OVERLAP = 0.02
+#: A detection this close (share of page height) to a band's inner edge may be a line the edge cut.
+_BAND_EDGE = 0.005
+
+
+def _rgb_samples(image: Raster) -> bytes:
+    """The raster's unencoded RGB samples, decoding an encoded image once."""
+    if image.media_type == RAW_RGB:
+        return image.data
+    from PIL import Image
+
+    with Image.open(io.BytesIO(image.data)) as source:
+        return source.convert("RGB").tobytes()
+
+
+def _same_line(a, b) -> bool:
+    """Two detections' boxes overlap by more than half the smaller box in each direction."""
+    (ax, ay, aw, ah), (bx, by, bw, bh) = a[2], b[2]
+    across = min(ax + aw, bx + bw) - max(ax, bx)
+    down = min(ay + ah, by + bh) - max(ay, by)
+    return across > min(aw, bw) / 2 and down > min(ah, bh) / 2
+
+
+def _banded(engine, image: Raster, bands: int):
+    """Recognize ``bands`` horizontal strips of ``image``, keeping one copy of each line in strip order.
+
+    Each strip reaches ``_BAND_OVERLAP`` of the height past its core rows, so a line on a boundary is whole in both
+    strips. A strip's detections whose centre lies in its core are taken first, then the rest; a detection is
+    dropped if a strip beside it already kept the same line (boxes overlapping by more than half), or if it lies
+    outside its core and touches the strip's inner edge, where a cut line would. Returns the kept detections and
+    the dropped ones in whole-image coordinates, and each strip's pixel rows. Each detection is compared with the
+    lines kept so far: quadratic in a page's lines, a few thousand box tests beside seconds of recognition.
+    """
+    height, row, reach = image.height, image.width * 3, math.ceil(image.height * _BAND_OVERLAP)
+    samples, strips, own, other = _rgb_samples(image), [], [], []
+    for i in range(bands):
+        start, end = height * i / bands, height * (i + 1) / bands
+        top, bottom = max(0, math.floor(start) - reach), min(height, math.ceil(end) + reach)
+        strip = Raster(samples[top * row : bottom * row], image.width, bottom - top, media_type=RAW_RGB)
+        found = []
+        for text, confidence, (x, y, w, h) in engine(strip):
+            upper, lower = top + (1 - y - h) * (bottom - top), top + (1 - y) * (bottom - top)
+            middle, j = (upper + lower) / 2, len(found)
+            found.append((text, confidence, [x, 1 - lower / height, w, (lower - upper) / height]))
+            cut = (top > 0 and upper - top < height * _BAND_EDGE) or (
+                bottom < height and bottom - lower < height * _BAND_EDGE
+            )
+            if start <= middle < end or (i == bands - 1 and middle == end):
+                own.append((i, j))
+            elif not cut:
+                other.append((i, j))
+        strips.append(([top, bottom], found))
+    kept: set[tuple[int, int]] = set()
+    for i, j in own + other:
+        line = strips[i][1][j]
+        if not any(abs(k - i) == 1 and _same_line(line, strips[k][1][m]) for k, m in kept):
+            kept.add((i, j))
+    ordered = [(i, j) for i, (_, found) in enumerate(strips) for j in range(len(found))]
+    return (
+        [strips[i][1][j] for i, j in ordered if (i, j) in kept],
+        [strips[i][1][j] for i, j in ordered if (i, j) not in kept],
+        [rows for rows, _ in strips],
+    )
+
+
 class AppleVision:
     """Apple Vision text recognition through PyObjC, one request per instance reused for every page.
 
@@ -154,13 +222,29 @@ class AppleVision:
     ``engine`` is called with each raster and returns ``(text, confidence, [x, y, width, height])`` detections
     in Vision's normalized bottom-left coordinates. The request is not shared across threads: one instance
     per serial worker.
+
+    ``bands > 1`` recognizes that many horizontal strips, each 2% of the page taller at a shared boundary, and
+    keeps one copy of a line both read (:func:`_banded`); the engine then sees raw RGB strips. Whole-page accurate
+    Vision drops lines of tightly set type: on two born-digital GPO hearing pages it read 32% of the native layer,
+    three bands 86-101%, and on 1,000 OCR-flagged pages three bands read at least 25% more on 18.8%
+    (congressional-tech ``pdf-text-census-20261108``).
     """
 
-    def __init__(self, *, recognition_level="accurate", languages=("en-US",), language_correction=True, engine=None):
+    def __init__(
+        self,
+        *,
+        recognition_level="accurate",
+        languages=("en-US",),
+        language_correction=True,
+        bands=1,
+        engine=None,
+    ):
         if recognition_level not in {"accurate", "fast"}:
             raise ValueError("recognition_level must be accurate or fast")
+        if type(bands) is not int or bands < 1:
+            raise ValueError("bands must be a positive integer")
         self.level, self.languages, self.language_correction = recognition_level, tuple(languages), language_correction
-        self.engine, self._injected = engine, engine is not None
+        self.bands, self.engine, self._injected = bands, engine, engine is not None
 
     def configuration(self) -> dict[str, Any]:
         """Effective settings and the macOS build, which names Vision's models; the request revision once built."""
@@ -170,6 +254,7 @@ class AppleVision:
             "recognition_level": self.level,
             "languages": list(self.languages),
             "language_correction": self.language_correction,
+            "bands": self.bands,
             "engine_injected": self._injected,
             "request_revision": getattr(self.engine, "revision", None) if not self._injected else None,
         }
@@ -187,15 +272,16 @@ class AppleVision:
         return self.engine
 
     def recognize(self, image: Raster) -> Recognition:
-        detections = self._engine()(image)
+        raw: dict[str, Any] = {"coordinates": "normalized x/y/width/height; bottom-left origin"}
+        if self.bands == 1:
+            detections = self._engine()(image)
+        else:
+            detections, raw["overlap_duplicates"], raw["band_rows"] = _banded(self._engine(), image, self.bands)
         blocks = tuple(
             TextBlock(text, _box(x, 1 - y - h, x + w, 1 - y), float(conf)) for text, conf, (x, y, w, h) in detections
         )
         return Recognition(
-            "\n".join(b.text for b in blocks),
-            self.configuration(),
-            {"detections": detections, "coordinates": "normalized x/y/width/height; bottom-left origin"},
-            blocks,
+            "\n".join(b.text for b in blocks), self.configuration(), {"detections": detections, **raw}, blocks
         )
 
 

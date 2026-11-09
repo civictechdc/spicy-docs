@@ -16,7 +16,7 @@ import pymupdf
 import pytest
 from PIL import Image
 
-from spicy_docs.extraction import Box, DefaultReader, ExtractionError, Raster
+from spicy_docs.extraction import RAW_RGB, Box, DefaultReader, ExtractionError, Raster
 from spicy_docs.extraction.ocr import MLX, AppleVision, Docling, RapidOCR
 
 
@@ -62,6 +62,71 @@ def test_apple_bottom_left_coordinates_become_top_left_without_losing_raw():
     assert configuration["request_revision"] is None and "macos_build" in configuration
     with pytest.raises(ValueError, match="no reproducible identity"):
         backend.require_reproducible_identity()
+
+
+def rows_raster(height=300, width=4):
+    """Raw RGB whose every pixel names its row (red + 256 * green), so an engine can tell where its strip starts."""
+    return Raster(
+        b"".join(bytes((r % 256, r // 256, 0)) * width for r in range(height)), width, height, media_type=RAW_RGB
+    )
+
+
+class PageOfLines:
+    """A stand-in engine over a page of lines given in whole-image rows: whole lines read whole, cut lines garbled.
+
+    ``jitter`` moves every box it reports in a strip starting at the given row, as Vision's boxes for the same line
+    differ a little between strips.
+    """
+
+    def __init__(self, lines, jitter=None):
+        self.lines, self.jitter, self.strips = lines, jitter or {}, []
+
+    def __call__(self, strip):
+        assert strip.media_type == RAW_RGB
+        top, height = strip.data[0] + 256 * strip.data[1], strip.height
+        self.strips.append((top, top + height))
+        found = []
+        for text, upper, lower in self.lines:
+            if lower <= top or upper >= top + height:
+                continue
+            whole = upper >= top and lower <= top + height
+            upper, lower = max(upper, top), min(lower, top + height)
+            upper, lower = upper + self.jitter.get(top, 0), lower + self.jitter.get(top, 0)
+            box = [0.1, (top + height - lower) / height, 0.8, (lower - upper) / height]
+            found.append((text if whole else text[:2] + "~", 0.9, box))
+        return found
+
+
+def test_apple_vision_bands_read_each_line_once_in_order_and_drop_cut_copies():
+    lines = [(f"line {i:02d}", 3 + 20 * i, 15 + 20 * i) for i in range(15)]  # 12 rows tall, every 20 rows
+    engine = PageOfLines(lines)
+    backend = AppleVision(bands=3, engine=engine)
+    result = backend.recognize(rows_raster())
+    assert result.text == "\n".join(text for text, _, _ in lines)
+    assert engine.strips == [(0, 106), (94, 206), (194, 300)]  # Thirds, each 2% of 300 rows past a boundary.
+    assert result.raw["band_rows"] == [[0, 106], [94, 206], [194, 300]]
+    # Lines 4, 5, 9 and 10 reach past a strip edge; each is read whole by one strip and cut by the other.
+    assert [d[0] for d in result.raw["overlap_duplicates"]] == ["li~"] * 4
+    box = result.blocks[5].box  # Whole-image coordinates, top-left origin.
+    assert (box.x0, box.y0, box.x1, box.y1) == pytest.approx((0.1, 103 / 300, 0.9, 115 / 300))
+    assert result.configuration["bands"] == 3
+    # A PNG of the same pixels is decoded once and banded the same way.
+    out = BytesIO()
+    Image.frombytes("RGB", (4, 300), rows_raster().data).save(out, format="PNG")
+    assert AppleVision(bands=3, engine=PageOfLines(lines)).recognize(Raster(out.getvalue(), 4, 300)).text == result.text
+    for bad in (0, 1.5):
+        with pytest.raises(ValueError, match="bands"):
+            AppleVision(bands=bad)
+
+
+@pytest.mark.parametrize("jitter", [{0: 1, 94: -1}, {0: -1, 94: 1}])
+def test_apple_vision_bands_keep_one_copy_of_a_line_on_a_boundary_whichever_way_its_boxes_differ(jitter):
+    # Rows 97-103 are whole in both strips and centred on the boundary at 100: with +1/-1 each copy's centre falls in
+    # the other strip's core, with -1/+1 each falls in its own. Either way, one copy.
+    lines = [("above", 40, 52), ("boundary line", 97, 103), ("below", 150, 162)]
+    result = AppleVision(bands=3, engine=PageOfLines(lines, jitter)).recognize(rows_raster())
+    assert result.text == "above\nboundary line\nbelow"
+    assert [d[0] for d in result.raw["overlap_duplicates"]] == ["boundary line"]
 
 
 def test_apple_vision_refuses_a_host_without_vision(monkeypatch):

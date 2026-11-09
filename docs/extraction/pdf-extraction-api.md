@@ -141,7 +141,7 @@ OCR scale; that is distinct from a PDF rendered at a known resolution.
 | `DocumentExtractor` | strategy, reader, `max_input_bytes`, `tables`, selected pages, per-page overrides |
 | `NativeOrOcr` | recognition backend, `min_chars`, `require_images`, injected `garble` rule and `normalize` |
 | `RapidOCR` | injected engine or ONNX engine keyword options, including thread counts |
-| `AppleVision` | accurate/fast recognition, languages, `language_correction`, injected engine |
+| `AppleVision` | accurate/fast recognition, languages, `language_correction`, `bands`, injected engine |
 | `MLX` | Standalone model, revision, prompt, token limit, temperature, seed; `lighton()` and `glm(task=...)` supply saved defaults |
 | `Docling` | `DoclingSettings` for standard OCR/tables, or `DoclingVlmSettings` for the MLX alternatives; image scale, timeout, export, injected converter identity and prepared model artifact identity |
 | `Gemini` | injected generation client, model, single/multi-turn/structured mode, generation settings, prompts, structured outcome schema, covering strips |
@@ -153,16 +153,19 @@ worker; create separate instances for concurrent workers. Callers own injected
 components and their cleanup. Iterate page results to exhaustion or explicitly
 close the generator when stopping early.
 
-`AppleVision` calls Vision through PyObjC, reusing one `VNRecognizeTextRequest`
-per instance. It reads PNG bytes directly or, from `DefaultReader(raw_rgb=True)`,
-raw RGB samples, which skip the PNG encode (52 ms a 200 DPI page) but leave 3 bytes
-a pixel in a retained observation; other backends need PNG. The default
+`AppleVision` calls Vision through PyObjC, reusing one `VNRecognizeTextRequest` per
+instance. It reads PNG bytes directly or, from `DefaultReader(raw_rgb=True)`, raw RGB
+samples, which skip the PNG encode (52 ms a 200 DPI page) but leave 3 bytes a pixel in
+a retained observation; other backends need PNG. The default
 `language_correction=True` reproduces the earlier ocrmac text byte for byte; off is
-about twice as fast at the same agreement with the native layer. The configuration
-records that setting, the macOS version and build and the request revision;
-`require_reproducible_identity()` returns it, refusing an injected engine or a host
-without Vision. Measurements: congressional-tech
-`.cache/archive-release/investigations/pdf-text-{vision-path,native-or-ocr}-20261108`.
+about twice as fast at the same agreement with the native layer. Whole-page Vision
+drops lines of tightly set type (a third of a dense GPO hearing page); `bands=3` reads
+three horizontal strips, each reaching 2% of the page past a boundary, and keeps one
+copy of a line both read, for 1.5 to 2 times the time. Strips can change a table's or
+column's reading order. The configuration records these settings, the macOS version
+and build and the request revision; `require_reproducible_identity()` returns it,
+refusing an injected engine or a host without Vision. Measurements: congressional-tech
+`.cache/archive-release/investigations/pdf-text-{vision-path,native-or-ocr,census}-20261108`.
 
 An ordinary extractor remains the document default; override only selected pages:
 
