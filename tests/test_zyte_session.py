@@ -7,7 +7,6 @@ every check runs on the real code path and no request leaves the machine.
 from __future__ import annotations
 
 import base64
-import html
 import json
 from types import SimpleNamespace
 
@@ -26,20 +25,20 @@ XML = b'<?xml version="1.0" encoding="UTF-8"?><senators><senator><name>A</name><
 HTML_PAGE = b"<!DOCTYPE html><html><head><title>One moment</title></head><body>Please wait</body></html>"
 
 
-def _session_page(facts: dict | None) -> str:
-    attribute = "" if facts is None else f' data-spicy-docs-session="{html.escape(json.dumps(facts))}"'
-    return f"<html{attribute}><head><title>U.S. Senate</title></head><body>home page</body></html>"
+SESSION_PAGE = "<html><head><title>U.S. Senate</title></head><body>home page</body></html>"
 
 
-def _envelope(captures: list[dict], facts: dict | None = None) -> bytes:
-    facts = {"status": 200, "url": TARGET, "contentType": "text/xml"} if facts is None else facts
+def _envelope(captures: list[dict]) -> bytes:
     return json.dumps(
-        {"url": ROOT, "statusCode": 200, "browserHtml": _session_page(facts), "networkCapture": captures}
+        {"url": ROOT, "statusCode": 200, "browserHtml": SESSION_PAGE, "networkCapture": captures}
     ).encode()
 
 
-def _capture(url: str = TARGET, body: bytes = XML, **stated) -> dict:
-    return {"url": url, "httpResponseBody": base64.b64encode(body).decode(), **stated}
+def _capture(url: str = TARGET, body: bytes = XML, status: int | None = 200, **stated) -> dict:
+    item = {"url": url, "httpResponseBody": base64.b64encode(body).decode(), "headers": {"content-type": "text/xml"}}
+    if status is not None:
+        item["statusCode"] = status
+    return {**item, **stated}
 
 
 class _Response:
@@ -79,33 +78,50 @@ def test_the_session_fetch_returns_the_captured_bytes_never_the_rendered_page(mo
     assert response.body == XML and b"home page" not in response.body
     assert (response.status_code, response.resolved_url, response.content_type) == (200, TARGET, "text/xml")
     assert response.mode == zyte.NETWORK_CAPTURE and response.request_id == "zyte-req-1"
-    assert response.capture_fields == ("httpResponseBody", "url")
+    assert response.capture_fields == ("headers", "httpResponseBody", "statusCode", "url")
     [sent] = requests
     assert sent["url"] == ROOT and sent["browserHtml"] is True
-    assert json.dumps(TARGET) in sent["actions"][0]["source"]
+    assert sent["actions"][0] == {"action": "evaluate", "source": f"fetch({json.dumps(TARGET)})"}
     assert sent["networkCapture"] == [
         {"filterType": "url", "httpResponseBody": True, "value": TARGET, "matchType": "contains"}
     ]
 
 
+def test_the_evaluate_source_is_one_escaped_string_literal(monkeypatch) -> None:
+    """A quote the browser keeps reaches the page inside one JSON-escaped literal; ones it would encode never do."""
+    kept = TARGET + "?q='x'"
+    requests = _provider(monkeypatch, _envelope([_capture(url=kept)]))
+    zyte.ZyteHttpFetcher(token="test-token").fetch_in_session(
+        kept, session_url=ROOT, timeout_seconds=9.0, max_bytes=100_000
+    )
+    assert requests[0]["actions"][0]["source"] == 'fetch("' + TARGET + "?q='x'" + '")'
+    for rewritten in (TARGET + '?q="x"', TARGET + "?q=\u2028"):
+        requests.clear()
+        with pytest.raises(zyte.ZyteTransportError, match="browser's own form"):
+            zyte.ZyteHttpFetcher(token="test-token").fetch_in_session(
+                rewritten, session_url=ROOT, timeout_seconds=9.0, max_bytes=100_000
+            )
+        assert requests == []
+    # The literal itself escapes both, should a caller ever reach it with them.
+    assert json.dumps('a"\u2028b') == '"a\\"\\u2028b"'
+
+
 #: The shape of a served capture item (2026-11-09): status, a headers object, the interception's own status,
 #: and an echo of its filter, which repeats ``filterType`` with the same value.
 SERVED_ITEM = (
-    '{{"interceptionStatus": {{"status": "success"}}, "statusCode": {status}, "httpResponseBody": "{body}",'
-    ' "url": "{url}", "headers": {{"content-type": "{content_type}", "content-encoding": "gzip"}},'
+    '{{"interceptionStatus": {{"status": "{interception}"}}, "statusCode": {status}, "httpResponseBody": "{body}",'
+    ' "url": "{url}", "headers": {{"content-type": "text/xml", "content-encoding": "gzip"}},'
     ' "filter": {{"filterType": "url", "value": "{url}", "matchType": "contains", "filterType": "url",'
     ' "httpResponseBody": true}}, "request": {{"method": "GET", "url": "{url}", "headers": {{}}}}}}'
 )
 
 
-def _served(status=200, content_type="text/xml", facts=None) -> bytes:
-    item = SERVED_ITEM.format(status=status, body=base64.b64encode(XML).decode(), url=TARGET, content_type=content_type)
-    envelope = json.loads(_envelope([], facts))
-    envelope["networkCapture"] = "__ITEM__"
-    return json.dumps(envelope).replace('"__ITEM__"', f"[{item}]").encode()
+def _served(status=200, interception="success") -> bytes:
+    item = SERVED_ITEM.format(status=status, body=base64.b64encode(XML).decode(), url=TARGET, interception=interception)
+    return _envelope([]).replace(b'"networkCapture": []', f'"networkCapture": [{item}]'.encode())
 
 
-def test_a_served_capture_item_is_read_and_must_agree_with_the_session_fetch(monkeypatch) -> None:
+def test_a_served_capture_item_is_read(monkeypatch) -> None:
     _provider(monkeypatch, _served())
     response = _fetch()
     assert (response.status_code, response.content_type, response.body) == (200, "text/xml", XML)
@@ -118,39 +134,67 @@ def test_a_served_capture_item_is_read_and_must_agree_with_the_session_fetch(mon
         "statusCode",
         "url",
     )
-    _provider(monkeypatch, _served(status=404))
-    with pytest.raises(zyte.ZyteTransportError, match="disagree on the status"):
-        _fetch()
-    _provider(monkeypatch, _served(content_type="text/html"))
-    with pytest.raises(zyte.ZyteTransportError, match="disagree on the Content-Type"):
-        _fetch()
 
 
-def test_a_repeated_envelope_field_must_repeat_its_value(monkeypatch) -> None:
+def test_only_a_listed_field_may_repeat_and_only_with_its_value(monkeypatch) -> None:
     _provider(
         monkeypatch,
         _served().replace(b'"filterType": "url", "httpResponseBody"', b'"filterType": "xpath", "httpResponseBody"'),
     )
     with pytest.raises(zyte.ZyteTransportError, match="repeats field 'filterType'"):
         _fetch()
+    _provider(
+        monkeypatch,
+        _served().replace(b'"matchType": "contains",', b'"matchType": "contains", "matchType": "contains",'),
+    )
+    with pytest.raises(zyte.ZyteTransportError, match="repeats field 'matchType'"):
+        _fetch()
+
+
+def test_the_target_capture_is_chosen_among_near_misses(monkeypatch) -> None:
+    _provider(monkeypatch, _envelope([_capture(url=TARGET + "?other=1", body=b"<other/>"), _capture()]))
+    assert _fetch().body == XML
 
 
 @pytest.mark.parametrize(
-    ("captures", "facts", "message"),
+    ("payload", "message"),
     [
         # A capture of another URL (one that merely contains the target) is never the target's response.
-        ([_capture(url=TARGET + "?other=1")], None, "no response for the exact target URL"),
-        ([], None, "no response for the exact target URL"),
-        ([_capture(), _capture(body=b"<senators/>")], None, "more than one different response"),
-        ([_capture()], {}, "stated no status"),
-        ([_capture()], {"error": True}, "fetch of the target failed"),
+        (_envelope([_capture(url=TARGET + "?other=1")]), "no response for the exact target URL"),
+        (_envelope([]), "no response for the exact target URL"),
+        (_envelope([_capture(), _capture(body=b"<senators/>")]), "more than one different response"),
+        (_envelope([_capture(status=None)]), "stated no status"),
+        (_envelope([_capture(status=302)]), "redirect"),
+        (_served(interception="failed"), "did not intercept"),
     ],
-    ids=["url-mismatch", "no-capture", "two-bodies", "no-status", "fetch-failed"],
+    ids=["url-mismatch", "no-capture", "two-bodies", "no-status", "redirect", "interception-failed"],
 )
-def test_the_session_fetch_refuses_anything_but_one_exact_captured_response(monkeypatch, captures, facts, message):
-    _provider(monkeypatch, _envelope(captures, facts))
+def test_the_session_fetch_refuses_anything_but_one_exact_captured_response(monkeypatch, payload, message):
+    _provider(monkeypatch, payload)
     with pytest.raises(zyte.ZyteTransportError, match=message):
         _fetch()
+
+
+@pytest.mark.parametrize(
+    "target",
+    [
+        TARGET + "#top",
+        TARGET + "#",
+        "https://WWW.senate.gov/legislative/LIS_MEMBER/cvc_member_data.xml",
+        "https://www.senate.gov:443/legislative/LIS_MEMBER/cvc_member_data.xml",
+        "https://www.senate.gov/legislative/./LIS_MEMBER/cvc_member_data.xml",
+        "https://www.senate.gov/legislative/LIS MEMBER/cvc_member_data.xml",
+        "https://www.senate.gov/legislative/LIS_MEMBER/cvc_member_data.xml?q=a\u00e9",
+    ],
+    ids=["fragment", "empty-fragment", "upper-host", "default-port", "dot-segment", "space", "non-ascii"],
+)
+def test_a_target_the_browser_would_rewrite_is_refused_before_any_request(monkeypatch, target) -> None:
+    requests = _provider(monkeypatch, _envelope([_capture()]))
+    with pytest.raises(zyte.ZyteTransportError):
+        zyte.ZyteHttpFetcher(token="test-token").fetch_in_session(
+            target, session_url="https://www.senate.gov/", timeout_seconds=9.0, max_bytes=100_000
+        )
+    assert requests == []
 
 
 def test_the_session_page_must_share_the_targets_origin(monkeypatch) -> None:
@@ -280,7 +324,7 @@ def test_html_captured_where_xml_was_requested_is_refused_as_an_error_page(monke
 def test_a_budget_without_room_for_the_session_rung_stops_before_it(monkeypatch) -> None:
     calls = _ladder(monkeypatch)
     with _source(max_requests=3) as source:
-        with pytest.raises(walled_fetch_module.WalledFetchError):
+        with pytest.raises(walled_fetch_module.WalledFetchError, match="stops before the session rung"):
             _capture_walled(source, session_rung=True)
-        assert source.request_count == 3
-    assert ("session", ROOT) not in calls
+        assert source.request_count == 0
+    assert calls == []

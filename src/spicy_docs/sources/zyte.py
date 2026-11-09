@@ -11,7 +11,6 @@ from __future__ import annotations
 
 import base64
 import binascii
-import html
 import http.client
 import json
 import re
@@ -54,9 +53,14 @@ SESSION_WAIT_SECONDS: Final = 5
 #: requires beside a network capture and this client discards. Runaway guard,
 #: not a measurement: the envelope may exceed the target bound by this much.
 SESSION_PAGE_BYTES: Final = 4 * 1024 * 1024
-#: The attribute the session script writes its fetch's own facts into, read
-#: back from the serialized page because a capture item need not state them.
-_SESSION_FACTS = re.compile(r'data-spicy-docs-session="([^"]*)"')
+#: The only field a served session envelope was seen to repeat (2026-11-09,
+#: inside the echoed capture filter, with the same value).
+_SESSION_REPEATS: Final = frozenset({"filterType"})
+#: Characters a browser keeps as they are in a URL's path and query (RFC 3986
+#: unreserved and sub-delims, ``:@/?``, and percent-escapes); anything else it
+#: would encode, so the captured URL could never equal the target.
+_URL_KEPT = re.compile(r"[A-Za-z0-9\-._~!$&'()*+,;=:@/?%]*")
+_DEFAULT_PORTS: Final = {"http": 80, "https": 443}
 _PROVIDER: Final = "Zyte"
 
 
@@ -206,7 +210,7 @@ class ZyteHttpFetcher:
         timeout_seconds: float,
         payload_bytes: int,
         secrets: tuple[str, ...],
-        identical_repeats: bool = False,
+        repeatable: frozenset[str] = frozenset(),
     ) -> tuple[dict[str, Any], str | None]:
         """One provider call; the bounded JSON envelope and the provider's request id."""
         request_payload = json.dumps(request_fields, separators=(",", ":"), sort_keys=True).encode()
@@ -236,7 +240,7 @@ class ZyteHttpFetcher:
             )
             request_id = _request_id_from_provider_headers(response.headers)
         value = strict_provider_json(
-            provider_payload, provider=_PROVIDER, error_type=ZyteTransportError, identical_repeats=identical_repeats
+            provider_payload, provider=_PROVIDER, error_type=ZyteTransportError, repeatable=repeatable
         )
         return value, request_id
 
@@ -259,10 +263,13 @@ class ZyteHttpFetcher:
         Zyte browser on the file itself, Zyte proxy mode, Firecrawl and Bright
         Data with refusals on 2026-11-09, and served this route). The body is the
         ``networkCapture`` item whose URL is exactly ``url``: the publisher's
-        bytes as the browser's network layer received them. The rendered session
-        page is never the body. Status, final URL and Content-Type come from the
-        capture item where it states them, otherwise from the session script's
-        own ``fetch`` response, written onto the page; neither stated refuses.
+        bytes as the browser's network layer received them, with its own status
+        and Content-Type. The rendered session page is never the body. A target
+        the browser would rewrite (a fragment, an upper-case host, a default
+        port, a dot segment, a character it would encode) is refused before the
+        paid request, because its capture could never match exactly. A capture
+        without a status, or with a 3xx (the browser followed a redirect away
+        from the target), refuses.
         """
         if timeout_seconds <= 0:
             raise ZyteTransportError("timeout_seconds must be positive")
@@ -270,15 +277,12 @@ class ZyteHttpFetcher:
             raise ZyteTransportError("max_bytes must be positive")
         absolute_public_http_url(url, label="target URL", error_type=ZyteTransportError)
         absolute_public_http_url(session_url, label="session page URL", error_type=ZyteTransportError)
+        _require_browser_canonical(url)
         target, page = urlsplit(url), urlsplit(session_url)
         if (target.scheme, target.netloc) != (page.scheme, page.netloc):
             raise ZyteTransportError("Zyte session page must share the target's origin")
-        source = (
-            f"fetch({json.dumps(url)}, {{credentials: 'same-origin'}}).then("
-            "r => document.documentElement.setAttribute('data-spicy-docs-session', JSON.stringify("
-            "{status: r.status, url: r.url, contentType: r.headers.get('content-type')})),"
-            " e => document.documentElement.setAttribute('data-spicy-docs-session', JSON.stringify({error: true})))"
-        )
+        # json.dumps writes a JavaScript string literal: quotes, backslashes and U+2028/9 are escaped.
+        source = f"fetch({json.dumps(url)})"
         secrets = self._secrets()
         value, request_id = self._post(
             {
@@ -298,16 +302,18 @@ class ZyteHttpFetcher:
             payload_bytes=max_bytes + SESSION_PAGE_BYTES,
             secrets=secrets,
             # Measured 2026-11-09: a served session envelope repeats ``filterType``.
-            identical_repeats=True,
+            repeatable=_SESSION_REPEATS,
         )
         body, stated = _captured(value.get("networkCapture"), url=url)
-        facts = _session_facts(value.get("browserHtml"))
-        status = _agreed("status", stated.get("statusCode"), facts.get("status"))
-        resolved_url = _agreed("final URL", stated.get("url"), facts.get("url")) if facts.get("url") else url
-        content_type = _agreed("Content-Type", stated.get("contentType"), facts.get("contentType"))
+        if not isinstance(value.get("browserHtml"), str):
+            raise ZyteTransportError("Zyte session omitted the session page")
+        status, content_type = stated.get("statusCode"), stated.get("contentType")
         if not isinstance(status, int) or isinstance(status, bool):
-            raise ZyteTransportError("Zyte session stated no status for the captured response")
-        absolute_public_http_url(resolved_url, label="resolved target URL", error_type=ZyteTransportError)
+            raise ZyteTransportError("Zyte session capture stated no status for the target")
+        if 300 <= status < 400:
+            raise ZyteTransportError(f"Zyte session capture is a redirect (HTTP {status}), not the target")
+        # The capture's URL is the target by construction (_captured matched it exactly).
+        resolved_url = url
         if content_type is not None and (not isinstance(content_type, str) or not content_type.strip()):
             raise ZyteTransportError("Zyte session Content-Type must be a nonempty string")
         refuse_reflected_credential(
@@ -440,27 +446,27 @@ def _captured(items: object, *, url: str) -> tuple[bytes, dict[str, Any]]:
     return body, stated
 
 
-def _session_facts(rendered: object) -> dict[str, Any]:
-    """What the session script's own ``fetch`` saw, read back from the serialized session page; never its body."""
-    if not isinstance(rendered, str):
-        raise ZyteTransportError("Zyte session omitted the session page")
-    match = _SESSION_FACTS.search(rendered)
-    if match is None:
-        return {}
-    try:
-        facts = json.loads(html.unescape(match[1]))
-    except ValueError:
-        raise ZyteTransportError("Zyte session page carried unreadable fetch facts") from None
-    if not isinstance(facts, dict) or facts.get("error"):
-        raise ZyteTransportError("the session page's fetch of the target failed")
-    return facts
-
-
-def _agreed(label: str, stated: object, observed: object) -> object:
-    """One fact from the capture item and the session fetch: either alone, or both agreeing."""
-    if stated is not None and observed is not None and stated != observed:
-        raise ZyteTransportError(f"Zyte session capture and session fetch disagree on the {label}")
-    return stated if stated is not None else observed
+def _require_browser_canonical(url: str) -> None:
+    """Refuse a target the browser would rewrite before fetching; its capture could never equal it."""
+    parts = urlsplit(url)
+    default = _DEFAULT_PORTS.get(parts.scheme)
+    path_segments = parts.path.split("/")
+    if (
+        parts.fragment
+        or "#" in url
+        or parts.netloc != parts.netloc.lower()
+        or parts.scheme != parts.scheme.lower()
+        or parts.username is not None
+        or (default is not None and parts.port == default)
+        or not parts.path.startswith("/")
+        or "." in path_segments
+        or ".." in path_segments
+        or not _URL_KEPT.fullmatch(parts.path + ("?" + parts.query if parts.query else ""))
+    ):
+        raise ZyteTransportError(
+            "Zyte session target must be in the browser's own form (no fragment, lower-case host, no default "
+            "port or dot segment, nothing it would percent-encode)"
+        )
 
 
 def _target_answer(

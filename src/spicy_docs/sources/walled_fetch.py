@@ -520,7 +520,9 @@ def walled_fetch(
     this call when omitted); a provider without a credential takes its rung's
     place as a ``credential-error`` without a request, a charge or a pacing wait.
     ``session_rung`` opts into ZYTE_SESSION; ``session_page`` (same origin as
-    ``url``, default :func:`origin_root`) is the page it opens first.
+    ``url``, default :func:`origin_root`) is the page it opens first. Opting in
+    with a ``max_requests`` that stops before the session rung is refused
+    before any request.
     """
     absolute_public_http_url(url, label="target URL", error_type=WalledFetchError)
     if isinstance(max_bytes, bool) or not isinstance(max_bytes, int) or max_bytes <= 0:
@@ -573,6 +575,13 @@ def walled_fetch(
         rungs.append(
             (Transport.ZYTE_BROWSER, zyte, partial(_zyte_rung, url, mode=BROWSER_HTML, fetcher=zyte, **shared))
         )
+    if session_rung and max_requests is not None:
+        session_position = next(i for i, (transport, _, _) in enumerate(rungs) if transport is Transport.ZYTE_SESSION)
+        if max_requests <= session_position:
+            # Refused before any paid call: the caller asked for the session rung and budgeted it away.
+            raise WalledFetchError(
+                f"max_requests={max_requests} stops before the session rung, which is attempt {session_position + 1}"
+            )
     outcomes: list[RungOutcome] = []
     for transport, provider, rung in rungs[:max_requests]:
         if isinstance(provider, str):

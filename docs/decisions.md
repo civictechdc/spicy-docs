@@ -6388,11 +6388,16 @@ browser's network layer received it (content coding removed, as for
 `httpResponseBody`), with its own status and headers. Nothing in the page
 rendered, rewrote or serialized it. The `browserHtml` Zyte requires beside a
 capture is the session page, and it is discarded: a rendered DOM is still
-never a publisher's bytes. The rung takes the one capture whose URL equals the
-target exactly (the filter's `contains` on the whole URL can only also catch a
-URL embedding it), refuses no capture or two different ones, and reads status,
-final URL and Content-Type from the capture item and from the session script's
-own `fetch` response, which must agree; neither stating a status refuses.
+never a publisher's bytes. The page runs only `fetch(<target>)`, the target
+written as one JSON-escaped string literal. The rung takes the one capture
+whose URL equals the target exactly (the filter's `contains` on the whole URL
+can only also catch a URL embedding it, and a near miss is skipped), refuses no
+capture, two different ones, an interception that did not succeed, a capture
+without a status, and a 3xx (the browser followed a redirect away from the
+target), and reads the status and Content-Type from the capture item itself.
+A target the browser would rewrite before fetching (a fragment, an upper-case
+host, a default port, a dot segment, a character it percent-encodes) is
+refused before the paid request, because its capture could never match.
 
 **Measured 2026-11-09 on `www.senate.gov/legislative/LIS_MEMBER/cvc_member_data.xml`**
 (Akamai Bot Manager): direct 403; Zyte `httpResponseBody` 520; Zyte
@@ -6404,14 +6409,15 @@ on the owner's Mac. Through this rung's own code it served the same bytes on
 the third of three attempts; the first and second answered Zyte's
 `/download/temporary-error` (520) and a served envelope this client then
 refused for repeating `filterType` (inside the echoed capture filter, with the
-same value). Identical repeats are now admitted for this envelope only; a
-repeat with a different value still refuses.
+same value). For this envelope only, `filterType` may repeat with the same
+value; any other repeated field, or a differing repeat, still refuses.
 
 **Order and cost.** The rung runs after `firecrawl_raw` and before the rendered
 `zyte_browser`: a browser request costs more than the raw rungs, so it is tried
 only when they failed, and it still yields raw bytes where the last rung yields
 a rendering. It is opt-in per call (`session_rung=True`), so no existing route
 pays for browser requests, and it is one more rung on the caller's request
-budget: a budget that stops at three requests never reaches it. Its envelope
+budget: a call that opts in with a budget too small to reach it is refused
+before any paid request, rather than silently never running it. Its envelope
 may exceed the target bound by `SESSION_PAGE_BYTES` (4 MiB, a runaway guard;
 the measured Senate home page was 270,662 bytes).

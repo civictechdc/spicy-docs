@@ -95,28 +95,29 @@ class _RepeatedField(Exception):
         self.key = key
 
 
-def _closed_pairs(pairs: list[tuple[str, Any]], *, identical_repeats: bool = False) -> dict[str, Any]:
+def _closed_pairs(pairs: list[tuple[str, Any]], *, repeatable: frozenset[str] = frozenset()) -> dict[str, Any]:
     result: dict[str, Any] = {}
     for key, value in pairs:
-        if key in result and not (identical_repeats and result[key] == value):
+        if key in result and not (key in repeatable and result[key] == value):
             raise _RepeatedField(key)
         result[key] = value
     return result
 
 
 def strict_provider_json(
-    payload: bytes, *, provider: str, error_type: type[Exception], identical_repeats: bool = False
+    payload: bytes, *, provider: str, error_type: type[Exception], repeatable: frozenset[str] = frozenset()
 ) -> dict[str, Any]:
     """The provider envelope as a JSON object; a repeated field is refused, never resolved last-wins.
 
-    ``identical_repeats`` admits a field repeated with an equal value, where
-    first-wins and last-wins read the same thing; a differing repeat still refuses.
+    ``repeatable`` names the fields a provider is known to repeat; one of them
+    repeated with an equal value is admitted (first-wins and last-wins read the
+    same thing). Any other repeat, or a differing one, still refuses.
 
     Every refusal is raised outside the parser's handler: its exception holds
     the whole payload, which can echo a credential, so no refusal chains to it.
     """
     try:
-        value = json.loads(payload, object_pairs_hook=partial(_closed_pairs, identical_repeats=identical_repeats))
+        value = json.loads(payload, object_pairs_hook=partial(_closed_pairs, repeatable=repeatable))
     except _RepeatedField as repeated:
         failure = f"{provider} response repeats field {repeated.key!r}"
     except (UnicodeDecodeError, json.JSONDecodeError):
