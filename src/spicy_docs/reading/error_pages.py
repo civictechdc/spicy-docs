@@ -9,7 +9,7 @@ came from); none decides what a source does about it. Callers:
   (CFTC, FCC ECFS, FERC, USITC, regulations.gov attachments);
 * GovInfo's soft-404 witnesses refuse its HTTP-200 error page
   (GovInfo bodies, BILLS bulk, the Federal Register granule route);
-* page readers refuse an error title (:func:`error_page_title`; FEC);
+* page readers refuse a whole error title (:func:`error_page_title`; SpicyRegs' FEC context pages);
 * SpicyRegs' evidence audit sniffs HTML where data was expected (:func:`sniff`).
 
 Source-specific content assertions -- a portal's own page marker, a caption
@@ -101,15 +101,26 @@ _GOVINFO_ERROR_MARKER: Final = re.compile(rb"govinfo\.gov/error", re.IGNORECASE)
 #: every client alike.
 _S3_ACCESS_DENIED_MARKER: Final = b"<Code>AccessDenied</Code>"
 
-#: Page titles that name an interstitial or error rather than a document: the
-#: phrases FEC's collection reader refused in a title, and the whole titles
-#: SpicyRegs' FEC context pages counted as failed pages (moved here from both).
-_INTERSTITIAL_TITLE: Final = re.compile(
-    r"request rejected|access denied|verify you are human|just a moment", re.IGNORECASE
+#: Whole page titles that name an error or interstitial page rather than a
+#: document: the four SpicyRegs' FEC context pages counted as failed pages, and
+#: the interstitials FEC's collection reader refused (Cloudflare's exact
+#: "Just a moment..." among them). Only the whole title counts: a document can
+#: be titled "Access Denied: Barriers to Veterans Care", and a bill can be the
+#: "Just a Moment Act". FEC's collection reader keeps its own phrase search.
+_ERROR_TITLES: Final = frozenset(
+    {
+        "server error",
+        "403 forbidden",
+        "404 not found",
+        "access denied",
+        "request rejected",
+        "just a moment",
+        "just a moment...",
+        "verify you are human",
+    }
 )
-#: (SpicyRegs also listed "access denied" as a whole title; the phrase above already covers it.)
-_ERROR_TITLES: Final = frozenset({"server error", "403 forbidden", "404 not found"})
-_TITLE: Final = re.compile(rb"<title[^>]*>(.*?)</title\s*>", re.IGNORECASE | re.DOTALL)
+#: ``<title>`` itself, never ``<titleInfo>`` or another element whose name starts with it.
+_TITLE: Final = re.compile(rb"<title(?:\s[^>]*)?>(.*?)</title\s*>", re.IGNORECASE | re.DOTALL)
 
 #: Leading bytes read to tell HTML from the data a capture was requested as.
 SNIFF_BYTES: Final = 4096
@@ -194,12 +205,12 @@ def check_not_govinfo_error_page(body: bytes, final_url: str, *, error_type: typ
 
 
 def error_page_title(title: str) -> str | None:
-    """The error or interstitial phrase a page title states, or ``None``; read from an already parsed title."""
+    """The title, when the whole of it names an error or interstitial page; ``None`` otherwise.
+
+    Read from an already parsed title; case and runs of whitespace are ignored.
+    """
     text = " ".join(title.split())
-    if text.casefold() in _ERROR_TITLES:
-        return text
-    match = _INTERSTITIAL_TITLE.search(text)
-    return match.group(0) if match else None
+    return text if text.casefold() in _ERROR_TITLES else None
 
 
 def _title_of(body: bytes) -> str | None:
@@ -244,7 +255,8 @@ def detect_error_page(
     In order: S3's AccessDenied document, a wall (:func:`detect_wall`; the
     generic words only on a 401/403/429 or an unstated status), GovInfo's
     soft-404 (its URL, or its marker on a GovInfo URL), and, on any answer
-    other than a refusal, an error or interstitial title, then HTML where
+    other than a refusal, on an HTML body only: a whole error or interstitial
+    title, then HTML where
     ``media_types`` asked for no HTML. A PDF and an empty body are never an
     error page. The caller decides what a match means; ``marker.wall`` tells
     an edge refusal from a publisher's own page.
@@ -264,11 +276,13 @@ def detect_error_page(
         return ErrorPageMarker("govinfo.gov/error", "govinfo-error")
     if refusal:
         return None
+    if sniff(body[:SNIFF_BYTES]) != "html":
+        return None
     title = _title_of(body)
     if title is not None and (phrase := error_page_title(title)) is not None:
         return ErrorPageMarker(phrase, "interstitial-title")
     expected = {media_type.split(";", 1)[0].strip().lower() for media_type in media_types or ()}
-    if expected and not expected & _HTML_MEDIA_TYPES and sniff(body[:SNIFF_BYTES]) == "html":
+    if expected and not expected & _HTML_MEDIA_TYPES:
         return ErrorPageMarker("html", "unexpected-html")
     return None
 

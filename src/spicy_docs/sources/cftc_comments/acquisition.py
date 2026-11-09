@@ -12,8 +12,10 @@ never triggers another rung.
 
 The portal's direct route was intermittently walled during the retained
 2026-09-24 campaigns. Exhausted recovery raises ``CftcPortalRefusedError``
-with the ladder outcomes and bounded refusal evidence; it never establishes
-that a page or its comments are absent.
+(a wall, a 401/403, or no rung reached the portal) or, when the rungs that
+answered served only pages without the portal placeholder,
+``CftcCommentsSourceError``; both carry the ladder outcomes and bounded
+evidence, and neither establishes that a page or its comments are absent.
 """
 
 from __future__ import annotations
@@ -67,7 +69,11 @@ def portal_refusal_kind(body: bytes | None) -> PortalRefusalKind:
 
 
 class CftcPortalRefusedError(CredentialRefusedError):
-    """The edge in front of the portal refused this client; never an observation about a page.
+    """The edge in front of the portal refused this client, or no rung reached it; never an observation about a page.
+
+    With ``recover_walls``, a ladder whose answering rungs served only error or
+    interstitial pages raises ``CftcCommentsSourceError`` instead: no access
+    decision was made.
 
     A ``CredentialRefusedError`` subclass on purpose: this route holds no
     credential, but a refusal still ends the operation, so callers that abort

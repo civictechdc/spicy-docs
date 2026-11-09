@@ -6334,14 +6334,20 @@ returned as the answer: with direct, Zyte, then Firecrawl, a Zyte HTTP-200
 
 - A nonempty 2xx body is an `error-page` rung outcome when the caller's
   `publisher_page` refuses it, or, without one, when the shared classifier
-  names it: an error or interstitial title, GovInfo's soft-404, S3's
-  AccessDenied document, or HTML where the requested `media_types` hold none.
+  names it: on an HTML body, a whole error or interstitial title (never a
+  document that quotes one, never `<titleInfo>`), or HTML where the requested
+  `media_types` hold none; GovInfo's soft-404; S3's AccessDenied document.
   A vouched body still returns before any check, so a comment that quotes
   block-page words is never escalated.
 - An empty 2xx stays requested-empty and returns; a 404/410 stays absence.
 - Each rung still runs at most once. Exhaustion keeps the named refusals and
   retains the first wall body, else the first error-page body
-  (`error-page-exhausted`).
+  (`error-page-exhausted`). When no rung found a wall or a 401/403 and the
+  rungs that answered served only error pages, `capture_walled` raises the
+  family's content error (`error_type`), not its access refusal: nothing
+  refused this client, and a walk must not abort on a missing file. (Retained
+  receipts record no CFTC letter or USITC file request that answered 200 HTML,
+  so how often this happens is unmeasured.)
 
 Cost: an escalation adds at most the remaining paid rungs, once each. Routes
 whose behavior changes: CFTC portal pages (a 200 page without the portal
@@ -6355,11 +6361,13 @@ link), and SpicyRegs' Senate committee file reader.
 interstitial page?": the wall vocabulary and SPA-shell check (from
 `sources/walled_fetch.py`), GovInfo's two soft-404 witnesses (from
 `sources/govinfo/error_page.py`, deleted), regulations.gov's CloudFront and
-S3 refusal words (from `sources/regulations_gov/attachments.py`), FEC's
-challenge-title phrases (from `sources/fec/metadata.py`), and SpicyRegs'
-`sniff` and FEC context failed-page titles. S3's document is checked before
-the wall words because its `<Message>Access Denied</Message>` reads as
-Akamai's refusal word; it is a publisher refusal, not a wall. Source content
+S3 refusal words (from `sources/regulations_gov/attachments.py`; a 403 with
+any wall family's words is now labelled `client-rejected` there, a label change
+only), and SpicyRegs' `sniff` and FEC context failed-page whole titles. FEC's
+collection reader keeps its own phrase search anywhere in a title, because
+other publishers' documents quote those phrases. S3's document is checked
+before the wall words because its `<Message>Access Denied</Message>` reads as
+Akamai's refusal word; no ladder route reaches S3 today, so this is preventive. Source content
 assertions stay with their sources (the CFTC portal placeholder and error
 sentence, SEC table presence, OLRC captions, CBO's `var dd=`, feed identity).
 Real pages for each family are under `tests/fixtures/error_pages/`.

@@ -393,7 +393,9 @@ class EdisAcquirer(SourceAcquirer):
         rung escalates instead of reading as the publisher's answer, and a
         clean 404/410 -- publisher absence -- raises
         ``UsitcEdisUnavailableError``. A ``WalledFetchError`` (every rung
-        walled, refused or failed) passes through with its rung outcomes.
+        walled, refused or failed) passes through with its rung outcomes;
+        rungs that answered only with error pages raise
+        ``UsitcEdisSourceError`` carrying the same outcomes.
 
         With ``token``, the route makes one direct credentialed request
         carrying ``Authorization: Bearer <token>`` -- the transport the EDIS

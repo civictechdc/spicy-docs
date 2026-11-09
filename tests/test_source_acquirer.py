@@ -323,20 +323,23 @@ def test_a_200_interstitial_from_zyte_escalates_to_firecrawl_which_serves(monkey
     assert calls == ["zyte", "firecrawl"]
 
 
-@pytest.mark.parametrize("vouch", [{"publisher_page": _is_xml}, {}], ids=["publisher_page", "media_types"])
-def test_a_200_interstitial_on_every_rung_fails_closed_once_per_rung(monkeypatch, vouch):
-    class Refused(RuntimeError):
-        def __init__(self, url):
-            super().__init__(f"refused {url}")
+class _Refused(RuntimeError):
+    def __init__(self, url):
+        super().__init__(f"refused {url}")
 
+
+@pytest.mark.parametrize("vouch", [{"publisher_page": _is_xml}, {}], ids=["publisher_page", "media_types"])
+def test_a_200_interstitial_on_every_rung_fails_closed_once_per_rung_as_a_content_error(monkeypatch, vouch):
+    """No edge refused this client, so exhaustion is the route's content error, never its access refusal."""
     _paced(monkeypatch)
     calls = _ladder_providers(monkeypatch, [(200, PLEASE_WAIT)], [(200, PLEASE_WAIT)])
 
     def handler(_request):
         return httpx.Response(200, headers={"Content-Type": "text/html"}, stream=httpx.ByteStream(PLEASE_WAIT))
 
-    with _walled_source(handler) as source, pytest.raises(Refused) as raised:
-        _xml_capture(source, refusal=Refused, **vouch)
+    with _walled_source(handler) as source, pytest.raises(ValueError, match="error or interstitial page") as raised:
+        _xml_capture(source, refusal=_Refused, **vouch)
+    assert not isinstance(raised.value, _Refused)
     assert calls == ["zyte", "firecrawl"]
     outcomes = raised.value.rung_outcomes
     assert [(o.transport, o.kind) for o in outcomes] == [
@@ -347,6 +350,20 @@ def test_a_200_interstitial_on_every_rung_fails_closed_once_per_rung(monkeypatch
     assert raised.value.refused_response.response_bytes == PLEASE_WAIT
     assert raised.value.refused_response.unavailable_reason == "error-page-exhausted"
     assert raised.value.test_context["requestCount"] == 3
+
+
+def test_a_wall_on_any_rung_keeps_the_named_refusal_beside_error_pages(monkeypatch):
+    _paced(monkeypatch)
+    _ladder_providers(monkeypatch, [(200, PLEASE_WAIT)], [(200, PLEASE_WAIT)])
+    blocked = b"<title>Attention Required! | Cloudflare</title>"
+
+    def handler(_request):
+        return httpx.Response(403, headers={"Content-Type": "text/html"}, stream=httpx.ByteStream(blocked))
+
+    with _walled_source(handler) as source, pytest.raises(_Refused) as raised:
+        _xml_capture(source, refusal=_Refused, publisher_page=_is_xml)
+    assert [o.kind for o in raised.value.rung_outcomes] == ["wall", "error-page", "error-page"]
+    assert raised.value.refused_response.response_bytes == blocked
 
 
 def test_an_empty_200_is_requested_empty_and_never_escalates(monkeypatch):

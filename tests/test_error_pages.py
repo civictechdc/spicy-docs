@@ -22,6 +22,9 @@ from spicy_docs.reading.error_pages import (
     is_govinfo_error_url,
     sniff,
 )
+from spicy_docs.sources import walled_fetch
+from spicy_docs.sources.fec.metadata import parse_page_links
+from spicy_docs.sources.walled_fetch import Transport, WalledFetchResult
 
 FIXTURES = Path(__file__).parent / "fixtures"
 PAGES = FIXTURES / "error_pages"
@@ -131,6 +134,16 @@ def test_block_pages_served_with_200_are_still_walls(name: str):
     assert page.wall or page.family == "interstitial-title"
 
 
+def test_the_real_cloudflare_challenge_is_a_wall_on_a_refusal_and_an_interstitial_on_a_200():
+    """No proxy 200 interstitial was ever retained; the real challenge read as a 200 stands in for one."""
+    body = (PAGES / "cloudflare-challenge-cftc-pdf.html").read_bytes()
+    refused = detect_error_page(body, status_code=403)
+    assert refused is not None and refused.family == "cloudflare" and refused.wall
+    passed_through = detect_error_page(body, status_code=200, media_types=("application/pdf",))
+    assert passed_through is not None and passed_through.family == "interstitial-title"
+    assert passed_through == "Just a moment..."
+
+
 def test_s3_access_denied_is_a_publisher_document_not_akamais_words():
     """S3's <Message>Access Denied</Message> carries Akamai's refusal words; the document is named first."""
     body = (PAGES / "s3-regulations-gov-access-denied-403.xml").read_bytes()
@@ -153,24 +166,78 @@ def test_govinfo_witnesses_stay_separable_and_the_body_one_is_host_scoped():
 
 
 @pytest.mark.parametrize(
+    "title",
+    [
+        "Request Rejected",
+        "Access Denied | Federal Election Commission",
+        "Please verify you are human - FEC",
+        "Just a moment...",
+    ],
+)
+def test_fec_collection_pages_keep_their_own_phrase_search(title: str):
+    """FEC's collection reader still refuses these phrases anywhere in an FEC title."""
+    with pytest.raises(ValueError, match="challenge page"):
+        parse_page_links(f"<title>{title} | FEC</title>".encode(), url="https://www.fec.gov/")
+
+
+@pytest.mark.parametrize(
     ("title", "phrase"),
     [
-        # FEC's collection reader refused these phrases anywhere in a title.
-        ("Request Rejected", "Request Rejected"),
-        ("Access Denied | Federal Election Commission", "Access Denied"),
-        ("Please verify you are human - FEC", "verify you are human"),
-        ("Just a moment...", "Just a moment"),
         # SpicyRegs' FEC context pages counted these whole titles as failed pages.
         (" Server Error ", "Server Error"),
         ("403 Forbidden", "403 Forbidden"),
         ("404 Not Found", "404 Not Found"),
         ("access denied", "access denied"),
+        # Interstitial titles, whole.
+        ("Just a moment...", "Just a moment..."),
+        ("Request Rejected", "Request Rejected"),
+        ("Verify you are human", "Verify you are human"),
+        # A document quoting a phrase is not an error page.
+        ("Access Denied: Barriers to Veterans Care | House Committee", None),
+        ("Just a Moment Act", None),
+        ("Please verify you are human - FEC", None),
         ("Campaign finance data | FEC", None),
         ("Server error codes explained | FEC", None),
     ],
 )
-def test_error_page_title_keeps_both_former_title_checks(title: str, phrase: str | None):
+def test_error_page_title_matches_only_a_whole_error_title(title: str, phrase: str | None):
     assert error_page_title(title) == phrase
+
+
+QUOTING_TITLES = (
+    "Access Denied: Barriers to Veterans Care",
+    "Request Rejected? A Review of Appeals",
+    "Just a Moment Act",
+    "How to Verify You Are Human Online",
+)
+
+
+@pytest.mark.parametrize(
+    "body",
+    [
+        (
+            b"<!DOCTYPE html><html><head><title>Access Denied: Barriers to Veterans Care | House Committee"
+            b"</title></head><body><h1>Request Rejected? Just a Moment Act; verify you are human</h1></body></html>"
+        ),
+        *(
+            b'<?xml version="1.0"?><mods xmlns="http://www.loc.gov/mods/v3"><titleInfo><title>'
+            + title.encode()
+            + b"</title></titleInfo></mods>"
+            for title in QUOTING_TITLES
+        ),
+        *(
+            b'<?xml version="1.0"?><uscDoc xmlns="http://xml.house.gov/schemas/uslm/1.0"><meta>'
+            b"<dc:title>" + title.encode() + b"</dc:title></meta><title>" + title.encode() + b"</title></uscDoc>"
+            for title in QUOTING_TITLES
+        ),
+    ],
+)
+def test_documents_that_quote_the_phrases_return_clean_through_the_ladder(body: bytes):
+    """A document quoting all four phrases in titles is the publisher's answer, HTML or MODS/USLM XML."""
+    url = "https://www.govinfo.gov/content/pkg/X/mods.xml"
+    answer = walled_fetch._classify_answer(Transport.ZYTE_HTTP, url, 200, "text/html", body, "req-1")
+    assert isinstance(answer, WalledFetchResult)
+    assert detect_error_page(body, status_code=200, url=url) is None
 
 
 @pytest.mark.parametrize(

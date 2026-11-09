@@ -7,7 +7,6 @@ import xml.etree.ElementTree as ET
 from html.parser import HTMLParser
 from urllib.parse import parse_qsl, quote, urljoin, urlsplit, urlunsplit
 
-from spicy_docs.reading.error_pages import error_page_title
 from spicy_docs.reading.json_input import load_decimal_json
 from spicy_docs.reading.media_types import media_type
 
@@ -159,7 +158,7 @@ def parse_page_links(payload: bytes, *, url: str) -> dict:
     title = "".join(parser.title).strip()
     if not re.search(r"\bFEC\b|Federal Election Commission", title, re.IGNORECASE):
         raise ValueError("FEC collection page is missing its publisher title")
-    if error_page_title(title) is not None:
+    if re.search(r"request rejected|access denied|verify you are human|just a moment", title, re.IGNORECASE):
         raise ValueError("FEC collection returned a challenge page")
     links = []
     for link in parser.links:

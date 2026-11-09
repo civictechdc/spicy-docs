@@ -1083,3 +1083,25 @@ def test_reader_refuses_an_impossible_year_before_any_request():
     ):
         CftcCommentsReader(acquirer, years=(2014, 126))
     assert transport.calls == []
+
+
+def test_a_letter_url_that_answers_html_on_every_rung_is_a_content_error_not_a_refusal(monkeypatch):
+    """A 200 HTML "file not found" on every rung is no access decision: CftcPdfError, never CftcPdfRefusedError."""
+    page = b"<html><body>The file could not be found.</body></html>"
+
+    def rung(transport):
+        def fetch(url, **kwargs):
+            return walled_fetch_module._classify_answer(
+                transport, url, 200, "text/html", page, None, kwargs["publisher_page"], kwargs["media_types"]
+            )
+
+        return fetch
+
+    monkeypatch.setattr(walled_fetch_module, "_zyte_rung", rung(LadderTransport.ZYTE_HTTP))
+    monkeypatch.setattr(walled_fetch_module, "_firecrawl_rung", rung(LadderTransport.FIRECRAWL_RAW))
+    direct = Transport({}, default=(200, page, "text/html"))
+    with CftcPdfAcquirer(budget=PDF_BUDGET, transport=direct) as acquirer, pytest.raises(CftcPdfError) as raised:
+        acquirer.acquire_pdf(25524)
+    assert not isinstance(raised.value, CftcPdfRefusedError)
+    assert [outcome.kind for outcome in raised.value.rung_outcomes] == ["error-page"] * 3
+    assert raised.value.refused_response.response_bytes == page

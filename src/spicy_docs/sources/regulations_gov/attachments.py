@@ -149,7 +149,9 @@ def attachment_refusal_kind(body: bytes | None) -> AttachmentRefusalKind:
     request): an S3 error document says ``AccessDenied``, and a block page --
     CloudFront's says the request could not be satisfied -- is the edge
     rejecting the client. A body in neither shape is ``unrecognized`` rather
-    than guessed at.
+    than guessed at. Since 0.80.0 a 403 carrying any wall family's words (not
+    only CloudFront's) is named ``client-rejected`` where it was
+    ``unrecognized``: a label change only; every such 403 is still refused.
     """
     page = detect_error_page(body or b"", status_code=403)
     if page is not None and page.family == "s3-access-denied":

@@ -25,7 +25,7 @@ Reading the publisher's answer correctly:
   refuses is an ``error-page`` and the ladder escalates (owner decision
   2026-11-08: a proxy's HTTP-200 "please wait" page must not end the ladder
   before the next rung runs). Without ``publisher_page``, a 2xx the classifier
-  names -- an error or interstitial title, GovInfo's soft-404, S3's
+  names -- a whole error or interstitial title, GovInfo's soft-404, S3's
   AccessDenied document, or HTML where ``media_types`` asked for none --
   escalates the same way.
 * A 404/410 whose bytes carry no wall markers is publisher absence and

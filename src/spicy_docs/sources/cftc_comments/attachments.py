@@ -24,8 +24,9 @@ this acquirer's own client, Zyte ``httpResponseBody``, then Firecrawl
 ``rawBase64``, one bounded attempt per rung on one budget and pacing clock. A
 body that starts ``%PDF-`` is never read as a wall (``detect_wall``); a clean
 404/410 raises ``CftcPdfUnavailableError`` (the exact locator has nothing);
-and ladder exhaustion raises ``CftcPdfRefusedError`` naming the block-page
-shape the retained wall bytes show. This module's own gate (the declared media
+ladder exhaustion on a wall or refusal raises ``CftcPdfRefusedError`` naming
+the block-page shape the retained wall bytes show; and rungs that answered
+only with error or interstitial pages raise ``CftcPdfError``. This module's own gate (the declared media
 type, the ``%PDF-`` magic, the trailer proof, the final URL and the byte caps)
 reads every clean answer, and neither a wall nor a refusal is an observation
 that the file is absent.
@@ -85,7 +86,12 @@ class CftcPdfUnavailableError(CftcPdfError):
 
 
 class CftcPdfRefusedError(CftcPortalRefusedError):
-    """The edge refused this client for the file; never an observation that the file is absent."""
+    """The edge refused this client for the file, or no rung reached it; never an observation that it is absent.
+
+    Raised when the ladder found a wall or a 401/403, or every rung failed in
+    transport. Rungs that answered only with error or interstitial pages raise
+    :class:`CftcPdfError` instead: that is a content answer, not an access decision.
+    """
 
     subject = "PDF handler"
 

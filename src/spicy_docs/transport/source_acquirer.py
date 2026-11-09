@@ -319,8 +319,12 @@ class SourceAcquirer:
         the rest, and ``media_types`` make a 2xx HTML body an error page when
         none of them is HTML; either escalates to the next rung (see
         :func:`~spicy_docs.sources.walled_fetch.walled_fetch`). Ladder
-        exhaustion raises ``WalledFetchError``, or ``refusal(url)`` carrying its
-        ``refused_response`` and ``rung_outcomes``. Returns the parsed result,
+        exhaustion with a wall or a 401/403 raises ``WalledFetchError``, or
+        ``refusal(url)``, carrying its ``refused_response`` and
+        ``rung_outcomes``. Exhaustion where the rungs that answered served only
+        error pages (the rest failed in transport or had no credential) is no
+        access decision: it raises this family's ``error_type``, carrying the
+        same evidence. Returns the parsed result,
         the capture, and the ladder's answer (its ``transport`` and provider
         ``request_id``).
         """
@@ -348,9 +352,19 @@ class SourceAcquirer:
                     proxies=self._proxies,
                 )
             except WalledFetchError as error:
-                if refusal is None:
+                kinds = {outcome.kind for outcome in error.rung_outcomes}
+                if "error-page" in kinds and not kinds & {"wall", "publisher-refused"}:
+                    # No edge refused this client: the rungs that answered served a
+                    # page that is not the object, so this is the route's content
+                    # error, as the same page was before the ladder escalated past it.
+                    named = self.error_type(
+                        f"{self.label}: every rung that answered served an error or interstitial page, "
+                        "not the requested object"
+                    )
+                elif refusal is None:
                     raise
-                named = refusal(url)
+                else:
+                    named = refusal(url)
                 if "refused_response" in error.__dict__:
                     named.__dict__["refused_response"] = error.__dict__["refused_response"]
                 named.__dict__["rung_outcomes"] = error.rung_outcomes
