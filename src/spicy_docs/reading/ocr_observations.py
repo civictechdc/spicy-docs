@@ -15,7 +15,7 @@ import re
 from copy import deepcopy
 from dataclasses import dataclass
 
-from spicy_docs.extraction import Box, Raster
+from spicy_docs.extraction import RAW_RGB, Box, Raster
 from spicy_docs.extraction.model import Observation, Recognition
 from spicy_docs.extraction.pages import crop
 
@@ -24,17 +24,21 @@ def evidence_sha256(data):
     return "sha256:" + hashlib.sha256(data).hexdigest()
 
 
-def pixels_sha256(data):
+def pixels_sha256(image):
     """Identify an image by its decoded mode, size and pixels, not its encoded bytes.
 
     One crop re-encodes to different PNG bytes per platform (Pillow's macOS
     wheels compress with zlib-ng, its Linux wheels with zlib), so a replay can
     reproduce the pixels a model saw but not always its exact input bytes.
+    ``image`` is encoded bytes or a ``Raster``; a ``RAW_RGB`` raster's samples
+    are already decoded RGB, so it digests like a PNG of the same pixels.
     """
+    if isinstance(image, Raster) and image.media_type == RAW_RGB:
+        return evidence_sha256(f"RGB {image.width}x{image.height}\n".encode() + image.data)
     from PIL import Image
 
-    with Image.open(io.BytesIO(data)) as image:
-        return evidence_sha256(f"{image.mode} {image.width}x{image.height}\n".encode() + image.tobytes())
+    with Image.open(io.BytesIO(image.data if isinstance(image, Raster) else image)) as decoded:
+        return evidence_sha256(f"{decoded.mode} {decoded.width}x{decoded.height}\n".encode() + decoded.tobytes())
 
 
 def box_coordinates(box):
@@ -91,11 +95,15 @@ def _same_pixels(expected, actual):
 
 
 def validate_view_image(image, view):
-    """Refuse claimed regions whose actual pixels differ from the source crop."""
+    """Refuse claimed regions whose actual pixels differ from the source crop.
+
+    Either side may be encoded or ``RAW_RGB``, as ``DefaultReader(raw_rgb=True)``
+    renders it; they are compared by decoded pixels, not by form.
+    """
     raster = view.region.raster
     expected = image if raster.box == Box() else crop(image, raster.box)
     if (expected.width, expected.height) != (raster.width, raster.height) or (
-        expected.data != raster.data and not _same_pixels(expected.data, raster.data)
+        expected.data != raster.data and not _same_pixels(expected, raster)
     ):
         raise ValueError("OCR view bytes do not match its claimed original-image crop")
 

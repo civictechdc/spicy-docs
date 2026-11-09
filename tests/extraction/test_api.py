@@ -584,6 +584,32 @@ def test_raw_rgb_reader_hands_over_unencoded_pixels_and_crops_stay_raw():
         Raster(b"\x00" * 5, 1, 2, media_type=RAW_RGB)
 
 
+def test_raw_rgb_and_png_renders_share_a_pixel_digest_and_validate_as_ocr_views():
+    """OCR views are identified by decoded pixels (``reading.ocr_observations``), so a raw render and its PNG are
+    one image, and a crop of either validates against a page rendered either way."""
+    from spicy_docs.extraction.pages import crop
+    from spicy_docs.reading.ocr_observations import OcrRegion, OcrView, pixels_sha256, validate_view_image
+
+    pages = {}
+    for raw in (False, True):
+        with DefaultReader(raw_rgb=raw).open(pdf(), "application/pdf") as document:
+            pages[raw] = document.page(1).render()
+    png_page, raw_page = pages[False], pages[True]
+    assert png_page.media_type == "image/png" and raw_page.media_type == RAW_RGB
+    assert pixels_sha256(raw_page) == pixels_sha256(png_page) == pixels_sha256(png_page.data)
+    region, reading = Box(0, 0, 1, 0.18), Recognition("Native heading", {}, None)
+    for page, cropped_from in ((raw_page, raw_page), (raw_page, png_page), (png_page, raw_page)):
+        part = crop(cropped_from, region)
+        assert pixels_sha256(part) == pixels_sha256(crop(png_page, region))
+        validate_view_image(page, OcrView(OcrRegion("heading", part, ()), reading))
+        altered = Raster(
+            bytes([255 - part.data[0]]) + part.data[1:], part.width, part.height, part.box, part.media_type
+        )
+        with pytest.raises(ValueError, match="do not match"):
+            validate_view_image(page, OcrView(OcrRegion("heading", altered, ()), reading))
+    validate_view_image(png_page, OcrView(OcrRegion("page", raw_page, ()), reading))
+
+
 @pytest.mark.parametrize("rotation", [0, 90, 180, 270])
 def test_native_coordinates_follow_display_rotation(rotation):
     result = next(
