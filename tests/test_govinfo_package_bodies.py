@@ -22,6 +22,7 @@ from spicy_docs.sources.govinfo.bodies import (
     MEASURED_BUDGET_PARTS,
     PACKAGE_BODY_FORMATS,
     GovInfoBodySourceError,
+    GovInfoPartsRefusedError,
     ModsBill,
     granule_body_locator,
     package_body_locator,
@@ -934,8 +935,9 @@ def test_the_synthetic_record_the_refusals_start_from_is_read() -> None:
     ],
 )
 def test_a_constituent_that_is_not_a_consistent_part_of_this_package_is_refused(body: bytes, message: str) -> None:
-    """Another report's part, a part stating two ids or none, or a number, class or root that disagrees refuse."""
-    with pytest.raises(GovInfoBodySourceError, match=message):
+    """Another report's part, a part stating two ids or none, or a number, class or root that disagrees refuse,
+    as the parts refusal a caller can count final: the same record refuses the same way every run."""
+    with pytest.raises(GovInfoPartsRefusedError, match=message):
         parts_of(body)
 
 
@@ -954,8 +956,17 @@ def test_a_real_record_with_one_part_statement_changed_is_refused(package: str, 
     body = record(package)
     assert body.count(old) == 1
     changed = old.replace(b"CRPT-119hrpt494<", b"CRPT-119hrpt494-pt1<") if new is None else new
-    with pytest.raises(GovInfoBodySourceError, match=message):
+    with pytest.raises(GovInfoPartsRefusedError, match=message):
         parts_of(body.replace(old, changed), package)
+
+
+def test_a_real_record_stating_two_parts_as_part_1_is_a_parts_refusal() -> None:
+    """CRPT-119hrpt853's record states its unsuffixed Part 1 and a ``-pt1`` both as part 1 (captured 2026-11-09);
+    which is the report is not the reader's to guess, so it stays refused, as a parts refusal."""
+    body = record("CRPT-119hrpt853")
+    assert body.count(b"<partNumber>1</partNumber>") == 2
+    with pytest.raises(GovInfoPartsRefusedError, match="one part_number for two parts"):
+        parts_of(body, "CRPT-119hrpt853")
 
 
 def test_real_body_is_proved_by_its_locator_and_media_type() -> None:

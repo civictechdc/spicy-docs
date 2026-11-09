@@ -91,4 +91,9 @@ def test_a_module_with_no_source_refuses_rather_than_digesting_nothing(monkeypat
 # and after (congressional-tech pdf-text-native-or-ocr-20261108). So is NativeOrOcr with Page.image_count:
 # body_text never selects it, and NativeText's output is unchanged (the same 82-PDF digest), nor
 # does NativeOrOcr's optional normalize step reach it.
-PINNED_DIGEST = "sha256:bc0f8aad8391e4625f74674ae81f1c8295c8877242efc5be6758559c3280aecc"
+# The ss-wxrf reader fix re-pins without moving the version: the HTML reader matches an end tag through a per-name index
+# (same stack as the backward scan it replaces), and the htm branch bounds depth by events, so a body
+# past 256 unclosed tags reads instead of refusing. No text a host holds can change: rendition_text over
+# the 252 HTML fixtures this suite read at 9b9aca02 digested identically after (ss-wxrf); only bodies
+# that refused before (CRPT-112hrpt747, CRPT-118hrpt963) gain a text.
+PINNED_DIGEST = "sha256:41ab1e56fb1b0c233814c6c6dc74f14946ab38e0545f1267270f041332d9ee22"

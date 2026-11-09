@@ -36,6 +36,9 @@ HTML_VOID_TAGS = frozenset(
     }
 )
 _HTML_FEED_CHARACTERS = 64 * 1024
+#: Both readers' default event bound. A flat walk that builds no tree may pass it
+#: as ``max_depth`` too: the HTML reader is linear in events at any depth.
+MAX_EVENTS = 1_000_000
 
 
 class MarkupReadError(ValueError):
@@ -153,7 +156,7 @@ def read_xml_events(
     body: bytes,
     *,
     max_bytes: int = 64 * 1024**2,
-    max_events: int = 1_000_000,
+    max_events: int = MAX_EVENTS,
     max_depth: int = 256,
     allow_external_doctype: bool = False,
 ) -> MarkupRead:
@@ -272,7 +275,13 @@ class _HtmlEvents(HTMLParser):
         self.events = _Events(body, max_events)
         self.text = text
         self.max_depth = max_depth
+        # Open non-void tags, and each name's indexes into that stack. HTMLParser
+        # infers no closing tag, so an unclosed tag (GovInfo's literal
+        # ``<bullet>`` inside a ``<pre>`` body) stays open until an ancestor
+        # closes. The index finds an end tag's match without scanning the
+        # stack, so a read stays linear in events at any depth.
         self.stack: list[str] = []
+        self._open: dict[str, list[int]] = {}
         self._line = 1
         self._column = self._character = self._byte = 0
 
@@ -295,6 +304,7 @@ class _HtmlEvents(HTMLParser):
         if tag not in HTML_VOID_TAGS:
             if len(self.stack) >= self.max_depth:
                 raise MarkupReadError("HTML markup exceeds the supported nesting depth")
+            self._open.setdefault(tag, []).append(len(self.stack))
             self.stack.append(tag)
         self.events.add(MarkupEvent("start", self.position()[0], name=tag, attributes=tuple(attrs)))
 
@@ -305,10 +315,14 @@ class _HtmlEvents(HTMLParser):
 
     def handle_endtag(self, tag: str) -> None:
         self.events.add(MarkupEvent("end", self.position()[0], name=tag))
-        for index in range(len(self.stack) - 1, -1, -1):
-            if self.stack[index] == tag:
-                del self.stack[index:]
-                break
+        # Close the innermost open ``tag`` and everything opened inside it.
+        # Each popped entry is the last index of its own name, and every entry
+        # is pushed and popped once, so the whole read is linear.
+        if opened := self._open.get(tag):
+            index = opened[-1]
+            for name in reversed(self.stack[index:]):
+                self._open[name].pop()
+            del self.stack[index:]
 
     def handle_data(self, data: str) -> None:
         start, _ = self.position()
@@ -348,7 +362,7 @@ def read_html_events(
     body: bytes,
     *,
     max_bytes: int = 64 * 1024**2,
-    max_events: int = 1_000_000,
+    max_events: int = MAX_EVENTS,
     max_depth: int = 256,
 ) -> MarkupRead:
     """Read UTF-8 HTML using HTMLParser's tolerant grammar, without suppressing text.

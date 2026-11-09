@@ -279,6 +279,36 @@ def test_input_event_and_depth_limits_refuse_before_success(reader):
         reader("<r/>")
 
 
+def test_an_html_end_tag_closes_its_innermost_match_exactly_as_a_backward_scan_would():
+    """The per-name index closes the innermost open match and everything opened inside it, and ignores an end tag
+    nothing opened: on random tag soup its open stack equals a backward scan's after every event."""
+    import random
+
+    from spicy_docs.reading import markup
+
+    names = ["a", "b", "c", "bullet", "br"]
+    rng = random.Random(20261109)
+    for _ in range(200):
+        parser = markup._HtmlEvents(b"", "", max_events=10_000, max_depth=10_000)
+        expected: list[str] = []
+        for _ in range(60):
+            name = rng.choice(names)
+            if rng.random() < 0.55:
+                parser.handle_starttag(name, [])
+                if name not in markup.HTML_VOID_TAGS:
+                    expected.append(name)
+            else:
+                parser.handle_endtag(name)
+                for index in range(len(expected) - 1, -1, -1):
+                    if expected[index] == name:
+                        del expected[index:]
+                        break
+            assert parser.stack == expected
+            assert {key: [parser.stack[i] for i in value] for key, value in parser._open.items() if value} == {
+                key: [key] * expected.count(key) for key in set(expected)
+            }
+
+
 def test_html_invalid_utf8_refuses():
     """Invalid UTF-8 in HTML raises ``MarkupReadError`` naming UTF-8."""
     with pytest.raises(MarkupReadError, match="UTF-8"):

@@ -6421,3 +6421,31 @@ budget: a call that opts in with a budget too small to reach it is refused
 before any paid request, rather than silently never running it. Its envelope
 may exceed the target bound by `SESSION_PAGE_BYTES` (4 MiB, a runaway guard;
 the measured Senate home page was 270,662 bytes).
+
+
+## A GovInfo HTML body's depth is bounded by its events; an unclosed tag is not nesting
+
+**Owner decision 2026-11-09** ("Fix the reader now"). The committee-reports
+nightly refused CRPT-112hrpt747 and CRPT-118hrpt963 with `HTML markup exceeds
+the supported nesting depth`. Neither nests: GPO prints a literal `<bullet>`
+inside the body's `<pre>` and never closes it (297 and 308 of them), and the
+tolerant HTML grammar infers no closing tag, so each stays open until `</pre>`.
+The same refusal took 10 of 41 committee activity reports on 2026-09-20 (see
+`PRINT_BODY_PREFERENCE`).
+
+**Why the bound existed and what replaces it.** `max_depth` (256 by default)
+bounded the reader's open-tag stack, and with it an end tag's backward scan of
+that stack: N unclosed tags and N unmatched end tags cost O(N^2), measured at
+0.36 s, 5.5 s and 89 s for N = 5,000, 20,000 and 80,000. The reader now finds
+an end tag's match through a per-name index, so every open tag is pushed and
+popped once: 0.03 s, 0.11 s and 0.47 s for the same inputs. The GovInfo body
+reader (`extraction/body_text.py`) walks events flat and builds no tree, so it
+passes `max_depth=MAX_EVENTS`: its depth is bounded by the 1,000,000-event bound,
+not by a count of `<bullet>`s that grows with a report's length. Every other
+caller keeps its depth, including the tree builders that recurse.
+
+**MODS that states its parts ambiguously stays refused, as a parts refusal.**
+`CRPT-119hrpt853` states its unsuffixed Part 1 and a `-pt1` both as part 1.
+Every part-shape refusal of a package record now raises
+`GovInfoPartsRefusedError` (a `GovInfoBodySourceError`), so a caller can count
+it final until the publisher changes the record or the reader changes.

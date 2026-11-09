@@ -19,7 +19,7 @@ from collections.abc import Iterator
 from dataclasses import dataclass, replace
 from typing import Protocol
 
-from spicy_docs.reading.markup import MarkupRead, read_html_events, read_xml_events
+from spicy_docs.reading.markup import MAX_EVENTS, MarkupRead, read_html_events, read_xml_events
 
 from .font_glyphs import FontGlyphCount, page_counts
 from .gpo_normalize import GpoCleanupRecord, normalize_gpo_glyphs, normalize_gpo_pages
@@ -359,7 +359,14 @@ def rendition_text(
         # A BILLS XML body declares an external DOCTYPE; allowing it is a
         # statement that the declaration is inert, not a fetch: the reader
         # never loads the resource and still refuses every entity.
-        read = read_xml_events(data, allow_external_doctype=True) if xml else read_html_events(data)
+        # HTML depth is bounded by the event bound alone: this walk builds no
+        # tree, and an unclosed tag is not nesting. GPO prints literal
+        # ``<bullet>`` tags it never closes inside a body's ``<pre>`` -- 297 in
+        # CRPT-112hrpt747, 308 in CRPT-118hrpt963 -- which the generic depth
+        # of 256 refused. XML keeps its depth: its tags are balanced.
+        read = (
+            read_xml_events(data, allow_external_doctype=True) if xml else read_html_events(data, max_depth=MAX_EVENTS)
+        )
         text, counts = _markup_text(read, xml=xml)
     return BodyText(
         text=text,

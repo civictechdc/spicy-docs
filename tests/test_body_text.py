@@ -108,6 +108,25 @@ def test_htm_rendition_reads_the_pre_wrapper_and_drops_the_title_metadata() -> N
     assert "House Report 119-1 - PROVIDING" not in derived.text
 
 
+@pytest.mark.parametrize(("package_id", "bullets"), [("CRPT-112hrpt747", 297), ("CRPT-118hrpt963", 308)])
+def test_htm_rendition_reads_a_body_with_more_unclosed_tags_than_the_generic_depth(package_id, bullets) -> None:
+    """GPO prints a literal ``<bullet>`` it never closes in an activity report's ``<pre>``; the tolerant HTML grammar
+    keeps each one open until ``</pre>``. Both reports refused nightly at the generic depth of 256 (ss-wxrf). The
+    htm branch builds no tree, so its depth is bounded by the event bound and both read; the trimmed fixtures keep
+    every bullet line verbatim.
+    """
+    from spicy_docs.reading.markup import MarkupReadError, read_html_events
+
+    body = (BODIES / f"body-{package_id}.trimmed.htm").read_bytes()
+    assert body.count(b"<bullet>") == bullets
+    with pytest.raises(MarkupReadError, match="nesting depth"):
+        read_html_events(body)
+    derived = rendition_text(body, rendition="htm", media_type="text/html")
+    assert derived.record.markup_elements == 4 + bullets
+    assert "[From the U.S. Government Publishing Office]" in derived.text
+    assert "<bullet>" not in derived.text and "</pre>" not in derived.text
+
+
 def test_txt_rendition_normalizes_crlf_and_keeps_the_leading_layout() -> None:
     """The txt branch counts 111 normalized line endings and 52 stripped trailing-space lines, while keeping GPO's
     leading layout.

@@ -65,10 +65,15 @@ the parser normalizes, such as HTML tag case and attribute quotes.
 Empty HTML returns no events, zero elements, and absent root names; empty XML
 refuses. All bounds must still be positive integers for an empty HTML read.
 
-Defaults are 64 MiB of input, 1,000,000 emitted events, and nesting depth 256.
-Set `max_bytes`, `max_events`, and `max_depth` explicitly for other bounded
-inputs. A malformed or over-limit read raises `MarkupReadError` and returns no
-partial result. The parser retains the supplied body and bounded event list;
+Defaults are 64 MiB of input, 1,000,000 emitted events (`MAX_EVENTS`), and
+nesting depth 256. Set `max_bytes`, `max_events`, and `max_depth` explicitly
+for other bounded inputs. HTML depth counts open tags, and the tolerant grammar
+closes none implicitly, so an unclosed tag counts until an ancestor closes. The
+HTML reader matches an end tag through a per-name index, so its cost is linear
+in events at any depth; a flat walk that builds no tree may pass
+`max_depth=MAX_EVENTS` (the GovInfo body reader does). A caller that recurses
+over a tree keeps a depth bound of its own. A malformed or over-limit read
+raises `MarkupReadError` and returns no partial result. The parser retains the supplied body and bounded event list;
 these guards are not a CPU or process-memory sandbox.
 
 The positioned reader improves on former DocSpec spans: CDATA delimiters and

@@ -233,6 +233,15 @@ class GovInfoBodySourceError(ValueError):
     """GovInfo evidence does not prove the requested package body."""
 
 
+class GovInfoPartsRefusedError(GovInfoBodySourceError):
+    """The package's MODS states its parts in a shape the reader refuses.
+
+    Not transient: the same record refuses on every run until the publisher
+    changes it or the reader learns the shape. ``CRPT-119hrpt853`` states its
+    unsuffixed Part 1 and a ``-pt1`` both as part 1 (2026-11-09).
+    """
+
+
 @dataclass(frozen=True, slots=True)
 class BodyFormat:
     """One keyless rendition: its folder, file extension and accepted media types."""
@@ -1507,18 +1516,18 @@ def _report_parts(parsed: GovInfoModsPackage, identity: PackageIdentity, root: R
     for field in ("part_id", "part_number"):
         values = [getattr(part, field) for part in parts]
         if len(set(values)) != len(values):
-            raise GovInfoBodySourceError(f"GovInfo package MODS states one {field} for two parts")
+            raise GovInfoPartsRefusedError(f"GovInfo package MODS states one {field} for two parts")
     numbers = {part.part_number for part in parts}
     missing = sorted(set(range(1, max(numbers) + 1)) - numbers)
     if missing:
-        raise GovInfoBodySourceError(
+        raise GovInfoPartsRefusedError(
             f"GovInfo package MODS numbers its parts {', '.join(map(str, sorted(numbers)))}, "
             f"missing {', '.join(map(str, missing))}"
         )
     stated = {part.body_locator(name) for part in parts for name in part.offered_formats}
     at_root = {root.body_locator(name) for name in root.offered_formats} | {url for _, url in root.moved_renditions}
     if not at_root <= stated:
-        raise GovInfoBodySourceError("GovInfo package MODS states a rendition at its root that no part states")
+        raise GovInfoPartsRefusedError("GovInfo package MODS states a rendition at its root that no part states")
     return parts
 
 
@@ -1538,18 +1547,18 @@ def _constituent_part(record: ModsRecord, identity: PackageIdentity) -> ReportPa
     extensions = tuple(map(ModsRecord, record.fields("extension")))
     stated_ids = [element.text.strip() for extension in extensions for element in extension.fields("accessId")]
     if len(stated_ids) != 1:
-        raise GovInfoBodySourceError("GovInfo MODS constituent does not state exactly one accessId")
+        raise GovInfoPartsRefusedError("GovInfo MODS constituent does not state exactly one accessId")
     part_id = stated_ids[0]
     unsuffixed = part_id == identity.package_id
     number = 1 if unsuffixed else _part_number(identity, part_id)
     if number is None:
-        raise GovInfoBodySourceError("GovInfo MODS constituent is not a part of the requested package")
+        raise GovInfoPartsRefusedError("GovInfo MODS constituent is not a part of the requested package")
     stated = [element.text.strip() for extension in extensions for element in extension.fields("partNumber")]
     if stated != [str(number)] and (stated or unsuffixed):
-        raise GovInfoBodySourceError(f"GovInfo MODS constituent {part_id} states a partNumber other than its own")
+        raise GovInfoPartsRefusedError(f"GovInfo MODS constituent {part_id} states a partNumber other than its own")
     classes = {element.text.strip() for extension in extensions for element in extension.fields("granuleClass")}
     if classes != {_FIRST_PART_CLASS if number == 1 else _LATER_PART_CLASS}:
-        raise GovInfoBodySourceError(f"GovInfo MODS constituent {part_id} states a granuleClass for another part")
+        raise GovInfoPartsRefusedError(f"GovInfo MODS constituent {part_id} states a granuleClass for another part")
     locators = {granule_body_locator(identity, part_id, name): name for name in PACKAGE_BODY_FORMATS}
     offered, moved, other = _read_offered_renditions(record, locators, identity)
     return ReportPart(identity, part_id, number, offered, moved, other, _mods_bills(record))
@@ -1796,6 +1805,7 @@ __all__ = [
     "PUBLISHER_PLACEHOLDERS",
     "BodyFormat",
     "GovInfoBodySourceError",
+    "GovInfoPartsRefusedError",
     "GranuleBodyIdentity",
     "GranuleIdentity",
     "GranuleModsIdentity",

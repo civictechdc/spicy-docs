@@ -262,3 +262,21 @@ grammar's `collection_code` field exists for, and why the check compares
 against the code a collection's records state rather than against its prefix.
 The budget volume this widening was built for keeps its own records beside its
 text in `tests/fixtures/budget_volumes/`.
+
+## Unclosed `<bullet>` tags and an ambiguous Part 1 (2026-11-09)
+
+Captured keyless on 2026-11-09 with a generic User-Agent, for the committee-reports
+nightly that refused three reports (spicy-stack ticket ss-wxrf).
+
+| Fixture | Publisher response | Bytes | SHA-256 |
+| --- | --- | --- | --- |
+| `body-CRPT-112hrpt747.trimmed.htm` | [HTML rendition](https://www.govinfo.gov/content/pkg/CRPT-112hrpt747/html/CRPT-112hrpt747.htm), 383,479 bytes, `b935d3e1971b37607918dbdc1ead2bcd506fdb58b9f502b8fdeb96ba0ff90343`, trimmed | 20,728 | `66ada9b3ac494891a7429fcbb6c23b47c80855d358d45183a21aca673fbad505` |
+| `body-CRPT-118hrpt963.trimmed.htm` | [HTML rendition](https://www.govinfo.gov/content/pkg/CRPT-118hrpt963/html/CRPT-118hrpt963.htm), 128,785 bytes, `c4fab7c6ecacbff5d2dd7135abec447347908e13bd4084c153a50920194e95c5`, trimmed | 10,967 | `367b2a789648640d31cdb06920fc77f68d40ef33674ed595eef0c247c8e1e133` |
+| `mods-CRPT-119hrpt853.xml` | [package MODS](https://www.govinfo.gov/metadata/pkg/CRPT-119hrpt853/mods.xml), keyless, unchanged | 20,160 | `4b8fffe1a26841c0c776f29a875398d4b56d9bac5587a04ec243efd95563da5a` |
+
+The two `.trimmed.htm` files keep, byte for byte, each response's first 20 lines,
+every line holding a literal `<bullet>` (297 and 308) and its last 3 lines, joined
+by the response's own `\n`; nothing is reformatted. GPO prints `<bullet>` and never
+closes it, so the tolerant HTML grammar holds every one open until `</pre>`, past
+the generic depth of 256. `CRPT-119hrpt853` states its unsuffixed Part 1 and a
+`-pt1` both as `partNumber` 1.
