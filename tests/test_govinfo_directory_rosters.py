@@ -64,7 +64,8 @@ def test_staff_indented_titles_untitled_offices_and_vacancies():
     assert found[("Select Committee on the Modernization of Congress", None)] == 12
     january_6 = "Select Committee to Investigate the January 6th Attack on the United States Capitol"
     assert found[(january_6, None)] == 9
-    assert [(d.kind, d.line) for d in parsed.dispositions] == [("vacancy", 82)]
+    # An NRCC officer line "Member Services.--Vacant." is its own unread line, not glued onto the next officer.
+    assert [(d.kind, d.line) for d in parsed.dispositions] == [("vacancy", 82), ("unread_text", 271)]
 
 
 def test_an_entry_without_of_a_not_yet_named_chair_and_meeting_notes():
@@ -169,7 +170,7 @@ def test_names_compare_without_apostrophes_or_a_dotless_i():
 
 def test_a_vacancy_keeps_the_column_it_is_printed_in():
     parsed = granule("CDIR-2022-10-26-HOUSECOMMITTEES-2.htm", "house")
-    assert [(d.kind, d.side) for d in parsed.dispositions] == [("vacancy", "minority")]
+    assert [(d.kind, d.side) for d in parsed.dispositions if d.kind == "vacancy"] == [("vacancy", "minority")]
 
 
 def test_an_archived_chamber_file_is_read_at_its_capture_and_nothing_else():
@@ -207,3 +208,56 @@ def test_an_archived_chamber_file_served_gzip_encoded_is_read():
     with CommitteeRosterAcquirer(budget=budget, transport=httpx.MockTransport(respond)) as source:
         senate = source.acquire_senate(archived_at="20240911154349")
     assert senate.capture.content_encoding == "gzip" and senate.roster.senators
+
+
+def seats_of(parsed, subcommittee):
+    return [(s.name, s.state, s.role, s.side) for s in parsed.seats if s.subcommittee == subcommittee]
+
+
+def test_an_entry_printed_without_its_period_is_not_glued_onto_the_next_member():
+    # ss-d2ma: "Marsha Blackburn, of Tennessee" (no period) above "Shelley Moore Capito, of West" / "Virginia."
+    # once read as one entry naming Capito alone.
+    aviation = seats_of(granule("CDIR-2020-07-22-SENATECOMMITTEES-commerce.htm", "senate"), "Aviation and Space")
+    majority = [(name, state) for name, state, _, side in aviation if side == "majority"]
+    assert majority[4:7] == [("Marsha Blackburn", "TN"), ("Shelley Moore Capito", "WV"), ("Mike Lee", "UT")]
+    assert len(aviation) == 15  # the chair, 7 majority and 7 minority, as printed
+
+
+def test_a_role_wrapped_without_its_period_stays_with_its_member():
+    # ss-d2ma: "Tom Marino, of Pennsylvania, Vice" / "Chair" above "F. James Sensenbrenner, Jr., of" / "Wisconsin."
+    courts = seats_of(granule("CDIR-2014-02-18-HOUSECOMMITTEES-judiciary.htm", "house"),
+                      "Courts, Intellectual Property, and the Internet")  # fmt: skip
+    majority = [(name, state, role) for name, state, role, side in courts if side == "majority"]
+    assert majority[:2] == [("Tom Marino", "PA", "Vice Chair"), ("F. James Sensenbrenner, Jr.", "WI", None)]
+
+
+def test_an_entry_it_cannot_read_is_left_over_not_merged_into_the_next():
+    # ss-d2ma: "Deb Fischer, of Nebraksa." names no state; it is an unread line, and Hyde-Smith keeps her own seat.
+    parsed = granule("CDIR-2018-10-29-SENATECOMMITTEES-agriculture.htm", "senate")
+    rural = seats_of(parsed, "Rural Development and Energy")
+    assert ("Cindy Hyde-Smith", "MS", None, "majority") in rural
+    assert not any("Fischer" in name for name, *_ in rural)
+    unread = [(d.kind, d.text, d.side) for d in parsed.dispositions if "Fischer" in d.text]
+    assert unread == [("unread_text", "Deb Fischer, of Nebraksa.", "majority")]
+
+
+def test_a_shaped_seat_takes_the_members_state_and_keeps_the_printed_one_in_its_entry():
+    # ss-d2ma: CDIR-2016-02-12 prints "James B. Renacci, of South Carolina." (he served Ohio).
+    from dataclasses import replace
+
+    from spicy_docs.schemas.roster_tables import shape_directory_assignment
+
+    seat = replace(granule("CDIR-2014-02-18-HOUSECOMMITTEES-4.htm", "joint").seats[0], name="James B. Renacci",
+                   state="SC")  # fmt: skip
+    row = shape_directory_assignment(
+        seat, congress="114", date_issued="2016-02-12", chamber="house", system_code="hswm01", parent_system_code=None,
+        member={"bioguide_id": "R000586", "name_last": "Renacci", "state": "OH"}, rank=6, position=None,
+        position_basis=None, observed_at="2026-11-09T00:00:00Z", entry_label="corrected",
+    )  # fmt: skip
+    assert (row["state"], row["name_last"], row["printed_entry"]) == ("OH", "Renacci", "James B. Renacci (SC)")
+    printed = shape_directory_assignment(
+        seat, congress="114", date_issued="2016-02-12", chamber="house", system_code="hswm01", parent_system_code=None,
+        member={"bioguide_id": "R000586"}, rank=6, position=None, position_basis=None,
+        observed_at="2026-11-09T00:00:00Z",
+    )  # fmt: skip
+    assert printed["state"] == "SC"  # no member state supplied: the printed one, as before

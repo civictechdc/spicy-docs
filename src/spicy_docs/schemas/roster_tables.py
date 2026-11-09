@@ -358,7 +358,8 @@ def shape_directory_assignment(
     """One ``committee_assignments`` row from a printed directory seat the caller has mapped and resolved.
 
     ``seat`` is a ``spicy_docs.sources.govinfo.directory_rosters.PrintedSeat``; ``member`` carries the resolved
-    ``bioguide_id`` and, where known, ``name_last``, ``name_first`` and ``party``.
+    ``bioguide_id`` and, where known, ``name_last``, ``name_first``, ``party`` and ``state``. The member's values
+    win over the printed ones (a misprinted state or surname stays in ``printed_entry`` only, ss-d2ma).
     """
     if position_basis not in (None, *POSITION_BASES) or (position is None) != (position_basis is None):
         raise TableContractError(f"position_basis {position_basis!r} does not fit position {position!r}")
@@ -381,7 +382,7 @@ def shape_directory_assignment(
         "name_last": text(member.get("name_last")),
         "name_first": text(member.get("name_first")),
         "party": text(member.get("party")),
-        "state": text(seat.state),
+        "state": text(member.get("state") or seat.state),
         "district": None,
         "rank": None if rank is None else text(rank),
         "position": text(position),

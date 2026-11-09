@@ -286,29 +286,43 @@ def _split(line: str, column: int) -> tuple[str, str]:
     return line, ""
 
 
+#: A fragment that begins another member's entry: a name, then ", of" (its state may wrap to the next line).
+_STARTS_ENTRY = re.compile(r"^[A-Z][^,]*(?:, (?:Jr|Sr|II|III|IV)\.?)?, of\b")
+
+
 def _entries(fragments: list[tuple[int, str]]) -> tuple[list[tuple[int, str]], list[tuple[int, str]]]:
-    """Join wrapped column fragments into entries; returns (entries, leftovers)."""
+    """Join wrapped column fragments into entries; returns (entries, leftovers).
+
+    A buffered entry closes before a fragment that begins another member's entry when the buffer is already an
+    entry printed without its period ("Marsha Blackburn, of Tennessee", CDIR-2020-07-22) or ends in a period it
+    cannot read as one ("Deb Fischer, of Nebraksa.", CDIR-2018-10-29): the first becomes an entry, the second a
+    leftover, and neither is glued onto the next member (ss-d2ma). A role or state wrapped onto its own line
+    ("..., Vice" / "Chair", "..., of West" / "Virginia.") still joins its entry.
+    """
     out: list[tuple[int, str]] = []
-    buf, start = "", None
+    leftovers: list[tuple[int, str]] = []
+    buf, start = "", 0
     for line_no, fragment in fragments:
         fragment = " ".join(fragment.split())
         if not fragment:
             continue
-        # A fragment that is itself a whole entry closes the previous one rather than gluing onto it, while a role
-        # label wrapped without its period ("..., Ranking" / "Member") still joins its entry.
-        if buf and ENTRY.match(fragment) and ENTRY.match(buf.rstrip(".,")):
-            out.append((start, buf.rstrip(".,") + "."))
-            buf, start = "", None
-        if start is None:
+        if buf and (ENTRY.match(fragment) or _STARTS_ENTRY.match(fragment)):
+            if ENTRY.match(buf.rstrip(".,")):
+                out.append((start, buf.rstrip(".,") + "."))
+                buf = ""
+            elif buf.endswith(".") and _STARTS_ENTRY.match(fragment):
+                leftovers.append((start, buf))
+                buf = ""
+        if not buf:
             start = line_no
         buf = f"{buf} {fragment}".strip()
         if buf.endswith(".") and (ENTRY.match(buf) or buf == "Vacant."):
             out.append((start, buf))
-            buf, start = "", None
+            buf = ""
     if buf and ENTRY.match(buf):  # a final entry printed without its period
         out.append((start, buf + "."))
         buf = ""
-    return out, ([(start, buf)] if buf else [])
+    return out, leftovers + ([(start, buf)] if buf else [])
 
 
 #: Notes printed where a subcommittee list would be; they carry no roster.
