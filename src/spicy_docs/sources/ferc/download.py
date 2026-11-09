@@ -24,7 +24,7 @@ evidence retained, error text scrubbed before truncation.
 
 The shared ``walled_fetch`` ladder is not climbed because none of its rungs can
 express a POST, and this route is POST-only per the bundle. Wall detection still
-reuses :func:`~spicy_docs.sources.walled_fetch.detect_wall`, the one canonical
+reuses :func:`~spicy_docs.reading.error_pages.detect_wall`, the one canonical
 wall vocabulary, so a wall is named (``client-rejected``) instead of read as
 bytes or absence. If this host ever walls this route, a POST-capable rung belongs
 in the shared ladder, not here.
@@ -38,6 +38,7 @@ from dataclasses import dataclass
 from datetime import datetime
 from typing import TYPE_CHECKING, Literal
 
+from spicy_docs.reading.error_pages import detect_wall
 from spicy_docs.reading.media_types import bare_media_type
 from spicy_docs.reading.pdf_bytes import check_pdf_bytes
 from spicy_docs.reading.refusals import attach_refused_response
@@ -48,7 +49,6 @@ from spicy_docs.sources.ferc.elibrary import (
     accession_number,
     elibrary_transport,
 )
-from spicy_docs.sources.walled_fetch import detect_wall
 from spicy_docs.transport.captured import CapturedBodyResponse, attach_capture, attached_capture, refused_capture
 from spicy_docs.transport.credentials import CredentialRefusedError, failure_reason
 from spicy_docs.transport.source_acquirer import (

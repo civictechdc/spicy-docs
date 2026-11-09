@@ -71,7 +71,7 @@ def test_failed_downloads_still_write_a_receipt_and_harvested_ids_are_deduplicat
         calls.append(url)
         if len(calls) == 1:
             outcome = RungOutcome(Transport.DIRECT, "wall", body=b"Access Denied")
-            raise _exhausted(url, (outcome,), outcome.body)
+            raise _exhausted(url, (outcome,))
         if len(calls) == 2:
             return result(url, b"missing", status=404)
         return result(url)
@@ -99,7 +99,7 @@ def test_harvest_reads_pages_through_the_production_acquirer_and_records_every_o
             return result(url, (FIXTURES / "comment-list-1647.html").read_bytes(), content_type="text/html")
         if len(calls) == 2:
             outcome = RungOutcome(Transport.DIRECT, "wall", body=b"Attention Required! | Cloudflare")
-            raise _exhausted(url, (outcome,), outcome.body)
+            raise _exhausted(url, (outcome,))
         return result(url, b"<html>wrong page</html>", content_type="text/html")
 
     monkeypatch.setattr(walled_fetch_module, "walled_fetch", fetch)

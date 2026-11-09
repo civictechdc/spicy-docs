@@ -179,7 +179,7 @@ def test_a_host_wide_refusal_still_aborts_before_the_next_file(tmp_path):
     wall = b"You don't have permission to access this server."
 
     def walled(url):
-        raise walled_fetch_module._exhausted(url, (RungOutcome(Transport.DIRECT, "wall"),), wall)
+        raise walled_fetch_module._exhausted(url, (RungOutcome(Transport.DIRECT, "wall", body=wall),))
 
     code, _, documents = run(tmp_path, response=walled)
     assert code == 2 and len(documents) == 1

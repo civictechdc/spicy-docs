@@ -16,6 +16,7 @@ from pathlib import Path
 import httpx
 import pytest
 
+from spicy_docs.reading.error_pages import detect_spa_shell
 from spicy_docs.sources import walled_fetch as walled_fetch_module
 from spicy_docs.sources.fcc_ecfs_attachments import (
     BROWSER_USER_AGENT,
@@ -37,7 +38,7 @@ from spicy_docs.sources.fcc_ecfs_attachments import (
     document_refusal_kind,
     is_spa_shell_body,
 )
-from spicy_docs.sources.walled_fetch import RungOutcome, Transport, WalledFetchResult, detect_spa_shell
+from spicy_docs.sources.walled_fetch import RungOutcome, Transport, WalledFetchResult
 from spicy_docs.transport import capture as capture_module
 from spicy_docs.transport.credentials import CredentialRefusedError
 

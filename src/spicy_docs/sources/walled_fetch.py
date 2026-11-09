@@ -1,4 +1,4 @@
-"""One fetch ladder for walled publishers, with one canonical wall vocabulary.
+"""One fetch ladder for walled publishers, judged by the one shared error-page classifier.
 
 Some public publishers refuse ordinary direct clients with an Akamai or
 Cloudflare block page while answering credentialed proxies, and which rung
@@ -7,28 +7,37 @@ answered Zyte and Firecrawl but 403'd a direct client; FERC answered Zyte a
 Drupal 404 and Firecrawl's engines all failed). :func:`walled_fetch` walks one
 bounded ladder -- DIRECT, ZYTE_HTTP, FIRECRAWL_RAW, then ZYTE_BROWSER when the
 caller allows a rendered DOM -- and returns the first clean answer. Every rung
-is one bounded attempt; a rung that fails or finds a wall is recorded as a
-:class:`RungOutcome` and the ladder escalates, so a wall on one route is never
-reported as a publisher's answer.
+is one bounded attempt; a rung that fails or finds a wall or an error page is
+recorded as a :class:`RungOutcome` and the ladder escalates, so a wall on one
+route is never reported as a publisher's answer. Escalation never repeats a
+rung: an error page costs at most the remaining rungs, once each.
 
 Reading the publisher's answer correctly:
 
-* A wall is read from the answer's own bytes by :func:`detect_wall`. Block-page
-  chrome marks a wall on any answer; the generic words a block page shares
-  with ordinary prose ("Access Denied", "captcha", "Just a moment") mark one
-  only on a refusal (401/403/429), because publishers' own pages quote them.
-  A caller that recognises its publisher's page passes ``publisher_page``,
-  and a 2xx body it vouches for returns before any wall check.
+* Whether an answer is a wall, an error or an interstitial page is read from
+  its own bytes by the one shared classifier,
+  :func:`~spicy_docs.reading.error_pages.detect_error_page`. Block-page chrome
+  marks a wall on any answer; the generic words a block page shares with
+  ordinary prose ("Access Denied", "captcha", "Just a moment") mark one only
+  on a refusal (401/403/429), because publishers' own pages quote them.
+* A caller that recognises its publisher's page passes ``publisher_page``. A
+  2xx body it vouches for returns before any check; a nonempty 2xx body it
+  refuses is an ``error-page`` and the ladder escalates (owner decision
+  2026-11-08: a proxy's HTTP-200 "please wait" page must not end the ladder
+  before the next rung runs). Without ``publisher_page``, a 2xx the classifier
+  names -- an error or interstitial title, GovInfo's soft-404, S3's
+  AccessDenied document, or HTML where ``media_types`` asked for none --
+  escalates the same way.
 * A 404/410 whose bytes carry no wall markers is publisher absence and
-  returns immediately. Requested-empty is a different thing: a clean 2xx
-  returns whatever bytes it carries, including none.
+  returns immediately. Requested-empty is a different thing: a 2xx with no
+  bytes returns as the publisher's answer, whatever ``publisher_page`` says.
 * A 401/403 without wall markers is a publisher refusal, not a wall: the rung
   is recorded as refused and the ladder escalates, because a proxy may see the
   real answer. When every rung answers 401/403, the exhausted error says
   "publisher refused" distinctly.
 * A wall -- 401/403 with wall markers, 429, or a 2xx whose bytes are a block
-  page -- always escalates; the first wall body is retained as refusal
-  evidence on the exhausted error.
+  page -- always escalates; the first wall body (else the first error-page
+  body) is retained as refusal evidence on the exhausted error.
 * A 429 is a wall and still gets exactly one bounded attempt: the ladder
   never retries it. The direct rung does honor a ``Retry-After`` header its
   429 carries by waiting that long -- capped at
@@ -46,18 +55,11 @@ resolves their credentials once (``proxies``). Rung outcome details are
 scrubbed when an outcome is built, and the credential holders refuse reflected
 credentials themselves. The exhausted error's retained evidence names the
 ladder stage, never the transport: ``wall-exhausted`` when wall bytes are
-retained, ``publisher-refused`` when every rung answered 401/403 without
-markers, and ``rungs-exhausted`` otherwise, so a receipt tells ladder
+retained, ``error-page-exhausted`` when only error-page bytes are,
+``publisher-refused`` when every rung answered 401/403 without markers, and
+``rungs-exhausted`` otherwise, so a receipt tells ladder
 exhaustion apart from a per-rung transport refusal (which keeps stage
 ``transport``).
-
-``detect_wall`` is the one canonical wall-marker vocabulary in this package,
-and it names the family of the block page it matched; ``detect_spa_shell`` is
-the one canonical SPA-shell check beside it: a body carrying
-``<div id="root">`` and/or the JavaScript notice, and no wall marker. The
-ladder itself never consults it -- a clean 2xx shell is still a clean 2xx --
-callers such as the FCC ECFS route use it to name the shell as their own
-refusal.
 """
 
 from __future__ import annotations
@@ -68,9 +70,9 @@ from collections.abc import Callable
 from dataclasses import dataclass, field
 from enum import Enum
 from functools import partial
-from typing import TYPE_CHECKING, Final, Literal, Self
+from typing import TYPE_CHECKING, Final, Literal
 
-from spicy_docs.reading.pdf_bytes import PDF_MAGIC
+from spicy_docs.reading.error_pages import detect_error_page
 from spicy_docs.reading.refusals import RefusedResponse, attach_refused_response
 from spicy_docs.sources.firecrawl import (
     MAX_TIMEOUT_SECONDS,
@@ -95,98 +97,6 @@ DEFAULT_USER_AGENT: Final = "SpicyDocs walled-fetch/1.0"
 #: escalation, and this cap keeps a hostile or misconfigured header from
 #: stalling the ladder.
 _MAX_RETRY_AFTER_SECONDS: Final = 10.0
-
-#: Only a body's head is read for walls: the measured block pages are under 6 KiB.
-_WALL_SCAN_BYTES: Final = 64 * 1024
-
-type WallFamily = Literal["akamai", "cloudflare", "datadome", "generic"]
-
-#: Block-page chrome: strings a block page carries and a publisher's own text
-#: does not, so they mark a wall on any answer. Each family names the longer,
-#: more specific wording first. Seeded from the per-host captures of the proxy
-#: client smoke harness (``tools/analysis/proxy_client_smoke.py``, 2026-09-24).
-#: ``bazadebezolkohpepadr`` (Akamai Bot Manager's script tag) is deliberately
-#: NOT a marker: measured 2026-09-24, the real 1,374-byte FCC ECFS React shell
-#: carries it while being the publisher's page, not a wall (receipt
-#: firecrawl-client-smoke-2026-09-24); on Akamai hosts the script is injected
-#: into legitimate HTML too.
-_BLOCK_PAGE_MARKERS: Final[tuple[tuple[WallFamily, tuple[bytes, ...]], ...]] = (
-    ("akamai", (b"You don't have permission to access", b"errors.edgesuite.net", b"AkamaiGHost")),
-    ("cloudflare", (b"Attention Required! | Cloudflare", b"Sorry, you have been blocked", b"Cloudflare Ray ID")),
-    # DataDome's challenge loads from its own host; cbo.gov's 767-byte refusal
-    # (tests/fixtures/cbo/cbo-datadome-challenge.html) carries it twice. Genuine
-    # cbo.gov pages archived by Common Crawl (publications 62589 and 62720,
-    # CC-MAIN-2026-43) carry an ``x-datadome: protected`` header and a
-    # ``ddjskey`` tag but never this host, so the header is not a marker.
-    ("datadome", (b"captcha-delivery.com",)),
-)
-#: Generic words a block page also carries but a publisher's own text can
-#: quote, so they mark a wall only on a refusal (401/403/429). Measured
-#: 2026-09-25 over the pinned 23,889,661-row regulations.gov comments Parquet
-#: and 1,000 real PDFs (receipt supply-2026-09-02/receipts/
-#: wall-marker-prevalence-2026-09-25/result.json): 53 comment bodies (63 rows
-#: counting extracted attachment text) contain one, while no row contains a
-#: block-page marker and no PDF contains either vocabulary; Arrow re-derived
-#: the comment counts (crosscheck.json).
-_REFUSAL_MARKERS: Final[tuple[tuple[WallFamily, tuple[bytes, ...]], ...]] = (
-    ("akamai", (b"Access Denied",)),
-    ("cloudflare", (b"You are unable to access", b"Attention Required", b"Just a moment", b"cf-ray")),
-    ("generic", (b"captcha",)),
-)
-
-#: The one canonical SPA-viewer-shell vocabulary, moved here from the FCC
-#: ECFS route (boyscout: one vocabulary beside the wall markers).
-#: ``<div id="root">`` and the JavaScript notice are the telltales the
-#: measured 2026-09-24 ECFS viewer shell carries; a wall-marked body is a
-#: wall, never a shell, so the shell check consults the wall vocabulary first.
-_SPA_SHELL_MARKERS: Final = (b'<div id="root">', b"You need to enable JavaScript")
-
-
-class WallMarker(str):
-    """The wall marker a body matched -- its text, the only evidence ever quoted -- and its ``family``."""
-
-    family: WallFamily
-
-    def __new__(cls, marker: str, family: WallFamily) -> Self:
-        wall = super().__new__(cls, marker)
-        wall.family = family
-        return wall
-
-
-def detect_wall(body: bytes, *, refusal: bool | None = None) -> WallMarker | None:
-    """The wall marker this body matches, or ``None`` when it matches none.
-
-    Substring checks on the first 64 KiB of the exact bytes, no regex; a body
-    that starts ``%PDF-`` is never a wall. Block-page chrome counts on any
-    answer. The generic words count only when ``refusal`` is true (the answer
-    was a 401/403/429) or unstated (``None``, the whole vocabulary a caller
-    that does not pass the status has always had); ``refusal=False`` is any
-    other answer, such as a 2xx.
-    """
-    if body.startswith(PDF_MAGIC):
-        return None
-    head = body[:_WALL_SCAN_BYTES]
-    vocabulary = _BLOCK_PAGE_MARKERS if refusal is False else _BLOCK_PAGE_MARKERS + _REFUSAL_MARKERS
-    for family, markers in vocabulary:
-        for marker in markers:
-            if marker in head:
-                return WallMarker(marker.decode("utf-8", "backslashreplace"), family)
-    return None
-
-
-def detect_spa_shell(body: bytes) -> bool:
-    """Whether this body is a SPA viewer shell: a client-rendered app page, never a wall.
-
-    The one canonical shell vocabulary beside :func:`detect_wall`: the body
-    carries the React mount point ``<div id="root">`` and/or the JavaScript
-    notice, and no wall marker. The ladder itself never consults this helper
-    -- a clean 2xx shell is still a clean 2xx answer -- it exists for callers
-    that must name the shell as their own refusal, and a wall page is a wall,
-    never a shell.
-    """
-    if detect_wall(body) is not None:
-        return False
-    return any(marker in body for marker in _SPA_SHELL_MARKERS)
 
 
 def _retry_after_seconds(value: str | None) -> float | None:
@@ -213,7 +123,7 @@ class Transport(str, Enum):
     FIRECRAWL_RAW = "firecrawl_raw"
 
 
-type RungOutcomeKind = Literal["credential-error", "transport-error", "wall", "publisher-refused"]
+type RungOutcomeKind = Literal["credential-error", "transport-error", "wall", "error-page", "publisher-refused"]
 #: The caller's own bounded client for the DIRECT rung: ``(url, max_bytes)`` to one capture attempt.
 type DirectCapture = Callable[[str, int], CapturedBodyResponse]
 
@@ -222,10 +132,12 @@ type DirectCapture = Callable[[str, int], CapturedBodyResponse]
 class RungOutcome:
     """Why one rung did not return a clean answer; recorded, then the ladder escalates.
 
-    ``kind`` is a closed vocabulary. ``detail`` is scrubbed here, when the
-    outcome is built, so no outcome ever carries an unscrubbed detail. ``body``
-    is the first wall body a rung saw, retained (bounded by the caller's
-    ``max_bytes``) as refusal evidence on the exhausted error.
+    ``kind`` is a closed vocabulary: ``error-page`` is a 2xx that is not the
+    requested object (refused by the caller's ``publisher_page`` or named by
+    the shared classifier) without wall markers. ``detail`` is scrubbed here,
+    when the outcome is built, so no outcome ever carries an unscrubbed
+    detail. ``body`` is a wall or error-page body, retained (bounded by the
+    caller's ``max_bytes``) as refusal evidence on the exhausted error.
     """
 
     transport: Transport
@@ -242,8 +154,8 @@ class RungOutcome:
 class WalledFetchResult:
     """One clean answer: the exact bytes and the facts that tie them to the locator.
 
-    ``wall`` is always ``None`` here: a wall-marked answer escalates instead
-    of returning, and the exhausted error carries the wall evidence.
+    ``wall`` is always ``None`` here: a wall-marked or error-page answer
+    escalates instead of returning, and the exhausted error carries its evidence.
     """
 
     body: bytes
@@ -294,8 +206,9 @@ def _classify_answer(
     body: bytes,
     request_id: str | None,
     publisher_page: Callable[[bytes], bool] | None = None,
+    media_types: tuple[str, ...] | None = None,
 ) -> WalledFetchResult | RungOutcome:
-    """Whether one rung's answer is a clean return, a wall, a refusal or an absence."""
+    """Whether one rung's answer is a clean return, a wall, an error page, a refusal or an absence."""
     clean = WalledFetchResult(
         body=body,
         status_code=status_code,
@@ -308,10 +221,18 @@ def _classify_answer(
     successful = 200 <= status_code < 300
     if successful and publisher_page is not None and publisher_page(body):
         return clean
-    marker = detect_wall(body, refusal=status_code in (401, 403, 429))
-    if marker is not None:
-        return RungOutcome(transport, "wall", detail=f"the answer is a wall page ({marker!r})", body=body)
-    if successful or status_code in (404, 410):
+    page = detect_error_page(body, status_code=status_code, url=resolved_url, media_types=media_types)
+    if page is not None and page.wall:
+        return RungOutcome(transport, "wall", detail=f"the answer is a wall page ({page!r})", body=body)
+    if successful:
+        if page is not None:
+            detail = f"the 2xx answer is an error page ({page!r}, {page.family})"
+            return RungOutcome(transport, "error-page", detail=detail, body=body)
+        if publisher_page is not None and body:
+            detail = "the 2xx answer is not the publisher's page: the caller's content check refused it"
+            return RungOutcome(transport, "error-page", detail=detail, body=body)
+        return clean
+    if status_code in (404, 410):
         return clean
     if status_code in (401, 403):
         return RungOutcome(
@@ -331,6 +252,7 @@ def _direct_rung(
     timeout_seconds: float,
     user_agent: str | None,
     publisher_page: Callable[[bytes], bool] | None = None,
+    media_types: tuple[str, ...] | None = None,
     direct: DirectCapture | None = None,
 ) -> WalledFetchResult | RungOutcome:
     """One bounded, no-redirect GET; the locator's final URL is itself.
@@ -366,10 +288,10 @@ def _direct_rung(
     except CredentialRefusedError as error:
         refused = getattr(error, "refused_response", None)
         body = getattr(refused, "response_bytes", None) or b""
-        marker = detect_wall(body, refusal=True)
-        if marker is not None:
+        page = detect_error_page(body, status_code=403)
+        if page is not None and page.wall:
             return RungOutcome(
-                Transport.DIRECT, "wall", detail=f"the direct answer is a wall page ({marker!r})", body=body
+                Transport.DIRECT, "wall", detail=f"the direct answer is a wall page ({page!r})", body=body
             )
         return RungOutcome(Transport.DIRECT, "publisher-refused")
     except RetryableHTTPStatusError as error:
@@ -403,6 +325,7 @@ def _direct_rung(
         capture.body,
         None,
         publisher_page,
+        media_types,
     )
 
 
@@ -414,6 +337,7 @@ def _zyte_rung(
     mode: str,
     fetcher: ZyteHttpFetcher,
     publisher_page: Callable[[bytes], bool] | None = None,
+    media_types: tuple[str, ...] | None = None,
 ) -> WalledFetchResult | RungOutcome:
     """One Zyte call with the client the ladder resolved; a provider failure is a recorded rung outcome."""
     transport = Transport.ZYTE_HTTP if mode == HTTP_RESPONSE_BODY else Transport.ZYTE_BROWSER
@@ -429,6 +353,7 @@ def _zyte_rung(
         response.body,
         response.request_id,
         publisher_page,
+        media_types,
     )
 
 
@@ -439,6 +364,7 @@ def _firecrawl_rung(
     timeout_seconds: float,
     fetcher: FirecrawlFetcher,
     publisher_page: Callable[[bytes], bool] | None = None,
+    media_types: tuple[str, ...] | None = None,
 ) -> WalledFetchResult | RungOutcome:
     """One Firecrawl call in rawBase64; the provider's timeout ceiling is its own, so the wait is clamped to it."""
     try:
@@ -458,12 +384,11 @@ def _firecrawl_rung(
         response.body,
         response.request_id,
         publisher_page,
+        media_types,
     )
 
 
-def _exhausted(
-    url: str, outcomes: tuple[RungOutcome, ...], wall_body: bytes | None, *, request_limit: int | None = None
-) -> WalledFetchError:
+def _exhausted(url: str, outcomes: tuple[RungOutcome, ...], *, request_limit: int | None = None) -> WalledFetchError:
     """The error that names every rung's outcome; wall evidence and refusals are attached, everything scrubbed.
 
     The retained evidence's stage names the ladder exhaustion -- never
@@ -483,17 +408,20 @@ def _exhausted(
         scope = "every rung" if request_limit is None else "every attempted rung"
         message += f"; publisher refused: {scope} answered 401/403 without wall markers"
     error = WalledFetchError(message, rung_outcomes=outcomes)
-    if wall_body is not None:
+    evidence = next(
+        (
+            outcome
+            for kind in ("wall", "error-page")
+            for outcome in outcomes
+            if outcome.kind == kind and outcome.body is not None
+        ),
+        None,
+    )
+    if evidence is not None and evidence.body is not None:
+        stage = f"{evidence.kind}-exhausted"
         attach_refused_response(
             error,
-            RefusedResponse(
-                url,
-                "wall-exhausted",
-                wall_body,
-                "application/octet-stream",
-                "wall-exhausted",
-                len(wall_body),
-            ),
+            RefusedResponse(url, stage, evidence.body, "application/octet-stream", stage, len(evidence.body)),
         )
     elif refused_only:
         attach_refused_response(
@@ -516,14 +444,15 @@ def walled_fetch(
     max_requests: int | None = None,
     before_request: Callable[[], None] | None = None,
     publisher_page: Callable[[bytes], bool] | None = None,
+    media_types: tuple[str, ...] | None = None,
     direct: DirectCapture | None = None,
     proxies: ProxyFetchers | None = None,
 ) -> WalledFetchResult:
     """One bounded ladder over DIRECT, ZYTE_HTTP, FIRECRAWL_RAW and (optionally) ZYTE_BROWSER.
 
     Returns the first clean answer; a clean 404/410 is publisher absence and
-    returns just the same. Escalates on walls, refusals, missing credentials
-    and transport failures; when every rung fails, raises
+    returns just the same. Escalates on walls, error pages, refusals, missing
+    credentials and transport failures; when every rung fails, raises
     :class:`WalledFetchError` naming each rung's outcome. ``max_requests``
     optionally caps the attempted rungs; exhaustion stops before the next
     rung and retains the outcomes and wall evidence already received.
@@ -531,7 +460,9 @@ def walled_fetch(
     ``before_request`` runs before each attempted rung and can charge a shared
     budget and pace requests; its exceptions propagate immediately without
     trying another rung. ``publisher_page`` vouches for the caller's own 2xx
-    bodies, which then return before any wall check. ``direct`` is the
+    bodies, which then return before any check, and refuses the rest, which
+    escalate. ``media_types`` are the types the caller requested: when none is
+    HTML, a 2xx HTML body is an error page. ``direct`` is the
     caller's own client for the DIRECT rung; it charges and paces its attempt
     itself, so ``before_request`` does not run before it. ``proxies`` are the
     provider clients an acquirer resolved once (read from the environment for
@@ -555,9 +486,18 @@ def walled_fetch(
         raise WalledFetchError("max_requests must be a positive integer")
     if publisher_page is not None and not callable(publisher_page):
         raise WalledFetchError("publisher_page must be callable when given")
+    if media_types is not None and (
+        not isinstance(media_types, tuple) or not all(isinstance(item, str) for item in media_types)
+    ):
+        raise WalledFetchError("media_types must be a tuple of strings when given")
     proxies = ProxyFetchers.from_environment() if proxies is None else proxies
     zyte, firecrawl = proxies.zyte, proxies.firecrawl
-    shared = {"max_bytes": max_bytes, "timeout_seconds": timeout_seconds, "publisher_page": publisher_page}
+    shared = {
+        "max_bytes": max_bytes,
+        "timeout_seconds": timeout_seconds,
+        "publisher_page": publisher_page,
+        "media_types": media_types,
+    }
     rungs: list[tuple[Transport, object, Callable[[], WalledFetchResult | RungOutcome]]] = [
         (Transport.DIRECT, None, partial(_direct_rung, url, user_agent=user_agent, direct=direct, **shared)),
         (Transport.ZYTE_HTTP, zyte, partial(_zyte_rung, url, mode=HTTP_RESPONSE_BODY, fetcher=zyte, **shared)),
@@ -568,7 +508,6 @@ def walled_fetch(
             (Transport.ZYTE_BROWSER, zyte, partial(_zyte_rung, url, mode=BROWSER_HTML, fetcher=zyte, **shared))
         )
     outcomes: list[RungOutcome] = []
-    wall_body: bytes | None = None
     for transport, provider, rung in rungs[:max_requests]:
         if isinstance(provider, str):
             # Resolved without a credential: this rung makes no request, so it is neither charged nor paced.
@@ -580,10 +519,8 @@ def walled_fetch(
         if isinstance(answer, WalledFetchResult):
             return answer
         outcomes.append(answer)
-        if wall_body is None and answer.kind == "wall" and answer.body is not None:
-            wall_body = answer.body
     request_limit = max_requests if max_requests is not None and max_requests < len(rungs) else None
-    raise _exhausted(url, tuple(outcomes), wall_body, request_limit=request_limit)
+    raise _exhausted(url, tuple(outcomes), request_limit=request_limit)
 
 
 __all__ = [
@@ -593,11 +530,7 @@ __all__ = [
     "RungOutcome",
     "RungOutcomeKind",
     "Transport",
-    "WallFamily",
-    "WallMarker",
     "WalledFetchError",
     "WalledFetchResult",
-    "detect_spa_shell",
-    "detect_wall",
     "walled_fetch",
 ]

@@ -18,8 +18,6 @@ from spicy_docs.sources.walled_fetch import (
     Transport,
     WalledFetchError,
     WalledFetchResult,
-    detect_spa_shell,
-    detect_wall,
 )
 from spicy_docs.sources.walled_fetch import (
     walled_fetch as ladder,
@@ -107,15 +105,15 @@ def test_a_clean_direct_answer_returns_without_touching_the_proxies(monkeypatch,
 def test_a_direct_wall_escalates_to_zyte_and_then_firecrawl(monkeypatch) -> None:
     calls: list[str] = []
 
-    def fake_direct(url, *, max_bytes, timeout_seconds, user_agent, publisher_page=None, direct=None):
+    def fake_direct(url, *, max_bytes, timeout_seconds, user_agent, publisher_page=None, media_types=None, direct=None):
         calls.append("direct")
         return RungOutcome(Transport.DIRECT, "wall", detail="the direct answer is a wall page ('Access Denied')")
 
-    def fake_zyte(url, *, max_bytes, timeout_seconds, mode, publisher_page=None, fetcher=None):
+    def fake_zyte(url, *, max_bytes, timeout_seconds, mode, publisher_page=None, media_types=None, fetcher=None):
         calls.append("zyte")
         return RungOutcome(Transport.ZYTE_HTTP, "transport-error", detail="Zyte acquisition failed")
 
-    def fake_firecrawl(url, *, max_bytes, timeout_seconds, publisher_page=None, fetcher=None):
+    def fake_firecrawl(url, *, max_bytes, timeout_seconds, publisher_page=None, media_types=None, fetcher=None):
         calls.append("firecrawl")
         return _result(Transport.FIRECRAWL_RAW)
 
@@ -130,10 +128,10 @@ def test_a_direct_wall_escalates_to_zyte_and_then_firecrawl(monkeypatch) -> None
 
 
 def test_a_publisher_404_short_circuits_the_ladder(monkeypatch) -> None:
-    def fake_direct(url, *, max_bytes, timeout_seconds, user_agent, publisher_page=None, direct=None):
+    def fake_direct(url, *, max_bytes, timeout_seconds, user_agent, publisher_page=None, media_types=None, direct=None):
         return RungOutcome(Transport.DIRECT, "wall", detail="wall")
 
-    def fake_zyte(url, *, max_bytes, timeout_seconds, mode, publisher_page=None, fetcher=None):
+    def fake_zyte(url, *, max_bytes, timeout_seconds, mode, publisher_page=None, media_types=None, fetcher=None):
         return _result(Transport.ZYTE_HTTP, status=404, body=b"<html>not found</html>")
 
     monkeypatch.setattr(walled_fetch, "_direct_rung", fake_direct)
@@ -247,14 +245,14 @@ def test_a_missing_key_is_a_credential_error_that_is_neither_charged_nor_paced(m
 def test_the_browser_rung_is_only_attempted_when_allow_browser_is_set(monkeypatch) -> None:
     attempts: list[tuple[str, str]] = []
 
-    def fake_direct(url, *, max_bytes, timeout_seconds, user_agent, publisher_page=None, direct=None):
+    def fake_direct(url, *, max_bytes, timeout_seconds, user_agent, publisher_page=None, media_types=None, direct=None):
         return RungOutcome(Transport.DIRECT, "wall", detail="wall")
 
-    def fake_zyte(url, *, max_bytes, timeout_seconds, mode, publisher_page=None, fetcher=None):
+    def fake_zyte(url, *, max_bytes, timeout_seconds, mode, publisher_page=None, media_types=None, fetcher=None):
         attempts.append(("zyte", mode))
         return RungOutcome(Transport.ZYTE_HTTP if mode == "httpResponseBody" else Transport.ZYTE_BROWSER, "wall")
 
-    def fake_firecrawl(url, *, max_bytes, timeout_seconds, publisher_page=None, fetcher=None):
+    def fake_firecrawl(url, *, max_bytes, timeout_seconds, publisher_page=None, media_types=None, fetcher=None):
         return RungOutcome(Transport.FIRECRAWL_RAW, "wall")
 
     monkeypatch.setattr(walled_fetch, "_direct_rung", fake_direct)
@@ -280,61 +278,6 @@ def test_the_browser_rung_is_only_attempted_when_allow_browser_is_set(monkeypatc
         Transport.FIRECRAWL_RAW,
         Transport.ZYTE_BROWSER,
     ]
-
-
-@pytest.mark.parametrize(
-    ("body", "marker"),
-    [
-        (b"<title>Access Denied</title>", "Access Denied"),
-        (b"errors.edgesuite.net said no", "errors.edgesuite.net"),
-        (b"Server: AkamaiGHost", "AkamaiGHost"),
-        (b"<title>Attention Required! | Cloudflare</title>", "Attention Required! | Cloudflare"),
-        (b"Just a moment...", "Just a moment"),
-        (b"Cloudflare Ray ID: 1234", "Cloudflare Ray ID"),
-        (b"cf-ray: 1234", "cf-ray"),
-        (b"You are unable to access", "You are unable to access"),
-        (b"please solve the captcha", "captcha"),
-        (b"<results><investigations>", None),
-        (b"%PDF-1.4", None),
-        # cbo.gov's DataDome challenge loads from DataDome's host; a genuine
-        # cbo.gov page carries only DataDome's ddjskey tag, never that host.
-        (b"<script src='https://ct.captcha-delivery.com/c.js'></script>", "captcha-delivery.com"),
-        (b"<script>window.ddjskey='A5C4';window.ddoptions={};</script>", None),
-        # Measured 2026-09-24: the real FCC ECFS React shell carries Akamai Bot
-        # Manager's script tag while being the publisher's page, so that
-        # string alone is never a wall.
-        (b"<!doctype html><div id=root><script>bazadebezolkohpepadr.js</script>", None),
-    ],
-)
-def test_detect_wall_names_each_vocabulary_marker(body: bytes, marker: str | None) -> None:
-    assert detect_wall(body) == marker
-
-
-def test_detect_wall_prefers_the_seed_marker_when_two_match() -> None:
-    body = b"<HTML><TITLE>Access Denied</TITLE>You don't have permission to access"
-    assert detect_wall(body) == "You don't have permission to access"
-
-
-@pytest.mark.parametrize(
-    ("body", "refusal", "marker", "family"),
-    [
-        (b"<title>Attention Required! | Cloudflare</title>", False, "Attention Required! | Cloudflare", "cloudflare"),
-        (b"errors.edgesuite.net said no", False, "errors.edgesuite.net", "akamai"),
-        (b"<title>Access Denied</title>", False, None, None),
-        (b"<title>Access Denied</title>", True, "Access Denied", "akamai"),
-        (b"Just a moment...", True, "Just a moment", "cloudflare"),
-        (b"please solve the captcha", True, "captcha", "generic"),
-        (b"%PDF-1.4 Access Denied Cloudflare Ray ID", True, None, None),
-        (b" " * (64 * 1024) + b"Cloudflare Ray ID", True, None, None),
-    ],
-)
-def test_detect_wall_reads_generic_words_only_on_a_refusal_and_names_the_family(body, refusal, marker, family):
-    """Block-page chrome walls any answer; generic words, a PDF and bytes past the scanned head never wall a 2xx."""
-    wall = detect_wall(body, refusal=refusal)
-    assert wall == marker
-    assert (wall.family if wall is not None else None) == family
-    if wall is not None:
-        assert repr(wall) == repr(marker), "a quoted marker reads exactly as its text"
 
 
 def test_a_page_the_caller_vouches_for_returns_before_the_wall_check(monkeypatch, scripted_capture) -> None:
@@ -404,23 +347,6 @@ def test_rung_outcome_details_are_scrubbed_when_built() -> None:
 
 
 @pytest.mark.parametrize(
-    ("body", "expected"),
-    [
-        (b'<div id="root"></div>', True),
-        (b'<!doctype html><html><body><div id="root"></div></body></html>', True),
-        (b"You need to enable JavaScript to run this app.", True),
-        (b'<div id="root"></div>You don\'t have permission to access', False),
-        (b'<div id="root"></div>Just a moment...', False),
-        (b"%PDF-1.4", False),
-        (b"<html>plain page</html>", False),
-        (b"", False),
-    ],
-)
-def test_detect_spa_shell_names_the_viewer_shell_and_never_a_wall(body: bytes, expected: bool) -> None:
-    assert detect_spa_shell(body) is expected
-
-
-@pytest.mark.parametrize(
     ("status", "body", "expected"),
     [
         (200, b"<html>clean</html>", "result"),
@@ -438,6 +364,13 @@ def test_detect_spa_shell_names_the_viewer_shell_and_never_a_wall(body: bytes, e
         (403, b"Attention Required! | Cloudflare", "wall"),
         (301, b"moved", "transport-error"),
         (500, b"boom", "transport-error"),
+        # A 2xx interstitial or error page escalates; a 404 with an error title is still absence.
+        (200, b"<html><title>Just a moment...</title></html>", "error-page"),
+        # GovInfo's soft-404 marker counts only on a GovInfo URL; this ladder URL is FCC's.
+        (200, b'<html><a href="https://www.govinfo.gov/error">Page Not Found</a></html>', "result"),
+        (404, b"<html><title>404 Not Found</title></html>", "result"),
+        # S3's document is a publisher refusal, not Akamai's wall, though it says "Access Denied".
+        (403, b"<Error><Code>AccessDenied</Code><Message>Access Denied</Message></Error>", "publisher-refused"),
     ],
 )
 def test_classify_answer_semantics(status: int, body: bytes, expected: str) -> None:
@@ -449,12 +382,49 @@ def test_classify_answer_semantics(status: int, body: bytes, expected: str) -> N
         assert isinstance(answer, RungOutcome)
         assert answer.kind == "wall"
         assert answer.body == body
+    elif expected == "error-page":
+        assert isinstance(answer, RungOutcome)
+        assert answer.kind == "error-page" and answer.body == body
     elif expected == "publisher-refused":
         assert isinstance(answer, RungOutcome)
         assert answer.kind == "publisher-refused"
     else:
         assert isinstance(answer, RungOutcome)
         assert answer.kind == "transport-error"
+
+
+@pytest.mark.parametrize(
+    ("status", "body", "media_types", "expected"),
+    [
+        (200, b"<senators/>", None, "result"),
+        (200, b"<html>please wait</html>", None, "error-page"),
+        (200, b"", None, "result"),
+        (404, b"<html>please wait</html>", None, "result"),
+        (200, b"<!doctype html><html>please wait</html>", ("text/xml",), "error-page"),
+        (200, b"<!doctype html><html>please wait</html>", ("text/html",), "result"),
+    ],
+)
+def test_the_callers_content_check_and_media_types_name_a_2xx_error_page(status, body, media_types, expected):
+    """A nonempty 2xx the caller's check refuses, or HTML where none was asked for, escalates; empty never does."""
+    vouch = (lambda page: page.startswith(b"<senators")) if media_types is None else None
+    answer = walled_fetch._classify_answer(
+        Transport.ZYTE_HTTP, URL, status, "text/html", body, "req-1", vouch, media_types
+    )
+    if expected == "result":
+        assert isinstance(answer, WalledFetchResult)
+    else:
+        assert isinstance(answer, RungOutcome) and answer.kind == expected and answer.body == body
+
+
+def test_the_exhausted_error_retains_a_wall_body_before_an_error_page_body() -> None:
+    outcomes = (
+        RungOutcome(Transport.DIRECT, "error-page", body=b"<html>please wait</html>"),
+        RungOutcome(Transport.ZYTE_HTTP, "wall", body=b"Cloudflare Ray ID"),
+    )
+    refused = walled_fetch._exhausted(URL, outcomes).refused_response
+    assert (refused.unavailable_reason, refused.response_bytes) == ("wall-exhausted", b"Cloudflare Ray ID")
+    refused = walled_fetch._exhausted(URL, outcomes[:1]).refused_response
+    assert (refused.unavailable_reason, refused.response_bytes) == ("error-page-exhausted", b"<html>please wait</html>")
 
 
 def test_a_429_is_treated_as_a_wall_but_its_body_is_not_wall_evidence() -> None:
@@ -544,7 +514,7 @@ def test_the_ladder_escalates_a_429_paced_by_its_retry_after_without_a_retry(mon
     monkeypatch.setattr(walled_fetch.time, "sleep", sleeps.append)
     _ScriptedCaptureClient.scripted = _rate_limited({"Retry-After": "2"})
 
-    def fake_zyte(url, *, max_bytes, timeout_seconds, mode, publisher_page=None, fetcher=None):
+    def fake_zyte(url, *, max_bytes, timeout_seconds, mode, publisher_page=None, media_types=None, fetcher=None):
         return _result(Transport.ZYTE_HTTP)
 
     monkeypatch.setattr(walled_fetch, "_zyte_rung", fake_zyte)

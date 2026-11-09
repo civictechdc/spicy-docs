@@ -469,14 +469,22 @@ def test_portal_recovery_stops_at_its_single_request_budget(monkeypatch, cap):
     [
         (404, b"gone", "text/html", CftcCommentsUnavailableError, "404"),
         (410, b"gone", "text/html", CftcCommentsUnavailableError, "410"),
+        # The portal's own error page carries its content placeholder, so it is
+        # the publisher's answer and never triggers another rung.
         (
             200,
-            b"<html>An error occurred while performing your request</html>",
+            b'<html><div id="cphContentMain_MainContent">An error occurred while performing your request</div></html>',
             "text/html",
             CftcCommentsSourceError,
             "error sentence",
         ),
-        (200, b"<html>wrong page</html>", "text/html", CftcCommentsSourceError, "repeater"),
+        (
+            200,
+            b'<html><div id="cphContentMain_MainContent">wrong page</div></html>',
+            "text/html",
+            CftcCommentsSourceError,
+            "repeater",
+        ),
         (200, RELEASES, "application/json", CftcCommentsSourceError, "Content-Type"),
     ],
 )
@@ -492,6 +500,30 @@ def test_portal_recovery_keeps_source_errors_without_trying_another_provider(
         source.releases_page(year=2026)
     assert len(direct.calls) == raised.value.cftc_portal_acquisition["requestCount"] == 1
     assert raised.value.capture.body == raised.value.refused_response.response_bytes == body
+
+
+def test_portal_recovery_escalates_past_a_200_page_that_is_not_the_portal(monkeypatch):
+    """A 200 page without the portal's placeholder is an interstitial: the next rung runs (owner decision 2026-11-08)."""
+    calls = []
+
+    def zyte(url, **kwargs):
+        calls.append("zyte")
+        page = b"<html><head><title>Just a moment...</title></head><body>Checking your browser</body></html>"
+        return walled_fetch_module._classify_answer(
+            LadderTransport.ZYTE_HTTP, url, 200, "text/html", page, "req-1", kwargs["publisher_page"]
+        )
+
+    def firecrawl(url, **_kwargs):
+        calls.append("firecrawl")
+        return _ladder_result(url, body=RELEASES, content_type="text/html", transport=LadderTransport.FIRECRAWL_RAW)
+
+    monkeypatch.setattr(walled_fetch_module, "_zyte_rung", zyte)
+    monkeypatch.setattr(walled_fetch_module, "_firecrawl_rung", firecrawl)
+    direct = Transport({}, default=(200, b"<html>wrong page</html>", "text/html"))
+    with CftcPortalAcquirer(budget=PORTAL_BUDGET, transport=direct, recover_walls=True) as source:
+        page = source.releases_page(year=2026)
+    assert calls == ["zyte", "firecrawl"] and page.transport is LadderTransport.FIRECRAWL_RAW
+    assert page.capture.body == RELEASES and page.request_count == 3
 
 
 @pytest.mark.parametrize(
@@ -724,7 +756,7 @@ def test_pdf_acquirer_names_a_wall_from_ladder_exhaustion(monkeypatch):
     def exhausted(url, *, before_request, **_kwargs):
         for _ in outcomes:
             before_request()
-        raise walled_fetch_module._exhausted(url, outcomes, BLOCK_PAGE)
+        raise walled_fetch_module._exhausted(url, outcomes)
 
     monkeypatch.setattr(walled_fetch_module, "walled_fetch", exhausted)
     with CftcPdfAcquirer(budget=PDF_BUDGET) as acquirer, pytest.raises(CftcPdfRefusedError) as refused:
@@ -748,7 +780,7 @@ def test_pdf_acquirer_names_a_publisher_refusal_from_exhausted_401_403_rungs(mon
     def exhausted(url, *, before_request, **_kwargs):
         for _ in outcomes:
             before_request()
-        raise walled_fetch_module._exhausted(url, outcomes, None)
+        raise walled_fetch_module._exhausted(url, outcomes)
 
     monkeypatch.setattr(walled_fetch_module, "walled_fetch", exhausted)
     with CftcPdfAcquirer(budget=PDF_BUDGET) as acquirer, pytest.raises(CftcPdfRefusedError) as refused:

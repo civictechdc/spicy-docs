@@ -16,7 +16,7 @@ captured bodies in the sidecar `.json` beside it):
 | `appropriations.house.gov/news/press-releases.rss` | `press-releases.ts:6` | **404** | `text/html` | — | gone |
 | `appropriations.house.gov/rss/` | `sync-press-releases.ts:20` | **404** | `text/html` | — | gone |
 | `www.appropriations.senate.gov/news/press-releases.rss` | `press-releases.ts:10` | **410 Gone** | `text/html` | — | gone; the publisher's own statement that this address is permanently retired |
-| `www.appropriations.senate.gov/rss/` | `sync-press-releases.ts:24` | **200** | `text/html` | 606 | a ColdFusion error page — a 200 that is not the requested object, the same shape `sources/govinfo/error_page.py` already names for GovInfo |
+| `www.appropriations.senate.gov/rss/` | `sync-press-releases.ts:24` | **200** | `text/html` | 606 | a ColdFusion error page — a 200 that is not the requested object, the same shape `reading/error_pages.py` already names for GovInfo |
 | `appropriations.house.gov/rss.xml` | (the site's own link) | 200 | `application/rss+xml` | 13,808 | **canonical, House** |
 | `www.appropriations.senate.gov/rss/feeds/?type=press` | (the CMS route) | 200 | `text/xml` | 9,011 | **canonical, Senate** |
 

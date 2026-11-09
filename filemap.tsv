@@ -292,6 +292,7 @@ src/spicy_docs/public_tables/verify.py	Public-table admission and the full bound
 src/spicy_docs/reading/__init__.py	Bounded reading mechanics shared by every publisher family.	src
 src/spicy_docs/reading/direct_url.py	The commit an installed distribution records in its PEP 610 ``direct_url.json``.	src
 src/spicy_docs/reading/disbursement_date_repairs.py	Apply reviewed date corrections only to their exact retained source rows.	src
+src/spicy_docs/reading/error_pages.py	The one owner of "is this answer an error, wall or interstitial page, not the requested object?"	src
 src/spicy_docs/reading/evidence_zip.py	Shared deterministic ZIP-member metadata for source acquisition evidence.	src
 src/spicy_docs/reading/financial_lines.py	Group positioned financial text without merging adjacent printed rows.	src
 src/spicy_docs/reading/financial_repairs.py	Apply reviewed financial cells only to their exact original page and row.	src
@@ -557,7 +558,6 @@ src/spicy_docs/sources/govinfo/bodies.py	Locate and prove one GovInfo package or
 src/spicy_docs/sources/govinfo/body_acquisition.py	Acquire one GovInfo package or granule body: keyed summary, keyed MODS, then the keyless rendition.	src
 src/spicy_docs/sources/govinfo/directory_rosters.py	Printed committee rosters from a GovInfo Congressional Directory (``CDIR``) package.	src
 src/spicy_docs/sources/govinfo/discovery.py	Bounded GovInfo JSON discovery: what packages a collection published or changed, and a package's granules.	src
-src/spicy_docs/sources/govinfo/error_page.py	The one GovInfo error page and its two independent witnesses.	src
 src/spicy_docs/sources/govinfo/law_text.py	Read native sections from retained, identity-validated public/private-law USLM.	src
 src/spicy_docs/sources/govinfo/mods.py	Map MODS records without narrowing the publisher's vocabulary or date syntax.	src
 src/spicy_docs/sources/govinfo/native_references.py	Literal law USLM references through the maintained bounded XML scanner.	src
@@ -764,7 +764,7 @@ src/spicy_docs/sources/usitc_edis/credentialed.py	One bounded credentialed EDIS 
 src/spicy_docs/sources/usitc_edis/feed.py	The EDIS document notification feed: RSS 2.0 items for newly arriving documents.	src
 src/spicy_docs/sources/usitc_edis/reader.py	One investigation's docket as records: identity proven first, every document with its attachments.	src
 src/spicy_docs/sources/usitc_edis/records.py	EDIS `/data` XML rows: one pass, publisher spellings, and the URL grammar each row states.	src
-src/spicy_docs/sources/walled_fetch.py	One fetch ladder for walled publishers, with one canonical wall vocabulary.	src
+src/spicy_docs/sources/walled_fetch.py	One fetch ladder for walled publishers, judged by the one shared error-page classifier.	src
 src/spicy_docs/sources/web_archive.py	Archived copies of publisher pages, found and fetched from public web archives and never from the publisher.	src
 src/spicy_docs/sources/zyte.py	Bounded, secret-safe raw HTTP capture through Zyte.	src
 src/spicy_docs/storage/__init__.py	Local blob storage and immutable filesystem publication.	src
@@ -911,6 +911,7 @@ tests/test_document_capture_xml.py	Full structural reversibility over every reta
 tests/test_download_public_fallback.py	One public-site fallback shared by metadata capture and original downloads.	test
 tests/test_dry_audit_tool.py	The dry-audit diagnostic must find edited copies without treating every shape as equal.	test
 tests/test_ecfr_authority.py	Known source excerpts and counterexamples for raw AUTH metadata capture.	test
+tests/test_error_pages.py	The one shared error-page classifier: walls, publisher error pages, interstitial titles and shape.	test
 tests/test_fcc_ecfs.py	FCC low-level page routes preserve following-day bounds and stop at a short page.	test
 tests/test_fcc_ecfs_attachments.py	FCC ECFS filing documents read their filings row's declarations and prove their bytes.	test
 tests/test_fcc_ecfs_backfill_tool.py	The FCC ECFS backfill driver plans date slices, resumes verified outputs, and only fetches when told to.	test

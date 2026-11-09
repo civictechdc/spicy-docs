@@ -618,8 +618,9 @@ instead four publisher statements about the one URL whose bytes were kept:
   redirects to `https://www.govinfo.gov/error`, which answers 200 with a
   44,165-byte "Page Not Found" page. The final URL and the `govinfo.gov/error`
   marker are both checked. This is one publisher rule with one home,
-  `sources/govinfo/error_page.py`, which imports nothing from `spicy_docs` so
-  a validator that needs only this rule need not import a source family. The
+  the shared classifier `reading/error_pages.py`, which imports only
+  `reading/pdf_bytes.py` so a validator that needs only this rule need not
+  import a source family. The
   two witnesses stay separable because callers interleave them differently:
   the Federal Register granule validator refuses an error-page URL, then a
   mismatched locator, then the marker, so a marker-bearing body at the wrong

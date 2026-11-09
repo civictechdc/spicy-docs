@@ -23,10 +23,10 @@ import re
 from dataclasses import dataclass
 from datetime import date
 
+from spicy_docs.reading.error_pages import check_not_govinfo_error_page
 from spicy_docs.reading.json_input import load_decimal_json
 from spicy_docs.sources.congress.bill_status import BILL_TYPES
 from spicy_docs.sources.govinfo.discovery import API
-from spicy_docs.sources.govinfo.error_page import check_not_error_page
 from spicy_docs.sources.govinfo.mods import (
     MODS_NAMESPACE,
     RETAINED_MODS_MAX_ELEMENTS,
@@ -1670,7 +1670,7 @@ def _validate_body(
     """
     body_format = _format(format)
     exact = _checked_bytes(body, max_bytes, label=label)
-    check_not_error_page(
+    check_not_govinfo_error_page(
         exact,
         final_url,
         error_type=GovInfoBodySourceError,

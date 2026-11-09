@@ -3,7 +3,7 @@
 Source rules: ``body_html_url`` paths have sibling XML and text paths; GovInfo granules use
 publication date and printed document number, and the ``[FR Doc No: ...]`` marker is checked because
 a missing granule can return HTTP 200 (its soft-404 page is one publisher rule with one home,
-sources/govinfo/error_page.py, whose two witnesses stay on either side of the locator check here so
+reading/error_pages.py, whose two witnesses stay on either side of the locator check here so
 the most precise fact wins); a FederalRegister.gov split suffix may differ from the printed marker;
 and synthetic X numbers resolve through issue MODS start pages while preserving the original source
 identity. ``body_acquisition`` prefers publisher XML, then the chosen GovInfo route after XML
@@ -26,7 +26,7 @@ from typing import Literal
 from urllib.parse import urlsplit
 from xml.parsers import expat
 
-from spicy_docs.sources.govinfo.error_page import has_error_page_marker, is_error_page_url
+from spicy_docs.reading.error_pages import has_govinfo_error_marker, is_govinfo_error_url
 from spicy_docs.transport.source_acquirer import check_final_url, check_payload
 
 _BODY_HTML_PATH = re.compile(
@@ -210,7 +210,7 @@ def validate_govinfo_granule(
     # body at the wrong locator reports the locator, which is the more precise
     # fact and is reachable on the MODS start-page route. This wording is
     # emitted in command receipts; keep it as it is.
-    if is_error_page_url(final_url):
+    if is_govinfo_error_url(final_url):
         raise FederalRegisterBodySourceError("govinfo returned its HTTP-200 soft-404")
     check_final_url(
         final_url,
@@ -218,7 +218,7 @@ def validate_govinfo_granule(
         error_type=FederalRegisterBodySourceError,
         message="govinfo granule final URL differs from the requested locator",
     )
-    if has_error_page_marker(exact_body):
+    if has_govinfo_error_marker(exact_body):
         raise FederalRegisterBodySourceError("govinfo returned its HTTP-200 soft-404")
 
     if resolved_id != source_id:

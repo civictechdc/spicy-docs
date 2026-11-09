@@ -315,7 +315,9 @@ class SourceAcquirer:
         transport, headers and user agent); each proxy rung is charged and
         paced on the same budget, with provider credentials resolved once per
         acquirer. Every answer is held to the byte bound and the exact locator.
-        ``publisher_page`` vouches for this family's own 2xx bodies (see
+        ``publisher_page`` vouches for this family's own 2xx bodies and refuses
+        the rest, and ``media_types`` make a 2xx HTML body an error page when
+        none of them is HTML; either escalates to the next rung (see
         :func:`~spicy_docs.sources.walled_fetch.walled_fetch`). Ladder
         exhaustion raises ``WalledFetchError``, or ``refusal(url)`` carrying its
         ``refused_response`` and ``rung_outcomes``. Returns the parsed result,
@@ -341,6 +343,7 @@ class SourceAcquirer:
                     max_requests=self._http.max_requests,
                     before_request=self._http.start_request,
                     publisher_page=publisher_page,
+                    media_types=media_types,
                     direct=self._direct_attempt,
                     proxies=self._proxies,
                 )

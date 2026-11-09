@@ -41,6 +41,7 @@ from dataclasses import asdict, dataclass, field
 from datetime import datetime
 from typing import TYPE_CHECKING
 
+from spicy_docs.reading.error_pages import check_not_govinfo_error_page
 from spicy_docs.reading.media_types import bare_media_type
 from spicy_docs.reading.zip_archive import archive_members, open_archive, read_member
 from spicy_docs.releases.format import MAX_EVIDENCE_BYTES
@@ -57,7 +58,6 @@ from spicy_docs.sources.congress.bulk_status import (
     BulkListingEntry,
     read_folder_listing,
 )
-from spicy_docs.sources.govinfo.error_page import check_not_error_page
 from spicy_docs.transport.captured import CapturedBodyResponse
 from spicy_docs.transport.source_acquirer import SourceAcquirer, named_challenge, utc_now
 
@@ -236,7 +236,7 @@ def _checked_member(data: bytes, name: str, listing: BulkBillsListing, capture: 
         raise BillSourceError("BILLS archive entry size differs from the folder listing's")
     if bare_media_type(entry.mime_type) not in _XML_MEDIA_TYPES:
         raise BillSourceError("BILLS folder listing does not state XML for the archive entry")
-    check_not_error_page(
+    check_not_govinfo_error_page(
         data,
         capture.resolved_url,
         error_type=BillSourceError,

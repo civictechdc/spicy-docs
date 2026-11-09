@@ -66,6 +66,7 @@ from datetime import datetime
 from typing import TYPE_CHECKING, Any, Literal
 from urllib.parse import urlsplit
 
+from spicy_docs.reading.error_pages import detect_error_page
 from spicy_docs.reading.pdf_bytes import PDF_MAGIC, check_pdf_bytes
 from spicy_docs.sources.regulations_gov.definitions import _ASCII_ID
 from spicy_docs.transport.captured import CapturedBodyResponse
@@ -99,11 +100,6 @@ _CONTENT_NAME = re.compile(r"content\.(?P<extension>[A-Za-z0-9]{1,8})")
 _ATTACHMENT_NAME = re.compile(r"attachment_(?P<index>[1-9][0-9]{0,3})\.(?P<extension>[A-Za-z0-9]{1,8})")
 type AttachmentKind = Literal["content", "attachment"]
 type AttachmentRefusalKind = Literal["client-rejected", "object-access-denied", "unrecognized"]
-# Both markers are quoted from the bodies retained on 2026-09-14 (see the module
-# docstring). The CloudFront page's own digest changes per request, so the
-# classification reads the text it always carries rather than a digest.
-_CLOUDFRONT_MARKERS = (b"The request could not be satisfied", b"Request blocked")
-_S3_ACCESS_DENIED_MARKER = b"<Code>AccessDenied</Code>"
 _REFUSAL_MEANINGS: dict[AttachmentRefusalKind, str] = {
     "client-rejected": "the edge rejected this client, so the request never reached the file",
     "object-access-denied": "the bucket policy denied this key, which states nothing about the file existing",
@@ -146,19 +142,19 @@ class RegulationsGovAttachmentRefusedError(CredentialRefusedError):
 def attachment_refusal_kind(body: bytes | None) -> AttachmentRefusalKind:
     """Which of this host's refusals the retained body is. Never an absence.
 
-    Read from the bytes, not from the media type or the byte count, so the two
-    kinds are separated by the publisher's own words: a CloudFront block page
-    says the request could not be satisfied, an S3 error document says
-    ``AccessDenied``. A body in neither shape is ``unrecognized`` rather than
-    guessed at.
+    Read from the bytes by the shared classifier
+    (:func:`~spicy_docs.reading.error_pages.detect_error_page`, which holds both
+    markers quoted from the bodies retained on 2026-09-14), not from the media
+    type, the byte count or a digest (the CloudFront page's changes per
+    request): an S3 error document says ``AccessDenied``, and a block page --
+    CloudFront's says the request could not be satisfied -- is the edge
+    rejecting the client. A body in neither shape is ``unrecognized`` rather
+    than guessed at.
     """
-    if not body:
-        return "unrecognized"
-    if _S3_ACCESS_DENIED_MARKER in body:
+    page = detect_error_page(body or b"", status_code=403)
+    if page is not None and page.family == "s3-access-denied":
         return "object-access-denied"
-    if any(marker in body for marker in _CLOUDFRONT_MARKERS):
-        return "client-rejected"
-    return "unrecognized"
+    return "client-rejected" if page is not None and page.wall else "unrecognized"
 
 
 @dataclass(frozen=True, slots=True)

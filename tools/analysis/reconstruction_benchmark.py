@@ -37,6 +37,7 @@ from pathlib import Path
 from typing import Any
 
 from spicy_docs.extraction.api import DocumentExtractor, NativeText
+from spicy_docs.reading.error_pages import has_govinfo_error_marker, is_govinfo_error_url
 from spicy_docs.reading.markup import read_xml_events
 from spicy_docs.reading.paged_json import PagedJsonBudget, PagedJsonSourceError
 from spicy_docs.reading.pdf_bytes import check_pdf_bytes
@@ -48,7 +49,6 @@ from spicy_docs.reconstruction.serialize import Serialized, serialize_cfr
 from spicy_docs.sources.cfr.annual import annual_cfr_xml_locator
 from spicy_docs.sources.cfr.models import AnnualCfrSelection, CfrSourceError
 from spicy_docs.sources.govinfo.discovery import GovInfoDiscoveryReader, package_granules_url
-from spicy_docs.sources.govinfo.error_page import has_error_page_marker, is_error_page_url
 from spicy_docs.transport.capture import CapturedBodyResponse
 from spicy_docs.transport.credentials import CredentialRefusedError, read_api_key, scrub_credential
 from spicy_docs.transport.source_acquirer import SourceAcquirer
@@ -90,7 +90,7 @@ class KeylessBody(SourceAcquirer):
     """One bounded keyless GET per call, with the publisher's error page refused as absence.
 
     GovInfo answers a rendition it does not have with a redirect to `/error`,
-    which returns HTTP 200; `sources/govinfo/error_page.py` holds both
+    which returns HTTP 200; `reading/error_pages.py` holds both
     witnesses and this reuses them rather than restating the rule.
     """
 
@@ -119,7 +119,7 @@ class KeylessBody(SourceAcquirer):
             context={"operation": "body", "url": url},
         )
         self.log.append(_capture_facts(capture, url, keyed=False))
-        if is_error_page_url(capture.resolved_url) or has_error_page_marker(capture.body):
+        if is_govinfo_error_url(capture.resolved_url) or has_govinfo_error_marker(capture.body):
             raise BenchmarkError(f"{url} answered the publisher's error page, not the object")
         return capture
 

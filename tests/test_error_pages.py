@@ -1,0 +1,211 @@
+"""The one shared error-page classifier: walls, publisher error pages, interstitial titles and shape.
+
+The wall and shell cases are ported from the ladder's suite, where these checks used to live;
+the real pages under ``fixtures/error_pages`` (and CBO's DataDome capture) plant one publisher
+page per family so the vocabulary is tested against bytes it did not write.
+"""
+
+from __future__ import annotations
+
+from pathlib import Path
+
+import pytest
+
+from spicy_docs.reading.error_pages import (
+    GOVINFO_ERROR_PAGE_URL,
+    check_not_govinfo_error_page,
+    detect_error_page,
+    detect_spa_shell,
+    detect_wall,
+    error_page_title,
+    has_govinfo_error_marker,
+    is_govinfo_error_url,
+    sniff,
+)
+
+FIXTURES = Path(__file__).parent / "fixtures"
+PAGES = FIXTURES / "error_pages"
+
+
+@pytest.mark.parametrize(
+    ("body", "marker"),
+    [
+        (b"<title>Access Denied</title>", "Access Denied"),
+        (b"errors.edgesuite.net said no", "errors.edgesuite.net"),
+        (b"Server: AkamaiGHost", "AkamaiGHost"),
+        (b"<title>Attention Required! | Cloudflare</title>", "Attention Required! | Cloudflare"),
+        (b"Just a moment...", "Just a moment"),
+        (b"Cloudflare Ray ID: 1234", "Cloudflare Ray ID"),
+        (b"cf-ray: 1234", "cf-ray"),
+        (b"You are unable to access", "You are unable to access"),
+        (b"please solve the captcha", "captcha"),
+        (b"<results><investigations>", None),
+        (b"%PDF-1.4", None),
+        # cbo.gov's DataDome challenge loads from DataDome's host; a genuine
+        # cbo.gov page carries only DataDome's ddjskey tag, never that host.
+        (b"<script src='https://ct.captcha-delivery.com/c.js'></script>", "captcha-delivery.com"),
+        (b"<script>window.ddjskey='A5C4';window.ddoptions={};</script>", None),
+        # Measured 2026-09-24: the real FCC ECFS React shell carries Akamai Bot
+        # Manager's script tag while being the publisher's page, so that
+        # string alone is never a wall.
+        (b"<!doctype html><div id=root><script>bazadebezolkohpepadr.js</script>", None),
+    ],
+)
+def test_detect_wall_names_each_vocabulary_marker(body: bytes, marker: str | None) -> None:
+    assert detect_wall(body) == marker
+
+
+def test_detect_wall_prefers_the_seed_marker_when_two_match() -> None:
+    body = b"<HTML><TITLE>Access Denied</TITLE>You don't have permission to access"
+    assert detect_wall(body) == "You don't have permission to access"
+
+
+@pytest.mark.parametrize(
+    ("body", "refusal", "marker", "family"),
+    [
+        (b"<title>Attention Required! | Cloudflare</title>", False, "Attention Required! | Cloudflare", "cloudflare"),
+        (b"errors.edgesuite.net said no", False, "errors.edgesuite.net", "akamai"),
+        (b"<title>Access Denied</title>", False, None, None),
+        (b"<title>Access Denied</title>", True, "Access Denied", "akamai"),
+        (b"Just a moment...", True, "Just a moment", "cloudflare"),
+        (b"please solve the captcha", True, "captcha", "generic"),
+        (b"%PDF-1.4 Access Denied Cloudflare Ray ID", True, None, None),
+        (b" " * (64 * 1024) + b"Cloudflare Ray ID", True, None, None),
+    ],
+)
+def test_detect_wall_reads_generic_words_only_on_a_refusal_and_names_the_family(body, refusal, marker, family):
+    """Block-page chrome walls any answer; generic words, a PDF and bytes past the scanned head never wall a 2xx."""
+    wall = detect_wall(body, refusal=refusal)
+    assert wall == marker
+    assert (wall.family if wall is not None else None) == family
+    if wall is not None:
+        assert repr(wall) == repr(marker), "a quoted marker reads exactly as its text"
+
+
+@pytest.mark.parametrize(
+    ("body", "expected"),
+    [
+        (b'<div id="root"></div>', True),
+        (b'<!doctype html><html><body><div id="root"></div></body></html>', True),
+        (b"You need to enable JavaScript to run this app.", True),
+        (b'<div id="root"></div>You don\'t have permission to access', False),
+        (b'<div id="root"></div>Just a moment...', False),
+        (b"%PDF-1.4", False),
+        (b"<html>plain page</html>", False),
+        (b"", False),
+    ],
+)
+def test_detect_spa_shell_names_the_viewer_shell_and_never_a_wall(body: bytes, expected: bool) -> None:
+    assert detect_spa_shell(body) is expected
+
+
+@pytest.mark.parametrize(
+    ("path", "status", "url", "family", "wall"),
+    [
+        (PAGES / "akamai-fcc-ecfs-document-403.html", 403, "https://www.fcc.gov/ecfs/document/1/1", "akamai", True),
+        (PAGES / "cloudflare-cftc-portal-403.html", 403, "https://comments.cftc.gov/x", "cloudflare", True),
+        (PAGES / "cloudfront-regulations-gov-403.html", 403, "https://downloads.regulations.gov/x", "cloudfront", True),
+        (FIXTURES / "cbo" / "cbo-datadome-challenge.html", 403, "https://www.cbo.gov/x", "datadome", True),
+        (PAGES / "s3-regulations-gov-access-denied-403.xml", 403, None, "s3-access-denied", False),
+        (PAGES / "govinfo-error-page-200.html", 200, GOVINFO_ERROR_PAGE_URL, "govinfo-error", False),
+        # The ladder's direct rung follows no redirect: the error page at the requested locator is named by its bytes.
+        (
+            PAGES / "govinfo-error-page-200.html",
+            200,
+            "https://www.govinfo.gov/content/pkg/X/xml/X.xml",
+            "govinfo-error",
+            False,
+        ),
+    ],
+)
+def test_each_real_page_is_named_by_its_family(path: Path, status: int, url: str | None, family: str, wall: bool):
+    page = detect_error_page(path.read_bytes(), status_code=status, url=url)
+    assert page is not None and page.family == family and page.wall is wall
+
+
+@pytest.mark.parametrize("name", ["akamai-fcc-ecfs-document-403.html", "cloudflare-cftc-portal-403.html"])
+def test_block_pages_served_with_200_are_still_walls(name: str):
+    """A proxy can hand back the block page as its own 200; chrome or its title still names it."""
+    page = detect_error_page((PAGES / name).read_bytes(), status_code=200, url="https://example.gov/x")
+    assert page is not None
+    assert page.wall or page.family == "interstitial-title"
+
+
+def test_s3_access_denied_is_a_publisher_document_not_akamais_words():
+    """S3's <Message>Access Denied</Message> carries Akamai's refusal words; the document is named first."""
+    body = (PAGES / "s3-regulations-gov-access-denied-403.xml").read_bytes()
+    assert detect_wall(body, refusal=True) == "Access Denied"
+    page = detect_error_page(body, status_code=403)
+    assert page is not None and page.family == "s3-access-denied" and not page.wall
+
+
+def test_govinfo_witnesses_stay_separable_and_the_body_one_is_host_scoped():
+    page = (PAGES / "govinfo-error-page-200.html").read_bytes()
+    assert is_govinfo_error_url("https://www.govinfo.gov/error?x=1")
+    assert not is_govinfo_error_url("https://www.govinfo.gov/app/details/X")
+    assert has_govinfo_error_marker(page) and not has_govinfo_error_marker(b"<html>bill text</html>")
+    with pytest.raises(ValueError, match="mine"):
+        check_not_govinfo_error_page(page, "https://www.govinfo.gov/x", error_type=ValueError, message="mine")
+    check_not_govinfo_error_page(b"<bill/>", "https://www.govinfo.gov/x", error_type=ValueError, message="mine")
+    # Another host's page that merely links GovInfo's error page is not GovInfo's soft-404.
+    quoted = b"<html><p>The link https://www.govinfo.gov/error is broken.</p></html>"
+    assert detect_error_page(quoted, status_code=200, url="https://comments.cftc.gov/x") is None
+
+
+@pytest.mark.parametrize(
+    ("title", "phrase"),
+    [
+        # FEC's collection reader refused these phrases anywhere in a title.
+        ("Request Rejected", "Request Rejected"),
+        ("Access Denied | Federal Election Commission", "Access Denied"),
+        ("Please verify you are human - FEC", "verify you are human"),
+        ("Just a moment...", "Just a moment"),
+        # SpicyRegs' FEC context pages counted these whole titles as failed pages.
+        (" Server Error ", "Server Error"),
+        ("403 Forbidden", "403 Forbidden"),
+        ("404 Not Found", "404 Not Found"),
+        ("access denied", "access denied"),
+        ("Campaign finance data | FEC", None),
+        ("Server error codes explained | FEC", None),
+    ],
+)
+def test_error_page_title_keeps_both_former_title_checks(title: str, phrase: str | None):
+    assert error_page_title(title) == phrase
+
+
+@pytest.mark.parametrize(
+    ("body", "status", "media_types", "family"),
+    [
+        (b"<html><head><title>Just a moment...</title></head></html>", 200, None, "interstitial-title"),
+        (b"<html><head><title>Just a moment...</title></head></html>", 403, None, "cloudflare"),
+        (b"<html><title>Server&#32;Error</title></html>", 200, None, "interstitial-title"),
+        (b"<html><title>404 Not Found</title></html>", 404, None, "interstitial-title"),
+        (
+            b"<!doctype html><html><body>Please wait</body></html>",
+            200,
+            ("text/xml", "application/xml"),
+            "unexpected-html",
+        ),
+        (b'<?xml version="1.0"?><!DOCTYPE html><html/>', 200, ("application/pdf",), "unexpected-html"),
+        (b"<!doctype html><html><body>Please wait</body></html>", 200, ("text/html",), None),
+        (b"<!doctype html><html><body>Please wait</body></html>", 200, None, None),
+        (b"<senators><senator/></senators>", 200, ("text/xml",), None),
+        (b'{"ok": true}', 200, ("application/json",), None),
+        (b"", 200, ("application/pdf",), None),
+        (b"%PDF-1.7 <title>Access Denied</title>", 200, ("application/pdf",), None),
+        # A publisher's own prose quoting the generic words is not an error page on a 2xx.
+        (b"<p>Comment: the captcha on the form failed. Just a moment ago I tried again.</p>", 200, None, None),
+    ],
+)
+def test_detect_error_page_on_one_answer(body: bytes, status: int, media_types, family: str | None):
+    page = detect_error_page(body, status_code=status, url="https://www.senate.gov/x", media_types=media_types)
+    assert (page.family if page is not None else None) == family
+
+
+def test_sniff_reads_past_the_prolog_ported_from_spicy_regs():
+    assert sniff((PAGES / "govinfo-error-page-200.html").read_bytes()[:4096]) == "html"
+    assert sniff(b'\xef\xbb\xbf<?xml version="1.0"?><!DOCTYPE html><html/>') == "html"
+    assert sniff(b'<?xml version="1.0"?><uscDoc/>') == "xml"
+    assert sniff(b"  [1, 2]") == "json" and sniff(b"") == "empty"
+    assert sniff(b"%PDF-1.4") == "pdf" and sniff(b"PK\x03\x04") == "zip" and sniff(b"BZh9") == "bzip2"
+    assert sniff(b"<br />\n<b>Warning</b>") == "html"

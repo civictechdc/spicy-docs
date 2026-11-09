@@ -52,13 +52,13 @@ from typing import Any
 from urllib.parse import urlsplit
 
 from spicy_docs.extraction.body_text import rendition_text
+from spicy_docs.reading.error_pages import check_not_govinfo_error_page
 from spicy_docs.reading.markup import read_html_events
 from spicy_docs.reading.paged_json import PagedJsonBudget
 from spicy_docs.reading.xml import parse_xml
 from spicy_docs.sources.congress.bill_tree import BillDocument, parse_bill_tree
 from spicy_docs.sources.congress.listing import CongressListingReader
 from spicy_docs.sources.govinfo.bodies import PACKAGE_BODY_FORMATS, package_body_locator, parse_package_id
-from spicy_docs.sources.govinfo.error_page import check_not_error_page
 from spicy_docs.transport.credentials import CredentialRefusedError, read_api_key, scrub_credential
 from tools.analysis.shared import CONGRESS_API, GOVINFO_BULK, JSON_TYPES, KeylessProbe, ProbeError, local_name
 
@@ -189,7 +189,7 @@ def fetch_body(probe: KeylessProbe, cache: Path, package_id: str, rendition: str
                 max_bytes=BODY_MAX_BYTES,
             ),
         )
-        check_not_error_page(
+        check_not_govinfo_error_page(
             capture.body,
             capture.resolved_url,
             error_type=ProbeError,

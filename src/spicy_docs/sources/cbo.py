@@ -49,7 +49,7 @@ finds and fetches those captures from Common Crawl (never cbo.gov), and
 publisher's own ``data-cbo-*`` attributes where the page carries them, else from
 the older untagged table by CBO's own row labels -- behind a gate: the page's canonical
 link and the archived URL both name the publication, the card is present, and
-the body carries no wall marker (``walled_fetch.detect_wall``). The archived
+the body carries no wall marker (``reading.error_pages.detect_wall``). The archived
 ``x-datadome: protected`` header is never a marker: CBO sends it with genuine
 pages too. A page without a card -- a House suspension-calendar notice -- is
 :class:`CboCardAbsent`, not a refusal. :func:`select_estimate_pdf` picks the
@@ -825,7 +825,7 @@ def parse_cbo_estimate_card(payload: bytes, *, publication_id: str, archived_url
     """
     from bs4 import BeautifulSoup
 
-    from spicy_docs.sources.walled_fetch import detect_wall
+    from spicy_docs.reading.error_pages import detect_wall
 
     if not _PUBLICATION_ID.fullmatch(publication_id or ""):
         raise CboSourceError("publication_id is not a CBO publication number")

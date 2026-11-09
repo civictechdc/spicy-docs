@@ -14,7 +14,7 @@ one more fetch in the provider's fallback mode: Zyte ``browserHtml``, a renderin
 One receipt row per target records the requested and resolved URLs, status, media type, byte length,
 mode, an 80-character body prefix, and whether the bytes look like the wall page or the real
 publisher page. The wall markers come from the shared vocabulary in
-``spicy_docs.sources.walled_fetch.detect_wall``. The report names the marker it found and quotes
+``spicy_docs.reading.error_pages.detect_wall``. The report names the marker it found and quotes
 nothing else from the body.
 
 The receipt JSONL is the only retained artifact. It lives in a campaign receipts directory named for
@@ -42,9 +42,9 @@ from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any, Protocol
 
+from spicy_docs.reading.error_pages import detect_wall
 from spicy_docs.sources.fcc_ecfs_attachments import OLE2_MAGIC, ZIP_MAGIC
 from spicy_docs.sources.firecrawl import RAW_BASE64, RAW_HTML, FirecrawlFetcher, FirecrawlTransportError
-from spicy_docs.sources.walled_fetch import detect_wall
 from spicy_docs.sources.zyte import BROWSER_HTML, HTTP_RESPONSE_BODY, ZyteHttpFetcher, ZyteTransportError
 from spicy_docs.transport.credentials import scrub_record
 
@@ -155,7 +155,7 @@ def classify_body(body: bytes, target: Target) -> BodyVerdict:
     """Whether the body is a wall page or the real publisher page, naming the marker found.
 
     Wall markers come from the shared vocabulary in
-    ``spicy_docs.sources.walled_fetch.detect_wall`` and are checked first: a
+    ``spicy_docs.reading.error_pages.detect_wall`` and are checked first: a
     block page can echo the requested URL, so no URL-derived substring is ever
     a real-page marker. A body in neither shape reads ``unrecognized`` rather
     than being guessed at; a rendered DOM (Zyte ``browserHtml``) need not carry

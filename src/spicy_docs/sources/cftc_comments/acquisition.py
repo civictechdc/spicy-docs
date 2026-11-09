@@ -23,6 +23,7 @@ from dataclasses import dataclass
 from datetime import datetime
 from typing import TYPE_CHECKING, Literal
 
+from spicy_docs.reading.error_pages import detect_wall
 from spicy_docs.sources.cftc_comments.pages import (
     HTML_MEDIA_TYPE,
     MAX_PAGE_BYTES,
@@ -40,7 +41,7 @@ from spicy_docs.sources.cftc_comments.pages import (
     view_comment_url,
 )
 from spicy_docs.sources.regulations_gov.attachments import BROWSER_USER_AGENT
-from spicy_docs.sources.walled_fetch import Transport, detect_wall
+from spicy_docs.sources.walled_fetch import Transport
 from spicy_docs.transport.captured import CapturedBodyResponse
 from spicy_docs.transport.credentials import CredentialRefusedError
 from spicy_docs.transport.source_acquirer import (

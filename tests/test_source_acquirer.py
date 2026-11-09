@@ -1,5 +1,7 @@
 """Shared request budgets and pacing include source-owned external transports."""
 
+from types import SimpleNamespace
+
 import httpx
 import pytest
 
@@ -252,3 +254,109 @@ def test_selected_header_credential_echo_refuses_without_attaching_capture():
             context={},
         )
     assert not hasattr(caught.value, "capture")
+
+
+SENATE_XML = b'<?xml version="1.0" encoding="UTF-8"?><senators><senator><name>A</name></senator></senators>'
+#: A proxy's HTTP-200 "please wait" page with no known wall marker: only the
+#: caller's content check or the requested media type can tell it apart.
+PLEASE_WAIT = b"<!DOCTYPE html><html><head><title>One moment</title></head><body>Please wait...</body></html>"
+
+
+class _Provider:
+    """A resolved provider client: scripted answers go through the real rung, so the ladder classifies them."""
+
+    def __init__(self, name, answers, calls):
+        self.name, self.answers, self.calls = name, list(answers), calls
+
+    def fetch(self, url, *, timeout_seconds, max_bytes, mode):
+        self.calls.append(self.name)
+        status, body = self.answers.pop(0)
+        return SimpleNamespace(
+            resolved_url=url, status_code=status, content_type="text/xml", body=body, request_id=f"{self.name}-1"
+        )
+
+
+def _ladder_providers(monkeypatch, zyte_answers, firecrawl_answers):
+    calls = []
+    providers = walled_fetch_module.ProxyFetchers(
+        zyte=_Provider("zyte", zyte_answers, calls), firecrawl=_Provider("firecrawl", firecrawl_answers, calls)
+    )
+    monkeypatch.setattr(walled_fetch_module.ProxyFetchers, "from_environment", classmethod(lambda _cls: providers))
+    return calls
+
+
+def _xml_capture(source, **kwargs):
+    return source.capture_walled(
+        "https://publisher.example/source",
+        media_types=("text/xml", "application/xml"),
+        parse=lambda response, _limit: response.body,
+        max_bytes=1000,
+        unavailable=lambda _response: ValueError("unavailable"),
+        context={"operation": "test"},
+        **kwargs,
+    )
+
+
+def _is_xml(body):
+    return body.lstrip().startswith((b"<?xml", b"<senators"))
+
+
+@pytest.mark.parametrize("check", ["content-check", "media-types"], ids=["publisher_page", "media_types"])
+def test_a_200_interstitial_from_zyte_escalates_to_firecrawl_which_serves(monkeypatch, check):
+    """Direct is refused, Zyte answers a 200 'please wait' page, Firecrawl serves the file (owner decision 2026-11-08).
+
+    Either the caller's content check or the shared classifier (HTML where XML was requested) names the
+    interstitial; before, it returned as the answer and the run was refused after (zyte, firecrawl) == (1, 0).
+    """
+    _paced(monkeypatch)
+    calls = _ladder_providers(monkeypatch, [(200, PLEASE_WAIT)], [(200, SENATE_XML)])
+
+    def handler(_request):
+        return httpx.Response(403, headers={"Content-Type": "text/html"}, stream=httpx.ByteStream(b"Forbidden"))
+
+    vouch = {"publisher_page": _is_xml} if check == "content-check" else {}
+    with _walled_source(handler) as source:
+        body, capture, answer = _xml_capture(source, **vouch)
+        assert source.request_count == 3
+    assert body == capture.body == SENATE_XML
+    assert answer.transport is Transport.FIRECRAWL_RAW and answer.request_id == "firecrawl-1"
+    assert calls == ["zyte", "firecrawl"]
+
+
+@pytest.mark.parametrize("vouch", [{"publisher_page": _is_xml}, {}], ids=["publisher_page", "media_types"])
+def test_a_200_interstitial_on_every_rung_fails_closed_once_per_rung(monkeypatch, vouch):
+    class Refused(RuntimeError):
+        def __init__(self, url):
+            super().__init__(f"refused {url}")
+
+    _paced(monkeypatch)
+    calls = _ladder_providers(monkeypatch, [(200, PLEASE_WAIT)], [(200, PLEASE_WAIT)])
+
+    def handler(_request):
+        return httpx.Response(200, headers={"Content-Type": "text/html"}, stream=httpx.ByteStream(PLEASE_WAIT))
+
+    with _walled_source(handler) as source, pytest.raises(Refused) as raised:
+        _xml_capture(source, refusal=Refused, **vouch)
+    assert calls == ["zyte", "firecrawl"]
+    outcomes = raised.value.rung_outcomes
+    assert [(o.transport, o.kind) for o in outcomes] == [
+        (Transport.DIRECT, "error-page"),
+        (Transport.ZYTE_HTTP, "error-page"),
+        (Transport.FIRECRAWL_RAW, "error-page"),
+    ]
+    assert raised.value.refused_response.response_bytes == PLEASE_WAIT
+    assert raised.value.refused_response.unavailable_reason == "error-page-exhausted"
+    assert raised.value.test_context["requestCount"] == 3
+
+
+def test_an_empty_200_is_requested_empty_and_never_escalates(monkeypatch):
+    """Requested-empty stays the publisher's answer even when the content check would refuse it."""
+    _paced(monkeypatch)
+    calls = _ladder_providers(monkeypatch, [], [])
+
+    def handler(_request):
+        return httpx.Response(200, headers={"Content-Type": "text/xml"}, stream=httpx.ByteStream(b""))
+
+    with _walled_source(handler) as source:
+        body, _capture, answer = _xml_capture(source, publisher_page=_is_xml)
+    assert body == b"" and answer.transport is Transport.DIRECT and calls == []

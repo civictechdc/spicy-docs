@@ -117,10 +117,11 @@ from datetime import datetime
 from typing import TYPE_CHECKING, Any, Literal
 from urllib.parse import unquote, urlsplit
 
+from spicy_docs.reading.error_pages import SNIFF_BYTES, detect_spa_shell, detect_wall, sniff
 from spicy_docs.reading.media_types import bare_media_type
 from spicy_docs.reading.pdf_bytes import PDF_MAGIC, check_pdf_bytes
 from spicy_docs.sources.regulations_gov.attachments import BROWSER_USER_AGENT
-from spicy_docs.sources.walled_fetch import Transport, WalledFetchError, detect_spa_shell, detect_wall
+from spicy_docs.sources.walled_fetch import Transport, WalledFetchError
 from spicy_docs.transport.captured import CapturedBodyResponse, attached_capture
 from spicy_docs.transport.credentials import CredentialRefusedError
 from spicy_docs.transport.source_acquirer import (
@@ -220,7 +221,7 @@ class FccEcfsDocumentRefusedError(CredentialRefusedError):
 
 
 def document_refusal_kind(body: bytes | None) -> DocumentRefusalKind:
-    """Whether the retained body is a wall page, read with the ladder's own vocabulary. Never an absence.
+    """Whether the retained body is a wall page, read with the shared vocabulary. Never an absence.
 
     Read from the bytes, not from the media type or a digest, because the
     Akamai page carries a per-request reference that changes its digest every
@@ -242,11 +243,29 @@ def is_spa_shell_body(body: bytes, content_type: str | None) -> bool:
     still names a shell wherever one answers -- the locator serves it
     directly, and a byte route that cannot serve the file answers it instead
     of the bytes. The shell telltales come from the one canonical vocabulary
-    in :func:`~spicy_docs.sources.walled_fetch.detect_spa_shell`, which also
+    in :func:`~spicy_docs.reading.error_pages.detect_spa_shell`, which also
     answers that a wall page is a wall, never a shell; this route's own gate
     is the media type.
     """
     return bare_media_type(content_type) == "text/html" and detect_spa_shell(body)
+
+
+def is_host_answer(body: bytes, magic: tuple[bytes, ...] = ()) -> bool:
+    """Whether a 2xx body is the host's own answer, which returns to be read, rather than a page to escalate past.
+
+    A body with its format's magic is the file, whatever words it quotes. The
+    viewer shell is the host's own page (a proxy reads the same shell), so it
+    returns for :func:`is_spa_shell_body` to name. Any other non-HTML body
+    without wall chrome returns for the magic and media gates to judge, as
+    every 2xx did before the ladder escalated past error pages. What is left
+    -- an HTML page that is neither the file nor the shell -- is an error or
+    interstitial page, and the ladder tries its next rung.
+    """
+    if magic and body.startswith(magic):
+        return True
+    if detect_spa_shell(body):
+        return True
+    return sniff(body[:SNIFF_BYTES]) != "html" and detect_wall(body, refusal=False) is None
 
 
 def media_types_for(extension: str | None) -> tuple[str, ...]:
@@ -594,8 +613,7 @@ class FccEcfsDocumentAcquirer(SourceAcquirer):
                     "filename": locator.filename,
                     "maxBytes": limit,
                 },
-                # A body with its format's magic is the file, whatever words it quotes.
-                publisher_page=(lambda body: body.startswith(magic)) if magic else None,
+                publisher_page=lambda body: is_host_answer(body, magic),
             )
         return DocumentAcquisition(
             locator, capture, self.request_count, self.budget, requested_empty, answer.transport, answer.request_id
@@ -625,6 +643,7 @@ __all__ = [
     "declared_documents",
     "document_locator",
     "document_refusal_kind",
+    "is_host_answer",
     "is_spa_shell_body",
     "media_types_for",
 ]

@@ -320,7 +320,7 @@ Adopted 2026-09-19 with the [press-release source](sources/press-releases.md).
 Measured 2026-09-19 (`docs/research/billtrax-raw-data-2026-09-19.md` §4): all
 four of BillTrax's spellings across `press-releases.ts` and
 `sync-press-releases.ts` are dead — two 404s, a 410 Gone, and a 200 that is a
-ColdFusion error page, the same shape `sources/govinfo/error_page.py` already
+ColdFusion error page, the same shape `reading/error_pages.py` already
 names for GovInfo. The two live, canonical feeds are
 `https://appropriations.house.gov/rss.xml` and
 `https://www.appropriations.senate.gov/rss/feeds/?type=press`, both RSS 2.0
@@ -387,8 +387,9 @@ package body prints no package id, so the smaller rule here is locator plus
 MODS rendition agreement plus the shared error-page exclusion.
 
 The error-page rule itself moved to `sources/govinfo/error_page.py`, a module
-that imports nothing from `spicy_docs`, so the Federal Register validator can
-call it without importing this family. That validator's wording and check
+that imported nothing from `spicy_docs`, so the Federal Register validator can
+call it without importing this family; since 2026-11-08 it lives in the shared
+classifier `reading/error_pages.py`, which imports only `reading/pdf_bytes.py`. That validator's wording and check
 order are unchanged: its refusal text reaches command receipts, and its two
 error-page witnesses must stay on either side of the locator check.
 
@@ -6322,3 +6323,44 @@ planted defects fails a test there: a nickname read from `name_first`, dropped b
 - A host that classifies every incoming field must classify this one. spicy-regs does
   (`congress_subjects.INPUT_COLUMNS`, read at `64226e61` on 2026-10-05): its `members` run refuses a field it has not
   listed, so it lists the column in the change that moves its pin.
+
+## A 2xx error page escalates the walled-fetch ladder; one classifier names error pages
+
+**Owner decision 2026-11-08:** a rung that answers 2xx with an error, wall or
+interstitial page moves the ladder to its next rung. Before, a 2xx body that
+the caller's `publisher_page` refused, but that carried no wall marker,
+returned as the answer: with direct, Zyte, then Firecrawl, a Zyte HTTP-200
+"please wait" page ended the run refused after `(zyte, firecrawl) == (1, 0)`.
+
+- A nonempty 2xx body is an `error-page` rung outcome when the caller's
+  `publisher_page` refuses it, or, without one, when the shared classifier
+  names it: an error or interstitial title, GovInfo's soft-404, S3's
+  AccessDenied document, or HTML where the requested `media_types` hold none.
+  A vouched body still returns before any check, so a comment that quotes
+  block-page words is never escalated.
+- An empty 2xx stays requested-empty and returns; a 404/410 stays absence.
+- Each rung still runs at most once. Exhaustion keeps the named refusals and
+  retains the first wall body, else the first error-page body
+  (`error-page-exhausted`).
+
+Cost: an escalation adds at most the remaining paid rungs, once each. Routes
+whose behavior changes: CFTC portal pages (a 200 page without the portal
+placeholder), CFTC letters and USITC EDIS (HTML where PDF or XML was
+requested), FCC ECFS documents (an HTML page that is neither the file nor
+the viewer shell, judged by `fcc_ecfs_attachments.is_host_answer`), the
+Senate disbursements index (a 200 page without its title and `GPO-CDOC-`
+link), and SpicyRegs' Senate committee file reader.
+
+`reading/error_pages.py` is the one owner of "is this an error, wall or
+interstitial page?": the wall vocabulary and SPA-shell check (from
+`sources/walled_fetch.py`), GovInfo's two soft-404 witnesses (from
+`sources/govinfo/error_page.py`, deleted), regulations.gov's CloudFront and
+S3 refusal words (from `sources/regulations_gov/attachments.py`), FEC's
+challenge-title phrases (from `sources/fec/metadata.py`), and SpicyRegs'
+`sniff` and FEC context failed-page titles. S3's document is checked before
+the wall words because its `<Message>Access Denied</Message>` reads as
+Akamai's refusal word; it is a publisher refusal, not a wall. Source content
+assertions stay with their sources (the CFTC portal placeholder and error
+sentence, SEC table presence, OLRC captions, CBO's `var dd=`, feed identity).
+Real pages for each family are under `tests/fixtures/error_pages/`.
+

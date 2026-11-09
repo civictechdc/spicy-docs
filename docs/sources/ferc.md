@@ -542,7 +542,7 @@ The shared `walled_fetch` ladder is not climbed here on purpose: none of its
 rungs can express a POST (its direct rung carries no body, and the Zyte and
 Firecrawl rungs refuse non-GET), and the route is POST-only per the bundle.
 The direct POST with the SPA's headers answered cleanly live; wall detection
-still reuses `walled_fetch.detect_wall`, so a walled answer on this route is
+still reuses `reading.error_pages.detect_wall`, so a walled answer on this route is
 named rather than misread. If this host ever walls this route, a POST-capable
 rung belongs in the shared ladder, not in this module.
 

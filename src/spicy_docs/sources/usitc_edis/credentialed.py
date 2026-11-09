@@ -22,10 +22,10 @@ from collections.abc import Callable
 from datetime import datetime
 from typing import Final
 
+from spicy_docs.reading.error_pages import detect_wall
 from spicy_docs.reading.refusals import RefusedResponse, attach_refused_response
 from spicy_docs.sources.usitc_edis.attachments import attachment_download_locator
 from spicy_docs.sources.usitc_edis.records import USER_AGENT, UsitcEdisSourceError
-from spicy_docs.sources.walled_fetch import detect_wall
 from spicy_docs.sources.zyte import ZyteHttpFetcher, ZyteTransportError
 from spicy_docs.transport.captured import (
     CapturedBodyResponse,
