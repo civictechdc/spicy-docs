@@ -308,6 +308,8 @@ class SourceAcquirer:
         context: Mapping[str, object],
         publisher_page: Callable[[bytes], bool] | None = None,
         refusal: Callable[[str], Exception] | None = None,
+        session_rung: bool = False,
+        session_page: str | None = None,
     ) -> tuple[Result, CapturedBodyResponse, WalledFetchResult]:
         """One operation through the shared ``walled_fetch`` ladder, then :meth:`capture_validated`'s checks.
 
@@ -324,7 +326,10 @@ class SourceAcquirer:
         ``rung_outcomes``. Exhaustion where the rungs that answered served only
         error pages (the rest failed in transport or had no credential) is no
         access decision: it raises this family's ``error_type``, carrying the
-        same evidence. Returns the parsed result,
+        same evidence. ``session_rung`` (with an optional same-origin
+        ``session_page``) opts this operation into the ladder's Zyte browser
+        session rung, a costlier request, charged and paced like the others.
+        Returns the parsed result,
         the capture, and the ladder's answer (its ``transport`` and provider
         ``request_id``).
         """
@@ -348,6 +353,8 @@ class SourceAcquirer:
                     before_request=self._http.start_request,
                     publisher_page=publisher_page,
                     media_types=media_types,
+                    session_rung=session_rung,
+                    session_page=session_page,
                     direct=self._direct_attempt,
                     proxies=self._proxies,
                 )

@@ -6372,3 +6372,46 @@ assertions stay with their sources (the CFTC portal placeholder and error
 sentence, SEC table presence, OLRC captions, CBO's `var dd=`, feed identity).
 Real pages for each family are under `tests/fixtures/error_pages/`.
 
+
+## A browser session's network capture is the publisher's bytes; its rendering never is
+
+**Owner decision 2026-11-08** ("Add the rung, then publish"): the shared
+walled-fetch ladder gains an opt-in `zyte_session` rung. Zyte's browser opens a
+session page on the target's origin (its root unless the caller names
+`session_page`), fetches the target from that page with a same-origin
+`fetch`, and the rung returns the response Zyte's `networkCapture` recorded.
+
+**Why a network-captured response is the publisher's bytes.** It is the HTTP
+response the publisher's server sent to a browser's request for the exact
+target URL, intercepted below the page: base64 of the response body as the
+browser's network layer received it (content coding removed, as for
+`httpResponseBody`), with its own status and headers. Nothing in the page
+rendered, rewrote or serialized it. The `browserHtml` Zyte requires beside a
+capture is the session page, and it is discarded: a rendered DOM is still
+never a publisher's bytes. The rung takes the one capture whose URL equals the
+target exactly (the filter's `contains` on the whole URL can only also catch a
+URL embedding it), refuses no capture or two different ones, and reads status,
+final URL and Content-Type from the capture item and from the session script's
+own `fetch` response, which must agree; neither stating a status refuses.
+
+**Measured 2026-11-09 on `www.senate.gov/legislative/LIS_MEMBER/cvc_member_data.xml`**
+(Akamai Bot Manager): direct 403; Zyte `httpResponseBody` 520; Zyte
+`browserHtml` with a capture on the file itself 520; Zyte proxy mode 520;
+Firecrawl `rawBase64` (default and stealth) `SCRAPE_ALL_ENGINES_FAILED`; Bright
+Data `resolve_failed_akamai_interstitial`. The session request served 67,614
+bytes, sha256 `f88bb71f…89ab`, byte-identical to a Playwright same-origin fetch
+on the owner's Mac. Through this rung's own code it served the same bytes on
+the third of three attempts; the first and second answered Zyte's
+`/download/temporary-error` (520) and a served envelope this client then
+refused for repeating `filterType` (inside the echoed capture filter, with the
+same value). Identical repeats are now admitted for this envelope only; a
+repeat with a different value still refuses.
+
+**Order and cost.** The rung runs after `firecrawl_raw` and before the rendered
+`zyte_browser`: a browser request costs more than the raw rungs, so it is tried
+only when they failed, and it still yields raw bytes where the last rung yields
+a rendering. It is opt-in per call (`session_rung=True`), so no existing route
+pays for browser requests, and it is one more rung on the caller's request
+budget: a budget that stops at three requests never reaches it. Its envelope
+may exceed the target bound by `SESSION_PAGE_BYTES` (4 MiB, a runaway guard;
+the measured Senate home page was 270,662 bytes).

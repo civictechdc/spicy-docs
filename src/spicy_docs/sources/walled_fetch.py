@@ -5,12 +5,24 @@ Cloudflare block page while answering credentialed proxies, and which rung
 answers cleanly differs per route (measured live 2026-09-24: CFTC and USITC
 answered Zyte and Firecrawl but 403'd a direct client; FERC answered Zyte a
 Drupal 404 and Firecrawl's engines all failed). :func:`walled_fetch` walks one
-bounded ladder -- DIRECT, ZYTE_HTTP, FIRECRAWL_RAW, then ZYTE_BROWSER when the
-caller allows a rendered DOM -- and returns the first clean answer. Every rung
+bounded ladder -- DIRECT, ZYTE_HTTP, FIRECRAWL_RAW, then ZYTE_SESSION when the
+caller opts in, then ZYTE_BROWSER when the caller allows a rendered DOM -- and
+returns the first clean answer. Every rung
 is one bounded attempt; a rung that fails or finds a wall or an error page is
 recorded as a :class:`RungOutcome` and the ladder escalates, so a wall on one
 route is never reported as a publisher's answer. Escalation never repeats a
 rung: an error page costs at most the remaining rungs, once each.
+
+The session rung (``session_rung=True``) is for hosts whose bot manager
+refuses every client that has not loaded one of its pages first: Zyte's
+browser opens a session page on the target's origin (its root unless the
+caller names ``session_page``), fetches the target from it same-origin, and the
+rung returns the response Zyte's network capture recorded -- the publisher's
+bytes, never the rendered page (measured 2026-11-09 on www.senate.gov's
+Akamai: every other rung and provider mode refused; this one served the file
+byte-identical to a desktop browser's). It runs after FIRECRAWL_RAW because a
+browser request costs more than the raw rungs, and only for callers that opt
+in, so no existing route starts paying for browser requests.
 
 Reading the publisher's answer correctly:
 
@@ -71,6 +83,7 @@ from dataclasses import dataclass, field
 from enum import Enum
 from functools import partial
 from typing import TYPE_CHECKING, Final, Literal
+from urllib.parse import urlsplit
 
 from spicy_docs.reading.error_pages import detect_error_page
 from spicy_docs.reading.refusals import RefusedResponse, attach_refused_response
@@ -119,6 +132,7 @@ class Transport(str, Enum):
 
     DIRECT = "direct"
     ZYTE_HTTP = "zyte_http"
+    ZYTE_SESSION = "zyte_session"
     ZYTE_BROWSER = "zyte_browser"
     FIRECRAWL_RAW = "firecrawl_raw"
 
@@ -357,6 +371,41 @@ def _zyte_rung(
     )
 
 
+def _session_rung(
+    url: str,
+    *,
+    max_bytes: int,
+    timeout_seconds: float,
+    session_page: str,
+    fetcher: ZyteHttpFetcher,
+    publisher_page: Callable[[bytes], bool] | None = None,
+    media_types: tuple[str, ...] | None = None,
+) -> WalledFetchResult | RungOutcome:
+    """One Zyte browser session that fetches the target same-origin; judged like every other rung's answer."""
+    try:
+        response = fetcher.fetch_in_session(
+            url, session_url=session_page, timeout_seconds=timeout_seconds, max_bytes=max_bytes
+        )
+    except ZyteTransportError as error:
+        return RungOutcome(Transport.ZYTE_SESSION, "transport-error", detail=str(error))
+    return _classify_answer(
+        Transport.ZYTE_SESSION,
+        response.resolved_url,
+        response.status_code,
+        response.content_type,
+        response.body,
+        response.request_id,
+        publisher_page,
+        media_types,
+    )
+
+
+def origin_root(url: str) -> str:
+    """The root page of ``url``'s origin: the session rung's default session page."""
+    parts = urlsplit(url)
+    return f"{parts.scheme}://{parts.netloc}/"
+
+
 def _firecrawl_rung(
     url: str,
     *,
@@ -441,6 +490,8 @@ def walled_fetch(
     timeout_seconds: float,
     user_agent: str | None = None,
     allow_browser: bool = False,
+    session_rung: bool = False,
+    session_page: str | None = None,
     max_requests: int | None = None,
     before_request: Callable[[], None] | None = None,
     publisher_page: Callable[[bytes], bool] | None = None,
@@ -448,7 +499,7 @@ def walled_fetch(
     direct: DirectCapture | None = None,
     proxies: ProxyFetchers | None = None,
 ) -> WalledFetchResult:
-    """One bounded ladder over DIRECT, ZYTE_HTTP, FIRECRAWL_RAW and (optionally) ZYTE_BROWSER.
+    """One bounded ladder over DIRECT, ZYTE_HTTP, FIRECRAWL_RAW and (optionally) ZYTE_SESSION and ZYTE_BROWSER.
 
     Returns the first clean answer; a clean 404/410 is publisher absence and
     returns just the same. Escalates on walls, error pages, refusals, missing
@@ -468,6 +519,8 @@ def walled_fetch(
     provider clients an acquirer resolved once (read from the environment for
     this call when omitted); a provider without a credential takes its rung's
     place as a ``credential-error`` without a request, a charge or a pacing wait.
+    ``session_rung`` opts into ZYTE_SESSION; ``session_page`` (same origin as
+    ``url``, default :func:`origin_root`) is the page it opens first.
     """
     absolute_public_http_url(url, label="target URL", error_type=WalledFetchError)
     if isinstance(max_bytes, bool) or not isinstance(max_bytes, int) or max_bytes <= 0:
@@ -480,6 +533,14 @@ def walled_fetch(
         raise WalledFetchError("user_agent must be a nonempty string when given")
     if not isinstance(allow_browser, bool):
         raise WalledFetchError("allow_browser must be a bool")
+    if not isinstance(session_rung, bool):
+        raise WalledFetchError("session_rung must be a bool")
+    if session_page is not None:
+        if not session_rung:
+            raise WalledFetchError("session_page needs session_rung=True")
+        absolute_public_http_url(session_page, label="session page URL", error_type=WalledFetchError)
+        if origin_root(session_page) != origin_root(url):
+            raise WalledFetchError("session_page must share the target's origin")
     if max_requests is not None and (
         isinstance(max_requests, bool) or not isinstance(max_requests, int) or max_requests <= 0
     ):
@@ -503,6 +564,11 @@ def walled_fetch(
         (Transport.ZYTE_HTTP, zyte, partial(_zyte_rung, url, mode=HTTP_RESPONSE_BODY, fetcher=zyte, **shared)),
         (Transport.FIRECRAWL_RAW, firecrawl, partial(_firecrawl_rung, url, fetcher=firecrawl, **shared)),
     ]
+    if session_rung:
+        page = session_page or origin_root(url)
+        rungs.append(
+            (Transport.ZYTE_SESSION, zyte, partial(_session_rung, url, session_page=page, fetcher=zyte, **shared))
+        )
     if allow_browser:
         rungs.append(
             (Transport.ZYTE_BROWSER, zyte, partial(_zyte_rung, url, mode=BROWSER_HTML, fetcher=zyte, **shared))
@@ -532,5 +598,6 @@ __all__ = [
     "Transport",
     "WalledFetchError",
     "WalledFetchResult",
+    "origin_root",
     "walled_fetch",
 ]

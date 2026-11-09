@@ -1253,6 +1253,7 @@ tests/test_web_archive.py	Web archive captures: archive hosts only, one run budg
 tests/test_xml_observations.py	Current-element capture matches the ancestry snapshot without copying it.	test
 tests/test_yaml_input.py	YAML evidence parsing refuses silent data loss and preserves literal dates.	test
 tests/test_zip_archive.py	Expansion refusals happen before CRC decompression, even for ignored entries.	test
+tests/test_zyte_session.py	The Zyte browser-session rung: a same-origin fetch from a session page, returned as the captured raw response.	test
 tests/test_zyte_transport.py	The shared Zyte adapter bounds bytes, captures proxy provenance, and never surfaces its credential.	test
 tools/README.md	Corpus diagnostics	doc
 tools/analysis/__init__.py	Repository diagnostics that produce reproducible corpus measurements.	src

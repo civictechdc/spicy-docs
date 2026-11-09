@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import base64
 import binascii
+import html
 import http.client
 import json
 import re
@@ -19,6 +20,7 @@ import urllib.request
 from collections.abc import Sequence
 from dataclasses import dataclass, field
 from typing import Any, Final
+from urllib.parse import urlsplit
 
 from spicy_docs.transport.provider_api import (
     PROVIDER_ERROR_BYTES,
@@ -40,6 +42,21 @@ HTTP_RESPONSE_BODY: Final = "httpResponseBody"
 #: publisher's bytes. Kept distinct because the two are different evidence.
 BROWSER_HTML: Final = "browserHtml"
 MODES: Final = (HTTP_RESPONSE_BODY, BROWSER_HTML)
+#: Zyte's browser opened a session page on the target's origin, fetched the
+#: target from it, and returned the response its network layer received: the
+#: publisher's own bytes, captured off the wire, never a rendering
+#: (:meth:`ZyteHttpFetcher.fetch_in_session`).
+NETWORK_CAPTURE: Final = "networkCapture"
+#: How long the session page waits for its own fetch to settle before Zyte
+#: serializes it; 5 s is what served the Senate file live on 2026-11-09.
+SESSION_WAIT_SECONDS: Final = 5
+#: A session answer also carries the session page's rendered DOM, which Zyte
+#: requires beside a network capture and this client discards. Runaway guard,
+#: not a measurement: the envelope may exceed the target bound by this much.
+SESSION_PAGE_BYTES: Final = 4 * 1024 * 1024
+#: The attribute the session script writes its fetch's own facts into, read
+#: back from the serialized page because a capture item need not state them.
+_SESSION_FACTS = re.compile(r'data-spicy-docs-session="([^"]*)"')
 _PROVIDER: Final = "Zyte"
 
 
@@ -84,6 +101,8 @@ class ZyteHttpResponse:
     #: The target's stated Content-Length, where it states one and no content coding, so a caller can hold the body
     #: to it; a cut answer is otherwise invisible in the bytes.
     content_length: int | None = None
+    #: For a network capture, the field names Zyte's capture item carried (names only), for a receipt.
+    capture_fields: tuple[str, ...] = ()
 
 
 def _target_headers(value: object) -> tuple[str | None, int | None]:
@@ -180,6 +199,136 @@ class ZyteHttpFetcher:
     def from_environment(cls) -> ZyteHttpFetcher:
         return cls(token=require_zyte_token_from_environment())
 
+    def _post(
+        self,
+        request_fields: dict[str, Any],
+        *,
+        timeout_seconds: float,
+        payload_bytes: int,
+        secrets: tuple[str, ...],
+        identical_repeats: bool = False,
+    ) -> tuple[dict[str, Any], str | None]:
+        """One provider call; the bounded JSON envelope and the provider's request id."""
+        request_payload = json.dumps(request_fields, separators=(",", ":"), sort_keys=True).encode()
+        basic = base64.b64encode(f"{self.token}:".encode("iso-8859-1")).decode("ascii")
+        request = urllib.request.Request(
+            self.api_url,
+            data=request_payload,
+            headers={
+                "Accept": "application/json",
+                "Authorization": f"Basic {basic}",
+                "Content-Type": "application/json",
+                "User-Agent": "SpicyDocs bounded raw capture/1.0",
+            },
+            method="POST",
+        )
+        # Provider and socket errors can carry request text; none is chained or copied.
+        try:
+            response = urllib.request.urlopen(request, timeout=timeout_seconds)
+        except urllib.error.HTTPError as error:
+            kind = _provider_error_kind(error, secrets)
+            raise ZyteTransportError(f"Zyte acquisition failed with HTTP {error.code}{kind}") from None
+        except (OSError, urllib.error.URLError, http.client.HTTPException):
+            raise ZyteTransportError("Zyte acquisition failed before receiving a response") from None
+        with response:
+            provider_payload = read_provider_payload(
+                response, max_bytes=payload_bytes, provider=_PROVIDER, error_type=ZyteTransportError
+            )
+            request_id = _request_id_from_provider_headers(response.headers)
+        value = strict_provider_json(
+            provider_payload, provider=_PROVIDER, error_type=ZyteTransportError, identical_repeats=identical_repeats
+        )
+        return value, request_id
+
+    def _secrets(self, extra_secrets: Sequence[str] = ()) -> tuple[str, ...]:
+        basic = base64.b64encode(f"{self.token}:".encode("iso-8859-1")).decode("ascii")
+        return (self.token, basic, *extra_secrets)
+
+    def fetch_in_session(
+        self,
+        url: str,
+        *,
+        session_url: str,
+        timeout_seconds: float,
+        max_bytes: int,
+    ) -> ZyteHttpResponse:
+        """One browser call: open ``session_url``, fetch ``url`` from it same-origin, return the captured response.
+
+        For hosts whose bot manager refuses every client that has not loaded a
+        page first (measured: www.senate.gov's Akamai answered direct, Zyte HTTP,
+        Zyte browser on the file itself, Zyte proxy mode, Firecrawl and Bright
+        Data with refusals on 2026-11-09, and served this route). The body is the
+        ``networkCapture`` item whose URL is exactly ``url``: the publisher's
+        bytes as the browser's network layer received them. The rendered session
+        page is never the body. Status, final URL and Content-Type come from the
+        capture item where it states them, otherwise from the session script's
+        own ``fetch`` response, written onto the page; neither stated refuses.
+        """
+        if timeout_seconds <= 0:
+            raise ZyteTransportError("timeout_seconds must be positive")
+        if max_bytes <= 0:
+            raise ZyteTransportError("max_bytes must be positive")
+        absolute_public_http_url(url, label="target URL", error_type=ZyteTransportError)
+        absolute_public_http_url(session_url, label="session page URL", error_type=ZyteTransportError)
+        target, page = urlsplit(url), urlsplit(session_url)
+        if (target.scheme, target.netloc) != (page.scheme, page.netloc):
+            raise ZyteTransportError("Zyte session page must share the target's origin")
+        source = (
+            f"fetch({json.dumps(url)}, {{credentials: 'same-origin'}}).then("
+            "r => document.documentElement.setAttribute('data-spicy-docs-session', JSON.stringify("
+            "{status: r.status, url: r.url, contentType: r.headers.get('content-type')})),"
+            " e => document.documentElement.setAttribute('data-spicy-docs-session', JSON.stringify({error: true})))"
+        )
+        secrets = self._secrets()
+        value, request_id = self._post(
+            {
+                "url": session_url,
+                "browserHtml": True,
+                "actions": [
+                    {"action": "evaluate", "source": source},
+                    {"action": "waitForTimeout", "timeout": SESSION_WAIT_SECONDS},
+                ],
+                # ``contains`` on the whole absolute URL can only also catch a URL that embeds it; the exact
+                # match below then refuses anything but the target itself.
+                "networkCapture": [
+                    {"filterType": "url", "httpResponseBody": True, "value": url, "matchType": "contains"}
+                ],
+            },
+            timeout_seconds=timeout_seconds,
+            payload_bytes=max_bytes + SESSION_PAGE_BYTES,
+            secrets=secrets,
+            # Measured 2026-11-09: a served session envelope repeats ``filterType``.
+            identical_repeats=True,
+        )
+        body, stated = _captured(value.get("networkCapture"), url=url)
+        facts = _session_facts(value.get("browserHtml"))
+        status = _agreed("status", stated.get("statusCode"), facts.get("status"))
+        resolved_url = _agreed("final URL", stated.get("url"), facts.get("url")) if facts.get("url") else url
+        content_type = _agreed("Content-Type", stated.get("contentType"), facts.get("contentType"))
+        if not isinstance(status, int) or isinstance(status, bool):
+            raise ZyteTransportError("Zyte session stated no status for the captured response")
+        absolute_public_http_url(resolved_url, label="resolved target URL", error_type=ZyteTransportError)
+        if content_type is not None and (not isinstance(content_type, str) or not content_type.strip()):
+            raise ZyteTransportError("Zyte session Content-Type must be a nonempty string")
+        refuse_reflected_credential(
+            body,
+            secrets=secrets,
+            metadata=(url, resolved_url, content_type or "", request_id or ""),
+            error_type=ZyteTransportError,
+            message="Zyte target response contains a reflected transport credential",
+        )
+        refuse_oversized_target(body, url=url, max_bytes=max_bytes, provider=_PROVIDER, error_type=ZyteTransportError)
+        return ZyteHttpResponse(
+            requested_url=url,
+            resolved_url=resolved_url,
+            status_code=status,
+            content_type=content_type,
+            body=body,
+            mode=NETWORK_CAPTURE,
+            request_id=request_id,
+            capture_fields=stated.get("fields", ()),
+        )
+
     def fetch(
         self,
         url: str,
@@ -221,39 +370,10 @@ class ZyteHttpFetcher:
             request_fields["customHttpRequestHeaders"] = [
                 {"name": name, "value": value} for name, value in target_headers
             ]
-        request_payload = json.dumps(
-            request_fields,
-            separators=(",", ":"),
-            sort_keys=True,
-        ).encode()
-        basic = base64.b64encode(f"{self.token}:".encode("iso-8859-1")).decode("ascii")
-        secrets = (self.token, basic, *extra_secrets)
-        request = urllib.request.Request(
-            self.api_url,
-            data=request_payload,
-            headers={
-                "Accept": "application/json",
-                "Authorization": f"Basic {basic}",
-                "Content-Type": "application/json",
-                "User-Agent": "SpicyDocs bounded raw capture/1.0",
-            },
-            method="POST",
+        secrets = self._secrets(extra_secrets)
+        value, request_id = self._post(
+            request_fields, timeout_seconds=timeout_seconds, payload_bytes=max_bytes, secrets=secrets
         )
-        # Provider and socket errors can carry request text; none is chained or copied.
-        try:
-            response = urllib.request.urlopen(request, timeout=timeout_seconds)
-        except urllib.error.HTTPError as error:
-            kind = _provider_error_kind(error, secrets)
-            raise ZyteTransportError(f"Zyte acquisition failed with HTTP {error.code}{kind}") from None
-        except (OSError, urllib.error.URLError, http.client.HTTPException):
-            raise ZyteTransportError("Zyte acquisition failed before receiving a response") from None
-        with response:
-            provider_payload = read_provider_payload(
-                response, max_bytes=max_bytes, provider=_PROVIDER, error_type=ZyteTransportError
-            )
-            request_id = _request_id_from_provider_headers(response.headers)
-
-        value = strict_provider_json(provider_payload, provider=_PROVIDER, error_type=ZyteTransportError)
         target_status = value.get("statusCode")
         if not isinstance(target_status, int) or isinstance(target_status, bool):
             raise ZyteTransportError("Zyte response omitted target statusCode")
@@ -274,6 +394,73 @@ class ZyteHttpFetcher:
             request_id=request_id,
             content_length=content_length,
         )
+
+
+def _captured(items: object, *, url: str) -> tuple[bytes, dict[str, Any]]:
+    """The one captured response whose URL is exactly ``url``, and what its capture item states.
+
+    No capture, a capture of another URL only, or two different bodies for the
+    target refuse: none of them is one exact publisher response.
+    """
+    if not isinstance(items, list):
+        raise ZyteTransportError("Zyte session returned no networkCapture")
+    bodies: dict[bytes, dict[str, Any]] = {}
+    for ordinal, item in enumerate(items):
+        if not isinstance(item, dict):
+            raise ZyteTransportError(f"Zyte networkCapture item {ordinal} must be an object")
+        if item.get("url") != url:
+            continue
+        encoded = item.get("httpResponseBody")
+        if not isinstance(encoded, str):
+            raise ZyteTransportError("Zyte networkCapture item omitted httpResponseBody")
+        try:
+            body = base64.b64decode(encoded, validate=True)
+        except (ValueError, binascii.Error):
+            raise ZyteTransportError("Zyte returned invalid base64 captured bytes") from None
+        interception = item.get("interceptionStatus")
+        if interception is not None and (not isinstance(interception, dict) or interception.get("status") != "success"):
+            raise ZyteTransportError("Zyte networkCapture item did not intercept the response successfully")
+        # Measured 2026-11-09: an item states statusCode, url, a ``headers``
+        # object (lower-case names), interceptionStatus, and echoes its filter
+        # and request; only the status and Content-Type are read here.
+        stated: dict[str, Any] = {"fields": tuple(sorted(str(name) for name in item)), "url": item.get("url")}
+        if item.get("statusCode") is not None:
+            stated["statusCode"] = item["statusCode"]
+        headers = item.get("headers")
+        if headers is not None:
+            if not isinstance(headers, dict) or not all(isinstance(value, str) for value in headers.values()):
+                raise ZyteTransportError("Zyte networkCapture headers must be an object of strings")
+            stated["contentType"] = {name.casefold(): value for name, value in headers.items()}.get("content-type")
+        bodies[body] = stated
+    if not bodies:
+        raise ZyteTransportError("Zyte session captured no response for the exact target URL")
+    if len(bodies) > 1:
+        raise ZyteTransportError("Zyte session captured more than one different response for the target URL")
+    [(body, stated)] = bodies.items()
+    return body, stated
+
+
+def _session_facts(rendered: object) -> dict[str, Any]:
+    """What the session script's own ``fetch`` saw, read back from the serialized session page; never its body."""
+    if not isinstance(rendered, str):
+        raise ZyteTransportError("Zyte session omitted the session page")
+    match = _SESSION_FACTS.search(rendered)
+    if match is None:
+        return {}
+    try:
+        facts = json.loads(html.unescape(match[1]))
+    except ValueError:
+        raise ZyteTransportError("Zyte session page carried unreadable fetch facts") from None
+    if not isinstance(facts, dict) or facts.get("error"):
+        raise ZyteTransportError("the session page's fetch of the target failed")
+    return facts
+
+
+def _agreed(label: str, stated: object, observed: object) -> object:
+    """One fact from the capture item and the session fetch: either alone, or both agreeing."""
+    if stated is not None and observed is not None and stated != observed:
+        raise ZyteTransportError(f"Zyte session capture and session fetch disagree on the {label}")
+    return stated if stated is not None else observed
 
 
 def _target_answer(
@@ -325,6 +512,8 @@ __all__ = [
     "BROWSER_HTML",
     "HTTP_RESPONSE_BODY",
     "MODES",
+    "NETWORK_CAPTURE",
+    "SESSION_PAGE_BYTES",
     "ZYTE_API_URL",
     "ZYTE_TOKEN_ENV",
     "ZyteHttpFetcher",
