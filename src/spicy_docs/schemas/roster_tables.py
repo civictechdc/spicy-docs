@@ -98,10 +98,16 @@ COMMITTEE_ASSIGNMENTS = table_contract(
         "committee_name": "The committee's name as the file or directory itself states it.",
         "bioguide_id": "The member's bioguide id, which both files state; the key's target is members.bioguide_id.",
         "lis_id": "The Senate file's own LIS id for the senator; the crosswalk table stays the LIS crosswalk.",
-        "name_last": "The member's last name as the file spells it.",
+        "name_last": (
+            "The member's last name as the file spells it. A directory row's is the member record's, the surname "
+            'matched as written ("Van Hollen"); the printed form stays in printed_entry.'
+        ),
         "name_first": "The member's first name as the file spells it.",
         "party": "The member's party as the file states it.",
-        "state": "The member's state code as the file states it.",
+        "state": (
+            "The member's state code as the file states it. A directory row's is the member's own (the term in force "
+            "or the edition's member record); a misprinted state stays in printed_entry."
+        ),
         "district": "The House member's district as the file states it.",
         "rank": (
             "The House file's rank on the committee; the Senate file states none. A directory row's rank is its "

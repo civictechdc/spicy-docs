@@ -64,8 +64,13 @@ def test_staff_indented_titles_untitled_offices_and_vacancies():
     assert found[("Select Committee on the Modernization of Congress", None)] == 12
     january_6 = "Select Committee to Investigate the January 6th Attack on the United States Capitol"
     assert found[(january_6, None)] == 9
-    # An NRCC officer line "Member Services.--Vacant." is its own unread line, not glued onto the next officer.
-    assert [(d.kind, d.line) for d in parsed.dispositions] == [("vacancy", 82), ("unread_text", 271)]
+    assert [(d.kind, d.line) for d in parsed.dispositions if d.kind == "vacancy"] == [("vacancy", 82)]
+    # Party officers print as "Title.--Name, of State.": never seats (ss-d2ma), and only in the party organizations.
+    parties = {"National Republican Congressional Committee", "House Republican Policy Committee",
+               "Democratic Steering and Policy Committee"}  # fmt: skip
+    unread = [d for d in parsed.dispositions if d.kind == "unread_text"]
+    assert unread and {d.context for d in unread} == parties
+    assert "Member Services.--Vacant." in [d.text for d in unread]  # its own line, not glued onto the next officer
 
 
 def test_an_entry_without_of_a_not_yet_named_chair_and_meeting_notes():
@@ -261,3 +266,35 @@ def test_a_shaped_seat_takes_the_members_state_and_keeps_the_printed_one_in_its_
         observed_at="2026-11-09T00:00:00Z",
     )  # fmt: skip
     assert printed["state"] == "SC"  # no member state supplied: the printed one, as before
+
+
+def _agriculture(old: bytes, new: bytes):
+    raw = (FIXTURES / "CDIR-2018-10-29-SENATECOMMITTEES-agriculture.htm").read_bytes()
+    assert raw.count(old) == 1 and len(new) <= len(old)
+    return parse_directory_granule(raw.replace(old, new.ljust(len(old))), "probe", "senate")
+
+
+@pytest.mark.parametrize(
+    ("old", "new", "unread"),
+    [
+        # The misspelled state without its period, too: neither member is seated under Hyde-Smith's state.
+        (b"Deb Fischer, of Nebraksa.            Joe", b"Deb Fischer, of Nebraksa             Joe",
+         "Deb Fischer, of Nebraksa Cindy Hyde-Smith, of Mississippi."),
+        # The next entry printed without "of".
+        (b"Cindy Hyde-Smith, of Mississippi.    Heidi", b"Frank A. LoBiondo, New Jersey.       Heidi",
+         "Deb Fischer, of Nebraksa. Frank A. LoBiondo, New Jersey."),
+    ],
+)  # fmt: skip
+def test_a_glue_that_still_reads_as_one_entry_is_left_unread_never_seated(old, new, unread):
+    parsed = _agriculture(old, new)
+    rural = seats_of(parsed, "Rural Development and Energy")
+    assert not any("Fischer" in name or "Hyde-Smith" in name or "LoBiondo" in name for name, *_ in rural)
+    assert unread in [d.text for d in parsed.dispositions if d.kind == "unread_text"]
+
+
+def test_an_entry_written_without_the_space_after_its_comma_starts_a_new_entry():
+    # CDIR-2018-10-29-HOUSECOMMITTEES-2 prints "Eric Swalwell,of California." among party officers.
+    from spicy_docs.sources.govinfo.directory_rosters import _STARTS_ENTRY
+
+    assert _STARTS_ENTRY.match("Eric Swalwell,of California") and _STARTS_ENTRY.match("F. James Sensenbrenner, Jr., of")
+    assert not _STARTS_ENTRY.match("Virginia.") and not _STARTS_ENTRY.match("Chair")

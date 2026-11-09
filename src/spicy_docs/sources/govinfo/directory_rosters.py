@@ -42,7 +42,7 @@ ROSTER_GRANULE_TITLES: Mapping[str, str] = {
     "JOINT COMMITTEES": "joint",
 }
 #: Bump when the reading of a granule or the MODS changes.
-DIRECTORY_ROSTER_RULE_VERSION = "1"
+DIRECTORY_ROSTER_RULE_VERSION = "2"  # 2: no entry glued onto the next member (ss-d2ma)
 MAX_MODS_BYTES = 8 * 1024 * 1024
 
 STATES: Mapping[str, str] = {
@@ -286,8 +286,11 @@ def _split(line: str, column: int) -> tuple[str, str]:
     return line, ""
 
 
+#: A name that holds another entry's ", of" or a party officer's "--": the line glued two printed entries, so it is
+#: left unread rather than seated under the second member's state (ss-d2ma; no committee seat's name has either).
+_GLUED = re.compile(r",\s?of\b|--")
 #: A fragment that begins another member's entry: a name, then ", of" (its state may wrap to the next line).
-_STARTS_ENTRY = re.compile(r"^[A-Z][^,]*(?:, (?:Jr|Sr|II|III|IV)\.?)?, of\b")
+_STARTS_ENTRY = re.compile(r"^[A-Z][^,]*(?:, (?:Jr|Sr|II|III|IV)\.?)?,\s?of\b")
 
 
 def _entries(fragments: list[tuple[int, str]]) -> tuple[list[tuple[int, str]], list[tuple[int, str]]]:
@@ -411,6 +414,9 @@ def parse_directory_granule(body: bytes, granule_id: str, chamber: str) -> Print
 
     def seat(line_no: int, match: re.Match[str], side: str, printed_role: str | None) -> None:
         nonlocal order
+        if _GLUED.search(match["name"]):  # two printed entries read as one: never a seat (ss-d2ma)
+            dispose(line_no, "unread_text", match.string, side)
+            return
         order += 1
         office_chamber = {"Senator": "S"}.get(match["office"], "H") if match["office"] else None
         result.seats.append(
