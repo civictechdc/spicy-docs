@@ -6666,7 +6666,8 @@ above; `htmlfix_blocks_tally.py`, `htmlfix_blocks_inspect.py`,
 2026-11-10, ss-mbia, in 0.85.0. Owner decision relayed by congressional-tech that day ("Fix the member list at its
 source"): the member list carries the name a Member is known by, rather than a consumer keeping a hand list. 43
 `members` rows gave a first name that is only an initial (`H001072`: `J.` and `Hill` for French Hill) because the
-reader checked the crosswalk's whole `name` object and kept only `first`, `last` and `nickname`. The upstream
+reader read only `first`, `last` and `nickname` from the crosswalk's `name` object (its check of all eight name
+keys applies to `other_names` patches). The upstream
 dictionary sets `first` to an initial "when legislators go by a first initial and middle name". Owner rule of the same
 day: a layer-1 table is a cleaned 1:1 copy of the publisher's record unless a field is truly useless.
 
@@ -6779,19 +6780,8 @@ names the id), and the raw Regulations.gov schema and its validation are unchang
 
 ## 0.85.0: members carry the crosswalk's whole name, ten executive orders read their XML, comment attachments carry their id
 
-2026-11-10, on fork/main `12baaaa0` (0.84.0); one commit per entry above. What a consumer sees, by entry:
-
-- **Members carry the middle name, suffix and official full name the crosswalk states** (ss-mbia): `members` appends
-  `name_middle`, `name_suffix` and `name_official_full` after `name_nickname`, VARCHAR, NULL where the crosswalk
-  states none; every earlier column keeps its values. The 43 members whose `name_first` is an initial alone all gain
-  a middle name.
-- **A presidential FRDOC marker is read in the split shapes the publisher serves** (ss-i1gm): the ten executive
-  orders refused before acquire as XML with text; nothing accepted before changes. A failed capture is re-tried only
-  with `retry_failed=True`.
-- **A comment's attachment entry carries its id and every attribute the record states** (ss-348x, ss-flsg): each
-  `attachments_json` entry gains `attachment_id` and the stated `agencyNote`, `authors`, `docAbstract`, `docOrder`,
-  `modifyDate` and `publication`. spicy-regs refuses the new keys until its comments struct maps them.
-
-No version constant moves besides the package's: `members` and `COMMENTS` have none, the Federal Register body
-validator keeps its acquisition result shape, and `BODY_TEXT_DERIVATION_VERSION` (`004`) and its code digest are
-unchanged. What an importer must change: each entry's own list.
+2026-11-10, on fork/main `12baaaa0` (0.84.0). Three entries above, each with what an importer must change:
+[member names](#members-carry-the-middle-name-suffix-and-official-full-name-the-crosswalk-states) (ss-mbia),
+[the split FRDOC marker](#a-presidential-frdoc-marker-is-read-in-the-split-shapes-the-publisher-serves) (ss-i1gm) and
+[the attachment id](#a-comments-attachment-entry-carries-its-own-id) (ss-348x). The six attachment attributes
+(ss-flsg) are not in this release. No version constant moves besides the package's.
