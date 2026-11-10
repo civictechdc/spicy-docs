@@ -119,6 +119,25 @@ def test_a_measured_split_marker_still_refuses_a_cut_or_another_document(documen
 
 
 @pytest.mark.parametrize(
+    ("filed", "accepted"),
+    [
+        (b"2026-18670 8:45 am]", True),  # its own number where the date belongs, as 2019-19895 prints it
+        (b"2026-99999 8:45 am]", False),
+        (b"Filed 2026-18671; 8:45 am]", False),
+        (b"E6-18670 8:45 am]", False),
+        (b"Filed 10-26-2017; 11:15 am]", True),  # a date is not a number
+    ],
+)
+def test_a_document_number_in_filed_must_be_the_one_frdoc_names(filed: bytes, accepted: bool) -> None:
+    body = b"<PRESDOCU>" + _SPLIT_MARKER + b"<FILED>" + filed + b"</FILED></PRESDOCU>"
+    if accepted:
+        assert _validate(body).marker_document_number == _DOCUMENT_NUMBER
+    else:
+        with pytest.raises(FederalRegisterBodySourceError, match="FILED leaf names another document number"):
+            _validate(body)
+
+
+@pytest.mark.parametrize(
     "body",
     [
         b"<PRESDOCU><EXECORD>" + _SPLIT_MARKER + b"</EXECORD></PRESDOCU>",

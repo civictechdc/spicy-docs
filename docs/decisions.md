@@ -6727,7 +6727,8 @@ or after this change.
 **Accept the shapes, not fall back.** The marker's purpose is met by these files: each has one native `FRDOC` leaf
 whose number equals the request, followed by the `FILED` leaf that completes it, in a well-formed `PRESDOCU`. So the
 reader accepts an `FRDOC` without its opening bracket when it is split, and a `FILED` that states either `Filed …` or a
-filing time, closing a bracket exactly when `FRDOC` opened one. Every marker the reader accepted before is still
+filing time, closing a bracket exactly when `FRDOC` opened one; a document number in `FILED` (2019-19895 prints
+its own) must be `FRDOC`'s, so `2020-99999 8:45 am]` under another marker is refused. Every marker the reader accepted before is still
 accepted, and the derived text of an accepted body is unchanged, so `BODY_TEXT_DERIVATION_VERSION` stays. Falling back
 to HTML on a complete XML would cost a second request and a second rendition, and would hide a shape the reader
 can read. Still refused: a bracket that does not pair, a `FILED` with neither `Filed` nor a time (`Unrelated text]`), a

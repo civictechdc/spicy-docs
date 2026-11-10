@@ -31,6 +31,9 @@ _FRDOC_MARKER = re.compile(
 # Measured shapes (docs/sources/federal-register-body-sources.md): "Filed 9-10-26; 11:15 am]", the same with neither
 # bracket, and the date and time without "Filed" (" 3-20-18; 11:15 am]", once "2019-19895 8:45 am]").
 _FILED_LEAF = re.compile(r"\s*(?:Filed\s+[^\[\]]+?|[^\[\]]*?\d{1,2}:\d{2}\s*[ap]m)\s*(?P<close>\])?\s*")
+# A document number in FILED (2019-19895 prints its own where the date belongs) must be FRDOC's: dates (10-26-17) and
+# times never take this shape, and another document's number would mean the halves are not one marker.
+_FILED_NUMBER = re.compile(r"(?<![\w.-])[A-Z]?\d{1,4}-\d{4,6}(?:-\d+)?(?![\w.-])")
 
 
 @dataclass(frozen=True, slots=True)
@@ -165,6 +168,8 @@ def validate_publisher_xml(
             or bool(filed.group("close")) != bool(marker.group("open"))
         ):
             raise FederalRegisterBodySourceError("publisher XML FRDOC marker has no paired FILED leaf")
+        if any(number != marker.group("number") for number in _FILED_NUMBER.findall(filed.string)):
+            raise FederalRegisterBodySourceError("publisher XML FILED leaf names another document number")
     marker_number = marker.group("number")
     if marker_number != source_id:
         raise FederalRegisterBodySourceError("publisher XML FRDOC document number differs from the request")

@@ -56,8 +56,8 @@ This checks identity and XML shape, not complete publisher-schema conformance.
 A presidential document may split its marker: `FRDOC` holds `[FR Doc. <number> `
 and the `FILED` leaf right after it holds the filing statement and the closing
 bracket. The number is proved by `FRDOC` alone; `FILED` must state either
-`Filed …` or a filing time (`h:mm am`), and close a bracket exactly when `FRDOC`
-opened one. Measured on the ten executive orders refused before 0.85.0
+`Filed …` or a filing time (`h:mm am`), close a bracket exactly when `FRDOC`
+opened one, and name no document number but `FRDOC`'s. Measured on the ten executive orders refused before 0.85.0
 ([decision](../decisions.md#a-presidential-frdoc-marker-is-read-in-the-split-shapes-the-publisher-serves)):
 
 | `FRDOC` | `FILED` | Orders |
