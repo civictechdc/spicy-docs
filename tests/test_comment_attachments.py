@@ -1,4 +1,4 @@
-"""Every attachment a comment's record lists reaches attachments_json, withheld or not, with its id and attributes."""
+"""Every attachment a comment's record lists reaches attachments_json, withheld or not, with its own id."""
 
 import copy
 import hashlib
@@ -8,7 +8,7 @@ from pathlib import Path
 import pytest
 
 from spicy_docs.schemas import TABLE_CONTRACTS
-from spicy_docs.schemas.regulations import ATTACHMENT_ATTRIBUTES, COMMENT
+from spicy_docs.schemas.regulations import COMMENT
 from spicy_docs.sources.public_comments.native import (
     PUBLIC_COMMENT_COLUMNS,
     classify_comment_row,
@@ -16,7 +16,7 @@ from spicy_docs.sources.public_comments.native import (
     field_diagnostics,
 )
 from spicy_docs.sources.regulations_gov.definitions import RegulationsGovSourceError
-from spicy_docs.sources.regulations_gov.records import classify_comment, classify_document
+from spicy_docs.sources.regulations_gov.records import classify_comment
 
 FIXTURES = Path(__file__).parent / "fixtures/regulations_gov_comments"
 SHA256 = {
@@ -48,78 +48,39 @@ def test_a_comment_whose_only_attachment_is_copyrighted_lists_it() -> None:
             "formats": None,
             "restrictReasonType": "Copyrighted",
             "attachment_id": "09000064859d435b",
-            "authors": ["Deena Winter"],
-            "docAbstract": (
-                "Please contact the EPA Docket Center, Public Reading Room to view this document. Address: 1301 "
-                "Constitution Ave, NW Room 3334, Washington, DC 20004. Telephone: 202-566-1744. Fax: 202-566- 9744. "
-                "Email: docket-customerservice@epa.gov."
-            ),
-            "docOrder": 1,
-            "modifyDate": "2023-05-09T21:24:31Z",
-            "publication": "© Minnesota Reformer, 2023",
         }
     ]
 
 
 def _two_attachments() -> dict:
-    """The real -1725 record with its first two attachments: one downloadable, one Copyrighted with its authors."""
+    """The real -1725 record with its first two attachments: one downloadable, one Copyrighted."""
     source = _source("EPA-HQ-OW-2022-0114-1725")
     return {**source, "included": source["included"][:2]}
 
 
-def test_each_attachment_carries_its_id_and_every_attribute_it_states() -> None:
-    """Written from the record: the id beside each entry, a stated value under the publisher's key with its type,
-    a null one left out as the restriction keys are."""
+def test_each_attachment_carries_its_own_id_last() -> None:
+    """Written from the record's ``included[].id``; the attributes the entry did not carry before still are not."""
     entries = json.loads(_attachments(_two_attachments()))
-    assert [{key: entry[key] for key in entry if key not in ("title", "formats")} for entry in entries] == [
-        {
-            "attachment_id": "0900006485a824a0",
-            "docAbstract": "EPA Comments on NPDWR May 29 2023",
-            "docOrder": 1,
-            "modifyDate": "2023-06-02T21:00:54Z",
-        },
-        {
-            "restrictReasonType": "Copyrighted",
-            "attachment_id": "0900006485a824a1",
-            "authors": ["Jaarred Haayess (EWG)"],
-            "docAbstract": (
-                "EWG: ‘Forever chemicals’ may taint nearly 20 million cropland acres (April 14, 2022). Please contact "
-                "the EPA Docket Center, Public Reading Room to view this document. Address: 1301 Constitution Ave. NW, "
-                "Room 3334, Washington, DC 20004. Telephone: 202-566-1744. Fax: 202-566-9744. Email: "
-                "docket-customerservice@epa.gov."
-            ),
-            "docOrder": 2,
-            "modifyDate": "2023-06-02T21:00:54Z",
-            "publication": "Copyright © 2023 Environmental Working Group. 4/14/22",
-        },
+    assert [list(entry) for entry in entries] == [
+        ["title", "formats", "attachment_id"],
+        ["title", "formats", "restrictReasonType", "attachment_id"],
     ]
+    assert [entry["attachment_id"] for entry in entries] == ["0900006485a824a0", "0900006485a824a1"]
 
 
-def test_an_agency_note_is_carried_as_the_agency_wrote_it() -> None:
-    entries = json.loads(_attachments(_source("EPA-HQ-OW-2022-0114-1811")))
-    assert [(entry["attachment_id"], entry.get("agencyNote")) for entry in entries if "agencyNote" in entry] == [
-        ("0900006485a8c1c5", "pages 907 & 908: 1 comment")
-    ]
-    assert [entry["docOrder"] for entry in entries] == list(range(1, 10))
-
-
-@pytest.mark.parametrize(
-    ("key", "value"),
-    [("docOrder", "1"), ("docOrder", True), ("docOrder", 1.5), ("authors", "Smith"), ("authors", [1]), ("title", 5)],
-)
-def test_one_type_rule_holds_a_comments_and_a_documents_attachments(key: str, value: object) -> None:
-    """The extract refuses what the record validator refuses, so a host's typed column never takes 1.5 as 1 or
-    splits "Smith" into letters; ``classify_document`` reads the same rule for a document's attachments."""
+@pytest.mark.parametrize("stated", ["absent", None, "", "  ", 7, True, ["0900006485a824a1"], {"id": "x"}])
+def test_an_id_that_is_not_a_non_blank_string_is_null_and_does_not_stop_the_extract(stated: object) -> None:
+    """A host's nightly runs the extract with nothing to catch a raise, so a malformed id must not stop it, and a text
+    column must not take 7 as "7": the entry states NULL. The record validator refuses the same id outright."""
     source = _two_attachments()
-    source["included"][1]["attributes"][key] = value
-    with pytest.raises(RegulationsGovSourceError, match=f"attachment[. ]{key}"):
+    if stated == "absent":
+        del source["included"][1]["id"]
+    else:
+        source["included"][1]["id"] = stated
+    entries = json.loads(COMMENT.extract(source)["attachments_json"])
+    assert [entry["attachment_id"] for entry in entries] == ["0900006485a824a0", None]
+    with pytest.raises(RegulationsGovSourceError):
         classify_comment(copy.deepcopy(source))
-    document = {**copy.deepcopy(source), "data": {**source["data"], "type": "documents"}}
-    with pytest.raises(RegulationsGovSourceError, match=f"attachment[. ]{key}"):
-        classify_document(document)
-    if key in ATTACHMENT_ATTRIBUTES:
-        with pytest.raises(ValueError, match=f"attachment {key} has a type"):
-            COMMENT.extract(source)
 
 
 def test_every_attachment_keeps_its_place_downloadable_or_not() -> None:
@@ -130,14 +91,14 @@ def test_every_attachment_keeps_its_place_downloadable_or_not() -> None:
     assert all(entry["formats"] is None for entry in entries[1:])
 
 
-def test_the_keys_an_entry_had_keep_their_spelling_and_the_new_ones_follow_them() -> None:
-    """The digests of the base commit's values (e4810ea): with ``attachment_id`` and the attributes (0.85.0) taken
-    off, every entry is those bytes again, so the new keys were added after the old ones and nothing was respelled."""
+def test_the_keys_an_entry_had_keep_their_spelling_and_the_id_follows_them() -> None:
+    """The digests of the base commit's values (e4810ea): with ``attachment_id`` (0.85.0) taken off, every entry is
+    those bytes again, so the id was added after the old keys and nothing was respelled."""
     pinned = {
         "EPA-HQ-OW-2022-0114-0017": "ad32c545cb6d4f7b94749bcd2c35993941cb76e2d156ed85fbc16ba7b5fccf1a",
         "EPA-HQ-OW-2022-0114-1811": "ab3b0d541ad337f908fbf27c1226b89368f10a31990e78568aa7ba5831d150d2",
     }
-    added = ("attachment_id", *ATTACHMENT_ATTRIBUTES)
+    added = ("attachment_id",)
     for comment_id, digest in pinned.items():
         entries = json.loads(_attachments(_source(comment_id)))
         before = [{key: value for key, value in entry.items() if key not in added} for entry in entries]
