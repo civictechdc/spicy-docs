@@ -7,8 +7,10 @@ is decoded here. The one live case is marked `integration`.
 
 from __future__ import annotations
 
+import hashlib
 import json
 import os
+from itertools import pairwise
 from pathlib import Path
 
 import pytest
@@ -31,6 +33,7 @@ from spicy_docs.sources.govinfo.bodies import BODY_PREFERENCE, PACKAGE_BODY_FORM
 BODIES = Path(__file__).parent / "fixtures" / "govinfo_bodies"
 BILLS = Path(__file__).parent / "fixtures" / "govinfo_bills"
 PDF_TEXT = Path(__file__).parent / "fixtures" / "gpo_pdf_text"
+PAGES = Path(__file__).parent / "fixtures" / "congressional_pages"
 ENV_FILE = Path(os.environ.get("SPICY_DOCS_ENV_FILE", Path.home() / "Work/spicy-stack/spicy-docs/.env"))
 
 HRPT1_HTM = (BODIES / "body-CRPT-119hrpt1.htm").read_bytes()
@@ -39,6 +42,7 @@ CDIR_TXT = (BODIES / "body-CDIR-2026-02-20.excerpt.txt").read_bytes()
 BILL_XML = (BILLS / "text-119hr6028ih.xml").read_bytes()
 BILL_USLM = (BILLS / "uslm-119hconres11enr.xml").read_bytes()
 HRPT105_PDF_PAGES: tuple[str, ...] = tuple(json.loads((PDF_TEXT / "CRPT-119hrpt105.json").read_text()))
+STATEMENT_PAGE = (PAGES / "waysandmeans-johnson-opening-statement-2011-09-23.html").read_bytes()
 
 
 class FakeExtractor:
@@ -275,6 +279,232 @@ def test_a_self_closing_title_does_not_swallow_the_body() -> None:
     derived = rendition_text(b"<html><title/><body><pre>REAL BODY</pre></body></html>", rendition="htm")
     assert "REAL BODY" in derived.text
     assert derived.record.metadata_element_chars == 0
+
+
+LOADER = b'<script data-cfasync="false" src="/cdn-cgi/scripts/5c5dd728/cloudflare-static/email-decode.min.js"></script>'
+
+
+@pytest.mark.parametrize(
+    ("body", "text", "dropped"),
+    [
+        # A `<` in code is not a tag, and neither is a `</` that does not close the script.
+        (b"<p>a</p><script>if (1 < 2) run();</script><p>b</p>", "a\nb", "if (1 < 2) run();"),
+        (b"<script>var s = '</p><b>x</b>'; if (a<b) {}</script>kept", "kept", "var s = '</p><b>x</b>'; if (a<b) {}"),
+        # `</script>` in a string does close it, in a browser too, which then shows the rest.
+        (b"<script>var s = '</script>';</script>after", "';after", "var s = '"),
+        (
+            b'<script type="application/ld+json">{"@context":"https://schema.org","name":"a</b>"}</script>Seen',
+            "Seen",
+            '{"@context":"https://schema.org","name":"a</b>"}',
+        ),
+        (b"<style>p > a { color: red }</style>Seen", "Seen", "p > a { color: red }"),
+        # The reader parses these two as ordinary markup; a scripting browser shows neither.
+        (b'<p>a</p><noscript><img src="x"><p>Enable JavaScript</p></noscript><p>b</p>', "a\nb", "Enable JavaScript"),
+        (b"<p>a</p><template><li>row</li></template><p>b</p>", "a\nb", "row"),
+        (
+            b"<noscript>one<style>two</style>three<template>four<template>five</template>six</template>seven</noscript>eight",
+            "eight",
+            "onetwothreefourfivesixseven",
+        ),
+        (b"<SCRIPT>x()</SCRIPT>a<Style>b{}</STYLE>c<NoScript>d</NOSCRIPT>e<TEMPLATE>f</template>g", "aceg", "x()b{}df"),
+        # Inside the `<pre>` whose whitespace is the layout: the lines around it stay as they are.
+        (b"<pre>line 1\n<script>s()</script>\nline 2\n<style>c{}</style></pre>", "line 1\n\nline 2\n", "s()c{}"),
+        # Self-closed: the reader opens nothing, so nothing after it is lost. (A browser ignores the slash.)
+        (b'<p>a</p><script src="x"/><style/><noscript/><template/><p>b</p>', "a\nb", ""),
+        (b"a</script>b</noscript>c</style>d</template>e", "abcde", ""),
+        # Never closed: the rest of the document is its content, as in a browser, and is counted.
+        (b"<p>a</p><script>x()<p>b</p>", "a", "x()<p>b</p>"),
+        (b"<p>a</p><style>p{}<p>b</p>", "a", "p{}<p>b</p>"),
+        (b"<p>a</p><noscript><p>b</p>", "a", "b"),
+        (b"<p>a</p><template><p>b</p>", "a", "b"),
+        # An ancestor's end tag does not close it either.
+        (b"<p>a</p><div><noscript>n</div>z", "a", "nz"),
+    ],
+)
+def test_htm_drops_the_content_of_elements_that_are_not_body_text(body: bytes, text: str, dropped: str) -> None:
+    """Script, JSON-LD, CSS, ``<noscript>`` and ``<template>`` content is not body text (ss-uxon); every expected
+    text is written by hand, and ``metadata_element_chars`` counts exactly what was left out.
+    """
+    derived = rendition_text(body, rendition="htm")
+    assert derived.text == text
+    assert derived.record.metadata_element_chars == len(dropped)
+
+
+@pytest.mark.parametrize(
+    ("body", "text"),
+    [
+        # A browser ends <noscript> at the first </noscript> and shows "visible in a browser" and "more". The reader
+        # parses its content as markup, where the raw-text <iframe> or <style> swallows that end tag.
+        (b"<p>a</p><noscript><iframe src=x></noscript><p>visible in a browser</p><p>more</p>", "a"),
+        (b"<noscript>n<style>css</noscript>after</style>tail", ""),  # a browser shows "aftertail"
+        (b"<noscript>a<noscript>b</noscript>c</noscript>d", "d"),  # a browser shows "cd"
+        # A browser renders a declarative shadow root.
+        (b"<template shadowrootmode=open><p>shadow</p></template>", ""),
+        # The other way, a leak: a browser keeps a commented <script>...</script> pair inside the script.
+        (b"<script><!-- document.write('<script>y</script>'); --></script>", "'); -->"),
+    ],
+)
+def test_where_the_htm_walk_and_a_browser_part_ways_is_pinned_as_a_known_limit(body: bytes, text: str) -> None:
+    """Known limits, not wanted behaviour (``docs/decisions.md``): the first four lose text a browser shows. No
+    measured body does any of it; a change to one of these is a change to what a host holds.
+    """
+    assert rendition_text(body, rendition="htm").text == text
+
+
+@pytest.mark.parametrize(
+    ("body", "text", "breaks"),
+    [
+        (b"<div>About</div><div>Chair</div>", "About\nChair", 1),
+        (b"<p>One.</p><p>Two.</p>", "One.\nTwo.", 1),
+        (b"<h1>Hearings</h1><p>Archived hearings.</p>", "Hearings\nArchived hearings.", 1),
+        (b"<ul><li>2021</li><li>March</li><li>April</li></ul>", "2021\nMarch\nApril", 2),
+        (
+            b"<table><tr><th>Date</th><th>Title</th></tr><tr><td>02/25/20</td><td>Review</td></tr></table>",
+            "Date\nTitle\n02/25/20\nReview",
+            3,
+        ),
+        (b"<select><option>2021</option><option>March</option></select>", "2021\nMarch", 1),
+        (b"1139 Longworth HOB<br>Washington<br/>D.C.", "1139 Longworth HOB\nWashington\nD.C.", 2),
+        # Inline elements are part of the sentence: nothing is added inside it.
+        (
+            b'<p>The <b>quick</b> <a href="#">brown</a><span>ish</span> fox<sup>1</sup>.</p>',
+            "The quick brownish fox1.",
+            0,
+        ),
+        # Nested blocks are still one boundary, never a blank line.
+        (b"<div><div><p>A</p></div></div><div><ul><li>B</li></ul></div>", "A\nB", 1),
+        # Where the source already breaks the line, nothing is added; its whitespace stays as it is.
+        (b"<div>A</div>\n  <div>B</div>", "A\n  B", 0),
+        (b"<div>A</div>\n\n<div>B</div>", "A\n\nB", 0),
+        (b"<div>A</div>\ntail <b>text</b><div>B</div>", "A\ntail text\nB", 1),
+        (b"<div>A</div>  <div>B</div>", "A\nB", 1),
+        # A break separates two pieces of text: none leads or trails the document.
+        (b"<div><p>A</p></div><p></p>", "A", 0),
+        # <pre> is verbatim inside and a block outside.
+        (b"<pre>a<div>b</div>c<br>d</pre>", "abcd", 0),
+        (b"<p>Intro</p><pre>x  y\n  z</pre>after", "Intro\nx  y\n  z\nafter", 2),
+        # A boundary inside a dropped element is not on the page.
+        (b"foo<noscript><div>x</div></noscript>bar", "foobar", 0),
+        # One break however many boundaries: no blank line, where a browser shows one for a doubled <br>.
+        (b"a<br><br>b", "a\nb", 1),
+        # A cell is a line, so an empty cell leaves none and a row is not kept together.
+        (
+            b"<table><tr><td>Smith</td><td></td><td>Yea</td></tr><tr><td>Jones</td><td>Nay</td></tr></table>",
+            "Smith\nYea\nJones\nNay",
+            3,
+        ),
+        # GPO's end-of-text marker is deleted afterwards, so it is not text to break a line for.
+        (b"<html><body><pre>a</pre>\x1a</body></html>", "a", 0),
+        (b"<pre>a</pre>\x1a<p>b</p>", "a\nb", 1),
+    ],
+)
+def test_htm_text_from_two_block_elements_never_runs_together(body: bytes, text: str, breaks: int) -> None:
+    """A block-level element or ``<br>`` between two pieces of visible text on one line breaks the line, once; every
+    expected text is written by hand, and ``element_line_breaks`` counts the breaks added.
+    """
+    derived = rendition_text(body, rendition="htm")
+    assert derived.text == text
+    assert derived.record.element_line_breaks == breaks
+
+
+def test_a_real_house_page_reads_one_block_to_a_line() -> None:
+    """The House's Statement of Disbursements page (retained publisher bytes) sets its whole body on one source line:
+    ``<h2>Introduction</h2><p>The Statement ...``. The pairs below were read off the markup by eye.
+    """
+    page = (Path(__file__).parent / "fixtures" / "house_disbursements_index" / "current.html").read_bytes()
+    lines = rendition_text(page, rendition="htm", media_type="text/html").text.split("\n")
+    stripped = [line.strip() for line in lines]
+
+    def follows(first: str, second: str) -> bool:
+        return any(a == first and b.startswith(second) for a, b in pairwise(stripped))
+
+    # <h2>Introduction</h2><p>The Statement of Disbursements (SOD) is ...   (was "IntroductionThe Statement")
+    assert follows("Introduction", "The Statement of Disbursements (SOD) is a quarterly public report")
+    # <h2>Three Volumes</h2><ol><li><a><strong>Part 1 of 3</strong></a> (3.8MB PDF)<ul><li>House Leadership ...
+    assert follows("Three Volumes", "Part 1 of 3 (3.8MB PDF)")
+    assert follows("Part 1 of 3 (3.8MB PDF)", "House Leadership Offices, Salaries and Expenses")
+    # ... in a single file</strong></a> (14.4MB PDF)<br>This version contains ...
+    assert follows("View all three volumes in a single file (14.4MB PDF)", "This version contains a linked table")
+    assert not any("IntroductionThe" in line or "VolumesPart" in line for line in lines)
+
+
+def test_a_govinfo_shaped_body_keeps_its_layout_with_or_without_the_empty_script_govinfo_appends() -> None:
+    """A GovInfo body is a title and one ``<pre>``; some also end in Cloudflare's empty loader."""
+    body = (
+        b"<html>\n<title> - REPORT</title>\n<body><pre>\n[House Report 1-1]\n\n"
+        b"      COLUMN ONE     COLUMN TWO   \n``quoted''\n</pre></body>\n</html>\n"
+    )
+    expected = '\n\n\n[House Report 1-1]\n\n      COLUMN ONE     COLUMN TWO\n"quoted"\n\n\n'
+    assert rendition_text(body, rendition="htm").text == expected
+    with_loader = rendition_text(body.replace(b"</pre>", b"</pre>" + LOADER), rendition="htm")
+    assert with_loader.text == expected
+    assert with_loader.record.metadata_element_chars == len(" - REPORT")
+
+
+@pytest.mark.parametrize(
+    ("name", "text_sha256"),
+    [
+        ("body-CHRG-119jhrg60491.htm", "95f7e71e89aa1123bf673fba567c1efb9d7de397706eee6fe8bbed5aa29c1ac0"),
+        ("body-CRPT-112hrpt747.trimmed.htm", "1302f59cdc1b293203b51138382e1214886f227397f4450f5c2fe9d0f705dce1"),
+        ("body-CRPT-118hrpt963.trimmed.htm", "e8cd279b265005f08d95457ce8e6522938a71874eb545363e68460490e087880"),
+        ("body-CRPT-119hrpt1.htm", "2dee7d3bfd5750b4e630678f7333e479c92fecd75b624c006c34b55b0d622cf8"),
+        ("body-CRPT-119hrpt105.htm", "5c6d568599127f15e05501c05e036866dc4e161e1f0e7a561029d563fe8cc2cd"),
+        ("body-CRPT-119hrpt494-pt2.htm", "b930ab1f1aa015fee7f69ec53a39a58c4d229445ccbe6695bf15f1da35cf9042"),
+        ("body-CRPT-119hrpt649.htm", "e4f929e4f25d59399f4c0b7a725057577b0ae7caff00ff22803aebc6adb1d590"),
+        ("body-CRPT-119hrpt796.htm", "484c96ce7d03f15bce3068bcbc81308f6c8571725e558b080a28e48b6191c850"),
+        (
+            "granule-body-CREC-2026-09-18-pt1-PgS4837-4.htm",
+            "5658f3665e79454998ac0e9828e8d3ad1072e5bd3225e28609a27848993a85cc",
+        ),
+    ],
+)
+def test_every_govinfo_body_fixture_derives_the_text_it_did_before_the_rule_widened(name, text_sha256) -> None:
+    """Each digest was taken at 808ef255 (0.83.0), when only ``<title>`` was dropped; the text is byte-identical."""
+    derived = rendition_text((BODIES / name).read_bytes(), rendition="htm", media_type="text/html")
+    assert hashlib.sha256(derived.text.encode()).hexdigest() == text_sha256
+
+
+def test_a_congressional_web_page_reads_as_its_visible_text_not_its_json_ld_script_or_css() -> None:
+    """ct-chc4: this Ways and Means statement's text opened on its schema.org graph. The page is unchanged publisher
+    bytes (fixture README); every property below was read off the page by eye, and the dropped count by a regex over
+    its decoded text, not by the reader.
+    """
+    assert hashlib.sha256(STATEMENT_PAGE).hexdigest() == (
+        "0f75d772186645f126a6469d2557e13c3d2845124c07f570251bd240b26c5083"
+    )
+    derived = rendition_text(STATEMENT_PAGE, rendition="htm", media_type="text/html")
+    text = derived.text
+
+    # Nine <script> (JSON-LD graph, speculation rules, emoji settings and loader) and six <style>.
+    for hidden in (
+        '"@context"',
+        "@graph",
+        "href_matches",
+        "sbiajaxurl",
+        "wpEmojiSettingsSupports",
+        "--wp--preset--",
+        "contain-intrinsic-size",
+        "#pum-12483",
+        "sourceURL",
+        "{",
+        "}",
+    ):
+        assert hidden.encode() in STATEMENT_PAGE and hidden not in text
+    # 115 title characters, 8,051 of script and 18,891 of CSS.
+    assert derived.record.metadata_element_chars == 115 + 8_051 + 18_891
+
+    # The head is all metadata, script and CSS, and only scripts follow the footer.
+    words = text.split()
+    assert words[:3] == ["Skip", "to", "content"]
+    assert text.rstrip().endswith("1139 Longworth HOB Washington D.C. 20515 | P: (202) 225-3625")
+    # Once, from the <h1>: the title's and the JSON-LD's copies are gone.
+    heading = "Johnson Opening Statement: Joint Hearing on Work Incentives in Social Security Disability Programs"
+    assert STATEMENT_PAGE.count(heading.encode()) > 1 and text.count(heading) == 1
+    assert "September 23, 2011" in text
+    assert "vulnerable citizens are at the center of a perfect storm." in text
+    assert "While back home in August, I visited the Walgreens Distribution Center in Waxahachie, Texas." in text
+    # Every block boundary on this page already has source whitespace, so no line break is added.
+    assert derived.record.element_line_breaks == 0
 
 
 def test_blank_lines_survive_the_htm_branch_because_the_parser_reads_them() -> None:

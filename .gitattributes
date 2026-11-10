@@ -3,3 +3,4 @@ tests/fixtures/gao_recommendations/*.csv -text
 tests/fixtures/house_disbursements/*.csv -text -whitespace
 tests/fixtures/house_disbursements_index/*.html -text -whitespace
 tests/fixtures/senate_disbursements_index/*.html -text -whitespace
+tests/fixtures/congressional_pages/*.html -text -whitespace

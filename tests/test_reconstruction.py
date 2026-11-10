@@ -12,8 +12,10 @@ from pathlib import Path
 
 import pytest
 
+from spicy_docs.extraction.body_text import rendition_text
+from spicy_docs.extraction.gpo_normalize import normalize_gpo_glyphs
 from spicy_docs.extraction.model import Box, PageContent, PageResult, TextBlock
-from spicy_docs.reading.markup import read_html_events
+from spicy_docs.reading.markup import MAX_EVENTS, read_html_events, read_xml_events
 from spicy_docs.reconstruction import EXTRA_REQUIRED, ID_ORIGIN, extra_available
 from spicy_docs.reconstruction.evidence import (
     Decision,
@@ -163,6 +165,63 @@ def test_evidence_from_an_html_body_keeps_the_enclosing_elements_and_the_byte_sp
     assert HTML_BODY.read_bytes()[start:end].decode() == first.text
     # `<title>` is document metadata, exactly as extraction.body_text treats it.
     assert not any("title" in block.runs[0].tags for block in document.blocks if block.runs)
+
+
+def test_evidence_leaves_out_script_css_noscript_and_template_content_as_body_text_does() -> None:
+    body = (
+        b"<p>Seen one</p>\n<script>var hidden = 1;</script><style>p{}</style>"
+        b"<noscript>enable</noscript><template>held</template>\n<p>Seen two</p>"
+    )
+    document = evidence_from_markup(read_html_events(body), rendition="htm")
+    assert [block.text for block in document.blocks] == ["Seen one", "Seen two"]
+    assert rendition_text(body, rendition="htm").text == "Seen one\n\nSeen two"
+
+
+def test_htm_evidence_ends_a_block_where_body_text_ends_the_line() -> None:
+    """A block-level element between two texts on one source line: one evidence block each, on the lines of the text."""
+    body = b"<ul><li><a>About</a><ul><li><b>Chair</b> and staff</li></ul></li></ul><p>Hearings</p>"
+    document = evidence_from_markup(read_html_events(body), rendition="htm")
+    assert [(block.line, block.text) for block in document.blocks] == [
+        (1, "About"),
+        (2, "Chair and staff"),
+        (3, "Hearings"),
+    ]
+    assert [run.text for run in document.blocks[1].runs] == ["Chair", " and staff"]
+    assert rendition_text(body, rendition="htm").text == "About\nChair and staff\nHearings"
+
+
+def test_every_html_fixture_s_evidence_blocks_are_the_body_text_s_lines() -> None:
+    """Across this suite's HTML fixtures (GovInfo bodies and web pages), each evidence block is the body-text line of
+    its own number, once that line's shared cleanup is applied to it."""
+    fixtures = Path(__file__).parent / "fixtures"
+    pages = sorted(path for path in fixtures.rglob("*.htm*") if path.suffix in {".htm", ".html"})
+    assert pages
+    for path in pages:
+        body = path.read_bytes()
+        lines = rendition_text(body, rendition="htm").text.split("\n")
+        document = evidence_from_markup(read_html_events(body, max_depth=MAX_EVENTS), rendition="htm")
+        for block in document.blocks:
+            cleaned = normalize_gpo_glyphs(block.text).replace("\x1a", "").rstrip()
+            assert lines[block.line - 1] == cleaned, (path.name, block.line)
+
+
+def test_xml_evidence_keeps_one_line_where_xml_elements_meet() -> None:
+    """HTML's block elements mean nothing in XML: evidence for ``xml`` breaks a line only at a source newline."""
+    body = b"<doc><p>one</p><div>two</div>\n<p>three</p></doc>"
+    document = evidence_from_markup(read_xml_events(body), rendition="xml")
+    assert [(block.line, block.text) for block in document.blocks] == [(1, "onetwo"), (2, "three")]
+
+
+def test_xml_evidence_keeps_the_text_of_elements_only_html_gives_a_meaning_to() -> None:
+    """``<style>``, ``<script>``, ``<noscript>`` and ``<template>`` are ordinary elements in an XML vocabulary. The
+    ``<title>`` line missing here was already left out before the HTML rule existed; ``body_text`` keeps it."""
+    body = (
+        b"<doc>\n<title>Title I text</title>\n<style>styled words</style>\n<script>scripted</script>\n"
+        b"<noscript>plain</noscript>\n<template>form</template>\n<p>para</p>\n</doc>"
+    )
+    document = evidence_from_markup(read_xml_events(body), rendition="xml")
+    assert [block.text for block in document.blocks] == ["styled words", "scripted", "plain", "form", "para"]
+    assert rendition_text(body, rendition="xml").text == "Title I text\nstyled words\nscripted\nplain\nform\npara"
 
 
 def test_evidence_from_a_pdf_page_pairs_the_retained_spans_with_the_normalized_boxes() -> None:

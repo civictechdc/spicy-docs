@@ -23,7 +23,12 @@ from collections.abc import Iterable, Iterator, Mapping
 from dataclasses import asdict, dataclass, field
 from typing import Any
 
-from spicy_docs.extraction.body_text import METADATA_ELEMENTS
+from spicy_docs.extraction.body_text import (
+    HTM_BLOCK_ELEMENTS,
+    HTM_DROPPED_ELEMENTS,
+    METADATA_ELEMENTS,
+    marked_events,
+)
 from spicy_docs.extraction.model import Box, PageResult
 from spicy_docs.reading.markup import MarkupRead
 
@@ -415,17 +420,23 @@ def evidence_from_pages(pages: Iterable[PageResult], *, source_sha256: str | Non
 def evidence_from_markup(read: MarkupRead, *, rendition: str, source_sha256: str | None = None) -> EvidenceDocument:
     """One block per text line of a markup read; the enclosing elements are the style observation.
 
-    Text inside ``body_text.METADATA_ELEMENTS`` (the GovInfo ``<title>``) is
-    document metadata, not body text, and is left out the same way
-    ``body_text`` leaves it out. A block's ``span`` is the byte range of its
-    first through last literal run when the reader could state one. Raises
-    :class:`EvidenceError` for a rendition other than ``htm`` or ``xml``.
+    For ``htm`` this is the walk ``body_text`` uses, so the two agree: text
+    inside ``body_text.HTM_DROPPED_ELEMENTS`` is left out, and a line ends where
+    a block-level element would glue two texts. For ``xml`` neither applies,
+    but text inside a ``<title>`` element is left out, which ``body_text``
+    keeps. A block's ``span`` is the byte range of its first through last
+    literal run when the reader could state one. Raises :class:`EvidenceError`
+    for a rendition other than ``htm`` or ``xml``.
     """
     if rendition not in ("htm", "xml"):
         raise EvidenceError("markup evidence is built for the htm or xml rendition")
+    marks = (
+        {"dropped": HTM_DROPPED_ELEMENTS, "blocks": HTM_BLOCK_ELEMENTS}
+        if rendition == "htm"
+        else {"dropped": METADATA_ELEMENTS}
+    )
     blocks: list[EvidenceBlock] = []
     stack: list[str] = []
-    metadata_depth = 0
     runs: list[StyledRun] = []
     starts: list[int | None] = []
     ends: list[int | None] = []
@@ -451,22 +462,20 @@ def evidence_from_markup(read: MarkupRead, *, rendition: str, source_sha256: str
         runs, starts, ends = [], [], []
         line_number += 1
 
-    for event in read.events:
+    for event, left_out, line_break in marked_events(read.events, **marks):
         if event.kind == "start":
             stack.append(event.name or "")
-            if event.name in METADATA_ELEMENTS:
-                metadata_depth += 1
             continue
         if event.kind == "end":
-            if event.name in METADATA_ELEMENTS:
-                metadata_depth = max(metadata_depth - 1, 0)
             for index in range(len(stack) - 1, -1, -1):
                 if stack[index] == event.name:
                     del stack[index:]
                     break
             continue
-        if event.kind != "text" or event.text is None or metadata_depth:
+        if event.kind != "text" or event.text is None or left_out:
             continue
+        if line_break:
+            flush()
         tags = tuple(stack)
         offset = event.byte_start
         pieces = event.text.split("\n")

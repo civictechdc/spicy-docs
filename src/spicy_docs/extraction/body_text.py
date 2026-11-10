@@ -15,11 +15,12 @@ one pass per rule; no network request and no file write.
 
 from __future__ import annotations
 
-from collections.abc import Iterator
+import re
+from collections.abc import Iterable, Iterator
 from dataclasses import dataclass, replace
 from typing import Protocol
 
-from spicy_docs.reading.markup import MAX_EVENTS, MarkupRead, read_html_events, read_xml_events
+from spicy_docs.reading.markup import MAX_EVENTS, MarkupEvent, MarkupRead, read_html_events, read_xml_events
 
 from .font_glyphs import FontGlyphCount, page_counts
 from .gpo_normalize import GpoCleanupRecord, normalize_gpo_glyphs, normalize_gpo_pages
@@ -49,9 +50,70 @@ RENDITION_MEDIA_TYPES: dict[str, tuple[str, ...]] = {
 #: ``<title>`` is present in all four GovInfo ``htm`` bodies and restates the
 #: report's own printed title (591, 703, 80 and 77 characters); keeping it
 #: would put a second, differently-wrapped copy of the heading above the
-#: document's first line. No measured body carries a ``<script>`` or
-#: ``<style>``, so neither is named here.
+#: document's first line.
 METADATA_ELEMENTS = frozenset({"title"})
+
+#: Every HTML element whose content the ``htm`` branch leaves out: the metadata
+#: above, and four a browser does not show as text -- code, CSS, the
+#: ``<noscript>`` fallback and ``<template>`` markup. Without them a committee
+#: web page's text opened on its JSON-LD and CSS (ct-chc4); the GovInfo bodies
+#: measured carry at most one empty ``<script>``. HTML names only: an XML
+#: vocabulary may give ``<style>`` a meaning of its own. The measurements, and
+#: the cases where this walk and a browser part ways, are in
+#: ``docs/decisions.md``: "An HTML body's script, CSS, ``<noscript>`` and
+#: ``<template>`` content is not body text".
+HTM_DROPPED_ELEMENTS = METADATA_ELEMENTS | {"script", "style", "noscript", "template"}
+
+#: HTML elements :func:`marked_events` breaks a line for: the long-standing
+#: block-level list (``address`` to ``ul``) with ``<br>``, ``<tr>``, ``<td>``,
+#: ``<th>`` and ``<option>``. Inline elements are absent on purpose. Why these,
+#: and what they cost: ``docs/decisions.md``, "An HTML block element between
+#: two texts breaks the line".
+HTM_BLOCK_ELEMENTS = frozenset(
+    {
+        "address",
+        "article",
+        "aside",
+        "blockquote",
+        "br",
+        "dd",
+        "details",
+        "dialog",
+        "div",
+        "dl",
+        "dt",
+        "fieldset",
+        "figcaption",
+        "figure",
+        "footer",
+        "form",
+        "h1",
+        "h2",
+        "h3",
+        "h4",
+        "h5",
+        "h6",
+        "header",
+        "hgroup",
+        "hr",
+        "li",
+        "main",
+        "nav",
+        "ol",
+        "option",
+        "p",
+        "pre",
+        "section",
+        "table",
+        "td",
+        "th",
+        "tr",
+        "ul",
+    }
+)
+_VERBATIM_ELEMENTS = frozenset({"pre"})
+#: A character of visible text: not whitespace, and not the end-of-text marker ``_cleanup`` deletes.
+_VISIBLE = re.compile(r"[^\s\x1a]")
 
 _PDF_MEDIA_TYPE = "application/pdf"
 
@@ -75,13 +137,15 @@ class RenditionCleanupRule:
 RENDITION_CLEANUP_RULES: tuple[RenditionCleanupRule, ...] = (
     RenditionCleanupRule(
         "metadata_element",
-        "HTML <title>: document metadata restating the printed heading",
+        "HTML <title> (document metadata restating the printed heading) and <script>, <style>, "
+        "<noscript> and <template> (code, CSS and markup a browser does not show as text)",
         ("htm",),
     ),
     RenditionCleanupRule(
         "element_line_break",
-        "An XML element boundary, kept as a line break so text from two elements never runs together",
-        ("xml", "uslm"),
+        "An element boundary, kept as a line break so text from two elements never runs together: "
+        "every XML element; in htm, a block-level element or <br> outside <pre> with visible text on both sides",
+        ("xml", "uslm", "htm"),
     ),
     RenditionCleanupRule(
         "whitespace_only_line",
@@ -118,12 +182,13 @@ RENDITION_CLEANUP_RULES: tuple[RenditionCleanupRule, ...] = (
 class RenditionCleanup:
     """What the markup and text branches read and removed, rule by rule.
 
-    Markup counts are zero for a ``txt`` body; ``element_line_breaks`` and
-    ``whitespace_only_lines`` are zero outside the XML branch, and
-    ``metadata_element_chars`` outside the HTML branch. ``quote_pairs_collapsed``
-    counts only GPO's backtick/apostrophe typewriter pairs; a PDF's curly-doubled
-    spelling is collapsed by the same shared rule but counted by the PDF branch's
-    ``GpoCleanupRecord`` instead.
+    Markup counts are zero for a ``txt`` body; ``whitespace_only_lines`` is
+    zero outside the XML branch, and ``metadata_element_chars`` outside the HTML
+    branch, where it counts what ``HTM_DROPPED_ELEMENTS`` left out.
+    ``element_line_breaks`` counts the line breaks either markup branch added.
+    ``quote_pairs_collapsed`` counts only GPO's backtick/apostrophe typewriter
+    pairs; a PDF's curly-doubled spelling is collapsed by the same shared rule
+    but counted by the PDF branch's ``GpoCleanupRecord`` instead.
     """
 
     markup_events: int
@@ -231,28 +296,86 @@ def _cleanup(raw: str) -> tuple[str, dict[str, int]]:
     return "\n".join(line.rstrip() for line in text.split("\n")), counts
 
 
+def _open_depth(depth: int, event: MarkupEvent, names: frozenset[str]) -> int:
+    """How many ``names`` elements are open once ``event`` is read."""
+    if event.name in names:
+        if event.kind == "start":
+            return depth + 1
+        if event.kind == "end":
+            return max(depth - 1, 0)
+    return depth
+
+
+def marked_events(
+    events: Iterable[MarkupEvent], *, dropped: frozenset[str] = frozenset(), blocks: frozenset[str] = frozenset()
+) -> Iterator[tuple[MarkupEvent, bool, bool]]:
+    """Each event with two marks for a text event: its text is left out, and a line break belongs before it.
+
+    Left out: the text is inside a ``dropped`` element. Only a container
+    swallows text: the reader reports a self-closing ``<title/>`` or
+    ``<script/>`` as ``empty``, with no end tag, so counting it open would
+    swallow the whole body. One never closed does swallow the rest, and
+    ``metadata_element_chars`` says how much.
+
+    Line break: a ``blocks`` element started or ended since visible text was
+    put on the current line, and this text would continue that line. The break
+    is all this adds. It does not collapse or move source whitespace, and where
+    that already breaks the line it adds nothing, so it makes no blank line
+    and no leading or trailing newline. (``_cleanup`` then strips the spaces a
+    break leaves at a line's end, as it does any other.) Inside ``<pre>``
+    nothing is a boundary: its text is the layout. Neither is anything inside a
+    ``dropped`` element.
+
+    Shared with ``reconstruction.evidence`` so its blocks are this text's
+    lines; not exported, and not a contract for a host.
+    """
+    depth = verbatim = 0
+    line_has_text = pending = False
+    for event in events:
+        if event.kind != "text" or event.text is None:
+            was_verbatim = verbatim
+            depth = _open_depth(depth, event, dropped)
+            verbatim = _open_depth(verbatim, event, _VERBATIM_ELEMENTS)
+            if line_has_text and not depth and event.name in blocks and not (was_verbatim and verbatim):
+                pending = True
+            yield event, False, False
+            continue
+        if depth or not blocks:
+            yield event, bool(depth), False
+            continue
+        text = event.text
+        first = _VISIBLE.search(text)
+        lead = len(text) if first is None else first.start()
+        source_break = "\n" in text[:lead] or "\r" in text[:lead]
+        line_break = pending and lead < len(text) and not source_break
+        if source_break or line_break:
+            pending = False
+        last = max(text.rfind("\n"), text.rfind("\r"))
+        visible = _VISIBLE.search(text, last + 1) is not None
+        line_has_text = visible if last >= 0 or line_break else line_has_text or visible
+        yield event, False, line_break
+
+
 def _markup_text(read: MarkupRead, *, xml: bool) -> tuple[str, dict[str, int]]:
     """Walk one markup read's text in document order.
 
     For XML an element boundary closes the current line, so text from two elements
     never runs together and pretty-print whitespace-only lines are dropped; for
     HTML the text is taken verbatim, because a GovInfo body is a ``<pre>`` block
-    whose whitespace is the layout.
+    whose whitespace is the layout, and a line is broken only where
+    :func:`marked_events` says a block-level element would glue two texts.
     """
     parts: list[str] = []
-    text_events = metadata_chars = breaks = depth = 0
-    for event in read.events:
-        if not xml and event.name in METADATA_ELEMENTS:
-            # Only a container swallows text: a self-closing ``<title/>`` has
-            # no end tag, so counting it open would swallow the whole body.
-            if event.kind == "start":
-                depth += 1
-            elif event.kind == "end":
-                depth = max(depth - 1, 0)
+    text_events = metadata_chars = breaks = 0
+    marks = {} if xml else {"dropped": HTM_DROPPED_ELEMENTS, "blocks": HTM_BLOCK_ELEMENTS}
+    for event, left_out, line_break in marked_events(read.events, **marks):
         if event.kind == "text" and event.text is not None:
-            if depth:
+            if left_out:
                 metadata_chars += len(event.text)
                 continue
+            if line_break:
+                parts.append("\n")
+                breaks += 1
             text_events += 1
             parts.append(event.text)
         elif xml and event.kind in {"start", "empty", "end"} and parts and not parts[-1].endswith("\n"):
@@ -400,6 +523,8 @@ def body_text(body: FetchedBody, *, extractor: _Extractor | None = None) -> Body
 
 
 __all__ = [
+    "HTM_BLOCK_ELEMENTS",
+    "HTM_DROPPED_ELEMENTS",
     "METADATA_ELEMENTS",
     "RENDITION_CLEANUP_RULES",
     "RENDITION_DERIVATIONS",

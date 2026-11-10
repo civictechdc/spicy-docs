@@ -6449,3 +6449,214 @@ caller keeps its depth, including the tree builders that recurse.
 Every part-shape refusal of a package record now raises
 `GovInfoPartsRefusedError` (a `GovInfoBodySourceError`), so a caller can count
 it final until the publisher changes the record or the reader changes.
+
+
+## An HTML body's script, CSS, `<noscript>` and `<template>` content is not body text
+
+**ss-uxon, found by congressional-tech (ct-chc4), 2026-11-09; the version by
+owner decision 2026-11-10.** The `htm` branch of `extraction/body_text.py`
+dropped only `<title>` content, on the measurement that no GovInfo body carried
+a `<script>` or `<style>`. A committee web page does: script or CSS text stood
+in 6,804 of 12,032 HTML texts of congressional-tech's slice, and a Ways and
+Means statement's text opened on its schema.org JSON-LD
+(`tests/fixtures/congressional_pages/`: 30,973 characters before, 4,038 after).
+The content of `<script>`, `<style>`, `<noscript>` and `<template>` is now left
+out with the title's: `HTM_DROPPED_ELEMENTS`.
+
+**HTML only.** `METADATA_ELEMENTS` is still `<title>` alone, and
+`reconstruction.evidence_from_markup` applies the four new names to `htm`
+only: in an XML vocabulary `<style>` is an ordinary element. Both walks step
+through one `marked_events`.
+
+**One rule, one count.** The `metadata_element` rule and
+`RenditionCleanup.metadata_element_chars` cover the whole set. Their names
+understate that and stay: spicy-regs stores the record's fields as spelled
+(`asdict(record)` into `executive_order_observations.text_cleanup_json`), so a
+second count would change every stored row to report a zero.
+
+**Where the walk and a browser agree, and where they part ways.** The walk
+counts a start and an end tag, as it did for `<title>`. `<script>` and
+`<style>` are raw text to both. `<noscript>` is raw text ending at the first
+`</noscript>` in a scripting browser, and ordinary markup to the standard
+library's grammar. Browser behaviour here is the HTML standard's; no browser
+was run.
+
+| Input | A browser shows | This reader derives |
+| --- | --- | --- |
+| Any of the four, closed | Nothing of it | Nothing of it |
+| Any of the four, never closed | Nothing after it | Nothing after it; the count says how much |
+| `<script/>`, `<noscript/>` and the like | Nothing after it: the slash is ignored | Everything after it, as for `<title/>`: the grammar reports it empty, and keeping text is the safer error |
+| `</script>` inside a script's string | What follows it | The same |
+| `<p>a</p><noscript><iframe src=x></noscript><p>visible in a browser</p><p>more</p>` | `a`, `visible in a browser`, `more` | `a`: the raw-text `<iframe>` swallows `</noscript>` |
+| `<noscript>n<style>css</noscript>after</style>tail` | `aftertail` | Nothing: `<style>` swallows `</noscript>` |
+| `<noscript>a<noscript>b</noscript>c</noscript>d` | `cd` | `d` |
+| `<template shadowrootmode=open><p>shadow</p></template>` | `shadow` | Nothing |
+| `<script><!-- document.write('<script>y</script>'); --></script>` | Nothing | `'); -->` |
+
+The last five are known limits, pinned in `tests/test_body_text.py`; the reader
+was not changed for them. Measured incidence: of 119 bodies with a
+`<noscript>`, none leaves one open, nests one or loses its end tag to another
+element; no body has a `<template>`; of 1,600 bodies carrying any of the four,
+none leaves one open, self-closes one or holds a stray end tag. A page whose
+only words sit in a `<noscript>` (a challenge page) now derives empty text.
+
+**`BODY_TEXT_DERIVATION_VERSION` moves to `004`**, because an `htm` body with
+script or CSS text derives differently. The block-element rule in the next
+section rides on the same move. The consequence is a host's to carry: one that
+keys its re-read on the version sees every text it holds as outstanding.
+spicy-regs does so for every print its print-citation pass holds
+(`build_print_citations._processing_versions`) and stamps the version on
+executive-order rows.
+
+A host may instead record where `004` reads as `003` and re-read nothing
+there. `004` derives the same text and record as `003`:
+
+- for every `xml`, `uslm`, `txt` and `pdf` body, by construction: none of
+  those branches consults either set;
+- for an `htm` body when (a) every `<script>`, `<style>`, `<noscript>` and
+  `<template>` in it is closed and empty, and (b) every character outside
+  `<title>` that is neither whitespace nor GPO's end-of-text marker (U+001A)
+  lies inside one `<pre>`.
+
+All 1,806 measured GovInfo `<pre>` bodies (CREC, CHRG, CRPT, CDIR, BILLS) have
+that shape, and of the 1,825 measured `htm` bodies that have it none derives
+differently. It does not hold for "GovInfo `htm`" or "Federal Register HTML" as
+a class: a host re-reads those, or checks (a) and (b) per body.
+`rendition_text` under 0.83.0 and under this release, both rules applied, per
+distinct body by SHA-256:
+
+| Bodies | Count | Same text and record under `003` and `004` |
+| --- | --- | --- |
+| GovInfo `htm` with a `<pre>` (CREC and CHRG mostly, with CRPT, CDIR and BILLS) | 1,806 | 1,806 |
+| GovInfo `htm` with no `<pre>` | 3 | 2 Congressional Record Index pages; a U.S. Code section changes (next section) |
+| Federal Register `htm` | 19 | 18; one changes (next section) |
+| `xml` | 210 | 208; 2 refuse both times |
+| `uslm` | 4 | 4 |
+| `txt` | 21 | 21 |
+| `pdf` | 123 | 121; 2 refuse both times |
+
+Of the GovInfo and Federal Register bodies, 113 and 3 end in one empty `<script>`,
+Cloudflare's `email-decode` loader, which is why the old measurement's premise
+was wrong and their text is still unchanged. Nine more files stood under a
+GovInfo body address and are not bodies: GovInfo's Page Not Found page, saved
+under a CREC daily-digest address, whose text loses its scripts; seven JSON
+granule listings an acquisition receipt names beside a body; and one empty
+file. Web pages do change under the script rule: 50 of this suite's 257 HTML
+fixtures and 1,369 of 1,945 other retained pages.
+
+What that did not see: the bodies behind spicy-regs' published rows. Of its
+1,064 hearing transcripts and 222 report parts, 14 are among the bodies above
+by package id; the rest rest on the shape the 1,806 share. A search of all
+3,328 published `report_sections` bodies for script and CSS marks matched 15,
+each ordinary prose ("budget window.", "such document.").
+
+**Receipt:**
+`~/Work/corpora/supply-2026-09-02/receipts/html-nontext-elements-2026-11-10/`.
+
+- Inputs: `htmlfix_manifest.jsonl`, 13,584 paths found by GovInfo URL in the
+  raw archive's `files.jsonl.gz` (SHA-256 `3b5a4df3…b736a`, as its
+  `snapshot.json` pins it) and acquisition receipts, by GovInfo file name under
+  `~/Work/corpora`, a seeded sample of 4,000 other HTML files there, and this
+  suite's fixtures. The digest files pin every body read by its SHA-256.
+- Command, from a checkout of each commit:
+  `uv run --frozen --extra pdf python htmlfix_measure.py htmlfix_manifest.jsonl <out>.jsonl`.
+  `htmlfix_digests_before.jsonl` is 808ef255 (0.83.0);
+  `htmlfix_digests_after_amended.jsonl` is the script rule alone;
+  `htmlfix_digests_after_blocks.jsonl` is this release.
+  `htmlfix_groups.py` then `htmlfix_report_numbers.py` and
+  `htmlfix_blocks_numbers.py` print the counts; `htmlfix_noscript_check.py`
+  the `<noscript>` incidence; `htmlfix_equivalence_check.py` the two
+  conditions above against the digests.
+- Not reproducible from it: the bodies themselves, which it names by path and
+  digest and does not hold; the two hosted-table checks, live queries on
+  generation `c94c51cb` of which only the scanned package ids are kept
+  (`htmlfix_scanned_ids.json`); and congressional-tech's counts, which are its
+  own receipts'.
+
+
+## An HTML block element between two texts breaks the line
+
+**ss-uxon, 2026-11-10, with the rule above in 0.84.0 and derivation `004`.**
+After the script rule, congressional-tech's comparison of ten readers over 400
+of its pages found one defect left in this one: no break between block
+elements, so words run together where the source has no whitespace
+("AboutChair", "HearingsArchived", "2021March") on 86 of 258 pages that are
+not a `<pre>` document. Its decision was to stay on this reader, so the break
+is this reader's to make.
+
+**The rule.** In the `htm` branch, where an element of `HTM_BLOCK_ELEMENTS`
+starts or ends between two pieces of visible text that would share a line, one
+newline goes between them (`body_text.marked_events`). The walk adds nothing
+else:
+
+- It neither collapses nor moves source whitespace. Where that already breaks
+  the line, nothing is added, so the rule makes no blank line: `a<br><br>b` is
+  two lines, where a browser shows a blank one between.
+- A break separates two visible texts, so none leads or trails a document.
+  GPO's end-of-text marker, which the cleanup deletes afterwards, is not
+  visible text for this: `<pre>a</pre>` followed by the marker still derives
+  `a`.
+- Inside `<pre>` nothing is a boundary; its start and end are.
+- Nothing inside a dropped element is a boundary.
+
+The derived text moves in one more way, through a rule that was already there:
+whitespace that now sits before an added break is trailing space, and the
+trailing-space rule removes it. `trailing_space_lines` rises on 172 of the 509
+changed pages below, by 115,904 lines, and the Lugar Center's index page goes
+from 585,659 characters to 498,290.
+
+**The set** is the long-standing block-level list (`address` to `ul`) with
+`<br>`, `<tr>`, `<td>`, `<th>` and `<option>`, not a list the HTML standard
+states. The independent review measured adding `center`, `legend`, `summary`,
+`caption`, `optgroup`, `dir`, `menu`, `search`, `body` and `select`: 0 of the
+3,792 bodies below change, so they stay out. Inline elements are out on
+purpose: two adjacent links read as one word here as they do in a browser.
+
+**What a browser does that this does not.** A blank line around a paragraph,
+which would invent layout the source does not state. A tab between table
+cells, which would be a second separator: here a cell takes a line, as in
+congressional-tech's own block rule, which kept all 184 table cells of the
+hearing pages in its comparison. The cost is that a row's grouping and an
+empty cell cannot be recovered from the text: a vote table reads
+`Smith`, `Yea`, `Jones`, `Nay`, one to a line.
+
+**One rule, one count.** The breaks are counted in
+`RenditionCleanup.element_line_breaks`, the XML branch's count for the same
+thing, and the `element_line_break` rule now names `htm`. The record's shape is
+unchanged; the value is 0 for every body the rule leaves alone.
+`reconstruction.evidence_from_markup` ends a block at the same places for
+`htm`, so a block is still one line of the body text; its `xml` walk is
+unchanged.
+
+**Measured**, against the script rule alone, over the bodies of the section
+above:
+
+| Bodies | Count | Text changed |
+| --- | --- | --- |
+| GovInfo `htm` with a `<pre>` | 1,806 | 0 |
+| GovInfo `htm` with no `<pre>` | 3 | 1: a U.S. Code section's table header, `DerivationU.S. CodeRevised Statutes and Statutes at Large`, is three cells again |
+| Federal Register `htm` | 19 | 1: `"August 11, 2015."July 15, 2015.` is two paragraphs again |
+| Retained web pages, this suite's fixtures included | 1,956 | 509 |
+| `xml`, `uslm`, `txt`, `pdf` | 354 | 0 |
+
+On all 3,792 HTML bodies the characters other than whitespace are the same
+before and after, in the same order, and the number of blank lines is the same.
+The 509 pages gained 151,995 breaks: 133,890 at table cells, 5,147 at list
+items, 4,605 at `<br>`, and the rest at `<div>`, `<p>`, headings and the like.
+Two copies of one page, the Lugar Center's index, account for 105,544 of them.
+Tokens with a lower-case letter run into a capital fell from 19,664 to 12,650
+on the web pages. The House's Statement of Disbursements page
+(`tests/fixtures/house_disbursements_index/current.html`) sets its body on one
+source line and read `IntroductionThe Statement of Disbursements`; all 362 of
+its evidence blocks now match the body-text line of the same number. The Ways
+and Means fixture has source whitespace at every block boundary and is
+unchanged.
+
+**Left as it is.** A `<br>` inside `<pre>` breaks nothing, by the rule above:
+172 joins on 12 retained web pages, the only joins left with a block element
+between them. Another 10,347 joins inside `<pre>` have only inline elements
+between them (a code sample's highlighting), and a `<span>` or `<a>` that a
+stylesheet displays as a block is still inline here. Receipt: the section
+above; `htmlfix_blocks_tally.py`, `htmlfix_blocks_inspect.py`,
+`htmlfix_blocks_glue.py`, `htmlfix_blocks_residue.py` and
+`htmlfix_blocks_trailing.py` print these counts.

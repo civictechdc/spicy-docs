@@ -11,7 +11,7 @@ def test_the_version_is_pinned_to_the_code_it_names() -> None:
     """A change to a module of the derivation fails here. If what a rendition derives to can change, move
     ``BODY_TEXT_DERIVATION_VERSION`` (a host re-reads its held texts); if it cannot, re-pin the digest. Either way the
     commit says which."""
-    assert (BODY_TEXT_DERIVATION_VERSION, derivation_code_digest()) == ("003", PINNED_DIGEST)
+    assert (BODY_TEXT_DERIVATION_VERSION, derivation_code_digest()) == ("004", PINNED_DIGEST)
 
 
 def test_the_derivation_is_the_modules_body_text_imports_inside_extraction_and_reading() -> None:
@@ -96,4 +96,7 @@ def test_a_module_with_no_source_refuses_rather_than_digesting_nothing(monkeypat
 # past 256 unclosed tags reads instead of refusing. No text a host holds can change: rendition_text over
 # the 252 HTML fixtures this suite read at 9b9aca02 digested identically after (ss-wxrf); only bodies
 # that refused before (CRPT-112hrpt747, CRPT-118hrpt963) gain a text.
-PINNED_DIGEST = "sha256:41ab1e56fb1b0c233814c6c6dc74f14946ab38e0545f1267270f041332d9ee22"
+# Version "004" (ss-uxon): the htm branch leaves out script, CSS, noscript and template content (the Ways and Means
+# fixture: 30,973 characters under 003, 4,038 under 004) and breaks a line where a block-level element would glue two
+# texts. What reads the same under both, and so what a host need not re-read, is in docs/decisions.md.
+PINNED_DIGEST = "sha256:1322db5c36d20f40a4790949c69f7ac71dc3a6a08472e37115b2069d7d455311"

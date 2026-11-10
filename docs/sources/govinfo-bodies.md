@@ -379,8 +379,8 @@ has a rule.
 
 | Rule | Artifact | Renditions | Measured |
 | --- | --- | --- | --- |
-| `metadata_element` | HTML `<title>`: document metadata restating the printed heading | `htm` | 591, 703, 80, 77 characters |
-| `element_line_break` | An XML element boundary, kept as a line break so two elements' text never runs together | `xml`, `uslm` | 26 on BILLS-119hr6028ih; 31 on the USLM body |
+| `metadata_element` | HTML `<title>` (document metadata restating the printed heading), and the content of `<script>`, `<style>`, `<noscript>` and `<template>` | `htm` | Title: 591, 703, 80, 77 characters. The rest: no content in any GovInfo body measured; [what a web page carries](../decisions.md#an-html-bodys-script-css-noscript-and-template-content-is-not-body-text) |
+| `element_line_break` | An element boundary, kept as a line break so two elements' text never runs together: every XML element; in `htm`, a block-level element or `<br>` outside `<pre>` with visible text on both sides | `xml`, `uslm`, `htm` | 26 on BILLS-119hr6028ih; 31 on the USLM body; 0 on every GovInfo `<pre>` body, and [what a web page gains](../decisions.md#an-html-block-element-between-two-texts-breaks-the-line) |
 | `whitespace_only_line` | XML pretty-print indentation between elements | `xml`, `uslm` | 38 on BILLS-119hr6028ih; 32 on the USLM body |
 | `line_ending` | CRLF/CR line endings | `xml`, `htm`, `txt` | 27,717 in the CDIR text; 0 elsewhere, including the USLM body |
 | `end_of_text_marker` | GPO's trailing `U+001A` terminator | `xml`, `htm`, `txt` | 1 each in the CRPT-113hrpt135 and -113srpt77 `htm`; 0 on the USLM body |
