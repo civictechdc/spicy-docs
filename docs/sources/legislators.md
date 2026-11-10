@@ -132,38 +132,59 @@ SpicyDocs retains those assertions without making a first-wins alias index or
 assigning an effective period to an undated name. Exact historical resolution
 belongs downstream and must account for collisions and the stated dates.
 
-### The nickname the source states
+### The name parts the source states
 
-`name.nickname` is kept as `Legislator.name_nickname` and published as
-`members.name_nickname`, the last column
-([decision](../decisions.md#members-carry-the-nickname-the-crosswalk-states)).
-It is the source's statement and nothing else: nothing is read out of
-`official_full`, an `other_names` patch or another source to fill it, and
-`name_first` is left as stated beside it.
+`name.nickname`, `name.middle`, `name.suffix` and `name.official_full` are kept
+as `Legislator.name_nickname`, `name_middle`, `name_suffix` and
+`name_official_full` and published as the `members` columns of the same names,
+the last four, in that order
+([nickname](../decisions.md#members-carry-the-nickname-the-crosswalk-states),
+[the other three](../decisions.md#members-carry-the-middle-name-suffix-and-official-full-name-the-crosswalk-states)).
+Each is the source's statement and nothing else: nothing is split out of
+`official_full`, assembled into it from the parts, or read from an
+`other_names` patch or another source, and `name_first` and `name_last` are
+left as stated beside them.
 
 **NULL means the source states none, not that the person has none.** The
-pinned [upstream dictionary](https://github.com/unitedstates/congress-legislators/blob/d5af3d2d2490f8c6532c9490b1f47a76cacca699/README.md#data-dictionary)
-uses the field for a nickname "used as a common alternative to their first
-name", and puts a name the person is generally known by in `name.first`
-instead.
+pinned [upstream dictionary](https://github.com/unitedstates/congress-legislators/blob/d5af3d2d2490f8c6532c9490b1f47a76cacca699/README.md#data-dictionary):
 
-Measured 2026-10-05 on the JSON builds this reader fetches (receipt
-`corpora/members-nickname-2026-10-05/`):
+- puts the name a person is generally known by in `first`, and uses
+  `nickname` for one "used as a common alternative to their first name";
+- sets `first` to an initial "when legislators go by a first initial and
+  middle name", and advises showing `middle` only then: `J.`, `French`, `Hill`
+  is French Hill (`H001072`);
+- states `suffix` "only if they use it in official contexts";
+- states `official_full` as the House or Senate gives it, "present for those
+  serving on 2012-10-30 and later", so a NULL there is mostly an earlier member.
 
-- 29 of 539 current and 244 of 12,231 historical records state one, 273 in
-  all: `Tom` for Thomas M. Davis (`D000136`), `Denny` for Dennis Smith
-  (`S000527`). The YAML the builds are made from states the same 29 and 244 at
-  upstream `d5af3d2`, and neither JSON file holds the key anywhere else.
-- Every one is a single non-empty string with no surrounding space. None is
-  null, empty or a list, so no record states more than one. That is the shape
-  rule: an absent or null `name.nickname` is NULL, and an empty value or any
-  other type refuses the file, as the reader's other optional strings do. A
-  stated string is never trimmed or split.
-- Seven hold a space, and four of those are an epithet rather than a first
-  name: `of Carrollton` (`C000185`), `of Colchester` (`A000122`), `of Milton`
-  (`A000123`), `of Ohio` (`B000339`). The others are `William Worth`,
-  `Vinegar Bend` and `J. Gresham`. All are published as stated; a consumer
-  that tries the nickname in place of the first name must expect them.
+**Shape rule.** An absent or null value is NULL; an empty value or any other
+type refuses the file, as the reader's other optional strings do. A stated
+string is never trimmed or split.
+
+Measured on the JSON builds this reader fetches (current `ae8cb947…`, historical
+`25187633…`; receipts `corpora/members-nickname-2026-10-05/` and
+`corpora/members-names-2026-11-10/`):
+
+| Field | Current (539) | Historical (12,231) |
+| --- | --- | --- |
+| `nickname` | 29 | 244 |
+| `middle` | 293 | 8,475 |
+| `suffix` | 21 | 436 |
+| `official_full` | 538 | 602 |
+
+- Every stated value is a single non-empty string with no surrounding space;
+  none is null, empty or a list. `jq` gives the same counts, and outside
+  `name` only two `other_names` patches hold any of these keys.
+- 43 records give `first` as an initial alone. Every one states a middle name,
+  14 an official full name and 5 a nickname. Three middle names are an initial
+  too: `W.` for W. W. Dickerson (`D000310`, nickname `William Worth`), `T.` for
+  J. T. Rutherford (`R000547`) and `L.` for H. L. Callahan (`C000052`).
+- Seven nicknames hold a space, and four of those are an epithet rather than a
+  first name: `of Carrollton` (`C000185`), `of Colchester` (`A000122`),
+  `of Milton` (`A000123`), `of Ohio` (`B000339`). The others are
+  `William Worth`, `Vinegar Bend` and `J. Gresham`. All are published as
+  stated; a consumer that tries the nickname in place of the first name must
+  expect them.
 
 ## This is a civil-society source, not a publisher
 

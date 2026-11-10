@@ -151,9 +151,12 @@ tuple for the withheld case, so both stay visible.
 A comment row's `attachments_json` keeps every attachment the record's
 `included` set lists, the withheld ones too: `formats` NULL where the record
 states no `fileFormats`, `url` NULL where a rendition gives no `fileUrl`, and
-`restrictReasonType`/`restrictReason` only where stated, so an unrestricted
-entry is spelled as it always was. NULL means the record states no `included`
-set, `[]` an empty one (2026-10-03).
+`restrictReasonType`/`restrictReason` only where stated. NULL means the record
+states no `included` set, `[]` an empty one (2026-10-03). Each entry ends with
+`attachment_id`, the attachment's own `id`, and the keys before it keep their
+spelling (0.85.0). An id that is absent or not a non-blank string is NULL
+there: the record validator refuses such a record, but a host can run the
+extract on one no classifier has read, and its nightly does not catch a raise.
 
 Flat document rows keep the main document's `fileFormats` in the compatibility
 field `attachments_json`. Separate attachment resources belong in

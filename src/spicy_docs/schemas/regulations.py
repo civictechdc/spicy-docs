@@ -28,7 +28,9 @@ def _stated_count(value: object) -> int | None:
     """A stated ``duplicateComments`` as published: NULL, or a count (:func:`is_count`).
 
     Anything else raises rather than reaching a host's integer column, which would coerce "5" to 5, True to 1 and 1.5
-    to 1; a reader turns the raise into an unreadable record.
+    to 1. The raise reaches whoever called the extract: spicy-regs' comment re-read records that one record as refused
+    (``pipelines/comment_fields.py``), but its nightly (``transforms/extract.py``) catches nothing, so there one such
+    record stops the run.
     """
     if value is None:
         return None
@@ -42,12 +44,24 @@ def _stated_count(value: object) -> int | None:
 _RESTRICTIONS = ("restrictReasonType", "restrictReason")
 
 
-def _comment_attachment(attrs: dict) -> dict:
+def _attachment_id(value: object) -> str | None:
+    """The attachment's own ``id`` as stated, or NULL where the record states none or one that is not a non-blank string.
+
+    NULL, not a raise and not the value: the host's nightly runs this extract with nothing to catch a raise, so one
+    malformed publisher record would stop every run, and a text column would take an integer as its digits. The record
+    validator (``sources.regulations_gov.validation``) refuses such an id, so a classified record never arrives with one.
+    """
+    return value if isinstance(value, str) and value.strip() else None
+
+
+def _comment_attachment(record: dict) -> dict:
     """One attachment the record lists, as listed: a restricted one (``Copyrighted``) offers no file and is kept.
 
     ``formats`` is NULL where the record states no ``fileFormats`` (every restricted attachment measured: 58 on
-    EPA-HQ-OW-2022-0114), and a rendition with no ``fileUrl`` keeps its place with ``url`` NULL.
+    EPA-HQ-OW-2022-0114), and a rendition with no ``fileUrl`` keeps its place with ``url`` NULL. The entry ends with
+    the attachment's own ``id`` as ``attachment_id`` (:func:`_attachment_id`).
     """
+    attrs = record.get("attributes", {})
     stated = attrs.get("fileFormats")
     entry = {
         "title": attrs.get("title", ""),
@@ -56,6 +70,7 @@ def _comment_attachment(attrs: dict) -> dict:
         else [{"url": f.get("fileUrl") or None, "format": f.get("format"), "size": f.get("size")} for f in stated],
     }
     entry.update({key: attrs[key] for key in _RESTRICTIONS if attrs.get(key) is not None})
+    entry["attachment_id"] = _attachment_id(record.get("id"))
     return entry
 
 
@@ -64,9 +79,7 @@ def _extract_comment(d: dict) -> dict:
     # NULL where the record states no ``included`` set, ``[]`` where it states one with no attachment.
     included = d.get("included")
     attachments = (
-        None
-        if included is None
-        else [_comment_attachment(inc.get("attributes", {})) for inc in included if inc.get("type") == "attachments"]
+        None if included is None else [_comment_attachment(inc) for inc in included if inc.get("type") == "attachments"]
     )
 
     return {
@@ -342,9 +355,11 @@ COMMENTS = table_contract(
             "Every attachment the record lists, in its order, as a JSON array of objects: `title`, `formats` (each "
             "rendition's `url`, `format` and `size`; `url` NULL where the record gives no fileUrl, `formats` NULL "
             "where it states no fileFormats) and, only where stated, `restrictReasonType` and `restrictReason`: a "
-            "Copyrighted attachment offers no file but is listed.  NULL where the record states no attachment set, "
-            "`[]` where it states an empty one.  A row read before 2026-10-03 lacks the attachments with no file "
-            "(58 on 16 records of EPA-HQ-OW-2022-0114) and is NULL where only those were listed, until re-read."
+            "Copyrighted attachment offers no file but is listed. Last, `attachment_id`: the attachment's own `id`, "
+            "NULL where the record states none or one that is not a non-blank string.  NULL where the record states "
+            "no attachment set, `[]` where it states an empty one.  A row read before spicy-docs 0.85.0 lacks "
+            "`attachment_id`, and one read before 2026-10-03 lacks the attachments with no file (58 on 16 records of "
+            "EPA-HQ-OW-2022-0114) and is NULL where only those were listed, until re-read."
         ),
         "text_content": (
             "Text of the attachments, from Mirrulations' own extraction where it has one, else the host's PDF step; "

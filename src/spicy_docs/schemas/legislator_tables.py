@@ -42,6 +42,18 @@ MEMBERS = table_contract(
             "The crosswalk's own name.nickname for the person, as it spells it; NULL means the crosswalk states "
             "none, not that the person has none."
         ),
+        "name_middle": (
+            "The crosswalk's own name.middle for the person, as it spells it; NULL means the crosswalk states "
+            "none, not that the person has none."
+        ),
+        "name_suffix": (
+            "The crosswalk's own name.suffix for the person, as it spells it; NULL means the crosswalk states "
+            "none, not that the person has none."
+        ),
+        "name_official_full": (
+            "The crosswalk's own name.official_full for the person, as it spells it; NULL means the crosswalk states "
+            "none, not that the person has none."
+        ),
     },
 )
 
@@ -99,6 +111,9 @@ def shape_member(legislator: object, *, roster: str, observed_at: str) -> Row:
         "roster": text(roster),
         "observed_at": text(observed_at),
         "name_nickname": text(legislator.name_nickname),
+        "name_middle": text(legislator.name_middle),
+        "name_suffix": text(legislator.name_suffix),
+        "name_official_full": text(legislator.name_official_full),
     }
 
 

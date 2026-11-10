@@ -48,11 +48,23 @@ original number, resolved `accessId`, and printed marker separately. It does
 not run when XML succeeds.
 
 XML validation requires a native document root (`RULE`, `PRORULE`, `NOTICE`, or
-`PRESDOCU`) and one matching `FRDOC` number. Presidential documents may split the
-marker across `FRDOC` and its following `FILED` field. Publication date is bound
-to the exact canonical URL; the filing date is a separate fact. DTDs, declared
+`PRESDOCU`) and one matching `FRDOC` number. Publication date is bound to the
+exact canonical URL; the filing date is a separate fact. DTDs, declared
 entities, malformed XML, ambiguous markers and wrong identities are refused.
 This checks identity and XML shape, not complete publisher-schema conformance.
+
+A presidential document may split its marker: `FRDOC` holds `[FR Doc. <number> `
+and the `FILED` leaf right after it holds the filing statement and the closing
+bracket. The number is proved by `FRDOC` alone; `FILED` must state either
+`Filed …` or a filing time (`h:mm am`), close a bracket exactly when `FRDOC`
+opened one, and name no document number but `FRDOC`'s. Measured on the ten executive orders refused before 0.85.0
+([decision](../decisions.md#a-presidential-frdoc-marker-is-read-in-the-split-shapes-the-publisher-serves)):
+
+| `FRDOC` | `FILED` | Orders |
+| --- | --- | --- |
+| `[FR Doc. 2017-23630 ` | `10-26-17; 11:15 am] ` | eight, `Filed` left out |
+| `[FR Doc. 2019-19895 ` | `2019-19895 8:45 am]` | one, the number printed where the date belongs |
+| `FR Doc. 2015-30191 ` | `Filed 11-24-15; 8:45 am` | one, neither bracket |
 
 Text validation checks the canonical URL and `[FR Doc No: ...]` header, including
 the same narrow split-number rule as GovInfo HTML. It accepts `text/plain` or
@@ -175,6 +187,11 @@ successful MODS as the refused response. Refusal returns no release or success r
 - **Prefer XML while keeping failures visible.** The caller's format preference
   selects XML before HTML; only explicit XML 404/410 permits fallback. This source
   operation stays usable independently. DocSpec chooses dataset items and processing.
+- **Read a split presidential marker in the shapes the publisher serves.** Ten
+  complete executive-order XML files failed only the `FILED` half of the marker
+  and had no fallback. Accepting their shapes keeps one rendition and one
+  request; a cut body still fails XML parsing and another document still fails
+  the number, so neither an HTML fallback nor a looser number rule was needed.
 - **Keep text-agreement checks in SpicySearch Validation.** Recovered-term agreement
   between publisher text and GovInfo does not establish acquisition identity.
 - **Use current caller bounds and shared storage.** Historical 0.4-second,

@@ -89,6 +89,11 @@ _NAME_STRING_RULES = (
     # Optional, and one string where stated: of the 273 records stating it, none is empty or a list (measured
     # 2026-10-05, docs/sources/legislators.md). Either refuses the file rather than being dropped or picked from.
     ("nickname", False, None, "has an empty or non-string name.nickname"),
+    # The same rule, for the same reason: of the 8,768, 457 and 1,140 records stating these, none is empty, padded or
+    # another type (measured 2026-11-10, docs/sources/legislators.md).
+    ("middle", False, None, "has an empty or non-string name.middle"),
+    ("suffix", False, None, "has an empty or non-string name.suffix"),
+    ("official_full", False, None, "has an empty or non-string name.official_full"),
 )
 _TERM_STRING_RULES = (
     ("start", True, _ISO_DATE, "terms[{i}].start must be an ISO date"),
@@ -188,6 +193,9 @@ class Legislator:
     other_names_json: str | None = None
     bioguide_previous_json: str | None = None
     name_nickname: str | None = None
+    name_middle: str | None = None
+    name_suffix: str | None = None
+    name_official_full: str | None = None
 
 
 @dataclass(frozen=True, slots=True)
@@ -388,6 +396,9 @@ def _read_record(row: object, index: int) -> Legislator:
         other_names_json=_historical_identity_json(row, "other_names", index),
         bioguide_previous_json=_historical_identity_json(identifiers, "bioguide_previous", index),
         name_nickname=names["nickname"],
+        name_middle=names["middle"],
+        name_suffix=names["suffix"],
+        name_official_full=names["official_full"],
     )
 
 

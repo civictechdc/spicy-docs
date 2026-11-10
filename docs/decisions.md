@@ -6284,7 +6284,7 @@ reports above.
 roll call prints a nickname, whether nicknames were not saved somewhere already. They are, upstream: the community
 crosswalk states `name.nickname`, and [`sources/legislators.py`](../src/spicy_docs/sources/legislators.py) read each
 record without it. `Legislator` gains `name_nickname`, and `members` appends `name_nickname` after every column it
-published; the [guide](sources/legislators.md#the-nickname-the-source-states) has the shape rule. It is the source's
+published; the [guide](sources/legislators.md#the-name-parts-the-source-states) has the shape rule. It is the source's
 statement and nothing else: nothing is read from `official_full`, an `other_names` patch or another source, no vote
 label is matched here, and `name_first` stays as stated beside it.
 
@@ -6660,3 +6660,128 @@ stylesheet displays as a block is still inline here. Receipt: the section
 above; `htmlfix_blocks_tally.py`, `htmlfix_blocks_inspect.py`,
 `htmlfix_blocks_glue.py`, `htmlfix_blocks_residue.py` and
 `htmlfix_blocks_trailing.py` print these counts.
+
+## Members carry the middle name, suffix and official full name the crosswalk states
+
+2026-11-10, ss-mbia, in 0.85.0. Owner decision relayed by congressional-tech that day ("Fix the member list at its
+source"): the member list carries the name a Member is known by, rather than a consumer keeping a hand list. 43
+`members` rows gave a first name that is only an initial (`H001072`: `J.` and `Hill` for French Hill) because the
+reader read only `first`, `last` and `nickname` from the crosswalk's `name` object (its check of all eight name
+keys applies to `other_names` patches). The upstream
+dictionary sets `first` to an initial "when legislators go by a first initial and middle name". Owner rule of the same
+day: a layer-1 table is a cleaned 1:1 copy of the publisher's record unless a field is truly useless.
+
+`Legislator` gains `name_middle`, `name_suffix` and `name_official_full`, read by the nickname's rule, and `members`
+appends them after `name_nickname` in that order; the [guide](sources/legislators.md#the-name-parts-the-source-states)
+has the shape rule and the counts. As with the nickname, each is the crosswalk's statement and nothing else: nothing
+is split out of `official_full` or assembled into it, and no `other_names` patch fills a part.
+
+**Measured** 2026-11-10 on the two JSON builds the nickname was measured on, fetched again that day and byte-identical
+(`ae8cb947…`, 1,469,059 bytes; `25187633…`, 13,483,039 bytes; `Last-Modified` 2026-09-24; receipt
+`corpora/members-names-2026-11-10/`):
+
+- Of 12,770 records, 8,768 state `middle`, 457 `suffix` and 1,140 `official_full`, each a non-empty string with no
+  surrounding space. `jq` gives the same counts.
+- The 43 records whose `first` is an initial alone are the 43 bioguide ids the live `members` table (generation
+  `415a66cc…`) shows that way. All 43 state a middle name, 14 an official full name and 5 a nickname; none states
+  neither a middle nor an official full name. Three of those middle names are an initial too (`D000310`, whose
+  nickname is `William Worth`; `R000547`; `C000052`), so those two still read as initials.
+
+**Additive.** `members` built from those files at fork/main `12baaaa0` and with this change has 12,770 rows both
+times; the 22 earlier columns are equal in order and value on every row (280,940 cells), and each new column equals the
+source's `name` key on every row. `member_terms` and `member_party_affiliations` read no name field and are unchanged.
+Each of five planted defects fails a test in `tests/test_legislators.py`: a suffix dropped by the shaper, a middle name
+filled from `official_full`, an official full name assembled from the parts, a middle name trimmed, and an empty or
+non-string `official_full` accepted.
+
+### What an importer must change
+
+- `members` has three more columns, last: `name_middle`, `name_suffix`, `name_official_full`, VARCHAR, nullable. A
+  host that merges on the contract's column tuple takes them at the pin; a row held from an earlier capture is NULL
+  until its roster is read again.
+- A host that classifies every incoming field must classify these. spicy-regs does (`congress_subjects.INPUT_COLUMNS`),
+  as it did for `name_nickname`.
+- Where `name_first` is an initial alone, the dictionary's recognizable name is `name_first`, `name_middle` and
+  `name_last` together; a matcher may try `name_middle` in place of the first name there.
+
+## A presidential FRDOC marker is read in the split shapes the publisher serves
+
+2026-11-10, ss-i1gm, in 0.85.0. Building every executive order the Federal Register API serves (spicy-regs rehearsal,
+1,574 orders) left ten from 2015 to 2021 with no text: their publisher XML answered 200 and was complete, and
+`validate_publisher_xml` refused it, "FRDOC marker is malformed" for 2015-30191 and "FRDOC marker has no paired FILED
+leaf" for the other nine. Acquisition falls back to HTML only after an XML 404/410, so these got none.
+
+**Why the check exists.** `FRDOC` proves the document number (`bd30dde0`, docs/sources/federal-register-body-sources.md):
+one native leaf, `[FR Doc. <number> …]`, whose number must equal the request. A presidential document may split that
+marker, `[FR Doc. <number> ` in `FRDOC` and `Filed <date>; <time>]` in the `FILED` leaf right after it; the check
+accepted only that measured split. A truncated body fails XML parsing and another document fails the number, before
+or after this change.
+
+**What the ten serve** (each fetched 2026-11-10; bytes retained in the receipt):
+
+| `FRDOC` | `FILED` | Orders |
+| --- | --- | --- |
+| `[FR Doc. <number> ` | `<m-d-yy>; <h:mm> am]` | 2017-23630, 2018-05916, 2018-08272, 2018-08883, 2019-05370, 2019-07645, 2019-07656, 2021-02252 |
+| `[FR Doc. 2019-19895 ` | `2019-19895 8:45 am]` | 2019-19895 |
+| `FR Doc. 2015-30191 ` | `Filed 11-24-15; 8:45 am` | 2015-30191 |
+
+**Accept the shapes, not fall back.** The marker's purpose is met by these files: each has one native `FRDOC` leaf
+whose number equals the request, followed by the `FILED` leaf that completes it, in a well-formed `PRESDOCU`. So the
+reader accepts an `FRDOC` without its opening bracket when it is split, and a `FILED` that states either `Filed …` or a
+filing time, closing a bracket exactly when `FRDOC` opened one; a document number in `FILED` (2019-19895 prints
+its own) must be `FRDOC`'s, so `2020-99999 8:45 am]` under another marker is refused. Every marker the reader accepted before is still
+accepted, and the derived text of an accepted body is unchanged, so `BODY_TEXT_DERIVATION_VERSION` stays. Falling back
+to HTML on a complete XML would cost a second request and a second rendition, and would hide a shape the reader
+can read. Still refused: a bracket that does not pair, a `FILED` with neither `Filed` nor a time (`Unrelated text]`), a
+split marker outside `PRESDOCU`, an unbracketed complete marker, and every earlier refusal.
+
+**Measured.** With fork/main `12baaaa0` the ten retained bodies give the ten refusals above; with this change all ten
+are accepted, and the reader (`prefer-xml`) acquires each as XML in one request with text (2,796 to 15,786 characters).
+Other Federal Register document types were not measured; a split marker outside `PRESDOCU` is still refused. Receipt:
+`corpora/fr-split-marker-2026-11-10/`.
+
+### What an importer must change
+
+- A failed body capture stays failed: `body_captures.capture_body` replays a saved result and retries only with
+  `retry_failed=True`. Retry the ten (or every `source_failed` order) once at this pin, then rebuild.
+- Nothing about an accepted body changes: earlier acquired results replay through the same validator and accept.
+
+## A comment's attachment entry carries its own id
+
+2026-11-10, ss-348x, in 0.85.0. Owner rule of that day: a layer-1 table is a cleaned 1:1 copy of the publisher's
+record unless a field is truly useless. `_extract_comment` handed `_comment_attachment` only an included record's
+`attributes`, so the attachment's own `id` was never read, although spicy-regs' published struct already declares
+`attachment_id` (0 of 7,835 sampled live entries carry one).
+
+`_comment_attachment` now takes the whole included record and ends each entry with `attachment_id`. The keys an entry
+had keep their spelling and order (`tests/test_comment_attachments.py` holds both base-commit digests with the id taken
+off). The six attributes the entry still drops (ss-flsg) are not in this release: every real attachment states
+`docOrder` and `modifyDate`, and spicy-regs' comments mapper refuses a key it does not list, so carrying them here
+would tie this release to a comments struct change and a re-read.
+
+**A malformed id is NULL, not a raise.** An `id` that is absent, null, blank or not a string reads `attachment_id`
+NULL. The record validator (`sources.regulations_gov.validation`) refuses such a record outright, but a host can run
+the extract on records no classifier has read, and spicy-regs' nightly does (`transforms/extract.py`, no handler
+above it), so a raise there would stop every night's run on one publisher record; passing the value through would
+let a text column take `7` as `"7"`. NULL stores no wrong value and stops nothing. `duplicateComments` has the
+opposite rule and the same exposure: `_stated_count` raises (since `92374ab0`), which spicy-regs' comment re-read
+records as one refused record and its nightly does not catch. That is unchanged here.
+
+No spicy-docs version constant moves: `COMMENTS` keeps its columns and types (its `attachments_json` description
+names the id), and the raw Regulations.gov schema and its validation are unchanged.
+
+### What an importer must change
+
+- Nothing, for spicy-regs: its comments mapper already lists `attachment_id` and its struct already has the field, so
+  rows read under this pin carry the id. A row read earlier keeps NULL until it is read again; the catalog cannot
+  supply the id.
+- A reader of the published `attachments_json` text that ignores unknown keys, as `sources.public_comments` does,
+  needs nothing.
+
+## 0.85.0: members carry the crosswalk's whole name, ten executive orders read their XML, comment attachments carry their id
+
+2026-11-10, on fork/main `12baaaa0` (0.84.0). Three entries above, each with what an importer must change:
+[member names](#members-carry-the-middle-name-suffix-and-official-full-name-the-crosswalk-states) (ss-mbia),
+[the split FRDOC marker](#a-presidential-frdoc-marker-is-read-in-the-split-shapes-the-publisher-serves) (ss-i1gm) and
+[the attachment id](#a-comments-attachment-entry-carries-its-own-id) (ss-348x). The six attachment attributes
+(ss-flsg) are not in this release. No version constant moves besides the package's.

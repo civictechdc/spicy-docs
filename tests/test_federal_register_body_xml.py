@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from dataclasses import asdict
+from pathlib import Path
 
 import pytest
 
@@ -20,6 +21,9 @@ _MARKER = b"<FRDOC>[FR Doc. 2026-18670 Filed 9-10-26; 8:45 am]</FRDOC>"
 _BODY = b"<RULE><P>Authored example.</P>" + _MARKER + b"</RULE>"
 _SPLIT_MARKER = b"<FRDOC>[FR Doc. 2026-18670 </FRDOC>"
 _FILED = b"<FILED>Filed 9-10-26; 11:15 am]</FILED>"
+#: Reduced copies of three executive orders' publisher XML whose split markers were refused before 0.85.0 (README).
+_REAL_SPLIT_MARKERS = Path(__file__).parent / "fixtures" / "federal_register_body_xml"
+_REAL_SPLIT_DATES = {"2015-30191": "2015-11-25", "2017-23630": "2017-10-27", "2019-19895": "2019-09-12"}
 
 
 def _validate(body: bytes, **changes: object) -> PublisherXmlIdentity:
@@ -60,6 +64,79 @@ def test_presidential_marker_pairs_with_following_filed_sibling() -> None:
     assert identity.document_type == "PRESDOCU"
 
 
+def _validate_real(document_number: str, body: bytes, **changes: object) -> PublisherXmlIdentity:
+    """Validate a reduced real body under its own identity."""
+    publication_date = _REAL_SPLIT_DATES[document_number]
+    arguments: dict[str, object] = {
+        "source_document_number": document_number,
+        "publication_date": publication_date,
+        "final_url": publisher_xml_locator(document_number, publication_date),
+        "max_bytes": 8192,
+    }
+    arguments.update(changes)
+    return validate_publisher_xml(body, **arguments)  # type: ignore[arg-type]
+
+
+@pytest.mark.parametrize(
+    ("document_number", "marker", "filed"),
+    [
+        # Neither half carries a bracket.
+        ("2015-30191", "FR Doc. 2015-30191 ", "Filed 11-24-15; 8:45 am"),
+        # FILED states the date and time without "Filed" (eight of the ten measured orders).
+        ("2017-23630", "[FR Doc. 2017-23630 ", "10-26-17; 11:15 am] "),
+        # FILED repeats the document number where the date belongs; the time and bracket remain.
+        ("2019-19895", "[FR Doc. 2019-19895 ", "2019-19895 8:45 am]"),
+    ],
+)
+def test_the_measured_presidential_split_markers_prove_the_document(document_number, marker, filed) -> None:
+    """Each real shape is accepted with the identity its FRDOC states; the fixture holds the shape named here."""
+    body = (_REAL_SPLIT_MARKERS / f"{document_number}-reduced.xml").read_bytes()
+    assert f"<FRDOC>{marker}</FRDOC>\n                <FILED>{filed}</FILED>".encode() in body
+
+    assert asdict(_validate_real(document_number, body)) == {
+        "source_document_number": document_number,
+        "marker_document_number": document_number,
+        "publication_date": _REAL_SPLIT_DATES[document_number],
+        "document_type": "PRESDOCU",
+        "match_kind": "publisher-document-number",
+    }
+
+
+@pytest.mark.parametrize("document_number", sorted(_REAL_SPLIT_DATES))
+def test_a_measured_split_marker_still_refuses_a_cut_or_another_document(document_number: str) -> None:
+    """Accepting the shape does not accept a body cut short, or one that proves a different document number."""
+    body = (_REAL_SPLIT_MARKERS / f"{document_number}-reduced.xml").read_bytes()
+    with pytest.raises(FederalRegisterBodySourceError, match="malformed"):
+        _validate_real(document_number, body[: body.index(b"</EXECORD>")])
+    other = document_number[:-1] + str((int(document_number[-1]) + 1) % 10)
+    with pytest.raises(FederalRegisterBodySourceError, match="number differs"):
+        _validate_real(
+            document_number,
+            body,
+            source_document_number=other,
+            final_url=publisher_xml_locator(other, _REAL_SPLIT_DATES[document_number]),
+        )
+
+
+@pytest.mark.parametrize(
+    ("filed", "accepted"),
+    [
+        (b"2026-18670 8:45 am]", True),  # its own number where the date belongs, as 2019-19895 prints it
+        (b"2026-99999 8:45 am]", False),
+        (b"Filed 2026-18671; 8:45 am]", False),
+        (b"E6-18670 8:45 am]", False),
+        (b"Filed 10-26-2017; 11:15 am]", True),  # a date is not a number
+    ],
+)
+def test_a_document_number_in_filed_must_be_the_one_frdoc_names(filed: bytes, accepted: bool) -> None:
+    body = b"<PRESDOCU>" + _SPLIT_MARKER + b"<FILED>" + filed + b"</FILED></PRESDOCU>"
+    if accepted:
+        assert _validate(body).marker_document_number == _DOCUMENT_NUMBER
+    else:
+        with pytest.raises(FederalRegisterBodySourceError, match="FILED leaf names another document number"):
+            _validate(body)
+
+
 @pytest.mark.parametrize(
     "body",
     [
@@ -73,6 +150,16 @@ def test_presidential_marker_pairs_with_following_filed_sibling() -> None:
         b"<PRESDOCU>" + _SPLIT_MARKER + b"<FILED>Unrelated text]</FILED></PRESDOCU>",
         b"<PRESDOCU>" + _SPLIT_MARKER + b"<FILED/></PRESDOCU>",
         b"<PRESDOCU>" + _SPLIT_MARKER + b'<FILED xmlns="urn:other">Filed 9-10-26]</FILED></PRESDOCU>',
+        # The date without "Filed" needs the filing time beside it.
+        b"<PRESDOCU>" + _SPLIT_MARKER + b"<FILED> 9-10-26]</FILED></PRESDOCU>",
+        b"<PRESDOCU>" + _SPLIT_MARKER + b"<FILED>Filed ]</FILED></PRESDOCU>",
+        # A bracket closes only what FRDOC opened.
+        b"<PRESDOCU><FRDOC>FR Doc. 2026-18670 </FRDOC>" + _FILED + b"</PRESDOCU>",
+        b"<PRESDOCU><FRDOC>FR Doc. 2026-18670 </FRDOC><FILED> 9-10-26; 11:15 am]</FILED></PRESDOCU>",
+        b"<PRESDOCU>" + _SPLIT_MARKER + b"<FILED>Filed 9-10-26; 11:15 am</FILED></PRESDOCU>",
+        b"<PRESDOCU>" + _SPLIT_MARKER + b"<FILED>9-10-26; 11:15 am] [x]</FILED></PRESDOCU>",
+        # Only presidential XML splits its marker, bracketed or not.
+        b"<NOTICE><FRDOC>FR Doc. 2026-18670 </FRDOC><FILED>Filed 9-10-26; 11:15 am</FILED></NOTICE>",
     ],
 )
 def test_incomplete_markers_require_the_presidential_filed_pair(body: bytes) -> None:
@@ -100,6 +187,8 @@ def test_incomplete_markers_require_the_presidential_filed_pair(body: bytes) -> 
         (b"<RULE><FRDOC>2026-18670</FRDOC></RULE>", "marker is malformed"),
         (b"<RULE><FRDOC>Prefix [FR Doc. 2026-18670]</FRDOC></RULE>", "marker is malformed"),
         (b"<RULE><FRDOC>[FR Doc. 2026-18670] suffix</FRDOC></RULE>", "marker is malformed"),
+        (b"<RULE><FRDOC>FR Doc. 2026-18670 Filed 9-10-26; 8:45 am]</FRDOC></RULE>", "marker is malformed"),
+        (b"<PRESDOCU><FRDOC>FR Doc. 2026-18670]</FRDOC></PRESDOCU>", "marker is malformed"),
         (b"<RULE>" + _MARKER.replace(b"2026-18670", b"2026-18671") + b"</RULE>", "number differs"),
         (b"<RULE>" + _MARKER.replace(b"2026-18670", b"2026-186700") + b"</RULE>", "number differs"),
         (b"<RULE>" + _MARKER, "malformed"),

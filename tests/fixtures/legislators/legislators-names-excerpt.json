@@ -1,0 +1,307 @@
+[
+  {
+    "id": {
+      "bioguide": "H001072",
+      "fec": [
+        "H4AR02141"
+      ],
+      "govtrack": 412609,
+      "opensecrets": "N00035792",
+      "thomas": "02223",
+      "maplight": 2065,
+      "wikidata": "Q18631366",
+      "wikipedia": "French Hill (politician)",
+      "google_entity_id": "kg:/m/0127p1zk",
+      "votesmart": 146290,
+      "cspan": 9265172,
+      "icpsr": 21503,
+      "ballotpedia": "French Hill",
+      "pictorial": 12902
+    },
+    "name": {
+      "first": "J.",
+      "middle": "French",
+      "last": "Hill",
+      "official_full": "J. French Hill"
+    },
+    "bio": {
+      "gender": "M",
+      "birthday": "1956-12-05"
+    },
+    "terms": [
+      {
+        "type": "rep",
+        "start": "2015-01-06",
+        "end": "2017-01-03",
+        "state": "AR",
+        "district": 2,
+        "party": "Republican",
+        "address": "1229 Longworth HOB; Washington DC 20515-0402",
+        "office": "1229 Longworth House Office Building",
+        "phone": "202-225-2506",
+        "url": "https://hill.house.gov",
+        "fax": "202-225-5903"
+      },
+      {
+        "type": "rep",
+        "start": "2017-01-03",
+        "end": "2019-01-03",
+        "state": "AR",
+        "district": 2,
+        "party": "Republican",
+        "phone": "202-225-2506",
+        "url": "https://hill.house.gov",
+        "address": "1229 Longworth House Office Building; Washington DC 20515-0402",
+        "office": "1229 Longworth House Office Building",
+        "fax": "202-225-5903"
+      },
+      {
+        "type": "rep",
+        "start": "2019-01-03",
+        "end": "2021-01-03",
+        "state": "AR",
+        "district": 2,
+        "party": "Republican",
+        "phone": "202-225-2506",
+        "address": "1533 Longworth House Office Building Washington DC 20515-0402",
+        "office": "1533 Longworth House Office Building",
+        "url": "https://hill.house.gov"
+      },
+      {
+        "type": "rep",
+        "start": "2021-01-03",
+        "end": "2023-01-03",
+        "state": "AR",
+        "district": 2,
+        "party": "Republican",
+        "url": "https://hill.house.gov",
+        "address": "1533 Longworth House Office Building Washington DC 20515-0402",
+        "office": "1533 Longworth House Office Building",
+        "phone": "202-225-2506"
+      },
+      {
+        "type": "rep",
+        "start": "2023-01-03",
+        "end": "2025-01-03",
+        "state": "AR",
+        "district": 2,
+        "party": "Republican",
+        "url": "https://hill.house.gov",
+        "address": "1533 Longworth House Office Building Washington DC 20515-0402",
+        "office": "1533 Longworth House Office Building",
+        "phone": "202-225-2506"
+      },
+      {
+        "type": "rep",
+        "start": "2025-01-03",
+        "end": "2027-01-03",
+        "state": "AR",
+        "district": 2,
+        "party": "Republican",
+        "url": "https://hill.house.gov",
+        "address": "1533 Longworth House Office Building Washington DC 20515-0402",
+        "office": "1533 Longworth House Office Building",
+        "phone": "202-225-2506"
+      }
+    ]
+  },
+  {
+    "id": {
+      "bioguide": "S000303",
+      "thomas": "01047",
+      "govtrack": 400369,
+      "opensecrets": "N00002877",
+      "icpsr": 14860,
+      "wikipedia": "Clay Shaw (politician)",
+      "house_history": 21512,
+      "wikidata": "Q1273477",
+      "google_entity_id": "kg:/m/02d4hg",
+      "fec": [
+        "H0FL12010"
+      ]
+    },
+    "name": {
+      "first": "E.",
+      "middle": "Clay",
+      "last": "Shaw",
+      "suffix": "Jr."
+    },
+    "bio": {
+      "birthday": "1939-04-19",
+      "gender": "M"
+    },
+    "terms": [
+      {
+        "type": "rep",
+        "start": "1981-01-05",
+        "end": "1983-01-03",
+        "state": "FL",
+        "district": 12,
+        "party": "Republican"
+      },
+      {
+        "type": "rep",
+        "start": "1983-01-03",
+        "end": "1985-01-03",
+        "state": "FL",
+        "district": 15,
+        "party": "Republican"
+      },
+      {
+        "type": "rep",
+        "start": "1985-01-03",
+        "end": "1987-01-03",
+        "state": "FL",
+        "district": 15,
+        "party": "Republican"
+      },
+      {
+        "type": "rep",
+        "start": "1987-01-06",
+        "end": "1989-01-03",
+        "state": "FL",
+        "district": 15,
+        "party": "Republican"
+      },
+      {
+        "type": "rep",
+        "start": "1989-01-03",
+        "end": "1991-01-03",
+        "state": "FL",
+        "district": 15,
+        "party": "Republican"
+      },
+      {
+        "type": "rep",
+        "start": "1991-01-03",
+        "end": "1993-01-03",
+        "state": "FL",
+        "district": 15,
+        "party": "Republican"
+      },
+      {
+        "type": "rep",
+        "start": "1993-01-05",
+        "end": "1995-01-03",
+        "state": "FL",
+        "district": 22,
+        "party": "Republican"
+      },
+      {
+        "type": "rep",
+        "start": "1995-01-04",
+        "end": "1997-01-03",
+        "state": "FL",
+        "district": 22,
+        "party": "Republican"
+      },
+      {
+        "type": "rep",
+        "start": "1997-01-07",
+        "end": "1999-01-03",
+        "state": "FL",
+        "district": 22,
+        "party": "Republican"
+      },
+      {
+        "type": "rep",
+        "start": "1999-01-06",
+        "end": "2001-01-03",
+        "state": "FL",
+        "district": 22,
+        "party": "Republican"
+      },
+      {
+        "type": "rep",
+        "start": "2001-01-03",
+        "end": "2003-01-03",
+        "state": "FL",
+        "district": 22,
+        "party": "Republican"
+      },
+      {
+        "type": "rep",
+        "start": "2003-01-07",
+        "end": "2005-01-03",
+        "state": "FL",
+        "district": 22,
+        "party": "Republican",
+        "url": "http://www.house.gov/shaw"
+      },
+      {
+        "type": "rep",
+        "start": "2005-01-04",
+        "end": "2007-01-03",
+        "state": "FL",
+        "district": 22,
+        "party": "Republican",
+        "url": "http://www.house.gov/shaw"
+      }
+    ]
+  },
+  {
+    "id": {
+      "bioguide": "D000310",
+      "govtrack": 403431,
+      "icpsr": 2563,
+      "wikipedia": "William W. Dickerson",
+      "house_history": 12212,
+      "wikidata": "Q2581121",
+      "google_entity_id": "kg:/m/02rk0gr"
+    },
+    "name": {
+      "first": "W.",
+      "middle": "W.",
+      "last": "Dickerson",
+      "nickname": "William Worth"
+    },
+    "bio": {
+      "birthday": "1851-11-29",
+      "gender": "M"
+    },
+    "terms": [
+      {
+        "type": "rep",
+        "start": "1889-12-02",
+        "end": "1891-03-03",
+        "state": "KY",
+        "district": 6,
+        "party": "Democrat"
+      },
+      {
+        "type": "rep",
+        "start": "1891-12-07",
+        "end": "1893-03-03",
+        "state": "KY",
+        "district": 6,
+        "party": "Democrat"
+      }
+    ]
+  },
+  {
+    "id": {
+      "bioguide": "D000240",
+      "govtrack": 403378,
+      "wikipedia": "William Denning",
+      "house_history": 12128,
+      "wikidata": "Q82219",
+      "google_entity_id": "kg:/m/026nzyl"
+    },
+    "name": {
+      "first": "William",
+      "last": "Denning"
+    },
+    "bio": {
+      "gender": "M"
+    },
+    "terms": [
+      {
+        "type": "rep",
+        "start": "1809-05-22",
+        "end": "1811-03-03",
+        "state": "NY",
+        "district": -1
+      }
+    ]
+  }
+]

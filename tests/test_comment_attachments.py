@@ -1,8 +1,11 @@
-"""Every attachment a comment's record lists reaches attachments_json, a restricted one with no file included."""
+"""Every attachment a comment's record lists reaches attachments_json, withheld or not, with its own id."""
 
+import copy
 import hashlib
 import json
 from pathlib import Path
+
+import pytest
 
 from spicy_docs.schemas import TABLE_CONTRACTS
 from spicy_docs.schemas.regulations import COMMENT
@@ -12,6 +15,7 @@ from spicy_docs.sources.public_comments.native import (
     comment_rendition_rows,
     field_diagnostics,
 )
+from spicy_docs.sources.regulations_gov.definitions import RegulationsGovSourceError
 from spicy_docs.sources.regulations_gov.records import classify_comment
 
 FIXTURES = Path(__file__).parent / "fixtures/regulations_gov_comments"
@@ -43,8 +47,40 @@ def test_a_comment_whose_only_attachment_is_copyrighted_lists_it() -> None:
             "title": "Outspoken PFAS critic Amara Strande dies from cancer - Minnesota Reformer",
             "formats": None,
             "restrictReasonType": "Copyrighted",
+            "attachment_id": "09000064859d435b",
         }
     ]
+
+
+def _two_attachments() -> dict:
+    """The real -1725 record with its first two attachments: one downloadable, one Copyrighted."""
+    source = _source("EPA-HQ-OW-2022-0114-1725")
+    return {**source, "included": source["included"][:2]}
+
+
+def test_each_attachment_carries_its_own_id_last() -> None:
+    """Written from the record's ``included[].id``; the attributes the entry did not carry before still are not."""
+    entries = json.loads(_attachments(_two_attachments()))
+    assert [list(entry) for entry in entries] == [
+        ["title", "formats", "attachment_id"],
+        ["title", "formats", "restrictReasonType", "attachment_id"],
+    ]
+    assert [entry["attachment_id"] for entry in entries] == ["0900006485a824a0", "0900006485a824a1"]
+
+
+@pytest.mark.parametrize("stated", ["absent", None, "", "  ", 7, True, ["0900006485a824a1"], {"id": "x"}])
+def test_an_id_that_is_not_a_non_blank_string_is_null_and_does_not_stop_the_extract(stated: object) -> None:
+    """A host's nightly runs the extract with nothing to catch a raise, so a malformed id must not stop it, and a text
+    column must not take 7 as "7": the entry states NULL. The record validator refuses the same id outright."""
+    source = _two_attachments()
+    if stated == "absent":
+        del source["included"][1]["id"]
+    else:
+        source["included"][1]["id"] = stated
+    entries = json.loads(COMMENT.extract(source)["attachments_json"])
+    assert [entry["attachment_id"] for entry in entries] == ["0900006485a824a0", None]
+    with pytest.raises(RegulationsGovSourceError):
+        classify_comment(copy.deepcopy(source))
 
 
 def test_every_attachment_keeps_its_place_downloadable_or_not() -> None:
@@ -55,14 +91,21 @@ def test_every_attachment_keeps_its_place_downloadable_or_not() -> None:
     assert all(entry["formats"] is None for entry in entries[1:])
 
 
-def test_a_comment_with_only_downloadable_attachments_is_unchanged_byte_for_byte() -> None:
-    """The digests of the base commit's values (e4810ea), so the new keys can only ever be added, never respelled."""
+def test_the_keys_an_entry_had_keep_their_spelling_and_the_id_follows_them() -> None:
+    """The digests of the base commit's values (e4810ea): with ``attachment_id`` (0.85.0) taken off, every entry is
+    those bytes again, so the id was added after the old keys and nothing was respelled."""
     pinned = {
         "EPA-HQ-OW-2022-0114-0017": "ad32c545cb6d4f7b94749bcd2c35993941cb76e2d156ed85fbc16ba7b5fccf1a",
         "EPA-HQ-OW-2022-0114-1811": "ab3b0d541ad337f908fbf27c1226b89368f10a31990e78568aa7ba5831d150d2",
     }
+    added = ("attachment_id",)
     for comment_id, digest in pinned.items():
-        assert hashlib.sha256(_attachments(_source(comment_id)).encode()).hexdigest() == digest
+        entries = json.loads(_attachments(_source(comment_id)))
+        before = [{key: value for key, value in entry.items() if key not in added} for entry in entries]
+        assert hashlib.sha256(json.dumps(before).encode()).hexdigest() == digest
+        assert all(
+            list(entry)[len(old) :] == [key for key in added if key in entry] for entry, old in zip(entries, before)
+        )
 
 
 def test_no_included_set_is_null_and_a_stated_empty_one_is_an_empty_list() -> None:
