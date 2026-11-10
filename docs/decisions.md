@@ -6788,3 +6788,22 @@ names the new keys), the raw Regulations.gov schema and its validation are uncha
   only NULL cells, and almost every held `attachments_json` is non-NULL, so a fill corrects nothing.
 - A reader of the published `attachments_json` text that ignores unknown keys, as `sources.public_comments` does,
   needs nothing.
+
+## 0.85.0: members carry the crosswalk's whole name, ten executive orders read their XML, comment attachments carry their id
+
+2026-11-10, on fork/main `12baaaa0` (0.84.0); one commit per entry above. What a consumer sees, by entry:
+
+- **Members carry the middle name, suffix and official full name the crosswalk states** (ss-mbia): `members` appends
+  `name_middle`, `name_suffix` and `name_official_full` after `name_nickname`, VARCHAR, NULL where the crosswalk
+  states none; every earlier column keeps its values. The 43 members whose `name_first` is an initial alone all gain
+  a middle name.
+- **A presidential FRDOC marker is read in the split shapes the publisher serves** (ss-i1gm): the ten executive
+  orders refused before acquire as XML with text; nothing accepted before changes. A failed capture is re-tried only
+  with `retry_failed=True`.
+- **A comment's attachment entry carries its id and every attribute the record states** (ss-348x, ss-flsg): each
+  `attachments_json` entry gains `attachment_id` and the stated `agencyNote`, `authors`, `docAbstract`, `docOrder`,
+  `modifyDate` and `publication`. spicy-regs refuses the new keys until its comments struct maps them.
+
+No version constant moves besides the package's: `members` and `COMMENTS` have none, the Federal Register body
+validator keeps its acquisition result shape, and `BODY_TEXT_DERIVATION_VERSION` (`004`) and its code digest are
+unchanged. What an importer must change: each entry's own list.
