@@ -866,7 +866,7 @@ tests/test_citation_grammar.py	The single citation grammar, and the two defects 
 tests/test_citations.py	The citation rules and the two activity reports they are pinned on.	test
 tests/test_cli_list_pages.py	One command walks any registered list route: exact page blobs, receipt rows, and refusals that exit non-zero.	test
 tests/test_cms.py	Real CMS shapes exercise the ordinary capture, publication and replay boundary.	test
-tests/test_comment_attachments.py	Every attachment a comment's record lists reaches attachments_json, a restricted one with no file included.	test
+tests/test_comment_attachments.py	Every attachment a comment's record lists reaches attachments_json, withheld or not, with its id and attributes.	test
 tests/test_comment_attributes.py	comment_attributes: document_attributes' rules applied to comments, less the owner's email, phone and fax ruling.	test
 tests/test_comment_reference_projection.py	Native parent-document evidence stays distinct from docket and object IDs.	test
 tests/test_comment_submitter_projection.py	The agency's submitter class and campaign count reach the comments table as stated.	test

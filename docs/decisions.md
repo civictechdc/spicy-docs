@@ -6743,3 +6743,48 @@ Other Federal Register document types were not measured; a split marker outside 
 - A failed body capture stays failed: `body_captures.capture_body` replays a saved result and retries only with
   `retry_failed=True`. Retry the ten (or every `source_failed` order) once at this pin, then rebuild.
 - Nothing about an accepted body changes: earlier acquired results replay through the same validator and accept.
+
+## A comment's attachment entry carries its id and every attribute the record states
+
+2026-11-10, ss-348x and ss-flsg, in 0.85.0. Owner rule of that day: a layer-1 table is a cleaned 1:1 copy of the
+publisher's record unless a field is truly useless. `_extract_comment` handed `_comment_attachment` only an included
+record's `attributes`, so the attachment's own `id` was never read, although spicy-regs' published struct declares
+`attachment_id` (0 of 7,835 sampled live entries carry one); and the entry kept `title`, `fileFormats` and the
+restriction, dropping `agencyNote`, `authors`, `docAbstract`, `docOrder`, `modifyDate` and `publication`.
+
+`_comment_attachment` now takes the whole included record. After the keys it had, each entry carries `attachment_id`
+(the record's `id`, the name the host's struct already declares) and then each of
+`schemas.regulations.ATTACHMENT_ATTRIBUTES` the record states, under the publisher's key, as the restriction is
+carried: absent where the record states null. The keys an entry had keep their spelling and order
+(`tests/test_comment_attachments.py` holds both base-commit digests with the new keys taken off).
+
+**Typed by the rule documents already pass.** A document's and a comment's `included` attachments are validated by one
+function, `sources.regulations_gov.validation._validate_included`: text or null, but `authors` a text array and
+`docOrder` an integer. Its two non-text predicates now come from `schemas.regulations.is_attachment_attribute`, as
+`is_count` is shared for `duplicateComments`, and the extract applies the same predicate, because a host can call the
+extract on a record no classifier has read: pyarrow would publish a `docOrder` of 1.5 as 1 and an `authors` of
+`"Smith"` as five letters. A value of another type raises, and a reader turns the raise into an unreadable record.
+There is no spicy-docs documents mapper for these attributes to share: `documents.attachment_records_json` keeps the
+relationship's records verbatim, and spicy-regs' mapper for that column accepts the six and drops them
+(`transforms/regulations_shape.py`, `ATTACHMENT_RECORDS`). So the struct both tables should share is spicy-regs' to
+add.
+
+No spicy-docs version constant moves: `COMMENTS` keeps its columns and types (its `attachments_json` description
+names the new keys), the raw Regulations.gov schema and its validation are unchanged, and
+`BODY_TEXT_DERIVATION_VERSION` and its code digest are untouched. What moves is the extract's output.
+
+### What an importer must change
+
+- **spicy-regs refuses the new keys until it maps them.** Its comments branch of `_native` allows only `title`,
+  `formats`, `attachment_id` and the restriction keys, so under this pin every comment whose attachment states one
+  of the six raises `RegulationsShapeError`. Move the pin in the same change that adds them to `COMMENT_ATTACHMENTS`
+  (`agency_note`, `authors` list of text, `doc_abstract`, `doc_order` int64, `modify_date`, `publication`) and
+  renames them in `_native` as the restriction keys are; `ATTACHMENT_RECORDS` for documents can take the same six.
+- The subject schema changes, so regenerate the comments policy with `scripts/update_etl_policy_declarations.py`
+  under a new `policy_version`, and record the old one in `policy_migrations.json` as `replay_required`: a held row
+  has no `attachment_id` and the catalog cannot supply it.
+- Re-read every comment from its Mirrulations original under a new record shape (`comment_fields.RECORD_SHAPE`
+  `s4`, with `require_record_shape` refusing an extract whose entry lacks `attachment_id`). The comment fill writes
+  only NULL cells, and almost every held `attachments_json` is non-NULL, so a fill corrects nothing.
+- A reader of the published `attachments_json` text that ignores unknown keys, as `sources.public_comments` does,
+  needs nothing.

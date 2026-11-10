@@ -151,9 +151,16 @@ tuple for the withheld case, so both stay visible.
 A comment row's `attachments_json` keeps every attachment the record's
 `included` set lists, the withheld ones too: `formats` NULL where the record
 states no `fileFormats`, `url` NULL where a rendition gives no `fileUrl`, and
-`restrictReasonType`/`restrictReason` only where stated, so an unrestricted
-entry is spelled as it always was. NULL means the record states no `included`
-set, `[]` an empty one (2026-10-03).
+`restrictReasonType`/`restrictReason` only where stated. NULL means the record
+states no `included` set, `[]` an empty one (2026-10-03). Each entry then
+carries the attachment's own `id` as `attachment_id`, and `agencyNote`,
+`authors`, `docAbstract`, `docOrder`, `modifyDate` and `publication` under the
+publisher's keys where stated (0.85.0). The keys before them keep their
+spelling. Their types are the ones the record validator holds a document's and
+a comment's attachments to (`schemas.regulations.is_attachment_attribute`):
+text, a text array for `authors`, an integer for `docOrder`; the extract
+refuses another type rather than hand a host a value its typed column would
+coerce.
 
 Flat document rows keep the main document's `fileFormats` in the compatibility
 field `attachments_json`. Separate attachment resources belong in
