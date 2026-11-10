@@ -6284,7 +6284,7 @@ reports above.
 roll call prints a nickname, whether nicknames were not saved somewhere already. They are, upstream: the community
 crosswalk states `name.nickname`, and [`sources/legislators.py`](../src/spicy_docs/sources/legislators.py) read each
 record without it. `Legislator` gains `name_nickname`, and `members` appends `name_nickname` after every column it
-published; the [guide](sources/legislators.md#the-nickname-the-source-states) has the shape rule. It is the source's
+published; the [guide](sources/legislators.md#the-name-parts-the-source-states) has the shape rule. It is the source's
 statement and nothing else: nothing is read from `official_full`, an `other_names` patch or another source, no vote
 label is matched here, and `name_first` stays as stated beside it.
 
@@ -6660,3 +6660,45 @@ stylesheet displays as a block is still inline here. Receipt: the section
 above; `htmlfix_blocks_tally.py`, `htmlfix_blocks_inspect.py`,
 `htmlfix_blocks_glue.py`, `htmlfix_blocks_residue.py` and
 `htmlfix_blocks_trailing.py` print these counts.
+
+## Members carry the middle name, suffix and official full name the crosswalk states
+
+2026-11-10, ss-mbia, in 0.85.0. Owner decision relayed by congressional-tech that day ("Fix the member list at its
+source"): the member list carries the name a Member is known by, rather than a consumer keeping a hand list. 43
+`members` rows gave a first name that is only an initial (`H001072`: `J.` and `Hill` for French Hill) because the
+reader checked the crosswalk's whole `name` object and kept only `first`, `last` and `nickname`. The upstream
+dictionary sets `first` to an initial "when legislators go by a first initial and middle name". Owner rule of the same
+day: a layer-1 table is a cleaned 1:1 copy of the publisher's record unless a field is truly useless.
+
+`Legislator` gains `name_middle`, `name_suffix` and `name_official_full`, read by the nickname's rule, and `members`
+appends them after `name_nickname` in that order; the [guide](sources/legislators.md#the-name-parts-the-source-states)
+has the shape rule and the counts. As with the nickname, each is the crosswalk's statement and nothing else: nothing
+is split out of `official_full` or assembled into it, and no `other_names` patch fills a part.
+
+**Measured** 2026-11-10 on the two JSON builds the nickname was measured on, fetched again that day and byte-identical
+(`ae8cb947…`, 1,469,059 bytes; `25187633…`, 13,483,039 bytes; `Last-Modified` 2026-09-24; receipt
+`corpora/members-names-2026-11-10/`):
+
+- Of 12,770 records, 8,768 state `middle`, 457 `suffix` and 1,140 `official_full`, each a non-empty string with no
+  surrounding space. `jq` gives the same counts.
+- The 43 records whose `first` is an initial alone are the 43 bioguide ids the live `members` table (generation
+  `415a66cc…`) shows that way. All 43 state a middle name, 14 an official full name and 5 a nickname; none states
+  neither a middle nor an official full name. Three of those middle names are an initial too (`D000310`, whose
+  nickname is `William Worth`; `R000547`; `C000052`), so those two still read as initials.
+
+**Additive.** `members` built from those files at fork/main `12baaaa0` and with this change has 12,770 rows both
+times; the 22 earlier columns are equal in order and value on every row (280,940 cells), and each new column equals the
+source's `name` key on every row. `member_terms` and `member_party_affiliations` read no name field and are unchanged.
+Each of five planted defects fails a test in `tests/test_legislators.py`: a suffix dropped by the shaper, a middle name
+filled from `official_full`, an official full name assembled from the parts, a middle name trimmed, and an empty or
+non-string `official_full` accepted.
+
+### What an importer must change
+
+- `members` has three more columns, last: `name_middle`, `name_suffix`, `name_official_full`, VARCHAR, nullable. A
+  host that merges on the contract's column tuple takes them at the pin; a row held from an earlier capture is NULL
+  until its roster is read again.
+- A host that classifies every incoming field must classify these. spicy-regs does (`congress_subjects.INPUT_COLUMNS`),
+  as it did for `name_nickname`.
+- Where `name_first` is an initial alone, the dictionary's recognizable name is `name_first`, `name_middle` and
+  `name_last` together; a matcher may try `name_middle` in place of the first name there.

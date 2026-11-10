@@ -52,6 +52,18 @@ observations.
 | `L000550` (Landrieu) | Former senator with a presidential `id.fec`, `P00003483`. |
 | `A000360` (Alexander) | Former senator with a presidential `id.fec`, `P60003225`, and three consecutive Senate terms. |
 
+`legislators-names-excerpt.json` -- 4 records copied the same way from the
+2026-09-24 builds (current `ae8cb9477c48715df71a7d860854229d799dc90a254d61badc1efb770f892b2c`,
+1,469,059 bytes; historical the SHA-256 above), one from current and three from
+historical, kept for their `name` objects:
+
+| bioguide | Kept for |
+| --- | --- |
+| `H001072` (Hill, current) | `first` is the initial `J.`; `middle` `French`; `official_full` `J. French Hill`. |
+| `S000303` (Shaw, historical) | `first` `E.`, `middle` `Clay`, `suffix` `Jr.`; no `official_full` (left before 2012). |
+| `D000310` (Dickerson, historical) | `first` and `middle` both an initial (`W.`), beside `nickname` `William Worth`. |
+| `D000240` (Denning, historical) | `first` and `last` only. |
+
 Between them the two excerpts exercise every shape rule `parse_legislators`
 enforces on real data: both `id.fec` shapes, missing `id.lis`, missing
 `id.wikidata`, a `name.nickname` stated and unstated, a 1789 term recorded

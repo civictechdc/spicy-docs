@@ -1,8 +1,8 @@
 """Community legislators crosswalk: shape rules, indexes, bounds and mocked acquisition.
 
 Pins the parsed record shape (optional id fields, both FEC candidate-id forms,
-district kept as the publisher's string, the nickname only where the source
-states one), refusals that name the offending
+district kept as the publisher's string, the nickname, middle name, suffix and
+official full name only where the source states one), refusals that name the offending
 record and field, the byte and record bounds, the two excerpt indexes, and
 mocked acquisition including keyless capture and 401/403 handling. Refusal
 tests mutate ``base_row`` rather than the real excerpts.
@@ -38,6 +38,7 @@ from spicy_docs.transport.credentials import CredentialRefusedError
 FIXTURES = Path(__file__).parent / "fixtures" / "legislators"
 CURRENT_EXCERPT = (FIXTURES / "legislators-current-excerpt.json").read_bytes()
 HISTORICAL_EXCERPT = (FIXTURES / "legislators-historical-excerpt.json").read_bytes()
+NAMES_EXCERPT = (FIXTURES / "legislators-names-excerpt.json").read_bytes()
 
 BOUND = MAX_HISTORICAL_BYTES  # generous; individual tests narrow it where the bound itself is under test
 
@@ -167,6 +168,67 @@ def test_the_nickname_column_is_appended_and_no_published_members_column_moves()
     assert MEMBERS.columns[: len(MEMBERS_BEFORE_NICKNAME) + 1] == (*MEMBERS_BEFORE_NICKNAME, "name_nickname")
 
 
+def test_the_middle_suffix_and_official_full_columns_are_appended_after_the_nickname():
+    assert MEMBERS.columns == (
+        *MEMBERS_BEFORE_NICKNAME,
+        "name_nickname",
+        "name_middle",
+        "name_suffix",
+        "name_official_full",
+    )
+
+
+def test_the_names_excerpt_carries_each_name_part_the_crosswalk_states_and_null_where_it_states_none():
+    """Four real records, expectations written from the publisher's JSON: a first name that is an initial with a middle
+    name and an official full name (Hill), the same with a suffix and no official full name (Shaw), a middle name that
+    is itself an initial beside a nickname (Dickerson), and a first and last name only (Denning)."""
+    rows = {
+        record.bioguide: shape_member(record, roster="historical", observed_at="2026-11-10T12:00:00Z")
+        for record in parse_legislators(NAMES_EXCERPT, max_bytes=BOUND).records
+    }
+    for row in rows.values():
+        MEMBERS.checked(row)
+    parts = ("name_first", "name_middle", "name_last", "name_suffix", "name_nickname", "name_official_full")
+    assert {key: tuple(row[part] for part in parts) for key, row in rows.items()} == {
+        "H001072": ("J.", "French", "Hill", None, None, "J. French Hill"),
+        "S000303": ("E.", "Clay", "Shaw", "Jr.", None, None),
+        "D000310": ("W.", "W.", "Dickerson", None, "William Worth", None),
+        "D000240": ("William", None, "Denning", None, None, None),
+    }
+
+
+@pytest.mark.parametrize(("key", "column"), [("middle", "name_middle"), ("suffix", "name_suffix")])
+@pytest.mark.parametrize("stated", ["Clay", "H. Ranulf", " Jr. "])
+def test_a_stated_middle_name_or_suffix_reaches_the_member_row_as_the_source_spells_it(key, column, stated):
+    """Carried whole, never trimmed, split or folded into the first or last name."""
+    row = base_row()
+    row["name"][key] = stated
+    (record,) = parse_legislators(encoded([row]), max_bytes=BOUND).records
+    member = shape_member(record, roster="historical", observed_at="2026-11-10T12:00:00Z")
+    MEMBERS.checked(member)
+    assert member[column] == stated
+    assert (member["name_first"], member["name_last"]) == ("Test", "Legislator")
+
+
+@pytest.mark.parametrize("state", ["absent", "null"])
+@pytest.mark.parametrize("key", ["middle", "suffix", "official_full"])
+def test_an_unstated_middle_suffix_or_official_full_name_is_null_and_is_not_derived(key, state):
+    """NULL says the crosswalk states none, while the other two are stated beside it: nothing is split out of
+    ``official_full``, assembled into it from the parts, or read from an ``other_names`` patch."""
+    row = base_row()
+    stated = {"middle": "Quincy", "suffix": "Jr.", "official_full": "Test Q. Legislator, Jr."}
+    row["name"].update(stated)
+    row["other_names"] = [{"middle": "Earlier", "suffix": "Sr.", "official_full": "Old Name", "end": "1995-01-03"}]
+    if state == "null":
+        row["name"][key] = None
+    else:
+        del row["name"][key]
+    (record,) = parse_legislators(encoded([row]), max_bytes=BOUND).records
+    member = shape_member(record, roster="current", observed_at="2026-11-10T12:00:00Z")
+    MEMBERS.checked(member)
+    assert {part: member["name_" + part] for part in stated} == {**stated, key: None}
+
+
 @pytest.mark.parametrize("stated", ["Tom", "Vinegar Bend", "of Carrollton", " Tom "])
 def test_a_stated_nickname_reaches_the_member_row_as_the_source_spells_it(stated):
     """One word, two words, an epithet or a padded value: ``name.nickname`` is carried whole, never trimmed or split,
@@ -287,6 +349,12 @@ def test_both_real_fec_candidate_id_shapes_are_accepted(fec_id):
         (lambda r: r["name"].__setitem__("nickname", ""), "empty or non-string name.nickname"),
         (lambda r: r["name"].__setitem__("nickname", 1), "empty or non-string name.nickname"),
         (lambda r: r["name"].__setitem__("nickname", ["Tom", "Tommy"]), "empty or non-string name.nickname"),
+        (lambda r: r["name"].__setitem__("middle", ""), "empty or non-string name.middle"),
+        (lambda r: r["name"].__setitem__("middle", ["French"]), "empty or non-string name.middle"),
+        (lambda r: r["name"].__setitem__("suffix", ""), "empty or non-string name.suffix"),
+        (lambda r: r["name"].__setitem__("suffix", 3), "empty or non-string name.suffix"),
+        (lambda r: r["name"].__setitem__("official_full", ""), "empty or non-string name.official_full"),
+        (lambda r: r["name"].__setitem__("official_full", {"text": "x"}), "empty or non-string name.official_full"),
         (lambda r: r.__setitem__("terms", []), "non-empty terms list"),
         (lambda r: r.pop("terms"), "non-empty terms list"),
         (lambda r: r["terms"][0].__setitem__("type", "del"), "must be 'rep' or 'sen'"),

@@ -215,13 +215,15 @@ spans and row identity are unchanged. Hosts must include
 their processing checkpoint and regenerate old rows; publisher modification
 timestamps cannot establish that this correction has run.
 
-`members` appends `name_nickname`, the community crosswalk's own
-`name.nickname`, after every column it already published. NULL means the
-crosswalk states none, which is most rows, not that the person has none
-([nickname](sources/legislators.md#the-nickname-the-source-states),
-[decision](decisions.md#members-carry-the-nickname-the-crosswalk-states)).
-`tests/test_legislators.py` holds the columns before it to their published
-order.
+`members` appends the community crosswalk's own name parts after every column
+it already published: `name_nickname`, then `name_middle`, `name_suffix` and
+`name_official_full` (`name.nickname`, `.middle`, `.suffix`, `.official_full`).
+NULL means the crosswalk states none, not that the person has none; where
+`name_first` is an initial alone, `name_middle` is the name the person goes by
+([name parts](sources/legislators.md#the-name-parts-the-source-states),
+[nickname](decisions.md#members-carry-the-nickname-the-crosswalk-states),
+[the other three](decisions.md#members-carry-the-middle-name-suffix-and-official-full-name-the-crosswalk-states)).
+`tests/test_legislators.py` holds every column to its published order.
 
 ## The Regulations.gov tables are keyed on the publisher's id
 
