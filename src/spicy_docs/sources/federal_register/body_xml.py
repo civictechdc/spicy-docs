@@ -24,9 +24,13 @@ from .body_sources import (
 
 _DOCUMENT_TYPES = frozenset({"RULE", "PRORULE", "NOTICE", "PRESDOCU"})
 _FRDOC_MARKER = re.compile(
-    r"\s*\[FR Doc\.\s+(?P<number>[A-Za-z0-9][A-Za-z0-9.-]{0,127})"
+    r"\s*(?P<open>\[)?FR Doc\.\s+(?P<number>[A-Za-z0-9][A-Za-z0-9.-]{0,127})"
     r"(?P<ending>\s+Filed[^\[\]]*\]|\s*\]|\s*)\s*\Z"
 )
+# The second half of a split presidential marker: the filing statement, then the bracket the FRDOC half opened.
+# Measured shapes (docs/sources/federal-register-body-sources.md): "Filed 9-10-26; 11:15 am]", the same with neither
+# bracket, and the date and time without "Filed" (" 3-20-18; 11:15 am]", once "2019-19895 8:45 am]").
+_FILED_LEAF = re.compile(r"\s*(?:Filed\s+[^\[\]]+?|[^\[\]]*?\d{1,2}:\d{2}\s*[ap]m)\s*(?P<close>\])?\s*")
 
 
 @dataclass(frozen=True, slots=True)
@@ -149,12 +153,17 @@ def validate_publisher_xml(
     if handler.marker_count != 1:
         raise FederalRegisterBodySourceError("publisher XML has no native FRDOC marker")
     marker = _FRDOC_MARKER.fullmatch("".join(handler.marker_text))
-    if marker is None:
+    if marker is None or (marker.group("ending").strip() and not marker.group("open")):
         raise FederalRegisterBodySourceError("publisher XML FRDOC marker is malformed")
-    # Presidential XML can place the closing bracket and filing date in FILED.
+    # Presidential XML can place the filing statement, and the closing bracket if FRDOC opened one, in the FILED leaf
+    # that follows it. The number is proved by FRDOC alone; FILED only completes the measured split shape.
     if not marker.group("ending").strip():
-        filed = "".join(handler.filed_text)
-        if handler.document_type != "PRESDOCU" or re.fullmatch(r"\s*Filed\s+[^\[\]]+\]\s*", filed) is None:
+        filed = _FILED_LEAF.fullmatch("".join(handler.filed_text))
+        if (
+            handler.document_type != "PRESDOCU"
+            or filed is None
+            or bool(filed.group("close")) != bool(marker.group("open"))
+        ):
             raise FederalRegisterBodySourceError("publisher XML FRDOC marker has no paired FILED leaf")
     marker_number = marker.group("number")
     if marker_number != source_id:

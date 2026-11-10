@@ -6702,3 +6702,44 @@ non-string `official_full` accepted.
   as it did for `name_nickname`.
 - Where `name_first` is an initial alone, the dictionary's recognizable name is `name_first`, `name_middle` and
   `name_last` together; a matcher may try `name_middle` in place of the first name there.
+
+## A presidential FRDOC marker is read in the split shapes the publisher serves
+
+2026-11-10, ss-i1gm, in 0.85.0. Building every executive order the Federal Register API serves (spicy-regs rehearsal,
+1,574 orders) left ten from 2015 to 2021 with no text: their publisher XML answered 200 and was complete, and
+`validate_publisher_xml` refused it, "FRDOC marker is malformed" for 2015-30191 and "FRDOC marker has no paired FILED
+leaf" for the other nine. Acquisition falls back to HTML only after an XML 404/410, so these got none.
+
+**Why the check exists.** `FRDOC` proves the document number (`bd30dde0`, docs/sources/federal-register-body-sources.md):
+one native leaf, `[FR Doc. <number> …]`, whose number must equal the request. A presidential document may split that
+marker, `[FR Doc. <number> ` in `FRDOC` and `Filed <date>; <time>]` in the `FILED` leaf right after it; the check
+accepted only that measured split. A truncated body fails XML parsing and another document fails the number, before
+or after this change.
+
+**What the ten serve** (each fetched 2026-11-10; bytes retained in the receipt):
+
+| `FRDOC` | `FILED` | Orders |
+| --- | --- | --- |
+| `[FR Doc. <number> ` | `<m-d-yy>; <h:mm> am]` | 2017-23630, 2018-05916, 2018-08272, 2018-08883, 2019-05370, 2019-07645, 2019-07656, 2021-02252 |
+| `[FR Doc. 2019-19895 ` | `2019-19895 8:45 am]` | 2019-19895 |
+| `FR Doc. 2015-30191 ` | `Filed 11-24-15; 8:45 am` | 2015-30191 |
+
+**Accept the shapes, not fall back.** The marker's purpose is met by these files: each has one native `FRDOC` leaf
+whose number equals the request, followed by the `FILED` leaf that completes it, in a well-formed `PRESDOCU`. So the
+reader accepts an `FRDOC` without its opening bracket when it is split, and a `FILED` that states either `Filed …` or a
+filing time, closing a bracket exactly when `FRDOC` opened one. Every marker the reader accepted before is still
+accepted, and the derived text of an accepted body is unchanged, so `BODY_TEXT_DERIVATION_VERSION` stays. Falling back
+to HTML on a complete XML would cost a second request and a second rendition, and would hide a shape the reader
+can read. Still refused: a bracket that does not pair, a `FILED` with neither `Filed` nor a time (`Unrelated text]`), a
+split marker outside `PRESDOCU`, an unbracketed complete marker, and every earlier refusal.
+
+**Measured.** With fork/main `12baaaa0` the ten retained bodies give the ten refusals above; with this change all ten
+are accepted, and the reader (`prefer-xml`) acquires each as XML in one request with text (2,796 to 15,786 characters).
+Other Federal Register document types were not measured; a split marker outside `PRESDOCU` is still refused. Receipt:
+`corpora/fr-split-marker-2026-11-10/`.
+
+### What an importer must change
+
+- A failed body capture stays failed: `body_captures.capture_body` replays a saved result and retries only with
+  `retry_failed=True`. Retry the ten (or every `source_failed` order) once at this pin, then rebuild.
+- Nothing about an accepted body changes: earlier acquired results replay through the same validator and accept.

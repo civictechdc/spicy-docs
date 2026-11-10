@@ -12,6 +12,7 @@ import hashlib
 from collections.abc import Iterator
 from dataclasses import replace
 from datetime import UTC, datetime
+from pathlib import Path
 
 import httpx
 import pytest
@@ -127,6 +128,26 @@ def test_default_acquires_exact_xml_with_one_request_even_when_html_needs_mods()
     assert urls(transport) == [XML_URL]
     assert transport.calls[0].headers["accept-encoding"] == "identity"
     assert received.is_closed and transport.closed
+
+
+@pytest.mark.parametrize(
+    ("document_number", "publication_date"),
+    [("2015-30191", "2015-11-25"), ("2017-23630", "2017-10-27"), ("2019-19895", "2019-09-12")],
+)
+def test_a_presidential_split_marker_the_publisher_serves_yields_xml_in_one_request(
+    document_number: str, publication_date: str
+) -> None:
+    """The ten executive orders refused before 0.85.0 return their XML, not a refusal and not an HTML fallback."""
+    fixtures = Path(__file__).parent / "fixtures" / "federal_register_body_xml"
+    body = (fixtures / f"{document_number}-reduced.xml").read_bytes()
+    transport = Transport(response(body, media_type="text/xml"))
+    budget = replace(BUDGET, max_requests=1, max_body_bytes=8192)
+    with FederalRegisterBodyAcquirer(budget=budget, transport=transport, clock=lambda: NOW) as client:
+        result = client.acquire(document_number=document_number, publication_date=publication_date)
+
+    assert (result.format, result.route, result.identity.document_type) == ("xml", "publisher-xml", "PRESDOCU")
+    assert result.identity.marker_document_number == document_number
+    assert result.body.body == body and result.unavailable_xml is None and result.request_count == 1
 
 
 @pytest.mark.parametrize("media_type", ["text/xml; charset=utf-8", "Application/XML; charset=UTF-8"])
