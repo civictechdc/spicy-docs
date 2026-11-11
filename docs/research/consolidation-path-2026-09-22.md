@@ -43,7 +43,7 @@ Nothing in spicy-regs's merge or publish path has been timed (Track C).
 Suggested ids are the next free ones in each repo's living plan and become
 rows only on the owner's approval. SR ids are spicy-regs `PLAN.md`'s own series,
 distinct from the SR01–SR15 in `remaining-gaps-2026-09-21.md`; a cite across
-repositories carries the repository name (decision 15 in the spicy-regs decisions record (`docs/research/fork-delivery-decisions-2026-09-22.md`)).
+repositories carries the repository name (decision 15 in the spicy-regs decisions record (`docs/decisions/fork-delivery-decisions-2026-09-22.md`)).
 
 ### Track A. Stop the quiet bugs. Days.
 
@@ -173,7 +173,7 @@ republish every row once. Ruling 4 in §5 orders the two.
 13. How the committee-report tables represent multi-part GovInfo reports (the `-pt1` fix on wt/pt1 records a `part_id` no table carries). **Decided:** one row per part, identity `(package_id, part_id)` plus `part_number`; `committee_report_reads` stays keyed by package; hold `CRPT-119hrpt811` out until it lands (decision 29; Mike confirms the identity move).
 
 Rulings 5–12 were decided on 2026-09-23 by delegation, with reasons, as decisions
-17–21 and 26–28 in the spicy-regs decisions record (`docs/research/fork-delivery-decisions-2026-09-22.md`); the owner can overturn any of them.
+17–21 and 26–28 in the spicy-regs decisions record (`docs/decisions/fork-delivery-decisions-2026-09-22.md`); the owner can overturn any of them.
 
 Everything else is a reversible commit.
 
@@ -297,7 +297,7 @@ DocSpec `2cdde74`, spicyengine `056cb04`, spicysearch `66a0eb1`. The
 2026-09-23 survey read spicy-docs `5d8c396`, spicy-regs `5780702`, RefSpec
 `f83c0d7a`, DocSpec `2cdde74`, spicyengine `31f7959`, spicysearch `b150fdd` and
 rulespec `23d5f2d9`. The fork's output ledger and backlog (spicy-regs
-`docs/research/fork-output-ledger-2026-09-21.md`, `docs/fork-generation.md`)
+`data_dictionary/fork-output-ledger-2026-09-21.md`, `docs/fork-generation.md`)
 track which published tables items A5–A12 touch. The §11 validation passes
 read the 2026-09-23 working trees without commit pins and ran no repository
 gate. A1's and C1's line cites were re-read at spicy-regs `b89c7dc`.

@@ -143,7 +143,7 @@ probe uses that interface and retains all observations privately. Successful
 schema validation proves response structure only. Source admission still
 requires direct comparison against the rendered PDF, followed by complete
 edition and historical-layout checks. Representative live results and transport
-receipts are recorded in the SpicyRegs research directory below.
+receipts were recorded in the SpicyRegs research directory named below.
 
 ## Earlier Docling diagnostics
 
@@ -163,7 +163,8 @@ read, OCR process or repeated model answer does not establish transcription
 fidelity. Missing cells are never filled from official votes. The older 111th
 Congress layout remains a separate unqualified historical shape.
 
-Hash-only receipts and a reusable probe are in the SpicyRegs research directory
-`docs/research/scorecards/work/integration/hrc/`. Full PDF bytes, rendered pages,
+Hash-only receipts and a reusable probe were in the SpicyRegs research directory
+`docs/research/scorecards/work/integration/hrc/`, deleted on 2026-11-11 and kept in
+SpicyRegs' git history. Full PDF bytes, rendered pages,
 model configuration, and extraction observations remain in the private corpus
 at `~/Work/corpora/supply-2026-09-02/receipts/scorecards-hrc-2026-10-03/`.
