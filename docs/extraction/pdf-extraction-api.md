@@ -31,13 +31,17 @@ flowchart LR
 ```python
 from spicy_docs.extraction import DocumentExtractor, FullPage, NativeText, NativeWithRegions, Box
 from spicy_docs.extraction import DefaultReader, NativeOrOcr
-from spicy_docs.extraction.ocr import RapidOCR, AppleVision, MLX, Docling, DoclingSettings
+from spicy_docs.extraction.ocr import RapidOCR, AppleVision, Tesseract, MLX, Docling, DoclingSettings
 from spicy_docs.extraction.gemini import Gemini, GeminiClient
 
 default = DocumentExtractor()  # Apple Vision + Egret Large + TableFormer V1; macOS.
 native = DocumentExtractor(NativeText())
 local_ocr = DocumentExtractor(FullPage(RapidOCR()))
 apple_ocr = DocumentExtractor(FullPage(AppleVision()))
+# Tesseract fast from Homebrew's tessdata, reading raw pixels without a PNG.
+portable_ocr = DocumentExtractor(
+    FullPage(Tesseract(tessdata_dir="/opt/homebrew/share/tessdata")), reader=DefaultReader(raw_rgb=True)
+)
 # Native text where sane, else Vision without language correction or a PNG.
 body = DocumentExtractor(NativeOrOcr(AppleVision(language_correction=False)), reader=DefaultReader(raw_rgb=True))
 local_vision = DocumentExtractor(FullPage(MLX.lighton()))
@@ -63,8 +67,8 @@ image input because an empty native layer would not establish an empty image.
 ## Install and configure
 
 Install `[pdf]` for the default PDF/image reader and add the provider you use:
-`[pdf,pdf-rapidocr]`, `[pdf,pdf-apple]`, `[pdf,pdf-mlx]`, `[pdf,pdf-docling]`, or `[pdf,pdf-gemini]`.
-See [installation](../installation.md). Apple Vision requires macOS; MLX requires
+`[pdf,pdf-rapidocr]`, `[pdf,pdf-apple]`, `[pdf,pdf-mlx]`, `[pdf,pdf-docling]`, or `[pdf,pdf-gemini]`;
+Tesseract needs `[pdf]` and the system libtesseract. See [installation](../installation.md). Apple Vision requires macOS; MLX requires
 Apple Silicon. The MLX backend downloads the selected pinned model on first use.
 Core imports and injected readers/backends require no rendering or model packages.
 
@@ -142,6 +146,7 @@ OCR scale; that is distinct from a PDF rendered at a known resolution.
 | `NativeOrOcr` | recognition backend, `min_chars`, `require_images`, injected `garble` rule and `normalize` |
 | `RapidOCR` | injected engine or ONNX engine keyword options, including thread counts |
 | `AppleVision` | accurate/fast recognition, languages, `language_correction`, `bands`, injected engine |
+| `Tesseract` | pinned `model` (`fast` default, `best`), `language`, `tessdata_dir`, `page_segmentation_mode`, injected engine |
 | `MLX` | Standalone model, revision, prompt, token limit, temperature, seed; `lighton()` and `glm(task=...)` supply saved defaults |
 | `Docling` | `DoclingSettings` for standard OCR/tables, or `DoclingVlmSettings` for the MLX alternatives; image scale, timeout, export, injected converter identity and prepared model artifact identity |
 | `Gemini` | injected generation client, model, single/multi-turn/structured mode, generation settings, prompts, structured outcome schema, covering strips |
@@ -156,7 +161,7 @@ close the generator when stopping early.
 `AppleVision` calls Vision through PyObjC, reusing one `VNRecognizeTextRequest` per
 instance. It reads PNG bytes directly or, from `DefaultReader(raw_rgb=True)`, raw RGB
 samples, which skip the PNG encode (52 ms a 200 DPI page) but leave 3 bytes a pixel in
-a retained observation; other backends need PNG. The default
+a retained observation; Tesseract reads them too, other backends need PNG. The default
 `language_correction=True` reproduces the earlier ocrmac text byte for byte; off is
 about twice as fast at the same agreement with the native layer. Whole-page Vision
 drops lines of tightly set type (a third of a dense GPO hearing page); `bands=3` reads
@@ -166,6 +171,28 @@ column's reading order. The configuration records these settings, the macOS vers
 and build and the request revision; `require_reproducible_identity()` returns it,
 refusing an injected engine or a host without Vision. Measurements: congressional-tech
 `.cache/archive-release/investigations/pdf-text-{vision-path,native-or-ocr,census}-20261108`.
+
+`Tesseract` runs libtesseract 5 in process through its C API (no Python package; the host
+installs Homebrew `tesseract` or Debian/Ubuntu `libtesseract5`), one engine per instance,
+LSTM only, reading PNG or raw RGB samples. It loads a pinned model:
+`<tessdata_dir>/<language>.traineddata`, `tessdata_dir` defaulting to `$TESSDATA_PREFIX`,
+read once, hashed and handed to the engine as those bytes. The default is `fast`
+(tessdata_fast, which Homebrew installs); `model="best"` selects tessdata_best, which no
+package installs. A missing or different file is refused with the file's path and its
+upstream repository; one variant never stands in for the other. The `best` pin comes from
+local copies and still needs checking against upstream. The identity records the settings,
+the libtesseract and Leptonica versions, the host architecture and the model's SHA-256 and
+size. It is per host, not portable: libtesseract does not report the SIMD kernel it chose,
+so compare a sample before treating two hosts' readings as one version. A libtesseract
+built with OpenMP (Debian's usually is) needs `OMP_THREAD_LIMIT=1` with one instance per
+thread or process; Linux is unmeasured. It reads dense pages whole, so it has no bands. On
+30 archive pages with `fast`, under load, it took 0.9 to 1.3 s a page against Vision's 0.4,
+read 0.978 (median token agreement) of the native layer against whole-page Vision's 0.743,
+and the census's typed references at 0.994 against Vision's 0.982; on a colour vote-board
+screenshot it found 6% of the words to Vision's 94%. `best` took 2.2 times as long for no
+measured gain. On forms, PSM 3 lost decimals and checkboxes in an earlier qualification
+(`ocr-tesseract` in [PDF extraction choices](pdf-extraction-choices.md)). Measurements:
+congressional-tech `.cache/archive-release/investigations/tesseract-backend-20261111`.
 
 An ordinary extractor remains the document default; override only selected pages:
 
@@ -312,7 +339,7 @@ coverage require separate review. Apply approved exact-field corrections through
   injected strategy can implement source-specific routing; built-ins never guess the
   best model.
 - An `ImageBackend.recognize(image)` returns text, optional boxes, effective
-  configuration and raw outputs. RapidOCR, Apple Vision, MLX, Docling and Gemini implement it.
+  configuration and raw outputs. RapidOCR, Apple Vision, Tesseract, MLX, Docling and Gemini implement it.
   Gemini accepts an injected client; OCR backends retain their loaded engine across pages.
 
 These interfaces are structural Python `Protocol`s. A new backend only implements
