@@ -1,6 +1,7 @@
-"""Tesseract backend contract: pinned settings, refusal of a missing or other model before any engine loads, pixel
-lines to normalized top-left boxes, and, with libtesseract and Homebrew's tessdata_fast, real recognition whose
-identity names the exact model file and whose boxes land where the native layer and Apple Vision put the same line.
+"""Tesseract backend contract: pinned settings, fast by default; a missing library, then a missing or other model,
+refused before any engine loads; pixel lines to normalized top-left boxes; a raster whose pixels are not its claimed
+size refused; and, with libtesseract and Homebrew's tessdata_fast, real recognition whose identity names the exact
+model file and whose boxes land where the native layer and Apple Vision put the same line.
 """
 
 import hashlib
@@ -15,18 +16,24 @@ import pytest
 from PIL import Image
 
 from spicy_docs.extraction import DefaultReader, ExtractionError, Raster
-from spicy_docs.extraction.ocr import _TESSDATA, AppleVision, Tesseract, _libtesseract
+from spicy_docs.extraction.ocr import _TESSDATA, AppleVision, Tesseract, _libtesseract, _load_libtesseract
 
 
-def raster(width=200, height=100):
+def raster(width=200, height=100, claimed=None):
     out = BytesIO()
     Image.new("RGB", (width, height), "white").save(out, format="PNG")
-    return Raster(out.getvalue(), width, height)
+    return Raster(out.getvalue(), *(claimed or (width, height)))
+
+
+@pytest.fixture
+def any_library(monkeypatch):
+    """Stand in for libtesseract where a test ends before an engine would use it."""
+    monkeypatch.setattr("spicy_docs.extraction.ocr._libtesseract", lambda: (None, {}))
 
 
 def test_settings_are_pinned_models_and_text_page_segmentation_modes():
     backend = Tesseract()
-    assert (backend.model, backend.language, backend.psm) == ("best", "eng", 3)
+    assert (backend.model, backend.language, backend.psm) == ("fast", "eng", 3)
     assert backend.configuration()["engine_mode"] == "lstm-only"
     assert backend.configuration()["model_file"] is None  # Unknown until the engine reads the file.
     for bad in ({"model": "legacy"}, {"language": "deu"}):
@@ -37,16 +44,16 @@ def test_settings_are_pinned_models_and_text_page_segmentation_modes():
             Tesseract(page_segmentation_mode=psm)
 
 
-def test_missing_or_other_model_is_refused_naming_the_file_and_its_source(tmp_path, monkeypatch):
+def test_missing_or_other_model_is_refused_naming_the_file_and_its_source(tmp_path, monkeypatch, any_library):
     monkeypatch.delenv("TESSDATA_PREFIX", raising=False)
     with pytest.raises(
-        ExtractionError, match="tessdata_best's eng.traineddata: pass tessdata_dir or set TESSDATA_PREFIX"
+        ExtractionError, match="tessdata_fast's eng.traineddata: pass tessdata_dir or set TESSDATA_PREFIX"
     ):
         Tesseract().recognize(raster())
     with pytest.raises(
         ExtractionError, match=r"eng.traineddata is unreadable .* from github.com/tesseract-ocr/tessdata_best"
     ):
-        Tesseract(tessdata_dir=tmp_path).require_reproducible_identity()
+        Tesseract(model="best", tessdata_dir=tmp_path).require_reproducible_identity()
     # A fast model where best was asked for is named as such, never loaded in its place.
     fast = b"a stand-in fast model"
     monkeypatch.setitem(_TESSDATA, ("eng", "fast"), (hashlib.sha256(fast).hexdigest(), len(fast)))
@@ -55,11 +62,37 @@ def test_missing_or_other_model_is_refused_naming_the_file_and_its_source(tmp_pa
     with pytest.raises(
         ExtractionError, match="is not github.com/tesseract-ocr/tessdata_best's eng.traineddata but tessdata_fast's"
     ) as error:
-        Tesseract().recognize(raster())
+        Tesseract(model="best").recognize(raster())
     assert error.value.details["bytes"] == len(fast)
     (tmp_path / "eng.traineddata").write_bytes(b"something else")
     with pytest.raises(ExtractionError, match="is not .*tessdata_best's eng.traineddata$"):
-        Tesseract().recognize(raster())
+        Tesseract(model="best").recognize(raster())
+
+
+def test_a_host_without_libtesseract_is_told_once_before_any_model_is_read(tmp_path, monkeypatch):
+    tried = []
+
+    def unloadable(name):
+        tried.append(name)
+        raise OSError(f"{name}: no such library")
+
+    monkeypatch.setattr("spicy_docs.extraction.ocr.ctypes.CDLL", unloadable)
+    _load_libtesseract.cache_clear()
+    try:
+        for _ in range(2):
+            with pytest.raises(ExtractionError, match="requires libtesseract 5") as error:
+                Tesseract(tessdata_dir=tmp_path).recognize(raster())  # tmp_path holds no model; it is never read.
+        assert "libtesseract.so.5" in error.value.details["tried"]
+        assert tried == list(error.value.details["tried"])  # Looked up once; the failure is cached.
+    finally:
+        _load_libtesseract.cache_clear()
+
+
+@pytest.mark.parametrize("claimed", [(2000, 3000), (100, 60)])
+def test_a_png_whose_pixels_are_not_the_claimed_size_is_refused_before_strips_are_cut(claimed):
+    # Strips are cut from the claimed size: a larger claim would read past the samples, a smaller one misplace them.
+    with pytest.raises(ValueError, match=r"raster claims .* pixels, its image is 200x60"):
+        AppleVision(bands=3, engine=lambda strip: []).recognize(raster(200, 60, claimed))
 
 
 def test_pixel_lines_become_normalized_top_left_blocks_and_raw_keeps_them():
@@ -124,10 +157,11 @@ def render(raw_rgb):
 
 
 @needs_tesseract
-def test_reads_png_and_raw_pixels_alike_with_one_engine_and_names_the_model_file():
+def test_reads_png_and_raw_pixels_alike_with_one_engine_and_names_the_model_file(capfd):
     (png, _), (raw, _) = render(False), render(True)
-    backend = Tesseract(model="fast", tessdata_dir=FAST)
+    backend = Tesseract(tessdata_dir=FAST)
     first, second = backend.recognize(png), backend.recognize(raw)
+    assert capfd.readouterr().err == ""  # libtesseract's notes go nowhere, not to stderr once a page.
     assert first.text == second.text == "Keep this sentence.\nPaid 1,500.00 in 2026."
     assert first.raw == second.raw and all(0.5 < block.confidence <= 1 for block in first.blocks)
     handle = backend.engine.handle
@@ -140,6 +174,7 @@ def test_reads_png_and_raw_pixels_alike_with_one_engine_and_names_the_model_file
         "source": "github.com/tesseract-ocr/tessdata_fast",
     }
     assert identity["version"].startswith("5.") and identity["machine"] and identity["model"] == "fast"
+    assert identity["leptonica"].startswith("leptonica-")
     assert identity["page_segmentation_mode"] == 3 and identity["engine_injected"] is False
     backend.close()
     assert backend.engine is None and backend.configuration()["model_file"] is None
@@ -147,9 +182,16 @@ def test_reads_png_and_raw_pixels_alike_with_one_engine_and_names_the_model_file
 
 
 @needs_tesseract
+@pytest.mark.parametrize("claimed", [(2000, 3000), (100, 60)])
+def test_libtesseract_never_reads_a_png_at_a_size_it_does_not_have(claimed):
+    with pytest.raises(ValueError, match=r"raster claims .* pixels, its image is 200x60"):
+        Tesseract(tessdata_dir=FAST).recognize(raster(200, 60, claimed))
+
+
+@needs_tesseract
 def test_boxes_use_the_native_layers_coordinates():
     image, native = render(True)
-    result = Tesseract(model="fast", tessdata_dir=FAST).recognize(image)
+    result = Tesseract(tessdata_dir=FAST).recognize(image)
     assert len(result.blocks) == len(native.blocks) == 2
     for ocr, line in zip(result.blocks, native.blocks, strict=True):
         # Tesseract boxes the ink; PyMuPDF the font's full height. The ink sits inside the line's box.
@@ -161,10 +203,12 @@ def test_boxes_use_the_native_layers_coordinates():
 @pytest.mark.skipif(platform.system() != "Darwin" or find_spec("Vision") is None, reason="Apple Vision runs on macOS")
 def test_boxes_agree_with_apple_vision_on_the_same_page():
     image, _ = render(True)
-    ours = Tesseract(model="fast", tessdata_dir=FAST).recognize(image)
+    ours = Tesseract(tessdata_dir=FAST).recognize(image)
     vision = AppleVision(language_correction=False).recognize(image)
-    assert ours.text == vision.text
-    for a, b in zip(ours.blocks, vision.blocks, strict=True):
-        assert (a.box.x0, a.box.y0, a.box.x1, a.box.y1) == pytest.approx(
-            (b.box.x0, b.box.y0, b.box.x1, b.box.y1), abs=0.03
+    # Boxes, not text: a macOS update may change Vision's reading, not where a line is.
+    for line in ours.blocks:
+        assert any(
+            (line.box.x0, line.box.y0, line.box.x1, line.box.y1)
+            == pytest.approx((other.box.x0, other.box.y0, other.box.x1, other.box.y1), abs=0.03)
+            for other in vision.blocks
         )
