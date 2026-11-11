@@ -797,6 +797,7 @@ tests/extraction/test_observations.py	Shared observations retain provider order 
 tests/extraction/test_ocr.py	OCR backend contract: RapidOCR, AppleVision and MLX accept injected engines, preserve raw detections and confidence,…	test
 tests/extraction/test_openai.py	Responses recognition retains exact image requests, refusals, schemas and tier evidence.	test
 tests/extraction/test_pypdf.py	PypdfReader contract: a pinned backend version over a retained publisher PDF, one-based integer page selection,…	test
+tests/extraction/test_tesseract.py	Tesseract backend contract: pinned settings, refusal of a missing or other model before any engine loads, pixel lines…	test
 tests/govinfo_mods_oracle.py	Map MODS records without narrowing the publisher's vocabulary or date syntax.	test
 tests/house_formula_expectations.py	Compare retained formula output with a separately authored original-source oracle.	test
 tests/json_record_ranges_oracle.py	Strict JSON parsing and exact record-coordinate helpers, frozen from DocSpec 051ce057.	test
