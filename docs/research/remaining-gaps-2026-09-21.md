@@ -15,7 +15,7 @@ evidence, incomplete coverage and delivery work, as well as demonstrated bugs.
 rollup and its intended outputs on the fork. FEC is one part of that work.
 The [fork generation plan](../../../spicy-regs/docs/fork-generation.md) owns the
 complete producer/workflow inventory, dependency order and completion criteria;
-the [local reuse inventory](../../../spicy-regs/docs/research/local-data-reuse-2026-09-21.md)
+the local reuse inventory (spicy-regs research record, deleted 2026-11-11; in its git history)
 identifies retained inputs and prepared outputs to use before reacquiring data.
 This backlog retains the source, correctness and interpretation requirements.
 An inventory or green workflow does not establish that its outputs were generated.
@@ -281,13 +281,13 @@ new copies of those capabilities.
 
 The current owner records are SpicyRegs
 [`docs/fec-gaps.md` (FG01–FG24)](../../../spicy-regs/docs/fec-gaps.md) and
-[`fec-coverage-2026-09-21.md`](../../../spicy-regs/docs/research/fec-coverage-2026-09-21.md),
+`fec-coverage-2026-09-21.md` (spicy-regs research record, deleted 2026-11-11; in its git history),
 which reconcile every broad source family, bulk group and delivered output.
 The condensed tasks below support cross-repository planning; the FG register
 owns the detailed FEC queue. Earlier measurement records are
-[`fec-generation-readiness-2026-09-21.md`](../../../spicy-regs/docs/research/fec-generation-readiness-2026-09-21.md),
-[`fec-bulk-continuation-2026-09-21.md`](../../../spicy-regs/docs/research/fec-bulk-continuation-2026-09-21.md)
-and [`fec-senate-recovery-2026-09-21.md`](../../../spicy-regs/docs/research/fec-senate-recovery-2026-09-21.md).
+`fec-generation-readiness-2026-09-21.md` (spicy-regs research record, deleted 2026-11-11; in its git history),
+`fec-bulk-continuation-2026-09-21.md` (spicy-regs research record, deleted 2026-11-11; in its git history)
+and `fec-senate-recovery-2026-09-21.md` (spicy-regs research record, deleted 2026-11-11; in its git history).
 They supersede earlier selected-file counts without erasing their scopes.
 The complete reconciliation and source-table pins are retained in
 [`remaining-fec-gaps.md`](/Users/mikewolfd/Work/corpora/fork-cloudflare-2026-09-21/remaining-fec-gaps.md).

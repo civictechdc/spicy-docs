@@ -2231,7 +2231,7 @@ editions:
 ## U.S. Code section join keys are lower-cased on both sides
 
 Blind ruling 2026-09-23, recorded as decision 30 in spicy-regs'
-`docs/research/fork-delivery-decisions-2026-09-22.md`. The key is built by
+`docs/decisions/fork-delivery-decisions-2026-09-22.md`. The key is built by
 `schemas.tables.usc_section_key` and is documented in [Tables](tables.md) and
 [the classification tables](sources/uscode-classification.md#where-the-rows-land).
 The receipt is `corpora/supply-2026-09-02/receipts/usc-section-key-2026-09-23/`
@@ -2725,7 +2725,7 @@ write signal is a new policy version, measured the same way. Receipts:
 
 2026-09-27, spicy-regs owner decision 41 (publication session
 `spicy-stack-75`), amending decision 19 (both in spicy-regs
-`docs/research/fork-delivery-decisions-2026-09-22.md`). Decision 19 took one
+`docs/decisions/fork-delivery-decisions-2026-09-22.md`). Decision 19 took one
 Mirrulations extraction tool per comment in the pinned `DERIVED_TEXT_TOOLS`
 order, and recorded the tool per attachment. Under it, 13 CMS comments from
 2009-2010 each lost the text of one attachment that only the second tool held.
@@ -2791,7 +2791,7 @@ components it yields the same bytes as `at-joined/1`.
 ## A bill section carries its Congress, so a host can store the table one file per Congress
 
 2026-09-27, from spicy-regs' multi-file table design
-(`docs/research/multi-file-tables-2026-09-26.md` §4.2 there). The owner chose
+(§4.2 of its dated multi-file tables design, deleted from spicy-regs on 2026-11-11 and kept in its git history). The owner chose
 `bill_sections` as the first table spicy-regs publishes as several files, one
 per Congress.
 
@@ -3490,7 +3490,7 @@ here.
   - `tests/test_join_delivery_registration.py` iterates `SCHEMAS`;
   - any assertion on the shapers' old partial rows.
 - After the first republish under `/003`, re-qualify the native entry in
-  `docs/research/fork-output-ledger-2026-09-21.md`: its T12/T13 row
+  `data_dictionary/fork-output-ledger-2026-09-21.md`: its T12/T13 row
   (`run-rollup-native-legal-references`) and its qualification section both pin
   `53755e3e…`, as does `table_qualification.json` (`pin` `53755e3e`), which
   `spicy-regs-dict generate` rebuilds from the ledger.

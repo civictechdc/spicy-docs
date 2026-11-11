@@ -19,7 +19,7 @@ wording are folded in below, and the receipts for that validation are in
 
 The survey adds items A5–A12, B6–B12, B18–B19, C4 and D6 to the plan, runs
 B4's bakeoff and adds rulings 5–7. The fork's output ledger and backlog (spicy-regs
-`docs/research/fork-output-ledger-2026-09-21.md` and `docs/fork-generation.md`)
+`data_dictionary/fork-output-ledger-2026-09-21.md` and `docs/fork-generation.md`)
 record which published tables each item touches.
 
 ## 1. Where shared parsing can live
@@ -289,7 +289,7 @@ comment texts) in the search analyzer, not the published column.
 ## 8. Rulings this adds
 
 Numbered as in the plan's §5. Decided 2026-09-23 by delegation; the reasons are in
-the spicy-regs decisions record (`docs/research/fork-delivery-decisions-2026-09-22.md`,
+the spicy-regs decisions record (`docs/decisions/fork-delivery-decisions-2026-09-22.md`,
 decisions 17–21).
 
 5. `cfr_ref` for title 43's subpart-numbered sections (A8): **the printed
