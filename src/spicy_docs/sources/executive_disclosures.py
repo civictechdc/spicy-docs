@@ -22,7 +22,7 @@ if TYPE_CHECKING:
 
     from spicy_docs.transport.captured import CapturedBodyResponse
 
-PARSER_REVISION = "oge-278e-ruled-part6/1"
+PARSER_REVISION = "oge-278e-ruled-part6/2"
 MAX_BYTES = 8 * 1024**2
 MAX_PAGES = 64
 SECTION = "Part 6: Other Assets and Income"
@@ -110,6 +110,72 @@ class Part6Result:
     rows: tuple[dict, ...]
 
 
+def _name_spacing(value: str) -> str:
+    """Ignore surrounding/repeated Unicode whitespace only; keep spelling, case and punctuation."""
+    return " ".join(value.split())
+
+
+def _cover_filer_identity(page) -> dict:
+    """Read the labeled cover cells, in their native order, without names from surrounding text."""
+    labels = ("Last Name", "First Name", "MI")
+    matches = []
+    for table in page.find_tables().tables:
+        cells = table.extract()
+        for index, row in enumerate(cells[:-1]):
+            normalized = [_name_spacing(value) if isinstance(value, str) else None for value in row]
+            if not all(label in normalized for label in labels):
+                continue
+            if any(normalized.count(label) != 1 for label in labels):
+                raise ExecutiveDisclosureError("cover filer identity labels are ambiguous")
+            values = cells[index + 1]
+            fields = []
+            for column, label in enumerate(normalized):
+                if label not in labels:
+                    continue
+                if column >= len(values) or not isinstance(values[column], str):
+                    raise ExecutiveDisclosureError("cover filer identity value is missing")
+                fields.append({"label_raw": row[column], "value_raw": values[column]})
+            by_label = {_name_spacing(field["label_raw"]): field["value_raw"] for field in fields}
+            if not all(_name_spacing(by_label[label]) for label in ("First Name", "Last Name")):
+                raise ExecutiveDisclosureError("cover filer identity value is empty")
+            matches.append(
+                {
+                    "page": 1,
+                    "fields": fields,
+                    "name": " ".join(
+                        _name_spacing(by_label[label])
+                        for label in ("First Name", "MI", "Last Name")
+                        if _name_spacing(by_label[label])
+                    ),
+                }
+            )
+    if len(matches) != 1:
+        raise ExecutiveDisclosureError("cover filer identity labels are missing or ambiguous")
+    return matches[0]
+
+
+def _section_filer_identity(table, cells: list, header: int, page: int) -> dict:
+    """Read the value immediately below the native Filer's Name label in the qualified table."""
+    labels = [
+        index
+        for index, row in enumerate(cells[:header])
+        if row and isinstance(row[0], str) and _name_spacing(row[0]) == "Filer's Name"
+    ]
+    if len(labels) != 1 or labels[0] + 1 >= header:
+        raise ExecutiveDisclosureError("Part 6 Filer's Name field is missing or ambiguous")
+    index = labels[0]
+    value = cells[index + 1][0]
+    if not isinstance(value, str) or not _name_spacing(value):
+        raise ExecutiveDisclosureError("Part 6 Filer's Name value is missing or empty")
+    return {
+        "page": page,
+        "label_raw": cells[index][0],
+        "value_raw": value,
+        "label_bbox": table.rows[index].cells[0],
+        "value_bbox": table.rows[index + 1].cells[0],
+    }
+
+
 def read_part6(body: bytes, *, filer_name: str, report_year: int, section: str = SECTION) -> Part6Result:
     """Read all ruled Part 6 pages, keeping empty slots and raw cells separate.
 
@@ -140,13 +206,12 @@ def read_part6(body: bytes, *, filer_name: str, report_year: int, section: str =
         year = re.search(r"Year \(Annual Report only\):\s*([0-9]{4})\b", cover)
         if year is None or int(year[1]) != report_year:
             raise ExecutiveDisclosureError("native report year differs from selection; filename year is not a period")
+        cover_identity = _cover_filer_identity(document[0])
         for number, (page, text) in enumerate(zip(document, texts, strict=True), 1):
             if SECTION not in text:
                 continue
             if "OGE Form 278e (Updated Nov. 2021)" not in text:
                 raise UnsupportedDisclosure("Part 6 form revision differs from selection")
-            if filer_name not in text:
-                raise ExecutiveDisclosureError("Part 6 filer identity differs from selection")
             found = page.find_tables().tables
             matches = []
             for table in found:
@@ -159,6 +224,26 @@ def read_part6(body: bytes, *, filer_name: str, report_year: int, section: str =
             if len(matches) != 1:
                 raise UnsupportedDisclosure("complete ruled Part 6 table required; no inferred columns")
             table, cells, header = matches[0]
+            section_identity = _section_filer_identity(table, cells, header, number)
+            native_name = _name_spacing(section_identity["value_raw"])
+            if native_name != cover_identity["name"]:
+                raise ExecutiveDisclosureError(
+                    f"cover/Part 6 filer identity differs: cover name={cover_identity['name']!r}; "
+                    f"native Filer's Name={section_identity['value_raw']!r}"
+                )
+            if native_name != _name_spacing(filer_name):
+                raise ExecutiveDisclosureError(
+                    f"Part 6 filer identity differs from selection: declared={filer_name!r}; "
+                    f"native Filer's Name={section_identity['value_raw']!r}"
+                )
+            identity_json = json.dumps(
+                {
+                    "section": section_identity,
+                    "cover": cover_identity,
+                    "comparison_rule": "whitespace-only; cover order First Name MI Last Name",
+                },
+                ensure_ascii=False,
+            )
             page_rows = cells[header + 1 :]
             if not page_rows:
                 raise UnsupportedDisclosure("Part 6 table has no source slots")
@@ -182,6 +267,7 @@ def read_part6(body: bytes, *, filer_name: str, report_year: int, section: str =
                 {
                     "page": number,
                     "page_text": text,
+                    "filer_identity_json": identity_json,
                     "source_locator": f"#page={number}",
                     "table_bbox_json": json.dumps(table.bbox),
                     "source_slot_count": len(page_rows),

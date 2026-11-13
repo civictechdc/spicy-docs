@@ -10,8 +10,15 @@ aborts; a success-shaped HTML challenge fails PDF validation.
 
 `read_part6(bytes, filer_name=..., report_year=...)` reads the ruled November
 2021 Form 278e annual-report Part 6 layout. It checks the native annual year,
-filer name, form revision, section heading, table header and row shape. Every
-source slot is retained, including wholly blank slots. A populated trust row
+the native labeled `Filer's Name` field, form revision, section heading, table
+header and row shape. The declared name must equal that field after collapsing
+surrounding/repeated Unicode whitespace only. Case, punctuation and spelling are
+significant; partial names, ownership labels and aliases are not accepted. The
+cover's labeled First Name, optional MI and Last Name cells must agree in that
+order. Missing/ambiguous identity fields and cover/section disagreement refuse.
+`filer_identity_json` preserves raw labels/values and page/section cell locators;
+a mismatch reports the declared and native name without guessing a correction.
+Every source slot is retained, including wholly blank slots. A populated trust row
 with blank financial cells remains populated. Raw cells, original PDF page,
 cell coordinates and complete page text preserve ownership labels, ranges and
 footnote context. No OCR, point estimates or person aggregation is performed.
@@ -41,7 +48,7 @@ Reviewed `PublicI/pfd-parser` at
 uses bespoke table/coordinate logic. It was inspected, not installed or qualified;
 no candidate code was copied. The thin source adapter instead reuses the existing
 `spicy-docs[pdf]` PyMuPDF table reader. The qualified run used PyMuPDF 1.28.2
-(AGPL-3.0/commercial upstream licensing) and `oge-278e-ruled-part6/1`. Pin the
+(AGPL-3.0/commercial upstream licensing) and `oge-278e-ruled-part6/2`. Pin the
 backend version with the retained run when replaying; inspect table changes
 before adopting another version.
 

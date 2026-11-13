@@ -1,5 +1,6 @@
 """Real public Form 278e replay, lawful route controls and explicit interpretation refusals."""
 
+import json
 from pathlib import Path
 
 import httpx
@@ -32,6 +33,14 @@ def test_real_public_report_keeps_ranges_blank_slots_and_native_period():
     assert trust["row_number_raw"] == "4." and not trust["blank_slot"]
     assert trust["value_raw"] == "" and trust["income_amount_raw"] == "" and trust["eif_raw"] == "No"
     assert "Kamala D. Harris" in result.pages[0]["page_text"]
+    identity = json.loads(result.pages[0]["filer_identity_json"])
+    assert identity["section"]["label_raw"] == "Filer's Name"
+    assert identity["section"]["value_raw"] == "Kamala D. Harris"
+    assert identity["cover"]["fields"] == [
+        {"label_raw": "Last Name", "value_raw": "Harris"},
+        {"label_raw": "First Name", "value_raw": "Kamala"},
+        {"label_raw": "MI", "value_raw": "D."},
+    ]
 
 
 @pytest.mark.parametrize("section", ["Part 2", "278-T", "Part 7: Transactions"])
@@ -46,10 +55,13 @@ def test_filename_year_cannot_replace_native_reporting_year():
         read_part6(FIXTURE.read_bytes(), filer_name="Kamala D. Harris", report_year=2024)
 
 
-def test_wrong_person_is_refused():
+@pytest.mark.parametrize("name", ["Another Official", "Self", "Harris", "Kamala D Harris", "kamala D. Harris"])
+def test_wrong_person_is_refused(name):
     pytest.importorskip("pymupdf")
-    with pytest.raises(ExecutiveDisclosureError, match="filer identity"):
-        read_part6(FIXTURE.read_bytes(), filer_name="Another Official", report_year=2023)
+    with pytest.raises(ExecutiveDisclosureError, match="filer identity") as caught:
+        read_part6(FIXTURE.read_bytes(), filer_name=name, report_year=2023)
+    assert "native Filer's Name='Kamala D. Harris'" in str(caught.value)
+    assert f"declared={name!r}" in str(caught.value)
 
 
 def test_changed_table_heading_refuses_instead_of_partial_success():
@@ -141,3 +153,45 @@ def test_access_refusal_aborts_without_retry(status):
     ):
         acquirer.acquire_pdf(URL)
     assert len(requests) == 1
+
+
+def test_only_name_whitespace_is_normalized_and_native_label_is_preserved():
+    pytest.importorskip("pymupdf")
+    result = read_part6(FIXTURE.read_bytes(), filer_name="  Kamala\tD.\nHarris  ", report_year=2023)
+    assert json.loads(result.pages[0]["filer_identity_json"])["section"]["value_raw"] == "Kamala D. Harris"
+
+
+def _replace_original_text(page_number, old, new):
+    pymupdf = pytest.importorskip("pymupdf")
+    with pymupdf.open(FIXTURE) as document:
+        page = document[page_number - 1]
+        boxes = page.search_for(old)
+        assert len(boxes) == 1
+        box = boxes[0]
+        page.add_redact_annot(box)
+        page.apply_redactions(images=0, graphics=0)
+        if new:
+            page.insert_text((box.x0, box.y1 - 2), new, fontsize=9)
+        return document.tobytes(garbage=4, deflate=True)
+
+
+@pytest.mark.parametrize(
+    "old,new,reason",
+    [
+        ("Filer's Name", "", "Filer's Name field is missing or ambiguous"),
+        ("Kamala D. Harris", "Filer's Name", "complete ruled Part 6 table"),
+    ],
+)
+def test_missing_or_ambiguous_native_name_label_refuses(old, new, reason):
+    body = _replace_original_text(8, old, new)
+    # Duplicate label text also makes PyMuPDF's table header ambiguous, so that
+    # malformed shape refuses before a native value can be selected.
+    with pytest.raises(ExecutiveDisclosureError, match=reason):
+        read_part6(body, filer_name="Kamala D. Harris", report_year=2023)
+
+
+def test_cover_and_section_native_spelling_disagreement_refuses():
+    body = _replace_original_text(1, "Harris", "Harriz")
+    with pytest.raises(ExecutiveDisclosureError, match="cover/Part 6 filer identity differs") as caught:
+        read_part6(body, filer_name="Kamala D. Harris", report_year=2023)
+    assert "Harriz" in str(caught.value) and "Kamala D. Harris" in str(caught.value)
