@@ -775,6 +775,8 @@ class CboEstimateCard:
     source_unit: str = CARD_UNIT
     reported_measures: tuple[Mapping[str, Any], ...] = ()
     notes: tuple[str, ...] = ()
+    #: PDFs CBO labels "View Document"; other explicit links can be supporting material.
+    estimate_documents: tuple[str, ...] = ()
 
 
 def card_millions(literal: str | None, *, source_unit: str = CARD_UNIT) -> int | None:
@@ -946,7 +948,8 @@ def parse_cbo_estimate_card(payload: bytes, *, publication_id: str, archived_url
     table = (tagged or legacy)[0]
     footnotes = tuple(_text(row) for row in table.select("tr.subfooter") if _text(row))
     try:
-        links = [urlsplit(link["href"]) for link in page.find_all("a", href=True)]
+        anchors = page.find_all("a", href=True)
+        links = [urlsplit(link["href"]) for link in anchors]
     except ValueError as error:
         raise CboSourceError(f"archived CBO page carries a link href that is not a URL: {error}") from error
     documents = tuple(
@@ -967,6 +970,15 @@ def parse_cbo_estimate_card(payload: bytes, *, publication_id: str, archived_url
         source_unit=source_unit,
         reported_measures=reported,
         notes=tuple(_text(row) for row in table.select("tr.footer") if _text(row)),
+        estimate_documents=tuple(
+            dict.fromkeys(
+                link.path
+                for anchor, link in zip(anchors, links, strict=True)
+                if _text(anchor).casefold() == "view document"
+                and _DOCUMENT_HREF.fullmatch(link.path)
+                and link.hostname in (None, CBO_HOST)
+            )
+        ),
     )
     card_row(card)  # Shared schema validates page, PDF and structured observations.
     return card

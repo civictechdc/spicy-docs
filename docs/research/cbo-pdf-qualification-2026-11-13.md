@@ -86,3 +86,34 @@ the current source/consumer environments lack it. The Python schema compiler and
 focused source checks pass. Shared runtime adoption, both full landing gates,
 mirrored-live comparison and independent integration acceptance remain with the
 coordinator. No release or public publication is claimed.
+
+## Approved PDF batch and identity findings
+
+The separate approved exact-member batch is retained in the lane's
+`pdf-acquisition/selected-pdfs.json`; `PDF-RESOURCE-COMPLETE.json` records its
+requests, bytes, pacing, interruptions, recovery and resource limits. The prior
+page grant and historical accounting remain separate. Original captures and
+negative evidence are retained through `CaptureEvidence` and the central archive.
+
+The expanded native replay exposed valid printed billions, footnote-letter
+amounts, non-boolean answers, revised dates and reconciliation headings. The
+source-owned reader preserves these literals and the complete first-page tail,
+while `reported_measures` retains every recognized financial row. Unknown cells
+continue to refuse. The unchanged schema and ordinary page-card table remain
+separate from PDF observation qualification.
+
+An explicit page link can name supporting material. Three linked candidates
+(publications 61413, 61399 and 61454) point to the same Toxic Exposures Fund
+baseline from footnotes; their primary estimates have different `View Document`
+links. `identity_from_page` now requires the primary link under the distinct
+`verified-publication-page-primary-pdf-link/1` rule. All original explicit links
+remain available, and no prior page-card field is rewritten. The ordinary archive
+caller uses primary estimate links when selecting PDF candidates.
+
+The previously multiple-link page 61851 identifies `s1139.pdf` as primary. That
+member is outside the approved exact batch and remains an explicit input gap.
+See the lane's population, native comparison, findings and bounded original
+visual review for the final measured outcomes. This evidence does not replace
+the complete paired 119th population, rendered comparison, separate model parity,
+PDF-only identity or required PDF-only visual population. No PDF production
+backend or PDF-only table row is selected by this work.

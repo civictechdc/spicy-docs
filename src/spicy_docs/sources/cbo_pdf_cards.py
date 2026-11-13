@@ -14,6 +14,8 @@ from urllib.parse import urlsplit
 from spicy_docs.schemas.cbo_estimate_cards import CBO_ESTIMATE_CARD_SCHEMA
 from spicy_docs.sources.cbo import CboEstimateCard, CboSourceError, card_row, validate_card
 
+PRIMARY_LINK_RULE = "verified-publication-page-primary-pdf-link/1"
+
 
 @dataclass(frozen=True)
 class PdfIdentity:
@@ -21,22 +23,24 @@ class PdfIdentity:
     pdf_url: str
     page_source_sha256: str
     page_source_locator: str
-    rule: str = "verified-publication-page-pdf-link/1"
+    rule: str = PRIMARY_LINK_RULE
 
 
 def identity_from_page(card, *, pdf_url, source_sha256, source_locator):
-    """A validated publication page's explicit PDF link is authoritative; bill/month is not."""
+    """Require CBO's primary "View Document" link; supporting PDF links are not estimates."""
     parts = urlsplit(pdf_url)
     if (
         parts.scheme != "https"
         or parts.hostname != "www.cbo.gov"
         or parts.query
         or parts.fragment
-        or parts.path not in card.documents
+        or parts.path not in card.estimate_documents
         or not re.fullmatch(r"sha256:[0-9a-f]{64}", source_sha256)
         or not source_locator
     ):
-        raise CboSourceError("PDF identity requires the verified publication page's explicit PDF link and original pin")
+        raise CboSourceError(
+            "PDF identity requires the verified publication page's primary View Document link and original pin"
+        )
     return PdfIdentity(card.publication_id, pdf_url, source_sha256, source_locator)
 
 
@@ -53,7 +57,7 @@ _QUESTIONS = {
     "mandate_effect_intergovernmental": r"Contains intergovernmental mandate\?",
     "mandate_effect_private_sector": r"Contains private-sector mandate\?",
 }
-_CELL = r"(?:-?(?:[0-9]{1,3}(?:,[0-9]{3})+|[0-9]+)|\*|not estimated)"
+_CELL = r"(?:-?(?:[0-9]{1,3}(?:,[0-9]{3})+|[0-9]+)(?:\.[0-9]+)?|\*|[Nn]ot estimated|a)"
 
 
 def parse_pdf_card_text(text, *, identity: PdfIdentity):
@@ -62,23 +66,28 @@ def parse_pdf_card_text(text, *, identity: PdfIdentity):
     Input is a maintained backend's observation, not publisher bytes. Caller
     retains that observation, its method and the original page separately.
     """
-    if not isinstance(identity, PdfIdentity) or identity.rule != "verified-publication-page-pdf-link/1":
+    if not isinstance(identity, PdfIdentity) or identity.rule != PRIMARY_LINK_RULE:
         raise CboSourceError("PDF-only bill/month candidates have unresolved publication identity")
     flat = " ".join(text.split())
-    unit = re.search(r"By Fiscal Year, Millions of Dollars\s+", flat)
-    if unit is None or "Congressional Budget Office" not in flat or "Cost Estimate" not in flat:
-        raise CboSourceError("PDF page does not state the expected CBO card and millions unit")
+    unit = re.search(r"By Fiscal Year, (Millions|Billions) of Dollars\s+", flat)
+    if unit is None or "Congressional Budget Office" not in flat or not re.search(r"(?:Cost|Dynamic) Estimate", flat):
+        raise CboSourceError("PDF page does not state the expected CBO card and source unit")
+    source_unit = "billions-usd" if unit[1] == "Billions" else "millions-usd"
     body = flat[unit.end() :]
     periods = re.match(r"([0-9]{4}(?:-[0-9]{4})?)\s+([0-9]{4}(?:-[0-9]{4})?)\s+([0-9]{4}(?:-[0-9]{4})?)\s+", body)
     if periods is None:
         raise CboSourceError("PDF card does not state three positional fiscal window headings")
+    question_ends = [match.end() for label in _QUESTIONS.values() if (match := re.search(label, body))]
+    table_end = max(question_ends, default=len(body))
     matches = sorted(
         (match.start(), match.end(), name, kind)
         for kind, labels in (("measure", _MEASURES), ("question", _QUESTIONS))
         for name, label in labels.items()
         for match in re.finditer(label, body)
+        if match.start() < table_end
     )
-    measures, answers = {}, {}
+    measures, answers, reported = {}, {}, []
+    tail = ""
     for position, (start, end, name, kind) in enumerate(matches):
         if name in measures or name in answers:
             raise CboSourceError("PDF first page repeats a card label")
@@ -89,34 +98,48 @@ def parse_pdf_card_text(text, *, identity: PdfIdentity):
             if cells is None:
                 raise CboSourceError(f"PDF card has unread or extra cells for {name}")
             measures[name] = cells.groups()
+            reported.append(
+                {"source_field": name, "label": body[start:end], "source_unit": source_unit, "literals": cells.groups()}
+            )
         else:
             # The last answer is followed by footnotes and explanatory prose.
             answer = re.match(
-                r"(No|Yes(?:,\s*(?:Over Threshold|Under Threshold|Cannot Determine Costs))?|Excluded from UMRA|< \$[0-9.]+ billion)(?=\s|$)",
+                r"(No|Yes(?:,\s*(?:Over Threshold|Under Threshold|Cannot Determine Costs))?|Excluded from UMRA|[<>] \$[0-9.]+ billion|\*|a|n\.a\.)(?=\s|$)",
                 value,
             )
             if answer is None:
                 raise CboSourceError(f"PDF card has an unread answer for {name}")
             answers[name] = answer[1]
+            if position == len(matches) - 1:
+                tail = value[answer.end() :].strip()
+            elif value[answer.end() :].strip() not in {"", "Mandate Effects"}:
+                raise CboSourceError(f"PDF card has extra answer content for {name}")
     if not measures or set(answers) != set(_QUESTIONS):
         raise CboSourceError("PDF card labels are incomplete")
     lines = [line.strip() for line in text.splitlines() if line.strip()]
-    heading_index = next(
+    # The publisher's date precedes bill and reconciliation headings alike.
+    date_index = next(
         (
             index
             for index, line in enumerate(lines)
-            if re.match(r"(?:H\.R\.|S\.|H\. Con\.|S\. Con\.|Legislation)", line)
+            if re.fullmatch(r"(?:Revised )?[A-Z][a-z]+ [0-9]{1,2}, [0-9]{4}(?: \(Revised\))?", line)
         ),
         None,
     )
-    if heading_index is None:
+    if date_index is None:
         raise CboSourceError("PDF estimate heading is unread")
-    unit_index = next(index for index, line in enumerate(lines) if "By Fiscal Year, Millions of Dollars" in line)
-    header = lines[heading_index:unit_index]
+    unit_index = next(
+        index
+        for index, line in enumerate(lines)
+        if re.search(r"By Fiscal Year, (?:Millions|Billions) of Dollars", line)
+    )
+    header = [line for line in lines[date_index + 1 : unit_index] if line != "At a Glance"]
+    if not header:
+        raise CboSourceError("PDF estimate heading is unread")
     context_index = next((index for index, line in enumerate(header) if line.startswith("As ")), len(header))
     heading = " ".join(header[:context_index])
     subtitle = " ".join(header[context_index:]) or None
-    notes = tuple(line for line in lines if line.startswith("* =") or "table applies to each bill" in line.lower())
+    footnotes = tuple(line for line in lines if line.startswith("* =") or "table applies to each bill" in line.lower())
     card = CboEstimateCard(
         identity.publication_id,
         heading,
@@ -124,9 +147,15 @@ def parse_pdf_card_text(text, *, identity: PdfIdentity):
         periods.groups(),
         measures,
         answers,
-        notes,
+        footnotes,
         (urlsplit(identity.pdf_url).path,),
         markup="pdf-first-page",
+        source_unit=source_unit,
+        reported_measures=tuple(reported),
+        # Keep the complete first-page tail, including wrapped legends, limits,
+        # uncertainty and explanatory prose. No unprinted context is inferred.
+        notes=(tail,) if tail else (),
+        estimate_documents=(urlsplit(identity.pdf_url).path,),
     )
     card_row(card, card_source="pdf-native")
     return card

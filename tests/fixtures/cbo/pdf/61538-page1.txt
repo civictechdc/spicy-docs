@@ -1,0 +1,89 @@
+
+
+See also
+CBO’s Cost Estimates Explained, CBO Describes Its Cost-Estimating Process, Glossary
+
+Congressional Budget Office
+Cost Estimate
+
+
+July 9, 2025
+
+
+H.R. 1605, SOPRA
+As ordered reported by the House Committee on the Judiciary on May 21, 2025
+
+By Fiscal Year, Millions of Dollars
+2025
+
+2025-2030
+
+2025-2035
+
+Direct Spending (Outlays)
+
+a
+
+a
+
+a
+
+Revenues
+
+a
+
+a
+
+a
+
+Increase or Decrease (-)
+in the Deficit
+
+
+a
+
+a
+
+a
+
+Spending Subject to
+Appropriation (Outlays)
+
+a
+
+a
+
+a
+
+Increases net direct spending in
+any of the four consecutive 10-year
+periods beginning in 2036?
+a
+Statutory pay-as-you-go procedures apply?
+Yes
+Mandate Effects
+Increases on-budget deficits in any
+of the four consecutive 10-year
+periods beginning in 2036?
+a
+Contains intergovernmental mandate?
+No
+Contains private-sector mandate?
+No
+a. CBO has no basis to estimate the budgetary effects of enacting H.R. 1605.
+
+H.R. 1605 would authorize federal courts that review agency actions to decide all relevant
+questions of law, including the interpretation of constitutional and statutory provisions and
+rules, without deferring to previous legal determinations by the agency.
+Under the bill, federal courts could overturn some agency decisions that they would have
+upheld under current law. Some of those decisions could affect federal spending by
+overturning regulations that affect direct spending, revenues, and spending subject to
+appropriation. However, CBO has no basis for estimating either the likelihood that such
+actions would be overturned or what the effects on spending might be.
+The CBO staff contact for this estimate is Jon Sperl. The estimate was reviewed by
+H. Samuel Papenfuss, Deputy Director of Budget Analysis.
+
+
+
+Phillip L. Swagel
+Director, Congressional Budget Office
