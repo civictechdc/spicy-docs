@@ -2,7 +2,7 @@
 
 from .api import DocumentExtractor, FullPage, NativeOrOcr, NativeText, NativeWithRegions, control_characters
 from .body_text import BodyText, BodyTextError, RenditionCleanup, body_text, rendition_text
-from .derivation import BODY_TEXT_DERIVATION_VERSION, derivation_code_digest
+from .derivation import BODY_TEXT_DERIVATION_VERSION, DERIVATION_READS_AS, derivation_code_digest
 from .docling import Docling, DoclingSettings, DoclingVlmSettings
 from .model import (
     RAW_RGB,
@@ -27,6 +27,7 @@ from .pages import DefaultReader
 
 __all__ = [
     "BODY_TEXT_DERIVATION_VERSION",
+    "DERIVATION_READS_AS",
     "RAW_RGB",
     "BodyText",
     "BodyTextError",

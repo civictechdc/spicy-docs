@@ -26,7 +26,6 @@ from typing import Any
 from spicy_docs.extraction.body_text import (
     HTM_BLOCK_ELEMENTS,
     HTM_DROPPED_ELEMENTS,
-    METADATA_ELEMENTS,
     marked_events,
 )
 from spicy_docs.extraction.model import Box, PageResult
@@ -420,11 +419,12 @@ def evidence_from_pages(pages: Iterable[PageResult], *, source_sha256: str | Non
 def evidence_from_markup(read: MarkupRead, *, rendition: str, source_sha256: str | None = None) -> EvidenceDocument:
     """One block per text line of a markup read; the enclosing elements are the style observation.
 
-    For ``htm`` this is the walk ``body_text`` uses, so the two agree: text
+    For ``htm`` this retains literal source runs and coordinates: text
     inside ``body_text.HTM_DROPPED_ELEMENTS`` is left out, and a line ends where
-    a block-level element would glue two texts. For ``xml`` neither applies,
-    but text inside a ``<title>`` element is left out, which ``body_text``
-    keeps. A block's ``span`` is the byte range of its first through last
+    a block-level element would glue two texts. Prose body text separately
+    collapses template whitespace; preformatted body text keeps these lines.
+    For ``xml`` neither applies,
+    and XML ``<title>`` divisions retain their body text. A block's ``span`` is the byte range of its first through last
     literal run when the reader could state one. Raises :class:`EvidenceError`
     for a rendition other than ``htm`` or ``xml``.
     """
@@ -433,7 +433,7 @@ def evidence_from_markup(read: MarkupRead, *, rendition: str, source_sha256: str
     marks = (
         {"dropped": HTM_DROPPED_ELEMENTS, "blocks": HTM_BLOCK_ELEMENTS}
         if rendition == "htm"
-        else {"dropped": METADATA_ELEMENTS}
+        else {}
     )
     blocks: list[EvidenceBlock] = []
     stack: list[str] = []

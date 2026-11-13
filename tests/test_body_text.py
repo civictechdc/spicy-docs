@@ -153,18 +153,16 @@ def test_txt_rendition_normalizes_crlf_and_keeps_the_leading_layout() -> None:
 
 
 def test_xml_rendition_keeps_element_boundaries_as_line_breaks() -> None:
-    """Element boundaries become 26 line breaks, 38 whitespace-only lines are dropped, and no two elements' text runs
-    together.
-    """
+    """Block structure survives while metadata and indentation leave the prose."""
     derived = rendition_text(BILL_XML, rendition="xml", media_type="application/xml")
 
     assert derived.derivation == "markup-reader"
     assert derived.pages is None
     record = derived.record
     assert isinstance(record, RenditionCleanup)
-    assert record.element_line_breaks == 26
+    assert record.element_line_breaks == 4
     # The pretty-print indentation between elements is formatting, not content.
-    assert record.whitespace_only_lines == 38
+    assert record.metadata_element_chars == 81
     lines = derived.text.split("\n")
     assert "119th CONGRESS" in lines
     assert "H. R. 6028" in lines
@@ -183,16 +181,13 @@ def test_uslm_rendition_takes_the_same_markup_reader_branch_as_xml() -> None:
     assert derived.pages is None
     record = derived.record
     assert isinstance(record, RenditionCleanup)
-    # Measured 2026-09-19 on BILLS-119hconres11enr (fixture README): 42
-    # elements, no CRLF, no end-of-text marker, no GPO quote pair, no
-    # trailing space on this one small fixture.
+    # The retained USLM fixture keeps the native body while dropping its meta container.
     assert record.markup_elements == 42
-    assert record.element_line_breaks == 31
-    assert record.whitespace_only_lines == 32
+    assert record.element_line_breaks == 12
+    assert record.metadata_element_chars == 436
     assert record.line_endings_normalized == 0
-    assert record.trailing_space_lines == 0
     lines = derived.text.split("\n")
-    assert "119 HCONRES 11 ENR: Concurrent Resolution" in lines
+    assert "119 HCONRES 11 ENR: Concurrent Resolution" not in derived.text
     assert "Concurrent Resolution" in lines
     assert "Resolved by the House of Representatives (the Senate concurring)," in derived.text
     assert all(line.strip() for line in lines)
@@ -374,9 +369,9 @@ def test_where_the_htm_walk_and_a_browser_part_ways_is_pinned_as_a_known_limit(b
         # Nested blocks are still one boundary, never a blank line.
         (b"<div><div><p>A</p></div></div><div><ul><li>B</li></ul></div>", "A\nB", 1),
         # Where the source already breaks the line, nothing is added; its whitespace stays as it is.
-        (b"<div>A</div>\n  <div>B</div>", "A\n  B", 0),
-        (b"<div>A</div>\n\n<div>B</div>", "A\n\nB", 0),
-        (b"<div>A</div>\ntail <b>text</b><div>B</div>", "A\ntail text\nB", 1),
+        (b"<div>A</div>\n  <div>B</div>", "A\nB", 1),
+        (b"<div>A</div>\n\n<div>B</div>", "A\nB", 1),
+        (b"<div>A</div>\ntail <b>text</b><div>B</div>", "A\ntail text\nB", 2),
         (b"<div>A</div>  <div>B</div>", "A\nB", 1),
         # A break separates two pieces of text: none leads or trails the document.
         (b"<div><p>A</p></div><p></p>", "A", 0),
@@ -503,8 +498,9 @@ def test_a_congressional_web_page_reads_as_its_visible_text_not_its_json_ld_scri
     assert "September 23, 2011" in text
     assert "vulnerable citizens are at the center of a perfect storm." in text
     assert "While back home in August, I visited the Walgreens Distribution Center in Waxahachie, Texas." in text
-    # Every block boundary on this page already has source whitespace, so no line break is added.
-    assert derived.record.element_line_breaks == 0
+    # Template whitespace becomes structural boundaries, without leading blank lines.
+    assert derived.text.startswith("Skip to content\n")
+    assert "\n\n" not in derived.text
 
 
 def test_blank_lines_survive_the_htm_branch_because_the_parser_reads_them() -> None:
@@ -680,3 +676,14 @@ def test_live_committee_report_offers_no_txt_rendition_and_its_htm_matches_the_f
     assert derived.rendition == "htm"
     assert derived.derivation == "markup-reader"
     assert derived == rendition_text(HRPT105_HTM, rendition="htm", media_type="text/html")
+
+
+def test_xml_metadata_is_not_prose_and_inline_citations_stay_in_the_sentence():
+    body = b'<bill><metadata><dublinCore><format>text/xml</format></dublinCore></metadata><text>Mr. Clyburn (for himself,<cosponsor> Ms. Adams</cosponsor>,) cites <external-xref>section 2</external-xref> and <quote>the <term>Act</term></quote>.</text></bill>'
+    text = rendition_text(body, rendition="xml").text
+    assert text == "Mr. Clyburn (for himself, Ms. Adams,) cites section 2 and the Act."
+
+
+def test_non_pre_template_whitespace_and_adjacent_navigation_controls():
+    body = b'<html>\n\n\t\t<div><a>About</a><a>Chair</a><button>Go</button></div>\n\t<p>The <b>Act</b>.</p></html>'
+    assert rendition_text(body, rendition="htm").text == "About Chair Go\nThe Act."
