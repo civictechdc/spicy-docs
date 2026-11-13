@@ -12,6 +12,7 @@ import hashlib
 import html
 import json
 import re
+import runpy
 import subprocess
 import sys
 from pathlib import Path
@@ -19,6 +20,7 @@ from pathlib import Path
 import lxml.html
 import marko
 import pytest
+from markdown_it import MarkdownIt
 
 from spicy_docs.sources.courtlistener import opinion_markdown as om
 
@@ -41,6 +43,8 @@ def _plain(el, hard: str = " ") -> str:
     name = type(el).__name__
     if name == "LineBreak":
         return " " if el.soft else hard
+    if name == "InlineHTML" and el.children in {"<em>", "</em>", "<strong>", "</strong>"}:
+        return ""
     children = getattr(el, "children", "")
     if isinstance(children, str):
         return html.unescape(children)
@@ -52,6 +56,8 @@ def _read_back(md: str) -> tuple[set[str], list[tuple[str, str]]]:
     kinds, links = set(), []
     for el in _walk(_MARKO.parse(md)):
         kinds.add(type(el).__name__)
+        if type(el).__name__ == "InlineHTML" and el.children in {"<em>", "<strong>"}:
+            kinds.add("Emphasis" if el.children == "<em>" else "StrongEmphasis")
         if type(el).__name__ == "Link" and el.dest.startswith(
             ("opinion:", "cite:", "https://www.courtlistener.com/?type=o&q=")
         ):
@@ -192,16 +198,59 @@ def test_preformatted_text_keeps_its_lines_and_indentation() -> None:
     ]
 
 
-def test_emphasis_a_reader_could_not_close_is_dropped_rather_than_printed() -> None:
-    """``*A.*2d`` reads back as literal asterisks in CommonMark, inside a citation's text too; such emphasis keeps
-    its text and loses the delimiters, while emphasis before a link or another run keeps them."""
+def test_emphasis_delimiters_cannot_encode_uses_exact_inline_html() -> None:
+    """GFM inline HTML retains exact spans even inside a citation, with no visible formatting characters added."""
     md, cites = om.to_markdown(
         '<p>See <span class="citation" data-id="1">373 <em>A.</em>2d 1280</span>; <em>Colton,</em>'
         '<span class="citation" data-id="2">1 U.S. 1</span>; at <b>*</b>2; <i>State v.</i><i>Smith</i>.</p>'
     )
-    assert md == "See [373 A.2d 1280](opinion:1); *Colton,*[1 U.S. 1](opinion:2); at \\*2; *State v.Smith*.\n"
+    assert md == (
+        "See [373 <em>A.</em>2d 1280](opinion:1); *Colton,*[1 U.S. 1](opinion:2); "
+        "at <strong>\\*</strong>2; *State v.Smith*.\n"
+    )
     assert _read_back(md)[1] == [("opinion:1", "373 A.2d 1280"), ("opinion:2", "1 U.S. 1")]
     assert [cite for _, cite, _ in cites] == ["373 A.2d 1280", "1 U.S. 1"]
+
+
+@pytest.mark.parametrize(
+    "source,tag,emphasized,visible",
+    [
+        ("<p><i>“</i>word</p>", "em", "“", "“word"),
+        ("<p><em>A.</em>2d</p>", "em", "A.", "A.2d"),
+        ("<p>at <b>*</b>2</p>", "strong", "*", "at *2"),
+    ],
+)
+def test_gfm_readers_preserve_flanking_emphasis_without_widening_or_added_text(source, tag, emphasized, visible):
+    md, _ = om.to_markdown(source)
+    for rendered in (_MARKO.convert(md), MarkdownIt("commonmark").render(md)):
+        root = lxml.html.document_fromstring(rendered)
+        assert [el.text_content() for el in root.iter(tag)] == [emphasized]
+        assert root.text_content().strip() == visible
+
+
+def test_retained_september_quote_has_its_original_exact_span():
+    row = ROWS["punctuation_emphasis-7090690"]
+    assert hashlib.sha256(row["html_with_citations"].encode()).hexdigest() == (
+        "e836dcc2232fbc6ed12c1239750bee2e92287850fe2d3af611d35b42629c10f6"
+    )
+    assert "<em>“</em>as plaintiffs then" in row["html_with_citations"]
+    md = om.select_source(row).markdown
+    assert "<em>“</em>as plaintiffs then" in md
+    for rendered in (_MARKO.convert(md), MarkdownIt("commonmark").render(md)):
+        root = lxml.html.document_fromstring(rendered)
+        assert (
+            len(root.xpath('//em[text()="“" and starts-with(following-sibling::text()[1], "as plaintiffs then")]')) == 1
+        )
+
+
+def test_fidelity_counter_measures_inline_html_emphasis_as_rendered():
+    checker = runpy.run_path(str(Path(__file__).parents[1] / "scripts/measure_opinion_markdown.py"))
+    row = ROWS["punctuation_emphasis-7090690"]
+    source, _, unreferenced = checker["html_counts"](row["html_with_citations"])
+    converted, _ = checker["md_counts"](om.select_source(row).markdown, unreferenced)
+    assert converted["italic_runs"] == source["italic_runs"]
+    assert converted["italic_chars"] == source["italic_chars"]
+    assert checker["md_counts"]("", [])[0]["italic_runs"] == 0
 
 
 def _digests() -> list[str]:
@@ -230,10 +279,10 @@ def test_the_version_is_pinned_to_the_code_it_names() -> None:
     """A change to the converter fails here. If what an opinion converts to can change, move
     ``OPINION_MARKDOWN_VERSION``; if it cannot, re-pin the digest. Either way the commit says which."""
     identity = om.converter_identity()
-    assert (identity["converter_version"], identity["code_digest"]) == ("002", PINNED_DIGEST)
+    assert (identity["converter_version"], identity["code_digest"]) == ("003", PINNED_DIGEST)
     assert identity["lxml_version"].startswith("6.")
 
 
-# Version 002 replaces empty cite: destinations with explicit unresolved publisher searches.
-# Retained 001 bodies keep their own identity and are not relabeled by this change.
-PINNED_DIGEST = "sha256:87637e03c9777be194a77222cc2740ccfc1af636933133e017e8881829f56ce6"
+# Version 003 preserves flanking-limited emphasis as GFM inline HTML.
+# Retained 001/002 bodies keep their own identity and are not relabeled by this change.
+PINNED_DIGEST = "sha256:943a097a220ae782f689bd03333a4f64cf0e5edb33fed5cff6faa5f4f0378b65"

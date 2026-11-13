@@ -12,8 +12,8 @@ A ``<span class="citation" data-id="N">`` becomes ``[text](opinion:N)``; one wit
 link preserves an unresolved citation, not a matched opinion. Every source backtick is
 written as ``&#96;`` because marko opens a code span at an escaped backtick (CommonMark forbids that), and a line start
 that CommonMark would read as a block marker is escaped. Images and scripts are dropped. Preformatted text keeps its
-lines and indentation (:func:`_paragraph`); emphasis a reader could not close where it stands loses its delimiters
-rather than printing them (``_Converter._flanks``).
+lines and indentation (:func:`_paragraph`); emphasis Markdown delimiters cannot encode at its exact boundaries uses
+GFM inline HTML ``<em>``/``<strong>`` instead (``_Converter._flanks``). Its visible text and span stay unchanged.
 
 :func:`select_source` applies the publisher's renderings in a fixed order: ``html_with_citations``, else ``html``,
 else ``plain_text`` (escaped as text, not parsed as HTML), else nothing. The full 2026-06-30 export has 17,885 rows
@@ -43,7 +43,7 @@ import lxml.etree
 import lxml.html
 
 #: Moves when the Markdown an opinion converts to can change; see the module docstring.
-OPINION_MARKDOWN_VERSION = "002"
+OPINION_MARKDOWN_VERSION = "003"
 #: The rendering columns :func:`select_source` reads, in the order it prefers them.
 SOURCE_COLUMNS = ("html_with_citations", "html", "plain_text")
 #: ``text_source`` of a row none of :data:`SOURCE_COLUMNS` fills.
@@ -434,7 +434,10 @@ class _Converter:
             return
         lead, trail = inner[: len(inner) - len(inner.lstrip())], inner[len(inner.rstrip()) :]
         if not self._flanks(core, lead, trail, el):
-            self.buf.append(inner)  # delimiters a reader would print as literal asterisks: keep the text, drop them
+            # GFM supports inline HTML. It preserves a span such as <em>“</em>word exactly where *“*word cannot;
+            # widening the span or inserting invisible characters would change the publisher's meaning/text.
+            tag = "em" if delim == "*" else "strong"
+            self.buf.append(f"{lead}<{tag}>{core}</{tag}>{trail}")
             self.last_emph = None
             return
         last = self.last_emph

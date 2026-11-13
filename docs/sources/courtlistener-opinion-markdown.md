@@ -1,5 +1,13 @@
 # Read CourtListener opinion bodies as Markdown
 
+Converter 003 preserves exact emphasis spans using inline `<em>` or `<strong>`
+when Markdown delimiter flanking cannot represent them, such as
+`<em>“</em>word`. It neither widens the emphasized text nor adds visible
+characters. These tags are supported by [GFM raw HTML](https://github.github.com/gfm/#raw-html).
+Consumers must interpret them as formatting; the fidelity checker measures
+rendered emphasis, including both Markdown and inline HTML forms. Retained
+converter-002 results keep their original identity.
+
 Converter 002 replaces an unresolved citation's empty `cite:` destination with
 an explicit CourtListener text-search URL when the native citation supplies
 neither an opinion ID nor a `/c/` lookup path. The citation text and occurrence
@@ -34,7 +42,7 @@ converter_identity()  # version, code digest, lxml and libxml2 versions: keep th
 | Source order | `html_with_citations`, else `html`, else `plain_text` (escaped as text), else `text_source` `none` with empty Markdown. Whitespace-only counts as empty. |
 | Escapes | A backtick is written `&#96;`; a line start CommonMark reads as a list, heading, quote, rule or table marker is backslash-escaped. |
 | Layout | Preformatted text (a `<pre>` body, a fifth of the export, or the `plain_text` fallback) keeps its lines and indentation: each line ends in a hard break (`\`), its first indenting space is written `&#32;` so a reader keeps the rest, and page feeds are dropped. It is not fenced, so its citation links stay links. Flowing HTML text joins its lines. |
-| Emphasis | `*`/`**` around text a CommonMark reader could not close or open there (`<em>A.</em>2d`, punctuation against a letter or digit) is dropped and the text kept, so no literal asterisks appear in the text or a citation link's text. |
+| Emphasis | Standard spans use `*`/`**`. When CommonMark flanking cannot encode an exact span (`<em>A.</em>2d`, punctuation against a letter or digit), GFM inline `<em>`/`<strong>` preserves it without widening the span or adding visible characters. Citation labels keep the same visible text. |
 | Footnotes | A body some marker points at (`href="#x"`, `anchoridref`, a Harvard `<footnotemark>` label) becomes `[^label]: body` at the end. A body nothing points at (an editor's note, a `Notes:` caption, a note marked by a bare `*`) stays in place as text, since a GFM reader drops a definition nothing references; a mark whose target the rendering lacks stays as its text. |
 | Dropped | Images, scripts, styles and the document head. |
 | Refusals | `OpinionMarkdownError` for a rendering lxml cannot parse or one nested too deep for the walk; never empty text. |
