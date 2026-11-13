@@ -52,6 +52,7 @@ docs/sources/congressional-record-speeches.md	Read speech turns from a Congressi
 docs/sources/courtlistener-opinion-markdown.md	Read CourtListener opinion bodies as Markdown	doc
 docs/sources/crs-files.md	Capture a CRS report file	doc
 docs/sources/ecfr-authority.md	eCFR authority metadata	doc
+docs/sources/executive-disclosures.md	Selected public Executive disclosure documents	doc
 docs/sources/fara.md	FARA production bulk observations	doc
 docs/sources/fcc-ecfs-attachments.md	Capture FCC ECFS filing documents, and backfill the filings that declare them	doc
 docs/sources/fec-bulk.md	Publish retained FEC bulk originals	doc
@@ -489,6 +490,7 @@ src/spicy_docs/sources/courtlistener/opinion_markdown.py	CourtListener opinion b
 src/spicy_docs/sources/courtlistener/search.py	CourtListener v4 search: RECAP dockets and opinion clusters, page by page with exact evidence.	src
 src/spicy_docs/sources/disbursements_index.py	Shared source facts for House and Senate disbursement report indexes.	src
 src/spicy_docs/sources/disbursements_reports.py	Capture an explicitly selected disbursement PDF through shared source transport.	src
+src/spicy_docs/sources/executive_disclosures.py	Selected publicly posted OGE filings and a bounded ruled Form 278e Part 6 reader.	src
 src/spicy_docs/sources/fara.py	Read selected registrations from DOJ's production FARA bulk originals.	src
 src/spicy_docs/sources/fara_profile.py	Seal and replay a bounded FARA cohort from one exact production bulk original.	src
 src/spicy_docs/sources/fcc_ecfs.py	FCC ECFS proceedings and filings: explicit date selections with exact page evidence.	src
@@ -931,6 +933,7 @@ tests/test_download_public_fallback.py	One public-site fallback shared by metada
 tests/test_dry_audit_tool.py	The dry-audit diagnostic must find edited copies without treating every shape as equal.	test
 tests/test_ecfr_authority.py	Known source excerpts and counterexamples for raw AUTH metadata capture.	test
 tests/test_error_pages.py	The one shared error-page classifier: walls, publisher error pages, interstitial titles and shape.	test
+tests/test_executive_disclosures.py	Real public Form 278e replay, lawful route controls and explicit interpretation refusals.	test
 tests/test_fara.py	FARA source evidence, exact replay, changed success shape and duplicate preservation.	test
 tests/test_fcc_ecfs.py	FCC low-level page routes preserve following-day bounds and stop at a short page.	test
 tests/test_fcc_ecfs_attachments.py	FCC ECFS filing documents read their filings row's declarations and prove their bytes.	test

@@ -52,6 +52,7 @@ provenance; the caller chooses the source and scope.
 | Administration statements linked to bills, with selected archived PDFs | The [administration-policy reader](sources/administration-policy.md), by commit and administration | Keep complete metadata captures, explicit many-to-many bill links, unidentified-bill statements, rescission fields, and separately selected PDF captures. |
 | Historical presidential veto totals | The [Senate summary reader](sources/historical-vetoes.md), over one dated retained HTML capture | Keep literal administration spans, merged category headers, footnotes, total row and original-byte locators. Per-president documents and per-term splits are separate scope. |
 | Historical Inspector General report metadata and original-file locators | The [Inspector General archive reader](sources/inspectors-general-archive.md), over retained report JSON | Keep every source field and declared asset; archive membership and downloaded originals are checked separately. |
+| A selected publicly posted Executive disclosure and qualified Form 278e Part 6 | The [Executive disclosure route](sources/executive-disclosures.md) | Keep exact PDFs, access outcomes, native reporting year and amendment state; Form 201 and attestations remain human steps. Other sections refuse explicitly. |
 
 Use the [CLI commands](cli.md), [raw-reader APIs](sources/raw-readers.md), or
 [offline GAO example](../examples/offline_release.py). The example requires no
