@@ -126,8 +126,12 @@ class HospitalCostReportArchive:
                     raise HospitalCostReportError(f"Hospital {table} row {count} lacks a report identity")
                 if table != "rpt" and not (
                     re.fullmatch(r"[A-Z0-9]{7}", raw["wksht_cd"])
-                    and re.fullmatch(r"[0-9]{5}", raw["line_num"])
-                    and re.fullmatch(r"[0-9]{5}", raw["clmn_num"])
+                    and re.fullmatch(
+                        r"[0-9]{5}", raw["line_num"]
+                    )  # CMS uses lettered allocation columns such as 04A00 on B000001.
+                    and
+                    # They are native identities, not decimal column numbers.
+                    re.fullmatch(r"[0-9A-Z]{5}", raw["clmn_num"])
                 ):
                     raise HospitalCostReportError(f"Hospital {table} row {count} changed worksheet coordinates")
                 yield {

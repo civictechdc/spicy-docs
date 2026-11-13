@@ -78,3 +78,10 @@ def test_bad_coordinate_and_empty_table_refuse():
         list(read(original(numeric="1,S300001,01400,0200,0\n")).rows("nmrc"))
     with pytest.raises(HospitalCostReportError, match="empty"):
         list(read(original(numeric="")).rows("nmrc"))
+
+
+def test_real_cms_lettered_allocation_column_is_literal():
+    # Retained HOSP10FY2010 ZIP e632cd64...; NMRC record 387.
+    rows = list(read(original(numeric="235,B000001,00500,04A00,1047872\n")).rows("nmrc"))
+    assert rows[0]["raw"]["clmn_num"] == "04A00"
+    assert rows[0]["raw"]["value_raw"] == "1047872"
