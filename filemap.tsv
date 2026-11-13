@@ -85,6 +85,7 @@ docs/sources/inspectors-general-archive.md	Read archived inspector-general repor
 docs/sources/irs-form990.md	Selected IRS Form 990 filings	doc
 docs/sources/legislators.md	Community legislators crosswalk	doc
 docs/sources/listings.md	Walk publisher list pages	doc
+docs/sources/nppes.md	Read retained NPPES provider observations	doc
 docs/sources/ofac.md	OFAC enhanced sanctions snapshots	doc
 docs/sources/party-divisions.md	Read session dates and chamber party control from the House and Senate history pages	doc
 docs/sources/press-releases.md	Appropriations committee press releases	doc
@@ -604,6 +605,7 @@ src/spicy_docs/sources/irs_form990.py	Selected IRS filing-index rows and origina
 src/spicy_docs/sources/lda.py	Senate Lobbying Disclosure Act filings from lda.gov, page by page with exact evidence.	src
 src/spicy_docs/sources/legislators.py	Community legislators crosswalk: bioguide, Senate LIS and FEC candidate ids.	src
 src/spicy_docs/sources/mirrulations.py	Reader connector for the Mirrulations S3 mirror of regulations.gov.	src
+src/spicy_docs/sources/nppes.py	Read pinned NPPES CSV cohorts without losing literal cells or repeated sidecar rows.	src
 src/spicy_docs/sources/ofac.py	Literal OFAC enhanced XML observations from one pinned official ZIP.	src
 src/spicy_docs/sources/ofac_profile.py	One pinned OFAC enhanced export through the maintained source-release stream.	src
 src/spicy_docs/sources/public_comments/__init__.py	Profile for exact captures of the community public-comment table.	src
@@ -1075,6 +1077,7 @@ tests/test_native_diff_navigation.py	Retained printings qualify navigation of ad
 tests/test_native_reference_rows.py	Native U.S. Code and eCFR observations shaped and read through their table contracts, held to the published rows.	test
 tests/test_native_table_types.py	Native repeated values and exact money pass source declarations unchanged.	test
 tests/test_native_vote_relationships.py	Native positive amendment/treaty blocks stay independent and publisher-spelled.	test
+tests/test_nppes.py	Pinned original excerpt and failure controls for the NPPES cohort reader.	test
 tests/test_observation_census.py	Fixture coverage for the ``tools/analysis/observation_census.py`` receipt helper.	test
 tests/test_ocr_batch.py	Batch qualification retains asynchronous failures and replays ordinary extraction semantics.	test
 tests/test_ocr_capture.py	Capture must preserve literal outcomes and paid-request recovery without claiming accuracy.	test
