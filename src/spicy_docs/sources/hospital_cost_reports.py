@@ -124,14 +124,15 @@ class HospitalCostReportArchive:
                 raw = dict(zip(columns, fields, strict=True))
                 if not re.fullmatch(r"[0-9]+", raw["rpt_rec_num"]):
                     raise HospitalCostReportError(f"Hospital {table} row {count} lacks a report identity")
-                if table != "rpt" and not (
-                    re.fullmatch(r"[A-Z0-9]{7}", raw["wksht_cd"])
-                    and re.fullmatch(
-                        r"[0-9]{5}", raw["line_num"]
-                    )  # CMS uses lettered allocation columns such as 04A00 on B000001.
-                    and
-                    # They are native identities, not decimal column numbers.
-                    re.fullmatch(r"[0-9A-Z]{5}", raw["clmn_num"])
+                # The native schema declares CHAR widths, not a numeric grammar.
+                # CMS uses lettered columns (04A00) and starred ALPHA worksheets
+                # (B10000*). Preserve these literal identities without coercion.
+                if table != "rpt" and any(
+                    len(raw[field]) != width
+                    or not raw[field].isascii()
+                    or not raw[field].isprintable()
+                    or not raw[field].strip()
+                    for field, width in (("wksht_cd", 7), ("line_num", 5), ("clmn_num", 5))
                 ):
                     raise HospitalCostReportError(f"Hospital {table} row {count} changed worksheet coordinates")
                 yield {

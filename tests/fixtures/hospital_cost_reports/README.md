@@ -9,8 +9,8 @@ These files are bounded excerpts, not complete original tables. RPT record 1
 identifies report 235, CCN 492007, 2010-06-01 through 2011-05-31, status 2,
 transmittal A and blank NPI. NMRC source records 387, 1104, 1107, 1448 and
 1497 retain the native lettered column 04A00 plus direct costs, charges, net
-patient revenue and hospital beds. ALPHA source record 1 retains the native
-worksheet A cost-center label and column 00000.
+patient revenue and hospital beds. ALPHA source records 1 and 185 retain the native
+worksheet A cost-center label and column 00000, plus the starred B10000* worksheet identity.
 
 Tests repack these exact excerpts into a small ZIP; that test ZIP is synthetic
 and its record ordinals are excerpt-local. Original-source qualification uses

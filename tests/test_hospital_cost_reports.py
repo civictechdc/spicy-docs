@@ -104,3 +104,10 @@ def test_original_report_excerpts_preserve_version_scope_and_measure_cells():
     assert numeric[0]["raw"]["clmn_num"] == "04A00"
     alpha = list(reader.rows("alphnmrc"))
     assert alpha[0]["raw"]["value_raw"].startswith("00100CAP REL COSTS")
+
+
+def test_real_cms_starred_alpha_worksheet_is_literal():
+    # Retained HOSP10FY2010 ZIP e632cd64...; ALPHA record 185.
+    rows = list(read(original(alpha="235,B10000*,00100,00100,CAP\r\n")).rows("alphnmrc"))
+    assert rows[0]["raw"]["wksht_cd"] == "B10000*"
+    assert rows[0]["raw"]["value_raw"] == "CAP"
