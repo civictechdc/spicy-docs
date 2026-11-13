@@ -232,7 +232,7 @@ def csv_url(selection, *, resource_id, offset, count):
     return f"{BASE}/datastore/query/{resource_id}/download?{urlencode(query)}"
 
 
-def iter_csv_summary(stream, selection, descriptor, *, schema, total_count, offset, previous_number=0):
+def iter_csv_summary(stream, selection, descriptor, *, schema, total_count, offset, previous_number=0, count=None):
     """Stream a caller-verified CSV suffix using the maintained positional CSV reader.
 
     Source bytes/coordinates remain literal. CSV empty cells remain empty; this
@@ -245,7 +245,10 @@ def iter_csv_summary(stream, selection, descriptor, *, schema, total_count, offs
     if len(schema) != 1 or total_count <= offset:
         raise OpenPaymentsError("CSV suffix lacks its DKAN count/schema control")
     resource_id = next(iter(schema))
-    expected = csv_url(selection, resource_id=resource_id, offset=offset, count=total_count - offset)
+    expected_rows = total_count - offset if count is None else count
+    if type(expected_rows) is not int or not 0 < expected_rows <= total_count - offset:
+        raise OpenPaymentsError("CSV range exceeds its declared cohort")
+    expected = csv_url(selection, resource_id=resource_id, offset=offset, count=expected_rows)
     if descriptor["request_url"] != expected or not 0 < descriptor["byte_size"] <= 512 * 1024**2:
         raise OpenPaymentsError("CSV suffix release/category/request identity differs")
     records = iter(
@@ -268,10 +271,10 @@ def iter_csv_summary(stream, selection, descriptor, *, schema, total_count, offs
     observed, previous, trailers = 0, previous_number, 0
     for record in records:
         fields = record["fields"]
-        if not fields and observed == total_count - offset and trailers == 0:
+        if not fields and observed == expected_rows and trailers == 0:
             trailers += 1
             continue
-        if trailers or len(fields) != len(names) or observed >= total_count - offset:
+        if trailers or len(fields) != len(names) or observed >= expected_rows:
             raise OpenPaymentsError("Open Payments CSV row width/count/trailer differs")
         raw = dict(zip(names, fields, strict=True))
         if raw["program_year"] != str(selection.program_year):
@@ -302,5 +305,5 @@ def iter_csv_summary(stream, selection, descriptor, *, schema, total_count, offs
             },
         }
         observed += 1
-    if observed != total_count - offset:
+    if observed != expected_rows:
         raise OpenPaymentsError("Open Payments CSV did not complete its declared suffix count")

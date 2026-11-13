@@ -55,3 +55,8 @@ original bytes before parsing and rechecks the final count/schema and catalog.
 CSV empty cells stay literal empty strings; their representation cannot establish
 a distinction between a publisher database null and an empty string. No such
 distinction is inferred. JSON nulls in retained pages remain nulls.
+
+`iter_csv_summary` also accepts an explicit bounded range count within the
+publisher's complete cohort count. Consecutive ranges must retain exact offsets
+and increasing native occurrence numbers; the consumer checks whole-cohort
+completion separately.
