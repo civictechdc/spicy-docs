@@ -81,6 +81,8 @@ HOUSE_FLOOR_LINKS = table_contract(
         "media_type": "Publisher-stated type, or null when unstated; not a verified response media type.",
         "basis": "atom_link or content_anchor, distinguishing the native field from the embedded HTML.",
         "base_url": "Resolution base: inherited XML base, or the House weekly page for its copied HTML fragment.",
+        "repair_url": "Optional repaired target: one leading slash removed only when the exact absolute URL is stated elsewhere in this same feed. Original href and resolved_url stay unchanged.",
+        "repair_basis": "Reason supporting repair_url, or null. This is parser interpretation, not proof of retrieval.",
     },
 )
 

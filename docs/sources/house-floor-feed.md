@@ -20,6 +20,13 @@ Without one, links in the House's copied HTML fragment resolve against its
 weekly alternate page. Literal hrefs and that resolution base remain available;
 unsupported schemes have no resolved HTTP URL.
 
+The reader separately offers `repair_url` for an absolute link written with one
+extra leading slash, only when the identical absolute URL appears elsewhere in
+the same retained feed. `repair_basis` states that evidence. Literal href and
+ordinary resolved URL remain unchanged. This fixes a retained Rules Committee
+Print 118-6 link corroborated by the next entry; it does not prove destination
+availability and does not enable refetching.
+
 `spicy_docs.schemas.house_floor_tables.shape_house_floor_feed` adds a separately
 supplied capture timestamp and source URI. It emits `house_floor_feeds`,
 `house_floor_entries` and `house_floor_links`. Each selected capture has its own

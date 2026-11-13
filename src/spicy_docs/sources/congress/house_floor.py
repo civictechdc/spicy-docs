@@ -7,7 +7,7 @@ URLs repeat. Exact entry byte spans and hashes retain revision evidence.
 
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from datetime import date
 from hashlib import sha256
 from urllib.parse import parse_qs, urljoin, urlsplit
@@ -19,7 +19,7 @@ from spicy_docs.reading.rss import child_text, single_child
 
 FEED_URL = "https://docs.house.gov/BillsThisWeek-RSS.xml"
 MAX_BYTES = 64 << 20
-PARSER_VERSION = "house-floor-feed/001"
+PARSER_VERSION = "house-floor-feed/002"
 
 
 class HouseFloorFeedError(ValueError):
@@ -36,6 +36,8 @@ class FloorLink:
     media_type: str | None
     basis: str
     base_url: str
+    repair_url: str | None = None
+    repair_basis: str | None = None
 
 
 @dataclass(frozen=True, slots=True)
@@ -230,6 +232,28 @@ def parse_house_floor_feed(body: bytes, *, max_bytes: int = MAX_BYTES, max_entri
                 tuple(links),
             )
         )
+    # A retained House entry spells an absolute GovInfo target with one extra
+    # leading slash. Offer a repair only when this same complete feed contains
+    # that exact absolute spelling elsewhere. Keep href and its ordinary URL
+    # resolution unchanged; consumers can inspect the separate repair evidence.
+    stated = {
+        link.href
+        for entry in entries
+        for link in entry.links
+        if link.href == link.resolved_url and link.resolved_url is not None
+    }
+    entries = [
+        replace(
+            entry,
+            links=tuple(
+                replace(link, repair_url=link.href[1:], repair_basis="remove_leading_slash_exact_target_stated_in_feed")
+                if link.href.startswith(("/https://", "/http://")) and link.href[1:] in stated
+                else link
+                for link in entry.links
+            ),
+        )
+        for entry in entries
+    ]
     return HouseFloorFeed(
         "sha256:" + sha256(body).hexdigest(),
         len(body),

@@ -80,6 +80,21 @@ def test_repeated_ids_do_not_collapse_revisions():
     assert feed.entries[0].entry_sha256 != feed.entries[1].entry_sha256
 
 
+def test_retained_malformed_target_has_a_separate_corroborated_repair():
+    body = (FIXTURE.parent / "retained-link-repair.xml").read_bytes()
+    target = "https://www.govinfo.gov/content/pkg/CPRT-118HPRT52431/pdf/CPRT-118HPRT52431.pdf"
+    first, next_entry = parse_house_floor_feed(body).entries
+    link = first.links[20]
+    assert link.href == "/" + target
+    assert link.resolved_url == "http://docs.house.gov/" + target
+    assert link.repair_url == target
+    assert link.repair_basis == "remove_leading_slash_exact_target_stated_in_feed"
+    assert next_entry.links[13].href == target and next_entry.links[13].repair_url is None
+    # Without another literal statement, do not guess a target from malformed syntax.
+    without_control = body[: body.rfind(b"<entry>")] + b"</feed>"
+    assert parse_house_floor_feed(without_control).entries[0].links[20].repair_url is None
+
+
 def test_explicit_content_base_and_unfetchable_link_are_preserved():
     body = FIXTURE.read_bytes().replace(
         b'<content type="html">', b'<content type="html" xml:base="https://docs.house.gov/explicit/">', 1
