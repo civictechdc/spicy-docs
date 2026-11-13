@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from dataclasses import asdict
+
 import pytest
 
 from spicy_docs.interpretation import citation_grammar
@@ -106,3 +108,17 @@ def test_the_cfr_section_citation_rule_writes_the_cfr_key_spelling(text: str) ->
         if endpoint.cfr_part is not None
     ]
     assert keys == expected and keys
+
+
+@pytest.mark.parametrize("package", ["CFR-2026-title2-vol01", "CFR-2026-title2-vol1", "CFR-2026-title14-vol0"])
+def test_native_package_spelling_survives_numeric_interpretation(package):
+    selection = AnnualCfrSelection.from_package_id(package)
+    assert selection.package_id == package
+    assert annual_cfr_xml_locator(selection).endswith(f"/{package}.xml")
+    assert AnnualCfrSelection(**asdict(selection)) == selection
+
+
+@pytest.mark.parametrize("native", ["CFR-2026-title2-vol02", "CFR-2025-title2-vol01", "CFR-2026-title3-vol01", "../CFR-2026-title2-vol01", "CFR-2026-title2-vol01?other", 1])
+def test_native_package_spelling_cannot_change_selected_coordinates(native):
+    with pytest.raises(CfrSourceError, match="numeric coordinates"):
+        AnnualCfrSelection(2026, 2, 1, native_package_id=native)

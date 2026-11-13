@@ -323,3 +323,16 @@ def test_annual_source_keeps_identity_encoding_and_refuses_unsolicited_compressi
     with CfrAcquirer(budget=BUDGET, transport=transport) as source, pytest.raises(CfrSourceError, match="encoding"):
         source.acquire_annual(AnnualCfrSelection(2025, 1, 1))
     assert transport.calls[0].headers["accept-encoding"] == "identity"
+
+
+def test_annual_reader_requests_exact_native_package_spelling():
+    # Isolate the request boundary with an existing retained volume. The complete
+    # title-2 original and its route receipts are qualified separately offline.
+    payload = (FIXTURES / "annual-title1-vol1.xml").read_bytes()
+    transport = Transport(response(payload))
+    selection = AnnualCfrSelection.from_package_id("CFR-2025-title1-vol01")
+    with CfrAcquirer(budget=CfrAcquisitionBudget(1, len(payload) + 1, 7, 0), transport=transport) as source:
+        result = source.acquire_annual(selection)
+    assert str(transport.calls[0].url).endswith("/CFR-2025-title1-vol01.xml")
+    assert result.selection.package_id == "CFR-2025-title1-vol01"
+    assert result.capture.body == payload

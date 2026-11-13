@@ -81,6 +81,9 @@ class AnnualCfrSelection:
     title: int
     volume: int
     section: str | None = None
+    # Publisher spelling is source identity, not an alias. In particular,
+    # CFR-2026-title2-vol01 exists while the reconstructed vol1 route is 404.
+    native_package_id: str | None = None
 
     def __post_init__(self) -> None:
         _title(self.title)
@@ -89,6 +92,10 @@ class AnnualCfrSelection:
         # GovInfo publishes volume 0 packages (CFR-2026-title14-vol0).
         if type(self.volume) is not int or not 0 <= self.volume <= 999:
             raise CfrSourceError("volume must be an integer from 0 to 999")
+        if self.native_package_id is not None:
+            match = _ANNUAL_PACKAGE.fullmatch(self.native_package_id) if isinstance(self.native_package_id, str) else None
+            if match is None or tuple(map(int, match.groups())) != (self.year, self.title, self.volume):
+                raise CfrSourceError("annual CFR native package id differs from its numeric coordinates")
         if self.section is not None:
             _section(self.section)
             if _ANNUAL_SECTION.fullmatch(self.section) is None:
@@ -97,7 +104,7 @@ class AnnualCfrSelection:
     @property
     def package_id(self) -> str:
         """GovInfo's package id for the volume: ``CFR-2025-title48-vol5``."""
-        return f"CFR-{self.year}-title{self.title}-vol{self.volume}"
+        return self.native_package_id or f"CFR-{self.year}-title{self.title}-vol{self.volume}"
 
     @classmethod
     def from_package_id(cls, package_id: object) -> AnnualCfrSelection | None:
@@ -107,7 +114,12 @@ class AnnualCfrSelection:
         construction does.
         """
         match = _ANNUAL_PACKAGE.fullmatch(package_id) if isinstance(package_id, str) else None
-        return None if match is None else cls(int(match[1]), int(match[2]), int(match[3]))
+        if match is None:
+            return None
+        selected = cls(int(match[1]), int(match[2]), int(match[3]))
+        if selected.package_id == package_id:
+            return selected
+        return cls(selected.year, selected.title, selected.volume, native_package_id=package_id)
 
 
 @dataclass(frozen=True, slots=True)

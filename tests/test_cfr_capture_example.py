@@ -366,7 +366,7 @@ def test_edition_cli_captures_only_the_selected_volume_metadata(tmp_path, monkey
     saved = json.loads(capsys.readouterr().out)
     assert saved["outcome"] == "captured"
     assert saved["source"]["edition"]["edition_type"] == "cover-only"
-    assert saved["selection"] == {"year": 2025, "title": 1, "volume": 1, "section": None}
+    assert saved["selection"] == {"year": 2025, "title": 1, "volume": 1, "section": None, "native_package_id": None}
     assert saved["requestCount"] == len(calls) == 1
     assert str(calls[0].url) == annual_cfr_edition_locator(AnnualCfrSelection(2025, 1, 1))
     assert (tmp_path / "out" / "response.xml").read_bytes() == body
