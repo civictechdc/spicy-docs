@@ -110,7 +110,9 @@ For budgets, `GovInfoDiscoveryReader.granules` checks publisher page counts
 and distinct IDs. `budget_table_offers` reads workbook and CSV URLs from the
 validated MODS, including package-level links and stated constituents. An
 observed-empty granule list can coexist with a workbook offer.
-`acquire_budget_table_file` fetches a selected offer without a document body.
+`acquire_budget_table_file` revalidates a selected offer, captures it before
+the closing SUMMARY, and returns both the preservation observation and the
+file capture. A separate document body is unnecessary.
 `read_budget_table` reads ordered CSV rows or named XLSX sheets and preserves
 cell positions, stored values, formatting, blanks and notes. A binary XLS
 offer is discoverable and requires a separate qualified reader.

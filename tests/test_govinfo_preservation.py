@@ -136,7 +136,7 @@ def test_metadata_only_acquisition_and_native_file_share_provider_limits():
         status, body = contents[url]
         return httpx.Response(status, stream=httpx.ByteStream(body))
 
-    budget = GovInfoBodyBudget(4, 1024, 4096, 5, 0)
+    budget = GovInfoBodyBudget(5, 1024, 4096, 5, 0)
     with GovInfoBodyAcquirer(
         budget=budget,
         api_key="synthetic-key",
@@ -147,5 +147,10 @@ def test_metadata_only_acquisition_and_native_file_share_provider_limits():
         assert observation.bracket == "stable-summary" and observation.premis is None
         assert acquirer.request_count == 4
         assert FILE not in urls
-        assert acquirer.acquire_budget_table_file(offer).body == workbook
-        assert acquirer.request_count == 1
+        observation, file = acquirer.acquire_budget_table_file(offer)
+        assert file.body == workbook and observation.brackets(file)
+        assert urls[-2:] == [FILE, package_summary_locator(PACKAGE)]
+        assert acquirer.request_count == 5
+        with pytest.raises(GovInfoBodySourceError, match="offer changed"):
+            acquirer.acquire_budget_table_file(replace(offer, metadata_sha256="sha256:" + "0" * 64))
+        assert acquirer.request_count == 3
