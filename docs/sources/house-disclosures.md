@@ -43,6 +43,16 @@ unfamiliar grid, missing row cells or exceeded page budget refuses transaction
 qualification for the entire report. A report with no qualified rows is refused,
 not described as a valid empty PTR. The caller owns process resource limits.
 
+The qualified native format places each filer label and its value on one visual
+row, even when the PDF text stream separates them. A missing or repeated name
+never consumes `Status:` or another field. The reader preserves the labeled
+name and requires one matching native signature name, comparing whitespace only.
+Missing or contradictory native identity refuses transaction qualification; the
+original page text remains available. SpicyRegs additionally requires the native
+name to match the literal index prefix, first name, last name and suffix in that
+order. Unqualified spelling differences remain explicit; no aliases, initials
+expansion, case folding or fuzzy matching are inferred.
+
 The supported cells retain native transaction ID, blank ownership, multiline
 asset text, action, dates, reported amount bracket, New/Amended status and row
 details. Row evidence includes native word indices, PDF-point bounds and every

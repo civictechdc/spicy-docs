@@ -15,11 +15,30 @@ from importlib.metadata import version
 from spicy_docs.reading.pdf_grid import display_words, literal, visual_lines
 from spicy_docs.sources.house_disclosures import HouseDisclosureError, validate_pdf
 
-PARSER_VERSION = "house-ptr-native-v1"
+PARSER_VERSION = "house-ptr-native-v2"
 _STATUS = "Fʋʎʋʐʉ Sʖʃʖʗʕ:"
 _HEADERS = ("ID", "Owner", "Asset", "Transaction", "Date", "Notification", "Amount", "Cap.")
 _DATE = re.compile(r"[0-9]{2}/[0-9]{2}/[0-9]{4}")
 _ACTION = re.compile(r"(?:P|S(?: \((?:partial|full)\))?|E)")
+_FILER_LABELS = {"Name:", "Status:", "State/District:"}
+_SIGNATURE = re.compile(r"Digitally Signed:[ \t]*(.+?\S)[ \t]*,[ \t]*([0-9]{2}/[0-9]{2}/[0-9]{4})")
+
+
+def _labeled_value(lines, label):
+    """Read one value on its native label's visual row, never the following field.
+
+    The retained native originals put label and value on one visual row even
+    though their PDF text stream separates them with a newline. A missing,
+    repeated or differently placed field remains unresolved; a signature is
+    never substituted for the labeled name.
+    """
+    matches = [line for line in lines if line and line[0]["text"] == label]
+    if len(matches) != 1:
+        return None
+    value = matches[0][1:]
+    if not value or any(word["text"] in _FILER_LABELS for word in value):
+        return None
+    return literal(value)
 
 
 def _header(lines):
@@ -82,18 +101,18 @@ def read_ptr_pdf(body: bytes, *, doc_id: str, max_pages: int = 100) -> dict:
         previous = None
         refusals = []
         ids = set()
+        signatures = []
         for page_number, page in enumerate(document, 1):
             words = display_words(page)
             lines = visual_lines(words)
             text = page.get_text()
             if page_number == 1:
-                name = re.search(r"Name:\s*([^\n]+)", text)
-                district = re.search(r"State/District:\s*([^\n]+)", text)
-                result["filer_name_raw"] = name[1] if name else None
-                result["state_district_raw"] = district[1] if district else None
-            signed = re.search(r"Digitally Signed:[^\n]*,\s*([0-9]{2}/[0-9]{2}/[0-9]{4})", text)
-            if signed:
-                result["signed_date_raw"] = signed[1]
+                result["filer_name_raw"] = _labeled_value(lines, "Name:")
+                result["state_district_raw"] = _labeled_value(lines, "State/District:")
+            for line in lines:
+                raw = literal(line)
+                if raw.startswith("Digitally Signed:"):
+                    signatures.append(_SIGNATURE.fullmatch(raw))
             ids.update(re.findall(r"Filing ID #([0-9]+)", text))
             page_result = {"page_number": page_number, "native_text": text, "status": "native_supplement"}
             result["pages"].append(page_result)
@@ -142,6 +161,18 @@ def read_ptr_pdf(body: bytes, *, doc_id: str, max_pages: int = 100) -> dict:
                 pending.append(previous)
         if ids != {doc_id}:
             refusals.append("native_filing_id_mismatch_or_missing")
+        if not result.get("filer_name_raw"):
+            refusals.append("native_filer_name_missing_or_ambiguous")
+        if not result.get("state_district_raw"):
+            refusals.append("native_district_missing_or_ambiguous")
+        if len(signatures) != 1 or signatures[0] is None:
+            refusals.append("native_signature_name_missing_or_ambiguous")
+        else:
+            result["signature_name_raw"], result["signed_date_raw"] = signatures[0].groups()
+            if result.get("filer_name_raw") and (
+                " ".join(result["filer_name_raw"].split()) != " ".join(result["signature_name_raw"].split())
+            ):
+                refusals.append("native_header_signature_name_mismatch")
         if refusals:
             result["reason"] = ";".join(refusals)
             return result

@@ -25,6 +25,76 @@ def original(doc):
     return (FIXTURES / (doc + ".pdf")).read_bytes()
 
 
+def changed_header_name(replacement):
+    """Planted mutation of the real original; never a publisher-source fixture."""
+    import pymupdf
+
+    with pymupdf.open(stream=original("20030591"), filetype="pdf") as document:
+        page = document[0]
+        span = next(
+            span
+            for block in page.get_text("dict")["blocks"]
+            for line in block.get("lines", [])
+            for span in line["spans"]
+            if span["text"] == "Hon. Bradley S. Schneider"
+        )
+        page.add_redact_annot(span["bbox"])
+        page.apply_redactions()
+        if replacement is not None:
+            page.insert_text(span["origin"], replacement, fontname="tiro", fontsize=span["size"])
+        return document.tobytes()
+
+
+@pytest.mark.parametrize(
+    "doc,name,district",
+    [
+        ("20030591", "Hon. Bradley S. Schneider", "IL10"),
+        ("20030594", "Hon. Bradley S. Schneider", "IL10"),
+        ("20030924", "Hon. Marjorie Taylor Greene", "GA14"),
+        ("20026590", "Hon. Nancy Pelosi", "CA11"),
+    ],
+)
+def test_original_native_header_and_signature_names_are_qualified(doc, name, district):
+    result = house_ptr.read_ptr_pdf(original(doc), doc_id=doc)
+    assert result["status"] == "native_layout"
+    assert result["filer_name_raw"] == result["signature_name_raw"] == name
+    assert result["state_district_raw"] == district
+
+
+@pytest.mark.parametrize("replacement", [None, "Status:"])
+def test_missing_native_name_never_consumes_the_next_field(replacement):
+    result = house_ptr.read_ptr_pdf(changed_header_name(replacement), doc_id="20030591")
+    assert result["status"] == "refused" and not result["transactions"]
+    assert "native_filer_name_missing_or_ambiguous" in result["reason"]
+    assert result["filer_name_raw"] is None
+    assert result["signature_name_raw"] == "Hon. Bradley S. Schneider"
+    assert "Status:" in result["pages"][0]["native_text"]
+
+
+def test_native_header_signature_contradiction_preserves_the_wrong_source_name():
+    result = house_ptr.read_ptr_pdf(changed_header_name("Hon. Other Person"), doc_id="20030591")
+    assert result["status"] == "refused" and not result["transactions"]
+    assert result["reason"] == "native_header_signature_name_mismatch"
+    assert result["filer_name_raw"] == "Hon. Other Person"
+    assert result["signature_name_raw"] == "Hon. Bradley S. Schneider"
+    # Rewriting text-stream order at the actual native coordinates still reads
+    # the supported original format; newline-based consumption cannot do this.
+    same = house_ptr.read_ptr_pdf(changed_header_name("Hon. Bradley S. Schneider"), doc_id="20030591")
+    assert same["status"] == "native_layout" and len(same["transactions"]) == 1
+
+
+def test_duplicate_native_name_label_is_not_resolved_by_picking_one():
+    import pymupdf
+
+    with pymupdf.open(stream=original("20030591"), filetype="pdf") as document:
+        document[0].insert_text((21.75, 243), "Name: Hon. Other Person", fontname="tiro", fontsize=9.75)
+        body = document.tobytes()
+    result = house_ptr.read_ptr_pdf(body, doc_id="20030591")
+    assert result["filer_name_raw"] is None
+    assert result["status"] == "refused" and not result["transactions"]
+    assert "native_filer_name_missing_or_ambiguous" in result["reason"]
+
+
 def test_index_retains_every_category_literal_cells_and_physical_locators():
     rows = parse_index_zip((FIXTURES / "2025FD.zip").read_bytes(), year=2025)
     assert len(rows) == 2935  # This exact immutable retained snapshot, not a live coverage claim.
