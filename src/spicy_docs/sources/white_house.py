@@ -12,11 +12,12 @@ from dataclasses import dataclass
 from datetime import datetime
 from urllib.parse import urlsplit
 
+from spicy_docs.extraction.body_text import rendition_text
 from spicy_docs.transport.source_acquirer import SourceAcquirer, check_final_url
 
 INDEX_URL = "https://www.whitehouse.gov/presidential-actions/nominations-appointments/"
 MAX_HTML_BYTES = 2 * 1024**2
-PARSER_VERSION = "white-house-html-v1"
+PARSER_VERSION = "white-house-html-v2"
 BODY_SELECTOR = "main .entry-content.wp-block-post-content (excluding .wp-block-whitehouse-topper)"
 _ARTICLE = re.compile(r"/presidential-actions/[0-9]{4}/[0-9]{2}/[a-z0-9-]+/")
 
@@ -194,10 +195,14 @@ def parse_action(body: bytes, *, url: str) -> WhiteHouseAction:
     topper.decompose()
     for tag in content.select("script, style"):
         tag.decompose()
-    text = content.get_text(" ", strip=True)
+    # The selected fragment is derived HTML, not the exact captured original.
+    # Shared normalization keeps inline word boundaries and punctuation while
+    # separating paragraphs; a separator between all text nodes corrupts prose.
+    body_html = str(content)
+    text = rendition_text(body_html.encode("utf-8"), rendition="htm").text
     if not title or not kind or not text:
         raise WhiteHouseError("White House action has no title, source type or body text")
-    return WhiteHouseAction(url, title, kind, published, display, modified, text, str(content))
+    return WhiteHouseAction(url, title, kind, published, display, modified, text, body_html)
 
 
 class WhiteHouseAcquirer(SourceAcquirer):

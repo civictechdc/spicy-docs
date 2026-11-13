@@ -20,6 +20,11 @@ must agree. Missing modification time is `None`; a present empty value stays
 exact original bytes and their SHA-256 beside the result: serialized body HTML
 is a derived reading, not the original representation. The body excludes the
 publisher's title block and scripts; repeated source paragraphs remain repeated.
+Parser revision `white-house-html-v2` passes the selected, serialized body
+fragment to the maintained `rendition_text(..., rendition="htm")` normalizer.
+Inline links and emphasis preserve partial words and adjoining punctuation;
+paragraphs and line breaks remain separate. The fragment is derived input to
+normalization, while the original response remains the acquisition evidence.
 
 `WhiteHouseAcquirer` uses the maintained `SourceAcquirer` transport. Each page
 has an explicit byte bound, request allowance and timeout. Redirects to different

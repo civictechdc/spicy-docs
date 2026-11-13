@@ -46,6 +46,36 @@ def test_originals_match_provenance_and_november_window():
     assert first.body_text.count("NOMINATIONS SENT TO THE SENATE:") == 2
 
 
+@pytest.mark.parametrize(
+    ("fragment", "expected"),
+    [
+        (
+            '<p>anti<a href="/">discrimination</a> law; <em>literal</em>, punctuation.</p>',
+            "antidiscrimination law; literal, punctuation.",
+        ),
+        ("<p><a>inter</a><a>state</a> commerce.</p>", "interstate commerce."),
+        ("<p>Use <em>literal</em>, then <strong>continue</strong>.</p>", "Use literal, then continue."),
+        (
+            "<p>First paragraph.</p><p>Second paragraph.<br>Next line.</p>",
+            "First paragraph.\nSecond paragraph.\nNext line.",
+        ),
+    ],
+)
+def test_article_body_keeps_inline_words_punctuation_and_block_breaks(fragment, expected):
+    """Planted control inside a retained original; this is not new publisher evidence."""
+    body = (FIXTURES / "november-12.html").read_bytes()
+    original = parse_action(body, url=SOURCES[2]["url"])
+    # Insert at the known end of this original's qualified article content.
+    assert body.count(b"</div></main>") == 1
+    changed = body.replace(b"</div></main>", fragment.encode() + b"</div></main>")
+    result = parse_action(changed, url=SOURCES[2]["url"])
+    assert expected in result.body_text
+    assert result.body_text.endswith("\n" + expected)
+    assert result.source_url == original.source_url
+    assert result.published_time == original.published_time
+    assert result.modified_time == original.modified_time
+
+
 def test_unvisited_continuation_and_reordered_pages_refuse():
     page = parse_index((FIXTURES / "index-1.html").read_bytes())
     with pytest.raises(WhiteHouseError, match="requires the next"):
