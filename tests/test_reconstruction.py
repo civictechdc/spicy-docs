@@ -200,13 +200,32 @@ def test_every_html_fixture_s_evidence_blocks_are_the_body_text_s_lines() -> Non
         body = path.read_bytes()
         # Evidence keeps literal runs and their source line/byte coordinates;
         # prose normalization has different line coordinates outside GPO pre.
-        if b"<pre" not in body.lower():
+        read = read_html_events(body, max_depth=MAX_EVENTS)
+        # The native Senate page uses <presidentname>, which is not <pre>.
+        # Match the reader's parsed element identity, not an HTML byte prefix.
+        if not any(event.name == "pre" for event in read.events):
             continue
         lines = rendition_text(body, rendition="htm").text.split("\n")
-        document = evidence_from_markup(read_html_events(body, max_depth=MAX_EVENTS), rendition="htm")
+        document = evidence_from_markup(read, rendition="htm")
         for block in document.blocks:
             cleaned = normalize_gpo_glyphs(block.text).replace("\x1a", "").rstrip()
             assert lines[block.line - 1] == cleaned, (path.name, block.line)
+
+
+def test_presidentname_is_prose_while_pre_keeps_source_line_coordinates() -> None:
+    prose = b"<presidentname>George\n  Washington</presidentname>"
+    read = read_html_events(prose)
+    assert not any(event.name == "pre" for event in read.events)
+    assert rendition_text(prose, rendition="htm").text == "George Washington"
+    assert [block.text for block in evidence_from_markup(read, rendition="htm").blocks] == ["George", "  Washington"]
+    pre = b"<pre>George\n  Washington</pre>"
+    read = read_html_events(pre)
+    assert any(event.name == "pre" for event in read.events)
+    assert rendition_text(pre, rendition="htm").text == "George\n  Washington"
+    assert [(block.line, block.text) for block in evidence_from_markup(read, rendition="htm").blocks] == [
+        (1, "George"),
+        (2, "  Washington"),
+    ]
 
 
 def test_xml_evidence_keeps_one_line_where_xml_elements_meet() -> None:
