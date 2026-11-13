@@ -74,6 +74,7 @@ docs/sources/govinfo-bodies.md	GovInfo package bodies and acquisition	doc
 docs/sources/govinfo-metadata.md	Read GovInfo metadata	doc
 docs/sources/govinfo-premis.md	Read GovInfo preservation metadata	doc
 docs/sources/grants-gov.md	Grants.gov opportunity snapshots	doc
+docs/sources/gsa-iolp.md	GSA Inventory of Owned and Leased Properties	doc
 docs/sources/historical-regulations.md	Read retained regulatory history	doc
 docs/sources/historical-vetoes.md	Read a Senate historical veto summary	doc
 docs/sources/house-disbursements-ocr.md	Read selected scanned House pages	doc
@@ -583,6 +584,7 @@ src/spicy_docs/sources/grants_gov.py	Literal Grants.gov daily XML records using 
 src/spicy_docs/sources/grants_gov_profile.py	One admitted Grants.gov daily export through the existing source-release file stream.	src
 src/spicy_docs/sources/grants_gov_status.py	Literal, bounded Grants.gov search2 status observations; independent of daily XML.	src
 src/spicy_docs/sources/grants_gov_status_profile.py	Admit/replay one bounded, pinned Grants.gov search2 population with the shared publisher.	src
+src/spicy_docs/sources/gsa_iolp.py	Literal GSA IOLP catalog selections and workbook rows; property meaning belongs downstream.	src
 src/spicy_docs/sources/historical_vetoes.py	Literal Senate veto-summary cells and footnotes from one dated HTML capture.	src
 src/spicy_docs/sources/house_disbursements.py	Official House CSVs with source locations and evidence-qualified corrections.	src
 src/spicy_docs/sources/house_disbursements_corrections.json		config
@@ -1017,6 +1019,7 @@ tests/test_govinfo_resolve_unmatched.py	The keyed diagnostic records evidence wi
 tests/test_govinfo_uslm.py	USLM requests and response checks prove native identity and keep publisher spellings.	test
 tests/test_grants_gov.py	Literal snapshot records, bounded source release replay and refusal before publication.	test
 tests/test_grants_gov_status.py	Literal status, complete POST populations, immutable replay and refused partial searches.	test
+tests/test_gsa_iolp.py	GSA snapshot selection and source-risk controls; fixtures are bounded synthetic OOXML, not originals.	test
 tests/test_hearing_bill_links.py	The two hearing-to-bill link rules, over the records the measurement retained.	test
 tests/test_hearing_dates_repair.py	Native date conservation and bounded historical package grammar.	test
 tests/test_hearing_detail_and_report_selection.py	Two publisher-record reads a host used to restate: a hearing's meeting event id, and the Senate's expenditure report.	test
