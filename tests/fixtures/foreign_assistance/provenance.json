@@ -1,0 +1,30 @@
+{
+  "source": {
+    "request_url": "https://s3.amazonaws.com/files.explorer.devtechlab.com/us_foreign_aid_country.csv",
+    "response_sha256": "sha256:4935f7356dc33a7911fcd4f5076eed3df053dfe711827eec45ad3952fdc1be04",
+    "observed_at": "2026-11-13T11:37:29.960790+00:00",
+    "byte_size": 2423934
+  },
+  "dictionary": {
+    "request_url": "https://s3.amazonaws.com/files.explorer.devtechlab.com/DataDictionary_ForeignAssistancegov.pdf",
+    "response_sha256": "sha256:3f3d6f03830736a5c190be93920e7e07b444da0cf0752993e3005f8812933ac8",
+    "observed_at": "2026-11-13T11:37:30.369876+00:00",
+    "byte_size": 218265
+  },
+  "selected_physical_lines": [
+    65,
+    542,
+    9339,
+    18797,
+    18823,
+    18828,
+    21322,
+    21348,
+    21367,
+    22217,
+    22243,
+    22265
+  ],
+  "scope": "bounded verbatim excerpt, not a complete publisher summary",
+  "license": "U.S. Government work; attribute ForeignAssistance.gov"
+}
