@@ -36,6 +36,7 @@ docs/sources/bill-stage.md	Read a bill's legislative stage	doc
 docs/sources/billstatus-guide.md	Read BILLSTATUS guide code tables	doc
 docs/sources/cbo.md	CBO cost estimates	doc
 docs/sources/census-acs.md	Retained ACS county observations	doc
+docs/sources/census-geocoder.md	Retained Census geography lookups	doc
 docs/sources/cfr-roster-index.md	Read CFR agency and subject metadata	doc
 docs/sources/cfr.md	Capture CFR and eCFR XML	doc
 docs/sources/cftc-comments.md	Capture CFTC comment-portal comments	doc
@@ -436,6 +437,8 @@ src/spicy_docs/sources/base.py	Base interface for acquisition readers.	src
 src/spicy_docs/sources/cbo.py	CBO cost estimates: the per-Congress XML feeds, and what the bot wall refuses.	src
 src/spicy_docs/sources/census_acs.py	Literal ACS five-year county cells, metadata and bounded credentialed capture.	src
 src/spicy_docs/sources/census_acs_profile.py	Publish and independently replay one retained ACS county query with exact source bytes.	src
+src/spicy_docs/sources/census_geocoder.py	Bounded Census geography lookups over the maintained capture transport.	src
+src/spicy_docs/sources/census_geocoder_profile.py	Retain and independently replay one exact Census geography lookup.	src
 src/spicy_docs/sources/cfr/__init__.py	Source identities, locators and offline CFR/eCFR response validation.	src
 src/spicy_docs/sources/cfr/_xml.py	CFR identity scans bind the shared bounded scanner to CFR refusals and limits.	src
 src/spicy_docs/sources/cfr/acquisition.py	Acquire explicit CFR/eCFR sources with exact bytes and bounded HTTP evidence.	src
@@ -865,6 +868,7 @@ tests/test_cbo_absence_paragraphs.py	The publisher's single-newline HTML paragra
 tests/test_cbo_estimate_card.py	The "At A Glance" card of an archived CBO publication page, read behind its gate.	test
 tests/test_cbo_estimates.py	The CBO letter rule: the recital gate, the located span, the publisher's reason, and the version.	test
 tests/test_census_acs.py	ACS cells and geography membership survive capture, release and exact offline replay.	test
+tests/test_census_geocoder.py	Bounded geocoder controls, exact release replay and source precision.	test
 tests/test_cfr_acquisition.py	CFR source requests preserve exact responses, bounds and refusal evidence.	test
 tests/test_cfr_agencies.py	Source values survive without census, identifier or legal policy.	test
 tests/test_cfr_capture_example.py	The runnable capture example retains exact bytes and truthful failure evidence.	test

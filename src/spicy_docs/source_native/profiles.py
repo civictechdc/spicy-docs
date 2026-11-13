@@ -6,6 +6,7 @@ live transport as a side effect of obtaining its profile.
 """
 
 from spicy_docs.sources.census_acs_profile import ACS5_COUNTY_PROFILE
+from spicy_docs.sources.census_geocoder_profile import GEOCODER_PROFILE
 from spicy_docs.sources.cms_profile import CMS_PROFILE
 from spicy_docs.sources.fec.audit_profile import FEC_AUDIT_QUERY_PROFILE
 from spicy_docs.sources.fec.bulk_profile import FEC_BULK_FILES_PROFILE
@@ -49,6 +50,7 @@ __all__ = [
     "FEDERAL_REGISTER_SOURCE_SCHEMA_KEY",
     "FJC_PROFILE",
     "GAO_PRODUCT_PAGE_PROFILE",
+    "GEOCODER_PROFILE",
     "GRANTS_GOV_PROFILE",
     "GRANTS_GOV_STATUS_PROFILE",
     "OFAC_PROFILE",
