@@ -79,6 +79,7 @@ docs/sources/grants-gov.md	Grants.gov opportunity snapshots	doc
 docs/sources/gsa-iolp.md	GSA Inventory of Owned and Leased Properties	doc
 docs/sources/historical-regulations.md	Read retained regulatory history	doc
 docs/sources/historical-vetoes.md	Read a Senate historical veto summary	doc
+docs/sources/hospital-cost-reports.md	Read retained hospital cost reports	doc
 docs/sources/house-disbursements-ocr.md	Read selected scanned House pages	doc
 docs/sources/house-disbursements.md	Discover House disbursement reports and normalize their CSVs	doc
 docs/sources/house-disclosures.md	House filing discovery and qualified native PTR cells	doc
@@ -598,6 +599,7 @@ src/spicy_docs/sources/grants_gov_status.py	Literal, bounded Grants.gov search2 
 src/spicy_docs/sources/grants_gov_status_profile.py	Admit/replay one bounded, pinned Grants.gov search2 population with the shared publisher.	src
 src/spicy_docs/sources/gsa_iolp.py	Literal GSA IOLP catalog selections and workbook rows; property meaning belongs downstream.	src
 src/spicy_docs/sources/historical_vetoes.py	Literal Senate veto-summary cells and footnotes from one dated HTML capture.	src
+src/spicy_docs/sources/hospital_cost_reports.py	Literal CMS-2552-10 HCRIS report and worksheet rows from a pinned fiscal-year ZIP.	src
 src/spicy_docs/sources/house_disbursements.py	Official House CSVs with source locations and evidence-qualified corrections.	src
 src/spicy_docs/sources/house_disbursements_corrections.json		config
 src/spicy_docs/sources/house_disbursements_index.py	Exact CSV and PDF links advertised by the House's disbursement pages.	src
@@ -1045,6 +1047,7 @@ tests/test_hearing_detail_and_report_selection.py	Two publisher-record reads a h
 tests/test_hearing_transcripts.py	A hearing transcript row carries what the package's own MODS states: event id, held date, witnesses, committees.	test
 tests/test_historical_regulations.py	Issue identity and native dated-snapshot scopes remain independent.	test
 tests/test_historical_vetoes.py	Exact Senate summary replay, merged headers, notes and explicit refusals.	test
+tests/test_hospital_cost_reports.py		test
 tests/test_house_allowance_formulas.py	Formula source values and refusals against independent original-page expectations.	test
 tests/test_house_allowance_summaries.py	Annual allowance rows against the sealed original-only appendix census.	test
 tests/test_house_disbursement_observations.py	Bounded retained House observations exercise scalar and source-role boundaries.	test

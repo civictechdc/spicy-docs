@@ -1,0 +1,80 @@
+import hashlib
+import io
+from zipfile import ZipFile
+
+import pytest
+
+from spicy_docs.sources.hospital_cost_reports import (
+    FORM,
+    HospitalCostReportArchive,
+    HospitalCostReportError,
+)
+
+
+def original(*, rpt=None, numeric=None, alpha=None, extra=False):
+    out = io.BytesIO()
+    with ZipFile(out, "w") as z:
+        z.writestr(
+            "hosp10_2010_RPT.csv",
+            rpt or "1,2,010001,,1,05/01/2010,12/31/2010,01/01/2012,Y,N,1,00001,,01/01/2012,F,,,01/01/2012\r\n",
+        )
+        z.writestr(
+            "hosp10_2010_NMRC.csv",
+            numeric if numeric is not None else "1,S300001,01400,00200,0\r\n1,S300001,01401,00200,\r\n",
+        )
+        z.writestr("hosp10_2010_alpha.csv", alpha or '1,S200001,00200,00100,"HOSPITAL, A"\r\n')
+        if extra:
+            z.writestr("changed.txt", "unsupported")
+    return out.getvalue()
+
+
+def read(body, **overrides):
+    return HospitalCostReportArchive(
+        io.BytesIO(body),
+        **{
+            "sha256": "sha256:" + hashlib.sha256(body).hexdigest(),
+            "byte_size": len(body),
+            "form": FORM,
+            "year": 2010,
+            **overrides,
+        },
+    )
+
+
+def test_native_cells_and_byte_locators():
+    reader = read(original())
+    rows = list(reader.rows("nmrc"))
+    assert [row["raw"]["value_raw"] for row in rows] == ["0", ""]
+    assert rows[0]["raw"]["clmn_num"] == "00200"
+    assert rows[1]["source_locator"]["byte_offset"] == rows[0]["source_locator"]["byte_length"]
+    alpha = list(reader.rows("alphnmrc"))
+    assert alpha[0]["raw"]["value_raw"] == "HOSPITAL, A"
+    reports = list(reader.rows("rpt"))
+    assert reports[0]["raw"]["npi"] == ""
+    reader.verify_unchanged()
+
+
+def test_repeated_observations_are_preserved():
+    rows = list(read(original(numeric="1,S300001,01400,00200,0\n" * 2)).rows("nmrc"))
+    assert len(rows) == 2
+    assert rows[0]["source_locator"] != rows[1]["source_locator"]
+
+
+@pytest.mark.parametrize("overrides", [{"form": "CMS-2552-96"}, {"year": 2011}, {"sha256": "sha256:" + "0" * 64}])
+def test_selection_refuses(overrides):
+    with pytest.raises(HospitalCostReportError):
+        read(original(), **overrides)
+
+
+def test_changed_layout_and_missing_columns_refuse():
+    with pytest.raises(ValueError):
+        read(original(extra=True))
+    with pytest.raises(HospitalCostReportError, match="field count"):
+        list(read(original(numeric="1,S300001,01400,00200,0,NEW\n")).rows("nmrc"))
+
+
+def test_bad_coordinate_and_empty_table_refuse():
+    with pytest.raises(HospitalCostReportError, match="coordinates"):
+        list(read(original(numeric="1,S300001,01400,0200,0\n")).rows("nmrc"))
+    with pytest.raises(HospitalCostReportError, match="empty"):
+        list(read(original(numeric="")).rows("nmrc"))
