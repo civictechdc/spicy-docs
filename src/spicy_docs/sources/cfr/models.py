@@ -93,7 +93,9 @@ class AnnualCfrSelection:
         if type(self.volume) is not int or not 0 <= self.volume <= 999:
             raise CfrSourceError("volume must be an integer from 0 to 999")
         if self.native_package_id is not None:
-            match = _ANNUAL_PACKAGE.fullmatch(self.native_package_id) if isinstance(self.native_package_id, str) else None
+            match = (
+                _ANNUAL_PACKAGE.fullmatch(self.native_package_id) if isinstance(self.native_package_id, str) else None
+            )
             if match is None or tuple(map(int, match.groups())) != (self.year, self.title, self.volume):
                 raise CfrSourceError("annual CFR native package id differs from its numeric coordinates")
         if self.section is not None:

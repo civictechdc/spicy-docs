@@ -104,5 +104,6 @@ PINNED_DIGEST = "sha256:3042518f6402f46757b4e691349d6f238e65457dfb3d309486b21a74
 
 def test_equivalence_keeps_pdf_and_text_reads_but_invalidates_changed_markup():
     from spicy_docs.extraction import DERIVATION_READS_AS
+
     assert DERIVATION_READS_AS["004"] == ("003", frozenset({"pdf", "xml", "uslm", "txt"}))
     assert DERIVATION_READS_AS["005"] == ("004", frozenset({"pdf", "txt"}))

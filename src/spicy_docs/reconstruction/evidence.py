@@ -430,11 +430,7 @@ def evidence_from_markup(read: MarkupRead, *, rendition: str, source_sha256: str
     """
     if rendition not in ("htm", "xml"):
         raise EvidenceError("markup evidence is built for the htm or xml rendition")
-    marks = (
-        {"dropped": HTM_DROPPED_ELEMENTS, "blocks": HTM_BLOCK_ELEMENTS}
-        if rendition == "htm"
-        else {}
-    )
+    marks = {"dropped": HTM_DROPPED_ELEMENTS, "blocks": HTM_BLOCK_ELEMENTS} if rendition == "htm" else {}
     blocks: list[EvidenceBlock] = []
     stack: list[str] = []
     runs: list[StyledRun] = []

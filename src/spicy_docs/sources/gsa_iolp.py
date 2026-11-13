@@ -100,7 +100,7 @@ def select_snapshot(body: bytes, snapshot_date: str) -> dict:
         max_bytes=MAX_CATALOG_BYTES,
     )
     if not isinstance(raw_metadata, dict):
-        raise ValueError("IOLP catalog record must be an object")
+        raise ValueError("IOLP catalog record must be an object")  # noqa: TRY004 - malformed publisher JSON
     metadata = cast(dict[str, Any], raw_metadata)
     if (
         metadata.get("identifier") != DATASET_ID
@@ -112,7 +112,7 @@ def select_snapshot(body: bytes, snapshot_date: str) -> dict:
     distributions = {}
     for item in metadata["distribution"]:
         if not isinstance(item, dict):
-            raise ValueError("IOLP distribution is not an object")
+            raise ValueError("IOLP distribution is not an object")  # noqa: TRY004 - malformed publisher JSON
         url = item.get("downloadURL", "")
         match = re.fullmatch(r"/(?:.*/)?(\d{4})-(\d{1,2})-(\d{1,2})-iolp-(buildings|leases)\.xlsx", urlsplit(url).path)
         if match is None:

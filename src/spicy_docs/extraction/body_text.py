@@ -358,13 +358,43 @@ def marked_events(
 
 # Native legislative XML uses these containers for non-body bibliographic facts.
 XML_DROPPED_ELEMENTS = frozenset({"metadata", "dublinCore", "meta"})
-XML_BLOCK_ELEMENTS = HTM_BLOCK_ELEMENTS | frozenset({
-    "title", "subtitle", "chapter", "subchapter", "part", "subpart", "subsection",
-    "paragraph", "subparagraph", "clause", "subclause", "heading", "header",
-    "num", "enum", "text", "congress", "session", "legis-num", "docNumber",
-    "preface", "action", "enrolledDateline", "longTitle", "docTitle", "resolvingClause",
-    "signature", "notation", "role", "quoted-block", "legis-body", "form", "doc",
-})
+XML_BLOCK_ELEMENTS = HTM_BLOCK_ELEMENTS | frozenset(
+    {
+        "title",
+        "subtitle",
+        "chapter",
+        "subchapter",
+        "part",
+        "subpart",
+        "subsection",
+        "paragraph",
+        "subparagraph",
+        "clause",
+        "subclause",
+        "heading",
+        "header",
+        "num",
+        "enum",
+        "text",
+        "congress",
+        "session",
+        "legis-num",
+        "docNumber",
+        "preface",
+        "action",
+        "enrolledDateline",
+        "longTitle",
+        "docTitle",
+        "resolvingClause",
+        "signature",
+        "notation",
+        "role",
+        "quoted-block",
+        "legis-body",
+        "form",
+        "doc",
+    }
+)
 _NAVIGATION_ELEMENTS = frozenset({"nav", "menu"})
 _HTML_SPACE = re.compile(r"[ \t\r\n\f]+")
 

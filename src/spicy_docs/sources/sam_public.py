@@ -24,10 +24,33 @@ MAX_CSV_BYTES = 512 * 1024**2
 MAX_ROWS = 1_000_000
 DOMAINS = {"exclusions": "Exclusions/Public V2", "opportunities": "Contract Opportunities/datagov"}
 REQUIRED = {
-    "exclusions": {"Classification", "Name", "Unique Entity ID", "Exclusion Program", "Excluding Agency",
-                   "Exclusion Type", "Additional Comments", "Active Date", "Termination Date", "SAM Number"},
-    "opportunities": {"NoticeId", "Title", "Sol#", "Department/Ind.Agency", "CGAC", "Office", "PostedDate",
-                      "Type", "ResponseDeadLine", "NaicsCode", "ClassificationCode", "Active", "Link"},
+    "exclusions": {
+        "Classification",
+        "Name",
+        "Unique Entity ID",
+        "Exclusion Program",
+        "Excluding Agency",
+        "Exclusion Type",
+        "Additional Comments",
+        "Active Date",
+        "Termination Date",
+        "SAM Number",
+    },
+    "opportunities": {
+        "NoticeId",
+        "Title",
+        "Sol#",
+        "Department/Ind.Agency",
+        "CGAC",
+        "Office",
+        "PostedDate",
+        "Type",
+        "ResponseDeadLine",
+        "NaicsCode",
+        "ClassificationCode",
+        "Active",
+        "Link",
+    },
 }
 
 
@@ -105,8 +128,9 @@ def exclusions_listing(payload):
         if not isinstance(row, dict) or row.get("privacy") != "Public":
             raise SamPublicError("SAM listing includes a non-public or malformed entry")
         name = row.get("displayKey")
-        result.append({"filename": name, "snapshot_date": file_date(name), "url": download_url("exclusions", name),
-                       "raw": row})
+        result.append(
+            {"filename": name, "snapshot_date": file_date(name), "url": download_url("exclusions", name), "raw": row}
+        )
     if len({row["filename"] for row in result}) != len(result):
         raise SamPublicError("SAM public listing repeats a filename")
     return sorted(result, key=lambda row: row["snapshot_date"])
@@ -125,8 +149,12 @@ def csv_records(stream, *, kind, max_rows=MAX_ROWS, encoding="utf-8-sig"):
     try:
         rows = csv.reader(text, strict=True)
         header = next(rows, None)
-        if (not header or len(header) != len(set(header)) or any(not name for name in header)
-                or not REQUIRED[kind] <= set(header)):
+        if (
+            not header
+            or len(header) != len(set(header))
+            or any(not name for name in header)
+            or not REQUIRED[kind] <= set(header)
+        ):
             raise SamPublicError("SAM CSV required columns are missing or duplicated")
         previous_line = rows.line_num
         for ordinal, cells in enumerate(rows):
@@ -140,8 +168,13 @@ def csv_records(stream, *, kind, max_rows=MAX_ROWS, encoding="utf-8-sig"):
             identity = fields["SAM Number" if kind == "exclusions" else "NoticeId"]
             if not identity.strip():
                 raise SamPublicError("SAM CSV native record identity is blank")
-            yield {"native_id": identity, "ordinal": ordinal, "line_start": first_line,
-                   "line_end": rows.line_num, "fields": fields}
+            yield {
+                "native_id": identity,
+                "ordinal": ordinal,
+                "line_start": first_line,
+                "line_end": rows.line_num,
+                "fields": fields,
+            }
     except (csv.Error, UnicodeError) as error:
         raise SamPublicError("SAM CSV is malformed or not in the selected encoding") from error
     finally:
@@ -155,8 +188,9 @@ def exclusion_records(stream, *, filename, byte_size, max_rows=MAX_ROWS):
         raise SamPublicError("SAM exclusions original exceeds its ZIP bound or has the wrong filename")
     expected = filename[:-4] + ".CSV"
     with seekable_stream(stream, byte_size=byte_size) as original:
-        inventory = inspect_archive_stream(original, byte_size=byte_size, max_entries=1,
-                                           max_decoded_bytes=MAX_CSV_BYTES, max_metadata_bytes=128 * 1024)
+        inventory = inspect_archive_stream(
+            original, byte_size=byte_size, max_entries=1, max_decoded_bytes=MAX_CSV_BYTES, max_metadata_bytes=128 * 1024
+        )
         members = inventory["members"]
         if len(members) != 1 or members[0]["name"] != expected or members[0]["isDirectory"]:
             raise SamPublicError("SAM exclusions ZIP member differs from its dated filename")

@@ -265,7 +265,7 @@ def test_the_index_and_table_arrive_through_the_acquirer_with_evidence():
 
 
 def test_moved_index_keeps_native_links_and_legacy_replay():
-    moved = INDEX.replace(INDEX_TITLE.encode(), b"Classification Tables - US Code").replace(b".htm\"", b".html\"")
+    moved = INDEX.replace(INDEX_TITLE.encode(), b"Classification Tables - US Code").replace(b'.htm"', b'.html"')
     index = parse_classification_index(moved)
     assert index.title == "Classification Tables - US Code"
     assert index.tables[0].href.endswith(".html")

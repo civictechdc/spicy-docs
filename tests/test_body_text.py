@@ -679,26 +679,32 @@ def test_live_committee_report_offers_no_txt_rendition_and_its_htm_matches_the_f
 
 
 def test_xml_metadata_is_not_prose_and_inline_citations_stay_in_the_sentence():
-    body = b'<bill><metadata><dublinCore><format>text/xml</format></dublinCore></metadata><text>Mr. Clyburn (for himself,<cosponsor> Ms. Adams</cosponsor>,) cites <external-xref>section 2</external-xref> and <quote>the <term>Act</term></quote>.</text></bill>'
+    body = b"<bill><metadata><dublinCore><format>text/xml</format></dublinCore></metadata><text>Mr. Clyburn (for himself,<cosponsor> Ms. Adams</cosponsor>,) cites <external-xref>section 2</external-xref> and <quote>the <term>Act</term></quote>.</text></bill>"
     text = rendition_text(body, rendition="xml").text
     assert text == "Mr. Clyburn (for himself, Ms. Adams,) cites section 2 and the Act."
 
 
 def test_non_pre_template_whitespace_and_adjacent_navigation_controls():
-    body = b'<html>\n\n\t\t<nav><a>About</a><a>Chair</a><button>Go</button></nav>\n\t<p>The <b>Act</b>.</p></html>'
+    body = b"<html>\n\n\t\t<nav><a>About</a><a>Chair</a><button>Go</button></nav>\n\t<p>The <b>Act</b>.</p></html>"
     assert rendition_text(body, rendition="htm").text == "About Chair Go\nThe Act."
 
 
-@pytest.mark.parametrize(("body", "expected"), [
-    (b'<p>anti<a href="/x">discrimination</a> law</p>', "antidiscrimination law"),
-    (b'<p><a>inter</a><a>state</a> commerce.</p>', "interstate commerce."),
-    (b'<div><a>inter</a><a>state</a></div>', "interstate"),
-    (b'<p><a>Act</a>, <em>section</em> <a>2</a>.</p>', "Act, section 2."),
-    (b'<p>anti<span><a>discrimination</a></span>; <b>inter</b><i>state</i>.</p>', "antidiscrimination; interstate."),
-    (b'<p><a>First</a> <a>Second</a></p>', "First Second"),
-    (b'<nav><a><span>About</span></a><a>Chair</a></nav>', "About Chair"),
-    (b'<div><button>Go</button><button>Back</button></div>', "Go Back"),
-    (b'<p>Use <button>Go</button>, then continue.</p>', "Use Go, then continue."),
-])
+@pytest.mark.parametrize(
+    ("body", "expected"),
+    [
+        (b'<p>anti<a href="/x">discrimination</a> law</p>', "antidiscrimination law"),
+        (b"<p><a>inter</a><a>state</a> commerce.</p>", "interstate commerce."),
+        (b"<div><a>inter</a><a>state</a></div>", "interstate"),
+        (b"<p><a>Act</a>, <em>section</em> <a>2</a>.</p>", "Act, section 2."),
+        (
+            b"<p>anti<span><a>discrimination</a></span>; <b>inter</b><i>state</i>.</p>",
+            "antidiscrimination; interstate.",
+        ),
+        (b"<p><a>First</a> <a>Second</a></p>", "First Second"),
+        (b"<nav><a><span>About</span></a><a>Chair</a></nav>", "About Chair"),
+        (b"<div><button>Go</button><button>Back</button></div>", "Go Back"),
+        (b"<p>Use <button>Go</button>, then continue.</p>", "Use Go, then continue."),
+    ],
+)
 def test_anchor_markup_does_not_invent_prose_word_boundaries(body, expected):
     assert rendition_text(body, rendition="htm").text == expected

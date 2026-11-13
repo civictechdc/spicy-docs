@@ -223,7 +223,14 @@ def test_xml_evidence_keeps_the_text_of_elements_only_html_gives_a_meaning_to() 
         b"<noscript>plain</noscript>\n<template>form</template>\n<p>para</p>\n</doc>"
     )
     document = evidence_from_markup(read_xml_events(body), rendition="xml")
-    assert [block.text for block in document.blocks] == ["Title I text", "styled words", "scripted", "plain", "form", "para"]
+    assert [block.text for block in document.blocks] == [
+        "Title I text",
+        "styled words",
+        "scripted",
+        "plain",
+        "form",
+        "para",
+    ]
     assert rendition_text(body, rendition="xml").text == "Title I text\nstyled words scripted plain form\npara"
 
 

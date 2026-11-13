@@ -118,7 +118,17 @@ def test_native_package_spelling_survives_numeric_interpretation(package):
     assert AnnualCfrSelection(**asdict(selection)) == selection
 
 
-@pytest.mark.parametrize("native", ["CFR-2026-title2-vol02", "CFR-2025-title2-vol01", "CFR-2026-title3-vol01", "../CFR-2026-title2-vol01", "CFR-2026-title2-vol01?other", 1])
+@pytest.mark.parametrize(
+    "native",
+    [
+        "CFR-2026-title2-vol02",
+        "CFR-2025-title2-vol01",
+        "CFR-2026-title3-vol01",
+        "../CFR-2026-title2-vol01",
+        "CFR-2026-title2-vol01?other",
+        1,
+    ],
+)
 def test_native_package_spelling_cannot_change_selected_coordinates(native):
     with pytest.raises(CfrSourceError, match="numeric coordinates"):
         AnnualCfrSelection(2026, 2, 1, native_package_id=native)

@@ -20,8 +20,13 @@ from spicy_docs.reading.paged_json import (
 from spicy_docs.sources.sam import SAM
 
 API = "https://api.sam.gov/opportunities/v2/search"
-NOTICES = JsonPageFamily(name="sam-opportunities", label="SAM opportunities", host="api.sam.gov",
-                        count_path=("totalRecords",), next_kind="offset")
+NOTICES = JsonPageFamily(
+    name="sam-opportunities",
+    label="SAM opportunities",
+    host="api.sam.gov",
+    count_path=("totalRecords",),
+    next_kind="offset",
+)
 EXCLUSIONS = replace(SAM, name="sam-exclusions", label="SAM exclusions", window_hint="exclusions partition")
 
 
@@ -34,9 +39,19 @@ def opportunities_url(*, posted_from, posted_to, organization_code, limit=100, o
         raise PagedJsonSourceError("SAM notice selection requires an organization code")
     if type(limit) is not int or not 1 <= limit <= 1000 or type(offset) is not int or offset < 0:
         raise PagedJsonSourceError("SAM notice limit or offset is invalid")
-    return API + "?" + urlencode({"postedFrom": posted_from.strftime("%m/%d/%Y"),
-        "postedTo": posted_to.strftime("%m/%d/%Y"), "organizationCode": organization_code,
-        "limit": limit, "offset": offset})
+    return (
+        API
+        + "?"
+        + urlencode(
+            {
+                "postedFrom": posted_from.strftime("%m/%d/%Y"),
+                "postedTo": posted_to.strftime("%m/%d/%Y"),
+                "organizationCode": organization_code,
+                "limit": limit,
+                "offset": offset,
+            }
+        )
+    )
 
 
 class SamOpportunitiesReader(PagedJsonReader):

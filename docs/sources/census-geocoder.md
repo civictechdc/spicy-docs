@@ -31,7 +31,9 @@ records. Credential/access refusals follow the existing retention policy.
 from spicy_docs.sources.census_geocoder import GeocoderAcquirer, GeocoderSelection
 
 selected = GeocoderSelection(
-    "onelineaddress", "Public_AR_Census2020", "Census2020_Census2020",
+    "onelineaddress",
+    "Public_AR_Census2020",
+    "Census2020_Census2020",
     address="2180 Milvia St, Berkeley, CA 94704",
 )
 with GeocoderAcquirer() as client:
