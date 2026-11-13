@@ -54,6 +54,13 @@ from spicy_docs.sources.govinfo.bodies import (
     validate_package_mods,
     validate_package_summary,
 )
+from spicy_docs.sources.govinfo.budget_tables import BudgetTableOffer
+from spicy_docs.sources.govinfo.preservation import (
+    PRESERVATION_COLLECTIONS,
+    GovInfoPreservation,
+    package_premis_locator,
+    read_package_preservation,
+)
 from spicy_docs.transport.captured import CapturedBodyResponse, attached_capture, refused_capture
 from spicy_docs.transport.credentials import CredentialRefusedError
 from spicy_docs.transport.source_acquirer import (
@@ -422,6 +429,60 @@ class GovInfoBodyAcquirer:
                 raise
             captures.append(capture)
         return captures[0], captures[1], captures[2]
+
+    def acquire_preservation(self, package_id: str) -> GovInfoPreservation:
+        """Read SUMMARY, MODS, PREMIS and a closing SUMMARY without fetching a body.
+
+        This explicit path shares the normal acquirer's limits, credentials
+        and capture observer. A missing SUMMARY stops the read without
+        inventing a historical coordinate.
+        """
+        if self._closed:
+            raise ValueError("GovInfo body acquirer is closed")
+        identity = parse_package_id(package_id)
+        if identity.collection not in PRESERVATION_COLLECTIONS:
+            raise GovInfoBodySourceError("Preservation requires a CRPT, CHRG or BUDGET package")
+        self._api.reset_budget()
+        self._content.reset_budget()
+        summary = self._capture(package_summary_locator(identity), keyed=True, max_bytes=self.budget.max_metadata_bytes)
+        mods = premis = closing = None
+        if summary.status_code == 200:
+            validate_package_summary(
+                summary.body,
+                package=identity,
+                final_url=summary.resolved_url,
+                max_bytes=self.budget.max_metadata_bytes,
+            )
+            mods = self._capture(package_mods_locator(identity), keyed=True, max_bytes=self.budget.max_metadata_bytes)
+            premis = self._capture(
+                package_premis_locator(package_id), keyed=True, max_bytes=self.budget.max_metadata_bytes
+            )
+            closing = self._capture(
+                package_summary_locator(identity), keyed=True, max_bytes=self.budget.max_metadata_bytes
+            )
+        return read_package_preservation(
+            package_id,
+            summary=summary,
+            mods=mods,
+            premis=premis,
+            closing_summary=closing,
+            max_metadata_bytes=self.budget.max_metadata_bytes,
+        )
+
+    def acquire_budget_table_file(
+        self, offer: BudgetTableOffer, *, max_bytes: int | None = None
+    ) -> CapturedBodyResponse:
+        """Fetch a specifically offered native spreadsheet without a document body."""
+        if self._closed:
+            raise ValueError("GovInfo body acquirer is closed")
+        if not isinstance(offer, BudgetTableOffer):
+            raise TypeError("offer must be a publisher-stated BudgetTableOffer")
+        limit = narrow_byte_limit(self.budget.max_body_bytes, max_bytes)
+        self._api.reset_budget()
+        self._content.reset_budget()
+        return self._require_present(
+            self._capture(offer.url, keyed=False, max_bytes=limit), label="native budget table"
+        )
 
     def acquire_parts(
         self,

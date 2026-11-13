@@ -3,6 +3,7 @@
 import posixpath
 import re
 import xml.etree.ElementTree as ET
+from collections.abc import Collection
 from dataclasses import dataclass
 from datetime import date, timedelta
 from io import BytesIO
@@ -81,6 +82,14 @@ class WorkbookCell:
     date_value: date | None = None
 
 
+@dataclass(frozen=True)
+class WorkbookSheet:
+    """Native cells and the merged ranges that group displayed labels."""
+
+    cells: dict[str, WorkbookCell]
+    merged_ranges: tuple[str, ...]
+
+
 def _format_tokens(code: str | None) -> str:
     """The format code's own tokens: quoted literals, [..] sections and escapes removed."""
     return re.sub(r'"[^"]*"|\[[^\]]*\]|\\.', "", code or "")
@@ -104,13 +113,36 @@ def _serial_date(text: str, date1904: bool) -> date | None:
 
 
 def literal_sheets(body: bytes) -> dict[str, dict[str, WorkbookCell]]:
+    """Read each worksheet's literal cells using the shared bounded workbook reader."""
+    return {name: sheet.cells for name, sheet in literal_worksheets(body).items()}
+
+
+def literal_worksheets(
+    body: bytes,
+    *,
+    sheet_names: Collection[str] | None = None,
+    max_rows: int | None = None,
+    max_cells: int | None = None,
+) -> dict[str, WorkbookSheet]:
     """Read complete ZIP entries, resolve internal worksheets, and retain cached formula values.
 
     Values remain source text. An absent cached value stays absent; this reader
     never evaluates a formula or infers an omitted cell. Each cell also carries
     its resolved number format and, for date-formatted numbers, the calendar
     date in the workbook's epoch. A workbook without styles has no formats.
+    Explicit sheet selection bounds which cell trees are decoded, while
+    archive completeness is still checked for every member.
     """
+    if sheet_names is not None and (
+        isinstance(sheet_names, str)
+        or not sheet_names
+        or any(not isinstance(name, str) or not name for name in sheet_names)
+        or len(set(sheet_names)) != len(sheet_names)
+    ):
+        raise ValueError("Workbook sheet_names must contain distinct, explicitly selected names")
+    for name, limit in (("max_rows", max_rows), ("max_cells", max_cells)):
+        if limit is not None and (type(limit) is not int or limit <= 0):
+            raise ValueError(f"Workbook {name} must be a positive integer")
     try:
         with ZipFile(BytesIO(body)) as archive:
             infos = archive.infolist()
@@ -140,7 +172,8 @@ def literal_sheets(body: bytes) -> dict[str, dict[str, WorkbookCell]]:
                 for entry in styles.iter("{" + NS["x"] + "}numFmt"):
                     formats[int(entry.get("numFmtId", ""))] = entry.get("formatCode", "")
                 style_formats = [int(xf.get("numFmtId", "0")) for xf in styles.findall("x:cellXfs/x:xf", NS)]
-            properties = xml("xl/workbook.xml").find("x:workbookPr", NS)
+            workbook = xml("xl/workbook.xml")
+            properties = workbook.find("x:workbookPr", NS)
             date1904 = properties is not None and properties.get("date1904") in {"1", "true"}
             relationships = {}
             relationship_ids = set()
@@ -157,13 +190,32 @@ def literal_sheets(body: bytes) -> dict[str, dict[str, WorkbookCell]]:
                     raise ScorecardSourceError("Workbook relationship leaves its retained ZIP")
                 relationships[identifier] = path
             result = {}
-            for sheet in xml("xl/workbook.xml").findall("x:sheets/x:sheet", NS):
+            seen_names = set()
+            seen_targets = set()
+            cell_count = row_count = 0
+            for sheet in workbook.findall("x:sheets/x:sheet", NS):
                 name = sheet.get("name")
-                if not name or name in result or sheet.get(RID) not in relationships:
+                if not name or name in seen_names or sheet.get(RID) not in relationships:
                     raise ScorecardSourceError("Workbook worksheet identities are missing or repeated")
+                seen_names.add(name)
+                target = relationships[sheet.get(RID)]
+                if sheet_names is not None and target in seen_targets:
+                    raise ScorecardSourceError("Workbook worksheets share one member")
+                seen_targets.add(target)
+                if sheet_names is not None and name not in sheet_names:
+                    continue
                 cells = {}
-                root = xml(relationships[sheet.get(RID)])
-                for node in root.findall("x:sheetData/x:row/x:c", NS):
+                root = xml(target)
+                if sheet_names is not None and root.tag != "{" + NS["x"] + "}worksheet":
+                    raise ScorecardSourceError("Selected workbook member is not a worksheet")
+                if max_rows is not None:
+                    row_count += sum(1 for _ in root.iterfind("x:sheetData/x:row", NS))
+                    if row_count > max_rows:
+                        raise ScorecardSourceError("Workbook selected rows exceed max_rows")
+                for node in root.iterfind("x:sheetData/x:row/x:c", NS):
+                    cell_count += 1
+                    if max_cells is not None and cell_count > max_cells:
+                        raise ScorecardSourceError("Workbook selected cells exceed max_cells")
                     coordinate = node.get("r")
                     if not coordinate or not re.fullmatch(r"[A-Z]+[1-9]\d*", coordinate) or coordinate in cells:
                         raise ScorecardSourceError("Workbook cell coordinates are missing or repeated")
@@ -176,7 +228,7 @@ def literal_sheets(body: bytes) -> dict[str, dict[str, WorkbookCell]]:
                         text = strings[int(text)]
                     elif kind == "inlineStr":
                         text = _display_text(node.find("x:is", NS))
-                    elif kind not in {"n", "str", "e"}:
+                    elif kind not in {"n", "str", "e", "b", "d"}:
                         raise ScorecardSourceError("Workbook introduces an unsupported cell value encoding")
                     # A cell without s uses cellXfs[0]; without styles there is no format.
                     style = node.get("s", "0")
@@ -201,7 +253,18 @@ def literal_sheets(body: bytes) -> dict[str, dict[str, WorkbookCell]]:
                         if is_date and re.search(r"[dy]", _format_tokens(number_format), re.IGNORECASE)
                         else None,
                     )
-                result[name] = cells
+                merged_ranges = []
+                if sheet_names is not None:
+                    for merge in root.iterfind("x:mergeCells/x:mergeCell", NS):
+                        ref = merge.get("ref")
+                        if ref is None or not re.fullmatch(r"[A-Z]+[1-9]\d*:[A-Z]+[1-9]\d*", ref):
+                            raise ScorecardSourceError("Workbook merged range is missing or malformed")
+                        merged_ranges.append(ref)
+                    if len(set(merged_ranges)) != len(merged_ranges):
+                        raise ScorecardSourceError("Workbook repeats a merged range")
+                result[name] = WorkbookSheet(cells, tuple(merged_ranges))
+            if sheet_names is not None and set(sheet_names) != result.keys():
+                raise ScorecardSourceError("Workbook does not name every selected worksheet")
             return result
     except (BadZipFile, KeyError, IndexError, TypeError, ValueError, AttributeError, ET.ParseError) as error:
         if isinstance(error, ScorecardSourceError):

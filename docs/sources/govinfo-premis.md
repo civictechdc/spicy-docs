@@ -87,3 +87,30 @@ fetch files, store a release, mint identifiers or choose a catalog population.
 The committed complete CFR fixture contains 46 objects: 33 files and 13
 representations. Only three files have fixity statements; all 30 others remain
 visible. These counts describe that retained package, not all GovInfo packages.
+
+## Read selected report, hearing and budget preservation evidence
+
+`GovInfoBodyAcquirer.acquire_preservation(package_id)` reads SUMMARY, MODS,
+PREMIS and a closing SUMMARY within the ordinary bounded GovInfo transport.
+It accepts CRPT, CHRG and BUDGET. It stops on an unavailable opening SUMMARY
+and returns no source revision for that observation. Each capture keeps its
+own timestamp and locator. A changed SUMMARY bracket disqualifies historical
+metadata reuse even when the update clock stayed the same. An equal bracket
+shows no observed SUMMARY change. Separate requests still have limited
+coherence.
+
+The returned `GovInfoPreservation` keeps the complete MODS and PREMIS trees.
+`historical_metadata` compares both captured metadata digests with the
+selected historical digests. `compare_file` compares an already retained file
+against its own PREMIS location without extracting body text. Check the
+metadata bracket, the metadata comparison and the file comparison separately
+before reporting a matched historical refetch.
+
+For budgets, `GovInfoDiscoveryReader.granules` checks publisher page counts
+and distinct IDs. `budget_table_offers` reads workbook and CSV URLs from the
+validated MODS, including package-level links and stated constituents. An
+observed-empty granule list can coexist with a workbook offer.
+`acquire_budget_table_file` fetches a selected offer without a document body.
+`read_budget_table` reads ordered CSV rows or named XLSX sheets and preserves
+cell positions, stored values, formatting, blanks and notes. A binary XLS
+offer is discoverable and requires a separate qualified reader.
