@@ -71,6 +71,7 @@ docs/sources/govinfo-metadata.md	Read GovInfo metadata	doc
 docs/sources/govinfo-premis.md	Read GovInfo preservation metadata	doc
 docs/sources/grants-gov.md	Grants.gov opportunity snapshots	doc
 docs/sources/historical-regulations.md	Read retained regulatory history	doc
+docs/sources/historical-vetoes.md	Read a Senate historical veto summary	doc
 docs/sources/house-disbursements-ocr.md	Read selected scanned House pages	doc
 docs/sources/house-disbursements.md	Discover House disbursement reports and normalize their CSVs	doc
 docs/sources/inspectors-general-archive.md	Read archived inspector-general report metadata	doc
@@ -569,6 +570,7 @@ src/spicy_docs/sources/grants_gov.py	Literal Grants.gov daily XML records using 
 src/spicy_docs/sources/grants_gov_profile.py	One admitted Grants.gov daily export through the existing source-release file stream.	src
 src/spicy_docs/sources/grants_gov_status.py	Literal, bounded Grants.gov search2 status observations; independent of daily XML.	src
 src/spicy_docs/sources/grants_gov_status_profile.py	Admit/replay one bounded, pinned Grants.gov search2 population with the shared publisher.	src
+src/spicy_docs/sources/historical_vetoes.py	Literal Senate veto-summary cells and footnotes from one dated HTML capture.	src
 src/spicy_docs/sources/house_disbursements.py	Official House CSVs with source locations and evidence-qualified corrections.	src
 src/spicy_docs/sources/house_disbursements_corrections.json		config
 src/spicy_docs/sources/house_disbursements_index.py	Exact CSV and PDF links advertised by the House's disbursement pages.	src
@@ -1001,6 +1003,7 @@ tests/test_hearing_dates_repair.py	Native date conservation and bounded historic
 tests/test_hearing_detail_and_report_selection.py	Two publisher-record reads a host used to restate: a hearing's meeting event id, and the Senate's expenditure report.	test
 tests/test_hearing_transcripts.py	A hearing transcript row carries what the package's own MODS states: event id, held date, witnesses, committees.	test
 tests/test_historical_regulations.py	Issue identity and native dated-snapshot scopes remain independent.	test
+tests/test_historical_vetoes.py	Exact Senate summary replay, merged headers, notes and explicit refusals.	test
 tests/test_house_allowance_formulas.py	Formula source values and refusals against independent original-page expectations.	test
 tests/test_house_allowance_summaries.py	Annual allowance rows against the sealed original-only appendix census.	test
 tests/test_house_disbursement_observations.py	Bounded retained House observations exercise scalar and source-role boundaries.	test
