@@ -204,7 +204,7 @@ def parse_electronic_ptr(body, filing):
         raise SenateDisclosureError("Unexpected Senate transaction table layout")
     if [text(h) for h in page.select("h3")] != ["Transactions"]:
         raise SenateDisclosureError("Unexpected Senate report sections")
-    total_nodes = [text(li) for li in page.select("li") if re.fullmatch(r"\(\d+ transactions total\)", text(li))]
+    total_nodes = [text(li) for li in page.select("li") if re.fullmatch(r"\(\d+ transactions? total\)", text(li))]
     if len(total_nodes) != 1:
         raise SenateDisclosureError("Senate report omitted its transaction count")
     total = int(re.search(r"\d+", total_nodes[0])[0])
