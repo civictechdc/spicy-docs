@@ -648,3 +648,46 @@ def test_failed_rollback_poisons_the_writer_and_the_next_open_repairs(tmp_path, 
     assert progress.path.read_bytes() == good and len(resumed.state["pages"]) == 1
     commit_page(resumed, 2)
     assert [p["url"] for p in reopened(progress).state["pages"]] == [page_url(1), page_url(2)]
+
+
+def test_checkpoint_opens_central_original_by_pin_before_following_live(tmp_path):
+    progress, capture, first, next_url = checkpoint(tmp_path)
+    opened, live_urls = [], []
+
+    def open_blob(digest):
+        opened.append(digest)
+        return capture.open("rb")
+
+    def live(request):
+        live_urls.append(str(request.url))
+        return httpx.Response(
+            403,
+            headers={"Content-Type": "application/json"},
+            stream=httpx.ByteStream(b"{}"),
+        )
+
+    capture.write_bytes(capture.read_bytes() + b" ")
+    transport = progress.replay_transport(None, httpx.MockTransport(live), open_blob=open_blob)
+    with (
+        GovInfoDiscoveryReader(
+            budget=PagedJsonBudget(1, 4096, 1, 0), api_key="test-key", transport=transport
+        ) as reader,
+        pytest.raises(ResumeError, match="retained page bytes changed"),
+    ):
+        list(reader.granules(first))
+    assert opened == [progress.state["pages"][0]["sha256"]]
+    assert live_urls == []
+
+    (tmp_path / "valid").mkdir()
+
+    progress, capture, first, next_url = checkpoint(tmp_path / "valid")
+    transport = progress.replay_transport(None, httpx.MockTransport(live), open_blob=open_blob)
+    with GovInfoDiscoveryReader(
+        budget=PagedJsonBudget(1, 4096, 1, 0), api_key="test-key", transport=transport
+    ) as reader:
+        pages = reader.granules(first)
+        assert next(pages).capture.observed_at == "first"
+        with pytest.raises(CredentialRefusedError):
+            next(pages)
+    assert live_urls == [next_url]
+    assert not progress.state["complete"]

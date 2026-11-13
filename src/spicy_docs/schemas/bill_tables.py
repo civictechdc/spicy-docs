@@ -9,6 +9,8 @@ model-backed ``bill_summaries`` on purpose: BillTrax used one name for both.
 
 from __future__ import annotations
 
+from dataclasses import asdict
+
 from spicy_docs.schemas.tables import (
     VALUE_KEY,
     Reference,
@@ -261,6 +263,12 @@ CONGRESS_BILLS = table_contract(
             "is that earlier source, not a fresh read). NULL when url is NULL or the row predates this label."
         ),
         "cosponsors_outcome": "Source list state: absent, empty or populated; NULL means not read.",
+        "title_history_json": "Ordered title records with literal title type, code, chamber, version and update fields.",
+        "calendar_numbers_json": "Bill-level calendar references in source order, without attribution to any action.",
+        "constitutional_authority_statement_text": "Literal publisher statement, including any stated markup.",
+        "source_create_date": "Literal createDate of the source record, separate from introduction and publication.",
+        "origin_chamber_code": "The source's literal originChamberCode, when stated.",
+        "child_routes_json": "Congress.gov detail links, declared counts and separately observed child-route outcomes.",
     },
 )
 
@@ -268,7 +276,7 @@ BILL_ACTIONS = table_contract(
     "bill_actions",
     references=(Reference(("bill_id",), "congress_bills", ("bill_id",)),),
     grain=(
-        "One row per entry of the bill's own action list (actions in its BILLSTATUS document), in publisher order; "
+        "One row per entry of the bill's own action list, in publisher order; "
         "actions recorded under the bill's amendments (amendments/amendment/actions) are not rows, so a roll call on "
         "an amendment can have no action here."
     ),
@@ -304,6 +312,12 @@ BILL_ACTIONS = table_contract(
             "or enrolled_text_listed), or NULL when none did."
         ),
         "stage_matcher": "The matched text pattern, publisher code or vote-result reading used by the named rule.",
+        "action_committees_json": "Ordered committee references stated on this action. NULL means the source omitted the group.",
+        "action_calendar_numbers_json": "Calendar references stated on this action, without inheriting bill-level calendars.",
+        "action_recorded_votes_json": "Ordered recorded-vote references the publisher attached to this action.",
+        "source_page_sha256": "Exact Congress.gov API child-page digest, when the action came from that route.",
+        "source_page_observed_at": "When the child page was captured, independent of the parent observation and action date.",
+        "source_page_row_index": "Zero-based position of the action in its retained API page.",
     },
 )
 
@@ -392,7 +406,10 @@ BILL_PUBLISHER_SUMMARIES = table_contract(
             "Literal lastSummaryUpdateDate, which dates the summary itself in BILLSTATUS 1.0.0. "
             "NULL means absent; empty and malformed source strings remain unchanged. No first-publication claim."
         ),
-        "source_schema_version": "The source BILLSTATUS version that gives the two native summary clocks their context.",
+        "source_schema_version": "The BILLSTATUS version or Congress.gov API format giving the native clock its context.",
+        "source_page_sha256": "Exact Congress.gov API child-page digest, when this summary came from that route.",
+        "source_page_observed_at": "When this child page was captured, separate from both source dates.",
+        "source_page_row_index": "Zero-based position of the summary in its retained API page.",
     },
 )
 
@@ -456,6 +473,19 @@ def _related_bill(entry: object) -> dict[str, object]:
         "latest_action_date": entry.latest_action_date,
         "latest_action_text": entry.latest_action_text,
         "relationship_details": read_json_column(entry.relationship_details_json),
+    }
+
+
+def _records_json(records):
+    return None if records is None else json_column([asdict(record) for record in records])
+
+
+def _child_witness_columns(record: object) -> Row:
+    witness = getattr(record, "child_witness", None)
+    return {
+        "source_page_sha256": None if witness is None else witness.sha256,
+        "source_page_observed_at": None if witness is None else witness.observed_at,
+        "source_page_row_index": None if witness is None else text(witness.row_index),
     }
 
 
@@ -535,6 +565,14 @@ def shape_bill(
         "cbo_cost_estimates_outcome": text(getattr(status, "cbo_cost_estimates_outcome", None)),
         "url_source": "billstatus" if text(status.legislation_url) else None,
         "cosponsors_outcome": text(getattr(status, "cosponsors_outcome", None)),
+        "title_history_json": _records_json(
+            status.titles if status.titles or getattr(status, "title_list_present", None) else None
+        ),
+        "calendar_numbers_json": _records_json(getattr(status, "calendar_numbers", None)),
+        "constitutional_authority_statement_text": getattr(status, "constitutional_authority_statement_text", None),
+        "source_create_date": getattr(status, "source_create_date", None),
+        "origin_chamber_code": getattr(status, "origin_chamber_code", None),
+        "child_routes_json": None,
     }
 
 
@@ -562,6 +600,12 @@ def shape_bill_action(
         "stage": text(stage.stage),
         "stage_rule": text(stage.rule),
         "stage_matcher": text(stage.matcher),
+        "action_committees_json": _records_json(getattr(action, "committees", None)),
+        "action_calendar_numbers_json": _records_json(getattr(action, "calendar_numbers", None)),
+        "action_recorded_votes_json": _records_json(
+            action.recorded_votes if action.recorded_votes or getattr(action, "recorded_votes_present", None) else None
+        ),
+        **_child_witness_columns(action),
     }
 
 
@@ -627,6 +671,7 @@ def shape_bill_publisher_summary(identity: object, summary: object) -> Row:
         "summary_chars": text(len(summary.text)),
         "last_summary_update_date": text(summary.last_summary_update_date),
         "source_schema_version": text(summary.source_schema_version),
+        **_child_witness_columns(summary),
     }
 
 

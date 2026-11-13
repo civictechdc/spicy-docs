@@ -483,50 +483,64 @@ class TraversalCheckpoint:
             if _digest(path) != page["sha256"]:
                 raise ResumeError("retained page bytes changed")
 
-    def replay_transport(self, captures: Iterable[Path], live):
+    def replay_transport(self, captures: Iterable[Path] | None, live, *, open_blob=None):
         """Replay a verified GET prefix through the original reader before live HTTP.
 
-        Start the reader at ``first_url`` with its original whole-walk budget
-        and native identity checks. POST needs request-body pins and is not
-        supported. The caller owns the live transport lifecycle.
-        The bounded capture client uses ``replay_response`` to consume local
-        attempts without network pacing; live continuation keeps ordinary pacing.
+        Callers pass local files or open each original by its digest from a
+        retained blob store. POST needs request-body pins and is unsupported.
+        The caller owns the live transport lifecycle. Local attempts bypass
+        network pacing; live continuation keeps ordinary pacing.
         """
         import httpx
 
-        paths = list(captures)
-        self.verify_captures(paths)
-        pages = list(self.state["pages"])  # the prefix; commits during the walk must not extend it
+        pages = list(self.state["pages"])  # commits must not extend the replay prefix
+        if open_blob is None:
+            paths = list(captures or ())
+            self.verify_captures(paths)
+
+            def open_page(index):
+                return paths[index].open("rb")
+
+        else:
+            if captures is not None:
+                raise ResumeError("pass retained capture paths or a blob opener")
+
+            def open_page(index):
+                return open_blob(pages[index]["sha256"])
+
         checkpoint = self
 
-        class FileStream(httpx.SyncByteStream):
-            def __init__(self, path):
-                self.path = path
+        class VerifiedStream(httpx.SyncByteStream):
+            def __init__(self, index):
+                self.index = index
 
             def __iter__(self):
-                with self.path.open("rb") as source:
-                    yield from iter(lambda: source.read(64 * 1024), b"")
+                digest = hashlib.sha256()
+                with open_page(self.index) as source:
+                    for chunk in iter(lambda: source.read(64 * 1024), b""):
+                        digest.update(chunk)
+                        yield chunk
+                if "sha256:" + digest.hexdigest() != pages[self.index]["sha256"]:
+                    raise ResumeError("retained page bytes changed before replay")
 
         class PrefixTransport(httpx.BaseTransport):
             def __init__(self):
                 self.index = 0
 
             def replay_response(self, request):
-                """Return only verified local bytes; None leaves live dispatch to the client."""
+                """Return pinned local bytes; None leaves live dispatch to the client."""
                 if request.method != "GET":
                     raise ResumeError("retained-prefix replay supports GET only")
                 if self.index < len(pages):
                     page = pages[self.index]
                     if str(request.url) != page["url"]:
                         raise ResumeError("reader request differs from retained prefix")
-                    path = paths[self.index]
-                    if _digest(path) != page["sha256"]:
-                        raise ResumeError("retained page bytes changed before replay")
+                    index = self.index
                     self.index += 1
                     return httpx.Response(
                         200,
                         headers={"Content-Type": "application/json"},
-                        stream=FileStream(path),
+                        stream=VerifiedStream(index),
                         request=request,
                         extensions={"spicy_docs_retained_observed_at": page["observed_at"]},
                     )

@@ -69,6 +69,7 @@ from spicy_docs.interpretation.vote_matching import VOTE_CHAMBERS, VoteKey, Vote
 from spicy_docs.reading.rss import child_text, single_child
 from spicy_docs.reading.xml import parse_xml
 from spicy_docs.sources.legislators import LegislatorsFile
+from spicy_docs.sources.web_archive import WAYBACK_RESPONSE_HEADERS
 from spicy_docs.transport.captured import CapturedBodyResponse, attached_capture
 from spicy_docs.transport.source_acquirer import (
     SourceAcquirer,
@@ -1291,6 +1292,7 @@ class VoteAcquirer(SourceAcquirer):
             transport=transport,
             clock=clock,
             keyless=True,
+            response_header_names=WAYBACK_RESPONSE_HEADERS,
         )
 
     @property

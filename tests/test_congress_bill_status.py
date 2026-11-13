@@ -513,6 +513,7 @@ def test_titles_are_read_with_chamber_and_text_version_fields_where_the_publishe
         bill_text_version_code=None,
         bill_text_version_name=None,
         update_date="2026-07-11T21:24:28Z",
+        title_type_code="45",
     )
     # Only this title carries chamberCode/chamberName in this fixture -- the guide names them
     # optional, and the corpus agrees most titles omit them.
@@ -624,3 +625,17 @@ def test_a_bill_id_parses_back_to_the_identity_that_built_it(key, expected):
 def test_a_key_that_is_not_a_bill_id_refuses_by_name(key):
     with pytest.raises(BillSourceError, match="bill_id"):
         BillIdentity.from_bill_id(key)
+
+
+def test_bill_context_uses_the_group_where_the_publisher_stated_it() -> None:
+    legacy = parse_bill_status((FIXTURES / "status-113hr4200.xml").read_bytes(), identity=BillIdentity(113, "hr", 4200))
+    assert legacy.source_create_date == "2019-02-17T13:24:02Z"
+    assert "<pre>From the Congressional Record" in legacy.constitutional_authority_statement_text
+    assert [(item.calendar, item.number) for item in legacy.calendar_numbers] == [("U00481", "")]
+    assert all(action.calendar_numbers is None for action in legacy.actions)
+    assert [(item.system_code, item.name) for item in legacy.actions[0].committees] == [
+        ("ssbk00", "Banking, Housing, and Urban Affairs Committee")
+    ]
+    assert legacy.actions[1].committees == ()
+    assert legacy.titles[0].title_type_code is None
+    assert legacy.titles[0].parent_title_type is not None

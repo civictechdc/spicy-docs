@@ -80,3 +80,40 @@ acquired, processed or published coverage, historical inventory completeness,
 award counts or equivalence with the existing recipient dimension and broker
 submission archives. Offline controls live in `test_source_catalog.py` and
 `test_sam_and_usaspending.py`; runtime access needs separate qualification.
+
+## Read a retained transaction archive
+
+`spicy_docs.sources.usaspending_awards.read_transaction_archive` reads every
+CSV member of one explicitly pinned original ZIP. It returns ordered native
+headers, literal cells, archive/member hashes, data-record numbers and physical
+line spans. It uses the shared bounded ZIP reader, including whole-archive CRC
+checks. Default limits are 8 MiB compressed, 32 MiB total decoded CSV, 32 members
+and 50,000 data records; a limit violation refuses the complete archive.
+
+The reader classifies transaction headers for an explicit `assistance` or
+`contracts` family. Award summaries, funding rows and subawards are separate
+grains and are not accepted as transactions. Blank CSV cells remain empty
+strings, unknown columns survive with drift metadata, and missing required
+identity/date/obligation fields refuse. Header-only CSV is observed-empty;
+missing, corrupt and refused input are different outcomes. No member is trusted
+before the ZIP's whole CRC check finishes.
+
+`usaspending_transaction_headers.json` adopts the literal header lists from
+`query_paths["transaction_search"]` in the publisher's
+[historical mappings at 0a6d86a1](https://github.com/fedspendingtransparency/usaspending-api/blob/0a6d86a1e7e4105f349ec5db193ed4c7fca00466/usaspending_api/download/v2/download_column_historical_lookups.py),
+under [CC0-1.0](https://github.com/fedspendingtransparency/usaspending-api/blob/0a6d86a1e7e4105f349ec5db193ed4c7fca00466/LICENSE).
+The asset records the exact revision and source digest. Its source mapping tests
+validate column/grain mappings but require Django; this integration reuses the
+mapping facts and tests literal admission independently, without that runtime.
+The live Denali header matched this adopted assistance mapping exactly.
+
+The archive reader does not claim agency/year completeness, choose full versus
+delta versions, interpret money, select transaction revisions, or publish a
+SpicyDocs release. SpicyRegs owns those interpretations and the ordinary
+immutable-generation path in its `pipelines.usaspending_awards` module. The
+first qualified local population is the complete selected Denali Commission
+FY2025 assistance full archive, without a geographic filter; its actual native
+records are project grants. The retained inventory, archive, raw visual review,
+source aggregate reconciliation and consumer evidence are linked from the
+coordinator's `ss-9vhw` handoff. No public availability follows from this local
+qualification.

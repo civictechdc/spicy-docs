@@ -17,6 +17,7 @@ from spicy_docs.sources.cms import (
     MAX_CATALOG_BYTES,
     MAX_PAGE_BYTES,
     MAX_PAGES,
+    PROVIDER_SERIES,
     CmsError,
     capture_descriptor,
     read_capture,
@@ -63,6 +64,8 @@ def _scope(value):
     if not isinstance(value, dict) or set(value) != {"selection", "captures"}:
         raise CmsError("CMS source scope differs")
     selection = validate_selection(value["selection"])
+    if selection["series_title"] == PROVIDER_SERIES:
+        raise CmsError("CMS drug-spending policies do not admit provider releases")
     captures = value["captures"]
     if not isinstance(captures, list) or not 4 <= len(captures) <= MAX_PAGES + 3:
         raise CmsError("CMS scope requires its controls and bounded data pages")

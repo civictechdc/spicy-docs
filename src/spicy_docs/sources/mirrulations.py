@@ -42,7 +42,7 @@ import random
 import re
 import time
 from collections import deque
-from collections.abc import Callable, Iterable, Iterator, Sized
+from collections.abc import Callable, Iterable, Iterator, Mapping, Sized
 from concurrent.futures import FIRST_COMPLETED, Future, ThreadPoolExecutor, wait
 from dataclasses import dataclass, replace
 from datetime import UTC, datetime
@@ -795,6 +795,7 @@ def download_keyed(
     prior_outcomes: Iterable[KeyOutcome] = (),
     raise_failures: bool = False,
     transient_retries: int = 0,
+    validate_payload: Callable[[dict], None] | None = None,
 ) -> Iterator[KeyedPayload]:
     """Concurrently download + parse the given keys, yielding each payload with its key and that GET's LastModified.
 
@@ -807,7 +808,8 @@ def download_keyed(
     can keep all of them out of the manifest. ``outcomes=None`` keeps the
     drop-and-continue behavior for callers that don't track keys. ``raise_failures``
     governs those answers only: a 401/403 propagates either way.
-    ``prior_outcomes`` carries attempt counts forward when retrying keys.
+    ``prior_outcomes`` carries attempt counts forward when retrying keys. An optional
+    payload validator can report one decoded key as unreadable by raising ValueError.
     """
     if transient_retries < 0:
         raise ValueError("transient_retries cannot be negative")
@@ -820,6 +822,11 @@ def download_keyed(
                 downloaded, payload = _download_record(
                     s3_resource, bucket_name, key, _identity, record_type=record_type
                 )
+                if validate_payload is not None:
+                    try:
+                        validate_payload(payload)
+                    except ValueError as exc:
+                        raise PayloadParseError(key) from exc
                 return KeyedPayload(key, downloaded.last_modified, payload, downloaded.etag, len(downloaded.content))
             except UnresolvedKeyError as exc:
                 if isinstance(exc, TransientDownloadError) and attempt < transient_retries:
@@ -942,6 +949,7 @@ class MirrulationsReader(Reader):
         retain_keys: bool = True,
         fail_fast: bool = False,
         unresolved_keys: Iterable[str | KeyOutcome] | None = None,
+        validate_payload: Callable[[dict], None] | None = None,
     ) -> None:
         self.s3_resource = s3_resource
         self.bucket = bucket
@@ -957,6 +965,7 @@ class MirrulationsReader(Reader):
         self.key_lister = key_lister
         self.retain_keys = retain_keys
         self.fail_fast = fail_fast
+        self.validate_payload = validate_payload
         # Retried before new work, so a run that is capped or interrupted cannot
         # keep postponing the keys a previous run already failed to resolve.
         prior = list(unresolved_keys or ())
@@ -1088,6 +1097,7 @@ class MirrulationsReader(Reader):
             prior_outcomes=self._prior_outcomes,
             raise_failures=self.fail_fast,
             transient_retries=1 if self.fail_fast else 0,
+            validate_payload=self.validate_payload,
         )
         # One in-run retry pass over the transport answers, the only class whose
         # bytes could differ on an immediate second ask. Everything still
@@ -1107,6 +1117,7 @@ class MirrulationsReader(Reader):
                     label=f"{label} retry",
                     outcomes=outcomes,
                     prior_outcomes=retry_outcomes,
+                    validate_payload=self.validate_payload,
                 )
 
         self.unresolved = outcomes
@@ -1169,6 +1180,7 @@ def reader_factory(
     resource_factory: Callable[[], Any] | None = None,
     bounded: bool = False,
     unresolved_keys: Callable[[str, RecordType], Iterable[str | KeyOutcome]] | None = None,
+    validators: Mapping[str, Callable[[dict], None]] | None = None,
 ) -> Callable[[str, RecordType], MirrulationsReader]:
     """Build a ``read(agency, record_type) -> MirrulationsReader`` factory.
 
@@ -1184,6 +1196,9 @@ def reader_factory(
     values to preserve attempt counts; bare keys carry no attempt history.
     Without it a resume still re-asks for them -- they were never manifested --
     but only wherever the listing happens to place them.
+
+    ``validators`` optionally checks decoded payloads by record type before their keys
+    can count as consumed. A validator raises ValueError for an unreadable payload.
 
     Each reader's :meth:`~MirrulationsReader.iter_keyed_records` pairs every payload
     with its key and LastModified, so a caller merging re-fetches can order them.
@@ -1245,6 +1260,7 @@ def reader_factory(
             retain_keys=not bounded,
             fail_fast=bounded,
             unresolved_keys=unresolved_keys(agency, record_type) if unresolved_keys else None,
+            validate_payload=(validators or {}).get(record_type.name),
         )
 
     return read

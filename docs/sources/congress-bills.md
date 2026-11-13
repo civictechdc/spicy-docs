@@ -159,3 +159,45 @@ folder of printings, the [bulk bill text route](congress-bulk-bills.md) from the
 requirements. For CFR/eCFR, reuse the
 [existing sibling implementations](../source-reference.md#cfr-metadata-and-separately-acquired-xml)
 and qualify the selected source format before adding acquisition here.
+
+## Read title history and action context
+
+`BillStatus.titles` retains each title in source order, with the literal type
+label and any `titleTypeCode`, legacy `parentTitleType`, chamber, text-version
+and update fields. An absent titles group and an explicitly empty group remain
+distinct in the shaped row. `BillAction.committees` retains the ordered
+`systemCode` and name pairs stated on that action. A publisher can attach the
+same committee to several actions. Bill-level `calendarNumbers` stay on the
+bill and an action-level `calendarNumber` stays on its action. The source's
+`createDate`, `originChamberCode`, and
+`constitutionalAuthorityStatementText` are literal values. Creation dates
+describe source records. Record notes, tally fields and unfamiliar context
+remain available in the exact XML.
+
+In retained 113 H.R. 4200, the legacy XML names calendar `U00481` at bill
+level and leaves its number empty. The Congress.gov API response attaches
+`U00481` to an action and omits its number. The API has title type codes where
+the legacy XML uses parent title types. Both selected representations of
+119 S. 1377 have title type codes. Comparing the two answers does not move
+values between them or establish a publication date.
+
+## Read selected Congress.gov child pages
+
+Pass `bill_child_url` a validated `BillIdentity`, the route name and the
+actual link from the bill detail. `bill_child_pages` uses the existing
+Congress.gov list reader. It checks the echoed bill identity, each page's
+declared count and the continuation's route, offset and size. Consumers must
+reach a checked terminal page before treating the records as complete. The
+records remain in page order, including repeated action and committee
+occurrences. A complete zero-result list, a missing locator, an HTTP
+unavailable response and an incomplete or credential-refused walk represent
+different observations.
+
+The validated page routes are `summaries`, `actions` and `titles`.
+`api_summary` and `api_action` read summaries and actions without borrowing
+a date from the parent response. Hosts choose which bills to read and retain
+each exact response and its original observation time. Other advertised
+routes are part of the detail inventory. A declared cosponsor count cannot
+establish which members were listed or how the endpoint treated withdrawals.
+See the [Congress.gov bill endpoints](https://github.com/LibraryOfCongress/api.congress.gov/blob/main/Documentation/BillEndpoint.md)
+for historical coverage and supported numbering.

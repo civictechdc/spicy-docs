@@ -1,0 +1,92 @@
+
+
+See also
+CBO’s Cost Estimates Explained, CBO Describes Its Cost-Estimating Process, Glossary
+
+Congressional Budget Office
+Cost Estimate
+
+
+July 31, 2025
+
+
+S. 161, She DRIVES Act
+As ordered reported by the Senate Committee on Commerce, Science, and Transportation on
+February 5, 2025
+
+By Fiscal Year, Millions of Dollars
+2025
+
+2025-2030
+
+2025-2035
+
+Direct Spending (Outlays)
+
+0
+
+0
+
+0
+
+Revenues
+
+0
+
+0
+
+0
+
+Increase or Decrease (-)
+in the Deficit
+
+
+0
+
+0
+
+0
+
+Spending Subject to
+Appropriation (Outlays)
+
+*
+
+14
+
+not estimated
+
+Increases net direct spending in
+any of the four consecutive 10-year
+periods beginning in 2036?
+No
+Statutory pay-as-you-go procedures apply?
+No
+Mandate Effects
+Increases on-budget deficits in any
+of the four consecutive 10-year
+periods beginning in 2036?
+No
+Contains intergovernmental mandate?
+No
+Contains private-sector mandate?
+Yes, Under
+Threshold
+* = between zero and $500,000.
+
+S. 161 would require the National Highway Traffic Safety Administration (NHTSA) to
+conduct additional crash tests for motor vehicles using devices that represent female drivers.
+The agency does not currently use such devices for all test types. The bill also would require
+NHTSA to issue rules requiring the use of newer, more advanced crash test devices by both
+the agency and vehicle manufacturers. Finally, S. 161 would require NHTSA to report to the
+Congress twice on its plans to incorporate additional advanced crash test devices—once
+within a year of enactment and again in 2031.
+Based on information from the agency, CBO expects that NHTSA would spend about
+$3 million annually, beginning in 2027, for additional test vehicles and about $500,000
+annually for additional staff and equipment. On that basis, and accounting for anticipated
+inflation, CBO estimates that implementing the bill would cost $14 million over the 2025-
+2030 period. CBO expects the bill’s rulemaking requirements would largely codify
+NHTSA’s planned rulemaking processes and would have an insignificant cost. Based on the
+costs of similar activities, CBO estimates that the two reports would cost less than $500,000.
+Any increase in spending to implement the bill would be subject to the availability of
+appropriated funds.

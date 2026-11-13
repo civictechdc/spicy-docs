@@ -1,0 +1,88 @@
+
+
+See also
+CBO’s Cost Estimates Explained, CBO Describes Its Cost-Estimating Process, Glossary
+
+Congressional Budget Office
+Cost Estimate
+
+
+March 7, 2025
+
+
+At a Glance
+H.J. Res. 25, a joint resolution providing for Congressional disapproval under chapter 8
+of title 5, United States Code, of the rule submitted by the Internal Revenue Service
+relating to “Gross Proceeds Reporting by Brokers That Regularly Provide Services
+Effectuating Digital Asset Sales”
+As reported by the House Committee on Ways and Means on February 28, 2025
+
+By Fiscal Year, Billions of Dollars
+2025
+
+2025-2030
+
+2025-2035
+
+Direct Spending (Outlays)
+
+0
+
+0
+
+0
+
+Revenues
+
+-0.1
+
+-1.8
+
+-4.5
+
+Increase or Decrease (-)
+in the Deficit
+
+
+0.1
+
+1.8
+
+4.5
+
+Spending Subject to
+Appropriation (Outlays)
+
+*
+
+*
+
+not estimated
+
+Increases net direct spending in
+any of the four consecutive 10-year
+periods beginning in 2036?
+No
+Statutory pay-as-you-go procedures apply?
+Yes
+Mandate Effects
+Increases on-budget deficits in any
+of the four consecutive 10-year
+periods beginning in 2036?
+> $5 billion
+Contains intergovernmental mandate?
+No
+Contains private-sector mandate?
+No
+* = between zero and $500,000.
+The bill would
+• Repeal a final rule issued by the Department of the Treasury requiring third-party reporting to the Internal
+Revenue Service for certain cryptocurrency transactions
+• Prohibit the issuance of the same or a similar rule in the future
+Estimated budgetary effects would mainly stem from
+• A reduction in third-party reporting on cryptocurrency transactions subject to taxation
+Areas of significant uncertainty include
+• Uncertainty of underlying projections, which are based on an assumption that current laws generally remain
+in place
+• Anticipating taxpayers’ response to changes in tax law
+Detailed estimate begins on the next page.

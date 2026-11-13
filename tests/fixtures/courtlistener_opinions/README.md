@@ -1,5 +1,16 @@
 # CourtListener opinion fixtures
 
+The additional `punctuation_emphasis-7090690.json` is a bounded native cut from
+the retained **2026-09-30** export, data record 20 (zero-based after the header).
+Original SHA-256: `5e7b9e9b0ced0ab9c80c3c6d4d1fbe05c5d62a77759120061e2e460c069073d8`;
+`html_with_citations` SHA-256:
+`e836dcc2232fbc6ed12c1239750bee2e92287850fe2d3af611d35b42629c10f6`.
+It retains `<em>“</em>as plaintiffs then`, whose exact emphasis span must survive
+GFM readback without widening or added visible characters. Its raw source lives
+under `~/Work/corpora/spicyregs/raw/objects/sha256/5e/5e7b9e9b…`.
+
+The earlier fixture selection below uses the June export.
+
 Whole opinions cut from the head of the retained CourtListener export
 `opinions-2026-06-30.csv.bz2`, raw object
 `sha256:65db4902a4ae42c48ef9958f52600dedca5401c194d3611d0b2672cfc6dd4d9c`

@@ -270,6 +270,7 @@ class BillFamilyTables:
     bill_cosponsors: tuple[Row, ...] = ()
     cbo_cost_estimates: tuple[Row, ...] = ()
     cbo_feed_items: tuple[Row, ...] = ()
+    cbo_estimate_cards: tuple[Row, ...] = ()
     bill_versions: tuple[Row, ...] = ()
     bill_sections: tuple[Row, ...] = ()
     section_diffs: tuple[Row, ...] = ()

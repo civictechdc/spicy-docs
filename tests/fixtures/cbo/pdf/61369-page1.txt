@@ -1,0 +1,91 @@
+
+
+See also
+CBO’s Cost Estimates Explained, CBO Describes Its Cost-Estimating Process, Glossary
+
+Congressional Budget Office
+Cost Estimate
+
+
+April 30, 2025
+
+
+H.R. 2683, Remote Access Security Act
+As ordered reported by the House Committee on Foreign Affairs on April 9, 2025
+
+By Fiscal Year, Millions of Dollars
+2025
+
+2025-2030
+
+2025-2035
+
+Direct Spending (Outlays)
+
+*
+
+*
+
+*
+
+Revenues
+
+*
+
+*
+
+*
+
+Increase or Decrease (-)
+in the Deficit
+
+
+*
+
+*
+
+*
+
+Spending Subject to
+Appropriation (Outlays)
+
+*
+
+9
+
+not estimated
+
+Increases net direct spending in
+any of the four consecutive 10-year
+periods beginning in 2036?
+< $2.5 billion
+Statutory pay-as-you-go procedures apply?
+Yes
+Mandate Effects
+Increases on-budget deficits in any
+of the four consecutive 10-year
+periods beginning in 2036?
+No
+Contains intergovernmental mandate?
+No
+Contains private-sector mandate?
+Yes, Over
+Threshold
+* = between -$500,000 and $500,000.
+
+H.R. 2683 would authorize the Bureau of Industry and Security (BIS), an agency of the
+Department of Commerce, to issue licenses and impose penalties on exporters of technology
+that could be accessed over a network connection between foreign and U.S. entities, such as
+a cloud computing service. Under its current regulations, BIS can require licenses or impose
+penalties for the export, reexport, or in-country transfer of such technology. It is not
+authorized to take those actions when the technology is remotely accessed by foreign
+entities.
+BIS has proposed rules that would expand export controls to cover cloud-based access to
+U.S. technology. Using information from BIS about its work on similar export controls,
+CBO anticipates that the agency would need seven full-time employees to finalize
+regulations, process license applications, and identify unlicensed exporters. Based on
+information from BIS, CBO estimates that annual compensation for each of those employees
+would cost $240,000 and total $9 million over the 2025-2030 period. Such spending would
+be subject to the availability of appropriated funds.
+The costs of the legislation, detailed in Table 1, fall within budget function 050 (national
+defense).

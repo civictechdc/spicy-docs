@@ -197,6 +197,8 @@ def _plain(el, hard: str = " ") -> str:
     name = type(el).__name__
     if name == "LineBreak":
         return " " if el.soft else hard
+    if name == "InlineHTML" and el.children in {"<em>", "</em>", "<strong>", "</strong>"}:
+        return ""  # Converter 003's GFM formatting, not visible source text.
     kids = getattr(el, "children", "")
     if isinstance(kids, str):
         return html.unescape(kids)
@@ -218,13 +220,20 @@ def md_counts(md: str, unreferenced: list[str]) -> tuple[collections.Counter, li
         name = type(el).__name__
         if name in names:
             c[names[name]] += 1
-        elif name == "Emphasis" and "Emphasis" not in parents:
-            c["italic_runs"] += 1
-            c["italic_chars"] += len(_WS.sub("", _plain(el)))
-        elif name == "Link" and el.dest.startswith(("opinion:", "cite:")):
+        elif name == "Link" and el.dest.startswith(("opinion:", "cite:", "https://www.courtlistener.com/?type=o&q=")):
             c["citation_anchors"] += 1
             target = int(el.dest[8:]) if el.dest.startswith("opinion:") else None
             links.append((target, _WS.sub(" ", _plain(el)).strip()))
+    # Count actual rendered emphasis, whether Marko read Markdown delimiters or
+    # GFM inline HTML. Counting AST Emphasis alone misses the latter's exact spans.
+    rendered_html = _MARKO.render(document)
+    rendered = lxml.html.document_fromstring(rendered_html.encode(), parser=_PARSER) if rendered_html.strip() else None
+    for el in rendered.iter() if rendered is not None else ():
+        if _italic(el) and not any(_italic(a) for a in el.iterancestors()):
+            c["italic_chars"] += len(_WS.sub("", el.text_content()))
+            prev = el.getprevious()
+            if not (prev is not None and _italic(prev) and not (prev.tail or "")):
+                c["italic_runs"] += 1
     return c, links
 
 

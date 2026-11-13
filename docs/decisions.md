@@ -6785,3 +6785,26 @@ names the id), and the raw Regulations.gov schema and its validation are unchang
 [the split FRDOC marker](#a-presidential-frdoc-marker-is-read-in-the-split-shapes-the-publisher-serves) (ss-i1gm) and
 [the attachment id](#a-comments-attachment-entry-carries-its-own-id) (ss-348x). The six attachment attributes
 (ss-flsg) are not in this release. No version constant moves besides the package's.
+
+## Body prose normalization and per-rendition reuse (2026-11-13)
+
+Derivation `005` removes legislative XML `metadata`, `dublinCore` and USLM
+`meta` containers, breaks at named structural blocks, and keeps inline terms,
+quotes, sponsors and references in prose. HTML without a `pre` block collapses
+template whitespace and separates explicit `nav`/`menu` links and button words.
+Ordinary anchors preserve source word boundaries, including partial-word links;
+a generic `div` alone does not establish that adjacent anchors are navigation. HTML containing
+`pre` uses the existing layout-preserving walk; retained GPO fixture hashes stay
+unchanged. PDF extraction and text-rendition cleanup are unchanged.
+
+`DERIVATION_READS_AS`, exported beside the version, declares `005` equivalent
+to `004` for PDF and TXT only. Consumers can retain those reads while replaying
+XML, USLM and HTML. Reconstruction evidence preserves literal runs and source
+coordinates; normalized prose line numbers outside `pre` are separate. XML
+evidence now retains `title` divisions, because they are body content rather
+than HTML page metadata.
+
+Focused fixtures cover the real bill/USLM originals, all retained GPO HTML
+hashes, the retained committee website, inline punctuation, template whitespace,
+and adjacent controls. These bounded checks do not qualify every XML vocabulary
+or a complete website corpus. Original bytes remain unchanged.

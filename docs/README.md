@@ -26,6 +26,25 @@
 
 ## Work on a source
 
+- [FARA production bulk observations](sources/fara.md): selected registrants, foreign principals and historical filing links, with exact original replay.
+- [Census geography lookups](sources/census-geocoder.md): retained address responses, benchmark identity and native geography codes.
+- [CMS Open Payments summaries](sources/cms-open-payments.md): selected program-year releases, recipient levels and separate payment categories.
+- [CMS Medicare providers](sources/cms-provider.md): complete selected provider releases with source dictionaries, units and missing values.
+- [Executive disclosures](sources/executive-disclosures.md): selected public originals and explicit filer identity.
+- [FEC election workbooks](sources/fec-election-results.md): original workbook rows and reviewed election layouts.
+- [Federal judicial careers](sources/fjc.md): literal biography exports and separate judicial service groups.
+- [Foreign assistance](sources/foreign-assistance.md): native country summaries and retained observations across captures.
+- [GSA property inventory](sources/gsa-iolp.md): owned buildings, leases and unresolved geographic conflicts.
+- [Historical veto summaries](sources/historical-vetoes.md): retained Senate summaries and native historical totals.
+- [Hospital cost reports](sources/hospital-cost-reports.md): retained CMS report identities, worksheet codes and all supplied cells.
+- [House disclosures](sources/house-disclosures.md): filing discovery and qualified native periodic transaction cells.
+- [IRS Form 990](sources/irs-form990.md): selected original returns, officers and grant records.
+- [NPPES providers](sources/nppes.md): retained provider observations and explicit source qualification limits.
+- [SAM public extracts](sources/sam-public.md): opportunities, exclusions and successive source snapshots.
+- [SEC issuer filings](sources/sec-edgar.md): retained submissions and reported facts with native multiplicity.
+- [Senate disclosures](sources/senate-disclosures.md): electronic periodic transaction reports and missing source outcomes.
+- [White House actions](sources/white-house.md): original action-page versions and retained text boundaries.
+
 - [Federal Register](sources/federal-register.md) · [GovInfo bodies](sources/federal-register-body-sources.md) · [reference data](sources/federal-register-reference.md) · [topics](sources/federal-register-topics.md)
 - [Regulations.gov](sources/regulations-gov.md)
 - [GAO pages](sources/gao.md): exact product pages and their one topic; a decision's caption; a product's recommendation and matter counts, page count and subject terms.

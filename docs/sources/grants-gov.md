@@ -74,3 +74,38 @@ Reuse review:
 
 No external implementation was copied. Transport, ZIP qualification, XML safety,
 source publication and replay remain with their maintained local owners.
+
+## Bounded lifecycle status observations
+
+`sources.grants_gov_status.StatusReader` reads the official, keyless
+[`search2` POST API](https://www.grants.gov/api/common/search2).
+`StatusSelection` requires an explicit opportunity number and status population;
+agency and eligibility filters can narrow that population. The default selects
+the documented `forecasted|posted|closed|archived` statuses. These are request
+filters, not a restriction on literal returned status strings. Publisher matching
+rules may return related numbers; retain each returned ID and echoed query.
+
+The maintained `PagedJsonReader` supplies bounded POST transport and count-aware
+traversal. The adapter requires a successful application response, echoed filters,
+`rows`, `startRecordNum`, `startRecord`, `hitCount`, and exactly the expected page
+membership. A complete release checks contiguous offsets, stable counts and
+unique IDs. A changed count, missing/failed page, duplicate identity or exhausted
+budget refuses; prior successful pages are partial observations. This establishes
+one observed crawl, not a simultaneous or frozen publisher snapshot.
+
+`grants_gov_status_profile.status_scope(selection, captures)` binds every exact
+request and retained response to its observation timestamp and digest. Pass
+`iter_retained_pages` to the ordinary `SourceNativeReleasePublisher` with
+`GRANTS_GOV_STATUS_PROFILE`; admission and independent replay use the same source
+checks. Zero hits retain their response and complete population outcome. Unknown
+hit fields, literal dates, empty strings, nulls and missing keys remain in `raw`.
+`oppStatus`, `docType` and XML notice kind remain separate facts. A JSON pointer
+locates each hit within its exact response; no status is inferred from deadlines,
+archive dates or missing membership. Select earlier releases explicitly to keep
+status changes; a later empty result never creates a withdrawal observation.
+
+Reuse decision: the existing HHS and R-client review above still applies to the
+newer keyed API; neither replaces literal legacy search2 evidence. This adapter
+uses the maintained local JSON/POST reader and release publisher, introduces no
+parser dependency, and leaves daily XML admission unchanged. The retained legacy
+API guide and XSD establish why status needs its own separately timed source.

@@ -260,3 +260,14 @@ this reader's qualified shapes. Citation interpretation stays separate: preserve
 the full note beside partial findings rather than replacing it with extracted
 citations. Rows from callbacks are provisional until the scan succeeds. These
 local projections do not publish or resolve legal targets.
+
+### Native annual package spelling
+
+`AnnualCfrSelection.from_package_id` preserves a noncanonical native package
+spelling in `native_package_id`, while keeping numeric year/title/volume fields.
+The spelling must match the existing package grammar and all numeric coordinates;
+it cannot redirect a request to another edition or volume. A direct numeric
+selection retains its existing canonical URL. On 2026-11-13 GovInfo MODS stated
+`CFR-2026-title2-vol01` and Volume 01. The native bulk XML URL returned a CFRDOC,
+while rebuilding its name as `vol1` returned 404. This fixes source selection;
+publication recovery and coverage qualification remain the caller's work.

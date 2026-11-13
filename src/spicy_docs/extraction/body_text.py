@@ -356,7 +356,111 @@ def marked_events(
         yield event, False, line_break
 
 
+# Native legislative XML uses these containers for non-body bibliographic facts.
+XML_DROPPED_ELEMENTS = frozenset({"metadata", "dublinCore", "meta"})
+XML_BLOCK_ELEMENTS = HTM_BLOCK_ELEMENTS | frozenset(
+    {
+        "title",
+        "subtitle",
+        "chapter",
+        "subchapter",
+        "part",
+        "subpart",
+        "subsection",
+        "paragraph",
+        "subparagraph",
+        "clause",
+        "subclause",
+        "heading",
+        "header",
+        "num",
+        "enum",
+        "text",
+        "congress",
+        "session",
+        "legis-num",
+        "docNumber",
+        "preface",
+        "action",
+        "enrolledDateline",
+        "longTitle",
+        "docTitle",
+        "resolvingClause",
+        "signature",
+        "notation",
+        "role",
+        "quoted-block",
+        "legis-body",
+        "form",
+        "doc",
+    }
+)
+_NAVIGATION_ELEMENTS = frozenset({"nav", "menu"})
+_HTML_SPACE = re.compile(r"[ \t\r\n\f]+")
+
+
 def _markup_text(read: MarkupRead, *, xml: bool) -> tuple[str, dict[str, int]]:
+    """Read body prose with structural breaks, preserving HTML preformatted layout."""
+    if not xml and any(event.name == "pre" for event in read.events):
+        return _verbatim_markup_text(read, xml=False)
+    parts: list[str] = []
+    text_events = metadata_chars = breaks = 0
+    depth = verbatim = navigation = 0
+    boundary = False
+    adjacent_control = False
+    dropped = XML_DROPPED_ELEMENTS if xml else HTM_DROPPED_ELEMENTS
+    blocks = XML_BLOCK_ELEMENTS if xml else HTM_BLOCK_ELEMENTS
+    for event in read.events:
+        if event.kind != "text" or event.text is None:
+            was_verbatim = verbatim
+            depth = _open_depth(depth, event, dropped)
+            if not xml:
+                verbatim = _open_depth(verbatim, event, _VERBATIM_ELEMENTS)
+                navigation = _open_depth(navigation, event, _NAVIGATION_ELEMENTS)
+            if not depth and not (was_verbatim and verbatim):
+                if event.name in blocks:
+                    boundary = True
+                # Anchors in prose can mark only part of a word. Their tags
+                # do not supply whitespace. Navigation labels and actual
+                # buttons are controls, so their boundaries may separate words.
+                if not xml and (event.name == "button" or (navigation and event.name == "a")):
+                    adjacent_control = True
+            continue
+        if depth:
+            metadata_chars += len(event.text)
+            continue
+        text_events += 1
+        value = event.text if verbatim else _HTML_SPACE.sub(" ", event.text)
+        if not verbatim and not value.strip():
+            if parts and not parts[-1].endswith((" ", "\n")):
+                parts.append(" ")
+            continue
+        if boundary and parts and not parts[-1].endswith("\n"):
+            # Source whitespace outside pre is a separator, not document layout.
+            parts.append("\n")
+            breaks += 1
+        elif adjacent_control and parts and value and value[0].isalnum() and parts[-1][-1:].isalnum():
+            parts.append(" ")
+        if not verbatim and (not parts or parts[-1].endswith("\n")):
+            value = value.lstrip(" ")
+        parts.append(value)
+        boundary = adjacent_control = False
+    text, counts = _cleanup("".join(parts))
+    # Do not strip an HTML pre's original leading/trailing layout.
+    if not any(event.name == "pre" for event in read.events) or xml:
+        text = text.strip()
+    counts |= {
+        "markup_events": len(read.events),
+        "markup_elements": read.element_count,
+        "text_events": text_events,
+        "metadata_element_chars": metadata_chars,
+        "element_line_breaks": breaks,
+        "whitespace_only_lines": 0,
+    }
+    return text, counts
+
+
+def _verbatim_markup_text(read: MarkupRead, *, xml: bool) -> tuple[str, dict[str, int]]:
     """Walk one markup read's text in document order.
 
     For XML an element boundary closes the current line, so text from two elements

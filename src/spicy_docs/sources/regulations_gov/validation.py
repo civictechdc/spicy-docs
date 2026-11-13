@@ -9,7 +9,7 @@ from rulespec_artifacts import (
     canonical_json_bytes,
 )
 
-from spicy_docs.schemas.regulations import is_count
+from spicy_docs.schemas.regulations import attachment_attribute_type, is_attachment_attribute, is_count
 from spicy_docs.sources.regulations_gov.definitions import (
     _ASCII_ID,
     _ATTACHMENT_ATTRIBUTE_FIELDS,
@@ -163,20 +163,10 @@ def _validate_included(value: object) -> None:
             allowed=_ATTACHMENT_ATTRIBUTE_FIELDS,
             label="Regulations.gov attachment attributes",
         )
-        for name in _ATTACHMENT_ATTRIBUTE_FIELDS - {
-            "authors",
-            "docOrder",
-            "fileFormats",
-        }:
-            _text_or_null(attributes.get(name), f"attachment.{name}")
-        authors = attributes.get("authors")
-        if authors is not None and (
-            not isinstance(authors, list) or any(not isinstance(author, str) for author in authors)
-        ):
-            raise RegulationsGovSourceError("Regulations.gov attachment authors must be a text array or null")
-        doc_order = attributes.get("docOrder")
-        if doc_order is not None and (isinstance(doc_order, bool) or not isinstance(doc_order, int)):
-            raise RegulationsGovSourceError("Regulations.gov attachment docOrder must be an integer or null")
+        for name in attributes.keys() - {"fileFormats"}:
+            if not is_attachment_attribute(name, attributes[name]):
+                kind = attachment_attribute_type(name)
+                raise RegulationsGovSourceError(f"attachment.{name} must be {kind} or null")
         _validate_file_formats(attributes.get("fileFormats"), "attachment.fileFormats")
         _validate_links(row.get("links"), "attachment.links")
         _validate_relationships(row.get("relationships"), "attachment.relationships")

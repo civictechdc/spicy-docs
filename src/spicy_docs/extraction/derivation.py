@@ -23,7 +23,12 @@ from importlib.resources import files
 from importlib.resources.abc import Traversable
 
 #: Moves when the body text a rendition derives to can change; see the module docstring.
-BODY_TEXT_DERIVATION_VERSION = "004"
+BODY_TEXT_DERIVATION_VERSION = "005"
+#: Output-equivalent earlier versions by rendition; hosts can reuse those exact reads.
+DERIVATION_READS_AS: dict[str, tuple[str, frozenset[str]]] = {
+    "004": ("003", frozenset({"pdf", "xml", "uslm", "txt"})),
+    "005": ("004", frozenset({"pdf", "txt"})),
+}
 #: The module whose output the version names.
 DERIVATION_ROOT = "spicy_docs.extraction.body_text"
 #: The packages its derivation lives in; an import leaving them is not followed.
@@ -101,6 +106,7 @@ def derivation_code_digest(root: str = DERIVATION_ROOT, packages: tuple[str, ...
 __all__ = [
     "BODY_TEXT_DERIVATION_VERSION",
     "DERIVATION_PACKAGES",
+    "DERIVATION_READS_AS",
     "DERIVATION_ROOT",
     "derivation_code_digest",
     "derivation_modules",

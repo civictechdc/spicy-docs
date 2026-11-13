@@ -8,11 +8,12 @@ markdown-it's CommonMark preset found 1,677 fewer citation pairs than marko in t
 ``docs/sources/courtlistener-opinion-markdown.md`` states it.
 
 A ``<span class="citation" data-id="N">`` becomes ``[text](opinion:N)``; one without a numeric ``data-id`` becomes
-``[text](cite:<path>)`` with the ``/c/`` lookup path its link carries, else bare ``cite:``. Every source backtick is
+``[text](cite:<path>)`` with the ``/c/`` lookup path its link carries, else a CourtListener text-search URL. A search
+link preserves an unresolved citation, not a matched opinion. Every source backtick is
 written as ``&#96;`` because marko opens a code span at an escaped backtick (CommonMark forbids that), and a line start
 that CommonMark would read as a block marker is escaped. Images and scripts are dropped. Preformatted text keeps its
-lines and indentation (:func:`_paragraph`); emphasis a reader could not close where it stands loses its delimiters
-rather than printing them (``_Converter._flanks``).
+lines and indentation (:func:`_paragraph`); emphasis Markdown delimiters cannot encode at its exact boundaries uses
+GFM inline HTML ``<em>``/``<strong>`` instead (``_Converter._flanks``). Its visible text and span stay unchanged.
 
 :func:`select_source` applies the publisher's renderings in a fixed order: ``html_with_citations``, else ``html``,
 else ``plain_text`` (escaped as text, not parsed as HTML), else nothing. The full 2026-06-30 export has 17,885 rows
@@ -42,7 +43,7 @@ import lxml.etree
 import lxml.html
 
 #: Moves when the Markdown an opinion converts to can change; see the module docstring.
-OPINION_MARKDOWN_VERSION = "001"
+OPINION_MARKDOWN_VERSION = "003"
 #: The rendering columns :func:`select_source` reads, in the order it prefers them.
 SOURCE_COLUMNS = ("html_with_citations", "html", "plain_text")
 #: ``text_source`` of a row none of :data:`SOURCE_COLUMNS` fills.
@@ -394,7 +395,15 @@ class _Converter:
             a = el.find(".//a[@href]")
             href = a.get("href") if a is not None else ""
             path = href[3:].strip("/") if href.startswith("/c/") else ""
-            dest, target = "cite:" + quote(path, safe="/.,:-_~%"), None
+            # Some native spans have neither a resolved id nor a /c/ link. Preserve their text as an explicit
+            # publisher search, never an empty cite: destination or an invented opinion identity.
+            dest = (
+                "cite:" + quote(path, safe="/.,:-_~%")
+                if path
+                else "https://www.courtlistener.com/?type=o&q="
+                + quote(_WS.sub(" ", el.text_content()).strip(), safe="")
+            )
+            target = None
         lead, core, trail = self._wrapped(el)
         if not core:
             self.buf.append(lead)
@@ -425,7 +434,10 @@ class _Converter:
             return
         lead, trail = inner[: len(inner) - len(inner.lstrip())], inner[len(inner.rstrip()) :]
         if not self._flanks(core, lead, trail, el):
-            self.buf.append(inner)  # delimiters a reader would print as literal asterisks: keep the text, drop them
+            # GFM supports inline HTML. It preserves a span such as <em>“</em>word exactly where *“*word cannot;
+            # widening the span or inserting invisible characters would change the publisher's meaning/text.
+            tag = "em" if delim == "*" else "strong"
+            self.buf.append(f"{lead}<{tag}>{core}</{tag}>{trail}")
             self.last_emph = None
             return
         last = self.last_emph

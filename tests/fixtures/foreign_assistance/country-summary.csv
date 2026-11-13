@@ -1,0 +1,13 @@
+"Country Code","Country Name","Region ID","Region Name","Income Group Acronym","Income Group Name","Transaction Type ID","Transaction Type Name","Fiscal Year","current_amount","constant_amount"
+AFG,Afghanistan,4,South and Central Asia,LIC,Low Income Country,2,Obligations,1976tq,4501000,19548938
+ARG,Argentina,6,Western Hemisphere,UMIC,Upper Middle Income Country,2,Obligations,1976tq,100000,434324
+IRL,Ireland,2,Europe and Eurasia,HIC,High Income Country,2,Obligations,1954,-1000,-9453
+SSN,Sub-Saharan Africa Region,5,Sub-Saharan Africa,NULL,NULL,2,Obligations,2024,1505594297,1545259480
+SSN,Sub-Saharan Africa Region,5,Sub-Saharan Africa,NULL,NULL,3,Disbursements,2024,1473068643,1511876900
+SSN,Sub-Saharan Africa Region,5,Sub-Saharan Africa,NULL,NULL,18,President's Budget Requests,2024,1422415355,1325377478
+UKR,Ukraine,2,Europe and Eurasia,LMIC,Lower Middle Income Country,2,Obligations,2024,24816840516,25470645195
+UKR,Ukraine,2,Europe and Eurasia,LMIC,Lower Middle Income Country,3,Disbursements,2024,10162100658,10429823200
+UKR,Ukraine,2,Europe and Eurasia,LMIC,Lower Middle Income Country,18,President's Budget Requests,2024,774463000,721628753
+WLD,World,7,World,NULL,NULL,2,Obligations,2024,14966263213,15360552507
+WLD,World,7,World,NULL,NULL,3,Disbursements,2024,18647128032,19138390316
+WLD,World,7,World,NULL,NULL,18,President's Budget Requests,2024,24872533261,23175716728

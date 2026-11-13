@@ -8,6 +8,8 @@ from dataclasses import dataclass
 from datetime import datetime
 from typing import Final, Literal, Protocol
 
+from spicy_docs.schemas.regulations import ATTACHMENT_RESTRICTIONS, COMMENT_ATTACHMENT_METADATA
+
 DOCUMENT_COLLECTION: Final = "documents"
 DOCKET_COLLECTION: Final = "dockets"
 COMMENT_COLLECTION: Final = "comments"
@@ -82,19 +84,7 @@ _RELATIONSHIP_FIELDS: Final = frozenset({"attachments"})
 _RELATIONSHIP_VALUE_FIELDS: Final = frozenset({"data", "links"})
 _LINKAGE_FIELDS: Final = frozenset({"id", "type"})
 _ATTACHMENT_ATTRIBUTE_FIELDS: Final = frozenset(
-    {
-        "agencyNote",
-        "authors",
-        "description",
-        "docAbstract",
-        "docOrder",
-        "fileFormats",
-        "modifyDate",
-        "publication",
-        "restrictReason",
-        "restrictReasonType",
-        "title",
-    }
+    ("title", "fileFormats", *ATTACHMENT_RESTRICTIONS, *COMMENT_ATTACHMENT_METADATA)
 )
 _INCLUDED_FIELDS: Final = frozenset({"attributes", "id", "links", "relationships", "type"})
 _META_FIELDS: Final = frozenset(

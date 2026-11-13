@@ -1,0 +1,90 @@
+
+See also
+CBO’s Cost Estimates Explained, CBO Describes Its Cost-Estimating Process, Glossary
+
+Congressional Budget Office
+Cost Estimate
+
+
+May 27, 2026
+
+
+H.R. 3831, Florida Safe Seas Act of 2025
+As reported by the House Committee on Natural Resources on May 20, 2026
+
+By Fiscal Year, Millions of Dollars
+2026
+
+2026-2031
+
+2026-2036
+
+Direct Spending (Outlays)
+
+*
+
+*
+
+*
+
+Revenues
+
+*
+
+*
+
+*
+
+Increase or Decrease (-)
+in the Deficit
+
+
+*
+
+*
+
+*
+
+Spending Subject to
+Appropriation (Outlays)
+
+0
+
+0
+
+0
+
+Increases net direct spending in
+any of the four consecutive 10-year
+periods beginning in 2037?
+*
+Statutory pay-as-you-go procedures apply?
+Yes
+Mandate Effects
+Increases on-budget deficits in any
+of the four consecutive 10-year
+periods beginning in 2037?
+No
+Contains intergovernmental mandate?
+No
+Contains private-sector mandate?
+Yes, Under
+Threshold
+* = between -$500,000 and $500,000.
+
+H.R. 3831 would prohibit the feeding of sharks, except in narrow circumstances, within the
+Exclusive Economic Zone (EEZ) of the United States off the coast of Florida. State law
+already prohibits such activity within the waters that border the EEZ.
+Under the bill, violators would be subject to civil and criminal penalties, which are recorded
+in the budget as revenues; criminal penalties are deposited in the Crime Victims Fund and
+later spent without further appropriation. CBO estimates that any increases in penalty
+collections or associated spending would be insignificant because of the small number of
+violations expected over the 2026-2036 period.
+H.R. 3831 would impose a private-sector mandate as defined in the Unfunded Mandates
+Reform Act (UMRA) by prohibiting the feeding of sharks within the EEZ off the coast of
+Florida. The cost of the mandate would include the forgone revenue associated with shark
+feeding activities in the EEZ, primarily from tourism. Based on estimates of shark tourism
+revenue in Florida, CBO estimates that the cost of the mandate would not exceed the annual
+private-sector threshold established in UMRA ($214 million in 2026, adjusted annually for
+inflation).
+H.R. 3831 does not contain any intergovernmental mandates.

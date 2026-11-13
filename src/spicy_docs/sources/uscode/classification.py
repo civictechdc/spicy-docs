@@ -3,7 +3,7 @@
 For the current Congress, OLRC publishes one fixed-width ``<PRE>`` table per
 session in two orders, by public law (``tbl{congress}pl_{session}.htm``) and by
 Code citation (``tbl{congress}cd_{session}.htm``), linked from
-``classification/tables.shtml``; the column offsets are read from the page's own
+``classification/tables.html``; the column offsets are read from the page's own
 header line and the page column from where its statviewer links start, never
 assumed. This is the per-Congress view of a new law's
 sections, where Table III (``spicy_docs.sources.uscode``) is the historical
@@ -32,7 +32,7 @@ from spicy_docs.sources.uscode.core import (
     _limit,
 )
 
-CLASSIFICATION_INDEX_URL = f"{OLRC}/classification/tables.shtml"
+CLASSIFICATION_INDEX_URL = f"{OLRC}/classification/tables.html"
 INDEX_TITLE = "UNITED STATES CODE CLASSIFICATION TABLES"
 
 type TableOrder = Literal["public-law", "code"]
@@ -40,7 +40,7 @@ type TableOrder = Literal["public-law", "code"]
 #: The publisher's own file-name grammar, read from the index's hrefs.
 _ORDER_CODES: dict[TableOrder, str] = {"public-law": "pl", "code": "cd"}
 _SESSION_CODES = {1: "1st", 2: "2nd"}
-_TABLE_FILE = re.compile(r"tbl(?P<congress>[1-9][0-9]{0,2})(?P<order>pl|cd)_(?P<session>1st|2nd)\.htm")
+_TABLE_FILE = re.compile(r"tbl(?P<congress>[1-9][0-9]{0,2})(?P<order>pl|cd)_(?P<session>1st|2nd)\.html?")
 _HREF = re.compile(r'href="([^"]+)"')
 _TITLE = re.compile(r"<title>\s*(.*?)\s*</title>", re.DOTALL | re.IGNORECASE)
 _CENTER = re.compile(r"<CENTER>(.*?)</CENTER>", re.DOTALL | re.IGNORECASE)
@@ -81,7 +81,7 @@ def classification_table_file_name(congress: int, session: int, order: TableOrde
     """``tbl119pl_2nd.htm``: the grammar every ``tbl`` href on the index follows (four of four, 2026-09-19)."""
     if order not in _ORDER_CODES:
         raise UsCodeSourceError("order must be 'public-law' or 'code'")
-    return f"tbl{_congress(congress)}{_ORDER_CODES[order]}_{_session_code(session)}.htm"
+    return f"tbl{_congress(congress)}{_ORDER_CODES[order]}_{_session_code(session)}.html"
 
 
 def classification_table_locator(congress: int, session: int, order: TableOrder = "public-law") -> str:
@@ -113,7 +113,7 @@ class ClassificationIndex:
 
 
 def parse_classification_index(body: bytes, *, max_bytes: int = DEFAULT_MAX_PAGE_BYTES) -> ClassificationIndex:
-    """Read ``tables.shtml``: prove its title, then list every ``tbl`` link it carries.
+    """Read ``tables.html``: prove its title, then list every ``tbl`` link it carries.
 
     A page with the right title and no table links is refused rather than read
     as "no tables exist": the index has linked four since it was first
@@ -123,7 +123,7 @@ def parse_classification_index(body: bytes, *, max_bytes: int = DEFAULT_MAX_PAGE
     text = _text(_body(body, max_bytes, "classification index"), "classification index")
     title = _TITLE.search(text)
     stated = html.unescape(re.sub(r"\s+", " ", title[1])) if title else ""
-    if stated != INDEX_TITLE:
+    if stated not in {INDEX_TITLE, "Classification Tables - US Code"}:
         raise UsCodeSourceError("classification index does not state the expected title")
     tables: list[ClassificationTableLink] = []
     for href in _HREF.findall(text):

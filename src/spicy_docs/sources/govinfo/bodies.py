@@ -1363,6 +1363,21 @@ def validate_package_mods(
     max_bytes: int,
     max_elements: int = RETAINED_MODS_MAX_ELEMENTS,
 ) -> PackageModsIdentity:
+    """Prove package identity and read the renditions it states."""
+    identity, _ = read_package_mods(
+        body, package=package, final_url=final_url, max_bytes=max_bytes, max_elements=max_elements
+    )
+    return identity
+
+
+def read_package_mods(
+    body: bytes,
+    *,
+    package: PackageIdentity | str,
+    final_url: str,
+    max_bytes: int,
+    max_elements: int = RETAINED_MODS_MAX_ELEMENTS,
+) -> tuple[PackageModsIdentity, GovInfoModsPackage]:
     """Prove every package-level ``accessId`` and read the renditions it states.
 
     Only the root's own ``extension`` children are read; a constituent's
@@ -1415,7 +1430,7 @@ def validate_package_mods(
     root_part = ReportPart(
         identity, part_id or identity.package_id, _part_number(identity, part_id), offered, moved, other, bills
     )
-    return PackageModsIdentity(
+    result = PackageModsIdentity(
         identity=identity,
         access_ids=access_ids,
         collection_code=next(iter(codes), None),
@@ -1442,6 +1457,7 @@ def validate_package_mods(
         part_id=part_id,
         parts=_report_parts(parsed, identity, root_part),
     )
+    return result, parsed
 
 
 def _stated_part(parsed: GovInfoModsPackage, identity: PackageIdentity) -> str | None:

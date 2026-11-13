@@ -72,9 +72,9 @@ def test_an_index_with_the_right_title_but_no_tables_is_refused():
 
 
 def test_the_table_file_name_is_the_publishers_grammar():
-    assert classification_table_file_name(119, 2) == "tbl119pl_2nd.htm"
-    assert classification_table_file_name(119, 1, "code") == "tbl119cd_1st.htm"
-    assert classification_table_locator(119, 2) == "https://uscode.house.gov/classification/tbl119pl_2nd.htm"
+    assert classification_table_file_name(119, 2) == "tbl119pl_2nd.html"
+    assert classification_table_file_name(119, 1, "code") == "tbl119cd_1st.html"
+    assert classification_table_locator(119, 2) == "https://uscode.house.gov/classification/tbl119pl_2nd.html"
     with pytest.raises(UsCodeSourceError, match="session must be 1 or 2"):
         classification_table_file_name(119, 3)
     with pytest.raises(UsCodeSourceError, match="order must be"):
@@ -262,3 +262,12 @@ def test_the_index_and_table_arrive_through_the_acquirer_with_evidence():
     assert table.selection == {"congress": 119, "session": 2, "order": "public-law"}
     assert table.capture.requested_url == classification_table_locator(119, 2)
     assert index.request_count == 1 and table.request_count == 1  # per capture call
+
+
+def test_moved_index_keeps_native_links_and_legacy_replay():
+    moved = INDEX.replace(INDEX_TITLE.encode(), b"Classification Tables - US Code").replace(b'.htm"', b'.html"')
+    index = parse_classification_index(moved)
+    assert index.title == "Classification Tables - US Code"
+    assert index.tables[0].href.endswith(".html")
+    assert len(index.tables) == len(parse_classification_index(INDEX).tables)
+    assert CLASSIFICATION_INDEX_URL.endswith("/tables.html")

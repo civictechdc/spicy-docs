@@ -1,0 +1,65 @@
+[
+  {
+    "publication_id": "61369",
+    "original": "bf5f35ec4684e07213a00abd8b0e3cb028f9f7b8504059e1a9a708a93ce154bb",
+    "bytes": 203617,
+    "receipt": "acquisitions/sha256/13/13c1a8c7df921de5566ad94c8982b9cace164dfec08bf358bdc9ed8118a76362",
+    "publisher_url": "https://www.cbo.gov/system/files/2025-04/hr2683.pdf",
+    "page": 1,
+    "routes": {
+      "pymupdf": {
+        "outcome": "equal",
+        "differences": {},
+        "seconds": 0.011182625021319836
+      },
+      "pypdf": {
+        "outcome": "equal",
+        "differences": {},
+        "seconds": 0.011699624999891967
+      }
+    },
+    "identity": "explicit retained publication page PDF link"
+  },
+  {
+    "publication_id": "61611",
+    "original": "0433a262f35155c314fd7c0aec843ea8fc1bae70e09b84ec91e9351b7d999ec6",
+    "bytes": 200693,
+    "receipt": "acquisitions/sha256/a5/a574b9535a3a08b9ef6bb2fe70c18add73346928230be1991e5a2666118970ba",
+    "publisher_url": "https://www.cbo.gov/system/files/2025-07/s161.pdf",
+    "page": 1,
+    "routes": {
+      "pymupdf": {
+        "outcome": "equal",
+        "differences": {},
+        "seconds": 0.011884333041962236
+      },
+      "pypdf": {
+        "outcome": "equal",
+        "differences": {},
+        "seconds": 0.014413625001907349
+      }
+    },
+    "identity": "explicit retained publication page PDF link"
+  },
+  {
+    "publication_id": "61232",
+    "original": "727080f235381b20240a55c94817a7fbbc863bfa633ccd27064e0cbe15083404",
+    "bytes": 163942,
+    "receipt": "acquisitions/sha256/f0/f0794adc30df58bca8b8448536ab83852855285fb54d549cd2e2f77c16bf6fb5",
+    "publisher_url": "https://www.cbo.gov/system/files/2025-02/hr649.pdf",
+    "page": 1,
+    "routes": {
+      "pymupdf": {
+        "outcome": "equal",
+        "differences": {},
+        "seconds": 0.010131332965102047
+      },
+      "pypdf": {
+        "outcome": "equal",
+        "differences": {},
+        "seconds": 0.01186437503201887
+      }
+    },
+    "identity": "explicit retained publication page PDF link"
+  }
+]

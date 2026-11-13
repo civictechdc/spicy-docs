@@ -17,8 +17,6 @@ Congress.gov's own codes.
 
 from __future__ import annotations
 
-import re
-import zlib
 from collections.abc import Callable, Mapping
 from dataclasses import dataclass
 from types import MappingProxyType
@@ -27,6 +25,7 @@ from xml.etree.ElementTree import Element
 
 from spicy_docs.reading.rss import child_text, single_child
 from spicy_docs.reading.xml import parse_xml
+from spicy_docs.sources.web_archive import decode_archive_body, wayback_replay_url
 from spicy_docs.transport.captured import CapturedBodyResponse
 from spicy_docs.transport.source_acquirer import (
     SourceAcquirer,
@@ -565,37 +564,11 @@ class SenateRosterAcquisition:
     budget: CommitteeRosterBudget
 
 
-_ARCHIVE_TIMESTAMP = re.compile(r"\d{14}")
-
-
 def archived_url(url: str, archived_at: str | None) -> str:
-    """``url`` itself, or the Internet Archive's original-bytes (``id_``) capture of it at ``archived_at``.
-
-    Only a 14-digit capture timestamp is admitted, so the address is always one of the two chamber files' own.
-    """
+    """Keep the roster locator API for caller-selected archive captures."""
     if archived_at is None:
         return url
-    if not _ARCHIVE_TIMESTAMP.fullmatch(archived_at):
-        raise CommitteeRosterError(f"archived_at must be a 14-digit capture timestamp, not {archived_at!r}")
-    return f"https://web.archive.org/web/{archived_at}id_/{url}"
-
-
-def _decoded(response: CapturedBodyResponse, limit: int) -> bytes:
-    """The body, gunzipped within ``limit`` where the archive served it gzip-encoded despite asking for identity.
-
-    The Internet Archive's ``id_`` captures of both files arrive ``Content-Encoding: gzip`` (measured 2026-11-08);
-    the retained capture keeps the bytes as served.
-    """
-    if response.content_encoding != "gzip":
-        return response.body
-    decoder = zlib.decompressobj(16 + zlib.MAX_WBITS)
-    try:
-        body = decoder.decompress(response.body, limit + 1)
-    except zlib.error as error:
-        raise CommitteeRosterError("archived roster gzip body is malformed") from error
-    if len(body) > limit or decoder.unconsumed_tail:
-        raise CommitteeRosterError("archived roster decoded body exceeds its byte bound")
-    return body
+    return wayback_replay_url(url, archived_at, error_type=CommitteeRosterError)
 
 
 class CommitteeRosterAcquirer(SourceAcquirer):
@@ -652,7 +625,9 @@ class CommitteeRosterAcquirer(SourceAcquirer):
                 url,
                 media_types=MEDIA_TYPES,
                 parse=lambda response, limit: parse_house_member_data(
-                    _decoded(response, limit), congress=congress, session=session
+                    decode_archive_body(response, limit, error_type=CommitteeRosterError),
+                    congress=congress,
+                    session=session,
                 ),
                 allow_gzip=archived_at is not None,
                 max_bytes=narrow_byte_limit(self.budget.max_bytes, max_bytes),
@@ -670,7 +645,9 @@ class CommitteeRosterAcquirer(SourceAcquirer):
             roster, capture = self.capture_validated(
                 url,
                 media_types=MEDIA_TYPES,
-                parse=lambda response, limit: parse_senate_cvc(_decoded(response, limit)),
+                parse=lambda response, limit: parse_senate_cvc(
+                    decode_archive_body(response, limit, error_type=CommitteeRosterError)
+                ),
                 allow_gzip=archived_at is not None,
                 max_bytes=narrow_byte_limit(self.budget.max_bytes, max_bytes),
                 unavailable=CommitteeRosterUnavailableError,

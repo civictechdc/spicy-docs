@@ -65,7 +65,7 @@ from __future__ import annotations
 
 import json
 from collections.abc import Callable, Hashable, Iterable, Iterator, Mapping
-from dataclasses import dataclass, replace
+from dataclasses import dataclass, field, replace
 from datetime import datetime
 from typing import TYPE_CHECKING, Any, Literal
 from urllib.parse import parse_qsl, quote, urlencode, urlsplit, urlunsplit
@@ -297,6 +297,7 @@ class JsonPage:
     next_url: str | None
     request_body: Mapping[str, Any] | None = None
     next_body: Mapping[str, Any] | None = None
+    request_metadata: Mapping[str, Any] | None = field(default=None, repr=False, compare=False)
 
     @property
     def sha256(self) -> str:
@@ -465,7 +466,18 @@ class PagedJsonReader(SourceAcquirer):
         if count is not None and (isinstance(count, bool) or not isinstance(count, int) or count < 0):
             raise PagedJsonSourceError(f"{self.family.label} declared count is invalid")
         next_url, next_body = self._continuation(value, url=url, body=body, rows=rows)
-        return JsonPage(page_index, records_key, capture, tuple(rows), count, next_url, body, next_body)
+        request_metadata = value.get("request")
+        return JsonPage(
+            page_index,
+            records_key,
+            capture,
+            tuple(rows),
+            count,
+            next_url,
+            body,
+            next_body,
+            request_metadata if isinstance(request_metadata, Mapping) else None,
+        )
 
     def page(
         self,

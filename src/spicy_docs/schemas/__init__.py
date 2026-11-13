@@ -33,6 +33,7 @@ from spicy_docs.schemas.bill_tables import (
 )
 from spicy_docs.schemas.bill_version_tables import BILL_SECTIONS, BILL_VERSIONS
 from spicy_docs.schemas.budget_volume_tables import BUDGET_VOLUMES
+from spicy_docs.schemas.cbo_estimate_cards import CBO_ESTIMATE_CARDS
 from spicy_docs.schemas.committee_report_tables import (
     COMMITTEE_REPORT_CBO_LETTERS,
     COMMITTEE_REPORTS,
@@ -101,6 +102,7 @@ _REGISTERED: tuple[TableContract, ...] = (
     # CBO's per-Congress feed itself, every item, read in the same pass as the
     # feed's estimate rows: what names no bill has no estimate row to hold it.
     CBO_FEED_ITEMS,
+    CBO_ESTIMATE_CARDS,
     BILL_VERSIONS,
     BILL_SECTIONS,
     SECTION_DIFFS,
@@ -206,6 +208,7 @@ __all__ = [
     "BILL_VERSIONS",
     "BUDGET_VOLUMES",
     "CBO_COST_ESTIMATES",
+    "CBO_ESTIMATE_CARDS",
     "CBO_FEED_ITEMS",
     "COLUMN_TYPES",
     "COMMENT",
