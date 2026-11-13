@@ -76,6 +76,7 @@ docs/sources/historical-vetoes.md	Read a Senate historical veto summary	doc
 docs/sources/house-disbursements-ocr.md	Read selected scanned House pages	doc
 docs/sources/house-disbursements.md	Discover House disbursement reports and normalize their CSVs	doc
 docs/sources/inspectors-general-archive.md	Read archived inspector-general report metadata	doc
+docs/sources/irs-form990.md	Selected IRS Form 990 filings	doc
 docs/sources/legislators.md	Community legislators crosswalk	doc
 docs/sources/listings.md	Walk publisher list pages	doc
 docs/sources/ofac.md	OFAC enhanced sanctions snapshots	doc
@@ -579,6 +580,7 @@ src/spicy_docs/sources/house_disbursements_corrections.json		config
 src/spicy_docs/sources/house_disbursements_index.py	Exact CSV and PDF links advertised by the House's disbursement pages.	src
 src/spicy_docs/sources/house_disbursements_normalize.py	Traceable House CSV normalization: named fields, exact decimals and explicit dates.	src
 src/spicy_docs/sources/house_disbursements_repairs.py	Exact-input House CSV corrections supported by independent source review.	src
+src/spicy_docs/sources/irs_form990.py	Selected IRS filing-index rows and original return XML, without financial interpretation.	src
 src/spicy_docs/sources/lda.py	Senate Lobbying Disclosure Act filings from lda.gov, page by page with exact evidence.	src
 src/spicy_docs/sources/legislators.py	Community legislators crosswalk: bioguide, Senate LIS and FEC candidate ids.	src
 src/spicy_docs/sources/mirrulations.py	Reader connector for the Mirrulations S3 mirror of regulations.gov.	src
@@ -1029,6 +1031,7 @@ tests/test_interpretation_matching.py	Vote, release, member and interest-area ma
 tests/test_interpretation_model_backed.py	Section classification and bill summaries: sealed prompts, injected model, kept provenance.	test
 tests/test_interpretation_money_bills.py	Money-bill classification: the eighteen ported BillTrax cases plus the rule and reason-code contract.	test
 tests/test_iri_minting.py	The minting layer, each rule pinned by the evidence that bought it.	test
+tests/test_irs_form990.py	Bounded IRS selection, XML identity and source-change controls.	test
 tests/test_json_records.py	The shared JSON record reader: frozen-parser parity, exact record slices, and named refusals.	test
 tests/test_law_native_references.py	Complete retained law references use distinct law scope and literal namespace.	test
 tests/test_law_tables.py	Enacted-law rows: the citation reaches the row only through a proved join.	test

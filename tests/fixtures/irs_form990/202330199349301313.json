@@ -1,0 +1,27 @@
+{
+  "member_sha256": "17c36bc52db3261279a9f148dfb800c43201604bcbdc27cc1c3c4a03971e587b",
+  "filing": {
+    "object_id": "202330199349301313",
+    "submission_year": 2023,
+    "index_row": 3,
+    "native_index": {
+      "RETURN_ID": "21319641",
+      "FILING_TYPE": "EFILE",
+      "EIN": "943231120",
+      "TAX_PERIOD": "202209",
+      "SUB_DATE": "2023",
+      "TAXPAYER_NAME": "RUTH ASAWA FUND",
+      "RETURN_TYPE": "990",
+      "DLN": "93493019013133",
+      "OBJECT_ID": "202330199349301313"
+    }
+  },
+  "locator": {
+    "archive_sha256": "sha256:7c23a1be7eca07a7d1c00088369df03fa308fef6f3ba54fae762cc71bed78452",
+    "member_name": "2023_TEOS_XML_01A/202330199349301313_public.xml",
+    "index_row": 3,
+    "member_sha256": "sha256:17c36bc52db3261279a9f148dfb800c43201604bcbdc27cc1c3c4a03971e587b"
+  },
+  "source_url": "https://apps.irs.gov/pub/epostcard/990/xml/2023/2023_TEOS_XML_01A.zip",
+  "review": "Retained official XML, bounded original visual review in ss-umeo lane visual-review/manifest.json. Only selected fields are qualified."
+}
