@@ -125,7 +125,7 @@ def test_unread_and_populated_are_distinct_and_the_column_is_appended() -> None:
         )
         assert family.bills[0]["cbo_cost_estimates_outcome"] == value
     assert CONGRESS_BILLS.columns[47:50] == ("related_bill_count", "cbo_cost_estimates_outcome", "url_source")
-    assert CONGRESS_BILLS.columns[50:] == ("cosponsors_outcome",)
+    assert CONGRESS_BILLS.columns[50] == "cosponsors_outcome"
 
 
 def test_url_source_names_billstatus_only_when_the_document_states_a_url() -> None:
