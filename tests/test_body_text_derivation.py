@@ -99,7 +99,7 @@ def test_a_module_with_no_source_refuses_rather_than_digesting_nothing(monkeypat
 # Version "004" (ss-uxon): the htm branch leaves out script, CSS, noscript and template content (the Ways and Means
 # fixture: 30,973 characters under 003, 4,038 under 004) and breaks a line where a block-level element would glue two
 # texts. What reads the same under both, and so what a host need not re-read, is in docs/decisions.md.
-PINNED_DIGEST = "sha256:3042518f6402f46757b4e691349d6f238e65457dfb3d309486b21a74910c1e4a"
+PINNED_DIGEST = "sha256:39dc2a49c2ab1047045f9bd42103d3559e180dd4160cb200ff105804d816ca57"
 
 
 def test_equivalence_keeps_pdf_and_text_reads_but_invalidates_changed_markup():
