@@ -120,6 +120,15 @@ selected refused bodies, not every retry or discovery probe. Admission uses
 bounded memory but reads payloads to check hashes; full replay repeats source
 interpretation.
 
+The Senate roll-call reader uses a separate Wayback fallback after its live
+ladder refuses. It reads one exact menu or one session directory index, selects
+the latest indexed capture per file, checks the served bytes against the index
+digest and decodes any gzip before parsing XML. Each archive request has one
+attempt and is paced. A failed index scope is skipped for the rest of the run;
+an archive connection failure or access refusal skips all further archive
+requests. The roster reader shares the replay locator and gzip decoder for
+caller-selected captures. CBO continues to use Common Crawl.
+
 ## Stop at a useful boundary
 
 An admitted release is usable on its own: inspect it, stream records, retain it,

@@ -22,12 +22,14 @@ from spicy_docs.sources.web_archive import (
     WebArchiveError,
     cc_index_locator,
     cc_record_locator,
+    decode_archive_body,
     parse_cc_index,
     payload_sha1,
     read_warc_response,
 )
 from spicy_docs.transport import retry
 from spicy_docs.transport.byte_range import content_range
+from spicy_docs.transport.captured import CapturedBodyResponse
 from spicy_docs.transport.http import RetryableHTTPStatusError
 
 FILENAME = "crawl-data/CC-MAIN-2026-43/segments/1/warc/CC-MAIN-20261017050455-20261017080455-00576.warc.gz"
@@ -132,6 +134,17 @@ def test_locators_name_only_the_common_crawl_hosts():
 WAYBACK_SELECTION = WaybackSelection("https://www.govinfo.gov/content/pkg/CRPT-119hrpt455.zip", "20260127", limit=5)
 WAYBACK_BODY = b"PK\x03\x04exact archived payload"
 WAYBACK_TIMESTAMP = "20260127142143"
+
+
+@pytest.mark.parametrize("change", [lambda data: data[:-1], lambda data: data + gzip.compress(b"other")])
+def test_wayback_gzip_requires_a_complete_single_member(change):
+    body = b"<source>" + b"x" * 256 + b"</source>"
+    original = CapturedBodyResponse("a", "a", 200, "text/xml", "2026-11-01T00:00:00Z", gzip.compress(body), "gzip")
+    assert decode_archive_body(original, len(body)) == body
+    with pytest.raises(WebArchiveError, match="decoded body exceeds"):
+        decode_archive_body(original, len(body) - 1)
+    with pytest.raises(WebArchiveError, match="incomplete or has trailing data"):
+        decode_archive_body(replace(original, body=change(original.body)), len(body))
 
 
 def wayback_index(*, original=WAYBACK_SELECTION.original_url, timestamp=WAYBACK_TIMESTAMP):
