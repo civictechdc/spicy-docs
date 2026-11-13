@@ -1,0 +1,55 @@
+{
+  "note": "Derived bounded test excerpts of exact retained DOJ XML records; these wrappers are not original bulk exports. Paths and visual review are retained in the lane handoff.",
+  "captured_on": "2026-11-13",
+  "encoding": "cp1252",
+  "records": [
+    {
+      "kind": "Registrants",
+      "registration_number": "7649",
+      "original_sha256": "sha256:b0d739a7d7b491c36ad7066f0c75e243de760e9b6b94f92930557e2dbe76cb37",
+      "member_sha256": "sha256:865dcc4289c48c1b524af73ba9d6bf7b746bb4f4a68a0dbc182eb82baba497fa",
+      "source_xpath": "/*[1]/*[114]",
+      "original_xml_fragment": "<ROW>\n    <Registration_Number>7649</Registration_Number>\n    <Registration_Date>09/18/2025</Registration_Date>\n    <Name>Clock Tower X LLC</Name>\n    <Address_1>3745 Medina Road, Ste C, </Address_1>\n    <City>Medina</City>\n    <State>OH</State>\n    <Zip>44256</Zip>\n  </ROW>"
+    },
+    {
+      "kind": "Registrants",
+      "registration_number": "6335",
+      "original_sha256": "sha256:b0d739a7d7b491c36ad7066f0c75e243de760e9b6b94f92930557e2dbe76cb37",
+      "member_sha256": "sha256:865dcc4289c48c1b524af73ba9d6bf7b746bb4f4a68a0dbc182eb82baba497fa",
+      "source_xpath": "/*[1]/*[1244]",
+      "original_xml_fragment": "<ROW>\n    <Registration_Number>6335</Registration_Number>\n    <Registration_Date>01/08/2016</Registration_Date>\n    <Termination_Date>06/01/2017</Termination_Date>\n    <Name>Global Security and Innovative Strategies, LLC</Name>\n    <Address_1>1401 H Street, NW</Address_1>\n    <Address_2>Suite 875</Address_2>\n    <City>Washington</City>\n    <State>DC</State>\n    <Zip>20005</Zip>\n  </ROW>"
+    },
+    {
+      "kind": "ForeignPrincipals",
+      "registration_number": "7649",
+      "original_sha256": "sha256:6d19233e008e7f952ad89ad333a7934d366e83d2218f4e9b0173c36e027c093b",
+      "member_sha256": "sha256:447bc41112e8dee7a00f2f0d85b6771dd342f62950e74988eac8b89623a4bb48",
+      "source_xpath": "/*[1]/*[268]",
+      "original_xml_fragment": "<ROW>\n    <Foreign_principal>State of Israel via Havas Media Germany GmbH</Foreign_principal>\n    <FP_registration_date>09/18/2025</FP_registration_date>\n    <Country_location_represented>ISRAEL</Country_location_represented>\n    <Registration_number>7649</Registration_number>\n    <Registration_date>09/18/2025</Registration_date>\n    <Registrant_name>Clock Tower X LLC</Registrant_name>\n    <Address_1>LindleystraBe 8c, 60314 Frankfurt am Main</Address_1>\n    <City>Frankfurt</City>\n  </ROW>"
+    },
+    {
+      "kind": "ForeignPrincipals",
+      "registration_number": "6335",
+      "original_sha256": "sha256:6d19233e008e7f952ad89ad333a7934d366e83d2218f4e9b0173c36e027c093b",
+      "member_sha256": "sha256:447bc41112e8dee7a00f2f0d85b6771dd342f62950e74988eac8b89623a4bb48",
+      "source_xpath": "/*[1]/*[2695]",
+      "original_xml_fragment": "<ROW>\n    <FP_termination_date>06/01/2017</FP_termination_date>\n    <Foreign_principal>Ilir Meta, Chairman of LSI (Socialist Movement for Integration)</Foreign_principal>\n    <FP_registration_date>02/24/2016</FP_registration_date>\n    <Country_location_represented>ALBANIA</Country_location_represented>\n    <Registration_number>6335</Registration_number>\n    <Registration_date>01/08/2016</Registration_date>\n    <Registrant_name>Global Security and Innovative Strategies, LLC</Registrant_name>\n    <Address_1>Rr. Sami Frasheri 20/10 Tirana 20/10</Address_1>\n  </ROW>"
+    },
+    {
+      "kind": "RegistrantDocs",
+      "registration_number": "7649",
+      "original_sha256": "sha256:2cc8e363cda135b1ccd20010698718f5e286e348213717b00f68b33553052462",
+      "member_sha256": "sha256:7b7ae5b73a96ed24548c2414b4cb102655d75cbdeeb24086b1504ba62928d51e",
+      "source_xpath": "/*[1]/*[1]",
+      "original_xml_fragment": "<ROW>\n    <CDATE_STAMPED>11/26/2026</CDATE_STAMPED>\n    <REGISTRANT_NAME>Clock Tower X LLC</REGISTRANT_NAME>\n    <REGISTRATION_NUMBER>7649</REGISTRATION_NUMBER>\n    <DOCUMENT_TYPE>Informational Materials</DOCUMENT_TYPE>\n    <FOREIGN_PRINCIPAL_NAME>State of Israel via Havas Media Germany GmbH</FOREIGN_PRINCIPAL_NAME>\n    <FOREIGN_PRINCIPAL_COUNTRY>ISRAEL</FOREIGN_PRINCIPAL_COUNTRY>\n    <URL>https://efile.fara.gov/docs/7649-Informational-Materials-20261126-89.pdf</URL>\n  </ROW>"
+    },
+    {
+      "kind": "RegistrantDocs",
+      "registration_number": "6335",
+      "original_sha256": "sha256:2cc8e363cda135b1ccd20010698718f5e286e348213717b00f68b33553052462",
+      "member_sha256": "sha256:7b7ae5b73a96ed24548c2414b4cb102655d75cbdeeb24086b1504ba62928d51e",
+      "source_xpath": "/*[1]/*[51330]",
+      "original_xml_fragment": "<ROW>\n    <CDATE_STAMPED>08/30/2017</CDATE_STAMPED>\n    <REGISTRANT_NAME>Global Security and Innovative Strategies, LLC</REGISTRANT_NAME>\n    <REGISTRATION_NUMBER>6335</REGISTRATION_NUMBER>\n    <DOCUMENT_TYPE>Supplemental Statement</DOCUMENT_TYPE>\n    <URL>https://efile.fara.gov/docs/6335-Supplemental-Statement-20170830-3.pdf</URL>\n  </ROW>"
+    }
+  ]
+}

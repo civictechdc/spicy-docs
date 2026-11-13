@@ -26,6 +26,8 @@
 
 ## Work on a source
 
+- [FARA production bulk observations](sources/fara.md): selected registrants, foreign principals and historical filing links, with exact original replay.
+
 - [Federal Register](sources/federal-register.md) · [GovInfo bodies](sources/federal-register-body-sources.md) · [reference data](sources/federal-register-reference.md) · [topics](sources/federal-register-topics.md)
 - [Regulations.gov](sources/regulations-gov.md)
 - [GAO pages](sources/gao.md): exact product pages and their one topic; a decision's caption; a product's recommendation and matter counts, page count and subject terms.
