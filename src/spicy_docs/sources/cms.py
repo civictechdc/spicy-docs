@@ -22,7 +22,13 @@ from spicy_docs.reading.paged_json import (
 
 CATALOG_URL = "https://data.cms.gov/data.json"
 API = "https://data.cms.gov/data-api/v1/dataset/"
-SERIES = ("Medicare Part D Spending by Drug", "Medicaid Spending by Drug", "Medicare Part B Spending by Drug")
+PROVIDER_SERIES = "Medicare Physician & Other Practitioners - by Provider"
+SERIES = (
+    "Medicare Part D Spending by Drug",
+    "Medicaid Spending by Drug",
+    "Medicare Part B Spending by Drug",
+    PROVIDER_SERIES,
+)
 MAX_CATALOG_BYTES = 64 * 1024 * 1024
 MAX_PAGE_BYTES = 16 * 1024 * 1024
 MAX_PAGES = 64
@@ -141,7 +147,8 @@ def validate_selection(selection):
     for key in ("catalog_sha256", "dictionary_sha256"):
         if not isinstance(selection[key], str) or re.fullmatch(r"sha256:[0-9a-f]{64}", selection[key]) is None:
             raise CmsError("CMS metadata pin differs")
-    if type(selection["total_rows"]) is not int or not 0 <= selection["total_rows"] <= MAX_PAGES * 5000:
+    row_bound = 2_000_000 if selection["series_title"] == PROVIDER_SERIES else MAX_PAGES * 5000
+    if type(selection["total_rows"]) is not int or not 0 <= selection["total_rows"] <= row_bound:
         raise CmsError("CMS selected row count exceeds the bounded traversal")
     return selection
 
@@ -193,6 +200,8 @@ def read_control(raw, role, selection):
             if selection["series_title"] == "Medicare Part B Spending by Drug"
             else {"Brnd_Name", "Gnrc_Name", "Tot_Mftr", "Mftr_Name"}
         )
+        if selection["series_title"] == PROVIDER_SERIES:
+            identity = {"Rndrng_NPI", "Tot_Benes", "Tot_Srvcs", "Tot_Mdcr_Pymt_Amt"}
         if len(names) != len(set(names)) or not identity <= set(names):
             raise CmsError("CMS dictionary identity fields differ")
     elif role == "stats":
@@ -259,6 +268,8 @@ class CmsReader(PagedJsonReader):
 
     def __init__(self, selection, *, budget: PagedJsonBudget, **kwargs):
         self.selection = validate_selection(selection)
+        if selection["series_title"] == PROVIDER_SERIES:
+            raise CmsError("CMS provider releases require the retained CSV reader")
         if budget.max_requests > MAX_PAGES or budget.max_page_bytes > MAX_PAGE_BYTES:
             raise CmsError("CMS acquisition exceeds its bounded selection")
         super().__init__(family=CMS, budget=budget, **kwargs)
