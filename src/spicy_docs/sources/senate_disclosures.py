@@ -195,7 +195,7 @@ def parse_electronic_ptr(body, filing):
     if printed is None or normalize(printed[1]) not in {normalize(value) for value in expected_names}:
         raise SenateDisclosureError("Senate report filer differs from its listing")
     filed = [text(node) for node in page.select("p.muted strong") if text(node).startswith("Filed ")]
-    if len(filed) != 1 or not re.fullmatch(r"Filed \d{2}/\d{2}/\d{4} @ \d{1,2}:\d{2} [AP]M", filed[0]):
+    if len(filed) != 1 or not re.fullmatch(r"Filed \d{2}/\d{2}/\d{4} @ (?:[1-9]|1[0-2])(?::[0-5]\d)? [AP]M", filed[0]):
         raise SenateDisclosureError("Senate filed timestamp layout differs")
     if slash_date(filed[0].split()[1]) != filing["submitted_date"]:
         raise SenateDisclosureError("Senate filed date differs from its listing")

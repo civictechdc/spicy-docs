@@ -158,3 +158,18 @@ def test_native_full_filer_label_qualifies_suffix_placement():
     # Neither a matching surname alone nor an unrelated full label qualifies.
     with pytest.raises(SenateDisclosureError):
         parse_electronic_ptr(raw, {**filing, "filer_label": "McConnell, Unrelated (Senator)"})
+
+
+def test_native_exact_hour_timestamp_preserves_source_precision():
+    row = [
+        "Rick",
+        "Scott",
+        "Scott, Rick (Senator)",
+        '<a href="/search/view/ptr/c6456d94-2e65-4740-87e8-15f307c7e596/">Periodic Transaction Report for 10/30/2025</a>',
+        "10/30/2025",
+    ]
+    filing = parse_search(search(rows=[row], recordsTotal=1, recordsFiltered=1), SenateYear(2025), start=0)[2][0]
+    raw = (FIXTURES / "exact-hour.html").read_bytes()
+    assert parse_electronic_ptr(raw, filing)["filed_at_raw"] == "Filed 10/30/2025 @ 5 PM"
+    with pytest.raises(SenateDisclosureError, match="timestamp"):
+        parse_electronic_ptr(raw.replace(b"@ 5 PM", b"@ 13 PM"), filing)
