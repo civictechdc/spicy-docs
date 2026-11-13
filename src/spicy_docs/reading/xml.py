@@ -137,11 +137,16 @@ def _configure_xml_parser(
     allow_external_doctype: bool = False,
     max_depth: int = 256,
     doctype: Callable[[str, str | None, str | None], object] | None = None,
+    empty_internal_subset: Callable[[int, int], bool] | None = None,
 ) -> None:
     """Apply the same depth/entity rules to ordinary and positioned readers."""
     if isinstance(max_depth, bool) or not isinstance(max_depth, int) or max_depth <= 0:
         raise error_type("max_depth must be a positive integer")
     depth = 0
+    subset_start: int | None = None
+    # Ordinary scans must not retain the parser through their own handlers:
+    # positioned tree readers rely on reference-counted cleanup between files.
+    subset_position = (lambda: parser.CurrentByteIndex) if empty_internal_subset is not None else None
 
     def on_start(tag: str, attributes: dict[str, str]) -> None:
         nonlocal depth
@@ -159,15 +164,26 @@ def _configure_xml_parser(
         raise error_type(f"{label} entity declarations and references are forbidden")
 
     def on_doctype(name: str, system_id: str | None, public_id: str | None, internal: bool) -> None:
-        if not allow_external_doctype or internal or not system_id:
+        nonlocal subset_start
+        if not allow_external_doctype or (internal and empty_internal_subset is None) or not system_id:
             raise error_type(f"{label} permits only an inert external DOCTYPE")
+        if internal:
+            assert subset_position is not None
+            subset_start = subset_position()
         if doctype is not None:
             doctype(name, system_id, public_id)
+
+    def end_doctype() -> None:
+        if subset_start is not None:
+            assert empty_internal_subset is not None and subset_position is not None
+            if not empty_internal_subset(subset_start, subset_position()):
+                raise error_type(f"{label} permits only an empty internal DOCTYPE subset")
 
     parser.StartElementHandler = on_start
     parser.EndElementHandler = on_end
     parser.CharacterDataHandler = data
     parser.StartDoctypeDeclHandler = on_doctype
+    parser.EndDoctypeDeclHandler = end_doctype
     parser.EntityDeclHandler = refuse_entity
     parser.ExternalEntityRefHandler = refuse_entity
     parser.SkippedEntityHandler = refuse_entity

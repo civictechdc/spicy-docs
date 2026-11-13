@@ -357,6 +357,7 @@ src/spicy_docs/reading/senate_summary_font_corrections.json		config
 src/spicy_docs/reading/summary_tables.py	Shared native observations and exact numeric cells for ruled summaries.	src
 src/spicy_docs/reading/xml.py	Bounded publisher XML parsing with inert external DTDs when explicitly allowed.	src
 src/spicy_docs/reading/xml_observations.py	Bounded XML element positions shared by source observation readers.	src
+src/spicy_docs/reading/xml_recovery.py	Bounded, unqualified XML recovery candidates over retained original bytes.	src
 src/spicy_docs/reading/xml_tree.py	Bounded source XML trees with ordered decoded text and namespace context.	src
 src/spicy_docs/reading/yaml_input.py	Read bounded, string-keyed source YAML with literal dates and unambiguous fields.	src
 src/spicy_docs/reading/zip_archive.py	One bounded zip reader for the archive routes: a proved shape, bounded entries, checked sizes.	src
@@ -1331,6 +1332,7 @@ tests/test_walled_fetch.py	The walled fetch ladder: rung order, wall escalation,
 tests/test_web_archive.py	Web archive captures: archive hosts only, one run budget, exact byte ranges, and digests recomputed here.	test
 tests/test_white_house.py	Real retained White House pages, changed shapes, explicit empty and continuation refusal.	test
 tests/test_xml_observations.py	Current-element capture matches the ancestry snapshot without copying it.	test
+tests/test_xml_recovery.py	Recovery retains both identities and never promotes valid syntax to complete source text.	test
 tests/test_yaml_input.py	YAML evidence parsing refuses silent data loss and preserves literal dates.	test
 tests/test_zip_archive.py	Expansion refusals happen before CRC decompression, even for ignored entries.	test
 tests/test_zyte_session.py	The Zyte browser-session rung: a same-origin fetch from a session page, returned as the captured raw response.	test
