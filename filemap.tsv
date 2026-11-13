@@ -221,6 +221,7 @@ docs/sources/uscode-structure.md	Read retained U.S. Code structure	doc
 docs/sources/uscode.md	Capture the U.S. Code from its publisher	doc
 docs/sources/usitc-edis.md	USITC EDIS: investigation dockets, documents and attachments from EDIS's own web service	doc
 docs/sources/uslm-laws.md	Capture public laws and statute compilations	doc
+docs/sources/white-house.md	White House action-page versions	doc
 docs/superpowers/specs/2026-08-25-source-native-release-spec.md	SpicyDocs source-native release 2.0	doc
 docs/tables.md	Table contracts	doc
 examples/__init__.py	Runnable examples checked alongside the package.	src
@@ -792,6 +793,7 @@ src/spicy_docs/sources/usitc_edis/reader.py	One investigation's docket as record
 src/spicy_docs/sources/usitc_edis/records.py	EDIS `/data` XML rows: one pass, publisher spellings, and the URL grammar each row states.	src
 src/spicy_docs/sources/walled_fetch.py	One fetch ladder for walled publishers, judged by the one shared error-page classifier.	src
 src/spicy_docs/sources/web_archive.py	Archived copies of publisher pages, found and fetched from public web archives and never from the publisher.	src
+src/spicy_docs/sources/white_house.py	Bounded White House action HTML reading; source versions are not legal identities.	src
 src/spicy_docs/sources/zyte.py	Bounded, secret-safe raw HTTP capture through Zyte.	src
 src/spicy_docs/storage/__init__.py	Local blob storage and immutable filesystem publication.	src
 src/spicy_docs/storage/blobs.py	Content-addressed blob read/write boundary for source-native publication, with bounded verified reads.	src
@@ -1288,6 +1290,7 @@ tests/test_uslm_capture_example.py	The runnable USLM capture example retains exa
 tests/test_vote_file_statements.py	A roll call's link to a bill from its own file: the Clerk's legis-num, the Senate's document or amended document.	test
 tests/test_walled_fetch.py	The walled fetch ladder: rung order, wall escalation, absence short-circuit, and scrubbed exhaustion.	test
 tests/test_web_archive.py	Web archive captures: archive hosts only, one run budget, exact byte ranges, and digests recomputed here.	test
+tests/test_white_house.py	Real retained White House pages, changed shapes, explicit empty and continuation refusal.	test
 tests/test_xml_observations.py	Current-element capture matches the ancestry snapshot without copying it.	test
 tests/test_yaml_input.py	YAML evidence parsing refuses silent data loss and preserves literal dates.	test
 tests/test_zip_archive.py	Expansion refusals happen before CRC decompression, even for ignored entries.	test
