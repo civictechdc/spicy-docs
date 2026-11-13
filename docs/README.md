@@ -50,6 +50,7 @@
 - [GAO pages](sources/gao.md): exact product pages and their one topic; a decision's caption; a product's recommendation and matter counts, page count and subject terms.
 - [GAO open recommendations](sources/gao-recommendations.md): the recommendations database's CSV export of every open recommendation, keyed on the number GAO states, the directors' phones never read.
 - [Congressional bills](sources/congress-bills.md)
+- [House floor feeds](sources/house-floor-feed.md): complete retained Atom observations, entry revisions and literal link occurrences.
 - [Bill stages](sources/bill-stage.md): source-backed passage, veto and enactment interpretation with retained action evidence.
 - [Administration-policy statements](sources/administration-policy.md): pinned community metadata, explicit bill links and selected archived PDFs.
 - [CFR/eCFR XML](sources/cfr.md)

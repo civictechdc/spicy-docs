@@ -99,7 +99,11 @@ def test_a_module_with_no_source_refuses_rather_than_digesting_nothing(monkeypat
 # Version "004" (ss-uxon): the htm branch leaves out script, CSS, noscript and template content (the Ways and Means
 # fixture: 30,973 characters under 003, 4,038 under 004) and breaks a line where a block-level element would glue two
 # texts. What reads the same under both, and so what a host need not re-read, is in docs/decisions.md.
-PINNED_DIGEST = "sha256:39dc2a49c2ab1047045f9bd42103d3559e180dd4160cb200ff105804d816ca57"
+# The House-feed and empty-internal-subset readers change shared XML source bytes,
+# but the subset option is explicit and body_text keeps its strict default. The
+# retained strict rendition comparison is recorded in CT's archive-release
+# ocr-recovery-20261113/repairs/shared-feed-upstream-20261113/pr27-ci-correction/.
+PINNED_DIGEST = "sha256:c6cfe117321ad0cdc59eaecef81a0b4d6186e13002cc4340f2a64fb3f910f796"
 
 
 def test_equivalence_keeps_pdf_and_text_reads_but_invalidates_changed_markup():

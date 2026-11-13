@@ -9,12 +9,8 @@ from __future__ import annotations
 
 import json
 from dataclasses import asdict
-from typing import TYPE_CHECKING
 
 from spicy_docs.schemas.tables import AT_JOINED_KEY, VALUE_KEY, Reference, digest, table_contract
-
-if TYPE_CHECKING:
-    from spicy_docs.sources.congress.house_floor import HouseFloorFeed
 
 HOUSE_FLOOR_FEEDS = table_contract(
     "house_floor_feeds",
@@ -89,10 +85,12 @@ HOUSE_FLOOR_LINKS = table_contract(
 HOUSE_FLOOR_TABLES = {table.name: table for table in (HOUSE_FLOOR_FEEDS, HOUSE_FLOOR_ENTRIES, HOUSE_FLOOR_LINKS)}
 
 
-def shape_house_floor_feed(feed: HouseFloorFeed, *, source_uri: str, observed_at: str) -> dict[str, list[dict]]:
-    """Shape one complete read without choosing a latest revision or fetching its links."""
-    from spicy_docs.sources.congress.house_floor import PARSER_VERSION
+def shape_house_floor_feed(feed: object, *, source_uri: str, observed_at: str) -> dict[str, list[dict]]:
+    """Shape a HouseFloorFeed by attribute so schemas remains a stdlib-only leaf.
 
+    The supplied record owns its reader identity; shaping neither chooses a
+    latest revision nor fetches links.
+    """
     if not source_uri or not observed_at:
         raise ValueError("House floor observation requires a retained source URI and capture timestamp")
     capture_id = digest(
@@ -113,7 +111,7 @@ def shape_house_floor_feed(feed: HouseFloorFeed, *, source_uri: str, observed_at
             "author": feed.author,
             "links_json": json.dumps([asdict(link) for link in feed.links], ensure_ascii=False, separators=(",", ":")),
             "entry_count": str(len(feed.entries)),
-            "parser_version": PARSER_VERSION,
+            "parser_version": feed.parser_version,
         }
     )
     for entry in feed.entries:

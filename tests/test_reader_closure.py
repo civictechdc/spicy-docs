@@ -178,6 +178,17 @@ for module in pkgutil.iter_modules(schemas.__path__):
 from spicy_docs.schemas.regulations import RECORD_TYPES
 for record_type in RECORD_TYPES.values():
     record_type.extract({'data': {'id': 'ID-1', 'attributes': {}}})
+from types import SimpleNamespace
+from spicy_docs.schemas.house_floor_tables import shape_house_floor_feed
+feed = SimpleNamespace(
+    source_sha256='a' * 64, source_bytes=0, feed_id='retained-empty', title='Empty feed',
+    subtitle=None, updated='2026-01-01', author=None, links=(), entries=(),
+    parser_version='retained-reader/17',
+)
+tables = shape_house_floor_feed(feed, source_uri='retained:feed', observed_at='2026-01-02')
+assert tables['house_floor_feeds'][0]['parser_version'] == 'retained-reader/17'
+assert tables['house_floor_feeds'][0]['entry_count'] == '0'
+assert tables['house_floor_entries'] == tables['house_floor_links'] == []
 """
     completed = subprocess.run([sys.executable, "-c", probe], capture_output=True, text=True, check=False)
     assert completed.returncode == 0, completed.stdout + completed.stderr
