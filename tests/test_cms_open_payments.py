@@ -107,3 +107,57 @@ def test_duplicate_json_keys_and_access_refusal_are_not_zero():
     ]:
         with pytest.raises(OpenPaymentsError):
             read_page(c, selected, size=1)
+
+
+def test_csv_suffix_coordinates_and_exact_count():
+    import csv
+    import io
+
+    from spicy_docs.sources.cms_open_payments import csv_url, iter_csv_summary
+
+    selected = selection()
+    d = json.loads(page(selected).body)
+    row = d["results"][0]
+    row["record_number"] = "47"
+    stream = io.StringIO(newline="")
+    writer = csv.writer(stream)
+    writer.writerow(row)
+    writer.writerow(row.values())
+    writer.writerow([])
+    raw = stream.getvalue().encode()
+    descriptor = {
+        "request_url": csv_url(selected, resource_id=next(iter(d["schema"])), offset=1, count=1),
+        "sha256": "sha256:" + __import__("hashlib").sha256(raw).hexdigest(),
+        "byte_size": len(raw),
+        "observed_at": "2026-11-13T11:30:00+00:00",
+    }
+    rows = list(
+        iter_csv_summary(
+            io.BytesIO(raw), selected, descriptor, schema=d["schema"], total_count=2, offset=1, previous_number=46
+        )
+    )
+    assert rows[0]["raw"] == row
+    locator = rows[0]["source_locator"]
+    assert raw[locator["byte_offset"] : locator["byte_offset"] + locator["byte_length"]].startswith(b"47,")
+    assert locator["ordinal"] == 1 and locator["csv_record"] == 2
+    with pytest.raises(OpenPaymentsError, match="unordered"):
+        list(
+            iter_csv_summary(
+                io.BytesIO(raw), selected, descriptor, schema=d["schema"], total_count=2, offset=1, previous_number=47
+            )
+        )
+    wrong = {**descriptor, "request_url": descriptor["request_url"].replace("value%5D=2024", "value%5D=2023")}
+    with pytest.raises(OpenPaymentsError, match="identity"):
+        list(iter_csv_summary(io.BytesIO(raw), selected, wrong, schema=d["schema"], total_count=2, offset=1))
+    missing = stream.getvalue().splitlines()[0].encode() + b"\n"
+    with pytest.raises(OpenPaymentsError, match="did not complete"):
+        list(
+            iter_csv_summary(
+                io.BytesIO(missing),
+                selected,
+                {**descriptor, "byte_size": len(missing)},
+                schema=d["schema"],
+                total_count=2,
+                offset=1,
+            )
+        )

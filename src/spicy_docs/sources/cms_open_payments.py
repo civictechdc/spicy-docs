@@ -206,3 +206,101 @@ def iter_summary(selection: SummarySelection, captures, *, size=MAX_PAGE_SIZE):
     for capture in captures:
         yield from walk.add(capture)
     walk.finish()
+
+
+def csv_url(selection, *, resource_id, offset, count):
+    """The documented DKAN CSV download query for an exact missing suffix."""
+    if (
+        not re.fullmatch(r"[0-9a-f-]{36}", resource_id)
+        or type(offset) is not int
+        or offset < 0
+        or type(count) is not int
+        or count <= 0
+    ):
+        raise OpenPaymentsError("Invalid Open Payments CSV resource or suffix")
+    query = {
+        "format": "csv",
+        "limit": count,
+        "offset": offset,
+        "rowIds": "true",
+        "conditions[0][property]": "program_year",
+        "conditions[0][value]": str(selection.program_year),
+        "conditions[0][operator]": "=",
+        "sorts[0][property]": "record_number",
+        "sorts[0][order]": "asc",
+    }
+    return f"{BASE}/datastore/query/{resource_id}/download?{urlencode(query)}"
+
+
+def iter_csv_summary(stream, selection, descriptor, *, schema, total_count, offset, previous_number=0):
+    """Stream a caller-verified CSV suffix using the maintained positional CSV reader.
+
+    Source bytes/coordinates remain literal. CSV empty cells remain empty; this
+    format cannot establish whether a publisher database value was JSON null.
+    Full exhaustion validates count. One blank trailing physical record is a
+    publisher CSV terminator, not a summary record.
+    """
+    from spicy_docs.sources.fec.delimited import delimited_rows
+
+    if len(schema) != 1 or total_count <= offset:
+        raise OpenPaymentsError("CSV suffix lacks its DKAN count/schema control")
+    resource_id = next(iter(schema))
+    expected = csv_url(selection, resource_id=resource_id, offset=offset, count=total_count - offset)
+    if descriptor["request_url"] != expected or not 0 < descriptor["byte_size"] <= 512 * 1024**2:
+        raise OpenPaymentsError("CSV suffix release/category/request identity differs")
+    records = iter(
+        delimited_rows(
+            stream,
+            sha256=descriptor["sha256"],
+            encoding="utf-8",
+            delimiter=",",
+            quoting="csv",
+            max_record_bytes=64 * 1024,
+        )
+    )
+    header = next(records, None)
+    if header is None:
+        raise OpenPaymentsError("Open Payments CSV header is missing")
+    names = header["fields"]
+    required = set(schema[resource_id]["fields"]) | {"record_number"}
+    if len(names) != len(set(names)) or not required <= set(names):
+        raise OpenPaymentsError("Open Payments CSV header differs from its selected schema")
+    observed, previous, trailers = 0, previous_number, 0
+    for record in records:
+        fields = record["fields"]
+        if not fields and observed == total_count - offset and trailers == 0:
+            trailers += 1
+            continue
+        if trailers or len(fields) != len(names) or observed >= total_count - offset:
+            raise OpenPaymentsError("Open Payments CSV row width/count/trailer differs")
+        raw = dict(zip(names, fields, strict=True))
+        if raw["program_year"] != str(selection.program_year):
+            raise OpenPaymentsError("Open Payments CSV program year mismatch")
+        if not re.fullmatch(r"[1-9][0-9]*", raw["record_number"]) or int(raw["record_number"]) <= previous:
+            raise OpenPaymentsError("Repeated or unordered Open Payments CSV record_number")
+        if not all(raw.get(k) or k in {"country_code", "state_code"} for k in IDENTITIES[selection.aggregation_level]):
+            raise OpenPaymentsError("Open Payments CSV native identity is missing")
+        previous = int(raw["record_number"])
+        source = record["source"]
+        yield {
+            "raw": raw,
+            "selection": selection.as_dict(),
+            "source_locator": {
+                "request_url": expected,
+                "response_sha256": descriptor["sha256"],
+                "observed_at": descriptor["observed_at"],
+                "source_format": "csv",
+                "csv_record": observed + 2,
+                "byte_offset": source["byte_offset"],
+                "byte_length": source["byte_length"],
+                "record_number": raw["record_number"],
+                "ordinal": offset + observed,
+                "source_record_id": "sha256:"
+                + hashlib.sha256(
+                    f"{selection.dataset_id}|{selection.release}|{descriptor['sha256']}|{source['byte_offset']}".encode()
+                ).hexdigest(),
+            },
+        }
+        observed += 1
+    if observed != total_count - offset:
+        raise OpenPaymentsError("Open Payments CSV did not complete its declared suffix count")

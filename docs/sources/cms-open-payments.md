@@ -45,3 +45,13 @@ category, explicit removed/deleted records, and repeated product and principal
 investigator associations. Associated research payments can appear against
 multiple investigators; they are not additional payments received. Summary
 rows do not supply a payment-level drill-down or deletion history.
+
+For large cohorts, `csv_url` and `iter_csv_summary` read the documented DKAN
+filtered CSV export for only the missing suffix after retained JSON pages.
+The maintained positional CSV reader supplies bounded fields and exact byte
+ranges. The suffix must match its JSON schema/resource/count, program year and
+native ordering, including the last retained JSON occurrence. The caller verifies
+original bytes before parsing and rechecks the final count/schema and catalog.
+CSV empty cells stay literal empty strings; their representation cannot establish
+a distinction between a publisher database null and an empty string. No such
+distinction is inferred. JSON nulls in retained pages remain nulls.
