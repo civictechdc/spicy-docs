@@ -5,15 +5,32 @@ shared JSON Schema. The complete owner-selected 119th population remains open;
 the retained controls do not replace that scope or qualify a PDF production route.
 
 The evidence directory is the workspace's
-`output/source-completion-20261113/lanes/cbo-estimates/`. Its `selected-population.json`
-pins the feed and every retained index/page/PDF receipt. `cbo_archive_population.json`
+`output/source-completion-20261113/lanes/cbo-estimates/`. Its
+`pages-acquisition/selected-pages.json` pins the final feed and retained
+index/page/PDF receipts. `candidate-qualified/cbo_archive_population.json`
 accounts for every selected feed item. The feed SHA-256 is
 `910aab108ffb03d9be9aa5c7109dd35551ef7133cbc919eaa5c410848d2516d9`,
-captured with items through September 17, 2026. The current replay accounts for
-1,196 items: 12 cards, eight genuine no-card pages, 926 latest indexed pages
-not retained, five unresolved bill/month PDF candidates and 245 neither-observed
-items. Five crawl/prefix index answers remain unread. These are observations
-against this pinned population, not proof of publisher absence.
+captured with items through September 17, 2026. The owner-approved page run used 931 additional Common Crawl reads and
+10,859,071 response bytes, separate from the historical 193/200 accounting.
+It retained all 926 missing latest pages within the grant: 1439.8 seconds,
+0.216 GiB peak process-tree RSS. `RESOURCE-COMPLETE.json` retains the bounds
+and the admitted source-evidence artifact.
+
+The complete selected feed now accounts for 1,196 items: 772 cards, 174 genuine
+no-card pages, five unresolved bill/month PDF-only candidates and 245
+neither-observed items. All 946 indexed status-200 pages are retained; no parser
+refusals remain. Five index slices remain unread. These are observations against
+this pinned population, not proof of publisher absence.
+
+Full-population qualification exposed twelve valid layouts missed by the prior
+sample. The fixes retain printed billions while converting exactly to whole
+millions, preserve blank measure absence with explicit unreviewed-appropriation
+notes, recognize a literal footnote marker, and keep committee components plus
+the publisher-stated total as ordered `reported_measures`. `source_unit`, native
+labels and literals, `notes` and source coordinates preserve the evidence.
+Five additional original tables were rendered locally and visually inspected;
+see the lane's `visual-review.md` and exact WARC controls in
+`tests/fixtures/cbo/archive/observed-20261113.json`.
 
 ## PDF readers and measured controls
 
@@ -25,10 +42,12 @@ links, per-route elapsed time and disagreements.
 
 | Route | Tested population | Result | Selection status |
 | --- | --- | --- | --- |
-| PyMuPDF native | Every explicit page/PDF pair among the retained originals: 61232, 61246, 61369, 61447, 61611, 61918 | All period labels, financial literals and answers equal the independent page cards | Bounded control only |
+| PyMuPDF native | Every explicit page/PDF pair among the retained originals: see the publication identities in pdf-comparison.json | All period labels, financial literals and answers equal the independent page cards | Bounded control only |
 | Optional pypdf | Same retained pairs | Same agreement | Bounded control only |
 | Rendered Docling/Apple Vision | Not run in this lane | Requires admitted work over the complete paired population | Pending |
 | Structured model | Injected interface/failure control only; no paid calls | Schema, request identity and retained conversation checked; accuracy unmeasured | Paid extraction remains held |
+
+Both native backends agree on all nineteen explicitly page-linked retained PDF controls. One retained bill/month candidate remains unresolved. This remains a subset of the complete archive-paired 119th population.
 
 The comparison records individual elapsed times, including import/startup cost;
 it is too small to establish a backend performance ranking. The owner-required

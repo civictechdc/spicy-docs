@@ -41,7 +41,7 @@ for _measure in CARD_MEASURES:
     _window[_measure + "_literal"] = _text("Printed cell; null means this measure is not stated.")
     _window[_measure + "_millions"] = {
         "type": ["integer", "null"],
-        "description": "Whole millions where the literal states an integer; otherwise null.",
+        "description": "Whole millions derived exactly from the literal and source_unit; null for an unstated or nonnumeric amount.",
     }
 
 _properties = {
@@ -57,7 +57,40 @@ _properties = {
     "unit": {
         "const": CARD_UNIT,
         "type": "string",
-        "description": "CBO states fiscal-year amounts in millions of dollars.",
+        "description": "Normalized fiscal-year amounts in millions of dollars; source_unit keeps the printed unit.",
+    },
+    "source_unit": {
+        "type": "string",
+        "enum": [CARD_UNIT, "billions-usd"],
+        "description": "Unit CBO printed, retained beside normalized millions.",
+    },
+    "reported_measures": {
+        "type": "array",
+        "items": _object(
+            {
+                "source_field": {"type": "string"},
+                "label": {"type": "string"},
+                "source_unit": {"type": "string", "enum": [CARD_UNIT, "billions-usd"]},
+                "literals": {
+                    "type": "array",
+                    "minItems": CARD_WINDOWS,
+                    "maxItems": CARD_WINDOWS,
+                    "items": {"type": ["string", "null"]},
+                },
+                "millions": {
+                    "type": "array",
+                    "minItems": CARD_WINDOWS,
+                    "maxItems": CARD_WINDOWS,
+                    "items": {"type": ["integer", "null"]},
+                },
+            }
+        ),
+        "description": "Every printed financial row in source order, including named committee components and the publisher-stated total; no total is inferred.",
+    },
+    "notes": {
+        "type": "array",
+        "items": {"type": "string"},
+        "description": "Literal footer context, limitations and uncertainty, including effects CBO did not review.",
     },
     "windows": {
         "type": "array",
@@ -157,9 +190,9 @@ def _validator():
 
 def validate_card(row):
     """Validate shape and literal/numeric consistency using the shared definition."""
-    import re
-
     from jsonschema import ValidationError
+
+    from spicy_docs.sources.cbo import card_millions
 
     try:
         _validator().validate(row)
@@ -175,12 +208,14 @@ def validate_card(row):
     for window in row["windows"]:
         for name in CARD_MEASURES:
             literal = window[name + "_literal"]
-            cell = (literal or "").strip()
-            expected = (
-                int(cell.replace(",", "")) if re.fullmatch(r"-?(?:[0-9]{1,3}(?:,[0-9]{3})+|[0-9]+)", cell) else None
-            )
+            expected = card_millions(literal, source_unit=row["source_unit"])
             if window[name + "_millions"] != expected:
                 raise ValueError(f"CBO typed amount differs from its literal: {name}")
+    for measure in row["reported_measures"]:
+        if measure["millions"] != [
+            card_millions(value, source_unit=measure["source_unit"]) for value in measure["literals"]
+        ]:
+            raise ValueError("CBO reported measure differs from its literal/source unit")
     return row
 
 
@@ -202,7 +237,7 @@ def card_row(card, *, card_source="archive-page", **metadata):
         for name in CARD_MEASURES:
             literal = card.measures[name][position] if name in card.measures else None
             window[name + "_literal"] = literal
-            window[name + "_millions"] = card_millions(literal)
+            window[name + "_millions"] = card_millions(literal, source_unit=card.source_unit)
         windows.append(window)
     row.update(
         publication_id=card.publication_id,
@@ -214,6 +249,16 @@ def card_row(card, *, card_source="archive-page", **metadata):
         footnotes=list(card.footnotes),
         pdf_urls=["https://www.cbo.gov" + path for path in card.documents],
         unit=CARD_UNIT,
+        source_unit=card.source_unit,
+        reported_measures=[
+            {
+                **measure,
+                "literals": list(measure["literals"]),
+                "millions": [card_millions(value, source_unit=measure["source_unit"]) for value in measure["literals"]],
+            }
+            for measure in card.reported_measures
+        ],
+        notes=list(card.notes),
         card_source=card_source,
         markup=card.markup,
         schema_version=SCHEMA_VERSION,

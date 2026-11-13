@@ -17,3 +17,11 @@ on 2026-10-30 (ticket ss-7ovu D12) and copied here from the raw store
 The 62589 and 62720 members are byte-identical to the planner's 2026-10-30 probe
 fetches of the same coordinates (SHA-256 `5c83f4b5…` and `8f8e11b7…`), so the archive
 served the same bytes twice.
+
+The November 13 full-population run adds exact WARC controls 61241 and 61486
+(printed billions and exact conversion to millions), 61372 (an empty visual
+separator with an explicit unreviewed-appropriation note), 62376 (a plain-text
+footnote marker on its appropriation label), and 62413 (named committee
+components and CBO's stated total). `observed-20261113.json` pins originals,
+archive coordinates and the pre-repair refusal outcomes. Rendered original
+reviews and corrections are in the workspace lane's `visual-review.md`.
