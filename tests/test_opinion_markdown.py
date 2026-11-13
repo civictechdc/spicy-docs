@@ -52,7 +52,9 @@ def _read_back(md: str) -> tuple[set[str], list[tuple[str, str]]]:
     kinds, links = set(), []
     for el in _walk(_MARKO.parse(md)):
         kinds.add(type(el).__name__)
-        if type(el).__name__ == "Link" and el.dest.startswith(("opinion:", "cite:")):
+        if type(el).__name__ == "Link" and el.dest.startswith(
+            ("opinion:", "cite:", "https://www.courtlistener.com/?type=o&q=")
+        ):
             links.append((el.dest, " ".join(_plain(el).split())))
     return kinds, links
 
@@ -102,7 +104,11 @@ def test_every_source_construct_survives_a_marko_read_back(name: str) -> None:
         assert read_back == _source_cites(row[text.text_source])
     assert [cite for _, cite in links] == [cite for _, cite, _ in text.cites]
     for (dest, _), (_, _, target) in zip(links, text.cites, strict=True):
-        assert dest == f"opinion:{target}" if target is not None else dest.startswith("cite:")
+        assert (
+            dest == f"opinion:{target}"
+            if target is not None
+            else dest.startswith(("cite:", "https://www.courtlistener.com/?type=o&q="))
+        )
     assert [text.markdown[offset - 1] for offset, _, _ in text.cites] == ["["] * len(text.cites)
 
 
@@ -126,6 +132,15 @@ def test_citation_spans_become_opinion_links_and_unresolved_ones_cite_links() ->
     )
     assert md == "See [1 U.S. 1](opinion:123) and [2 U.S. 3](cite:U.S./2/3).\n"
     assert cites == ((5, "1 U.S. 1", 123), (33, "2 U.S. 3", None))
+
+
+def test_unresolved_citation_without_a_lookup_path_keeps_a_searchable_destination() -> None:
+    doc = '<p><span class="citation no-link">123 U.S. 45</span> and <span class="citation">123 U.S. 45</span></p>'
+    md, cites = om.to_markdown(doc)
+    _, links = _read_back(md)
+    assert links == [("https://www.courtlistener.com/?type=o&q=123%20U.S.%2045", "123 U.S. 45")] * 2
+    assert len(cites) == 2 and [target for _, _, target in cites] == [None, None]
+    assert "(cite:)" not in md
 
 
 def test_every_source_backtick_is_an_entity_and_line_markers_are_escaped() -> None:
@@ -206,7 +221,7 @@ def test_conversion_is_byte_identical_in_process_and_in_a_fresh_process() -> Non
         check=True,
         capture_output=True,
         text=True,
-        env={"PYTHONHASHSEED": "12345"},
+        env={"PYTHONHASHSEED": "12345", "PYTHONPATH": str(Path(om.__file__).parents[3])},
     )
     assert first == second == json.loads(spawned.stdout)
 
@@ -215,11 +230,10 @@ def test_the_version_is_pinned_to_the_code_it_names() -> None:
     """A change to the converter fails here. If what an opinion converts to can change, move
     ``OPINION_MARKDOWN_VERSION``; if it cannot, re-pin the digest. Either way the commit says which."""
     identity = om.converter_identity()
-    assert (identity["converter_version"], identity["code_digest"]) == ("001", PINNED_DIGEST)
+    assert (identity["converter_version"], identity["code_digest"]) == ("002", PINNED_DIGEST)
     assert identity["lxml_version"].startswith("6.")
 
 
-# Pinned 2026-10-30 with version "001", the first release of the converter (unreleased until then, so the <pre> layout
-# and emphasis-flanking changes made before it shipped did not move the version). Re-pinned 2026-10-31 for a docstring
-# that names the dialect; the 500-record sample's Markdown digest is unchanged.
-PINNED_DIGEST = "sha256:8451a173fb24581e2e38bcb9e34df9d83c9dbfff409ea86e7a1249a8f5f6c001"
+# Version 002 replaces empty cite: destinations with explicit unresolved publisher searches.
+# Retained 001 bodies keep their own identity and are not relabeled by this change.
+PINNED_DIGEST = "sha256:87637e03c9777be194a77222cc2740ccfc1af636933133e017e8881829f56ce6"

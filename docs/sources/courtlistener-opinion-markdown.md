@@ -1,5 +1,18 @@
 # Read CourtListener opinion bodies as Markdown
 
+Converter 002 replaces an unresolved citation's empty `cite:` destination with
+an explicit CourtListener text-search URL when the native citation supplies
+neither an opinion ID nor a `/c/` lookup path. The citation text and occurrence
+remain; the search link does not claim a resolved opinion. Retained converter-001
+outputs keep their original identity and measurements.
+
+Search consumers must parse the declared GFM-plus-footnotes dialect, then fold
+line-break whitespace for phrase matching. Searching the raw Markdown can miss
+phrases split by hard breaks or inline formatting. The SpicyRegs `query_sql`
+consumer provides `court_opinion_search_text(markdown)` for this purpose without
+changing the stored Markdown or constructing another full-corpus index. See
+the [consumer example](../../../spicy-regs/docs/court-opinion-text-search.md).
+
 `spicy_docs.sources.courtlistener.opinion_markdown` turns one opinion record of a
 retained CourtListener `opinions` export into Markdown with its citations as
 inline links. It needs the `courtlistener-local` extra (lxml).
@@ -17,7 +30,7 @@ converter_identity()  # version, code digest, lxml and libxml2 versions: keep th
 | Property | Rule |
 | --- | --- |
 | Dialect | GFM plus footnotes (owner, 2026-10-31): CommonMark, GFM pipe tables (the one GFM extension written) and reference-style footnotes (`[^1]` and `[^1]: body`), as marko reads it with `extensions=["footnote", "gfm"]`. |
-| Citations | `<span class="citation" data-id="N">` becomes `[text](opinion:N)`; a span without a numeric `data-id` becomes `[text](cite:<path>)` with its `/c/` lookup path, or bare `cite:`. |
+| Citations | `<span class="citation" data-id="N">` becomes `[text](opinion:N)`; a span without a numeric `data-id` becomes `[text](cite:<path>)` with its `/c/` lookup path, or an explicit CourtListener text-search URL when no path exists. The search URL asserts no matched opinion. |
 | Source order | `html_with_citations`, else `html`, else `plain_text` (escaped as text), else `text_source` `none` with empty Markdown. Whitespace-only counts as empty. |
 | Escapes | A backtick is written `&#96;`; a line start CommonMark reads as a list, heading, quote, rule or table marker is backslash-escaped. |
 | Layout | Preformatted text (a `<pre>` body, a fifth of the export, or the `plain_text` fallback) keeps its lines and indentation: each line ends in a hard break (`\`), its first indenting space is written `&#32;` so a reader keeps the rest, and page feeds are dropped. It is not fenced, so its citation links stay links. Flowing HTML text joins its lines. |

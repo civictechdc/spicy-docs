@@ -221,7 +221,7 @@ def md_counts(md: str, unreferenced: list[str]) -> tuple[collections.Counter, li
         elif name == "Emphasis" and "Emphasis" not in parents:
             c["italic_runs"] += 1
             c["italic_chars"] += len(_WS.sub("", _plain(el)))
-        elif name == "Link" and el.dest.startswith(("opinion:", "cite:")):
+        elif name == "Link" and el.dest.startswith(("opinion:", "cite:", "https://www.courtlistener.com/?type=o&q=")):
             c["citation_anchors"] += 1
             target = int(el.dest[8:]) if el.dest.startswith("opinion:") else None
             links.append((target, _WS.sub(" ", _plain(el)).strip()))
