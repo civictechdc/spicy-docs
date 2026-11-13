@@ -7,3 +7,9 @@ agreement/session on 2026-11-13. They exercise electronic PTR parsing only.
 The publisher's report headings and filed timestamps supply the report date and
 filing date separately. Neither HTML states a parent UUID. The pairing is a
 candidate derived from the same literal name and report date.
+
+`suffix-name.html` is an exact public original captured 2026-11-13 from
+https://efdsearch.senate.gov/search/view/ptr/30986bcb-c94b-406a-8c4c-2927590e1d22/.
+The listing splits `A. Mitchell` / `McConnell, Jr.` but supplies the full native
+label `McConnell, A. Mitchell Jr. (Senator)`. The printed heading matches that
+full label. This is a source-format difference, not person enrichment.

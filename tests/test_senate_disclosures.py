@@ -142,3 +142,19 @@ def test_expired_session_stops_at_first_access_refusal():
         assert reader.client.request_count == 1
     finally:
         reader.close()
+
+
+def test_native_full_filer_label_qualifies_suffix_placement():
+    row = [
+        "A. Mitchell",
+        "McConnell, Jr.",
+        "McConnell, A. Mitchell Jr. (Senator)",
+        '<a href="/search/view/ptr/30986bcb-c94b-406a-8c4c-2927590e1d22/">Periodic Transaction Report for 12/19/2025</a>',
+        "12/19/2025",
+    ]
+    filing = parse_search(search(rows=[row], recordsTotal=1, recordsFiltered=1), SenateYear(2025), start=0)[2][0]
+    raw = (FIXTURES / "suffix-name.html").read_bytes()
+    assert parse_electronic_ptr(raw, filing)["filer_heading"].endswith("(McConnell, A. Mitchell Jr.)")
+    # Neither a matching surname alone nor an unrelated full label qualifies.
+    with pytest.raises(SenateDisclosureError):
+        parse_electronic_ptr(raw, {**filing, "filer_label": "McConnell, Unrelated (Senator)"})

@@ -184,7 +184,15 @@ def parse_electronic_ptr(body, filing):
     def normalize(value):
         return re.sub(r"[\W_]+", "", value).casefold()
 
-    if not normalize(name).endswith(normalize(expected)):
+    printed = re.search(r"\(([^()]*)\)$", name)
+    # The listing's split surname may include Jr. while its full filer label
+    # and report move the suffix after the given names (McConnell, 2025).
+    # Compare either native listing representation, never a fuzzy person match.
+    listing_label = re.fullmatch(r"(.+) \((?:Senator|Former Senator|Candidate)\)", filing["filer_label"])
+    expected_names = [expected]
+    if listing_label:
+        expected_names.append(listing_label[1])
+    if printed is None or normalize(printed[1]) not in {normalize(value) for value in expected_names}:
         raise SenateDisclosureError("Senate report filer differs from its listing")
     filed = [text(node) for node in page.select("p.muted strong") if text(node).startswith("Filed ")]
     if len(filed) != 1 or not re.fullmatch(r"Filed \d{2}/\d{2}/\d{4} @ \d{1,2}:\d{2} [AP]M", filed[0]):
