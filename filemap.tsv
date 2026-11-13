@@ -782,6 +782,8 @@ src/spicy_docs/sources/unified_agenda/projection.py	One field-path projection of
 src/spicy_docs/sources/unified_agenda/records.py	Bounded source metadata from retained Unified Agenda XML editions.	src
 src/spicy_docs/sources/unified_agenda/repair.py	Exact, original-byte-qualified historical Unified Agenda XML repair.	src
 src/spicy_docs/sources/usaspending.py	USAspending recipients: a keyless POST list whose page metadata names the next page.	src
+src/spicy_docs/sources/usaspending_awards.py	Literal rows from one retained USAspending transaction ZIP, before money interpretation.	src
+src/spicy_docs/sources/usaspending_transaction_headers.json		config
 src/spicy_docs/sources/uscode/__init__.py	Explicit OLRC U.S. Code sources: release points, annual archives, popular names, Table III and classification tables.	src
 src/spicy_docs/sources/uscode/acquisition.py	Acquire explicit OLRC U.S. Code sources with exact bytes and bounded HTTP evidence.	src
 src/spicy_docs/sources/uscode/annual.py	Annual XHTML archives: title identity from ``AUTHORITIES-*`` comments and section-label observations.	src
@@ -1290,6 +1292,7 @@ tests/test_unified_agenda_projection.py	The one Unified Agenda field-path projec
 tests/test_unified_agenda_records.py	Literal Unified Agenda fields remain separate from receiver interpretation.	test
 tests/test_unified_agenda_repair.py	Historical repair requires exact approved bytes; other XML stays strict.	test
 tests/test_unitedstates_citation_cases.py	Selected CC0 unitedstates/citation cases, mapped to our occurrence API.	test
+tests/test_usaspending_awards.py	Literal archive admission; live cohort qualification stays in retained evidence.	test
 tests/test_uscode.py	OLRC U.S. Code requests and response checks prove native identity and keep publisher spellings.	test
 tests/test_uscode_acquisition.py	OLRC U.S. Code requests preserve exact responses, bounds, and refusal evidence.	test
 tests/test_uscode_annual.py	scan_uscode_annual_sections preserves exact spans and bracketed source stubs.	test
