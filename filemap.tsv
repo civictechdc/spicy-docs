@@ -567,6 +567,8 @@ src/spicy_docs/sources/govinfo/uslm.py	Explicit GovInfo USLM sources: public and
 src/spicy_docs/sources/govinfo/uslm_acquisition.py	Acquire explicit GovInfo USLM sources with exact bytes and bounded HTTP evidence.	src
 src/spicy_docs/sources/grants_gov.py	Literal Grants.gov daily XML records using the maintained ZIP and XML readers.	src
 src/spicy_docs/sources/grants_gov_profile.py	One admitted Grants.gov daily export through the existing source-release file stream.	src
+src/spicy_docs/sources/grants_gov_status.py	Literal, bounded Grants.gov search2 status observations; independent of daily XML.	src
+src/spicy_docs/sources/grants_gov_status_profile.py	Admit/replay one bounded, pinned Grants.gov search2 population with the shared publisher.	src
 src/spicy_docs/sources/house_disbursements.py	Official House CSVs with source locations and evidence-qualified corrections.	src
 src/spicy_docs/sources/house_disbursements_corrections.json		config
 src/spicy_docs/sources/house_disbursements_index.py	Exact CSV and PDF links advertised by the House's disbursement pages.	src
@@ -993,6 +995,7 @@ tests/test_govinfo_premis_fixity.py	Fixity comparison requires an exact URL, sup
 tests/test_govinfo_resolve_unmatched.py	The keyed diagnostic records evidence without turning missing evidence into absence.	test
 tests/test_govinfo_uslm.py	USLM requests and response checks prove native identity and keep publisher spellings.	test
 tests/test_grants_gov.py	Literal snapshot records, bounded source release replay and refusal before publication.	test
+tests/test_grants_gov_status.py	Literal status, complete POST populations, immutable replay and refused partial searches.	test
 tests/test_hearing_bill_links.py	The two hearing-to-bill link rules, over the records the measurement retained.	test
 tests/test_hearing_dates_repair.py	Native date conservation and bounded historical package grammar.	test
 tests/test_hearing_detail_and_report_selection.py	Two publisher-record reads a host used to restate: a hearing's meeting event id, and the Senate's expenditure report.	test
