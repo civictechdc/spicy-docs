@@ -81,6 +81,7 @@ docs/sources/historical-regulations.md	Read retained regulatory history	doc
 docs/sources/historical-vetoes.md	Read a Senate historical veto summary	doc
 docs/sources/house-disbursements-ocr.md	Read selected scanned House pages	doc
 docs/sources/house-disbursements.md	Discover House disbursement reports and normalize their CSVs	doc
+docs/sources/house-disclosures.md	House filing discovery and qualified native PTR cells	doc
 docs/sources/inspectors-general-archive.md	Read archived inspector-general report metadata	doc
 docs/sources/irs-form990.md	Selected IRS Form 990 filings	doc
 docs/sources/legislators.md	Community legislators crosswalk	doc
@@ -321,6 +322,7 @@ src/spicy_docs/reading/house_disbursements_pdf_corrections.json		config
 src/spicy_docs/reading/house_financial_summaries.py	Read House accountability, appropriation and general-fund receipt summaries.	src
 src/spicy_docs/reading/house_financial_summaries_corrections.json		config
 src/spicy_docs/reading/house_mailing_summaries.py	Read House mailing tables with their own dates, amendments and units.	src
+src/spicy_docs/reading/house_ptr.py	Read the qualified native House PTR grid, retaining cross-page row evidence.	src
 src/spicy_docs/reading/html_index.py	Bounded, source-located HTML trees for publisher file indexes.	src
 src/spicy_docs/reading/image_header.py	Read declared PNG/GIF/JPEG dimensions without decoding image data.	src
 src/spicy_docs/reading/json_input.py	Parse source JSON without accepting ambiguous keys or unsupported numbers.	src
@@ -601,6 +603,7 @@ src/spicy_docs/sources/house_disbursements_corrections.json		config
 src/spicy_docs/sources/house_disbursements_index.py	Exact CSV and PDF links advertised by the House's disbursement pages.	src
 src/spicy_docs/sources/house_disbursements_normalize.py	Traceable House CSV normalization: named fields, exact decimals and explicit dates.	src
 src/spicy_docs/sources/house_disbursements_repairs.py	Exact-input House CSV corrections supported by independent source review.	src
+src/spicy_docs/sources/house_disclosures.py	House filing index facts and bounded, explicitly selected original captures.	src
 src/spicy_docs/sources/irs_form990.py	Selected IRS filing-index rows and original return XML, without financial interpretation.	src
 src/spicy_docs/sources/lda.py	Senate Lobbying Disclosure Act filings from lda.gov, page by page with exact evidence.	src
 src/spicy_docs/sources/legislators.py	Community legislators crosswalk: bioguide, Senate LIS and FEC candidate ids.	src
@@ -1051,6 +1054,7 @@ tests/test_house_disbursements_index.py	House listing replay keeps exact adverti
 tests/test_house_disbursements_normalize.py	House corrections require evidence; normalization keeps amounts, IDs and row identity exact.	test
 tests/test_house_disbursements_ocr.py	Offline replay of measured geometry, retained model readings and raw-image assertions.	test
 tests/test_house_disbursements_pdf.py	Native House payments, summaries and headerless continuations from retained pages.	test
+tests/test_house_disclosures.py	House index discovery and native PTR source-risk checks against pinned originals.	test
 tests/test_house_financial_summaries.py	House financial summaries against independent original-page observations.	test
 tests/test_house_mailing_summaries.py	Mailing quantities and costs against independently read historical originals.	test
 tests/test_identifier_shapes.py	Catalog identifier shapes, each rule pinned by the case that bought it.	test
