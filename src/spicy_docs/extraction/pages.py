@@ -6,7 +6,9 @@ import io
 import math
 from collections import Counter
 from contextlib import contextmanager
+from dataclasses import asdict
 from importlib.metadata import version
+from typing import Literal
 
 from .font_glyphs import counts, map_line, unmapped_by_font
 from .model import RAW_RGB, Box, ExtractionError, ProcessingIssue, Raster, Recognition, TableObservation, TextBlock
@@ -37,6 +39,32 @@ def _display_box(page, rect_like, width: float, height: float) -> Box | None:
     if rect.is_empty:
         return None
     return Box(rect.x0 / width, rect.y0 / height, rect.x1 / width, rect.y1 / height)
+
+
+def _in_page_zero_area(page, coordinates) -> bool:
+    """A finite, ordered degenerate line inside the displayed crop, without clipping.
+
+    Rect.is_empty also accepts inverted and off-page rectangles. Neither is
+    evidence that an unlocated line belongs to this page. Check the original
+    coordinates before MuPDF can coerce them, then the rotated display bounds.
+    """
+    import pymupdf
+
+    if not all(math.isfinite(value) for value in coordinates):
+        return False
+    original = pymupdf.Rect(coordinates)
+    if original.x0 > original.x1 or original.y0 > original.y1:
+        return False
+    rect = original * page.rotation_matrix
+    bounds = page.rect
+    return (
+        all(math.isfinite(value) for value in (*rect, *bounds))
+        and bounds.width > 0
+        and bounds.height > 0
+        and bounds.x0 <= rect.x0 <= rect.x1 <= bounds.x1
+        and bounds.y0 <= rect.y0 <= rect.y1 <= bounds.y1
+        and (rect.x0 == rect.x1 or rect.y0 == rect.y1)
+    )
 
 
 def _pixel_bounds(box: Box, width: int, height: int) -> tuple[int, int, int, int]:
@@ -78,6 +106,13 @@ class DefaultReader:
     ``raw_rgb=True`` renders unencoded ``RAW_RGB`` samples instead of a PNG, for a backend
     that reads pixels (``AppleVision``; the others need an encoded image). It skips the PNG
     encode, 52 ms of a 200-DPI page, but a retained observation then holds 3 bytes a pixel.
+
+    ``native_zero_area="plain_text"`` selects PyMuPDF's separate plain-text
+    representation when a finite, ordered zero-area line lies inside the
+    displayed page. The line reading remains in raw details, with unlocated
+    blocks, original spans, geometry and issues. No coordinates are assigned
+    to the selected plain text. This does not prove visibility or completeness.
+    The default ``"refuse"`` keeps strict geometry requirements.
     """
 
     def __init__(
@@ -87,13 +122,17 @@ class DefaultReader:
         max_pixels: int = 20_000_000,
         table_strategy: str = "lines",
         raw_rgb: bool = False,
+        native_zero_area: Literal["refuse", "plain_text"] = "refuse",
     ):
         if not 36 <= dpi <= 1200 or max_pixels < 1:
             raise ValueError("dpi must be 36..1200 and max_pixels must be positive")
         if table_strategy not in {"lines", "lines_strict", "text"}:
             raise ValueError("table_strategy must be lines, lines_strict or text")
+        if native_zero_area not in {"refuse", "plain_text"}:
+            raise ValueError("native_zero_area must be refuse or plain_text")
         self.dpi, self.max_pixels = dpi, max_pixels
         self.table_strategy, self.raw_rgb = table_strategy, raw_rgb
+        self.native_zero_area = native_zero_area
 
     @contextmanager
     def open(self, source: bytes, media_type: str):
@@ -167,15 +206,31 @@ class _PDFPage:
             for name in unreadable
         ]
         tally = Counter()
+        strict_geometry_refusal = None
         width, height = self.page.rect.width, self.page.rect.height
-        for block in raw["blocks"]:
-            for line in block.get("lines", []):
+        for raw_block, block in enumerate(raw["blocks"]):
+            for raw_line, line in enumerate(block.get("lines", [])):
                 text = map_line(line["spans"], tally, line["dir"])
                 box = _display_box(self.page, line["bbox"], width, height)
                 if box is None:
-                    if text.strip():
-                        raise ExtractionError("native text falls outside displayed page bounds", details=line)
-                    continue
+                    if not text.strip():
+                        continue
+                    refusal = ExtractionError("native text falls outside displayed page bounds", details=line)
+                    if self.reader.native_zero_area != "plain_text" or not _in_page_zero_area(self.page, line["bbox"]):
+                        raise refusal
+                    if strict_geometry_refusal is None:
+                        strict_geometry_refusal = {
+                            "error_type": type(refusal).__name__,
+                            "message": str(refusal),
+                            "details": refusal.details,
+                        }
+                    issues.append(
+                        ProcessingIssue(
+                            "native-zero-area-unlocated",
+                            f"line {len(blocks)} (raw block {raw_block}, line {raw_line}): "
+                            "finite zero-area native geometry inside displayed page; retained without coordinates",
+                        )
+                    )
                 issues.extend(_unmapped_issues(line["spans"], unmapped, len(blocks), box))
                 blocks.append(TextBlock(text, box))
         for glyph in counts(self.number, tally):
@@ -187,12 +242,40 @@ class _PDFPage:
                     f"{glyph.replacement if mapped else 'kept'!r} x{glyph.count}",
                 )
             )
-        return Recognition(
+        configuration = {"backend": "pymupdf", "version": version("pymupdf"), "sort": False}
+        if self.reader.native_zero_area == "plain_text":
+            configuration["native_geometry"] = {"zero_area": "plain_text", "version": 1}
+            configuration["representation"] = "lines"
+        native = Recognition(
             "\n".join(b.text for b in blocks),
-            {"backend": "pymupdf", "version": version("pymupdf"), "sort": False},
+            configuration,
             raw,
             tuple(blocks),
             issues=tuple(issues),
+        )
+        if strict_geometry_refusal is None:
+            return native
+        # The dictionary endpoint can omit text that the plain endpoint retains.
+        # Keep both representations separately; line boxes do not locate this text.
+        plain = self.page.get_text("text", flags=pymupdf.TEXTFLAGS_TEXT)
+        return Recognition(
+            plain,
+            {**configuration, "representation": "text"},
+            {
+                "plain_text": plain,
+                "native_lines": asdict(native),
+                "page": self.number,
+                "geometry": self.geometry,
+                "strict_geometry_refusal": strict_geometry_refusal,
+            },
+            (TextBlock(plain),) if plain else (),
+            issues=(
+                ProcessingIssue(
+                    "native-zero-area-plain-text",
+                    "Selected separate native plain text after in-page zero-area line geometry; "
+                    "raw details retain the line reading, coordinates and issues for comparison",
+                ),
+            ),
         )
 
     def render(self):
