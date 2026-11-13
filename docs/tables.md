@@ -50,6 +50,7 @@ column are the contract's.
 | `bill_cosponsors` | One cosponsor occurrence in one retained BILLSTATUS observation. | `bill_id`, `input_sha256`, `cosponsor_index` | none | `interpretation.bill_family` |
 | `cbo_cost_estimates` | One row per bill and CBO publication a source names as a cost estimate of it: the bill's own BILLSTATUS document or CBO's per-Congress feed, read for every Congress and merged, the bill's own record winning where both name one bill and publication. | `bill_id`, `publication_id` | `pub_date` | `interpretation.bill_family` |
 | `cbo_feed_items` | One row per item of CBO's keyless per-Congress cost-estimate feed, as CBO lists it, whether or not the item names a bill. | `publication_id` | `pub_date` | `interpretation.bill_family` |
+| `cbo_estimate_cards` | One qualified card per CBO publication, selecting the latest verified archive capture; bill links remain in cbo_cost_estimates. | `publication_id` | `archive_timestamp` | `schemas.cbo_estimate_cards` |
 | `bill_versions` | One row per printing of a bill, per source that supplied it. | `bill_id`, `version_code`, `source` | `version_date` | `interpretation.bill_family` |
 | `bill_sections` | One row per content-bearing node of one bill version, in document order. | `bill_id`, `version_code`, `source`, `seq` | `version_date` | `interpretation.bill_family` |
 | `section_diffs` | One row per compared pair of consecutive printings of one bill. | `bill_id`, `from_version_code`, `from_source`, `to_version_code`, `to_source` | `to_version_date` | `interpretation.bill_family` |

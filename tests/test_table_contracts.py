@@ -235,6 +235,20 @@ def _feed_item_cases() -> list[ShapedCase]:
     return [_case("cbo_feed_items", row, (row["publication_id"],)) for row in tables.cbo_feed_items]
 
 
+def _archive_card_cases() -> list[ShapedCase]:
+    from spicy_docs.schemas.cbo_estimate_cards import card_row
+    from spicy_docs.sources.cbo import parse_cbo_estimate_card
+    from spicy_docs.sources.web_archive import read_warc_response
+
+    cases = []
+    for identifier in ("61780", "62049", "62545", "62720"):
+        original = (FIXTURES / "cbo/archive" / f"cc-publication-{identifier}.warc.gz").read_bytes()
+        response = read_warc_response(original)
+        card = parse_cbo_estimate_card(response.payload, publication_id=identifier, archived_url=response.target_uri)
+        cases.append(_case("cbo_estimate_cards", card_row(card), (identifier,)))
+    return cases
+
+
 def _family_cases() -> list[ShapedCase]:
     cases: list[ShapedCase] = []
     status = captured_pair_capture().status
@@ -1686,6 +1700,7 @@ def all_cases() -> list[ShapedCase]:
         # --- B4: the CBO cost-estimate index, off the same BILLSTATUS document. ---
         + _cost_estimate_cases()
         + _feed_item_cases()
+        + _archive_card_cases()
         # --- The build order's step 4: the Senate expenditure tables. ---
         + _senate_expenditure_cases()
         + _hearing_bill_link_cases()
@@ -2143,6 +2158,7 @@ FILLED_BY: dict[str, tuple[str, ...]] = {
     ),
     # Round 5: the same feed, every item, shaped in the pass that reads the feed's estimate rows.
     "cbo_feed_items": ("schemas/cost_estimate_tables.py", "sources/cbo.py", "interpretation/bill_family.py"),
+    "cbo_estimate_cards": ("schemas/cbo_estimate_cards.py", "sources/cbo.py", "sources/cbo_pdf_cards.py"),
     # The host shapes these through its copy of the extract here and fills its text columns itself; ``_evidence`` adds
     # the rows it published and removes the contracts' own sentences.
     "dockets": ("schemas/regulations.py",),

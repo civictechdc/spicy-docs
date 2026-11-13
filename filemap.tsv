@@ -380,6 +380,7 @@ src/spicy_docs/schemas/bill_model_tables.py	The two model-backed tables -- ``sec
 src/spicy_docs/schemas/bill_tables.py	BILLSTATUS bill, action, committee, publisher-summary and cosponsor projections.	src
 src/spicy_docs/schemas/bill_version_tables.py	``bill_versions`` (one row per printing per source that supplied it) and ``bill_sections`` (one row per…	src
 src/spicy_docs/schemas/budget_volume_tables.py	``budget_volumes``: one row per published volume of the President's budget, carrying what its print adds to its own…	src
+src/spicy_docs/schemas/cbo_estimate_cards.py	One CBO card schema for source validation, structured observations and table columns.	src
 src/spicy_docs/schemas/committee_report_tables.py	``committee_reports`` (one row per report part), ``committee_report_cbo_letters`` (one row per reprinted CBO letter),…	src
 src/spicy_docs/schemas/congress_activity_tables.py	``amendments``, ``press_releases``, ``roll_call_votes`` and ``member_votes``, each identity a correction the placement…	src
 src/spicy_docs/schemas/congress_index_tables.py	The Congress.gov index tables ``house_communications``, ``committee_meetings``, ``record_issues``, ``treaties`` and…	src
@@ -440,6 +441,7 @@ src/spicy_docs/sources/agency_reports/report_blocks.py	Split committee-report te
 src/spicy_docs/sources/agency_reports/xml_elements.py	Literal XML element observations shared by agency report and document readers.	src
 src/spicy_docs/sources/base.py	Base interface for acquisition readers.	src
 src/spicy_docs/sources/cbo.py	CBO cost estimates: the per-Congress XML feeds, and what the bot wall refuses.	src
+src/spicy_docs/sources/cbo_pdf_cards.py	CBO PDF card observations using maintained text/structured extraction backends.	src
 src/spicy_docs/sources/census_acs.py	Literal ACS five-year county cells, metadata and bounded credentialed capture.	src
 src/spicy_docs/sources/census_acs_profile.py	Publish and independently replay one retained ACS county query with exact source bytes.	src
 src/spicy_docs/sources/census_geocoder.py	Bounded Census geography lookups over the maintained capture transport.	src
@@ -878,6 +880,7 @@ tests/test_cbo.py	CBO's per-Congress feed read as an observation whose Links nam
 tests/test_cbo_absence_paragraphs.py	The publisher's single-newline HTML paragraphs keep their own reasons.	test
 tests/test_cbo_estimate_card.py	The "At A Glance" card of an archived CBO publication page, read behind its gate.	test
 tests/test_cbo_estimates.py	The CBO letter rule: the recital gate, the located span, the publisher's reason, and the version.	test
+tests/test_cbo_pdf_cards.py	Bounded real first-page controls; full PDF qualification remains separate.	test
 tests/test_census_acs.py	ACS cells and geography membership survive capture, release and exact offline replay.	test
 tests/test_census_geocoder.py	Bounded geocoder controls, exact release replay and source precision.	test
 tests/test_cfr_acquisition.py	CFR source requests preserve exact responses, bounds and refusal evidence.	test

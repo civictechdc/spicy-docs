@@ -73,6 +73,13 @@ from urllib.parse import urlsplit
 
 from spicy_docs.reading.pdf_bytes import check_pdf_bytes
 from spicy_docs.reading.xml import scan_xml
+from spicy_docs.schemas.cbo_estimate_cards import (
+    CARD_MEASURES,
+    CARD_QUESTIONS,
+    CARD_UNIT,
+    CARD_WINDOWS,
+    card_row,
+)
 from spicy_docs.schemas.cost_estimate_tables import (
     FOUND_BY_BILL_NUMBER,
     FOUND_BY_BILL_NUMBER_TITLE,
@@ -728,29 +735,10 @@ class CboAcquirer(SourceAcquirer):
 # ---------------------------------------------------------------------------
 # The archive route: the "At A Glance" card of an archived publication page.
 
-#: The card's budget rows, as CBO's ``data-cbo-field`` names them, in the order the card lists them.
-CARD_MEASURES = (
-    "direct_spending_outlays",
-    "revenues",
-    "increase_or_decrease_in_the_deficit",
-    "spending_subject_to_appropriation_outlays",
-)
-#: The card's yes/no questions; each answer is the next cell's ``data-cbo-field-value``, kept verbatim.
-CARD_QUESTIONS = (
-    "pay_go",
-    "increase_net_spending",
-    "increase_budget_deficits",
-    "mandate_effect_intergovernmental",
-    "mandate_effect_private_sector",
-)
-#: Caption parts: a heading (``At a Glance``, on pages captured from July 2026), title and subtitle.
+
 _CARD_CAPTION_FIELDS = ("title", "at-a-glance-heading", "at-a-glance-title", "at-a-glance-subtitle")
 MARKUP_TAGGED = "data-cbo"
 MARKUP_LEGACY = "legacy"
-CARD_UNIT = "millions-usd"
-#: Every card states three windows, by position: the budget year, about 5 years and about 10 years. Their spans
-#: differ between cards, so each window keeps the card's own heading (visual review 2026-10-30; owner Q2, 2026-10-31).
-CARD_WINDOWS = 3
 _MILLIONS = re.compile(r"-?(?:[0-9]{1,3}(?:,[0-9]{3})+|[0-9]+)")
 _DOCUMENT_HREF = re.compile(r"/system/files/(?P<month>[0-9]{4}-[0-9]{2})/(?P<name>[^/?#]+\.pdf)", re.IGNORECASE)
 
@@ -867,7 +855,7 @@ def parse_cbo_estimate_card(payload: bytes, *, publication_id: str, archived_url
             link.path for link in links if _DOCUMENT_HREF.fullmatch(link.path) and link.hostname in (None, CBO_HOST)
         )
     )
-    return CboEstimateCard(
+    card = CboEstimateCard(
         publication_id=publication_id,
         title=title,
         subtitle=subtitle,
@@ -878,6 +866,8 @@ def parse_cbo_estimate_card(payload: bytes, *, publication_id: str, archived_url
         documents=documents,
         markup=MARKUP_TAGGED if tagged else MARKUP_LEGACY,
     )
+    card_row(card)  # Shared schema validates page, PDF and structured observations.
+    return card
 
 
 type _CardFields = tuple[str, str | None, tuple[str, ...], dict[str, tuple[str, ...]], dict[str, str]]

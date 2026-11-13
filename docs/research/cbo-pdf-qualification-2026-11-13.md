@@ -1,0 +1,67 @@
+# CBO card qualification, November 13, 2026
+
+The ordinary bill-family path can now add retained archive-page cards using one
+shared JSON Schema. The complete owner-selected 119th population remains open;
+the retained controls do not replace that scope or qualify a PDF production route.
+
+The evidence directory is the workspace's
+`output/source-completion-20261113/lanes/cbo-estimates/`. Its `selected-population.json`
+pins the feed and every retained index/page/PDF receipt. `cbo_archive_population.json`
+accounts for every selected feed item. The feed SHA-256 is
+`910aab108ffb03d9be9aa5c7109dd35551ef7133cbc919eaa5c410848d2516d9`,
+captured with items through September 17, 2026. The current replay accounts for
+1,196 items: 12 cards, eight genuine no-card pages, 926 latest indexed pages
+not retained, five unresolved bill/month PDF candidates and 245 neither-observed
+items. Five crawl/prefix index answers remain unread. These are observations
+against this pinned population, not proof of publisher absence.
+
+## PDF readers and measured controls
+
+The maintained backends were inspected before adding the CBO-specific layout
+reader: `extraction/pages.py` (PyMuPDF), `extraction/pypdf.py`, and
+`extraction/docling.py` (rendered Docling/Apple Vision). No PDF backend was added.
+`pdf-comparison.json` records the exact originals, explicit publication-page PDF
+links, per-route elapsed time and disagreements.
+
+| Route | Tested population | Result | Selection status |
+| --- | --- | --- | --- |
+| PyMuPDF native | Every explicit page/PDF pair among the retained originals: 61232, 61246, 61369, 61447, 61611, 61918 | All period labels, financial literals and answers equal the independent page cards | Bounded control only |
+| Optional pypdf | Same retained pairs | Same agreement | Bounded control only |
+| Rendered Docling/Apple Vision | Not run in this lane | Requires admitted work over the complete paired population | Pending |
+| Structured model | Injected interface/failure control only; no paid calls | Schema, request identity and retained conversation checked; accuracy unmeasured | Paid extraction remains held |
+
+The comparison records individual elapsed times, including import/startup cost;
+it is too small to establish a backend performance ranking. The owner-required
+full paired comparison, separate native/model 99.5% parity and review of every
+disagreement remain required. No primary PDF backend is selected by this work.
+
+## Identity and source review
+
+`identity_from_page` requires the validated publication page's explicit PDF link
+and original pin. Bill/month matches remain candidates. The paired controls reviewed here do not establish an independent publication
+number for the PDF-only candidates.
+The consumer admits no PDF-only rows from this bounded work.
+
+The accepted [D12 original review](cbo-archive-visual-review-2026-10-30.md) is reused
+only for matching originals. Fresh hash checks matched its original page/PDF
+sample, and `source-value-replay.json` matched all 144 financial cells in the
+previous accepted retained-page candidate. `visual-review.md` records two
+re-inspected first-page images, their original pins and the sample limits.
+The required original review of 20 qualified PDF-only cards remains unavailable;
+paired controls do not satisfy it.
+
+## Shared schema and recovery
+
+`schemas/cbo_estimate_cards.py` defines the JSON Schema, generated table columns
+and types, source row shaping and semantic checks. Page parsing, PDF observations
+and the existing injectable structured interface use it. Literal answers retain
+thresholds; only a leading Yes/No yields a typed flag. An asterisk or unestimated
+amount retains its literal with a null numeric value. Model observations retain
+the existing conversation and a request digest; they remain observations.
+
+The schema declares Draft 2020-12 for DocSpec's existing `jsonschema_rs` adapter.
+That adapter's compilation probe requires `jsonschema_rs` in the shared runtime;
+the current source/consumer environments lack it. The Python schema compiler and
+focused source checks pass. Shared runtime adoption, both full landing gates,
+mirrored-live comparison and independent integration acceptance remain with the
+coordinator. No release or public publication is claimed.
