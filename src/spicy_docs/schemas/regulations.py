@@ -7,6 +7,7 @@ columns in its order, then on documents and comments the host's ``pdf_extraction
 extract's ``subtype`` and ``duplicate_comments``, added later, are appended after that host column.
 """
 
+from collections.abc import Mapping
 from json import dumps as json_dumps
 
 from spicy_docs.schemas.base import RecordType
@@ -27,10 +28,7 @@ def is_count(value: object) -> bool:
 def _stated_count(value: object) -> int | None:
     """A stated ``duplicateComments`` as published: NULL, or a count (:func:`is_count`).
 
-    Anything else raises rather than reaching a host's integer column, which would coerce "5" to 5, True to 1 and 1.5
-    to 1. The raise reaches whoever called the extract: spicy-regs' comment re-read records that one record as refused
-    (``pipelines/comment_fields.py``), but its nightly (``transforms/extract.py``) catches nothing, so there one such
-    record stops the run.
+    Invalid values raise before they can be coerced to an integer.
     """
     if value is None:
         return None
@@ -39,52 +37,105 @@ def _stated_count(value: object) -> int | None:
     return value
 
 
-#: An attachment's restriction as the record states it, carried under the publisher's own keys and only when stated,
-#: so an unrestricted attachment's entry keeps the spelling it always had.
-_RESTRICTIONS = ("restrictReasonType", "restrictReason")
+#: Publisher key, published field name, and scalar or collection type. Insertion order preserves
+#: the historical JSON spelling after title, renditions, restrictions, and identity.
+COMMENT_ATTACHMENT_METADATA = {
+    "agencyNote": ("agency_note", "text"),
+    "authors": ("authors", "text array"),
+    "description": ("description", "text"),
+    "docAbstract": ("doc_abstract", "text"),
+    "docOrder": ("doc_order", "integer"),
+    "modifyDate": ("modify_date", "text"),
+    "publication": ("publication", "text"),
+}
+ATTACHMENT_RESTRICTIONS = {"restrictReasonType": "restrict_reason_type", "restrictReason": "restrict_reason"}
+ATTACHMENT_ID = "attachment_id"
 
 
-def _attachment_id(value: object) -> str | None:
-    """The attachment's own ``id`` as stated, or NULL where the record states none or one that is not a non-blank string.
-
-    NULL, not a raise and not the value: the host's nightly runs this extract with nothing to catch a raise, so one
-    malformed publisher record would stop every run, and a text column would take an integer as its digits. The record
-    validator (``sources.regulations_gov.validation``) refuses such an id, so a classified record never arrives with one.
-    """
-    return value if isinstance(value, str) and value.strip() else None
+def attachment_attribute_type(name: str) -> str:
+    """The type of a publisher attachment attribute other than the file list."""
+    return COMMENT_ATTACHMENT_METADATA.get(name, (name, "text"))[1]
 
 
-def _comment_attachment(record: dict) -> dict:
-    """One attachment the record lists, as listed: a restricted one (``Copyrighted``) offers no file and is kept.
+def is_attachment_attribute(name: str, value: object) -> bool:
+    """Whether the value can be carried without changing its type."""
+    if value is None:
+        return True
+    kind = attachment_attribute_type(name)
+    if kind == "text array":
+        return isinstance(value, list) and all(isinstance(author, str) for author in value)
+    if kind == "integer":
+        return type(value) is int and -(2**63) <= value < 2**63
+    return isinstance(value, str)
 
-    ``formats`` is NULL where the record states no ``fileFormats`` (every restricted attachment measured: 58 on
-    EPA-HQ-OW-2022-0114), and a rendition with no ``fileUrl`` keeps its place with ``url`` NULL. The entry ends with
-    the attachment's own ``id`` as ``attachment_id`` (:func:`_attachment_id`).
-    """
-    attrs = record.get("attributes", {})
-    stated = attrs.get("fileFormats")
+
+def _comment_rendition(value: object) -> dict | None:
+    if value is None:
+        return None
+    if not isinstance(value, Mapping):
+        raise ValueError("attachment.fileFormats entries must be objects or null")  # noqa: TRY004
+    for field in ("fileUrl", "format"):
+        if not is_attachment_attribute(field, value.get(field)):
+            raise ValueError(f"attachment.fileFormats.{field} must be text or null")
+    size = value.get("size")
+    if size is not None:
+        if isinstance(size, str) and size.isdecimal() and len(size.lstrip("0")) <= 19:
+            size = int(size.lstrip("0") or "0")
+        if type(size) is not int or not 0 <= size < 2**63:
+            raise ValueError("attachment.fileFormats.size must state a nonnegative 64-bit byte count")
+    return {"url": value.get("fileUrl") or None, "format": value.get("format"), "size": value.get("size")}
+
+
+def _comment_attachment(record: Mapping) -> dict:
+    attrs = record.get("attributes")
+    if attrs is None:
+        attrs = {}
+    if not isinstance(attrs, Mapping):
+        raise ValueError("attachment.attributes must be an object or null")  # noqa: TRY004
+    formats = attrs.get("fileFormats")
+    if formats is not None and not isinstance(formats, list):
+        raise ValueError("attachment.fileFormats must be an array or null")
+    for name in ("title", *ATTACHMENT_RESTRICTIONS, *COMMENT_ATTACHMENT_METADATA):
+        if not is_attachment_attribute(name, attrs.get(name)):
+            raise ValueError(f"attachment.{name} must be {attachment_attribute_type(name)} or null")
+    identity = record.get("id")
     entry = {
         "title": attrs.get("title", ""),
-        "formats": None
-        if stated is None
-        else [{"url": f.get("fileUrl") or None, "format": f.get("format"), "size": f.get("size")} for f in stated],
+        "formats": None if formats is None else [_comment_rendition(value) for value in formats],
     }
-    entry.update({key: attrs[key] for key in _RESTRICTIONS if attrs.get(key) is not None})
-    entry["attachment_id"] = _attachment_id(record.get("id"))
+    entry.update({name: attrs[name] for name in ATTACHMENT_RESTRICTIONS if attrs.get(name) is not None})
+    entry[ATTACHMENT_ID] = identity if isinstance(identity, str) and identity.strip() else None
+    entry.update({name: attrs[name] for name in COMMENT_ATTACHMENT_METADATA if attrs.get(name) is not None})
     return entry
 
 
+def comment_attachments(included: object) -> list[dict] | None:
+    """Keep the ordered attachment list and distinguish an empty list from an unstated one."""
+    if included is None:
+        return None
+    if not isinstance(included, list):
+        raise ValueError("included must be an array or null")  # noqa: TRY004
+    result = []
+    for item in included:
+        if not isinstance(item, Mapping):
+            raise ValueError("included entries must be objects")  # noqa: TRY004
+        if item.get("type") == "attachments":
+            result.append(_comment_attachment(item))
+    return result
+
+
 def _extract_comment(d: dict) -> dict:
-    attrs = d.get("data", {}).get("attributes", {})
-    # NULL where the record states no ``included`` set, ``[]`` where it states one with no attachment.
-    included = d.get("included")
-    attachments = (
-        None if included is None else [_comment_attachment(inc) for inc in included if inc.get("type") == "attachments"]
-    )
+    data = d.get("data", {})
+    attrs = data.get("attributes", {}) if isinstance(data, Mapping) else None
+    if not isinstance(attrs, Mapping):
+        raise ValueError("comment data.attributes must be an object")  # noqa: TRY004
+    if (docket_id := attrs.get("docketId")) is not None and not isinstance(docket_id, str):
+        raise ValueError("comment docketId must be text or null")
+    attachments = comment_attachments(d.get("included"))
 
     return {
-        "comment_id": d.get("data", {}).get("id"),
-        "docket_id": (v.strip('"') if (v := attrs.get("docketId")) else v),
+        "comment_id": data.get("id"),
+        "docket_id": docket_id.strip('"') if docket_id else docket_id,
         "comment_on_document_id": attrs.get("commentOnDocumentId"),
         "comment_on_object_id": attrs.get("commentOn"),
         "original_document_id": attrs.get("originalDocumentId"),
@@ -355,11 +406,14 @@ COMMENTS = table_contract(
             "Every attachment the record lists, in its order, as a JSON array of objects: `title`, `formats` (each "
             "rendition's `url`, `format` and `size`; `url` NULL where the record gives no fileUrl, `formats` NULL "
             "where it states no fileFormats) and, only where stated, `restrictReasonType` and `restrictReason`: a "
-            "Copyrighted attachment offers no file but is listed. Last, `attachment_id`: the attachment's own `id`, "
-            "NULL where the record states none or one that is not a non-blank string.  NULL where the record states "
-            "no attachment set, `[]` where it states an empty one.  A row read before spicy-docs 0.85.0 lacks "
-            "`attachment_id`, and one read before 2026-10-03 lacks the attachments with no file (58 on 16 records of "
-            "EPA-HQ-OW-2022-0114) and is NULL where only those were listed, until re-read."
+            "Copyrighted attachment offers no file but is listed. Then `attachment_id`: the attachment's own `id`, "
+            "NULL where the record states none or one that is not a non-blank string. Then, only where stated with "
+            "the type the publisher's schema gives it and under the publisher's keys, `agencyNote`, `authors` (a "
+            "text array), `description`, `docAbstract`, `docOrder` (an integer), `modifyDate` and `publication`.  "
+            "NULL where the record states no attachment set, `[]` where it states an empty one.  A row read before "
+            "spicy-docs 0.85.0 lacks `attachment_id`, one read before this change lacks the seven attributes, and "
+            "one read before 2026-10-03 lacks the attachments with no file (58 on 16 records of EPA-HQ-OW-2022-0114) "
+            "and is NULL where only those were listed, until re-read."
         ),
         "text_content": (
             "Text of the attachments, from Mirrulations' own extraction where it has one, else the host's PDF step; "

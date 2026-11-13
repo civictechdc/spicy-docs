@@ -154,9 +154,15 @@ states no `fileFormats`, `url` NULL where a rendition gives no `fileUrl`, and
 `restrictReasonType`/`restrictReason` only where stated. NULL means the record
 states no `included` set, `[]` an empty one (2026-10-03). Each entry ends with
 `attachment_id`, the attachment's own `id`, and the keys before it keep their
-spelling (0.85.0). An id that is absent or not a non-blank string is NULL
-there: the record validator refuses such a record, but a host can run the
-extract on one no classifier has read, and its nightly does not catch a raise.
+spelling (0.85.0). The compatibility extract keeps the attachment and uses NULL
+for an absent or malformed ID. The release validator requires a valid ID.
+
+The extract also keeps stated `agencyNote`, `authors`, `description`,
+`docAbstract`, `docOrder`, `modifyDate` and `publication` under their
+publisher keys. Authors are a text array, order is a 64-bit integer, and
+the other values are text. An invalid stated value raises `ValueError`.
+SpicyRegs uses the reader's per-record validation to retain that key as
+unreadable and retry it on the next run.
 
 Flat document rows keep the main document's `fileFormats` in the compatibility
 field `attachments_json`. Separate attachment resources belong in
