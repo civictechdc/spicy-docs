@@ -477,6 +477,7 @@ src/spicy_docs/sources/cms_profile.py	Original CMS catalog, dictionary, count an
 src/spicy_docs/sources/cms_provider.py	Literal provider CSV rows bound to the maintained CMS release resolver.	src
 src/spicy_docs/sources/congress/__init__.py	Congress.gov acquisition commands.	src
 src/spicy_docs/sources/congress/bill_acquisition.py	Capture one bill's status and explicitly selected XML text from GovInfo.	src
+src/spicy_docs/sources/congress/bill_children.py	Congress.gov bill child routes and their source observations.	src
 src/spicy_docs/sources/congress/bill_pdf.py	Fetch one bill version's PDF as a GovInfo BILLS package body.	src
 src/spicy_docs/sources/congress/bill_status.py	Read source fields and offered text versions from one GovInfo BILLSTATUS XML.	src
 src/spicy_docs/sources/congress/bill_text.py	Check current Congressional bill/resolution XML without rewriting its bytes.	src
@@ -589,12 +590,14 @@ src/spicy_docs/sources/govinfo/activity_reports.py	Which CRPT package is a commi
 src/spicy_docs/sources/govinfo/bill_publication.py	Literal BILLS date evidence; package identity does not prove a body-version date.	src
 src/spicy_docs/sources/govinfo/bodies.py	Locate and prove one GovInfo package or granule body, offline.	src
 src/spicy_docs/sources/govinfo/body_acquisition.py	Acquire one GovInfo package or granule body: keyed summary, keyed MODS, then the keyless rendition.	src
+src/spicy_docs/sources/govinfo/budget_tables.py	Publisher-stated budget workbook and CSV files, with positional source cells.	src
 src/spicy_docs/sources/govinfo/directory_rosters.py	Printed committee rosters from a GovInfo Congressional Directory (``CDIR``) package.	src
 src/spicy_docs/sources/govinfo/discovery.py	Bounded GovInfo JSON discovery: what packages a collection published or changed, and a package's granules.	src
 src/spicy_docs/sources/govinfo/law_text.py	Read native sections from retained, identity-validated public/private-law USLM.	src
 src/spicy_docs/sources/govinfo/mods.py	Map MODS records without narrowing the publisher's vocabulary or date syntax.	src
 src/spicy_docs/sources/govinfo/native_references.py	Literal law USLM references through the maintained bounded XML scanner.	src
 src/spicy_docs/sources/govinfo/premis.py	Literal GovInfo PREMIS 2 preservation metadata, including files without fixity.	src
+src/spicy_docs/sources/govinfo/preservation.py	Package preservation observations and exact historical-file comparison.	src
 src/spicy_docs/sources/govinfo/senate_expenditure_reports.py	Which GovInfo CDOC package is the Secretary of the Senate's semiannual expenditure report.	src
 src/spicy_docs/sources/govinfo/uslm.py	Explicit GovInfo USLM sources: public and private laws (PLAW) and statute compilations (COMPS).	src
 src/spicy_docs/sources/govinfo/uslm_acquisition.py	Acquire explicit GovInfo USLM sources with exact bytes and bounded HTTP evidence.	src
@@ -919,7 +922,7 @@ tests/test_cli_list_pages.py	One command walks any registered list route: exact 
 tests/test_cms.py	Real CMS shapes exercise the ordinary capture, publication and replay boundary.	test
 tests/test_cms_open_payments.py	Bounded original excerpts plus explicit mutations exercise the source boundary.	test
 tests/test_cms_provider.py	Source-shaped CMS provider controls and changed/truncated CSV failure cases.	test
-tests/test_comment_attachments.py	Every attachment a comment's record lists reaches attachments_json, withheld or not, with its own id.	test
+tests/test_comment_attachments.py	Every attachment a comment's record lists reaches attachments_json, withheld or not, with its id and attributes.	test
 tests/test_comment_attributes.py	comment_attributes: document_attributes' rules applied to comments, less the owner's email, phone and fax ruling.	test
 tests/test_comment_reference_projection.py	Native parent-document evidence stays distinct from docket and object IDs.	test
 tests/test_comment_submitter_projection.py	The agency's submitter class and campaign count reach the comments table as stated.	test
@@ -927,6 +930,7 @@ tests/test_committee_rosters.py	House Clerk and Senate roster files prove what e
 tests/test_communication_rin_occurrences.py	Positive native multi-RIN evidence and unchanged scalar compatibility.	test
 tests/test_compare_source_native_releases.py	Check record additions and changes that release counts alone would hide.	test
 tests/test_completed_capture.py	The two owner APIs behind retained captures: unknown-identity streaming and renewed-integrity replay.	test
+tests/test_congress_bill_children.py	Publisher scope and pagination membership for one bill's child list.	test
 tests/test_congress_bill_printing_identity.py	Bill listing identities cannot substitute enrollment for a law resource.	test
 tests/test_congress_bill_status.py	Literal BILLSTATUS fields, offered versions and refusal boundaries.	test
 tests/test_congress_bill_text.py	Current printed bill XML identity, body shape and inert external DTDs.	test
@@ -1047,6 +1051,7 @@ tests/test_govinfo_package_bodies.py	Package-id grammar, locators and body ident
 tests/test_govinfo_package_body_acquisition.py	Acquire one GovInfo package body over real HTTPX streams, offline.	test
 tests/test_govinfo_premis.py	Whole retained PREMIS XML and mutations preserve raw groups before selection.	test
 tests/test_govinfo_premis_fixity.py	Fixity comparison requires an exact URL, supported source layer and one digest.	test
+tests/test_govinfo_preservation.py	Retained metadata comparison and native budget selection.	test
 tests/test_govinfo_resolve_unmatched.py	The keyed diagnostic records evidence without turning missing evidence into absence.	test
 tests/test_govinfo_uslm.py	USLM requests and response checks prove native identity and keep publisher spellings.	test
 tests/test_grants_gov.py	Literal snapshot records, bounded source release replay and refusal before publication.	test
