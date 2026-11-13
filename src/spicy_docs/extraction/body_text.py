@@ -365,6 +365,7 @@ XML_BLOCK_ELEMENTS = HTM_BLOCK_ELEMENTS | frozenset({
     "preface", "action", "enrolledDateline", "longTitle", "docTitle", "resolvingClause",
     "signature", "notation", "role", "quoted-block", "legis-body", "form", "doc",
 })
+_NAVIGATION_ELEMENTS = frozenset({"nav", "menu"})
 _HTML_SPACE = re.compile(r"[ \t\r\n\f]+")
 
 
@@ -374,7 +375,7 @@ def _markup_text(read: MarkupRead, *, xml: bool) -> tuple[str, dict[str, int]]:
         return _verbatim_markup_text(read, xml=False)
     parts: list[str] = []
     text_events = metadata_chars = breaks = 0
-    depth = verbatim = 0
+    depth = verbatim = navigation = 0
     boundary = False
     adjacent_control = False
     dropped = XML_DROPPED_ELEMENTS if xml else HTM_DROPPED_ELEMENTS
@@ -385,10 +386,14 @@ def _markup_text(read: MarkupRead, *, xml: bool) -> tuple[str, dict[str, int]]:
             depth = _open_depth(depth, event, dropped)
             if not xml:
                 verbatim = _open_depth(verbatim, event, _VERBATIM_ELEMENTS)
+                navigation = _open_depth(navigation, event, _NAVIGATION_ELEMENTS)
             if not depth and not (was_verbatim and verbatim):
                 if event.name in blocks:
                     boundary = True
-                if not xml and event.name in {"a", "button"} and event.kind == "start":
+                # Anchors in prose can mark only part of a word. Their tags
+                # do not supply whitespace. Navigation labels and actual
+                # buttons are controls, so their boundaries may separate words.
+                if not xml and (event.name == "button" or (navigation and event.name == "a")):
                     adjacent_control = True
             continue
         if depth:

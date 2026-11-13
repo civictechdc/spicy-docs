@@ -6791,7 +6791,9 @@ names the id), and the raw Regulations.gov schema and its validation are unchang
 Derivation `005` removes legislative XML `metadata`, `dublinCore` and USLM
 `meta` containers, breaks at named structural blocks, and keeps inline terms,
 quotes, sponsors and references in prose. HTML without a `pre` block collapses
-template whitespace and separates adjacent link/button words. HTML containing
+template whitespace and separates explicit `nav`/`menu` links and button words.
+Ordinary anchors preserve source word boundaries, including partial-word links;
+a generic `div` alone does not establish that adjacent anchors are navigation. HTML containing
 `pre` uses the existing layout-preserving walk; retained GPO fixture hashes stay
 unchanged. PDF extraction and text-rendition cleanup are unchanged.
 
