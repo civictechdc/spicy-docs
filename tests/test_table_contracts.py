@@ -642,6 +642,26 @@ def _press_release_cases() -> list[ShapedCase]:
     return cases
 
 
+def _house_floor_cases() -> list[ShapedCase]:
+    from spicy_docs.schemas.house_floor_tables import shape_house_floor_feed
+    from spicy_docs.sources.congress.house_floor import FEED_URL, parse_house_floor_feed
+
+    feed = parse_house_floor_feed((FIXTURES / "house_floor/retained-entries.xml").read_bytes())
+    rows = shape_house_floor_feed(feed, source_uri=FEED_URL, observed_at=OBSERVED_AT)
+    # Fixed identity of this retained fixture, source URL and OBSERVED_AT;
+    # do not read it back out of the row whose identity is being checked.
+    capture = "sha256:7b54c91986366bd1fa0febc2088b35ccbcf4118dba18aae180948bc02cd6cabc"
+    cases = [_case("house_floor_feeds", rows["house_floor_feeds"][0], (capture,))]
+    for entry_index, row in enumerate(rows["house_floor_entries"]):
+        cases.append(_case("house_floor_entries", row, (capture, str(entry_index))))
+    links = iter(rows["house_floor_links"])
+    for entry_index, entry in enumerate(feed.entries):
+        for link_index in range(len(entry.links)):
+            cases.append(_case("house_floor_links", next(links), (capture, str(entry_index), str(link_index))))
+    assert next(links, None) is None
+    return cases
+
+
 def _vote_cases() -> list[ShapedCase]:
     """Both captured roll-call files, with the bill linkage the status document states."""
     cases: list[ShapedCase] = []
@@ -1688,6 +1708,7 @@ def all_cases() -> list[ShapedCase]:
         + _billstatus_only_cases()
         + _amendment_cases()
         + _press_release_cases()
+        + _house_floor_cases()
         + _vote_cases()
         + _legislator_cases()
         + _report_cases()
@@ -1816,6 +1837,8 @@ def test_a_single_column_identity_declares_value_1_and_a_composite_declares_none
         "fec_committee_history": AT_JOINED_KEY,
         "fec_candidate_history": AT_JOINED_KEY,
         "native_legal_references": AT_JOINED_KEY,
+        "house_floor_entries": AT_JOINED_KEY,
+        "house_floor_links": AT_JOINED_KEY,
     }
     expected = VALUE_KEY if len(contract.identity) == 1 else declared.get(contract.name)
     assert contract.key_spelling == expected
@@ -2050,6 +2073,10 @@ def test_every_contract_has_its_row_on_the_tables_page() -> None:
 #: which code fills it before its prose can be checked at all.
 SOURCE = Path(__file__).parent.parent / "src" / "spicy_docs"
 FILLED_BY: dict[str, tuple[str, ...]] = {
+    **{
+        name: ("schemas/house_floor_tables.py", "sources/congress/house_floor.py")
+        for name in ("house_floor_feeds", "house_floor_entries", "house_floor_links")
+    },
     "law_sections": ("schemas/law_tables.py", "sources/govinfo/law_text.py"),
     "fec_candidate_history": ("schemas/fec_candidate_history.py", "sources/fec/candidate_master.py"),
     "gao_decisions": (

@@ -128,9 +128,9 @@ def shape_house_floor_feed(feed: HouseFloorFeed, *, source_uri: str, observed_at
             source_start=str(entry.source_start),
             source_end=str(entry.source_end),
         )
-        tables["house_floor_entries"].append(row)
+        tables["house_floor_entries"].append({name: row[name] for name in HOUSE_FLOOR_ENTRIES.columns})
         for link in entry.links:
             row = asdict(link)
             row.update(capture_id=capture_id, entry_index=str(entry.index), link_index=str(row.pop("index")))
-            tables["house_floor_links"].append(row)
+            tables["house_floor_links"].append({name: row[name] for name in HOUSE_FLOOR_LINKS.columns})
     return tables
