@@ -20,6 +20,7 @@ from spicy_docs.sources.federal_register.profile import (
     FEDERAL_REGISTER_PROFILE,
     FEDERAL_REGISTER_SOURCE_SCHEMA_KEY,
 )
+from spicy_docs.sources.fjc_profile import FJC_PROFILE
 from spicy_docs.sources.gao.profile import GAO_PRODUCT_PAGE_PROFILE
 from spicy_docs.sources.grants_gov_profile import GRANTS_GOV_PROFILE
 from spicy_docs.sources.grants_gov_status_profile import GRANTS_GOV_STATUS_PROFILE
@@ -46,6 +47,7 @@ __all__ = [
     "FEDERAL_REGISTER_ACQUISITION_POLICY_VERSION",
     "FEDERAL_REGISTER_PROFILE",
     "FEDERAL_REGISTER_SOURCE_SCHEMA_KEY",
+    "FJC_PROFILE",
     "GAO_PRODUCT_PAGE_PROFILE",
     "GRANTS_GOV_PROFILE",
     "GRANTS_GOV_STATUS_PROFILE",

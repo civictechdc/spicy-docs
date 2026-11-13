@@ -63,6 +63,7 @@ docs/sources/federal-register-reference.md	Federal Register reference data	doc
 docs/sources/federal-register-topics.md		doc
 docs/sources/federal-register.md	Federal Register acquisition	doc
 docs/sources/ferc.md	FERC eLibrary: comments and docket documents from FERC's own systems	doc
+docs/sources/fjc.md	Read an FJC Article III biography export	doc
 docs/sources/fr-historical-documents.md	Historical Federal Register document regions	doc
 docs/sources/gao-files.md	GAO report files	doc
 docs/sources/gao-recommendations.md	GAO open recommendations	doc
@@ -542,6 +543,8 @@ src/spicy_docs/sources/ferc/originals.py	One public P8 original from a retained 
 src/spicy_docs/sources/ferc/readers.py	Reader connectors over the eLibrary routes: comments, accession file lists, new-docket windows and docket sheets.	src
 src/spicy_docs/sources/ferc/vocabulary.py	FERC's own docket-prefix and document class/type vocabularies, pinned with their publication identity.	src
 src/spicy_docs/sources/firecrawl.py	Bounded, secret-safe raw HTTP capture through Firecrawl's v2 scrape endpoint.	src
+src/spicy_docs/sources/fjc.py	Literal Federal Judicial Center Article III flat-export rows with exact CSV coordinates.	src
+src/spicy_docs/sources/fjc_profile.py	One pinned FJC Article III flat export through the maintained source-release file stream.	src
 src/spicy_docs/sources/gao/__init__.py	GAO product-page acquisition profile.	src
 src/spicy_docs/sources/gao/decision_pages.py	The whole B-number list and the decision date a GAO decision page states, read from its caption.	src
 src/spicy_docs/sources/gao/files.py	GAO report files on ``files.gao.gov``: the keyless route to a product's own bytes.	src
@@ -971,6 +974,7 @@ tests/test_ferc_download.py	FERC eLibrary DownloadPDF and P8 originals: bounded 
 tests/test_ferc_elibrary.py	FERC eLibrary routes answer envelope JSON, page by body-advanced curPage, and record their empties.	test
 tests/test_fetch_crs_summaries.py	Fixture coverage for ``src/spicy_docs/sources/congress/crs_summaries.py``.	test
 tests/test_firecrawl.py	The shared Firecrawl adapter bounds bytes, captures provider provenance, and never surfaces its key.	test
+tests/test_fjc.py	FJC exact-row replay, schema drift, repeated service and explicit transport refusal.	test
 tests/test_fr_discarded_distinctness.py	Check discarded-observation analysis with synthetic Federal Register releases.	test
 tests/test_fr_doc_number_normalization.py	Cross-parity between the two public Federal Register document-number normalizers.	test
 tests/test_fr_historical_documents.py		test
