@@ -41,6 +41,7 @@ docs/sources/cfr-roster-index.md	Read CFR agency and subject metadata	doc
 docs/sources/cfr.md	Capture CFR and eCFR XML	doc
 docs/sources/cftc-comments.md	Capture CFTC comment-portal comments	doc
 docs/sources/cms-drug-spending.md	CMS drug spending releases	doc
+docs/sources/cms-open-payments.md	Read Open Payments summaries	doc
 docs/sources/cms-provider.md	CMS Medicare provider release	doc
 docs/sources/committee-rosters.md	Capture committee rosters and today's assignments	doc
 docs/sources/congress-bill-tree.md	Read a bill's sections and diff two versions	doc
@@ -57,6 +58,7 @@ docs/sources/executive-disclosures.md	Selected public Executive disclosure docum
 docs/sources/fara.md	FARA production bulk observations	doc
 docs/sources/fcc-ecfs-attachments.md	Capture FCC ECFS filing documents, and backfill the filings that declare them	doc
 docs/sources/fec-bulk.md	Publish retained FEC bulk originals	doc
+docs/sources/fec-election-results.md	Official election workbook rows	doc
 docs/sources/fec-filing-fields.md	Label retained FEC filing fields	doc
 docs/sources/fec-postgres.md	Retained FEC PostgreSQL rows	doc
 docs/sources/fec-rows.md	Publish rows from retained FEC originals	doc
@@ -96,6 +98,7 @@ docs/sources/raw-readers.md	Raw readers and projections	doc
 docs/sources/regulations-gov-api.md	Regulations.gov through the official API	doc
 docs/sources/regulations-gov.md	Regulations.gov through Mirrulations	doc
 docs/sources/resumable-acquisition.md	Resume caller-selected acquisition	doc
+docs/sources/sam-public.md	SAM opportunities and exclusions	doc
 docs/sources/scorecards-aauw.md	AAUW Action Fund	doc
 docs/sources/scorecards-acec.md	ACEC congressional scorecards	doc
 docs/sources/scorecards-aclu.md	ACLU congressional scorecards	doc
@@ -469,6 +472,7 @@ src/spicy_docs/sources/cftc_comments/attachments.py	Comment-letter PDFs from ``c
 src/spicy_docs/sources/cftc_comments/pages.py	CFTC comment-portal pages as comments.cftc.gov states them, read in one linear pass.	src
 src/spicy_docs/sources/cftc_comments/reader.py	The CFTC comments portal as a :class:`~spicy_docs.sources.base.Reader`.	src
 src/spicy_docs/sources/cms.py	Resolve CMS DCAT-US 3 releases and retain literal, bounded API pages.	src
+src/spicy_docs/sources/cms_open_payments.py	Literal, release-bound Open Payments DKAN summary rows; no payment-level joins.	src
 src/spicy_docs/sources/cms_profile.py	Original CMS catalog, dictionary, count and data pages in one admitted source release.	src
 src/spicy_docs/sources/cms_provider.py	Literal provider CSV rows bound to the maintained CMS release resolver.	src
 src/spicy_docs/sources/congress/__init__.py	Congress.gov acquisition commands.	src
@@ -524,6 +528,7 @@ src/spicy_docs/sources/fec/client.py	Official FEC raw metadata readers and indep
 src/spicy_docs/sources/fec/committee_master.py	The FEC committee master: one row per committee per two-year cycle, from the bulk ``cm<yy>.zip`` files.	src
 src/spicy_docs/sources/fec/delimited.py	One FEC original or selected ZIP member, decoded and split into literal delimited rows with byte coordinates.	src
 src/spicy_docs/sources/fec/document_profile.py	Retained PDF page text and API response observations, without a traversal-completeness claim.	src
+src/spicy_docs/sources/fec/election_results.py	Literal rows of the FEC's Federal Elections workbook, with no contest filters.	src
 src/spicy_docs/sources/fec/field_layouts.json		config
 src/spicy_docs/sources/fec/filing_profile.py	Publish one pinned, complete OpenFEC processed-filings query observation.	src
 src/spicy_docs/sources/fec/filings.py	Offline positional filing records, separate from financial field mappings.	src
@@ -631,6 +636,8 @@ src/spicy_docs/sources/regulations_gov/scope.py	Regulations.gov query scope, com
 src/spicy_docs/sources/regulations_gov/validation.py	Validate exact Regulations.gov object fields and nested source structures.	src
 src/spicy_docs/sources/sam.py	SAM.gov entity registrations, page by page with exact evidence.	src
 src/spicy_docs/sources/sam_extract.py	SAM.gov bulk entity extracts: trigger, poll, defensive parse.	src
+src/spicy_docs/sources/sam_notices.py	Latest active SAM notices, with page-index offsets and complete-walk checks.	src
+src/spicy_docs/sources/sam_public.py	SAM's public file service and literal opportunities/exclusions CSV observations.	src
 src/spicy_docs/sources/scorecards/__init__.py	Publisher-specific third-party congressional scorecard readers.	src
 src/spicy_docs/sources/scorecards/aauw.py	AAUW Action Fund's complete 118th voting record, including prior-Congress scores.	src
 src/spicy_docs/sources/scorecards/acec.py	ACEC's complete source-defined 116th Congress four-document scorecard.	src
@@ -910,6 +917,7 @@ tests/test_citation_grammar.py	The single citation grammar, and the two defects 
 tests/test_citations.py	The citation rules and the two activity reports they are pinned on.	test
 tests/test_cli_list_pages.py	One command walks any registered list route: exact page blobs, receipt rows, and refusals that exit non-zero.	test
 tests/test_cms.py	Real CMS shapes exercise the ordinary capture, publication and replay boundary.	test
+tests/test_cms_open_payments.py	Bounded original excerpts plus explicit mutations exercise the source boundary.	test
 tests/test_cms_provider.py	Source-shaped CMS provider controls and changed/truncated CSV failure cases.	test
 tests/test_comment_attachments.py	Every attachment a comment's record lists reaches attachments_json, withheld or not, with its own id.	test
 tests/test_comment_attributes.py	comment_attributes: document_attributes' rules applied to comments, less the owner's email, phone and fax ruling.	test
@@ -976,6 +984,7 @@ tests/test_fec_candidate_release.py	Candidate-query publication preserves exact 
 tests/test_fec_committee_master.py	The FEC committee master reader: the bytes it verifies, the header it checks, the rows it keys, and its refusals.	test
 tests/test_fec_document_profile.py	Pinned API observations paginate records without duplicating their full array.	test
 tests/test_fec_documents.py	Retained originals expose usable bodies without promising whole-query or visual completeness.	test
+tests/test_fec_election_results.py	Publisher Senate rows preserve fusion, special terms, round zeros and source text.	test
 tests/test_fec_filing_release.py	Selected filing-query publication preserves observations and source evidence.	test
 tests/test_fec_filings.py	Literal filing syntax and source coordinates; fixtures are not valid reports.	test
 tests/test_fec_financial_history_example.py	Known-answer bounds, refusal and resume controls for the financial-history example.	test
@@ -1120,6 +1129,7 @@ tests/test_retained_capture_observation.py	Replay exact capture bytes; never inf
 tests/test_retained_refusals.py	Retained refusals keep response evidence safe and recoverable.	test
 tests/test_sam_and_usaspending.py	SAM.gov and USAspending list routes: placeholder credentials dropped, POST pages recorded.	test
 tests/test_sam_extract.py	Hermetic tests for the SAM.gov bulk-extract path (no network).	test
+tests/test_sam_public.py	SAM native cells, member identity, paging, and refusal controls.	test
 tests/test_scaling.py	The scaling helper itself: a linear reader passes, a quadratic one fails, a runaway one is stopped after two overruns…	test
 tests/test_scorecards_aauw.py	AAUW's reviewed report requires complete member pages and source scoring shapes.	test
 tests/test_scorecards_acec.py	Mixed native actions, repeated surname occurrences and four-source completeness.	test

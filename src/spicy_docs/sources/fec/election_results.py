@@ -32,9 +32,16 @@ def workbook_rows(body: bytes, *, sha256: str, cycle: int):
     if information.get("A15") is None or information["A15"].value != TITLE_2022:
         raise ValueError("Expected Federal Elections results, not a ballot roster")
     senate = sheets.get(SENATE_2022, {})
-    headers = {"B1": "STATE ABBREVIATION", "D1": "DISTRICT", "E1": "FEC ID",
-               "I1": "CANDIDATE NAME", "L1": "PRIMARY VOTES", "P1": "GENERAL VOTES ",
-               "T1": "COMBINED GE PARTY TOTALS (when applicable)", "AC1": "3RD ROUND RCV VOTES"}
+    headers = {
+        "B1": "STATE ABBREVIATION",
+        "D1": "DISTRICT",
+        "E1": "FEC ID",
+        "I1": "CANDIDATE NAME",
+        "L1": "PRIMARY VOTES",
+        "P1": "GENERAL VOTES ",
+        "T1": "COMBINED GE PARTY TOTALS (when applicable)",
+        "AC1": "3RD ROUND RCV VOTES",
+    }
     if any(senate.get(cell) is None or senate[cell].value != text for cell, text in headers.items()):
         raise ValueError("Federal Elections Senate result columns changed")
     for sheet, cells in sheets.items():
@@ -45,5 +52,11 @@ def workbook_rows(body: bytes, *, sha256: str, cycle: int):
             facts["date_value"] = cell.date_value.isoformat() if cell.date_value is not None else None
             rows[int(match[2])][match[1]] = facts
         for number, row in sorted(rows.items()):
-            yield {"sheet": sheet, "row": number, "cells": row, "source_sha256": sha256,
-                   "cycle": cycle, "reader_version": READER_VERSION}
+            yield {
+                "sheet": sheet,
+                "row": number,
+                "cells": row,
+                "source_sha256": sha256,
+                "cycle": cycle,
+                "reader_version": READER_VERSION,
+            }
