@@ -7,6 +7,7 @@ provenance; the caller chooses the source and scope.
 
 | You need | Use | Keep and check |
 | --- | --- | --- |
+| An issuer's filing history and selected reported financial observations | The [SEC EDGAR reader](sources/sec-edgar.md), with numeric CIKs and explicit dates/concepts downstream | Retain submissions, overlapping advertised continuations and companyfacts; preserve accession, unit, period and competing observations. No latest-value inference. |
 | Records with exact acquisition evidence and offline replay | `publish` a supported source for explicit dates, agencies, or product IDs | Keep the release, blob store, and artifact pin. `inspect` checks admission and reports outcomes; `verify` reconstructs records and failures. |
 | Flat Parquet rows from a release | `publish-public-table` for Federal Register or Mirrulations | Keep the table pin and input release. Publication checks every row; `verify-public-table` checks admission. The library verifier also checks rows. |
 | Exact metadata or original files from a caller-selected public publisher | `spicy_docs.transport.download.BoundedAcquirer` | Supply URL validation and byte bounds; optional public-site Zyte recovery uses the same request budget and blob writer. Dataset selection and recovery remain with the caller. |

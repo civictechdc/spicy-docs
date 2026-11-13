@@ -200,6 +200,7 @@ docs/sources/scorecards.md	Congressional scorecard readers	doc
 docs/sources/scorecards/few.md	Federally Employed Women session PDFs	doc
 docs/sources/scorecards/wilberforce.md	21Wilberforce congressional scorecards	doc
 docs/sources/sec-comments.md	Capture SEC rulemaking comments	doc
+docs/sources/sec-edgar.md	SEC issuer submissions and reported facts	doc
 docs/sources/senate-disbursements.md	Read Senate disbursement reports	doc
 docs/sources/senate-secretary-report.md	Report of the Secretary of the Senate	doc
 docs/sources/source-catalog.md	Replay publisher catalog metadata	doc
@@ -742,6 +743,7 @@ src/spicy_docs/sources/sec_comments/acquisition.py	Keyless, paced capture of SEC
 src/spicy_docs/sources/sec_comments/join.py	The SEC comments join: rulemakings, retained regulations.gov SEC documents, and SEC comment files.	src
 src/spicy_docs/sources/sec_comments/pages.py	SEC rulemaking and comment-listing pages as sec.gov states them, read in one linear pass.	src
 src/spicy_docs/sources/sec_comments/reader.py	SEC rule pages discover listings, which state the files captured with their evidence.	src
+src/spicy_docs/sources/sec_edgar.py	Literal SEC submissions and companyfacts JSON with bounded, declared access.	src
 src/spicy_docs/sources/senate_disbursements_index.py	Actual full-report and part URLs from the Secretary of the Senate's index.	src
 src/spicy_docs/sources/source_catalog.py	Replay bounded publisher metadata as facts, without selecting data or routes.	src
 src/spicy_docs/sources/source_domains.py	Compare published column values with pinned publisher documentation.	src
@@ -1210,6 +1212,7 @@ tests/test_sec_comments.py	SEC comment pages keep the publisher's spellings, pro
 tests/test_sec_comments_join.py	The SEC comments join connects rulemakings, retained mirror SEC documents, and comment files.	test
 tests/test_sec_comments_join_coverage_tool.py	SEC coverage receipts count actual mirror documents and retain the Federal Register chain independently.	test
 tests/test_sec_comments_rule_page_probe_tool.py	SEC probe receipts survive failures, requests go through the SEC acquirer, and trimming keeps the parser's statements.	test
+tests/test_sec_edgar.py	Official-shaped excerpts and source-specific malformed/access controls.	test
 tests/test_section_diff.py	The DeltaTrack diff adapter: the rows it shapes, the provenance it keeps, and what upstream decides.	test
 tests/test_senate_disbursement_summaries.py	Compare native summary readings to independently transcribed original pages.	test
 tests/test_senate_disbursement_years.py	Original itinerary and vendor sequences repair only reviewed start years.	test
