@@ -1,0 +1,59 @@
+﻿<?xml version="1.0" encoding="UTF-8"?>
+<?xml-stylesheet href="/xslt/billres.xsl" type="text/xsl"?>
+<!DOCTYPE amendment-doc PUBLIC "-//US Congress//DTDs/amend v2.8 20020720//EN" "http://xml.house.gov/amend.dtd"[]>
+<amendment-doc dms-id="H9B14F62CDA5F409BB9DA1935205446B6" amend-stage="proposed" amend-type="house-amendment" amend-degree="first" key="H">
+  <pre-form>
+    <meta-house>
+      <holc-filename>L:\XML\XML_145V2.XML</holc-filename>
+      <holc-attorney>XML</holc-attorney>
+      <holc-last-author>hhalpern</holc-last-author>
+      <holc-last-saved>5/8/2014 9:53</holc-last-saved>
+      <holc-creator>hhalpern</holc-creator>
+      <holc-creation-date>05/07/2014 21:04</holc-creation-date>
+      <version>
+        <version-filename>L:\vr\050814\R050814.002.xml</version-filename>
+        <version-date>05/08/2014 09:53:58</version-date>
+        <version-creator>hhalpern</version-creator>
+      </version>
+      <version>
+        <version-filename>x:\xx\xxxxxx\xxxxxx.xxx.xml</version-filename>
+        <version-date>xx/xx/xxxx xx:xx:xx xx</version-date>
+        <version-creator>hhalpern</version-creator>
+      </version>
+    </meta-house>
+    <author-note display="no">
+      <?xm-replace_text {author-note}?>
+    </author-note>
+    <running-header display="no">[Discussion Draft]</running-header>
+    <legis-counsel>
+    </legis-counsel>
+    <first-page-header display="no">[Discussion Draft]</first-page-header>
+    <first-page-date display="no">
+      <?xm-replace_text {first-page-date}?>
+    </first-page-date>
+    <first-page-desc display="no">
+      <?xm-replace_text {first-page-desc}?>
+    </first-page-desc>
+  </pre-form>
+  <amendment-form>
+    <purpose display="no">
+      <?xm-replace_text {purpose}?>
+    </purpose>
+    <congress display="no">113th CONGRESS</congress>
+    <session display="no">2d Session</session>
+    <legis-num>Amendment to H. Res. 576, as Reported</legis-num>
+    <action>
+      <action-desc blank-lines-after="1">Offered by <sponsor name-id="F000450">Ms. Foxx of North Carolina</sponsor></action-desc>
+      <action-instruction>
+        <?xm-replace_text {action-instruction}?>
+      </action-instruction>
+    </action>
+  </amendment-form>
+  <amendment-body>
+    <amendment>
+      <amendment-instruction line-numbers="off">
+        <text>In section 6, add <quote>at the end of the bill</quote> before the period. </text>
+      </amendment-instruction>
+    </amendment>
+  </amendment-body>
+</amendment-doc>

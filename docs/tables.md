@@ -62,6 +62,9 @@ column are the contract's.
 | `public_activity_events` | One row per change detected between two runs of the bill family. | `bill_id`, `event_type`, `subject_id`, `occurred_at` | `detected_at` | `schemas.activity_events` |
 | `amendments` | One row per amendment, as the Congress.gov amendment list route states it. | `congress`, `amendment_type`, `amendment_number` | `update_date` | `sources.congress.listing` (`amendment`) |
 | `press_releases` | One row per item in one appropriations committee press-release feed capture. | `release_id` | `observed_at` | `sources.congress.press_releases` |
+| `house_floor_feeds` | One explicitly observed complete House floor Atom capture, including a valid empty feed. | `capture_id` | none | `schemas.house_floor_tables` |
+| `house_floor_entries` | One entry occurrence in one captured feed; repeated IDs and weekly-page URLs remain separate. | `capture_id`, `entry_index` | none | `schemas.house_floor_tables` |
+| `house_floor_links` | One literal link occurrence in one entry; repeated targets and revision history are retained. | `capture_id`, `entry_index`, `link_index` | none | `schemas.house_floor_tables` |
 | `roll_call_votes` | One row per roll call: the publisher's own tally, and the bill it refers to. | `congress`, `chamber`, `session`, `roll_number` | `vote_date` | `sources.congress.votes` |
 | `member_votes` | One row per member's position on one roll call. | `congress`, `chamber`, `session`, `roll_number`, `member_key` | `vote_date` | `sources.congress.votes` |
 | `members` | One row per legislator in one capture of the community crosswalk. | `bioguide_id` | `observed_at` | `sources.legislators` |

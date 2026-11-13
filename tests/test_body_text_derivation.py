@@ -103,7 +103,9 @@ def test_a_module_with_no_source_refuses_rather_than_digesting_nothing(monkeypat
 # constructs the strict default reader. Default outcomes, including refusals,
 # matched the f9c63544 reader on retained geometry cases and the GPO table fixture
 # (CT geometry-reconciliation-20261113/native-plain-candidate/receipt.json).
-PINNED_DIGEST = "sha256:32de834e6ad5df5954ba1ec7366df4af363c31b9ad702b8c1a82e466604f7605"
+# The composed House-feed/empty-DOCTYPE readers also leave strict body_text
+# defaults unchanged; the fingerprint includes their shared XML handler changes.
+PINNED_DIGEST = "sha256:d28fd38c20bc58ce48a08b013f98ea225feb0ec0dc617d3b6547971f6e3b3e17"
 
 
 def test_equivalence_keeps_pdf_and_text_reads_but_invalidates_changed_markup():

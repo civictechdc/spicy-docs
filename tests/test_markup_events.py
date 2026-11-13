@@ -333,3 +333,68 @@ def test_existing_xml_scan_still_preserves_callback_exception_identity():
             label="callback",
         )
     assert failure.value is marker
+
+
+def test_retained_empty_internal_subset_requires_both_explicit_permissions():
+    body = (FIXTURES / "markup_compatibility/289eef3d0a85.raw").read_bytes()
+    for permission in ({}, {"allow_external_doctype": True}, {"allow_empty_internal_subset": True}):
+        with pytest.raises(MarkupReadError, match="DOCTYPE"):
+            read_xml_events(body, **permission)
+    result = read_xml_events(body, allow_external_doctype=True, allow_empty_internal_subset=True)
+    assert check_spans(body, result) == "".join(ElementTree.fromstring(body).itertext())
+    assert "In section 6, add at the end of the bill before the period." in check_spans(body, result)
+
+
+@pytest.mark.parametrize("encoding", ["utf-8", "utf-16", "iso-8859-1"])
+def test_empty_xml_subset_preserves_encoding_and_original_coordinates(encoding):
+    body = (
+        f'<?xml version="1.0" encoding="{encoding}"?>'
+        '<!DOCTYPE r SYSTEM "https://example.invalid/never-fetch" [ \r\n\t ]><r>café</r>'
+    ).encode(encoding)
+    result = read_xml_events(body, allow_external_doctype=True, allow_empty_internal_subset=True)
+    assert check_spans(body, result) == "café"
+
+
+@pytest.mark.parametrize(
+    "subset,content",
+    [
+        ('<!ENTITY x "changed">', "&x;"),
+        ('<!ENTITY x SYSTEM "file:///must-not-read">', "&x;"),
+        ('<!ENTITY % x SYSTEM "https://example.invalid/never-fetch">%x;', "source"),
+        ("%undeclared;", "source"),
+        ('<!ATTLIST r altered CDATA "injected">', "source"),
+        ("<!ELEMENT r ANY>", "source"),
+        ('<!NOTATION n SYSTEM "file:///must-not-read">', "source"),
+        ("<!--not empty-->", "source"),
+        ("<?not empty?>", "source"),
+    ],
+)
+def test_empty_subset_permission_refuses_all_content_and_cannot_change_the_document(subset, content):
+    body = f'<!DOCTYPE r SYSTEM "https://example.invalid/never-fetch" [{subset}]><r>{content}</r>'.encode()
+    with pytest.raises(MarkupReadError):
+        read_xml_events(body, allow_external_doctype=True, allow_empty_internal_subset=True)
+
+
+def test_empty_subset_cannot_supply_entities_from_an_external_dtd(tmp_path):
+    dtd = tmp_path / "forbidden.dtd"
+    dtd.write_text('<!ENTITY outside "MUST NOT APPEAR"><!ATTLIST r altered CDATA "injected">')
+    header = f'<!DOCTYPE r SYSTEM "{dtd.as_uri()}" []>'.encode()
+    result = read_xml_events(header + b"<r>source</r>", allow_external_doctype=True, allow_empty_internal_subset=True)
+    assert check_spans(header + b"<r>source</r>", result) == "source"
+    assert next(event for event in result.events if event.kind == "start").attributes == ()
+    with pytest.raises(MarkupReadError):
+        read_xml_events(header + b"<r>&outside;</r>", allow_external_doctype=True, allow_empty_internal_subset=True)
+
+
+def test_compatibility_does_not_repair_truncated_or_malformed_xml():
+    valid = (FIXTURES / "markup_compatibility/289eef3d0a85.raw").read_bytes()
+    malformed = (FIXTURES / "markup_compatibility/4cad751b9ec4.raw").read_bytes()
+    for body in (valid[:-20], malformed):
+        with pytest.raises(MarkupReadError, match="malformed"):
+            read_xml_events(body, allow_external_doctype=True, allow_empty_internal_subset=True)
+
+
+@pytest.mark.parametrize("value", [None, 0, 1, "true"])
+def test_empty_subset_permission_must_be_explicit_boolean(value):
+    with pytest.raises(MarkupReadError, match="allow_empty_internal_subset"):
+        read_xml_events(b"<r/>", allow_empty_internal_subset=value)

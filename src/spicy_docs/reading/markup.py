@@ -7,6 +7,7 @@ Each raises the source's own error type.
 
 from __future__ import annotations
 
+import re
 from dataclasses import dataclass
 from html import unescape
 from html.parser import HTMLParser
@@ -159,17 +160,22 @@ def read_xml_events(
     max_events: int = MAX_EVENTS,
     max_depth: int = 256,
     allow_external_doctype: bool = False,
+    allow_empty_internal_subset: bool = False,
 ) -> MarkupRead:
     """Read complete namespace-valid XML with literal text and original-byte spans.
 
     Declared entities refuse under the shared XML safety rules. An inert external
-    DOCTYPE requires an explicit choice and never loads its resource. XML encoding
-    declarations remain effective; byte positions always address the original
+    DOCTYPE requires an explicit choice and never loads its resource. An external
+    DOCTYPE may also have a whitespace-only internal subset when explicitly
+    allowed; declarations, parameter entities and other subset content refuse.
+    Encoding declarations remain effective; byte positions always address the original
     input, not a UTF-8 re-encoding. No external resource is read.
     """
     _validate_xml_input(body, max_bytes=max_bytes, error_type=MarkupReadError, label="XML markup")
     if type(allow_external_doctype) is not bool:
         raise MarkupReadError("allow_external_doctype must be a boolean")
+    if type(allow_empty_internal_subset) is not bool:
+        raise MarkupReadError("allow_empty_internal_subset must be a boolean")
     events = _Events(body, max_events)
     parser = expat.ParserCreate(namespace_separator="}")
     parser.namespace_prefixes = True
@@ -250,6 +256,11 @@ def read_xml_events(
         label="XML markup",
         max_depth=max_depth,
         allow_external_doctype=allow_external_doctype,
+        empty_internal_subset=(
+            lambda start, end: re.fullmatch(r"\[[ \t\r\n]*\]", body[start:end].decode(encoding)) is not None
+        )
+        if allow_empty_internal_subset
+        else None,
         doctype=doctype,
     )
     parser.StartNamespaceDeclHandler = lambda prefix, uri: namespaces.append((prefix or "", uri or ""))

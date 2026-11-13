@@ -422,6 +422,30 @@ A BILLS `xml` body declares an external DOCTYPE (`<!DOCTYPE bill PUBLIC …
 so `body_text` allows it explicitly. Nothing is fetched for it: the reader
 never loads an external resource and still refuses every entity declaration.
 
+For a retained XML inspection, `read_xml_events` can also accept a whitespace-only
+internal DOCTYPE subset when both `allow_external_doctype=True` and
+`allow_empty_internal_subset=True` are explicit. Ordinary defaults stay strict;
+the body-text reader does not automatically enable this new option. The opt-in
+policy preserves the original bytes and positions, and still refuses entities,
+declarations, comments and other non-whitespace subset content. See the retained
+amendment fixture in `tests/fixtures/markup_compatibility/`.
+
+For malformed retained XML, `reading.xml_recovery.recover_xml_candidate` offers
+a separate inspection path using the existing `reconstruct` extra's lxml parser.
+It records original and candidate hashes, parser versions, diagnostics and
+transformations, then rereads the candidate with the strict shared reader. It
+never loads external resources or expands declared entities. Safety, encoding
+and size refusals remain explicit. `max_candidate_bytes` also applies when the
+original is already well formed and would otherwise be returned unchanged.
+
+Every rewritten candidate stays `partial` and `not_qualified_for_selection`.
+Valid serialization does not prove that missing or discarded content survived.
+The retained `4cad751b9ec4` resolution ends inside a table-of-contents attribute:
+recovery closes its open elements and drops the unfinished attribute, but cannot
+restore the missing legislation. The caller must keep both payloads. Positions
+from a candidate reread address the candidate, never the original. Ordinary
+body-text reading does not invoke recovery automatically.
+
 ## Why PDF is last
 
 The order above puts the page image last, and that is a measurement, not a
