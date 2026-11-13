@@ -236,8 +236,7 @@ def _feed_item_cases() -> list[ShapedCase]:
 
 
 def _archive_card_cases() -> list[ShapedCase]:
-    from spicy_docs.schemas.cbo_estimate_cards import card_row
-    from spicy_docs.sources.cbo import parse_cbo_estimate_card
+    from spicy_docs.sources.cbo import card_row, parse_cbo_estimate_card
     from spicy_docs.sources.web_archive import read_warc_response
 
     cases = []

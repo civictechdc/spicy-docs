@@ -68,6 +68,7 @@ from contextlib import AbstractContextManager
 from dataclasses import dataclass
 from datetime import UTC, datetime
 from email.utils import parsedate_to_datetime
+from functools import lru_cache
 from typing import TYPE_CHECKING, Any
 from urllib.parse import urlsplit
 
@@ -78,7 +79,8 @@ from spicy_docs.schemas.cbo_estimate_cards import (
     CARD_QUESTIONS,
     CARD_UNIT,
     CARD_WINDOWS,
-    card_row,
+    CBO_ESTIMATE_CARD_SCHEMA,
+    SCHEMA_VERSION,
 )
 from spicy_docs.schemas.cost_estimate_tables import (
     FOUND_BY_BILL_NUMBER,
@@ -793,6 +795,87 @@ def card_millions(literal: str | None, *, source_unit: str = CARD_UNIT) -> int |
     if amount != amount.to_integral_value():
         raise CboSourceError("CBO numeric amount is not whole millions; explicit precision support required")
     return int(amount)
+
+
+@lru_cache(maxsize=1)
+def _card_validator():
+    from jsonschema import Draft202012Validator
+
+    Draft202012Validator.check_schema(CBO_ESTIMATE_CARD_SCHEMA)
+    return Draft202012Validator(CBO_ESTIMATE_CARD_SCHEMA)
+
+
+def validate_card(row):
+    """Validate shape and literal/numeric consistency using the shared definition."""
+    from jsonschema import ValidationError
+
+    try:
+        _card_validator().validate(row)
+    except ValidationError as error:
+        raise ValueError(f"Invalid CBO card shape at {error.json_path}") from error
+    for name in CARD_QUESTIONS:
+        expected_flag = _card_flag(row["answers"][name])
+        if row["flags"][name] != expected_flag:
+            raise ValueError(f"CBO typed flag differs from its literal: {name}")
+    periods = [window["period"] for window in row["windows"]]
+    if len(set(periods)) != CARD_WINDOWS:
+        raise ValueError("CBO card must state three distinct fiscal window headings")
+    for window in row["windows"]:
+        for name in CARD_MEASURES:
+            literal = window[name + "_literal"]
+            expected = card_millions(literal, source_unit=row["source_unit"])
+            if window[name + "_millions"] != expected:
+                raise ValueError(f"CBO typed amount differs from its literal: {name}")
+    for measure in row["reported_measures"]:
+        if measure["millions"] != [
+            card_millions(value, source_unit=measure["source_unit"]) for value in measure["literals"]
+        ]:
+            raise ValueError("CBO reported measure differs from its literal/source unit")
+    return row
+
+
+def _card_flag(literal):
+    match = re.match(r"^(Yes|No)(?=,|$)", literal or "")
+    return None if match is None else match[1] == "Yes"
+
+
+def card_row(card, *, card_source="archive-page", **metadata):
+    """Shape a parsed source card without inventing unstated measures or provenance."""
+    row = dict.fromkeys(CBO_ESTIMATE_CARD_SCHEMA["properties"])
+    windows = []
+    for position, period in enumerate(card.periods):
+        window = {"period": period}
+        for name in CARD_MEASURES:
+            literal = card.measures[name][position] if name in card.measures else None
+            window[name + "_literal"] = literal
+            window[name + "_millions"] = card_millions(literal, source_unit=card.source_unit)
+        windows.append(window)
+    row.update(
+        publication_id=card.publication_id,
+        title=card.title,
+        subtitle=card.subtitle,
+        windows=windows,
+        answers={name: card.answers.get(name) for name in CARD_QUESTIONS},
+        flags={name: _card_flag(card.answers.get(name)) for name in CARD_QUESTIONS},
+        footnotes=list(card.footnotes),
+        pdf_urls=["https://www.cbo.gov" + path for path in card.documents],
+        unit=CARD_UNIT,
+        source_unit=card.source_unit,
+        reported_measures=[
+            {
+                **measure,
+                "literals": list(measure["literals"]),
+                "millions": [card_millions(value, source_unit=measure["source_unit"]) for value in measure["literals"]],
+            }
+            for measure in card.reported_measures
+        ],
+        notes=list(card.notes),
+        card_source=card_source,
+        markup=card.markup,
+        schema_version=SCHEMA_VERSION,
+    )
+    row.update(metadata)
+    return validate_card(row)
 
 
 def _text(node: object) -> str:

@@ -1,12 +1,11 @@
-"""One CBO card schema for source validation, structured observations and table columns.
+"""Declarative CBO card schema and generated table columns.
 
 The schema is JSON Schema 2020-12, consumable by DocSpec's jsonschema_rs adapter.
-Literal cells remain authoritative; an asterisk is never rounded to zero.
+Runtime shaping and validation belong to sources.cbo; this module stays a
+standard-library-only schema leaf. Literal cells remain authoritative.
 """
 
 from __future__ import annotations
-
-from functools import lru_cache
 
 from spicy_docs.schemas.tables import VALUE_KEY, table_contract
 
@@ -178,90 +177,3 @@ CBO_ESTIMATE_CARDS = table_contract(
     columns={name: schema["description"] for name, schema in _properties.items()},
     types={name: _sql_type(schema) for name, schema in _properties.items() if _sql_type(schema) != "VARCHAR"},
 )
-
-
-@lru_cache(maxsize=1)
-def _validator():
-    from jsonschema import Draft202012Validator
-
-    Draft202012Validator.check_schema(CBO_ESTIMATE_CARD_SCHEMA)
-    return Draft202012Validator(CBO_ESTIMATE_CARD_SCHEMA)
-
-
-def validate_card(row):
-    """Validate shape and literal/numeric consistency using the shared definition."""
-    from jsonschema import ValidationError
-
-    from spicy_docs.sources.cbo import card_millions
-
-    try:
-        _validator().validate(row)
-    except ValidationError as error:
-        raise ValueError(f"Invalid CBO card shape at {error.json_path}") from error
-    for name in CARD_QUESTIONS:
-        expected_flag = _flag(row["answers"][name])
-        if row["flags"][name] != expected_flag:
-            raise ValueError(f"CBO typed flag differs from its literal: {name}")
-    periods = [window["period"] for window in row["windows"]]
-    if len(set(periods)) != CARD_WINDOWS:
-        raise ValueError("CBO card must state three distinct fiscal window headings")
-    for window in row["windows"]:
-        for name in CARD_MEASURES:
-            literal = window[name + "_literal"]
-            expected = card_millions(literal, source_unit=row["source_unit"])
-            if window[name + "_millions"] != expected:
-                raise ValueError(f"CBO typed amount differs from its literal: {name}")
-    for measure in row["reported_measures"]:
-        if measure["millions"] != [
-            card_millions(value, source_unit=measure["source_unit"]) for value in measure["literals"]
-        ]:
-            raise ValueError("CBO reported measure differs from its literal/source unit")
-    return row
-
-
-def _flag(literal):
-    import re
-
-    match = re.match(r"^(Yes|No)(?=,|$)", literal or "")
-    return None if match is None else match[1] == "Yes"
-
-
-def card_row(card, *, card_source="archive-page", **metadata):
-    """Shape a parsed source card without inventing unstated measures or provenance."""
-    from spicy_docs.sources.cbo import card_millions
-
-    row = dict.fromkeys(_properties)
-    windows = []
-    for position, period in enumerate(card.periods):
-        window = {"period": period}
-        for name in CARD_MEASURES:
-            literal = card.measures[name][position] if name in card.measures else None
-            window[name + "_literal"] = literal
-            window[name + "_millions"] = card_millions(literal, source_unit=card.source_unit)
-        windows.append(window)
-    row.update(
-        publication_id=card.publication_id,
-        title=card.title,
-        subtitle=card.subtitle,
-        windows=windows,
-        answers={name: card.answers.get(name) for name in CARD_QUESTIONS},
-        flags={name: _flag(card.answers.get(name)) for name in CARD_QUESTIONS},
-        footnotes=list(card.footnotes),
-        pdf_urls=["https://www.cbo.gov" + path for path in card.documents],
-        unit=CARD_UNIT,
-        source_unit=card.source_unit,
-        reported_measures=[
-            {
-                **measure,
-                "literals": list(measure["literals"]),
-                "millions": [card_millions(value, source_unit=measure["source_unit"]) for value in measure["literals"]],
-            }
-            for measure in card.reported_measures
-        ],
-        notes=list(card.notes),
-        card_source=card_source,
-        markup=card.markup,
-        schema_version=SCHEMA_VERSION,
-    )
-    row.update(metadata)
-    return validate_card(row)

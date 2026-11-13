@@ -11,8 +11,8 @@ import re
 from dataclasses import dataclass
 from urllib.parse import urlsplit
 
-from spicy_docs.schemas.cbo_estimate_cards import CBO_ESTIMATE_CARD_SCHEMA, card_row, validate_card
-from spicy_docs.sources.cbo import CboEstimateCard, CboSourceError
+from spicy_docs.schemas.cbo_estimate_cards import CBO_ESTIMATE_CARD_SCHEMA
+from spicy_docs.sources.cbo import CboEstimateCard, CboSourceError, card_row, validate_card
 
 
 @dataclass(frozen=True)

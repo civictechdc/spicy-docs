@@ -263,7 +263,7 @@ def test_a_malformed_untagged_card_is_a_refusal_not_an_exception(damage, message
 
 @pytest.mark.parametrize("identifier", ["61241", "61372", "61486", "62376", "62413"])
 def test_full_population_observed_units_context_and_components(identifier):
-    from spicy_docs.schemas.cbo_estimate_cards import card_row
+    from spicy_docs.sources.cbo import card_row
     from spicy_docs.sources.web_archive import read_warc_response
 
     original = Path(__file__).parent / "fixtures/cbo/archive" / f"cc-publication-{identifier}.warc.gz"

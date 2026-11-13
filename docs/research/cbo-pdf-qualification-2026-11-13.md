@@ -71,9 +71,11 @@ paired controls do not satisfy it.
 
 ## Shared schema and recovery
 
-`schemas/cbo_estimate_cards.py` defines the JSON Schema, generated table columns
-and types, source row shaping and semantic checks. Page parsing, PDF observations
-and the existing injectable structured interface use it. Literal answers retain
+`schemas/cbo_estimate_cards.py` declares the single JSON Schema and generated
+table columns and types. It imports only standard-library and schema modules.
+`sources/cbo.py` owns row shaping and runtime semantic validation against that
+same definition. Page parsing, PDF observations and the existing injectable
+structured interface share those source helpers. Literal answers retain
 thresholds; only a leading Yes/No yields a typed flag. An asterisk or unestimated
 amount retains its literal with a null numeric value. Model observations retain
 the existing conversation and a request digest; they remain observations.

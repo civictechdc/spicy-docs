@@ -7,8 +7,8 @@ from pathlib import Path
 import pytest
 
 from spicy_docs.extraction.model import Raster
-from spicy_docs.schemas.cbo_estimate_cards import CBO_ESTIMATE_CARD_SCHEMA, CBO_ESTIMATE_CARDS, card_row, validate_card
-from spicy_docs.sources.cbo import CboSourceError
+from spicy_docs.schemas.cbo_estimate_cards import CBO_ESTIMATE_CARD_SCHEMA, CBO_ESTIMATE_CARDS
+from spicy_docs.sources.cbo import CboSourceError, card_row, validate_card
 from spicy_docs.sources.cbo_pdf_cards import (
     PdfIdentity,
     parse_pdf_card_text,

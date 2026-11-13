@@ -388,7 +388,7 @@ src/spicy_docs/schemas/bill_model_tables.py	The two model-backed tables -- ``sec
 src/spicy_docs/schemas/bill_tables.py	BILLSTATUS bill, action, committee, publisher-summary and cosponsor projections.	src
 src/spicy_docs/schemas/bill_version_tables.py	``bill_versions`` (one row per printing per source that supplied it) and ``bill_sections`` (one row per…	src
 src/spicy_docs/schemas/budget_volume_tables.py	``budget_volumes``: one row per published volume of the President's budget, carrying what its print adds to its own…	src
-src/spicy_docs/schemas/cbo_estimate_cards.py	One CBO card schema for source validation, structured observations and table columns.	src
+src/spicy_docs/schemas/cbo_estimate_cards.py	Declarative CBO card schema and generated table columns.	src
 src/spicy_docs/schemas/committee_report_tables.py	``committee_reports`` (one row per report part), ``committee_report_cbo_letters`` (one row per reprinted CBO letter),…	src
 src/spicy_docs/schemas/congress_activity_tables.py	``amendments``, ``press_releases``, ``roll_call_votes`` and ``member_votes``, each identity a correction the placement…	src
 src/spicy_docs/schemas/congress_index_tables.py	The Congress.gov index tables ``house_communications``, ``committee_meetings``, ``record_issues``, ``treaties`` and…	src
