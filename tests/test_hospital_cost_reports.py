@@ -1,5 +1,6 @@
 import hashlib
 import io
+from pathlib import Path
 from zipfile import ZipFile
 
 import pytest
@@ -85,3 +86,21 @@ def test_real_cms_lettered_allocation_column_is_literal():
     rows = list(read(original(numeric="235,B000001,00500,04A00,1047872\n")).rows("nmrc"))
     assert rows[0]["raw"]["clmn_num"] == "04A00"
     assert rows[0]["raw"]["value_raw"] == "1047872"
+
+
+def test_original_report_excerpts_preserve_version_scope_and_measure_cells():
+    fixtures = Path(__file__).parent / "fixtures" / "hospital_cost_reports"
+    out = io.BytesIO()
+    with ZipFile(out, "w") as archive:
+        for source in sorted(fixtures.glob("*.csv")):
+            archive.writestr(source.name, source.read_bytes())
+    reader = read(out.getvalue())
+    reports = list(reader.rows("rpt"))
+    assert reports[0]["raw"]["prvdr_num"] == "492007"
+    assert reports[0]["raw"]["trnsmtl_num"] == "A"
+    assert reports[0]["raw"]["npi"] == ""
+    numeric = list(reader.rows("nmrc"))
+    assert [row["raw"]["value_raw"] for row in numeric] == ["1047872", "10906280", "28099723", "11286092", "35"]
+    assert numeric[0]["raw"]["clmn_num"] == "04A00"
+    alpha = list(reader.rows("alphnmrc"))
+    assert alpha[0]["raw"]["value_raw"].startswith("00100CAP REL COSTS")
