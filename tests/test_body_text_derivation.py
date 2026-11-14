@@ -103,8 +103,10 @@ def test_a_module_with_no_source_refuses_rather_than_digesting_nothing(monkeypat
 # constructs the strict default reader. Default outcomes, including refusals,
 # matched the f9c63544 reader on retained geometry cases and the GPO table fixture
 # (CT geometry-reconciliation-20261113/native-plain-candidate/receipt.json).
-# The composed House-feed/empty-DOCTYPE readers also leave strict body_text
-# defaults unchanged; the fingerprint includes their shared XML handler changes.
+# The House-feed and empty-internal-subset readers change shared XML source bytes,
+# but the subset option is explicit and body_text keeps its strict default. The
+# retained strict rendition comparison is recorded in CT's archive-release
+# ocr-recovery-20261113/repairs/shared-feed-upstream-20261113/pr27-ci-correction/.
 PINNED_DIGEST = "sha256:d28fd38c20bc58ce48a08b013f98ea225feb0ec0dc617d3b6547971f6e3b3e17"
 
 

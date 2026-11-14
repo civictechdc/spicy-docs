@@ -10,6 +10,7 @@ from __future__ import annotations
 from dataclasses import dataclass, replace
 from datetime import date
 from hashlib import sha256
+from typing import ClassVar
 from urllib.parse import parse_qs, urljoin, urlsplit
 from xml.etree.ElementTree import Element
 
@@ -59,6 +60,9 @@ class FloorEntry:
 
 @dataclass(frozen=True, slots=True)
 class HouseFloorFeed:
+    # Available to pure table shapers without changing the native record fields.
+    parser_version: ClassVar[str] = PARSER_VERSION
+
     source_sha256: str
     source_bytes: int
     feed_id: str
