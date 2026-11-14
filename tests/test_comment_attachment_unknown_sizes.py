@@ -9,10 +9,13 @@ import pytest
 from spicy_docs.schemas.regulations import _comment_rendition, _extract_comment, comment_rendition_size
 
 
-@pytest.mark.parametrize("identity,digest,unknown", [
-    ("HHS-OASH-2022-0006-0002", "ce146ada03ede758a871f124ce51ad087ba8fa8d397500750f5a04052db79d06", [0]),
-    ("FWS-R4-ES-2020-0109-0210", "c852d64b7d38e4aecbdc0b3bc7b72611cfeaaaf3839fe6153ab644970b26b1f6", [1, 3]),
-])
+@pytest.mark.parametrize(
+    "identity,digest,unknown",
+    [
+        ("HHS-OASH-2022-0006-0002", "ce146ada03ede758a871f124ce51ad087ba8fa8d397500750f5a04052db79d06", [0]),
+        ("FWS-R4-ES-2020-0109-0210", "c852d64b7d38e4aecbdc0b3bc7b72611cfeaaaf3839fe6153ab644970b26b1f6", [1, 3]),
+    ],
+)
 def test_exact_retained_originals_preserve_order_and_unknown_literals(identity, digest, unknown):
     body = (Path(__file__).parent / "fixtures/comment_attachment_unknown_sizes" / f"{identity}.json").read_bytes()
     assert hashlib.sha256(body).hexdigest() == digest
@@ -31,7 +34,9 @@ def test_other_invalid_sizes_still_refuse(value):
         _comment_rendition({"size": value})
 
 
-@pytest.mark.parametrize("value,normalized", [(None, None), (-1, None), (0, 0), (7, 7), ("0007", 7), (2**63-1, 2**63-1)])
+@pytest.mark.parametrize(
+    "value,normalized", [(None, None), (-1, None), (0, 0), (7, 7), ("0007", 7), (2**63 - 1, 2**63 - 1)]
+)
 def test_normalization_does_not_change_extracted_original_spelling(value, normalized):
     assert comment_rendition_size(value) == normalized
     assert _comment_rendition({"size": value})["size"] == value
