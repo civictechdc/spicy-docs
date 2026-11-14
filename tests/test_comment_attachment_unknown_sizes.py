@@ -6,7 +6,7 @@ from pathlib import Path
 
 import pytest
 
-from spicy_docs.schemas.regulations import _comment_rendition, comment_rendition_size, _extract_comment
+from spicy_docs.schemas.regulations import _comment_rendition, _extract_comment, comment_rendition_size
 
 
 @pytest.mark.parametrize("identity,digest,unknown", [
