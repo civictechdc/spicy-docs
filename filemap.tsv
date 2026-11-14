@@ -849,6 +849,7 @@ tests/extraction/test_font_glyphs.py	GPO symbol-font glyphs mapped by font in na
 tests/extraction/test_gemini.py	Gemini recognition contract: multiturn history retains images, thought signatures, prompts and raw calls; invalid or…	test
 tests/extraction/test_gpo_corpus_table.py	Pins gap B6's corpus-validation aggregates against the committed per-document JSON, so ``docs/extraction-gpo.md``'s…	test
 tests/extraction/test_gpo_normalize.py	Port of BillTrax's ``pdf-normalize.test.ts`` (27 cases, 9 describes), re-derived for PyMuPDF's line layout: a GPO…	test
+tests/extraction/test_native_geometry.py	Opt-in native text retention must not invent a location or hide unrelated failures.	test
 tests/extraction/test_observations.py	Shared observations retain provider order and distinguish inspected from measured geometry.	test
 tests/extraction/test_ocr.py	OCR backend contract: RapidOCR, AppleVision and MLX accept injected engines, preserve raw detections and confidence,…	test
 tests/extraction/test_openai.py	Responses recognition retains exact image requests, refusals, schemas and tier evidence.	test

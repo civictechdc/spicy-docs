@@ -141,7 +141,7 @@ OCR scale; that is distinct from a PDF rendered at a known resolution.
 
 | Component | Caller controls |
 | --- | --- |
-| `DefaultReader` | `dpi`, `max_pixels`, `table_strategy` (`lines`, `lines_strict`, or `text`), `raw_rgb` |
+| `DefaultReader` | `dpi`, `max_pixels`, `table_strategy` (`lines`, `lines_strict`, or `text`), `raw_rgb`, `native_zero_area` |
 | `DocumentExtractor` | strategy, reader, `max_input_bytes`, `tables`, selected pages, per-page overrides |
 | `NativeOrOcr` | recognition backend, `min_chars`, `require_images`, injected `garble` rule and `normalize` |
 | `RapidOCR` | injected engine or ONNX engine keyword options, including thread counts |
@@ -370,6 +370,36 @@ output without measured geometry keeps `box=None`; Gemini strip references use
 `issues`, and provider-stated tables. Reconstruction can consume these shared
 blocks without a PyMuPDF dictionary; font/style data stays unknown where the
 provider does not state it. Native PyMuPDF observations retain their style reader.
+
+For inspection of a native layer with degenerate line coordinates, explicitly use
+`DefaultReader(native_zero_area="plain_text")` with `NativeText()`. When a finite,
+ordered zero-area line lies wholly inside the rotated displayed crop, the reader
+selects PyMuPDF's separate plain-text endpoint. The dictionary endpoint can omit
+text that the plain endpoint retains. Their strings remain separate: the selected
+text is one `TextBlock` with `box=None`, in an observation whose id stays `native`.
+No line coordinates are transferred to the plain text and no recognition runs.
+
+The selected observation's `raw.native_lines` retains the line reading as ordinary
+JSON-compatible values: its text, blocks, issues and original dictionary spans,
+including visibility flags and coordinates. Its `native-zero-area-unlocated`
+issues name the affected output and raw block/line indexes. `raw.plain_text` keeps
+the independent plain endpoint's text; `raw.geometry` and `PageResult.metadata`
+retain page rotation and crop geometry. `raw.strict_geometry_refusal` records
+the first geometry error that strict extraction would raise. The selected observation
+carries a `native-zero-area-plain-text` issue requiring comparison of those representations.
+
+Every opted-in native observation records
+`native_geometry={"zero_area": "plain_text", "version": 1}` in its configuration.
+`representation="text"` identifies a selected plain reading; `"lines"` means no
+degenerate line required that choice. Include the configuration in candidate and
+checkpoint identity. Default `native_zero_area="refuse"` preserves strict behavior
+and configuration. Off-page, inverted and nonfinite geometry remain refused.
+Regional composition still refuses nonempty unlocated blocks before a provider call.
+
+Preserved native text is not proof of visible or complete page content. Invisible
+overlays, damaged fonts, missing source bytes, and content omitted by the native
+reader need separate review. Compare the retained original's rendered page, raw
+native observations and candidate text before accepting a candidate downstream.
 
 Native text maps GPO's symbol-font glyphs by font (`extraction.font_glyphs`): `BGsddV01`
 names a printed minus `¥`, its black brackets `ø`/`¿`, and more; two sibling fonts misname a
