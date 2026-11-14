@@ -69,6 +69,23 @@ def is_attachment_attribute(name: str, value: object) -> bool:
     return isinstance(value, str)
 
 
+def comment_rendition_size(value: object) -> int | None:
+    """Interpret a byte count; the observed integer -1 carries no usable size.
+
+    Retained HHS-OASH-2022-0006-0002 and FWS-R4-ES-2020-0109-0210 originals
+    state this value. It is not a negative byte count or evidence of zero bytes.
+    The extract keeps the literal value; native consumers retain it in their
+    processing evidence and record the reason when representing it as unknown.
+    """
+    if value is None or type(value) is int and value == -1:
+        return None
+    if isinstance(value, str) and value.isdecimal() and len(value.lstrip("0")) <= 19:
+        value = int(value.lstrip("0") or "0")
+    if type(value) is not int or not 0 <= value < 2**63:
+        raise ValueError("attachment.fileFormats.size must state a nonnegative 64-bit byte count or integer -1")
+    return value
+
+
 def _comment_rendition(value: object) -> dict | None:
     if value is None:
         return None
@@ -77,12 +94,7 @@ def _comment_rendition(value: object) -> dict | None:
     for field in ("fileUrl", "format"):
         if not is_attachment_attribute(field, value.get(field)):
             raise ValueError(f"attachment.fileFormats.{field} must be text or null")
-    size = value.get("size")
-    if size is not None:
-        if isinstance(size, str) and size.isdecimal() and len(size.lstrip("0")) <= 19:
-            size = int(size.lstrip("0") or "0")
-        if type(size) is not int or not 0 <= size < 2**63:
-            raise ValueError("attachment.fileFormats.size must state a nonnegative 64-bit byte count")
+    comment_rendition_size(value.get("size"))
     return {"url": value.get("fileUrl") or None, "format": value.get("format"), "size": value.get("size")}
 
 
