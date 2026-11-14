@@ -13,6 +13,7 @@
 - [PDF/image extraction API](extraction/pdf-extraction-api.md): injected readers, strategies
   and recognition backends with separate metadata, body and raw observations.
 - [Remote OCR qualification](extraction/remote-qualification.md): Gemini and OpenAI standard, Flex and Batch execution with retained requests and reviewed page expectations.
+- [Markup recovery candidates](extraction/markup-recovery.md): explicit encoding and plain XML literal repairs with retained originals, exact edits and separate content qualification.
 - [PDF page text](pdf-page-text.md): pypdf's original page strings, installed separately from any renderer, OCR engine or model.
 - [GPO text normalization](extraction-gpo.md): the post-extraction step that strips GPO line numbers, footers and page numbers from PyMuPDF page text, by page-level evidence, before any text parser reads it.
 - [PDF extraction choices](extraction/pdf-extraction-choices.md): saved native, OCR, vision
