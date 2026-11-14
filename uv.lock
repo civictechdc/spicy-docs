@@ -2069,7 +2069,7 @@ wheels = [
 
 [[package]]
 name = "spicy-docs"
-version = "0.85.0+readers.20261114.1"
+version = "0.85.0+readers.20261114.2"
 source = { editable = "." }
 dependencies = [
     { name = "jsonschema" },
