@@ -928,6 +928,7 @@ tests/test_cli_list_pages.py	One command walks any registered list route: exact 
 tests/test_cms.py	Real CMS shapes exercise the ordinary capture, publication and replay boundary.	test
 tests/test_cms_open_payments.py	Bounded original excerpts plus explicit mutations exercise the source boundary.	test
 tests/test_cms_provider.py	Source-shaped CMS provider controls and changed/truncated CSV failure cases.	test
+tests/test_comment_attachment_unknown_sizes.py	Exact observed unknown sizes remain literal, while usable sizes keep their spelling.	test
 tests/test_comment_attachments.py	Every attachment a comment's record lists reaches attachments_json, withheld or not, with its id and attributes.	test
 tests/test_comment_attributes.py	comment_attributes: document_attributes' rules applied to comments, less the owner's email, phone and fax ruling.	test
 tests/test_comment_reference_projection.py	Native parent-document evidence stays distinct from docket and object IDs.	test
