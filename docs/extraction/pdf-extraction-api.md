@@ -167,8 +167,13 @@ about twice as fast at the same agreement with the native layer. Whole-page Visi
 drops lines of tightly set type (a third of a dense GPO hearing page); `bands=3` reads
 three horizontal strips, each reaching 2% of the page past a boundary, and keeps one
 copy of a line both read, for 1.5 to 2 times the time. Strips can change a table's or
-column's reading order. The configuration records these settings, the macOS version
-and build and the request revision; `require_reproducible_identity()` returns it,
+column's reading order. The merge prefers a strip's core detections, then detections
+away from an internal edge. A possibly clipped edge detection is retained only when
+no neighboring strip has already supplied an overlapping line; proximity to an edge
+alone does not prove a duplicate. This preserves recognized text, including possible
+fragments, but cannot recover text Vision never emits. The configuration records
+these settings, the macOS version and build and the request revision;
+`require_reproducible_identity()` returns it,
 refusing an injected engine or a host without Vision. Measurements: congressional-tech
 `.cache/archive-release/investigations/pdf-text-{vision-path,native-or-ocr,census}-20261108`.
 

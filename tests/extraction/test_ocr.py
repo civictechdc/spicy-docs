@@ -129,6 +129,46 @@ def test_apple_vision_bands_keep_one_copy_of_a_line_on_a_boundary_whichever_way_
     assert [d[0] for d in result.raw["overlap_duplicates"]] == ["boundary line"]
 
 
+@pytest.mark.parametrize("upper,lower,edge_strip", [(1427, 1452, 1422), (1480, 1505, 689)])
+@pytest.mark.parametrize("neighbor", ["absent", "same-line", "other-column"])
+def test_apple_vision_bands_keep_unmatched_edge_lines_but_prefer_a_neighboring_complete_copy(
+    upper, lower, edge_strip, neighbor
+):
+    # These whole-page rows reproduce the top/bottom edge cases in retained CT pilot pages 600/1100.
+    # Each line is outside its strip's core and within 11 pixels of an internal edge on a 2200-row page.
+    page = PageOfLines([("edge observation", upper, lower)])
+
+    def engine(strip):
+        found = page(strip)
+        top = strip.data[0] + 256 * strip.data[1]
+        if top == edge_strip:
+            return found
+        if neighbor == "absent":
+            return []  # Vision can miss the line in the strip whose core contains it.
+        return [
+            ("neighbor observation", confidence, [0.95, box[1], 0.04, box[3]] if neighbor == "other-column" else box)
+            for _, confidence, box in found
+        ]
+
+    result = AppleVision(bands=3, engine=engine).recognize(rows_raster(height=2200))
+    assert result.raw["band_rows"] == [[0, 778], [689, 1511], [1422, 2200]]
+    if neighbor == "same-line":
+        assert result.text == "neighbor observation"
+        assert [d[0] for d in result.raw["overlap_duplicates"]] == ["edge observation"]
+    else:
+        expected = ["edge observation"]
+        if neighbor == "other-column":
+            expected = (
+                ["neighbor observation", "edge observation"]
+                if edge_strip == 1422
+                else ["edge observation", "neighbor observation"]
+            )
+        assert result.text.splitlines() == expected
+        assert result.raw["overlap_duplicates"] == []
+        edge = next(block for block in result.blocks if block.text == "edge observation")
+        assert (edge.box.y0, edge.box.y1) == pytest.approx((upper / 2200, lower / 2200))
+
+
 def test_apple_vision_refuses_a_host_without_vision(monkeypatch):
     monkeypatch.setattr("spicy_docs.extraction.ocr.platform.system", lambda: "Linux")
     backend = AppleVision()

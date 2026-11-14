@@ -189,14 +189,14 @@ def _banded(engine, image: Raster, bands: int):
     """Recognize ``bands`` horizontal strips of ``image``, keeping one copy of each line in strip order.
 
     Each strip reaches ``_BAND_OVERLAP`` of the height past its core rows, so a line on a boundary is whole in both
-    strips. A strip's detections whose centre lies in its core are taken first, then the rest; a detection is
-    dropped if a strip beside it already kept the same line (boxes overlapping by more than half), or if it lies
-    outside its core and touches the strip's inner edge, where a cut line would. Returns the kept detections and
+    strips. Prefer detections centred in their core, then other detections away from an inner edge, then those
+    touching an inner edge, which may be cut. Keep an edge detection if no neighbouring strip kept the same line
+    (boxes overlapping by more than half): Vision can miss the complete copy. Returns the kept detections and
     the dropped ones in whole-image coordinates, and each strip's pixel rows. Each detection is compared with the
     lines kept so far: quadratic in a page's lines, a few thousand box tests beside seconds of recognition.
     """
     height, row, reach = image.height, image.width * 3, math.ceil(image.height * _BAND_OVERLAP)
-    samples, strips, own, other = _rgb_samples(image), [], [], []
+    samples, strips, own, other, edge = _rgb_samples(image), [], [], [], []
     for i in range(bands):
         start, end = height * i / bands, height * (i + 1) / bands
         top, bottom = max(0, math.floor(start) - reach), min(height, math.ceil(end) + reach)
@@ -213,9 +213,11 @@ def _banded(engine, image: Raster, bands: int):
                 own.append((i, j))
             elif not cut:
                 other.append((i, j))
+            else:
+                edge.append((i, j))
         strips.append(([top, bottom], found))
     kept: set[tuple[int, int]] = set()
-    for i, j in own + other:
+    for i, j in own + other + edge:
         line = strips[i][1][j]
         if not any(abs(k - i) == 1 and _same_line(line, strips[k][1][m]) for k, m in kept):
             kept.add((i, j))
