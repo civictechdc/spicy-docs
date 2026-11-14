@@ -8,6 +8,7 @@ docs/cli.md	Publish, verify, and inspect	doc
 docs/decisions.md	Decisions behind the rules	doc
 docs/documentation.md	Maintain the documentation	doc
 docs/extraction-gpo.md	Normalize GPO PDF text after extraction	doc
+docs/extraction/markup-recovery.md	Inspect explicit markup recovery candidates	doc
 docs/extraction/pdf-extraction-api.md	Extract PDF and image content through injected components	doc
 docs/extraction/pdf-extraction-choices.json		config
 docs/extraction/pdf-extraction-choices.md	Choose a PDF extraction approach	doc
@@ -334,6 +335,7 @@ src/spicy_docs/reading/image_header.py	Read declared PNG/GIF/JPEG dimensions wit
 src/spicy_docs/reading/json_input.py	Parse source JSON without accepting ambiguous keys or unsupported numbers.	src
 src/spicy_docs/reading/literal_dates.py	Describe a source date without changing its spelling or interpreting an interval.	src
 src/spicy_docs/reading/markup.py	Ordered markup observations with original-byte text positions and no layout policy.	src
+src/spicy_docs/reading/markup_recovery.py	Explicit inspection candidates for retained markup with reviewed compatibility issues.	src
 src/spicy_docs/reading/markup_structure.py	Shared structural event tree promoted from the worked DocumentCapture converter.	src
 src/spicy_docs/reading/media_types.py	Media types stated by publishers, with a deterministic URL-suffix fallback to application/octet-stream.	src
 src/spicy_docs/reading/ocr_observations.py	Bind unplaced OCR text to an exact, measured source-image region.	src
@@ -1103,6 +1105,7 @@ tests/test_lda_and_courtlistener_search.py	LDA and CourtListener list routes: UR
 tests/test_legislative_data_map_tool.py	The legislative data map tool: table rendering, evidence checks, and floor/requirement probes.	test
 tests/test_legislators.py	Community legislators crosswalk: shape rules, indexes, bounds and mocked acquisition.	test
 tests/test_markup_events.py	Markup reading: source text, byte spans, callback independence and refusal bounds.	test
+tests/test_markup_recovery.py	Explicit candidate policies preserve text, source evidence and ordinary refusals.	test
 tests/test_mirrulations_reader.py	MirrulationsReader over a fake in-memory S3 resource.	test
 tests/test_native_diff_navigation.py	Retained printings qualify navigation of additions, removals and renumbered moves.	test
 tests/test_native_reference_rows.py	Native U.S. Code and eCFR observations shaped and read through their table contracts, held to the published rows.	test
