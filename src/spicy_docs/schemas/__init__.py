@@ -65,6 +65,7 @@ from spicy_docs.schemas.federal_register import FEDERAL_REGISTER
 from spicy_docs.schemas.gao_decision_tables import GAO_DECISIONS
 from spicy_docs.schemas.gao_recommendation_tables import GAO_RECOMMENDATIONS
 from spicy_docs.schemas.hearing_bill_link_tables import HEARING_BILL_LINKS
+from spicy_docs.schemas.house_floor_tables import HOUSE_FLOOR_ENTRIES, HOUSE_FLOOR_FEEDS, HOUSE_FLOOR_LINKS
 from spicy_docs.schemas.law_tables import LAW_CODE_SECTIONS, LAW_SECTIONS, LAWS, TABLE3_RECORDS
 from spicy_docs.schemas.legislator_tables import MEMBER_PARTY_AFFILIATIONS, MEMBER_TERMS, MEMBERS
 from spicy_docs.schemas.native_reference_rows import NATIVE_LEGAL_REFERENCE_READS, NATIVE_LEGAL_REFERENCES
@@ -114,6 +115,9 @@ _REGISTERED: tuple[TableContract, ...] = (
     PUBLIC_ACTIVITY_EVENTS,
     AMENDMENTS,
     PRESS_RELEASES,
+    HOUSE_FLOOR_FEEDS,
+    HOUSE_FLOOR_ENTRIES,
+    HOUSE_FLOOR_LINKS,
     ROLL_CALL_VOTES,
     MEMBER_VOTES,
     MEMBERS,

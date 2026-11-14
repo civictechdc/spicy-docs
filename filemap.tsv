@@ -85,6 +85,7 @@ docs/sources/hospital-cost-reports.md	Read retained hospital cost reports	doc
 docs/sources/house-disbursements-ocr.md	Read selected scanned House pages	doc
 docs/sources/house-disbursements.md	Discover House disbursement reports and normalize their CSVs	doc
 docs/sources/house-disclosures.md	House filing discovery and qualified native PTR cells	doc
+docs/sources/house-floor-feed.md	House floor schedule feed	doc
 docs/sources/inspectors-general-archive.md	Read archived inspector-general report metadata	doc
 docs/sources/irs-form990.md	Selected IRS Form 990 filings	doc
 docs/sources/legislators.md	Community legislators crosswalk	doc
@@ -308,6 +309,7 @@ src/spicy_docs/public_tables/publish.py	Index, project, verify, and publish an i
 src/spicy_docs/public_tables/reader.py	Admitted public-table locations and exact Parquet member reading.	src
 src/spicy_docs/public_tables/verify.py	Public-table admission and the full bounded Parquet-row gate.	src
 src/spicy_docs/reading/__init__.py	Bounded reading mechanics shared by every publisher family.	src
+src/spicy_docs/reading/atom.py	Bounded Atom feed structure and exact entry spans, without a markup event list.	src
 src/spicy_docs/reading/direct_url.py	The commit an installed distribution records in its PEP 610 ``direct_url.json``.	src
 src/spicy_docs/reading/disbursement_date_repairs.py	Apply reviewed date corrections only to their exact retained source rows.	src
 src/spicy_docs/reading/error_pages.py	The one owner of "is this answer an error, wall or interstitial page, not the requested object?"	src
@@ -355,6 +357,7 @@ src/spicy_docs/reading/senate_summary_font_corrections.json		config
 src/spicy_docs/reading/summary_tables.py	Shared native observations and exact numeric cells for ruled summaries.	src
 src/spicy_docs/reading/xml.py	Bounded publisher XML parsing with inert external DTDs when explicitly allowed.	src
 src/spicy_docs/reading/xml_observations.py	Bounded XML element positions shared by source observation readers.	src
+src/spicy_docs/reading/xml_recovery.py	Bounded, unqualified XML recovery candidates over retained original bytes.	src
 src/spicy_docs/reading/xml_tree.py	Bounded source XML trees with ordered decoded text and namespace context.	src
 src/spicy_docs/reading/yaml_input.py	Read bounded, string-keyed source YAML with literal dates and unambiguous fields.	src
 src/spicy_docs/reading/zip_archive.py	One bounded zip reader for the archive routes: a proved shape, bounded entries, checked sizes.	src
@@ -413,6 +416,7 @@ src/spicy_docs/schemas/federal_register.py	Stable public Federal Register source
 src/spicy_docs/schemas/gao_decision_tables.py	The ``gao_decisions`` table: every legal decision page GAO's own Month in Review and Annual Index list.	src
 src/spicy_docs/schemas/gao_recommendation_tables.py	The ``gao_recommendations`` table: every recommendation GAO's open-recommendations export has listed, as last listed.	src
 src/spicy_docs/schemas/hearing_bill_link_tables.py	One row per (hearing revision, bill, source) stating a hearing was held on or noticed for a bill.	src
+src/spicy_docs/schemas/house_floor_tables.py	House floor feed observations, entry revisions and literal link occurrences.	src
 src/spicy_docs/schemas/law_tables.py	The ``laws`` table (Congress.gov law list rows joined to their PLAW USLM citation), ``law_code_sections`` (OLRC…	src
 src/spicy_docs/schemas/legislator_tables.py	The ``members`` and ``member_terms`` tables: one row per legislator in one capture of the community crosswalk, and one…	src
 src/spicy_docs/schemas/native_reference_rows.py	The native legal-reference tables: literal U.S. Code and eCFR XML observations, and each complete read of an input.	src
@@ -490,6 +494,7 @@ src/spicy_docs/sources/congress/committee_rosters.py	House Clerk ``MemberData.xm
 src/spicy_docs/sources/congress/crs_files.py	CRS report files on congress.gov: keyless PDF and HTML for one explicit report.	src
 src/spicy_docs/sources/congress/crs_summaries.py	Fetch complete CRS details from Congress.gov v3 for selected Parquet revisions.	src
 src/spicy_docs/sources/congress/house_committee_repository.py	One House committee meeting as docs.house.gov states it: the agenda, typed.	src
+src/spicy_docs/sources/congress/house_floor.py	Read retained House Bills for the Week Atom feeds as schedule/discovery facts.	src
 src/spicy_docs/sources/congress/listing.py	Explicit Congress.gov v3 list operations, page by page with exact evidence.	src
 src/spicy_docs/sources/congress/native_references.py	Literal references in retained bill XML, with bounded positional ancestry.	src
 src/spicy_docs/sources/congress/party_divisions.py	House and Senate history pages: session dates and chamber party divisions, with effective dates.	src
@@ -1075,6 +1080,7 @@ tests/test_house_disbursements_ocr.py	Offline replay of measured geometry, retai
 tests/test_house_disbursements_pdf.py	Native House payments, summaries and headerless continuations from retained pages.	test
 tests/test_house_disclosures.py	House index discovery and native PTR source-risk checks against pinned originals.	test
 tests/test_house_financial_summaries.py	House financial summaries against independent original-page observations.	test
+tests/test_house_floor_feed.py	Retained House revisions and failure boundaries; no network or OCR.	test
 tests/test_house_mailing_summaries.py	Mailing quantities and costs against independently read historical originals.	test
 tests/test_identifier_shapes.py	Catalog identifier shapes, each rule pinned by the case that bought it.	test
 tests/test_image_header.py	Image-header parsing from the leading bytes: format and dimensions.	test
@@ -1326,6 +1332,7 @@ tests/test_walled_fetch.py	The walled fetch ladder: rung order, wall escalation,
 tests/test_web_archive.py	Web archive captures: archive hosts only, one run budget, exact byte ranges, and digests recomputed here.	test
 tests/test_white_house.py	Real retained White House pages, changed shapes, explicit empty and continuation refusal.	test
 tests/test_xml_observations.py	Current-element capture matches the ancestry snapshot without copying it.	test
+tests/test_xml_recovery.py	Recovery retains both identities and never promotes valid syntax to complete source text.	test
 tests/test_yaml_input.py	YAML evidence parsing refuses silent data loss and preserves literal dates.	test
 tests/test_zip_archive.py	Expansion refusals happen before CRC decompression, even for ignored entries.	test
 tests/test_zyte_session.py	The Zyte browser-session rung: a same-origin fetch from a session page, returned as the captured raw response.	test
