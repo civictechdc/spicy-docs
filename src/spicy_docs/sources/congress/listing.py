@@ -783,8 +783,16 @@ def hearing_detail_event_id(records: Sequence[Mapping[str, Any]], *, congress: o
     if str(record.get("jacketNumber")) != str(int(str(jacket))) or str(record.get("congress")) != str(congress):
         raise PagedJsonSourceError("hearing-detail identity differs from the requested jacket")
     meeting = record.get("associatedMeeting")
-    event_id = meeting.get("eventId") if isinstance(meeting, Mapping) else None
-    return None if event_id is None else str(event_id)
+    if meeting is None:
+        return None
+    if not isinstance(meeting, Mapping):
+        raise PagedJsonSourceError("hearing-detail associatedMeeting is not an object or null")
+    event_id = meeting.get("eventId")
+    if event_id is None:
+        return None
+    if type(event_id) not in (str, int) or not re.fullmatch(r"[0-9]+", str(event_id)):
+        raise PagedJsonSourceError("hearing-detail associatedMeeting.eventId is not a decimal identifier")
+    return str(event_id)
 
 
 def _required_sort(sort: object) -> ListSort:
