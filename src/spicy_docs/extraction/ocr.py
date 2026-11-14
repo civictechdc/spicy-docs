@@ -190,7 +190,7 @@ def _banded(engine, image: Raster, bands: int):
 
     Each strip reaches ``_BAND_OVERLAP`` of the height past its core rows, so a line on a boundary is whole in both
     strips. Prefer detections centred in their core, then other detections away from an inner edge, then those
-    touching an inner edge, which may be cut. Keep an edge detection if no neighbouring strip kept the same line
+    touching an inner edge, which may be cut. Keep an edge detection if no other strip kept the same line
     (boxes overlapping by more than half): Vision can miss the complete copy. Returns the kept detections and
     the dropped ones in whole-image coordinates, and each strip's pixel rows. Each detection is compared with the
     lines kept so far: quadratic in a page's lines, a few thousand box tests beside seconds of recognition.
@@ -217,10 +217,15 @@ def _banded(engine, image: Raster, bands: int):
                 edge.append((i, j))
         strips.append(([top, bottom], found))
     kept: set[tuple[int, int]] = set()
-    for i, j in own + other + edge:
-        line = strips[i][1][j]
-        if not any(abs(k - i) == 1 and _same_line(line, strips[k][1][m]) for k, m in kept):
-            kept.add((i, j))
+    # Preserve the existing core/non-edge merge. At high band counts the page-relative overlap reaches
+    # nonadjacent strips too, so a newly admitted edge copy must yield to matching detections in any other strip.
+    for candidates, adjacent_only in ((own + other, True), (edge, False)):
+        for i, j in candidates:
+            line = strips[i][1][j]
+            if not any(
+                (abs(k - i) == 1 if adjacent_only else k != i) and _same_line(line, strips[k][1][m]) for k, m in kept
+            ):
+                kept.add((i, j))
     ordered = [(i, j) for i, (_, found) in enumerate(strips) for j in range(len(found))]
     return (
         [strips[i][1][j] for i, j in ordered if (i, j) in kept],

@@ -169,6 +169,22 @@ def test_apple_vision_bands_keep_unmatched_edge_lines_but_prefer_a_neighboring_c
         assert (edge.box.y0, edge.box.y1) == pytest.approx((upper / 2200, lower / 2200))
 
 
+def test_apple_vision_edge_copy_yields_to_a_nonadjacent_overlapping_strip():
+    # At 50 bands the fixed 2% overlap reaches beyond the adjacent strip. Strip 1 misses this line;
+    # strip 0 sees it at its bottom edge and strip 2 keeps a complete non-edge reading.
+    page = PageOfLines([("boundary line", 80, 85)])
+
+    def engine(strip):
+        top = strip.data[0] + 256 * strip.data[1]
+        return page(strip) if (top, strip.height) in {(0, 88), (44, 132)} else []
+
+    result = AppleVision(bands=50, engine=engine).recognize(rows_raster(height=2200))
+    assert result.text == "boundary line"
+    assert len(result.blocks) == 1
+    assert [d[0] for d in result.raw["overlap_duplicates"]] == ["boundary line"]
+    assert result.raw["detections"] == result.raw["overlap_duplicates"]
+
+
 def test_apple_vision_refuses_a_host_without_vision(monkeypatch):
     monkeypatch.setattr("spicy_docs.extraction.ocr.platform.system", lambda: "Linux")
     backend = AppleVision()
