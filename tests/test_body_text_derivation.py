@@ -107,7 +107,11 @@ def test_a_module_with_no_source_refuses_rather_than_digesting_nothing(monkeypat
 # but the subset option is explicit and body_text keeps its strict default. The
 # retained strict rendition comparison is recorded in CT's archive-release
 # ocr-recovery-20261113/repairs/shared-feed-upstream-20261113/pr27-ci-correction/.
-PINNED_DIGEST = "sha256:d28fd38c20bc58ce48a08b013f98ea225feb0ec0dc617d3b6547971f6e3b3e17"
+# Inferred-space suppression is also explicit reader configuration. body_text's
+# DocumentExtractor(NativeText()) constructs the default reader with the option
+# false; its flags and output stay unchanged. Native-spacing controls cover both
+# that default and explicit word boundaries. Only opt-in callers change readings.
+PINNED_DIGEST = "sha256:f647636a1381a2d51e4f0d1166dd08e0c7d169bdc110e8da9c88599e8299fd24"
 
 
 def test_equivalence_keeps_pdf_and_text_reads_but_invalidates_changed_markup():
