@@ -7,6 +7,7 @@
 
 - [Installation](installation.md): core reader or optional acquisition, table and extraction tools.
 - [Source workflows](source-workflows.md): choose raw records, releases or tables.
+- [Source and text quality observations](source-quality.md): shared error-response, PDF-byte and extraction measurements with explicit review limits.
 - [Mapped markup](markup-reading.md): XML/HTML observations and original byte positions.
 - [Image headers](image-headers.md): declared dimensions without image decoding.
 - [JSON reading](json-reading.md): source values and exact record positions.

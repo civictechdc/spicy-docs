@@ -16,8 +16,8 @@ Source-specific content assertions -- a portal's own page marker, a caption
 naming the requested session, an XML root -- stay with their source: they say
 what the right page is, which this module cannot know.
 
-This module imports only :mod:`spicy_docs.reading.pdf_bytes`, so a validator
-that needs one rule here does not import a source family.
+Lightweight checks import only :mod:`spicy_docs.reading.pdf_bytes`. The optional
+structural fallback loads the bounded response-role reader, never a source family.
 """
 
 from __future__ import annotations
@@ -32,7 +32,8 @@ from spicy_docs.reading.pdf_bytes import PDF_MAGIC
 type WallFamily = Literal["akamai", "cloudflare", "cloudfront", "datadome", "generic"]
 #: A wall family, or a page that is not a wall but is still not the requested object.
 type ErrorPageFamily = (
-    WallFamily | Literal["govinfo-error", "s3-access-denied", "interstitial-title", "unexpected-html"]
+    WallFamily
+    | Literal["govinfo-error", "s3-access-denied", "interstitial-title", "unexpected-html", "publisher-response"]
 )
 
 _WALL_FAMILIES: Final = frozenset({"akamai", "cloudflare", "cloudfront", "datadome", "generic"})
@@ -256,8 +257,10 @@ def detect_error_page(
     generic words only on a 401/403/429 or an unstated status), GovInfo's
     soft-404 (its URL, or its marker on a GovInfo URL), and, on any answer
     other than a refusal, on an HTML body only: a whole error or interstitial
-    title, then HTML where
-    ``media_types`` asked for no HTML. A PDF and an empty body are never an
+    title, then HTML where ``media_types`` asked for no HTML. Finally, bounded
+    HTML/XML can match a complete House or storage-error structure
+    through :func:`spicy_docs.reading.response_roles.assess_response`.
+    A PDF and an empty body are never an
     error page. The caller decides what a match means; ``marker.wall`` tells
     an edge refusal from a publisher's own page.
     """
@@ -276,14 +279,35 @@ def detect_error_page(
         return ErrorPageMarker("govinfo.gov/error", "govinfo-error")
     if refusal:
         return None
-    if sniff(body[:SNIFF_BYTES]) != "html":
+    source_format = sniff(body[:SNIFF_BYTES])
+    if source_format not in {"html", "xml"}:
         return None
-    title = _title_of(body)
-    if title is not None and (phrase := error_page_title(title)) is not None:
-        return ErrorPageMarker(phrase, "interstitial-title")
-    expected = {media_type.split(";", 1)[0].strip().lower() for media_type in media_types or ()}
-    if expected and not expected & _HTML_MEDIA_TYPES:
-        return ErrorPageMarker("html", "unexpected-html")
+    if source_format == "html":
+        title = _title_of(body)
+        if title is not None and (phrase := error_page_title(title)) is not None:
+            return ErrorPageMarker(phrase, "interstitial-title")
+        expected = {media_type.split(";", 1)[0].strip().lower() for media_type in media_types or ()}
+        if expected and not expected & _HTML_MEDIA_TYPES:
+            return ErrorPageMarker("html", "unexpected-html")
+    # Match complete publisher error structures only after the established
+    # lightweight witnesses. Quoted examples, mixed content and unsupported
+    # inputs remain unassessed by the shared bounded reader.
+    from spicy_docs.reading.response_roles import MAX_BYTES, assess_response
+
+    if isinstance(body, bytes) and len(body) <= MAX_BYTES:
+        observed = assess_response(body, format=source_format)
+        # Other template observations are advisory: their heading/phrase
+        # checks can also match a quotation or a page with substantive text.
+        # Only these checks qualify the complete error panel/XML response.
+        if observed.reason in {
+            "house_meeting_not_found",
+            "house_file_not_found",
+            "storage_NoSuchKey",
+            "storage_AccessDenied",
+        }:
+            for field in observed.evidence:
+                if field.get("field") in {"h1", "h2", "h3", "Code", "title"} and field.get("text"):
+                    return ErrorPageMarker(field["text"], "publisher-response")
     return None
 
 

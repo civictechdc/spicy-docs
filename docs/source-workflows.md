@@ -110,6 +110,10 @@ optional public-table export are separate products.
 
 ## Read the result before using it
 
+For retained error responses, damaged PDF byte witnesses and mechanical text
+anomalies, use the [shared quality observations](source-quality.md). Applications
+keep capture history, acceptance and recovery decisions.
+
 Read `collectionOutcome` for selectors, discovery assumptions, counts, and record
 rejections. **Accepted empty input describes an observation, not source absence.**
 An acquisition refusal leaves the request unresolved and publishes no partial
