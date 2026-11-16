@@ -221,6 +221,7 @@ def test_every_product_rule_that_left_the_measured_pattern_moved_its_version() -
         "federal_register_cite",
         "rin",
         "docket_number",
+        "fiscal_year",
     }
     assert all(CITATION_RULES_BY_NAME[name].version != "001" for name in moved)
 

@@ -135,6 +135,18 @@ _HTML_ROOTS: Final = frozenset(
 #: Compression a response body can carry that SpicyRegs' ``Scan`` does not decode; each is reported as a limit.
 UNDECODED_COMPRESSION: Final = ((b"BZh", "bzip2"), (b"\xfd7zXZ\x00", "xz"), (b"\x28\xb5\x2f\xfd", "zstd"))
 _HTML_MEDIA_TYPES: Final = frozenset({"text/html", "application/xhtml+xml"})
+_NON_PAGE_SNIFF_KINDS: Final = frozenset({"pdf", "zip", "gzip", "bzip2", "xz", "zstd", "binary"})
+_NON_PAGE_SOURCE_FORMATS: Final = frozenset({"pdf", "docx", "doc", "xlsx", "pptx", "zip", "gzip", "binary"})
+_PDF_HEADER_SCAN_BYTES: Final = 1024
+
+
+def _is_pdf_or_binary_payload(body: bytes) -> bool:
+    """Whether ``body`` is a ``%PDF-`` document (including preamble/BOM) or a binary/compressed container."""
+    if not body:
+        return False
+    if body.startswith(PDF_MAGIC) or PDF_MAGIC in body[:_PDF_HEADER_SCAN_BYTES]:
+        return True
+    return sniff(body[:SNIFF_BYTES]) in _NON_PAGE_SNIFF_KINDS
 
 
 class ErrorPageMarker(str):
@@ -157,13 +169,13 @@ def detect_wall(body: bytes, *, refusal: bool | None = None) -> ErrorPageMarker 
     """The wall marker this body matches, or ``None`` when it matches none.
 
     Substring checks on the first 64 KiB of the exact bytes, no regex; a body
-    that starts ``%PDF-`` is never a wall. Block-page chrome counts on any
-    answer. The generic words count only when ``refusal`` is true (the answer
-    was a 401/403/429) or unstated (``None``, the whole vocabulary a caller
-    that does not pass the status has always had); ``refusal=False`` is any
-    other answer, such as a 2xx.
+    that carries a ``%PDF-`` header or binary/archive payload is never a wall.
+    Block-page chrome counts on any answer. The generic words count only when
+    ``refusal`` is true (the answer was a 401/403/429) or unstated (``None``,
+    the whole vocabulary a direct ``detect_wall`` caller has always had);
+    ``refusal=False`` is any other answer, such as a 2xx.
     """
-    if body.startswith(PDF_MAGIC):
+    if not body or _is_pdf_or_binary_payload(body):
         return None
     head = body[:_WALL_SCAN_BYTES]
     vocabulary = _BLOCK_PAGE_MARKERS if refusal is False else _BLOCK_PAGE_MARKERS + _REFUSAL_MARKERS
@@ -249,34 +261,42 @@ def detect_error_page(
     status_code: int | None = None,
     url: str | None = None,
     media_types: tuple[str, ...] | None = None,
+    source_format: str | None = None,
 ) -> ErrorPageMarker | None:
     """Whether an answer is a wall, an error or an interstitial page rather than the requested object.
 
-    In order: S3's AccessDenied document, a wall (:func:`detect_wall`; the
-    generic words only on a 401/403/429 or an unstated status), GovInfo's
-    soft-404 (its URL, or its marker on a GovInfo URL), and, on any answer
-    other than a refusal, on an HTML body only: a whole error or interstitial
-    title, then HTML where
-    ``media_types`` asked for no HTML. A PDF and an empty body are never an
-    error page. The caller decides what a match means; ``marker.wall`` tells
-    an edge refusal from a publisher's own page.
+    In order: S3's AccessDenied XML document, a wall (:func:`detect_wall`, gated
+    on HTML/XML markup or an HTTP 401/403/429 refusal so plain extracted PDF or
+    document prose discussing ``403 Forbidden``, ``Access Denied``, FOIA, or
+    Cloudflare outages never false-positives; generic refusal words fire only on
+    an explicit 401/403/429), GovInfo's soft-404 (its URL, or its HTML marker on
+    a GovInfo URL), and, on any non-refusal HTML body: a whole error or
+    interstitial ``<title>``, then HTML where ``media_types`` asked for no HTML.
+    A ``%PDF-``/binary/archive payload, a confirmed document ``source_format``
+    (``pdf``/``docx``/``zip``), and an empty body are never error pages.
     """
-    if not body or body.startswith(PDF_MAGIC):
+    if not body:
         return None
-    refusal = None if status_code is None else status_code in (401, 403, 429)
+    if source_format is not None and source_format.strip().lower() in _NON_PAGE_SOURCE_FORMATS:
+        return None
+    if _is_pdf_or_binary_payload(body):
+        return None
+    kind = sniff(body[:SNIFF_BYTES])
+    refusal = status_code in (401, 403, 429)
     # S3's document first: its <Message>Access Denied</Message> would
     # otherwise read as Akamai's refusal words on the 403 it comes with.
-    if _S3_ACCESS_DENIED_MARKER in body[:_WALL_SCAN_BYTES]:
+    if (refusal or kind in ("xml", "html")) and _S3_ACCESS_DENIED_MARKER in body[:_WALL_SCAN_BYTES]:
         return ErrorPageMarker(_S3_ACCESS_DENIED_MARKER.decode(), "s3-access-denied")
     if (wall := detect_wall(body, refusal=refusal)) is not None:
         return wall
     if url is not None and (
-        is_govinfo_error_url(url) or (urlsplit(url).netloc == _GOVINFO_ERROR_PAGE[1] and has_govinfo_error_marker(body))
+        is_govinfo_error_url(url)
+        or (kind == "html" and urlsplit(url).netloc == _GOVINFO_ERROR_PAGE[1] and has_govinfo_error_marker(body))
     ):
         return ErrorPageMarker("govinfo.gov/error", "govinfo-error")
     if refusal:
         return None
-    if sniff(body[:SNIFF_BYTES]) != "html":
+    if kind != "html":
         return None
     title = _title_of(body)
     if title is not None and (phrase := error_page_title(title)) is not None:

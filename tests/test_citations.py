@@ -202,7 +202,7 @@ def test_the_rules_whose_published_keys_changed_moved_their_version() -> None:
     moved = {rule.name: rule.version for rule in CITATION_RULES if rule.version != "001"}
     assert moved == {
         "us_reports_cite": "002",
-        "bill_number": "006",
+        "bill_number": "007",
         "public_law": "003",
         "statutes_at_large": "002",
         "usc_section": "004",
@@ -211,8 +211,9 @@ def test_the_rules_whose_published_keys_changed_moved_their_version() -> None:
         "rin": "004",
         "docket_number": "003",
         "committee_name": "002",
+        "fiscal_year": "002",
     }
-    assert {rule.name for rule in CITATION_RULES if rule.reader is not None} == set(GRAMMAR_KINDS)
+    assert {rule.name for rule in CITATION_RULES if rule.reader is not None} == set(GRAMMAR_KINDS) | {"fiscal_year"}
 
 
 def test_the_rule_set_version_is_pinned_to_these_rules() -> None:
@@ -226,7 +227,7 @@ def test_the_rule_set_version_is_pinned_to_these_rules() -> None:
     passed the whole suite, since a reject that is no longer asserted cannot
     fail.
     """
-    assert CITATION_RULE_SET_VERSION == "5609cfaab8bb"
+    assert CITATION_RULE_SET_VERSION == "fb9ddd0cc9fa"
 
 
 @pytest.mark.parametrize("rule", CITATION_RULES, ids=lambda rule: rule.name)
@@ -241,7 +242,7 @@ def test_a_rule_label_is_not_part_of_the_rule_set_digest() -> None:
     from spicy_docs.interpretation.citations import _rule_set_version
 
     relabelled = tuple(replace(rule, target_table=f"relabelled {rule.name}") for rule in CITATION_RULES)
-    assert _rule_set_version(relabelled) == CITATION_RULE_SET_VERSION == "5609cfaab8bb"
+    assert _rule_set_version(relabelled) == CITATION_RULE_SET_VERSION == "fb9ddd0cc9fa"
 
 
 def test_the_stored_kinds_are_every_rule_that_reaches_a_key() -> None:
@@ -1500,3 +1501,37 @@ def test_the_key_shape_describes_the_key_the_rule_builds(kind, printed, key) -> 
     assert "{volume}-{page}" in shape and "court_citations" not in shape
     if kind == "statutes_at_large":
         assert "rebuilt from the print" in shape and "140 Stat. 846" in shape
+
+
+@pytest.mark.parametrize(
+    ("text", "expected_years"),
+    [
+        ("FY 2024-2028", (2024, 2025, 2026, 2027, 2028)),
+        ("Fiscal Years 2022 through 2026", (2022, 2023, 2024, 2025, 2026)),
+        ("FISCAL YEAR 2025 and fy 2027", (2025, 2027)),
+        ("FY24-26 appropriations", (2024, 2025, 2026)),
+        ("FY 1999-02", (1999, 2000, 2001, 2002)),
+        ("Fiscal Years 2022 and 2025", (2022, 2025)),
+        ("for the fiscal year ending September 30, 2026", (2026,)),
+    ],
+)
+def test_fiscal_year_reads_any_case_and_expands_ranges(text: str, expected_years: tuple[int, ...]) -> None:
+    from spicy_docs.interpretation.citations import extract_fiscal_years
+
+    assert extract_fiscal_years(text) == expected_years
+    findings = find_citations(text, kinds=("fiscal_year",))
+    assert tuple(f.target_key for f in findings) == tuple(f"FY{yr}" for yr in expected_years)
+    assert all(f.target_resolved and f.rule_version == "002" for f in findings)
+
+
+@pytest.mark.parametrize("bad", ["H.R.39|", "S.12|", "H.R.39|1", "S.12|5"])
+def test_pipe_table_boundary_guard_never_concatenates_or_truncates_bill_numbers(bad: str) -> None:
+    from spicy_docs.interpretation.citations import bill_type_and_number
+
+    assert find_citations(bad, kinds=("bill_number",), congress=118) == ()
+    assert bill_type_and_number(bad) is None
+
+
+def test_spaced_pipe_table_reads_bill_without_concatenating_next_cell() -> None:
+    findings = find_citations("| H.R. 39 | 1 | Passed |", kinds=("bill_number",), congress=118)
+    assert [f.target_key for f in findings] == ["118-hr-39"]

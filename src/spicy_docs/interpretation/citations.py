@@ -101,8 +101,11 @@ CONGRESS_CHAMBER = (
 #:   concurrent resolution numbered 2022; the seven other year-shaped numbers
 #:   wrapped onto a line of their own (``H.R.\n2021``) are real bills and none
 #:   closes with a colon, while an unwrapped ``H.R. 7593: Modernizing ...``
-#:   (CRPT-118hrpt964) still reads.
-BILL_NUMBER_END = r"\b(?!\()(?!(?<=\n(?:19|20)\d\d):)"
+#:   (CRPT-118hrpt964) still reads;
+#: * a pipe right after the digits (``H.R.39|``, ``S.12|``, ``H.R.39|1``) is an
+#:   unspaced pipe-table cell boundary or an OCR-corrupted trailing digit ``1``
+#:   and must neither read as a truncated bill nor concatenate across ``|``.
+BILL_NUMBER_END = r"\b(?![|(])(?!(?<=\n(?:19|20)\d\d):)"
 
 #: The ``bill_number`` rule's pattern, named because the subheading reading
 #: below also finds the bills a heading line holds with it.
@@ -347,14 +350,20 @@ def _target_from_canonical(name: str, canonical: Callable[[str], str]) -> Target
 
 
 _BILL_SPLIT = re.compile(r"([A-Z]+)(\d{1,5})$")
+_SEPARATE_DIGIT_RUNS = re.compile(r"\d\D+\d")
 
 
 def bill_type_and_number(value: str) -> tuple[str, str] | None:
     """``H.R. 7806`` is ``("hr", "7806")``; anything outside the vocabulary is ``None``.
 
     The Congress-free half of a bill key, exposed because a consumer comparing
-    a print against an index has to be able to compare without one.
+    a print against an index has to be able to compare without one. Refuses
+    pipe-delimited fragments (``H.R.39|``, ``H.R.39|1``) and separate digit
+    groups so ``canonical_alnum`` never concatenates digits across ``|`` or
+    prose punctuation into ``("hr", "391")``.
     """
+    if "|" in value or _SEPARATE_DIGIT_RUNS.search(value):
+        return None
     split = _BILL_SPLIT.fullmatch(canonical_alnum(value))
     if split is None:
         return None
@@ -755,6 +764,91 @@ def _federal_register_hits(text: str) -> Iterator[GrammarHit]:
         yield occurrence.start, occurrence.end, f"{citation.volume}-{citation.page}", True
 
 
+_FY_DASHES = "\u2010\u2011\u2012\u2013\u2014\u2015\u2212"
+_FY_RANGE_CONNECTOR = rf"(?:[-{_FY_DASHES}/]|to|through|thru)"
+_FY_MAIN_PATTERN = re.compile(
+    r"\b(?:(?P<fy_abbrev>FYs?)|fiscal\s+years?)\s*['’]?(?P<y1>(?:19|20)\d{2}|\d{2})"
+    rf"(?:\s*(?:(?P<range_conn>{_FY_RANGE_CONNECTOR})|(?P<list_conn>and))"
+    r"\s*(?:(?:FYs?|fiscal\s+years?)\s*)?['’]?(?P<y2>(?:19|20)\d{2}|\d{2}))?\b",
+    re.IGNORECASE,
+)
+_FY_ENDING_PATTERN = re.compile(
+    r"\bfiscal\s+year\s+ending\s+September\s+30,\s*(?P<y1>(?:19|20)\d{2})\b",
+    re.IGNORECASE,
+)
+_FY_MAX_RANGE_SPAN = 20
+
+
+def _expand_two_digit_fy(two_digit: int) -> int | None:
+    if two_digit <= 49:
+        return 2000 + two_digit
+    if two_digit >= 70:
+        return 1900 + two_digit
+    return None
+
+
+def _iter_fiscal_year_spans(text: str) -> Iterator[tuple[int, int, int]]:
+    """Yield ``(span_start, span_end, year)`` in document order across all fiscal-year forms."""
+    occurrences: list[tuple[int, int, int]] = []
+    for match in _FY_MAIN_PATTERN.finditer(text):
+        y1_str = match.group("y1")
+        if len(y1_str) == 2:
+            if not match.group("fy_abbrev"):
+                continue
+            y1 = _expand_two_digit_fy(int(y1_str))
+            if y1 is None:
+                continue
+        else:
+            y1 = int(y1_str)
+        if not 1900 <= y1 <= 2100:
+            continue
+        start, end = match.start(), match.end()
+        y2_str = match.group("y2")
+        if y2_str is not None:
+            if len(y2_str) == 2:
+                y2 = (y1 // 100) * 100 + int(y2_str)
+                if y2 < y1 and y2 + 100 - y1 <= _FY_MAX_RANGE_SPAN:
+                    y2 += 100
+            else:
+                y2 = int(y2_str)
+            if match.group("range_conn") is not None:
+                if y1 <= y2 <= y1 + _FY_MAX_RANGE_SPAN and 1900 <= y2 <= 2100:
+                    for yr in range(y1, y2 + 1):
+                        occurrences.append((start, end, yr))
+                    continue
+            elif match.group("list_conn") is not None and 1900 <= y2 <= 2100:
+                occurrences.append((start, end, y1))
+                if y2 != y1:
+                    occurrences.append((start, end, y2))
+                continue
+        occurrences.append((start, end, y1))
+
+    for match in _FY_ENDING_PATTERN.finditer(text):
+        yr = int(match.group("y1"))
+        if 1900 <= yr <= 2100:
+            occurrences.append((match.start(), match.end(), yr))
+
+    occurrences.sort(key=lambda item: (item[0], item[2], item[1]))
+    yield from occurrences
+
+
+def _fiscal_year_hits(text: str) -> Iterator[GrammarHit]:
+    """Read case-insensitive ``FY`` / ``fiscal year(s)`` references and expand multi-year ranges to ``FY{year}``."""
+    for start, end, year in _iter_fiscal_year_spans(text):
+        yield start, end, f"FY{year}", True
+
+
+def extract_fiscal_years(text: str) -> tuple[int, ...]:
+    """Distinct 4-digit fiscal years cited in ``text``, preserving first-seen order across expanded ranges."""
+    if not isinstance(text, str):
+        raise CitationError(f"text must be a string, not {type(text).__name__}")
+    seen: list[int] = []
+    for _start, _end, year in _iter_fiscal_year_spans(text):
+        if year not in seen:
+            seen.append(year)
+    return tuple(seen)
+
+
 @lru_cache(maxsize=1)
 def _identifiers_in(text: str) -> tuple[IdentifierCandidate, ...]:
     """The prose detector's reading of one text, kept for the next rule that asks.
@@ -866,7 +960,7 @@ class CitationRule:
 CITATION_RULES: tuple[CitationRule, ...] = (
     CitationRule(
         name="bill_number",
-        version="006",
+        version="007",
         pattern=BILL_NUMBER_PATTERN,
         target_table="congress_bills",
         target_key_shape="bill_id: {congress}-{bill_type}-{number}, from the Congress set beside it, else a "
@@ -885,6 +979,9 @@ CITATION_RULES: tuple[CitationRule, ...] = (
             "W.S. 11-6-302",
             "CLAUSE S 2(N), (O), OR (P) OF RULE XI",
             "S. Con. Res.\n2022:",
+            "H.R.39|",
+            "S.12|",
+            "H.R.39|1",
         ),
         note="chamber designator plus number; the Congress must come from the document's own statement of it",
         target=_bill_target,
@@ -1057,11 +1154,11 @@ CITATION_RULES: tuple[CitationRule, ...] = (
     ),
     CitationRule(
         name="fiscal_year",
-        version="001",
-        pattern=r"\b(?:FY|fiscal year)\s?\d{4}(?:[-–]\d{2,4})?\b",
+        version="002",
+        reader=_fiscal_year_hits,
         target_table="fiscal years",
-        target_key_shape="the fiscal year as printed",
-        rejects=("FY of", "fiscal years"),
+        target_key_shape="FY{year}, case-insensitive across FY / fiscal year(s) with multi-year ranges expanded",
+        rejects=("FY of", "fiscal years", "FY 123", "fiscal year 12", "satisfy 24"),
     ),
 )
 
@@ -1338,6 +1435,7 @@ __all__ = [
     "canonical_alnum",
     "committee_vocabulary",
     "congress_subheading_scopes",
+    "extract_fiscal_years",
     "find_citations",
     "inline_congresses",
     "named_chamber",

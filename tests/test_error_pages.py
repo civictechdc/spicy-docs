@@ -276,3 +276,52 @@ def test_sniff_reads_past_the_prolog_ported_from_spicy_regs():
     assert sniff(b"  [1, 2]") == "json" and sniff(b"") == "empty"
     assert sniff(b"%PDF-1.4") == "pdf" and sniff(b"PK\x03\x04") == "zip" and sniff(b"BZh9") == "bzip2"
     assert sniff(b"<br />\n<b>Warning</b>") == "html"
+
+
+@pytest.mark.parametrize(
+    "pdf_or_extracted_body",
+    [
+        (
+            b"%PDF-1.7\n1 0 obj\n<< /Title (Access Denied: FOIA Review of 403 Forbidden Cloudflare Outages) >>\n"
+            b"stream\n403 Forbidden Access Denied Attention Required! | Cloudflare Cloudflare Ray ID: 8a1b2c\nendstream"
+        ),
+        b"\xef\xbb\xbf\r\n%PDF-1.5\n403 Forbidden Access Denied captcha-delivery.com <Code>AccessDenied</Code>",
+        b"PK\x03\x04\x14\x00\x00\x00403 Forbidden Access Denied Cloudflare Ray ID",
+    ],
+)
+@pytest.mark.parametrize("status", [None, 200, 403])
+def test_pdf_and_archive_payloads_discussing_403_forbidden_or_cloudflare_never_misclassify(
+    pdf_or_extracted_body: bytes, status: int | None
+) -> None:
+    assert detect_wall(pdf_or_extracted_body, refusal=True) is None
+    assert detect_error_page(pdf_or_extracted_body, status_code=status, url="https://www.gao.gov/x.pdf") is None
+
+
+def test_extracted_plain_text_and_html_articles_discussing_403_forbidden_or_waf_outages_return_none() -> None:
+    prose = (
+        b"FOIA Oversight Report: Requesters encountered '403 Forbidden', 'Access Denied', "
+        b"'Attention Required', 'Just a moment', 'cf-ray', 'Request blocked', and 'captcha' during the portal outage."
+    )
+    assert detect_error_page(prose) is None
+    assert detect_error_page(prose, status_code=200) is None
+    assert (
+        detect_error_page(
+            b"<html><title>403 Forbidden</title><body>Cloudflare Ray ID: 99aa11</body></html>",
+            source_format="pdf",
+        )
+        is None
+    )
+
+    html_article = (
+        b"<!doctype html><html><head><title>FOIA Portal Outage Analysis</title></head>"
+        b"<body><p>Users saw 403 Forbidden and Access Denied responses during the outage.</p></body></html>"
+    )
+    assert detect_error_page(html_article) is None
+    assert detect_error_page(html_article, status_code=200) is None
+
+    # Genuine HTML error titles still fire without requiring status_code:
+    html_403 = (
+        b"<!doctype html><html><head><title>403 Forbidden</title></head><body><h1>403 Forbidden</h1></body></html>"
+    )
+    found = detect_error_page(html_403)
+    assert found is not None and found.family == "interstitial-title" and found == "403 Forbidden"

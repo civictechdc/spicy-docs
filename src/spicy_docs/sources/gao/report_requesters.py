@@ -74,9 +74,10 @@ import re
 from collections.abc import Sequence
 from dataclasses import dataclass
 from typing import Final
+from urllib.parse import unquote, urlsplit
 
 from spicy_docs.sources.gao.listing import names_page
-from spicy_docs.sources.gao.native import gao_product_id
+from spicy_docs.sources.gao.native import GaoProductSourceError, gao_product_id
 
 #: The rule a host records beside the values it fills from this reader.
 REPORT_REQUESTERS_RULE: Final = "gao-report-front-matter-requesters/1"
@@ -110,6 +111,12 @@ _HEAD_PAGES: Final = 30
 #: Zero-width and soft-hyphen characters: format, not prose.
 _FORMAT: Final = re.compile("[\u00ad\u200b-\u200d\u2060\ufeff]")
 _NUMBER: Final = re.compile(r"\b[A-Z]{2,5}-\d{2}-\d+[A-Z]{0,2}\b")
+_NUMBER_CASE_INSENSITIVE: Final = re.compile(r"\b[A-Za-z]{2,5}-\d{2}-\d+[A-Za-z]{0,2}\b")
+_UNICODE_DASHES: Final = str.maketrans(dict.fromkeys("\u2010\u2011\u2012\u2013\u2014\u2015\u2212", "-"))
+_GAO_HOST: Final = re.compile(r"^(?:[a-z0-9-]+\.)*gao\.gov$", re.IGNORECASE)
+_GAO_PATH_PREFIX: Final = re.compile(r"^/?(?:products|assets|reports)/([^/?#]+?)/?$", re.IGNORECASE)
+_GAO_SERIES_PREFIX: Final = re.compile(r"^[A-Za-z]{1,5}-\d")
+_GAO_STRICT_UPPER_PREFIX: Final = re.compile(r"^[A-Z]+-\d")
 #: GAO's mark for a letter, the whole of a number's suffix: ``GAO-20-287PR`` is a priority-recommendations letter.
 _LETTER_NUMBER: Final = re.compile(r"\dR")
 _MONTHS: Final = "January|February|March|April|May|June|July|August|September|October|November|December"
@@ -279,6 +286,47 @@ def _evidence(kind: str, lines: Sequence[_Line]) -> RequesterEvidence:
     return RequesterEvidence(kind, lines[0].page, "\n".join(line.text for line in lines))
 
 
+def normalize_gao_product_id(product_id: str) -> str:
+    """Normalize lowercase/uppercase GAO IDs, ``/products/...`` URL slugs, and ``.pdf`` basenames to ``gao_product_id``.
+
+    Accepts ``"gao-23-106156"``, ``"GAO-23-106156"``, ``"/products/gao-23-106156"``,
+    ``"https://www.gao.gov/products/GAO-23-106156"``, and ``"gao-23-106156.pdf"``,
+    verifying strict ``^[A-Z]+-\\d`` series formatting after uppercasing when the
+    input carries a letter-hyphen-digit prefix, then returning the validated
+    lowercase slug expected by :func:`gao_product_id`.
+    """
+    if not isinstance(product_id, str):
+        return gao_product_id(product_id)
+    cleaned = product_id.strip().translate(_UNICODE_DASHES)
+    if cleaned.lower().startswith(("http://", "https://")):
+        parsed = urlsplit(cleaned)
+        host = (parsed.hostname or "").lower()
+        if not _GAO_HOST.fullmatch(host):
+            raise GaoProductSourceError(f"GAO product URL must be on gao.gov, not {parsed.netloc!r}")
+        path = unquote(parsed.path).strip("/")
+        parts = [seg for seg in path.split("/") if seg]
+        if len(parts) >= 2 and parts[0].lower() in ("products", "assets", "reports"):
+            cleaned = parts[1]
+        else:
+            raise GaoProductSourceError(f"GAO product URL path does not name a product slug: {parsed.path!r}")
+    elif "/" in cleaned:
+        if ".." in cleaned:
+            raise GaoProductSourceError("GAO product IDs must not contain path traversal segments")
+        match = _GAO_PATH_PREFIX.fullmatch(unquote(cleaned))
+        if match is None:
+            raise GaoProductSourceError(f"GAO product slug path is not recognized: {product_id!r}")
+        cleaned = match.group(1)
+
+    if cleaned.lower().endswith((".pdf", ".html", ".htm")):
+        cleaned = cleaned.rsplit(".", 1)[0]
+
+    if _GAO_SERIES_PREFIX.match(cleaned):
+        upper = cleaned.upper()
+        if _GAO_STRICT_UPPER_PREFIX.match(upper) is None:
+            raise GaoProductSourceError(f"GAO product series prefix is invalid: {product_id!r}")
+    return gao_product_id(cleaned.lower())
+
+
 def _stated_number(lines: Sequence[_Line], product_id: str) -> tuple[str, _Line]:
     """The number the first pages print that names this product's page, with the line printing it."""
     seen: dict[str, None] = {}
@@ -289,6 +337,14 @@ def _stated_number(lines: Sequence[_Line], product_id: str) -> tuple[str, _Line]
             if names_page(product_id, number, exact=True):
                 return number, line
             seen.setdefault(number)
+    if not seen:
+        for line in lines:
+            if line.page > _NUMBER_PAGES:
+                break
+            for raw_number in _NUMBER_CASE_INSENSITIVE.findall(line.text):
+                upper_number = raw_number.upper()
+                if names_page(product_id, upper_number, exact=True):
+                    return upper_number, line
     raise GaoReportRequesterError(
         "not-this-report", f"the first pages state {list(seen) or 'no number'}, not {product_id}'s"
     )
@@ -564,7 +620,7 @@ def read_requesters(pages: Sequence[str], *, product_id: str) -> GaoReportReques
     hold a line the reader does not know give the type with ``UNREAD`` lists. O(L) in the lines given, but for a
     text that prints ``The Honorable`` again and again outside its addressee blocks.
     """
-    product_id = gao_product_id(product_id)
+    product_id = normalize_gao_product_id(product_id)
     lines = _lines(pages)
     if not lines:
         raise GaoReportRequesterError("no-text", "the pages given hold no text")
@@ -650,6 +706,7 @@ __all__ = [
     "GaoReportRequesterError",
     "GaoReportRequesters",
     "RequesterEvidence",
+    "normalize_gao_product_id",
     "read_pdf_requesters",
     "read_requesters",
 ]

@@ -4274,3 +4274,151 @@ def test_the_section_key_is_the_tables_own_fold() -> None:
     for printed in ("199A", " 1400Z\u20131 ", "1400Z\x961", "552a"):
         (row,) = parse_authority_citation(f"26 U.S.C. {printed}")
         assert row.usc_section == usc_section_key(printed), printed
+
+
+@pytest.mark.parametrize(
+    ("text", "expected_sec", "expected_pin"),
+    [
+        ("IRC § 501(c)(3)", "501", ("c", "3")),
+        ("I.R.C., § 501(c)(3)", "501", ("c", "3")),
+        ("Internal Revenue Code of 1986, § 501(c)(3)", "501", ("c", "3")),
+        ("Internal Revenue Code of 1954, sec. 401(a)", "401", ("a",)),
+        ("section 501(c)(3) of the Internal Revenue Code of 1986", "501", ("c", "3")),
+        ("Section 401(k) of the Internal Revenue Code", "401", ("k",)),
+        ("§ 6103(a) of the IRC", "6103", ("a",)),
+    ],
+)
+def test_irc_and_internal_revenue_code_sections_resolve_to_title_26(
+    text: str, expected_sec: str, expected_pin: tuple[str, ...]
+) -> None:
+    (occ,) = citation_grammar.find_usc_citations(f"Exempt under {text}.")
+    assert occ.citation.usc_title == 26
+    assert occ.citation.usc_section == expected_sec
+    assert occ.pinpoint == expected_pin
+    assert occ.text == text
+    assert occ.refusal is None
+    (auth,) = parse_authority_citation(text)
+    assert auth.authority_type == "usc" and auth.usc_title == 26 and auth.usc_section == expected_sec
+
+
+def test_irc_dot_truncated_treasury_regulation_stays_refused() -> None:
+    (auth,) = parse_authority_citation("Internal Revenue Code of 1986, § 1.6103-1")
+    assert auth.authority_type == "other" and auth.parse_status == "failed"
+
+
+def test_usc_title_form_accepts_pinpoint_before_of_title() -> None:
+    (occ,) = citation_grammar.find_usc_citations("See section 552b(c) of title 5 for exemptions.")
+    assert occ.citation.usc_title == 5
+    assert occ.citation.usc_section == "552b"
+    assert occ.pinpoint == ("c",)
+    (auth,) = parse_authority_citation("section 552b(c) of title 5")
+    assert auth.usc_title == 5 and auth.usc_section == "552b" and auth.parse_status == "partial"
+
+
+def test_congressional_procedural_citation_finders() -> None:
+    prose = (
+        "See H. Rept. 118-123, S. Rept. No. 117-42, H. Rept. 118-167,Part 2, and Conf. Rept. 118-10; "
+        "also Exec. Rept. 118-4 and S. Exec. Rept. No. 117-2; "
+        "agreed to by Roll Call No. 240, Roll Call Vote #412, Record Vote No. 112, and Record Vote No. FC-12; "
+        "ratified Treaty Doc. 112-1 and S. Treaty Doc. No. 105-51 (23 U.S.T. 3227; T.I.A.S. No. 12345; 1155 U.N.T.S. 331); "
+        "confirmed PN1234, PN1234-118, and PN730-2; "
+        "reviewed in GAO-23-106156, GAO-15-601R, B-402003, and B-402003.2 (not aircraft B-1, B-2, B-21, or B-52); "
+        "pursuant to OMB Circular A-11, OMB Circular No. A-130, OMB Memorandum M-24-10, and OMB Bulletin 93-11; "
+        "under RIN 2060-AU12 and 1018-AU04 (OMB Number: 1660-NW32; RIN 2060-XXXX)."
+    )
+
+    repts = citation_grammar.find_committee_report_citations(prose)
+    assert [(r.citation.report_type, r.citation.congress, r.citation.number, r.citation.part) for r in repts] == [
+        ("hrpt", 118, 123, None),
+        ("srpt", 117, 42, None),
+        ("hrpt", 118, 167, 2),
+        ("crpt", 118, 10, None),
+    ]
+
+    exec_repts = citation_grammar.find_executive_report_citations(prose)
+    assert [(r.citation.congress, r.citation.number) for r in exec_repts] == [(118, 4), (117, 2)]
+
+    votes = citation_grammar.find_roll_call_citations(prose)
+    assert [(v.citation.scheme, v.citation.vote_number) for v in votes] == [
+        ("roll_call", "240"),
+        ("roll_call", "412"),
+        ("record_vote", "112"),
+        ("record_vote", "FC-12"),
+    ]
+
+    treaties = citation_grammar.find_treaty_citations(prose)
+    assert [(t.citation.series, t.citation.number, t.citation.volume, t.citation.page) for t in treaties] == [
+        ("S. Treaty Doc.", "112-1", None, None),
+        ("S. Treaty Doc.", "105-51", None, None),
+        ("UST", None, 23, 3227),
+        ("TIAS", "12345", None, None),
+        ("UNTS", None, 1155, 331),
+    ]
+
+    noms = citation_grammar.find_nomination_citations(prose)
+    assert [(n.citation.nomination_id, n.citation.number, n.citation.congress) for n in noms] == [
+        ("PN1234", "1234", None),
+        ("PN1234-118", "1234", 118),
+        ("PN730-2", "730-2", None),
+    ]
+
+    gao = citation_grammar.find_gao_citations(prose)
+    assert [(g.citation.kind, g.citation.identifier) for g in gao] == [
+        ("product", "GAO-23-106156"),
+        ("product", "GAO-15-601R"),
+        ("decision", "B-402003"),
+        ("decision", "B-402003.2"),
+    ]
+
+    omb = citation_grammar.find_omb_citations(prose)
+    assert [(o.citation.instrument_kind, o.citation.number) for o in omb] == [
+        ("Circular", "A-11"),
+        ("Circular", "A-130"),
+        ("Memorandum", "M-24-10"),
+        ("Bulletin", "93-11"),
+    ]
+
+    rins = citation_grammar.find_rin_citations(prose)
+    assert [r.citation.rin for r in rins] == ["2060-AU12", "1018-AU04"]
+
+
+def test_gpo_bill_margin_line_numbers_never_poison_stat_or_public_law_spans() -> None:
+    bill = (
+        "10   SEC. 101. INFRASTRUCTURE AMENDMENTS.\n"
+        "11     (a) IN GENERAL.—Section 101 of Public Law 117–58 (135\n"
+        "12   Stat. 429) is amended—\n"
+        "13       (1) by inserting after Public Law 117–\n"
+        "14   169 (136 Stat.\n"
+        '15   1818) the following: "see 42 U.S.C.\n'
+        '16   7401".\n'
+    )
+    stats = citation_grammar.find_statute_citations(bill)
+    assert [(s.citation.statute_volume, s.citation.statute_page) for s in stats] == [(135, 429), (136, 1818)]
+    for s in stats:
+        assert bill[s.start : s.end] == s.text
+
+    pls = citation_grammar.find_public_law_citations(bill)
+    assert [p.citation.public_law for p in pls] == ["117-58", "117-169"]
+    for p in pls:
+        assert bill[p.start : p.end] == p.text
+
+    uscs = citation_grammar.find_usc_citations(bill)
+    assert [(u.citation.usc_title, u.citation.usc_section) for u in uscs] == [(42, "7401")]
+
+    # Sliced 2-line excerpt without line 11's margin prefix and flattened inline CFR/USC margin artifacts:
+    sliced = "Amended by Public Law 117-58 (135\n12 Stat. 429) and title 14, 9 Code of Federal Regulations, part 91."
+    assert [
+        (s.citation.statute_volume, s.citation.statute_page) for s in citation_grammar.find_statute_citations(sliced)
+    ] == [(135, 429)]
+    assert [(c.citation.cfr_title, c.citation.cfr_part) for c in find_cfr_citations(sliced)] == [(14, "91")]
+
+    # Adversarial negatives: standalone single-line or multi-line bare citations must NEVER lose their volume/title!
+    assert [
+        (s.citation.statute_volume, s.citation.statute_page)
+        for s in citation_grammar.find_statute_citations("12 Stat. 429")
+    ] == [(12, 429)]
+    two_lines = "5 U.S.C. 301\n6 U.S.C. 101"
+    assert [(u.citation.usc_title, u.citation.usc_section) for u in citation_grammar.find_usc_citations(two_lines)] == [
+        (5, "301"),
+        (6, "101"),
+    ]
