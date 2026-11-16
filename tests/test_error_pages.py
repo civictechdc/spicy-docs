@@ -300,23 +300,33 @@ def test_pdf_and_archive_payloads_discussing_403_forbidden_or_cloudflare_never_m
 def test_extracted_plain_text_and_html_articles_discussing_403_forbidden_or_waf_outages_return_none() -> None:
     prose = (
         b"FOIA Oversight Report: Requesters encountered '403 Forbidden', 'Access Denied', "
-        b"'Attention Required', 'Just a moment', 'cf-ray', 'Request blocked', and 'captcha' during the portal outage."
+        b"'Cloudflare Ray ID: 99aa11', 'errors.edgesuite.net', 'Attention Required', 'Just a moment', "
+        b"'cf-ray', 'Request blocked', and 'captcha' during the portal outage."
     )
     assert detect_error_page(prose) is None
-    assert detect_error_page(prose, status_code=200) is None
-    assert (
-        detect_error_page(
-            b"<html><title>403 Forbidden</title><body>Cloudflare Ray ID: 99aa11</body></html>",
-            source_format="pdf",
-        )
-        is None
-    )
+    assert detect_error_page(prose, status_code=200, source_format="pdf") is None
 
+    # Raw HTML error/wall response served for a requested PDF (even with source_format="pdf" or quoting %PDF-) MUST fire:
+    html_wall_on_pdf = detect_error_page(
+        b"<html><title>403 Forbidden</title><body>Cloudflare Ray ID: 99aa11</body></html>",
+        source_format="pdf",
+    )
+    assert html_wall_on_pdf is not None and html_wall_on_pdf.family == "cloudflare"
+
+    html_quoting_pdf_magic = detect_error_page(
+        b"<html><head><title>403 Forbidden</title></head><body>Expected %PDF- header</body></html>"
+    )
+    assert html_quoting_pdf_magic is not None and html_quoting_pdf_magic.family == "interstitial-title"
+
+    # HTML refusal body without recorded status_code still detects generic refusal markers (INVARIANT 8):
+    unstated_html_refusal = detect_error_page(b"<html><body>Access Denied</body></html>")
+    assert unstated_html_refusal == "Access Denied" and unstated_html_refusal.family == "akamai"
+
+    # 2xx HTML article quoting refusal phrases in prose returns None:
     html_article = (
         b"<!doctype html><html><head><title>FOIA Portal Outage Analysis</title></head>"
         b"<body><p>Users saw 403 Forbidden and Access Denied responses during the outage.</p></body></html>"
     )
-    assert detect_error_page(html_article) is None
     assert detect_error_page(html_article, status_code=200) is None
 
     # Genuine HTML error titles still fire without requiring status_code:

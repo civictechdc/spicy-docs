@@ -4291,11 +4291,12 @@ def test_the_section_key_is_the_tables_own_fold() -> None:
 def test_irc_and_internal_revenue_code_sections_resolve_to_title_26(
     text: str, expected_sec: str, expected_pin: tuple[str, ...]
 ) -> None:
-    (occ,) = citation_grammar.find_usc_citations(f"Exempt under {text}.")
+    sentence = f"Exempt under {text}."
+    (occ,) = citation_grammar.find_usc_citations(sentence)
     assert occ.citation.usc_title == 26
     assert occ.citation.usc_section == expected_sec
     assert occ.pinpoint == expected_pin
-    assert occ.text == text
+    assert sentence[occ.start : occ.end] == occ.text == text
     assert occ.refusal is None
     (auth,) = parse_authority_citation(text)
     assert auth.authority_type == "usc" and auth.usc_title == 26 and auth.usc_section == expected_sec
@@ -4307,10 +4308,12 @@ def test_irc_dot_truncated_treasury_regulation_stays_refused() -> None:
 
 
 def test_usc_title_form_accepts_pinpoint_before_of_title() -> None:
-    (occ,) = citation_grammar.find_usc_citations("See section 552b(c) of title 5 for exemptions.")
+    sentence = "See section 552b(c) of title 5 for exemptions."
+    (occ,) = citation_grammar.find_usc_citations(sentence)
     assert occ.citation.usc_title == 5
     assert occ.citation.usc_section == "552b"
     assert occ.pinpoint == ("c",)
+    assert sentence[occ.start : occ.end] == occ.text == "section 552b(c) of title 5"
     (auth,) = parse_authority_citation("section 552b(c) of title 5")
     assert auth.usc_title == 5 and auth.usc_section == "552b" and auth.parse_status == "partial"
 
@@ -4319,12 +4322,13 @@ def test_congressional_procedural_citation_finders() -> None:
     prose = (
         "See H. Rept. 118-123, S. Rept. No. 117-42, H. Rept. 118-167,Part 2, and Conf. Rept. 118-10; "
         "also Exec. Rept. 118-4 and S. Exec. Rept. No. 117-2; "
-        "agreed to by Roll Call No. 240, Roll Call Vote #412, Record Vote No. 112, and Record Vote No. FC-12; "
-        "ratified Treaty Doc. 112-1 and S. Treaty Doc. No. 105-51 (23 U.S.T. 3227; T.I.A.S. No. 12345; 1155 U.N.T.S. 331); "
-        "confirmed PN1234, PN1234-118, and PN730-2; "
-        "reviewed in GAO-23-106156, GAO-15-601R, B-402003, and B-402003.2 (not aircraft B-1, B-2, B-21, or B-52); "
-        "pursuant to OMB Circular A-11, OMB Circular No. A-130, OMB Memorandum M-24-10, and OMB Bulletin 93-11; "
-        "under RIN 2060-AU12 and 1018-AU04 (OMB Number: 1660-NW32; RIN 2060-XXXX)."
+        "agreed to by Roll Call No. 240, Roll Call Vote #412, Record Vote No. 112, and Record Vote No. FC-12 "
+        "(but not agreed to by a roll call 52-48); "
+        "ratified Treaty Doc. 106-01, Treaty Doc. 112-1, and S. Treaty Doc. No. 105-51 "
+        "(23 U.S.T. 3227; T.I.A.S. No. 12345; 1155 U.N.T.S. 331); "
+        "confirmed PN1234, PN1234-118., and PN730-2; "
+        "reviewed in B-402003. and B-402003.2. (not B-402003.2.1, B-10000.123, B-402003.pdf, or aircraft B-52); "
+        "pursuant to OMB Circular A-11., OMB Circular No. A-130, OMB Memorandum M-24-10, and OMB Bulletin 93-11."
     )
 
     repts = citation_grammar.find_committee_report_citations(prose)
@@ -4334,9 +4338,11 @@ def test_congressional_procedural_citation_finders() -> None:
         ("hrpt", 118, 167, 2),
         ("crpt", 118, 10, None),
     ]
+    assert all(prose[r.start : r.end] == r.text for r in repts)
 
     exec_repts = citation_grammar.find_executive_report_citations(prose)
     assert [(r.citation.congress, r.citation.number) for r in exec_repts] == [(118, 4), (117, 2)]
+    assert all(prose[r.start : r.end] == r.text for r in exec_repts)
 
     votes = citation_grammar.find_roll_call_citations(prose)
     assert [(v.citation.scheme, v.citation.vote_number) for v in votes] == [
@@ -4345,15 +4351,20 @@ def test_congressional_procedural_citation_finders() -> None:
         ("record_vote", "112"),
         ("record_vote", "FC-12"),
     ]
+    assert all(prose[v.start : v.end] == v.text for v in votes)
+    assert citation_grammar.find_roll_call_citations("agreed to by a roll call 52-48") == ()
+    assert citation_grammar.find_roll_call_citations("Record Vote\n2024") == ()
 
     treaties = citation_grammar.find_treaty_citations(prose)
     assert [(t.citation.series, t.citation.number, t.citation.volume, t.citation.page) for t in treaties] == [
+        ("S. Treaty Doc.", "106-01", None, None),
         ("S. Treaty Doc.", "112-1", None, None),
         ("S. Treaty Doc.", "105-51", None, None),
         ("UST", None, 23, 3227),
         ("TIAS", "12345", None, None),
         ("UNTS", None, 1155, 331),
     ]
+    assert all(prose[t.start : t.end] == t.text for t in treaties)
 
     noms = citation_grammar.find_nomination_citations(prose)
     assert [(n.citation.nomination_id, n.citation.number, n.citation.congress) for n in noms] == [
@@ -4361,14 +4372,11 @@ def test_congressional_procedural_citation_finders() -> None:
         ("PN1234-118", "1234", 118),
         ("PN730-2", "730-2", None),
     ]
+    assert all(prose[n.start : n.end] == n.text for n in noms)
 
-    gao = citation_grammar.find_gao_citations(prose)
-    assert [(g.citation.kind, g.citation.identifier) for g in gao] == [
-        ("product", "GAO-23-106156"),
-        ("product", "GAO-15-601R"),
-        ("decision", "B-402003"),
-        ("decision", "B-402003.2"),
-    ]
+    gao = citation_grammar.find_gao_decision_citations(prose)
+    assert [g.citation.decision_id for g in gao] == ["B-402003", "B-402003.2"]
+    assert all(prose[g.start : g.end] == g.text for g in gao)
 
     omb = citation_grammar.find_omb_citations(prose)
     assert [(o.citation.instrument_kind, o.citation.number) for o in omb] == [
@@ -4377,12 +4385,10 @@ def test_congressional_procedural_citation_finders() -> None:
         ("Memorandum", "M-24-10"),
         ("Bulletin", "93-11"),
     ]
-
-    rins = citation_grammar.find_rin_citations(prose)
-    assert [r.citation.rin for r in rins] == ["2060-AU12", "1018-AU04"]
+    assert all(prose[o.start : o.end] == o.text for o in omb)
 
 
-def test_gpo_bill_margin_line_numbers_never_poison_stat_or_public_law_spans() -> None:
+def test_gpo_bill_margin_line_numbers_opt_in_and_adversarial_bare_lists() -> None:
     bill = (
         "10   SEC. 101. INFRASTRUCTURE AMENDMENTS.\n"
         "11     (a) IN GENERAL.—Section 101 of Public Law 117–58 (135\n"
@@ -4392,33 +4398,76 @@ def test_gpo_bill_margin_line_numbers_never_poison_stat_or_public_law_spans() ->
         '15   1818) the following: "see 42 U.S.C.\n'
         '16   7401".\n'
     )
-    stats = citation_grammar.find_statute_citations(bill)
+    # Default strip_margin_line_numbers=False leaves raw margin prefixes untouched (0 line-splitting passes):
+    assert [
+        (s.citation.statute_volume, s.citation.statute_page) for s in citation_grammar.find_statute_citations(bill)
+    ] == [(12, 429), (136, 15)]
+
+    # Opt-in strip_margin_line_numbers=True repairs split bill citations while preserving exact spans:
+    stats = citation_grammar.find_statute_citations(bill, strip_margin_line_numbers=True)
     assert [(s.citation.statute_volume, s.citation.statute_page) for s in stats] == [(135, 429), (136, 1818)]
     for s in stats:
         assert bill[s.start : s.end] == s.text
 
-    pls = citation_grammar.find_public_law_citations(bill)
+    pls = citation_grammar.find_public_law_citations(bill, strip_margin_line_numbers=True)
     assert [p.citation.public_law for p in pls] == ["117-58", "117-169"]
     for p in pls:
         assert bill[p.start : p.end] == p.text
 
-    uscs = citation_grammar.find_usc_citations(bill)
+    uscs = citation_grammar.find_usc_citations(bill, strip_margin_line_numbers=True)
     assert [(u.citation.usc_title, u.citation.usc_section) for u in uscs] == [(42, "7401")]
+    for u in uscs:
+        assert bill[u.start : u.end] == u.text
 
     # Sliced 2-line excerpt without line 11's margin prefix and flattened inline CFR/USC margin artifacts:
     sliced = "Amended by Public Law 117-58 (135\n12 Stat. 429) and title 14, 9 Code of Federal Regulations, part 91."
     assert [
-        (s.citation.statute_volume, s.citation.statute_page) for s in citation_grammar.find_statute_citations(sliced)
+        (s.citation.statute_volume, s.citation.statute_page)
+        for s in citation_grammar.find_statute_citations(sliced, strip_margin_line_numbers=True)
     ] == [(135, 429)]
-    assert [(c.citation.cfr_title, c.citation.cfr_part) for c in find_cfr_citations(sliced)] == [(14, "91")]
+    assert [
+        (c.citation.cfr_title, c.citation.cfr_part) for c in find_cfr_citations(sliced, strip_margin_line_numbers=True)
+    ] == [(14, "91")]
 
-    # Adversarial negatives: standalone single-line or multi-line bare citations must NEVER lose their volume/title!
+    # Adversarial negatives (even with strip_margin_line_numbers=True!):
+    # 1. Single-line, 2-line, and 3+ line bare citation lists must NEVER lose their volume/title!
     assert [
         (s.citation.statute_volume, s.citation.statute_page)
-        for s in citation_grammar.find_statute_citations("12 Stat. 429")
+        for s in citation_grammar.find_statute_citations("12 Stat. 429", strip_margin_line_numbers=True)
     ] == [(12, 429)]
-    two_lines = "5 U.S.C. 301\n6 U.S.C. 101"
-    assert [(u.citation.usc_title, u.citation.usc_section) for u in citation_grammar.find_usc_citations(two_lines)] == [
-        (5, "301"),
-        (6, "101"),
+    three_usc = "5 U.S.C. 301\n6 U.S.C. 101\n7 U.S.C. 136"
+    assert [
+        (u.citation.usc_title, u.citation.usc_section)
+        for u in citation_grammar.find_usc_citations(three_usc, strip_margin_line_numbers=True)
+    ] == [(5, "301"), (6, "101"), (7, "136")]
+    three_cfr = "13 CFR part 1\n14 CFR part 91\n15 CFR part 744"
+    assert [
+        (c.citation.cfr_title, c.citation.cfr_part)
+        for c in find_cfr_citations(three_cfr, strip_margin_line_numbers=True)
+    ] == [(13, "1"), (14, "91"), (15, "744")]
+    three_stat = "12 Stat. 429\n13 Stat. 100\n14 Stat. 200"
+    assert [
+        (s.citation.statute_volume, s.citation.statute_page)
+        for s in citation_grammar.find_statute_citations(three_stat, strip_margin_line_numbers=True)
+    ] == [(12, 429), (13, 100), (14, 200)]
+    two_unts = "25 U.N.T.S. 1\n26 U.N.T.S. 2"
+    assert [
+        (t.citation.volume, t.citation.page)
+        for t in citation_grammar.find_treaty_citations(two_unts, strip_margin_line_numbers=True)
+    ] == [(25, 1), (26, 2)]
+
+    # 2. Prose numbered lead-in followed by bare citation ("4 agencies ... \n 5 U.S.C. 552"):
+    lead_in = "4 agencies issued rules under:\n5 U.S.C. 552"
+    assert [
+        (u.citation.usc_title, u.citation.usc_section)
+        for u in citation_grammar.find_usc_citations(lead_in, strip_margin_line_numbers=True)
+    ] == [(5, "552")]
+
+    # 3. parse_authority_citation on margin-numbered CFR lines must NOT double-strip CFR titles 13, 14, 15:
+    numbered_cfr = "10   13 CFR part 1\n11   14 CFR part 91\n12   15 CFR part 744"
+    auth_rows = parse_authority_citation(numbered_cfr, strip_margin_line_numbers=True)
+    assert [(r.cfr_title, r.cfr_part) for r in auth_rows if r.authority_type == "cfr"] == [
+        (13, "1"),
+        (14, "91"),
+        (15, "744"),
     ]

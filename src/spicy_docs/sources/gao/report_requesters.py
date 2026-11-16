@@ -115,8 +115,6 @@ _NUMBER_CASE_INSENSITIVE: Final = re.compile(r"\b[A-Za-z]{2,5}-\d{2}-\d+[A-Za-z]
 _UNICODE_DASHES: Final = str.maketrans(dict.fromkeys("\u2010\u2011\u2012\u2013\u2014\u2015\u2212", "-"))
 _GAO_HOST: Final = re.compile(r"^(?:[a-z0-9-]+\.)*gao\.gov$", re.IGNORECASE)
 _GAO_PATH_PREFIX: Final = re.compile(r"^/?(?:products|assets|reports)/([^/?#]+?)/?$", re.IGNORECASE)
-_GAO_SERIES_PREFIX: Final = re.compile(r"^[A-Za-z]{1,5}-\d")
-_GAO_STRICT_UPPER_PREFIX: Final = re.compile(r"^[A-Z]+-\d")
 #: GAO's mark for a letter, the whole of a number's suffix: ``GAO-20-287PR`` is a priority-recommendations letter.
 _LETTER_NUMBER: Final = re.compile(r"\dR")
 _MONTHS: Final = "January|February|March|April|May|June|July|August|September|October|November|December"
@@ -290,10 +288,9 @@ def normalize_gao_product_id(product_id: str) -> str:
     """Normalize lowercase/uppercase GAO IDs, ``/products/...`` URL slugs, and ``.pdf`` basenames to ``gao_product_id``.
 
     Accepts ``"gao-23-106156"``, ``"GAO-23-106156"``, ``"/products/gao-23-106156"``,
-    ``"https://www.gao.gov/products/GAO-23-106156"``, and ``"gao-23-106156.pdf"``,
-    verifying strict ``^[A-Z]+-\\d`` series formatting after uppercasing when the
-    input carries a letter-hyphen-digit prefix, then returning the validated
-    lowercase slug expected by :func:`gao_product_id`.
+    ``"/assets/gao-23-106156.pdf#page=2"``, ``"https://www.gao.gov/products/GAO-23-106156"``,
+    and ``"gao-23-106156.pdf"``, stripping URL query/fragment suffixes and returning
+    the validated lowercase slug expected by :func:`gao_product_id`.
     """
     if not isinstance(product_id, str):
         return gao_product_id(product_id)
@@ -312,18 +309,17 @@ def normalize_gao_product_id(product_id: str) -> str:
     elif "/" in cleaned:
         if ".." in cleaned:
             raise GaoProductSourceError("GAO product IDs must not contain path traversal segments")
-        match = _GAO_PATH_PREFIX.fullmatch(unquote(cleaned))
+        parsed_rel = urlsplit(cleaned)
+        match = _GAO_PATH_PREFIX.fullmatch(unquote(parsed_rel.path))
         if match is None:
             raise GaoProductSourceError(f"GAO product slug path is not recognized: {product_id!r}")
         cleaned = match.group(1)
+    elif "?" in cleaned or "#" in cleaned:
+        cleaned = unquote(urlsplit(cleaned).path)
 
     if cleaned.lower().endswith((".pdf", ".html", ".htm")):
         cleaned = cleaned.rsplit(".", 1)[0]
 
-    if _GAO_SERIES_PREFIX.match(cleaned):
-        upper = cleaned.upper()
-        if _GAO_STRICT_UPPER_PREFIX.match(upper) is None:
-            raise GaoProductSourceError(f"GAO product series prefix is invalid: {product_id!r}")
     return gao_product_id(cleaned.lower())
 
 
@@ -337,14 +333,14 @@ def _stated_number(lines: Sequence[_Line], product_id: str) -> tuple[str, _Line]
             if names_page(product_id, number, exact=True):
                 return number, line
             seen.setdefault(number)
-    if not seen:
-        for line in lines:
-            if line.page > _NUMBER_PAGES:
-                break
-            for raw_number in _NUMBER_CASE_INSENSITIVE.findall(line.text):
-                upper_number = raw_number.upper()
-                if names_page(product_id, upper_number, exact=True):
-                    return upper_number, line
+    for line in lines:
+        if line.page > _NUMBER_PAGES:
+            break
+        for raw_number in _NUMBER_CASE_INSENSITIVE.findall(line.text):
+            upper_number = raw_number.upper()
+            if names_page(product_id, upper_number, exact=True):
+                return upper_number, line
+            seen.setdefault(upper_number)
     raise GaoReportRequesterError(
         "not-this-report", f"the first pages state {list(seen) or 'no number'}, not {product_id}'s"
     )

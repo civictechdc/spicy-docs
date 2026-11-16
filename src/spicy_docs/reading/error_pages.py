@@ -140,13 +140,18 @@ _NON_PAGE_SOURCE_FORMATS: Final = frozenset({"pdf", "docx", "doc", "xlsx", "pptx
 _PDF_HEADER_SCAN_BYTES: Final = 1024
 
 
-def _is_pdf_or_binary_payload(body: bytes) -> bool:
+def _is_pdf_or_binary_payload(body: bytes, *, kind: str | None = None) -> bool:
     """Whether ``body`` is a ``%PDF-`` document (including preamble/BOM) or a binary/compressed container."""
     if not body:
         return False
-    if body.startswith(PDF_MAGIC) or PDF_MAGIC in body[:_PDF_HEADER_SCAN_BYTES]:
+    if body.startswith(PDF_MAGIC):
         return True
-    return sniff(body[:SNIFF_BYTES]) in _NON_PAGE_SNIFF_KINDS
+    sniffed = kind if kind is not None else sniff(body[:SNIFF_BYTES])
+    if sniffed in _NON_PAGE_SNIFF_KINDS:
+        return True
+    if sniffed in ("html", "xml", "json"):
+        return False
+    return PDF_MAGIC in body[:_PDF_HEADER_SCAN_BYTES]
 
 
 class ErrorPageMarker(str):
@@ -266,28 +271,36 @@ def detect_error_page(
     """Whether an answer is a wall, an error or an interstitial page rather than the requested object.
 
     In order: S3's AccessDenied XML document, a wall (:func:`detect_wall`, gated
-    on HTML/XML markup or an HTTP 401/403/429 refusal so plain extracted PDF or
-    document prose discussing ``403 Forbidden``, ``Access Denied``, FOIA, or
-    Cloudflare outages never false-positives; generic refusal words fire only on
-    an explicit 401/403/429), GovInfo's soft-404 (its URL, or its HTML marker on
-    a GovInfo URL), and, on any non-refusal HTML body: a whole error or
-    interstitial ``<title>``, then HTML where ``media_types`` asked for no HTML.
-    A ``%PDF-``/binary/archive payload, a confirmed document ``source_format``
-    (``pdf``/``docx``/``zip``), and an empty body are never error pages.
+    on HTML/XML markup or a recorded HTTP status so extracted PDF or document
+    prose discussing ``403 Forbidden``, ``Access Denied``, FOIA, or Cloudflare
+    outages never false-positives; generic refusal words fire on an explicit
+    401/403/429 or on HTML/XML when ``status_code`` is unstated), GovInfo's
+    soft-404 (its URL, or its HTML marker on a GovInfo URL), and, on any
+    non-refusal HTML body: a whole error or interstitial ``<title>``, then HTML
+    where ``media_types`` asked for no HTML. A ``%PDF-``/binary/archive payload,
+    non-HTML text from a confirmed document ``source_format`` (``pdf``/``docx``/
+    ``zip``), and an empty body are never error pages, while raw HTML/XML error
+    responses served for a ``.pdf`` request are still caught.
     """
     if not body:
         return None
-    if source_format is not None and source_format.strip().lower() in _NON_PAGE_SOURCE_FORMATS:
-        return None
-    if _is_pdf_or_binary_payload(body):
-        return None
     kind = sniff(body[:SNIFF_BYTES])
-    refusal = status_code in (401, 403, 429)
+    if _is_pdf_or_binary_payload(body, kind=kind):
+        return None
+    if (
+        kind not in ("html", "xml")
+        and source_format is not None
+        and source_format.strip().lower() in _NON_PAGE_SOURCE_FORMATS
+    ):
+        return None
+    refusal = None if status_code is None else status_code in (401, 403, 429)
     # S3's document first: its <Message>Access Denied</Message> would
     # otherwise read as Akamai's refusal words on the 403 it comes with.
     if (refusal or kind in ("xml", "html")) and _S3_ACCESS_DENIED_MARKER in body[:_WALL_SCAN_BYTES]:
         return ErrorPageMarker(_S3_ACCESS_DENIED_MARKER.decode(), "s3-access-denied")
-    if (wall := detect_wall(body, refusal=refusal)) is not None:
+    if (kind in ("html", "xml") or status_code is not None) and (
+        wall := detect_wall(body, refusal=refusal)
+    ) is not None:
         return wall
     if url is not None and (
         is_govinfo_error_url(url)

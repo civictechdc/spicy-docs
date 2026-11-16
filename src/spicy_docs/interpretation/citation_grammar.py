@@ -94,6 +94,7 @@ import re
 from bisect import bisect_left, bisect_right
 from collections.abc import Callable, Container, Iterable, Mapping
 from dataclasses import dataclass, replace
+from functools import lru_cache
 from itertools import accumulate
 from string import ascii_lowercase
 from typing import Any
@@ -135,15 +136,13 @@ __all__ = [
     "ExecutiveReportCitationOccurrence",
     "FederalRegisterCitation",
     "FederalRegisterCitationOccurrence",
-    "GaoCitation",
-    "GaoCitationOccurrence",
+    "GaoDecisionCitation",
+    "GaoDecisionCitationOccurrence",
     "LocalClauseOccurrence",
     "NominationCitation",
     "NominationCitationOccurrence",
     "OmbCitation",
     "OmbCitationOccurrence",
-    "RinCitation",
-    "RinCitationOccurrence",
     "RollCallCitation",
     "RollCallCitationOccurrence",
     "SupremeCourtCitation",
@@ -161,12 +160,11 @@ __all__ = [
     "find_eo_compilation_locators",
     "find_executive_report_citations",
     "find_federal_register_citations",
-    "find_gao_citations",
+    "find_gao_decision_citations",
     "find_local_clause_occurrences",
     "find_nomination_citations",
     "find_omb_citations",
     "find_public_law_citations",
-    "find_rin_citations",
     "find_roll_call_citations",
     "find_statute_citations",
     "find_treaty_citations",
@@ -2939,21 +2937,31 @@ _GPO_BILL_SINGLE_LINE_HEAD = re.compile(
     r"^(?P<prefix>[ \t]*(?:[1-9]|1\d|2[0-6])[ \t]{2,})(?=(?:\([a-z0-9A-Z]+\)|SEC\.|SECTION\b|[“\"‘']{1,2}|—))"
 )
 _BARE_CITATION_HEAD = re.compile(
-    r"^(?:U\.?\s*S\.?\s*(?:Code\b|C\.?)|C\.?\s*F\.?\s*R\b|Stat(?:utes?|ue)?\b|FR\b|Fed\.?\s*Reg\b|U\.?\s*S\.?\s*T\b)",
+    r"^(?:"
+    r"U\.?\s*S\.?\s*(?:Code\b|C(?:\.?\s*[AS])?\.?)"
+    r"|UCS\b"
+    r"|App(?:endix|\.)?\s+U\.?\s*S\.?\s*C"
+    r"|C\.?\s*F\.?\s*R\b"
+    r"|Stat(?:utes?|ue)?\b"
+    r"|F\.?\s*R\b"
+    r"|Fed\.?\s*Reg\b"
+    r"|U\.?\s*S\.?\s*T\b"
+    r"|U\.?\s*N\.?\s*T\.?\s*S\b"
+    r"|T\.?\s*I\.?\s*A\.?\s*S\b"
+    r"|Bevans\b"
+    r"|U\.?\s*S\.\s+\d"
+    r"|F\.?\s*(?:2d|3d|4th|Supp)\b"
+    r"|(?:S|Cl)\.?\s*Ct\b"
+    r"|D\.?\s*C\.?\s*(?:Official\s+)?Code\b"
+    r"|DM\b"
+    r")",
     re.IGNORECASE,
 )
-_DANGLING_CITATION_TAIL = re.compile(
-    r"(?:"
-    r"(?:[(;,]\s*|\b(?:at|and|or)\s+)[1-9]\d{0,3}"
-    r"|\b(?:pub(?:lic)?\.?\s*l(?:aw)?\.?|p\.?\s*l\.?)(?:\s*(?:no\.?:?\s*)?[1-9]\d{0,2}\s*-?)?"
-    r"|\b[1-9]\d{0,3}\s*Stat(?:utes?|ue)?\.?"
-    r"|\b(?:section|sec\.?|title|part|parts)\s*[0-9A-Za-z()-]*"
-    r"|\b\d+\s*U\.?\s*S\.?\s*C\.?"
-    r"|\b\d+\s*C\.?\s*F\.?\s*R\.?"
-    r")[ \t]*$",
+_DANGLING_VOLUME_OR_TITLE_TAIL = re.compile(
+    r"(?:[(;,\"“‘]\s*|\b(?:at|and|or|see|in|under|from)\s+)[1-9]\d{0,3}[ \t]*$",
     re.IGNORECASE,
 )
-_SPLIT_CITATION_MARGIN_ARTIFACTS: tuple[re.Pattern[str], ...] = (
+_MULTILINE_SPLIT_CITATION_ARTIFACTS: tuple[re.Pattern[str], ...] = (
     re.compile(
         r"(?:(?<=[(;,])|(?<=[(;,]\s)|(?<=\bat\s))[1-9]\d{0,3}[ \t]*\r?\n(?:\r?\n)?(?P<margin>[ \t]*(?:[1-9]|1\d|2[0-6])[ \t]+)(?=Stat(?:utes?|ue)?\b)",
         re.IGNORECASE,
@@ -2974,6 +2982,8 @@ _SPLIT_CITATION_MARGIN_ARTIFACTS: tuple[re.Pattern[str], ...] = (
         r"\b(?:pub(?:lic)?\.?\s*l(?:aw)?\.?|p\.?\s*l\.?)(?:\s*no\.?:?)?[ \t]*\r?\n(?:\r?\n)?(?P<margin>[ \t]*(?:[1-9]|1\d|2[0-6])[ \t]+)(?=[1-9]\d{1,2}\s*-\s*[1-9]\d*\b)",
         re.IGNORECASE,
     ),
+)
+_INLINE_SPLIT_CITATION_ARTIFACTS: tuple[re.Pattern[str], ...] = (
     re.compile(
         r"(?<=,\s)(?P<margin>(?:[1-9]|1\d|2[0-6])\s+)(?=Code\s+of\s+Federal\s+Regulations\b|United\s+States\s+Code\b)"
     ),
@@ -2984,20 +2994,23 @@ _SPLIT_CITATION_MARGIN_ARTIFACTS: tuple[re.Pattern[str], ...] = (
 )
 
 
+def _is_standalone_citation_line(prev_body: str, rest: str) -> bool:
+    """Whether ``rest`` starts a bare title/volume citation rather than bill text after a margin number."""
+    return _BARE_CITATION_HEAD.match(rest) is not None and _DANGLING_VOLUME_OR_TITLE_TAIL.search(prev_body) is None
+
+
 def _bill_margin_spans(text: str, *, force: bool = False) -> list[tuple[int, int]]:
     if not text:
         return []
     has_newline = "\n" in text
-    if (
-        not force
-        and not has_newline
-        and "Code of Federal Regulations" not in text
-        and "United States Code" not in text
-        and " title " not in text.lower()
-    ):
+    has_inline_title = (
+        "Code of Federal Regulations" in text or "United States Code" in text or " title " in text.lower()
+    )
+    if not force and not has_newline and not has_inline_title:
         return []
 
     spans: list[tuple[int, int]] = []
+    any_numbered_line = False
     if has_newline or force:
         numbered: list[tuple[int, int, int, str, str]] = []
         offset = 0
@@ -3010,6 +3023,7 @@ def _bill_margin_spans(text: str, *, force: bool = False) -> list[tuple[int, int
                     p_end = offset + head.end("prefix")
                     rest = body[head.end("prefix") :]
                     numbered.append((num, offset, p_end, body, rest))
+                    any_numbered_line = True
                 else:
                     numbered.append((-1, offset, offset, body, body))
             offset += len(raw_line)
@@ -3018,7 +3032,7 @@ def _bill_margin_spans(text: str, *, force: bool = False) -> list[tuple[int, int
             for num, s, e, _body, _rest in numbered:
                 if num > 0:
                     spans.append((s, e))
-        else:
+        elif any_numbered_line:
             idx = 0
             n_total = len(numbered)
             while idx < n_total:
@@ -3026,31 +3040,33 @@ def _bill_margin_spans(text: str, *, force: bool = False) -> list[tuple[int, int
                 if num <= 0:
                     idx += 1
                     continue
-                run = [(num, s, e, body, rest)]
+                run = [(idx, num, s, e, body, rest)]
                 j = idx + 1
                 while j < n_total and numbered[j][0] > 0:
                     next_num = numbered[j][0]
-                    prev_num = run[-1][0]
+                    prev_num = run[-1][1]
                     if next_num == prev_num + 1 or (len(run) >= 3 and prev_num >= 20 and next_num == 1):
-                        run.append(numbered[j])
+                        run.append((j, *numbered[j]))
                         j += 1
                     else:
                         break
-                if len(run) >= 3:
-                    for _, rs, re_pos, _, _ in run:
-                        spans.append((rs, re_pos))
-                    idx = j
-                    continue
-                if len(run) == 2:
-                    (_, s1, e1, body1, rest1), (_, s2, e2, _body2, rest2) = run
-                    both_bare_citations = (
-                        _BARE_CITATION_HEAD.match(rest1) is not None
-                        and _BARE_CITATION_HEAD.match(rest2) is not None
-                        and _DANGLING_CITATION_TAIL.search(body1) is None
-                    )
-                    if not both_bare_citations:
-                        spans.append((s1, e1))
-                        spans.append((s2, e2))
+                if len(run) >= 2:
+                    strippable = [
+                        (rs, re_pos, rbody)
+                        for doc_idx, _rnum, rs, re_pos, rbody, rrest in run
+                        if not _is_standalone_citation_line(
+                            numbered[doc_idx - 1][3] if doc_idx > 0 else "",
+                            rrest,
+                        )
+                    ]
+                    if len(strippable) >= 2:
+                        for rs, re_pos, _rbody in strippable:
+                            spans.append((rs, re_pos))
+                    elif len(strippable) == 1:
+                        rs, _re_pos, rbody = strippable[0]
+                        single = _GPO_BILL_SINGLE_LINE_HEAD.match(rbody)
+                        if single is not None:
+                            spans.append((rs, rs + single.end("prefix")))
                     idx = j
                     continue
                 single = _GPO_BILL_SINGLE_LINE_HEAD.match(body)
@@ -3062,9 +3078,14 @@ def _bill_margin_spans(text: str, *, force: bool = False) -> list[tuple[int, int
         if single is not None:
             spans.append((0, single.end("prefix")))
 
-    for pattern in _SPLIT_CITATION_MARGIN_ARTIFACTS:
-        for match in pattern.finditer(text):
-            spans.append((match.start("margin"), match.end("margin")))
+    if has_newline and any_numbered_line:
+        for pattern in _MULTILINE_SPLIT_CITATION_ARTIFACTS:
+            for match in pattern.finditer(text):
+                spans.append((match.start("margin"), match.end("margin")))
+    if has_inline_title:
+        for pattern in _INLINE_SPLIT_CITATION_ARTIFACTS:
+            for match in pattern.finditer(text):
+                spans.append((match.start("margin"), match.end("margin")))
 
     if not spans:
         return []
@@ -3320,7 +3341,7 @@ def find_cfr_citations(
     *,
     list_expansion: str = "plural-label",
     expand_qualifiers: bool = True,
-    strip_margin_line_numbers: bool = True,
+    strip_margin_line_numbers: bool = False,
 ) -> tuple[CfrCitationOccurrence, ...]:
     """Read complete CFR coordinates and ranges with their exact source evidence.
 
@@ -3524,15 +3545,13 @@ def _parse_cfr_citations(
     list_expansion: str,
     record: Callable[..., int] | None = None,
     expand_qualifiers: bool = True,
-    strip_margin_line_numbers: bool = True,
+    strip_margin_line_numbers: bool = False,
 ) -> tuple[CfrCitation | CfrCitationRange, ...]:
     if list_expansion not in {"plural-label", "always"}:
         raise ValueError(f"unknown list expansion policy: {list_expansion!r}")
     if states_nothing(text):
         return ()
-    folded = _normalize_dashes(text)
-    if strip_margin_line_numbers:
-        folded = strip_bill_margin_line_numbers(folded, preserve_offsets=True)
+    folded = _prepare_prose(text, strip_margin_line_numbers)
     normalized = _excise_compilations(folded)
     citations: list[CfrCitation | CfrCitationRange] = []
     spans: list[tuple[int, int]] = []
@@ -3943,7 +3962,7 @@ _USC_DAMAGED_COORDINATE_TAIL = re.compile(r"(?:\d+|-[A-Za-z]+\d+)(?!\w)")
 _USC_OPEN_END_TAIL = re.compile(r"[\s,]*(?:et\s+seq\.?|and\s+following|ff\.?)(?!\w)", re.IGNORECASE)
 
 
-def find_usc_citations(text: str, *, strip_margin_line_numbers: bool = True) -> tuple[UscCitationOccurrence, ...]:
+def find_usc_citations(text: str, *, strip_margin_line_numbers: bool = False) -> tuple[UscCitationOccurrence, ...]:
     """Locate qualified USC mentions using the existing authority matcher.
 
     Prose lists continue only across adjacent citation syntax. The field reader's
@@ -3952,9 +3971,7 @@ def find_usc_citations(text: str, *, strip_margin_line_numbers: bool = True) -> 
     token nor a supported title establishes existence in an edition.
     """
     found: list[UscCitationOccurrence] = []
-    normalized = _normalize_dashes(text)
-    if strip_margin_line_numbers:
-        normalized = strip_bill_margin_line_numbers(normalized, preserve_offsets=True)
+    normalized = _prepare_prose(text, strip_margin_line_numbers)
 
     def points(position):
         labels, end = [], position
@@ -4043,7 +4060,12 @@ def find_usc_citations(text: str, *, strip_margin_line_numbers: bool = True) -> 
         )
         return end
 
-    _parse_authority_citation(text, usc_record=record, strip_margin_line_numbers=strip_margin_line_numbers)
+    _parse_authority_citation(
+        text,
+        usc_record=record,
+        strip_margin_line_numbers=strip_margin_line_numbers,
+        _prepared_normalized=normalized,
+    )
     return tuple(sorted(found, key=lambda item: (item.start, item.end)))
 
 
@@ -4058,7 +4080,7 @@ class AuthorityCitationOccurrence:
 
 
 def find_public_law_citations(
-    text: str, *, strip_margin_line_numbers: bool = True
+    text: str, *, strip_margin_line_numbers: bool = False
 ) -> tuple[AuthorityCitationOccurrence, ...]:
     """Locate every Public Law a text cites, read by the patterns and fields the field reader uses.
 
@@ -4068,9 +4090,7 @@ def find_public_law_citations(
     pass does; the fold is one character for one, so every span indexes
     ``text`` itself. Every occurrence is kept, repeated mentions included.
     """
-    normalized = _normalize_dashes(text)
-    if strip_margin_line_numbers:
-        normalized = strip_bill_margin_line_numbers(normalized, preserve_offsets=True)
+    normalized = _prepare_prose(text, strip_margin_line_numbers)
     found = [
         AuthorityCitationOccurrence(
             AuthorityCitation(**_public_law_fields(match)),
@@ -4085,7 +4105,7 @@ def find_public_law_citations(
 
 
 def find_statute_citations(
-    text: str, *, strip_margin_line_numbers: bool = True
+    text: str, *, strip_margin_line_numbers: bool = False
 ) -> tuple[AuthorityCitationOccurrence, ...]:
     """Locate every Statutes at Large page a text cites, by :data:`_STATUTE_FAMILIES`.
 
@@ -4094,9 +4114,7 @@ def find_statute_citations(
     tail included; each volume carries the same neighbour verdict the field
     reader gives it, against the Public Laws this text states.
     """
-    normalized = _normalize_dashes(text)
-    if strip_margin_line_numbers:
-        normalized = strip_bill_margin_line_numbers(normalized, preserve_offsets=True)
+    normalized = _prepare_prose(text, strip_margin_line_numbers)
     public_laws = [match for pattern in _PUBLIC_LAW_FORMS for match in pattern.finditer(normalized)]
     verdict = _statutes_volume_verdict(normalized, public_laws)
     found: list[AuthorityCitationOccurrence] = []
@@ -4111,7 +4129,7 @@ def find_statute_citations(
     return tuple(sorted(found, key=lambda item: (item.start, item.end)))
 
 
-def parse_authority_citation(text: str, *, strip_margin_line_numbers: bool = True) -> tuple[AuthorityCitation, ...]:
+def parse_authority_citation(text: str, *, strip_margin_line_numbers: bool = False) -> tuple[AuthorityCitation, ...]:
     """Read every legal authority in one string, with a status instead of silence.
 
     Every input yields at least one result: unreadable text is retained as an
@@ -4136,12 +4154,15 @@ def _parse_authority_citation(
     text: str,
     *,
     usc_record: Callable[..., int] | None = None,
-    strip_margin_line_numbers: bool = True,
+    strip_margin_line_numbers: bool = False,
+    _prepared_normalized: str | None = None,
 ) -> tuple[AuthorityCitation, ...]:
     if usc_record is not None:
-        normalized = _normalize_dashes(text)
-        if strip_margin_line_numbers:
-            normalized = strip_bill_margin_line_numbers(normalized, preserve_offsets=True)
+        normalized = (
+            _prepared_normalized
+            if _prepared_normalized is not None
+            else _prepare_prose(text, strip_margin_line_numbers)
+        )
     else:
         cleaned = strip_bill_margin_line_numbers(text) if strip_margin_line_numbers else text
         normalized = _repair_whole_value_label(_normalize_dashes(cleaned.strip()))
@@ -4569,7 +4590,7 @@ def _parse_authority_citation(
     # semantics stay the consumer's question. A part-less citation still names
     # its title: "3 CFR" and "48 CFR ch 1" are 63 Agenda authority values, and
     # the title is what they state.
-    for occurrence in find_cfr_citations(normalized, expand_qualifiers=False):
+    for occurrence in find_cfr_citations(normalized, expand_qualifiers=False, strip_margin_line_numbers=False):
         citation = occurrence.citation
         cfr = citation.start if isinstance(citation, CfrCitationRange) else citation
         endpoint = citation.end if isinstance(citation, CfrCitationRange) else None
@@ -4625,7 +4646,7 @@ def _parse_authority_citation(
     # published document's address. 101 distinct unreadable values carried
     # at least one (measured 2026-08-21); always partial, because locating a
     # document is not covering an authority string.
-    for fr_citation in parse_federal_register_citations(normalized):
+    for fr_citation in parse_federal_register_citations(normalized, strip_margin_line_numbers=False):
         _add(
             AuthorityCitation(
                 authority_type="federal_register",
@@ -5243,7 +5264,7 @@ class FederalRegisterCitationOccurrence:
 
 
 def find_federal_register_citations(
-    text: str, *, strip_margin_line_numbers: bool = True
+    text: str, *, strip_margin_line_numbers: bool = False
 ) -> tuple[FederalRegisterCitationOccurrence, ...]:
     """Every Federal Register citation in one string, in order, with where it was read.
 
@@ -5254,9 +5275,7 @@ def find_federal_register_citations(
     text, one character for one, so spans index ``text`` itself.
     """
 
-    normalized = _normalize_dashes(text)
-    if strip_margin_line_numbers:
-        normalized = strip_bill_margin_line_numbers(normalized, preserve_offsets=True)
+    normalized = _prepare_prose(text, strip_margin_line_numbers)
     return tuple(
         # The page reads through leading zeros ("62 FR 04670" occurs in the
         # Agenda's own field) by integer value — the third appearance of the
@@ -5272,10 +5291,15 @@ def find_federal_register_citations(
     )
 
 
-def parse_federal_register_citations(text: str) -> tuple[FederalRegisterCitation, ...]:
+def parse_federal_register_citations(
+    text: str, *, strip_margin_line_numbers: bool = False
+) -> tuple[FederalRegisterCitation, ...]:
     """Every Federal Register citation in one string, in order: :func:`find_federal_register_citations` without spans."""
 
-    return tuple(occurrence.citation for occurrence in find_federal_register_citations(text))
+    return tuple(
+        occurrence.citation
+        for occurrence in find_federal_register_citations(text, strip_margin_line_numbers=strip_margin_line_numbers)
+    )
 
 
 # --------------------------------------------------------------------------- #
@@ -5472,18 +5496,20 @@ def parse_agenda_timetable_citation(text: str, *, rin: str | None = None) -> Tim
 # --------------------------------------------------------------------------- #
 # Congressional-procedural and cross-agency identifier occurrence finders
 #
-# Eight prose occurrence finders backported from verified DocMeta V6:
+# Seven prose occurrence finders backported from verified DocMeta V6 and wired
+# into ``citations.CITATION_RULES`` (RINs and GAO product IDs are already owned
+# by ``identifier_shapes.published_rin`` and ``citations.gao_product_id``):
 # 1. Committee reports ("H. Rept. 118-123", "S. Rept. 117-42", "Conf. Rept.")
 # 2. Senate executive reports ("Exec. Rept. 118-4", "S. Exec. Rept. 117-2")
 # 3. Floor/committee roll-call & record votes ("Roll Call No. 240", "Record Vote No. 112")
 # 4. Senate Treaty Documents & treaty series ("Treaty Doc. 112-1", "U.S.T.", "T.I.A.S.", "U.N.T.S.")
 # 5. Presidential nominations ("PN1234", "PN1234-118")
-# 6. GAO reports & Comptroller General B-decisions ("GAO-23-106156", "B-402003.2")
+# 6. Comptroller General B-decisions ("B-402003", "B-402003.2")
 # 7. OMB Circulars, Bulletins, and Memoranda ("OMB Circular A-11", "OMB Memorandum M-24-10")
-# 8. Regulation Identifier Numbers ("RIN 2060-AU12", bare published RINs, refusing OMB control numbers)
 
 
-def _prepare_prose(text: str, *, strip_margin_line_numbers: bool) -> str:
+@lru_cache(maxsize=2)
+def _prepare_prose(text: str, strip_margin_line_numbers: bool = False) -> str:
     folded = _normalize_dashes(text)
     return strip_bill_margin_line_numbers(folded, preserve_offsets=True) if strip_margin_line_numbers else folded
 
@@ -5526,10 +5552,10 @@ def _committee_report_type(label: str) -> str:
 
 
 def find_committee_report_citations(
-    text: str, *, strip_margin_line_numbers: bool = True
+    text: str, *, strip_margin_line_numbers: bool = False
 ) -> tuple[CommitteeReportCitationOccurrence, ...]:
     """Locate House, Senate, and Conference committee report citations in ``text``."""
-    normalized = _prepare_prose(text, strip_margin_line_numbers=strip_margin_line_numbers)
+    normalized = _prepare_prose(text, strip_margin_line_numbers)
     found: list[CommitteeReportCitationOccurrence] = []
     for match in _COMMITTEE_REPORT_FORM.finditer(normalized):
         # Fence off "S. Exec. Rept." / "Senate Executive Report", which belong to executive reports.
@@ -5580,10 +5606,10 @@ _EXECUTIVE_REPORT_FORM = re.compile(
 
 
 def find_executive_report_citations(
-    text: str, *, strip_margin_line_numbers: bool = True
+    text: str, *, strip_margin_line_numbers: bool = False
 ) -> tuple[ExecutiveReportCitationOccurrence, ...]:
     """Locate Senate executive report citations ("Exec. Rept. 118-4", "S. Exec. Rept. 117-2")."""
-    normalized = _prepare_prose(text, strip_margin_line_numbers=strip_margin_line_numbers)
+    normalized = _prepare_prose(text, strip_margin_line_numbers)
     found = [
         ExecutiveReportCitationOccurrence(
             citation=ExecutiveReportCitation(
@@ -5620,19 +5646,19 @@ class RollCallCitationOccurrence:
 
 _ROLL_CALL_FORM = re.compile(
     r"\b(?:"
-    r"(?P<rc>Roll\s*[Cc]all(?:\s+Vote)?)\s*(?:(?:No\.?|Number)\s*:?\s*|#\s*)?(?P<rc_num>[1-9]\d{0,4})"
-    r"|(?P<rv>Record(?:ed)?\s+Vote)\s*(?:(?:No\.?|Number)\s*:?\s*|#\s*)"
-    r"(?:No\s+Wdrn\s+Nays\s+\d+\s+Prsnt\s+)?(?P<rv_num>FC-\d{1,3}|[1-9]\d{0,4})"
-    r")\b",
+    r"(?P<rc>Roll[ \t]*[Cc]all(?:[ \t]+Vote)?)[ \t]*(?:(?:Nos?\.?|Number)[ \t]*:?[ \t]*|#[ \t]*)(?P<rc_num>[1-9]\d{0,4})"
+    r"|(?P<rv>Record(?:ed)?[ \t]+Vote)[ \t]*(?:(?:Nos?\.?|Number)[ \t]*:?[ \t]*|#[ \t]*)"
+    r"(?:No[ \t]+Wdrn[ \t]+Nays[ \t]+\d+[ \t]+Prsnt[ \t]+)?(?P<rv_num>FC-\d{1,3}|[1-9]\d{0,4})"
+    r")(?![0-9A-Za-z_-]|\.[0-9A-Za-z])",
     re.IGNORECASE,
 )
 
 
 def find_roll_call_citations(
-    text: str, *, strip_margin_line_numbers: bool = True
+    text: str, *, strip_margin_line_numbers: bool = False
 ) -> tuple[RollCallCitationOccurrence, ...]:
     """Locate floor and committee roll-call / record-vote citations in ``text``."""
-    normalized = _prepare_prose(text, strip_margin_line_numbers=strip_margin_line_numbers)
+    normalized = _prepare_prose(text, strip_margin_line_numbers)
     found: list[RollCallCitationOccurrence] = []
     for match in _ROLL_CALL_FORM.finditer(normalized):
         if match.group("rc") is not None:
@@ -5674,15 +5700,17 @@ class TreatyCitationOccurrence:
     text: str
 
 
-def find_treaty_citations(text: str, *, strip_margin_line_numbers: bool = True) -> tuple[TreatyCitationOccurrence, ...]:
+def find_treaty_citations(
+    text: str, *, strip_margin_line_numbers: bool = False
+) -> tuple[TreatyCitationOccurrence, ...]:
     """Locate Senate Treaty Document ("Treaty Doc. 112-1", "S. Treaty Doc. 105-51") and treaty-series citations."""
-    normalized = _prepare_prose(text, strip_margin_line_numbers=strip_margin_line_numbers)
+    normalized = _prepare_prose(text, strip_margin_line_numbers)
     found: list[TreatyCitationOccurrence] = []
     for pattern, series in _TREATY_SERIES:
         for match in pattern.finditer(normalized):
             groups = match.groupdict()
             congress = int(groups["congress"]) if groups.get("congress") else None
-            number = f"{congress}-{int(groups['number'])}" if congress is not None else groups.get("number")
+            number = f"{congress}-{groups['number']}" if congress is not None else groups.get("number")
             found.append(
                 TreatyCitationOccurrence(
                     citation=TreatyCitation(
@@ -5721,15 +5749,15 @@ class NominationCitationOccurrence:
 
 _NOMINATION_FORM = re.compile(
     r"(?<![0-9A-Za-z_-])PN[ \t]?(?P<number>[1-9]\d{0,4})"
-    r"(?:-(?P<second>[1-9]\d{0,2})(?:-(?P<third>[89]\d|1[0-3]\d))?)?(?![0-9A-Za-z_-])"
+    r"(?:-(?P<second>[1-9]\d{0,2})(?:-(?P<third>[89]\d|1[0-3]\d))?)?(?![0-9A-Za-z_-]|\.[0-9A-Za-z])"
 )
 
 
 def find_nomination_citations(
-    text: str, *, strip_margin_line_numbers: bool = True
+    text: str, *, strip_margin_line_numbers: bool = False
 ) -> tuple[NominationCitationOccurrence, ...]:
     """Locate Presidential Nomination identifiers ("PN1234", "PN1234-118") in ``text``."""
-    normalized = _prepare_prose(text, strip_margin_line_numbers=strip_margin_line_numbers)
+    normalized = _prepare_prose(text, strip_margin_line_numbers)
     found: list[NominationCitationOccurrence] = []
     for match in _NOMINATION_FORM.finditer(normalized):
         num = match.group("number")
@@ -5764,49 +5792,41 @@ def find_nomination_citations(
 
 
 @dataclass(frozen=True, slots=True)
-class GaoCitation:
-    """A GAO product identifier ("GAO-23-106156") or Comptroller General decision ("B-402003.2")."""
+class GaoDecisionCitation:
+    """A Comptroller General decision file number ("B-402003", "B-402003.2")."""
 
-    kind: str
-    identifier: str
+    decision_id: str
 
 
 @dataclass(frozen=True, slots=True)
-class GaoCitationOccurrence:
-    """A GAO product or B-decision citation with its exact character span in ``text``."""
+class GaoDecisionCitationOccurrence:
+    """A Comptroller General B-decision citation with its exact character span in ``text``."""
 
-    citation: GaoCitation
+    citation: GaoDecisionCitation
     start: int
     end: int
     text: str
 
 
-_GAO_CITATION_FORM = re.compile(
-    r"(?<![0-9A-Za-z_-])(?:"
-    r"(?P<product>GAO-\d{2}-\d{3,6}(?:[A-Z]{1,3})?|GAO/[A-Z]{2,6}-\d{2}-\d{1,6}(?:\.\d{1,2})*(?:[A-Z]{1,3})?)"
-    r"|(?P<decision>B-[1-9]\d{4,6}(?:\.\d{1,2})?)"
-    r")(?![0-9A-Za-z_.-])"
+_GAO_DECISION_FORM = re.compile(
+    r"(?<![0-9A-Za-z_-])(?P<decision>B-[1-9]\d{4,6}(?:\.\d{1,2})?)(?![0-9A-Za-z_-]|\.[0-9A-Za-z])"
 )
 
 
-def find_gao_citations(text: str, *, strip_margin_line_numbers: bool = True) -> tuple[GaoCitationOccurrence, ...]:
-    """Locate GAO report product IDs and Comptroller General B-number decisions in ``text``."""
-    normalized = _prepare_prose(text, strip_margin_line_numbers=strip_margin_line_numbers)
-    found: list[GaoCitationOccurrence] = []
-    for match in _GAO_CITATION_FORM.finditer(normalized):
-        if match.group("product") is not None:
-            kind, identifier = "product", match.group("product").upper()
-        else:
-            kind, identifier = "decision", match.group("decision").upper()
-        found.append(
-            GaoCitationOccurrence(
-                citation=GaoCitation(kind=kind, identifier=identifier),
-                start=match.start(),
-                end=match.end(),
-                text=text[match.start() : match.end()],
-            )
+def find_gao_decision_citations(
+    text: str, *, strip_margin_line_numbers: bool = False
+) -> tuple[GaoDecisionCitationOccurrence, ...]:
+    """Locate Comptroller General B-number decision citations ("B-402003", "B-402003.2") in ``text``."""
+    normalized = _prepare_prose(text, strip_margin_line_numbers)
+    return tuple(
+        GaoDecisionCitationOccurrence(
+            citation=GaoDecisionCitation(decision_id=match.group("decision").upper()),
+            start=match.start(),
+            end=match.end(),
+            text=text[match.start() : match.end()],
         )
-    return tuple(found)
+        for match in _GAO_DECISION_FORM.finditer(normalized)
+    )
 
 
 @dataclass(frozen=True, slots=True)
@@ -5828,9 +5848,9 @@ class OmbCitationOccurrence:
 
 
 _OMB_PROSE_FORM = re.compile(
-    r"\b(?:OMB|Office\s+of\s+Management\s+and\s+Budget)\s+"
-    r"(?P<kind>Circulars?|Bulletins?|Memorand(?:um|a))\s*"
-    r"(?:Nos?\.?\s*)?(?P<number>[AM]-\d{1,4}(?:-\d{1,4})?|\d{2}-\d{2})(?![0-9A-Za-z_-])"
+    r"\b(?:OMB|Office[ \t]+of[ \t]+Management[ \t]+and[ \t]+Budget)[ \t]+"
+    r"(?P<kind>Circulars?|Bulletins?|Memorand(?:um|a))[ \t]*"
+    r"(?:Nos?\.?[ \t]*)?(?P<number>[AM]-\d{1,4}(?:-\d{1,4})?|\d{2}-\d{2})(?![0-9A-Za-z_-]|\.[0-9A-Za-z])"
 )
 
 
@@ -5842,9 +5862,9 @@ def _omb_kind(raw: str) -> str:
     return "Memorandum"
 
 
-def find_omb_citations(text: str, *, strip_margin_line_numbers: bool = True) -> tuple[OmbCitationOccurrence, ...]:
+def find_omb_citations(text: str, *, strip_margin_line_numbers: bool = False) -> tuple[OmbCitationOccurrence, ...]:
     """Locate OMB Circular, Bulletin, and Memorandum citations in ``text``."""
-    normalized = _prepare_prose(text, strip_margin_line_numbers=strip_margin_line_numbers)
+    normalized = _prepare_prose(text, strip_margin_line_numbers)
     return tuple(
         OmbCitationOccurrence(
             citation=OmbCitation(
@@ -5857,49 +5877,3 @@ def find_omb_citations(text: str, *, strip_margin_line_numbers: bool = True) -> 
         )
         for match in _OMB_PROSE_FORM.finditer(normalized)
     )
-
-
-@dataclass(frozen=True, slots=True)
-class RinCitation:
-    """A published Regulation Identifier Number ("2060-AU12")."""
-
-    rin: str
-
-
-@dataclass(frozen=True, slots=True)
-class RinCitationOccurrence:
-    """A RIN citation with its exact character span in ``text``."""
-
-    citation: RinCitation
-    start: int
-    end: int
-    text: str
-
-
-_RIN_PROSE_FORM = re.compile(
-    r"(?:(?P<label>\bRINs?[ \t:#-]*))?(?<![0-9A-Za-z_/-])(?P<rin>\d{4}-[A-Z]{2}\d{2})(?![0-9A-Za-z_/-])"
-)
-_OMB_CONTROL_LOOKBACK = re.compile(
-    r"\bOMB\s+(?:control\s+)?(?:numbers?|nos?\.?|#)\s*[:#]?\s*$",
-    re.IGNORECASE,
-)
-
-
-def find_rin_citations(text: str, *, strip_margin_line_numbers: bool = True) -> tuple[RinCitationOccurrence, ...]:
-    """Locate published RINs ("RIN 2060-AU12", "2060-AU12") while refusing OMB control numbers."""
-    normalized = _prepare_prose(text, strip_margin_line_numbers=strip_margin_line_numbers)
-    found: list[RinCitationOccurrence] = []
-    for match in _RIN_PROSE_FORM.finditer(normalized):
-        if match.group("label") is None and _OMB_CONTROL_LOOKBACK.search(
-            normalized, max(0, match.start() - 40), match.start()
-        ):
-            continue
-        found.append(
-            RinCitationOccurrence(
-                citation=RinCitation(rin=match.group("rin")),
-                start=match.start(),
-                end=match.end(),
-                text=text[match.start() : match.end()],
-            )
-        )
-    return tuple(found)

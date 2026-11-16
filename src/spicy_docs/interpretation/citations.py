@@ -765,11 +765,11 @@ def _federal_register_hits(text: str) -> Iterator[GrammarHit]:
 
 
 _FY_DASHES = "\u2010\u2011\u2012\u2013\u2014\u2015\u2212"
-_FY_RANGE_CONNECTOR = rf"(?:[-{_FY_DASHES}/]|to|through|thru)"
 _FY_MAIN_PATTERN = re.compile(
     r"\b(?:(?P<fy_abbrev>FYs?)|fiscal\s+years?)\s*['’]?(?P<y1>(?:19|20)\d{2}|\d{2})"
-    rf"(?:\s*(?:(?P<range_conn>{_FY_RANGE_CONNECTOR})|(?P<list_conn>and))"
-    r"\s*(?:(?:FYs?|fiscal\s+years?)\s*)?['’]?(?P<y2>(?:19|20)\d{2}|\d{2}))?\b",
+    rf"(?:(?:(?P<punct_conn>\s*[-{_FY_DASHES}/]\s*)"
+    r"|\s+(?:(?P<word_conn>to|through|thru)|(?P<list_conn>and))\s+)"
+    r"(?:(?P<y2_fy>FYs?)\s*|(?P<y2_full>fiscal\s+years?)\s+)?(?P<y2_apos>['’])?(?P<y2>(?:19|20)\d{2}|\d{2}))?\b",
     re.IGNORECASE,
 )
 _FY_ENDING_PATTERN = re.compile(
@@ -787,41 +787,67 @@ def _expand_two_digit_fy(two_digit: int) -> int | None:
     return None
 
 
+def _resolve_second_fy(match: re.Match[str], y1: int) -> int | None:
+    y2_str = match.group("y2")
+    if y2_str is None:
+        return None
+    if len(y2_str) == 4:
+        y2 = int(y2_str)
+        return y2 if 1900 <= y2 <= 2100 else None
+    two_digit = int(y2_str)
+    if match.group("y2_fy") is not None or match.group("y2_apos") is not None:
+        if match.group("punct_conn") is not None or match.group("word_conn") is not None:
+            candidate = (y1 // 100) * 100 + two_digit
+            if candidate < y1 and candidate + 100 - y1 <= _FY_MAX_RANGE_SPAN:
+                candidate += 100
+            if y1 <= candidate <= y1 + _FY_MAX_RANGE_SPAN and 1900 <= candidate <= 2100:
+                return candidate
+        return _expand_two_digit_fy(two_digit)
+    if match.group("punct_conn") is not None and match.group("y2_full") is None:
+        candidate = (y1 // 100) * 100 + two_digit
+        if candidate < y1 and candidate + 100 - y1 <= _FY_MAX_RANGE_SPAN:
+            candidate += 100
+        return candidate if 1900 <= candidate <= 2100 else None
+    return None
+
+
 def _iter_fiscal_year_spans(text: str) -> Iterator[tuple[int, int, int]]:
     """Yield ``(span_start, span_end, year)`` in document order across all fiscal-year forms."""
     occurrences: list[tuple[int, int, int]] = []
-    for match in _FY_MAIN_PATTERN.finditer(text):
+    pos = 0
+    while (match := _FY_MAIN_PATTERN.search(text, pos)) is not None:
+        y1_end = match.end("y1")
         y1_str = match.group("y1")
         if len(y1_str) == 2:
             if not match.group("fy_abbrev"):
+                pos = y1_end
                 continue
             y1 = _expand_two_digit_fy(int(y1_str))
             if y1 is None:
+                pos = y1_end
                 continue
         else:
             y1 = int(y1_str)
         if not 1900 <= y1 <= 2100:
+            pos = y1_end
             continue
-        start, end = match.start(), match.end()
-        y2_str = match.group("y2")
-        if y2_str is not None:
-            if len(y2_str) == 2:
-                y2 = (y1 // 100) * 100 + int(y2_str)
-                if y2 < y1 and y2 + 100 - y1 <= _FY_MAX_RANGE_SPAN:
-                    y2 += 100
-            else:
-                y2 = int(y2_str)
-            if match.group("range_conn") is not None:
-                if y1 <= y2 <= y1 + _FY_MAX_RANGE_SPAN and 1900 <= y2 <= 2100:
+        start, full_end = match.start(), match.end()
+        y2 = _resolve_second_fy(match, y1)
+        if y2 is not None:
+            if match.group("punct_conn") is not None or match.group("word_conn") is not None:
+                if y1 <= y2 <= y1 + _FY_MAX_RANGE_SPAN:
                     for yr in range(y1, y2 + 1):
-                        occurrences.append((start, end, yr))
+                        occurrences.append((start, full_end, yr))
+                    pos = full_end
                     continue
-            elif match.group("list_conn") is not None and 1900 <= y2 <= 2100:
-                occurrences.append((start, end, y1))
+            elif match.group("list_conn") is not None:
+                occurrences.append((start, full_end, y1))
                 if y2 != y1:
-                    occurrences.append((start, end, y2))
+                    occurrences.append((start, full_end, y2))
+                pos = full_end
                 continue
-        occurrences.append((start, end, y1))
+        occurrences.append((start, y1_end, y1))
+        pos = y1_end
 
     for match in _FY_ENDING_PATTERN.finditer(text):
         yr = int(match.group("y1"))
@@ -836,6 +862,53 @@ def _fiscal_year_hits(text: str) -> Iterator[GrammarHit]:
     """Read case-insensitive ``FY`` / ``fiscal year(s)`` references and expand multi-year ranges to ``FY{year}``."""
     for start, end, year in _iter_fiscal_year_spans(text):
         yield start, end, f"FY{year}", True
+
+
+def _committee_report_hits(text: str) -> Iterator[GrammarHit]:
+    for occ in citation_grammar.find_committee_report_citations(text):
+        cite = occ.citation
+        suffix = f"-pt{cite.part}" if cite.part is not None else ""
+        yield occ.start, occ.end, f"{cite.congress}-{cite.report_type}-{cite.number}{suffix}", True
+
+
+def _executive_report_hits(text: str) -> Iterator[GrammarHit]:
+    for occ in citation_grammar.find_executive_report_citations(text):
+        cite = occ.citation
+        suffix = f"-pt{cite.part}" if cite.part is not None else ""
+        yield occ.start, occ.end, f"{cite.congress}-erpt-{cite.number}{suffix}", True
+
+
+def _roll_call_vote_hits(text: str) -> Iterator[GrammarHit]:
+    for occ in citation_grammar.find_roll_call_citations(text):
+        cite = occ.citation
+        yield occ.start, occ.end, f"{cite.scheme}-{cite.vote_number}", True
+
+
+def _treaty_cite_hits(text: str) -> Iterator[GrammarHit]:
+    for occ in citation_grammar.find_treaty_citations(text):
+        cite = occ.citation
+        key = f"{cite.series}:{cite.number}" if cite.number is not None else f"{cite.series}:{cite.volume}-{cite.page}"
+        yield occ.start, occ.end, key, True
+
+
+def _nomination_hits(text: str) -> Iterator[GrammarHit]:
+    for occ in citation_grammar.find_nomination_citations(text):
+        cite = occ.citation
+        if cite.congress is not None:
+            yield occ.start, occ.end, f"{cite.congress}-PN{cite.number}", True
+        else:
+            yield occ.start, occ.end, cite.nomination_id, False
+
+
+def _gao_decision_hits(text: str) -> Iterator[GrammarHit]:
+    for occ in citation_grammar.find_gao_decision_citations(text):
+        yield occ.start, occ.end, occ.citation.decision_id, True
+
+
+def _omb_instrument_hits(text: str) -> Iterator[GrammarHit]:
+    for occ in citation_grammar.find_omb_citations(text):
+        cite = occ.citation
+        yield occ.start, occ.end, f"{cite.instrument_kind.lower()}:{cite.number}", True
 
 
 def extract_fiscal_years(text: str) -> tuple[int, ...]:
@@ -1018,7 +1091,7 @@ CITATION_RULES: tuple[CitationRule, ...] = (
     ),
     CitationRule(
         name="usc_section",
-        version="004",
+        version="005",
         reader=_usc_section_hits,
         target_table="law_code_sections",
         target_key_shape="{usc_title}-{usc_section}; an appendix title as {title}A; a range as its two endpoints",
@@ -1063,11 +1136,11 @@ CITATION_RULES: tuple[CitationRule, ...] = (
     ),
     CitationRule(
         name="gao_product_id",
-        version="001",
-        pattern=r"\bGAO[-–]\d{2}[-–]\d{3,6}(?:[A-Z]{1,3})?\b",
+        version="002",
+        pattern=r"\bGAO[-–]\d{2}[-–]\d{3,6}(?:[A-Z]{1,3})?(?![0-9A-Za-z_-]|\.[0-9A-Za-z])",
         target_table="gao products (product id as GAO prints it)",
         target_key_shape="product_id as GAO-YY-NNNNN",
-        rejects=("GAO reported", "GAO-2026"),
+        rejects=("GAO reported", "GAO-2026", "GAO-23-106156.pdf"),
         target=_printed_id_target("gao_product_id"),
     ),
     CitationRule(
@@ -1160,6 +1233,62 @@ CITATION_RULES: tuple[CitationRule, ...] = (
         target_key_shape="FY{year}, case-insensitive across FY / fiscal year(s) with multi-year ranges expanded",
         rejects=("FY of", "fiscal years", "FY 123", "fiscal year 12", "satisfy 24"),
     ),
+    CitationRule(
+        name="committee_report",
+        version="001",
+        reader=_committee_report_hits,
+        target_table="committee reports (Congress.gov committeeReport)",
+        target_key_shape="{congress}-{hrpt|srpt|crpt}-{number}[-pt{part}]",
+        rejects=("Report of the", "H. Rept. on", "S. Exec. Rept. 118-4"),
+    ),
+    CitationRule(
+        name="executive_report",
+        version="001",
+        reader=_executive_report_hits,
+        target_table="senate executive reports",
+        target_key_shape="{congress}-erpt-{number}[-pt{part}]",
+        rejects=("Executive Summary", "H. Rept. 118-123"),
+    ),
+    CitationRule(
+        name="roll_call_vote",
+        version="001",
+        reader=_roll_call_vote_hits,
+        target_table="congressional roll call and record votes",
+        target_key_shape="{roll_call|record_vote}-{vote_number}",
+        rejects=("agreed to by a roll call 52-48", "roll call of members", "Record Vote\n2024"),
+    ),
+    CitationRule(
+        name="treaty_cite",
+        version="001",
+        reader=_treaty_cite_hits,
+        target_table="treaties and treaty series",
+        target_key_shape="{series}:{congress}-{number} or {series}:{volume}-{page}",
+        rejects=("Treaty of Ghent", "Treaty Doc. on"),
+    ),
+    CitationRule(
+        name="nomination_id",
+        version="001",
+        reader=_nomination_hits,
+        target_table="presidential nominations (Congress.gov nomination)",
+        target_key_shape="{congress}-PN{number} when Congress is stated, else PN{number} unresolved",
+        rejects=("PN junction", "PN1234.pdf", "APN123"),
+    ),
+    CitationRule(
+        name="gao_decision",
+        version="001",
+        reader=_gao_decision_hits,
+        target_table="comptroller general decisions (B-number file id)",
+        target_key_shape="Comptroller General file number as B-NNNNNN[.N]",
+        rejects=("B-52 bomber", "B-12 vitamin", "B-402003.2.1", "B-10000.123", "B-402003.pdf"),
+    ),
+    CitationRule(
+        name="omb_instrument",
+        version="001",
+        reader=_omb_instrument_hits,
+        target_table="omb circulars bulletins and memoranda",
+        target_key_shape="{circular|bulletin|memorandum}:{number}",
+        rejects=("OMB Number: 1660-NW32", "OMB Circular on", "OMB Circular A-11.pdf"),
+    ),
 )
 
 
@@ -1193,6 +1322,19 @@ DOCUMENT_CITATION_KINDS: tuple[str, ...] = (
     "case_docket_number",
     "us_reports_cite",
     "committee_name",
+)
+
+#: Congressional-procedural and cross-agency guidance citation rules backed by
+#: :mod:`spicy_docs.interpretation.citation_grammar`, selectable via ``find_citations(kinds=...)``
+#: while keeping :data:`DOCUMENT_CITATION_KINDS` sealed to the ``document_citations`` schema.
+PROCEDURAL_CITATION_KINDS: tuple[str, ...] = (
+    "committee_report",
+    "executive_report",
+    "roll_call_vote",
+    "treaty_cite",
+    "nomination_id",
+    "gao_decision",
+    "omb_instrument",
 )
 
 
@@ -1424,6 +1566,7 @@ __all__ = [
     "INLINE_CONGRESS",
     "MONTHS",
     "NAMED_CHAMBER",
+    "PROCEDURAL_CITATION_KINDS",
     "CitationContext",
     "CitationError",
     "CitationFinding",

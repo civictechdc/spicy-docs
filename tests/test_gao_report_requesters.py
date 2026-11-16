@@ -479,7 +479,10 @@ def test_a_pdfs_bytes_read_through_its_own_text_layer():
         "https://www.gao.gov/products/GAO-23-106156",
         "https://files.gao.gov/reports/GAO-23-106156/index.html",
         "/assets/gao-23-106156.pdf",
+        "/assets/gao-23-106156.pdf#page=2",
+        "/products/gao-23-106156?utm_source=congress",
         "GAO-23-106156.pdf",
+        "gao-23-106156.pdf#page=1",
     ],
 )
 def test_lowercase_uppercase_and_url_slug_product_ids_normalize_cleanly(raw_product_id: str) -> None:
@@ -500,12 +503,13 @@ def test_lowercase_uppercase_and_url_slug_product_ids_normalize_cleanly(raw_prod
     assert found.members == ("Ron Wyden, Chair",)
 
 
-def test_lowercase_printed_cover_number_also_matches_product_id() -> None:
+def test_lowercase_printed_cover_number_matches_even_when_letter_cites_uppercase_prior_report() -> None:
     sample_pages = [
         "gao-23-106156\nReport to Congressional Requesters",
         (
             "441 G St. N.W.\nWashington, DC 20548\nSeptember 12, 2023\n"
-            "The Honorable Ron Wyden\nChair\nCommittee on Finance\nUnited States Senate"
+            "The Honorable Ron Wyden\nChair\nCommittee on Finance\nUnited States Senate\n\n"
+            "As we previously reported in GAO-22-105000, oversight continues."
         ),
     ]
     found = read_requesters(sample_pages, product_id="gao-23-106156")
