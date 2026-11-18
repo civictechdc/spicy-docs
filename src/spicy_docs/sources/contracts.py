@@ -76,9 +76,7 @@ class LocatorSpan:
                 raise ValueError("pdf_page locator requires page_number >= 1")
             if self.byte_offset is not None or self.byte_length is not None:
                 raise ValueError("pdf_page locator uses page/bbox coordinates, not raw byte offsets")
-        elif self.locator_kind == "archive_member" and (
-            not isinstance(self.member_name, str) or not self.member_name
-        ):
+        elif self.locator_kind == "archive_member" and (not isinstance(self.member_name, str) or not self.member_name):
             raise ValueError("archive_member locator requires member_name")
 
     def to_dict(self) -> dict[str, Any]:
@@ -224,7 +222,11 @@ class ReaderFinding:
         _check_positive_int(self.count, "count")
 
     def to_dict(self) -> dict[str, Any]:
-        loc = self.locator.to_dict() if isinstance(self.locator, LocatorSpan) else (dict(self.locator) if self.locator else None)
+        loc = (
+            self.locator.to_dict()
+            if isinstance(self.locator, LocatorSpan)
+            else (dict(self.locator) if self.locator else None)
+        )
         return {
             "code": self.code,
             "severity": self.severity,
@@ -289,7 +291,11 @@ class ReaderMetadata:
             raise ValueError(f"outcome must be one of {ACQUISITION_OUTCOMES}")
 
     def to_dict(self) -> dict[str, Any]:
-        loc = self.locator.to_dict() if isinstance(self.locator, LocatorSpan) else (dict(self.locator) if self.locator else None)
+        loc = (
+            self.locator.to_dict()
+            if isinstance(self.locator, LocatorSpan)
+            else (dict(self.locator) if self.locator else None)
+        )
         return {
             "source_id": self.source_id,
             "reader_class": self.reader_class,

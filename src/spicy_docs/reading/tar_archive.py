@@ -207,7 +207,9 @@ def inspect_tar_archive(
                     raise error_type(f"{label} repeats member {clean_name!r}")
                 seen_names.add(clean_name)
                 if info.size < 0 or info.size > max_entry_bytes:
-                    raise error_type(f"{label} member {clean_name!r} size {info.size} exceeds max_entry_bytes={max_entry_bytes}")
+                    raise error_type(
+                        f"{label} member {clean_name!r} size {info.size} exceeds max_entry_bytes={max_entry_bytes}"
+                    )
                 total_decoded_bytes += info.size
                 if total_decoded_bytes > max_total_bytes:
                     raise error_type(f"{label} total decoded size exceeds max_total_bytes={max_total_bytes}")
@@ -244,7 +246,9 @@ def inspect_tar_archive(
                         buf.extend(chunk)
                 if observed != info.size:
                     if error_type in (ValueError, TarArchiveError, TarTruncatedError):
-                        raise TarTruncatedError(f"{label} member {clean_name!r} is truncated ({observed} != {info.size})")
+                        raise TarTruncatedError(
+                            f"{label} member {clean_name!r} is truncated ({observed} != {info.size})"
+                        )
                     raise error_type(f"{label} member {clean_name!r} is truncated")
                 members.append(
                     TarArchiveMember(

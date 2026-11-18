@@ -239,7 +239,9 @@ def inspect_pdf_bytes(
         loc = LocatorSpan(locator_kind="raw_bytes", uri=uri, byte_offset=0, byte_length=0)
         return (
             PdfStructureInspection("incomplete", None, (), None, None, None, tuple(findings), limits),
-            VisualReviewAudit(source_sha, loc, "pdf", "pdf-bytes-check", tuple(findings), limits, (), None, reviewed_at, False),
+            VisualReviewAudit(
+                source_sha, loc, "pdf", "pdf-bytes-check", tuple(findings), limits, (), None, reviewed_at, False
+            ),
         )
 
     if len(data) > max_bytes:
@@ -248,7 +250,9 @@ def inspect_pdf_bytes(
         loc = LocatorSpan(locator_kind="raw_bytes", uri=uri, byte_offset=0, byte_length=len(data))
         return (
             PdfStructureInspection("failed", None, (), None, None, None, tuple(findings), limits),
-            VisualReviewAudit(source_sha, loc, "pdf", "pdf-bytes-check", tuple(findings), limits, (), None, reviewed_at, True),
+            VisualReviewAudit(
+                source_sha, loc, "pdf", "pdf-bytes-check", tuple(findings), limits, (), None, reviewed_at, True
+            ),
         )
 
     class _PdfStructError(ValueError):
@@ -277,7 +281,9 @@ def inspect_pdf_bytes(
         loc = LocatorSpan(locator_kind="raw_bytes", uri=uri, byte_offset=0, byte_length=len(data))
         return (
             PdfStructureInspection(outcome, None, (), declared_len, xref_off, None, tuple(findings), limits),
-            VisualReviewAudit(source_sha, loc, "pdf", "pdf-bytes-check", tuple(findings), limits, (), None, reviewed_at, False),
+            VisualReviewAudit(
+                source_sha, loc, "pdf", "pdf-bytes-check", tuple(findings), limits, (), None, reviewed_at, False
+            ),
         )
 
     page_estimate = max(len(_PDF_PAGE_OBJECT.findall(data)), 1 if b"/Pages" in data or b"/Page" in data else 0)

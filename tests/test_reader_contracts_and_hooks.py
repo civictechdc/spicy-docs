@@ -99,7 +99,9 @@ def test_reader_default_metadata_cursor_and_version_identity() -> None:
             super().__init__()
             self.request_scope = {"agency": "EPA"}
             self._cursor_state = ReaderCursor(cursor_kind="cursor", token="cur-2", etag='"v2"')
-            self._version_identity = SourceVersionIdentity(source_id="demo-source", etag='"v2"', version_id="2026-11-01")
+            self._version_identity = SourceVersionIdentity(
+                source_id="demo-source", etag='"v2"', version_id="2026-11-01"
+            )
             self.last_keys.append("item-1")
             self.failed_keys.append("item-2")
 
