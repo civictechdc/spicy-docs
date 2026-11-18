@@ -229,6 +229,28 @@ address, as retained meeting `119/nochamber/338692` states. The table keeps
 `NoChamber` as lowercase `nochamber`; it does not infer `joint` from the
 committee name. This address value is admitted only for meeting details.
 
+#### Upstream `api.congress.gov` coverage and schema boundaries
+
+[`sources/congress/upstream_pin.json`](../../src/spicy_docs/sources/congress/upstream_pin.json)
+pins `LibraryOfCongress/api.congress.gov` `ChangeLog.md` (blob
+`dc22db035ba18c3d4603555c0dbf0b93b93d259f`, commit
+`bf9417c07d1a49cc211cba71756f4bd367561642`) and endpoint docs so confirmed
+publisher gaps stay distinct from local acquisition defects:
+
+- **[`#435`](https://github.com/LibraryOfCongress/api.congress.gov/issues/435) (`committee-meeting` coverage floor and `LC*` transcripts):** `/v3/committee-meeting` covers House from the **115th** Congress and Senate from the **116th** Congress onward; `congress.gov` `LC*` event addresses are pre-API `<libraryOfCongressIdentifier>` hearing transcripts absent from `committee-meeting` and lacking an API mapping to `<jacketNumber>` (`hearing_detail_event_id` and `committee-meeting-detail` admit decimal `eventId`s only).
+- **[`#171`](https://github.com/LibraryOfCongress/api.congress.gov/issues/171) (`hearing` freshness and Senate typing):** `/v3/hearing/senate` lags recent Senate hearings and Senate hearings appear under generic `Meeting` type awaiting structured Senate partner data.
+- **[`#176`](https://github.com/LibraryOfCongress/api.congress.gov/issues/176) (Senate markup and business meetings):** open Senate business and markup meetings omit `meetingDocuments` and `relatedItems.bills` (`relatedBills`) upstream pending structured Senate partner data.
+- **[`#364`](https://github.com/LibraryOfCongress/api.congress.gov/issues/364) (no reverse bill-to-meeting route):** no `/v3/bill/{congress}/{billType}/{billNumber}/committee_meetings` child route exists and bill `actions` omit `committee-meeting` `eventId`s; committee meetings already list discussed bills in `relatedItems`, so bill-to-meeting lookups index from `committee-meeting` (or House Committee Repository XML).
+- **[`#190`](https://github.com/LibraryOfCongress/api.congress.gov/issues/190) (conferee meetings):** conferee/conference `committee-meeting-detail` records (for example `118/senate/335180`) can omit `committees`.
+- **[`#182`](https://github.com/LibraryOfCongress/api.congress.gov/issues/182) & [`#159`](https://github.com/LibraryOfCongress/api.congress.gov/issues/159) (unimplemented upstream features):** committee amendments/votes and upcoming-week hearing filters are not exposed (`hearing` ignores `sort`, and `committee-meeting` date windows filter `updateDate` rather than meeting `date`).
+
+Validate the packaged pin offline (`--offline`, the default) or check live GitHub blob digests on demand (`--live`, exit `2` on drift):
+
+```sh
+uv run --frozen python -m spicy_docs.sources.congress.upstream_pin --offline
+uv run --frozen python -m spicy_docs.sources.congress.upstream_pin --live
+```
+
 `house-communication-detail` closes the regulatory-bridge half
 of gap A5: `isRulemaking`, `reportNature` (which carries the RIN),
 `committees[].systemCode` and `matchingRequirements[].number` are the fields

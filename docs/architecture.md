@@ -112,7 +112,8 @@ checks integrity with bounded memory; full verification also replays source mean
   operations exported by `public_tables/api.py`.
 - **Commands:** `cli/arguments.py` defines syntax, `sources.py` registers source
   composition, and `source_native.py` runs it. `cli/campaign.py` owns campaigns;
-  `cli/fec.py` exposes independent raw FEC acquisition.
+  `cli/fec.py` exposes independent raw FEC acquisition; `cli/dotgov_pdf_benchmark.py`
+  runs the external-cache Library of Congress `dot-gov` PDF benchmark.
 - **Transport:** `transport/source_acquirer.py` is the shared acquirer shape (budget checks, lifecycle, capture then validate); `transport/acquisition.py` composes clients, `http.py` implements
   HTTPX calls, and `download.py` streams bounded assets to the shared blob writer.
   `capture.py` retains bounded regulation/bill captures and refused bytes;

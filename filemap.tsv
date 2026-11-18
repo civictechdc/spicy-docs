@@ -253,6 +253,7 @@ src/spicy_docs/__init__.py		src
 src/spicy_docs/cli/__init__.py	Operator command composition; source modules do not import this package.	src
 src/spicy_docs/cli/arguments.py	Argument syntax for the source-native operator commands.	src
 src/spicy_docs/cli/campaign.py	Publish docket and document releases per agency with bounded resume checks.	src
+src/spicy_docs/cli/dotgov_pdf_benchmark.py	External-cache benchmark over the Library of Congress Labs ``dot-gov`` ``pdf_data`` package.	src
 src/spicy_docs/cli/fec.py	Raw FEC acquisition, deliberately separate from sealed release publication.	src
 src/spicy_docs/cli/list_pages.py	Walk any registered publisher JSON list page by page, retaining every page's exact bytes.	src
 src/spicy_docs/cli/source_catalog.py	Explicit metadata replay and refresh; no automatic source crawl.	src
@@ -508,6 +509,8 @@ src/spicy_docs/sources/congress/party_divisions.py	House and Senate history page
 src/spicy_docs/sources/congress/press_releases.py	Appropriations committee press releases: two keyless RSS 2.0 feeds, one per chamber.	src
 src/spicy_docs/sources/congress/record_communications.py	Read the House executive communications one Congressional Record issue printed.	src
 src/spicy_docs/sources/congress/record_speeches.py	Read one Congressional Record granule's speech turns with the @unitedstates parser, offline.	src
+src/spicy_docs/sources/congress/upstream_pin.json	Pinned LibraryOfCongress/api.congress.gov ChangeLog.md and endpoint-doc digests plus reviewed upstream issue boundaries	config
+src/spicy_docs/sources/congress/upstream_pin.py	Pinned ``LibraryOfCongress/api.congress.gov`` documentation digests and reviewed issue limits.	src
 src/spicy_docs/sources/congress/votes.py	House Clerk and Senate LIS roll-call vote XML: the tally source `roll_call_votes` and `member_votes` need.	src
 src/spicy_docs/sources/contracts.py	Stdlib-only shared contracts for reader metadata, cursors, locators, and visual review audits.	src
 src/spicy_docs/sources/courtlistener/__init__.py	CourtListener raw readers: bulk PostgreSQL/CSV streams, parallel local decoding, S3 listings and search.	src
@@ -960,6 +963,7 @@ tests/test_congress_index_tables.py	The Congress.gov index tables' own rules, an
 tests/test_congress_listing.py	Congress.gov list routes name explicit queries and walk exact pages to the publisher's end.	test
 tests/test_congress_native_references.py	Bill DTD and USLM references retain native forms and bounded failures.	test
 tests/test_congress_press_releases.py	Appropriations committee press releases: two RSS 2.0 feeds, read whole, with a content identity proof.	test
+tests/test_congress_upstream_pin.py	Pinned LibraryOfCongress/api.congress.gov upstream digests, issue boundaries, and drift checks.	test
 tests/test_congress_vote_day.py	The vote day: each chamber's printed vote date read as an ISO day, and the ``roll_call_votes.vote_day`` it fills.	test
 tests/test_congress_vote_documents.py	Senate en-bloc votes preserve the complete ordered document list.	test
 tests/test_congress_vote_party_totals.py	The Clerk's totals by party reach ``roll_call_votes.party_totals_json`` as the file states them.	test
@@ -982,6 +986,7 @@ tests/test_document_capture_pdf_tables.py	Real retained PDF observations, exact 
 tests/test_document_capture_provenance.py	Provenance checks read committed captures, independently of conversion.	test
 tests/test_document_capture_provenance_measurement.py	The before/after receipt is checked from Git and the committed capture files.	test
 tests/test_document_capture_xml.py	Full structural reversibility over every retained capture and a fresh PDF adapter result.	test
+tests/test_dotgov_pdf_benchmark.py	Offline unit tests for the LoC Labs dot-gov external-cache PDF benchmark and manifest reader.	test
 tests/test_download_public_fallback.py	One public-site fallback shared by metadata capture and original downloads.	test
 tests/test_dry_audit_tool.py	The dry-audit diagnostic must find edited copies without treating every shape as equal.	test
 tests/test_ecfr_authority.py	Known source excerpts and counterexamples for raw AUTH metadata capture.	test

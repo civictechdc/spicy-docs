@@ -250,6 +250,14 @@ These operations ship with `spicy_docs` and accept caller-selected paths. Use
 - [`spicy_docs.sources.congress.crs_summaries`](../src/spicy_docs/sources/congress/crs_summaries.py):
   fetch resumable summary JSONL from a Parquet list of report ids. Requires an
   explicit credential file and PyArrow (`public-table` extra).
+- [`spicy_docs.cli.dotgov_pdf_benchmark`](../src/spicy_docs/cli/dotgov_pdf_benchmark.py):
+  download (`download`, `<= 4` workers, resumable by SHA-256) or evaluate (`evaluate`,
+  offline) the external Library of Congress Labs `dot-gov` `pdf_data` corpus against
+  `spicy-docs` PDF byte, page-count (`DefaultReader` and `PypdfReader`), text-yield
+  and `NativeOrOcr` readers without committing binary PDFs to Git.
+- [`spicy_docs.sources.congress.upstream_pin`](../src/spicy_docs/sources/congress/upstream_pin.py):
+  validate pinned `LibraryOfCongress/api.congress.gov` `ChangeLog.md` and endpoint-doc
+  Git blob SHAs offline (`--offline`) or check live GitHub drift on demand (`--live`).
 
 ## Prove a document shape
 

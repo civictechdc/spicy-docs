@@ -111,7 +111,12 @@ def test_a_module_with_no_source_refuses_rather_than_digesting_nothing(monkeypat
 # DocumentExtractor(NativeText()) constructs the default reader with the option
 # false; its flags and output stay unchanged. Native-spacing controls cover both
 # that default and explicit word boundaries. Only opt-in callers change readings.
-PINNED_DIGEST = "sha256:f647636a1381a2d51e4f0d1166dd08e0c7d169bdc110e8da9c88599e8299fd24"
+# The ss-n8eq reader fixes refuse non-PDF markup streams MuPDF previously opened
+# under filetype="pdf" (LoC dot-gov 6HTC5FVAQW3DVHYRD7PVJGBBQS7GRZTL, XHTML) and
+# report 0-page truncated PDFs as ExtractionError instead of caller ValueError.
+# Every real PDF (document.is_pdf and page_count >= 1) derives identically, so
+# held PDF and non-PDF renditions stay under version 005.
+PINNED_DIGEST = "sha256:d43c3854da0d170f61735941144fb43342866878603a5ab43902e56dbee68046"
 
 
 def test_equivalence_keeps_pdf_and_text_reads_but_invalidates_changed_markup():

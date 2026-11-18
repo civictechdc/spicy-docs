@@ -20,6 +20,12 @@ from spicy_docs.transport.captured import attach_capture
 
 # Cosponsor totals may exclude withdrawn members. The older-bill ingest
 # intentionally leaves all optional routes to a later, separately qualified pass.
+# LibraryOfCongress/api.congress.gov exposes no reverse
+# /v3/bill/{congress}/{billType}/{billNumber}/committee_meetings child route and
+# bill actions omit committee-meeting eventIds (#364; upstream_pin.json):
+# committee meetings already list discussed bills in relatedItems, so
+# bill-to-meeting lookups index from committee-meeting (subject to #176 on
+# Senate markup/business meetings) or House Committee Repository XML.
 BILL_CHILD_ROUTES = {
     "summaries": "summaries",
     "actions": "actions",
