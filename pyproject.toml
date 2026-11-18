@@ -1,6 +1,6 @@
 [project]
 name = "spicy-docs"
-version = "0.85.0+readers.20261114.2"
+version = "0.85.0+ctmain.20261118"
 description = "Faithful acquisition from government sources and immutable source-native release publication"
 requires-python = ">=3.12,<3.13"
 dependencies = [
