@@ -6808,3 +6808,36 @@ Focused fixtures cover the real bill/USLM originals, all retained GPO HTML
 hashes, the retained committee website, inline punctuation, template whitespace,
 and adjacent controls. These bounded checks do not qualify every XML vocabulary
 or a complete website corpus. Original bytes remain unchanged.
+
+## Qualified legislative XML normalization and local preformatted layout
+
+2026-11-13, ct-cbkz / ss-mkxe. Bibliographic metadata stays outside prose and
+known inline citations stay in their sentences only for a native bill with the
+Congressional bill DTD public identifier, or the GPO USLM namespace. Other XML
+retains the established boundary-per-element reading and all metadata. Namespace
+prefixes and scoped rebinding do not change the rule. Foreign and unknown elements
+keep conservative boundaries, preventing distinct field values from joining.
+
+A preformatted block in a website no longer preserves the surrounding template
+whitespace or prevents navigation-label separation. The existing GovInfo layout
+path is retained when all visible body content is inside preformatted blocks.
+Mixed HTML uses the same normalized walker while retaining spaces and lines inside
+`pre`. Hidden `pre` tags cannot change visible prose, even when the hidden `pre` is not
+closed. Whitespace collapses across inline boundaries as well as within text
+events. A print end-of-text marker cannot consume a pending block break. Partial-word
+anchors remain unbroken; ambiguous adjacent prose links need source context.
+
+Reconstruction evidence retains literal source runs and byte spans; ordinary HTML
+prose normalization can therefore differ from its evidence lines. GovInfo pre-only
+layout retains the existing line relationship. Evidence is not silently rewritten
+to match normalized prose.
+
+`BODY_TEXT_DERIVATION_VERSION` moves to `006`, with `DERIVATION_READS_AS["006"]`
+declaring no exact-record reuse from `005`: `txt` derives the same text as `005`,
+but `RenditionCleanup` adds `source_encoding` and `encoding_basis` (`None`
+outside `htm`), so `asdict(record)` is not identical; `pdf` changes under the
+bounded GPO `VerDate` continuation and bullet-evidence rules, `xml` and `uslm`
+change under vocabulary qualification (Congressional `bill.dtd`, House
+`amendment-doc` v2.8 DTD and GPO USLM), empty internal DOCTYPE subsets and
+legislative punctuation spacing, and `htm` changes under local-`pre` prose
+normalization and the `declared-or-windows-1252` decoding policy.

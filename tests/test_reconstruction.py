@@ -12,7 +12,7 @@ from pathlib import Path
 
 import pytest
 
-from spicy_docs.extraction.body_text import rendition_text
+from spicy_docs.extraction.body_text import _only_preformatted_body, rendition_text
 from spicy_docs.extraction.gpo_normalize import normalize_gpo_glyphs
 from spicy_docs.extraction.model import Box, PageContent, PageResult, TextBlock
 from spicy_docs.reading.markup import MAX_EVENTS, read_html_events, read_xml_events
@@ -190,20 +190,19 @@ def test_htm_evidence_ends_a_block_where_body_text_ends_the_line() -> None:
     assert rendition_text(body, rendition="htm").text == "About\nChair and staff\nHearings"
 
 
-def test_every_html_fixture_s_evidence_blocks_are_the_body_text_s_lines() -> None:
-    """Across this suite's HTML fixtures (GovInfo bodies and web pages), each evidence block is the body-text line of
-    its own number, once that line's shared cleanup is applied to it."""
+def test_preformatted_govinfo_evidence_blocks_are_the_body_text_lines() -> None:
+    """Preformatted-only HTML layout keeps literal evidence lines after shared glyph cleanup."""
     fixtures = Path(__file__).parent / "fixtures"
     pages = sorted(path for path in fixtures.rglob("*.htm*") if path.suffix in {".htm", ".html"})
     assert pages
     for path in pages:
         body = path.read_bytes()
         # Evidence keeps literal runs and their source line/byte coordinates;
-        # prose normalization has different line coordinates outside GPO pre.
+        # prose normalization has different line coordinates outside pre-only bodies.
         read = read_html_events(body, max_depth=MAX_EVENTS)
         # The native Senate page uses <presidentname>, which is not <pre>.
-        # Match the reader's parsed element identity, not an HTML byte prefix.
-        if not any(event.name == "pre" for event in read.events):
+        # Match the reader's parsed pre-only body check, not an HTML byte prefix.
+        if not _only_preformatted_body(read.events):
             continue
         lines = rendition_text(body, rendition="htm").text.split("\n")
         document = evidence_from_markup(read, rendition="htm")
@@ -228,6 +227,16 @@ def test_presidentname_is_prose_while_pre_keeps_source_line_coordinates() -> Non
     ]
 
 
+def test_html_evidence_preserves_raw_runs_while_body_prose_normalizes() -> None:
+    body = b"<nav><a>About</a><a>Chair</a></nav><p>Some    words</p>"
+    document = evidence_from_markup(read_html_events(body), rendition="htm")
+    assert [block.text for block in document.blocks] == ["AboutChair", "Some    words"]
+    assert document.blocks[0].span == (body.index(b"About"), body.index(b"Chair") + len(b"Chair"))
+    start, end = document.blocks[1].span
+    assert body[start:end] == b"Some    words"
+    assert rendition_text(body, rendition="htm").text == "About Chair\nSome words"
+
+
 def test_xml_evidence_keeps_one_line_where_xml_elements_meet() -> None:
     """HTML's block elements mean nothing in XML: evidence for ``xml`` breaks a line only at a source newline."""
     body = b"<doc><p>one</p><div>two</div>\n<p>three</p></doc>"
@@ -250,7 +259,7 @@ def test_xml_evidence_keeps_the_text_of_elements_only_html_gives_a_meaning_to() 
         "form",
         "para",
     ]
-    assert rendition_text(body, rendition="xml").text == "Title I text\nstyled words scripted plain form\npara"
+    assert rendition_text(body, rendition="xml").text == "Title I text\nstyled words\nscripted\nplain\nform\npara"
 
 
 def test_evidence_from_a_pdf_page_pairs_the_retained_spans_with_the_normalized_boxes() -> None:

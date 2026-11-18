@@ -1,0 +1,34 @@
+[
+  {
+    "case_id": "S017",
+    "source_sha256": "8b36f890ffdc891969a01ee32d641e706fc8e4f03a09afc5c8730c25acf5664a",
+    "page": 1,
+    "text": " \n \nVerDate Mar 15 2010 \n13:47 Feb 20, 2020\nJkt 000000\nPO 00000\nFrm 00001\nFmt 5011\nSfmt 5011\nS:\\FULL COMMITTEE\\HEARING FILES\\TERESA\\050417 P\\050417.TXT\nGPO1\nFOREI-42327 with DISTILLER\nS. HRG. 115–751 \nINTERNATIONAL DEVELOPMENT: VALUE ADDED \nTHROUGH PRIVATE SECTOR ENGAGEMENT \nHEARING \nBEFORE THE \nCOMMITTEE ON FOREIGN RELATIONS \nUNITED STATES SENATE \nONE HUNDRED FIFTEENTH CONGRESS \nFIRST SESSION \nMAY 4, 2017 \nPrinted for the use of the Committee on Foreign Relations \n \nAvailable via the World Wide Web: \nhttp://www.govinfo.gov \nU.S. GOVERNMENT PUBLISHING OFFICE \n39–762 PDF \nWASHINGTON : 2020 ",
+    "expected_fragments": [
+      "INTERNATIONAL DEVELOPMENT: VALUE ADDED",
+      "THROUGH PRIVATE SECTOR ENGAGEMENT"
+    ]
+  },
+  {
+    "case_id": "S055",
+    "source_sha256": "6ca93bf1ce5cde2aae795d7b381b91092482537ff9bb85787fe1a30bd47bd887",
+    "page": 1,
+    "text": " \n \n \nCOMMITTEE ON SCIENCE, SPACE, AND \nTECHNOLOGY \n \nFULL COMMITTEE BUSINESS MEETING \n \nTUESDAY, JUNE 18, 2013 \n10:00 A.M. \n \n \nAGENDA \n \n \n• AMENDMENT TO COMMITTEE RULES \n \n• APPROVAL OF AMENDED MAJORITY SUBCOMMITTEE \nROSTER \n \n• APPROVAL OF AMENDED MINORITY SUBCOMMITTEE \nROSTER ",
+    "expected_fragments": [
+      "• AMENDMENT TO COMMITTEE RULES",
+      "• APPROVAL OF AMENDED MAJORITY SUBCOMMITTEE",
+      "• APPROVAL OF AMENDED MINORITY SUBCOMMITTEE"
+    ]
+  },
+  {
+    "case_id": "S150",
+    "source_sha256": "2621e67800fd01e0fc32bc414b87142a8998757c9927f966fc6ea26341e5ec2d",
+    "page": 1,
+    "text": "Michael Burgess Opening Statement \nSubcommittee on Health Hearing \n“ Fiscal Year 2024 Department of Health and Human Services Budget” \nAs Prepared for Delivery  \n \nFirst, it is good to see you and thank you for coming. I have been trying to get a personal meeting \nwith you since February 3rd. Unfortunately, that request is still pending as they mentioned you are \nunavailable for the foreseeable future. It is sad to think that I’ve been having trouble meeting with a \nformer colleague. I hope we can sit down as a follow up to this conversation.  \n \nDue to how the drug price setting provisions in the IRA were drafted, physicians will see \na reimbursement cut as the MFP replaces the ASP in Part B.  \n \n• At a time where we have physician shortages, do you support \npolicies that result in physicians being reimbursed less than they \ncurrently are? \n \nI don’t think your Administration realizes that under these circumstances, doctors are \ngoing to stop seeing Medicare patients all together. As a matter of fact, they may close \ntheir practice in general. The policies that your administration is putting forward impacts \nthis will have on rural areas where access to care is already limited. \n \n• Will you commit to engage with the physician community on this? \n• Do you intend to engage with Congress on this topic? \n \nGood, I look forward to that conversation.  \n \n ",
+    "expected_fragments": [
+      "• At a time where we have physician shortages, do you support",
+      "• Will you commit to engage with the physician community on this?",
+      "• Do you intend to engage with Congress on this topic?"
+    ]
+  }
+]

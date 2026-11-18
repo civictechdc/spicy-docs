@@ -22,6 +22,7 @@ from spicy_docs.extraction import (
     DocumentExtractor,
     ExtractionError,
     FullPage,
+    NativeGeometryError,
     NativeOrOcr,
     NativeText,
     NativeWithRegions,
@@ -535,7 +536,9 @@ def test_native_or_ocr_judges_normalized_text_so_a_gpo_footer_alone_does_not_pas
     page = next(DocumentExtractor(NativeOrOcr(backend, normalize=gpo)).extract(source, media_type="application/pdf"))
     native, full = page.content.observations
     assert page.text == "Image observation" and native.text.startswith("VerDate")  # Retained as read, not normalized.
-    assert issue(full) == ("native-text-replaced", "0 non-space characters after normalize, under 50; images drawn: 1")
+    # The qualified normalizer retains unrecognized printer labels as source text.
+    assert gpo(native.text) == "WILDA"
+    assert issue(full) == ("native-text-replaced", "5 non-space characters after normalize, under 50; images drawn: 1")
 
 
 def test_native_or_ocr_recognizes_image_input_and_retains_native_evidence_on_failure():
@@ -557,6 +560,61 @@ def test_native_or_ocr_recognizes_image_input_and_retains_native_evidence_on_fai
     assert [o.text for o in error.value.details["observations"]] == ["Caption"]
     assert error.value.details["failed_image"].width == math.ceil(600 * 200 / 72)
     assert error.value.details["failure"] == {"provider": "raw"}
+
+
+@pytest.mark.parametrize("bbox,reason", [((30, 30, 30, 50), "zero_area"), ((900, 30, 920, 50), "outside_page")])
+@pytest.mark.parametrize("rotation", [0, 90, 180, 270])
+def test_native_geometry_refusal_is_specific_and_fallback_is_explicit(monkeypatch, bbox, reason, rotation):
+    source = pdf(rotation=rotation)
+    original = pymupdf.Page.get_text
+
+    def misplaced(page, *args, **kwargs):
+        raw = original(page, *args, **kwargs)
+        raw["blocks"][0]["lines"][0]["bbox"] = bbox
+        return raw
+
+    monkeypatch.setattr(pymupdf.Page, "get_text", misplaced)
+    backend = Backend()
+    strict = DocumentExtractor(NativeOrOcr(backend))
+    with pytest.raises(NativeGeometryError) as caught:
+        next(strict.extract(source, media_type="application/pdf", pages=[1]))
+    assert caught.value.reason == reason
+    assert caught.value.details["page"] == 1
+    assert caught.value.details["line"]["bbox"] == bbox
+    assert backend.images == []
+
+    strategy = NativeOrOcr(backend, native_geometry_fallback=(reason,))
+    page = next(DocumentExtractor(strategy).extract(source, media_type="application/pdf", pages=[1]))
+    refused, recognized = page.content.observations
+    assert page.text == "Image observation"
+    assert refused.text == "" and refused.raw == caught.value.details
+    assert refused.issues[0].code == "native-geometry-refused"
+    assert issue(recognized) == ("native-text-replaced", f"native text geometry refused: {reason}")
+
+    other = "outside_page" if reason == "zero_area" else "zero_area"
+    with pytest.raises(NativeGeometryError):
+        next(
+            DocumentExtractor(NativeOrOcr(backend, native_geometry_fallback=(other,))).extract(
+                source, media_type="application/pdf", pages=[1]
+            )
+        )
+
+
+def test_geometry_fallback_does_not_hide_unrelated_native_failure(monkeypatch):
+    def fail(*args, **kwargs):
+        raise ExtractionError("unrelated font failure")
+
+    monkeypatch.setattr(pymupdf.Page, "get_text", fail)
+    backend = Backend()
+    with pytest.raises(ExtractionError, match="unrelated font failure"):
+        next(
+            DocumentExtractor(NativeOrOcr(backend, native_geometry_fallback=("zero_area",))).extract(
+                pdf(), media_type="application/pdf", pages=[1]
+            )
+        )
+    assert backend.images == []
+    with pytest.raises(ValueError, match="geometry fallback"):
+        NativeOrOcr(backend, native_geometry_fallback=("all_errors",))
 
 
 def test_raw_rgb_reader_hands_over_unencoded_pixels_and_crops_stay_raw():

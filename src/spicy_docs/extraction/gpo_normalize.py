@@ -1,7 +1,7 @@
 """Post-extraction normalization of GPO-formatted legislative PDF text.
 
-Strips the self-evidencing print chrome -- the VerDate footer and its tail, the
-job-code line, bulleted bill ids and unbulleted running bill-stage lines -- and
+Strips recognized print metadata -- the VerDate footer and its known continuation,
+the job-code line, evidenced bill ids and unbulleted running bill-stage lines -- and
 rejoins a hyphen-wrap only where a gutter number corroborates it as a print
 artifact; normalization runs per page and never rejoins across a page break.
 Bare page/gutter numbers are stripped only when that page carries GPO evidence
@@ -15,6 +15,7 @@ from __future__ import annotations
 import re
 from collections.abc import Sequence
 from dataclasses import dataclass
+from pathlib import PureWindowsPath
 from typing import Literal
 
 from .font_glyphs import FontGlyphCount
@@ -32,7 +33,12 @@ _VERDATE_RE = re.compile(r"^VerDate\s")
 # example ("kjohnson on DSK7ZCZBW3PROD with $_JOB").
 _DSK_USER_RE = re.compile(r"^\w+ on \w*PROD\w* with \S+$")
 _PAGE_NUM_RE = re.compile(r"^\d{1,4}\s*$")
-_BULLET_BILL_RE = re.compile(r"^[•·]\s*[A-Z]")
+_PRINT_TIME_RE = re.compile(
+    r"^\d{2}:\d{2}(?::\d{2})?\s+(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)"
+    r"\s+\d{1,2},?\s+\d{4}$"
+)
+_PRINT_FIELDS_RE = re.compile(r"^(?:(?:Jkt|PO|Frm|Fmt|Sfmt)\s+\d+)(?:\s+(?:Jkt|PO|Frm|Fmt|Sfmt)\s+\d+)*$")
+_PRINT_PATH_RE = re.compile(r"^[A-Za-z]:[\\/].+$")
 # Ported verbatim from DeltaTrack's ``_RUNNING_FOOTER`` (civictechdc/DeltaTrack
 # c636448, ``parsers/pdf_text.py:68-71``), built for its own #140: an
 # unbulleted running bill-stage line (e.g. "HR 5895 PCS", for print stages GPO
@@ -41,7 +47,9 @@ _BULLET_BILL_RE = re.compile(r"^[•·]\s*[A-Z]")
 # neither BillTrax's ``BULLET_BILL_RE`` nor this port's own ``_BULLET_BILL_RE``
 # matches, since it carries no bullet character. Matched as a WHOLE line, like
 # upstream, so prose mentioning a bill mid-sentence is never stripped.
-_RUNNING_FOOTER_RE = re.compile(r"^(?:H|S|HR|HRES|SRES|HJRES|SJRES|HCONRES|SCONRES)\s+\d+\s+[A-Z]{2,4}$")
+_BILL_STAGE = r"(?:H|S|HR|HRES|SRES|HJRES|SJRES|HCONRES|SCONRES)\s+\d+\s+[A-Z]{2,4}"
+_RUNNING_FOOTER_RE = re.compile(rf"^{_BILL_STAGE}$")
+_BULLET_BILL_RE = re.compile(rf"^[•·]\s*{_BILL_STAGE}$")
 
 #: BillTrax's own bound: a GPO gutter number is 1-2 digits (its comment: "up
 #: to 25 -- page line range"). A bare page-footer number can run to 4 digits
@@ -65,8 +73,8 @@ class MetadataRule:
 
 
 #: The single-line rules, in the order ``_strip_metadata`` checks them. The
-#: footer's multi-line continuation is not a table entry: a VerDate match
-#: truncates the rest of the page, so it lives in the walk, not a pattern.
+#: footer's multi-line continuation is not a table entry: recognized fields
+#: are consumed only until the first unrecognized line.
 METADATA_RULES: tuple[MetadataRule, ...] = (
     MetadataRule("verdate_footer", "GPO print metadata footer (VerDate line)", _VERDATE_RE),
     MetadataRule("dsk_user", "Document-processing user/job-code line", _DSK_USER_RE),
@@ -140,6 +148,9 @@ class _Line:
     #: page-level GPO evidence decided afterward (module docstring,
     #: "Bare-digit stripping is evidence-gated per page").
     is_bare_digit: bool = False
+    #: A whole bill/stage label; stripped only with independent page-footer
+    #: or document gutter-layout evidence, like a bare number.
+    is_bullet_bill: bool = False
 
 
 @dataclass(frozen=True, slots=True)
@@ -162,7 +173,7 @@ class _PageMetadataCounts:
 
 
 def _strip_metadata(lines: Sequence[str]) -> tuple[list[_Line], _PageMetadataCounts]:
-    """Drop the self-evidencing artifacts and the VerDate footer's tail.
+    """Drop recognized printing lines without assuming they end the page.
 
     A bare page/gutter-number line is GPO-specific only in context, not by its own
     text ("2024" is indistinguishable from a stripped gutter number), so it is kept
@@ -174,6 +185,8 @@ def _strip_metadata(lines: Sequence[str]) -> tuple[list[_Line], _PageMetadataCou
     verdate = footer_continuation = dsk = running_footer = page_num = bullet = 0
     content = gutter_adjacent = 0
     gutter_numbers: list[int] = []
+    in_footer = False
+    path_stem: str | None = None
     i, n = 0, len(lines)
     while i < n:
         t = lines[i].strip()
@@ -182,23 +195,37 @@ def _strip_metadata(lines: Sequence[str]) -> tuple[list[_Line], _PageMetadataCou
             i += 1
             continue
         if _VERDATE_RE.match(t):
-            # Nothing meaningful follows a VerDate line on its page (see
-            # module docstring, artifact 2): drop it and the rest of the
-            # page in one step, tallying what kind of line each was.
-            # Proven on the four fixtures in tests/fixtures/gpo_pdf_text/
-            # only; a page where real content genuinely follows a VerDate
-            # line would lose that content here, silently.
+            # Native extraction order is not page position: hearing footers
+            # can precede all substantive content. Never discard an unknown
+            # following line, including an ambiguous uppercase operator name.
             verdate += 1
-            tail = [line.strip() for line in lines[i + 1 :]]
-            dsk_in_tail = sum(1 for line in tail if _DSK_USER_RE.match(line))
-            dsk += dsk_in_tail
-            footer_continuation += len(tail) - dsk_in_tail
-            i = n
+            in_footer = True
+            path_stem = None
+            i += 1
             continue
         if _DSK_USER_RE.match(t):
             dsk += 1
+            in_footer = False
+            path_stem = None
             i += 1
             continue
+        if in_footer:
+            if _PRINT_TIME_RE.fullmatch(t) or _PRINT_FIELDS_RE.fullmatch(t):
+                footer_continuation += 1
+                i += 1
+                continue
+            if _PRINT_PATH_RE.fullmatch(t):
+                path_stem = PureWindowsPath(t).stem
+                footer_continuation += 1
+                i += 1
+                continue
+            if path_stem is not None and t == path_stem:
+                footer_continuation += 1
+                path_stem = None
+                i += 1
+                continue
+            in_footer = False
+            path_stem = None
         following = lines[i + 1].strip() if i + 1 < n else ""
         gutter_follows = bool(_BARE_GUTTER_NUMBER_RE.match(following))
         # A line shaped like a running footer ("HR 5895 PCS") but followed by
@@ -217,8 +244,9 @@ def _strip_metadata(lines: Sequence[str]) -> tuple[list[_Line], _PageMetadataCou
             kept.append(_Line(t, False, is_bare_digit=True))
             i += 1
             continue
-        if _BULLET_BILL_RE.match(t):
+        if _BULLET_BILL_RE.fullmatch(t) and not gutter_follows:
             bullet += 1
+            kept.append(_Line(t, False, is_bullet_bill=True))
             i += 1
             continue
         content += 1
@@ -244,7 +272,7 @@ def _strip_metadata(lines: Sequence[str]) -> tuple[list[_Line], _PageMetadataCou
 def _gate_bare_digits(
     kept: list[_Line], *, page_has_footer: bool, document_gpo_layout: bool
 ) -> tuple[list[_Line], BareNumberEvidence]:
-    """Strip tagged bare-digit lines only where this page has GPO evidence.
+    """Strip tagged bare digits and bill labels only with GPO evidence.
 
     Either source suffices alone: this page's own VerDate footer, or the
     document-level gutter-number layout (a page with its own footer still strips
@@ -260,7 +288,7 @@ def _gate_bare_digits(
         evidence = "none"
     if evidence == "none":
         return kept, evidence
-    return [line for line in kept if not line.is_bare_digit], evidence
+    return [line for line in kept if not (line.is_bare_digit or line.is_bullet_bill)], evidence
 
 
 #: Ported from DeltaTrack's ``_MIN_LINES_FOR_GUARD`` (civictechdc/DeltaTrack
@@ -464,8 +492,8 @@ def normalize_gpo_pages(pages: Sequence[str]) -> tuple[tuple[str, ...], GpoClean
                 running_footer_lines=counts.running_footer_lines,
                 bare_page_number_lines=counts.bare_page_number_lines,
                 bare_page_number_evidence=evidence,
-                bullet_bill_lines=counts.bullet_bill_lines,
-                content_lines=counts.content_lines,
+                bullet_bill_lines=counts.bullet_bill_lines if evidence != "none" else 0,
+                content_lines=counts.content_lines + (counts.bullet_bill_lines if evidence == "none" else 0),
                 small_caps_merges=small_caps,
                 hyphen_rejoin_count=hyphen_count,
             )

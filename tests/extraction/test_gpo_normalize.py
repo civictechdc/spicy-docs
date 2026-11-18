@@ -127,9 +127,10 @@ def test_false_for_two_content_lines_each_followed_by_its_own_gutter_number_line
 
 
 def test_filters_a_tail_verdate_footer_and_a_real_2025_job_code_line_before_counting_content():
-    """Adapted: the footer sits at the real tail of the page (a VerDate line is always followed only by more
-    footer, never real content) and the job-code line uses a real 2025 shape (no literal "DSK" prefix, no
-    trailing "$"), both filtered before counting content."""
+    """This fixture puts its footer last; extraction order may differ in other documents.
+
+    The job-code line uses a real machine-id and token shape.
+    """
     text = page(
         "normal line no number",
         "another normal line",
@@ -268,8 +269,7 @@ def test_true_at_or_above_the_floor_across_pages_and_the_rejoin_blast_radius_on_
 
 
 def test_strips_the_multiline_verdate_footer_pymupdf_splits_across_lines():
-    """Re-derived: PyMuPDF splits pdf-parse's one fused footer line into ~9 physical lines always at the tail of
-    the page, so the whole tail is dropped once VerDate matches, not just the line VERDATE_RE itself matches."""
+    """Known printing fields are removed individually; their position does not establish a page tail."""
     text = page(
         "enacted by the Senate",
         "1",
@@ -293,6 +293,87 @@ def test_strips_the_multiline_verdate_footer_pymupdf_splits_across_lines():
     for token in ("VerDate", "Jkt", "PO 00000", "Frm 00002", "Fmt 6652", "Sfmt 6201", "E:\\BILLS"):
         assert token not in normalized[0]
     assert record.gpo_footers is True
+
+
+@pytest.mark.parametrize("footer_first", [False, True])
+def test_printing_metadata_does_not_delete_substantive_following_text(footer_first):
+    footer = (
+        "VerDate Mar 15 2010",
+        "13:47 Feb 20, 2020",
+        "Jkt 000000",
+        "PO 00000",
+        "Frm 00001",
+        "Fmt 5011",
+        "Sfmt 5011",
+        r"S:\HEARING FILES\050417.TXT",
+        "050417",
+    )
+    prose = ("INTERNATIONAL DEVELOPMENT: VALUE ADDED", "THROUGH PRIVATE SECTOR ENGAGEMENT")
+    text = page(*(footer + prose if footer_first else prose + footer))
+    normalized, record = normalize_gpo_pages(text)
+    assert normalized == ("\n".join(prose),)
+    assert record.pages[0].footer_continuation_lines == len(footer) - 1
+
+
+def test_unrecognized_footer_continuation_is_preserved_and_ends_the_printing_block():
+    normalized, _ = normalize_gpo_pages(
+        page(
+            "VerDate Sep 11 2014",
+            "Jkt 069200",
+            r"E:\BILLS\H7148.IH",
+            "HEARING",
+            "PO 12345",
+            "The order number above is substantive content.",
+        )
+    )
+    assert normalized == ("HEARING\nPO 12345\nThe order number above is substantive content.",)
+
+
+def test_printing_field_shapes_outside_a_footer_remain_content():
+    normalized, _ = normalize_gpo_pages(page("PO 12345", "00:08 Jan 21, 2026", r"E:\BILLS\H7148.IH"))
+    assert normalized == ("PO 12345\n00:08 Jan 21, 2026\nE:\\BILLS\\H7148.IH",)
+
+
+@pytest.mark.parametrize(
+    "case",
+    json.loads((Path(__file__).parents[1] / "fixtures/gpo_cleanup_regressions.json").read_text()),
+    ids=lambda case: case["case_id"],
+)
+def test_source_confirmed_hearing_and_bullet_passages_survive(case):
+    """Native page excerpts identify their original PDF hash and physical page.
+
+    Expected passages were checked against the original hearing, agenda and
+    opening statement, not inferred from a larger character count.
+    """
+    normalized, _ = normalize_gpo_pages((case["text"],))
+    for fragment in case["expected_fragments"]:
+        assert fragment in normalized[0]
+
+
+@pytest.mark.parametrize("printing_footer", [(), ("VerDate Sep 11 2014", "Jkt 000000")])
+@pytest.mark.parametrize("bullet", ["•", "·"])
+def test_ordinary_bullets_survive_with_and_without_printing_metadata(printing_footer, bullet):
+    substantive = (
+        f"{bullet} Continuing to fund disaster relief.",
+        f"{bullet} On page 4, line 16, amend S. 3744.",
+        f"{bullet} HR 7148 IH is the bill under consideration.",
+    )
+    normalized, record = normalize_gpo_pages(page(*substantive, *printing_footer))
+    assert normalized == ("\n".join(substantive),)
+    assert record.pages[0].bullet_bill_lines == 0
+
+
+def test_a_bill_label_without_printing_or_gutter_evidence_is_preserved():
+    normalized, record = normalize_gpo_pages(page("•HR 7148 IH"))
+    assert normalized == ("•HR 7148 IH",)
+    assert record.pages[0].bullet_bill_lines == 0
+    assert record.pages[0].content_lines == 1
+
+
+def test_a_numbered_bill_label_is_content_even_with_a_printing_footer():
+    normalized, record = normalize_gpo_pages(page("•HR 7148 IH", "1", "VerDate Sep 11 2014"))
+    assert "•HR 7148 IH" in normalized[0]
+    assert record.pages[0].bullet_bill_lines == 0
 
 
 def test_strips_job_code_lines_without_the_literal_dsk_prefix_or_dollar_suffix():
@@ -663,10 +744,10 @@ def test_normalizes_crlf_to_lf():
 
 
 def test_cleans_a_realistic_ih_page_excerpt_end_to_end():
-    """Adapted: gutter numbers on their own lines, a real 2025-shaped job-code line and the footer at the true
-    page tail (a VerDate line is always the last thing PyMuPDF emits). The digit sequence (16, 17, 1-5) does
-    not start at 1, so ``gutter_filler`` inserted before the VerDate line -- anything after it is swallowed into
-    the footer's tail -- clears the floor for the ratio to decide."""
+    """Gutter numbers and known printing fields coexist with substantive content.
+
+    The digit sequence does not start at one, so filler clears the layout floor.
+    """
     text = page(
         "\u2022HR  7148  IH",
         "M",

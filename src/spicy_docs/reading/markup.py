@@ -7,8 +7,10 @@ Each raises the source's own error type.
 
 from __future__ import annotations
 
+import codecs
 import re
 from dataclasses import dataclass
+from email.message import Message
 from html import unescape
 from html.parser import HTMLParser
 from typing import Literal
@@ -72,6 +74,8 @@ class MarkupRead:
     element_count: int
     root_name: str | None
     root_expanded_name: str | None
+    source_encoding: str | None = None
+    encoding_basis: str | None = None
 
 
 class _Events:
@@ -139,9 +143,16 @@ class _Events:
         else:
             self.add(MarkupEvent("text", start, text=text, byte_end=end))
 
-    def result(self) -> MarkupRead:
+    def result(self, *, source_encoding: str | None = None, encoding_basis: str | None = None) -> MarkupRead:
         self.flush()
-        return MarkupRead(tuple(self.events), self.element_count, self.root_name, self.root_expanded_name)
+        return MarkupRead(
+            tuple(self.events),
+            self.element_count,
+            self.root_name,
+            self.root_expanded_name,
+            source_encoding,
+            encoding_basis,
+        )
 
 
 def _xml_name(name: str) -> tuple[str, str]:
@@ -278,13 +289,106 @@ def read_xml_events(
     return events.result()
 
 
+def html_charset(media_type: str) -> tuple[str, ...]:
+    """All stated charset parameters, including duplicates so conflicts stay visible."""
+    message = Message()
+    message["content-type"] = media_type
+    return tuple(value for name, value in (message.get_params() or [])[1:] if name.lower() == "charset")
+
+
+def _html_charsets(attributes: list[tuple[str, str | None]]) -> tuple[str, ...]:
+    declared = [value or "" for name, value in attributes if name == "charset"]
+    if any(name == "http-equiv" and (value or "").lower() == "content-type" for name, value in attributes):
+        for name, value in attributes:
+            if name == "content":
+                declared.extend(html_charset(value or ""))
+    return tuple(declared)
+
+
+def _html_encoding(label: str) -> str:
+    try:
+        name = codecs.lookup(label.strip()).name
+    except LookupError as error:
+        raise MarkupReadError(f"HTML markup declares an unsupported encoding: {label!r}") from error
+    supported = {"utf-8": "utf-8", "cp1252": "windows-1252", "iso8859-1": "iso-8859-1", "ascii": "ascii"}
+    if name not in supported:
+        raise MarkupReadError(f"HTML markup declares an unsupported encoding: {label!r}")
+    return supported[name]
+
+
+class _HtmlDeclarations(HTMLParser):
+    """Read declarations in the bounded HTML encoding prefix, ignoring comments and scripts."""
+
+    def __init__(self) -> None:
+        super().__init__()
+        self.charsets: list[str] = []
+
+    def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
+        if tag == "meta":
+            self.charsets.extend(_html_charsets(attrs))
+
+
+def _decode_html(body: bytes, *, encoding_policy: str, declared_charsets: tuple[str, ...]) -> tuple[str, str, str, int]:
+    if encoding_policy == "utf-8":
+        if declared_charsets:
+            raise MarkupReadError("declared_charsets requires the declared-or-windows-1252 encoding policy")
+        try:
+            return body.decode("utf-8"), "utf-8", "utf-8", 0
+        except UnicodeDecodeError as error:
+            raise MarkupReadError("HTML markup must be UTF-8") from error
+    if encoding_policy != "declared-or-windows-1252":
+        raise MarkupReadError("unsupported HTML encoding_policy")
+    if not isinstance(declared_charsets, tuple) or any(not isinstance(value, str) for value in declared_charsets):
+        raise MarkupReadError("declared_charsets must be a tuple of strings")
+    if body.startswith((codecs.BOM_UTF16_LE, codecs.BOM_UTF16_BE, codecs.BOM_UTF32_LE, codecs.BOM_UTF32_BE)):
+        raise MarkupReadError("HTML markup declares an unsupported encoding by its byte-order mark")
+    declarations = _HtmlDeclarations()
+    # Encoding declarations belong in HTML's first 1024 bytes. Latin-1 keeps
+    # this ASCII-compatible probe one character per original byte. The actual
+    # reader also checks later declarations against the selected encoding.
+    try:
+        declarations.feed(body[:1024].decode("iso-8859-1"))
+    except (AssertionError, ValueError) as error:
+        raise MarkupReadError(f"HTML encoding declarations cannot be parsed: {error}") from error
+    names = {_html_encoding(label) for label in (*declared_charsets, *declarations.charsets)}
+    bom = body.startswith(codecs.BOM_UTF8)
+    if bom:
+        names.add("utf-8")
+    if len(names) > 1:
+        raise MarkupReadError("HTML markup has conflicting encoding declarations")
+    encoding = next(iter(names), "utf-8")
+    basis = "utf-8-bom" if bom else "declared" if names else "utf-8"
+    offset = len(codecs.BOM_UTF8) if bom else 0
+    try:
+        return body[offset:].decode(encoding), encoding, basis, offset
+    except UnicodeDecodeError as error:
+        if names:
+            raise MarkupReadError(f"HTML markup is not the declared {encoding}") from error
+    try:
+        return body.decode("windows-1252"), "windows-1252", "windows-1252-fallback", 0
+    except UnicodeDecodeError as error:
+        raise MarkupReadError("HTML markup is neither UTF-8 nor Windows-1252") from error
+
+
 class _HtmlEvents(HTMLParser):
-    def __init__(self, body: bytes, text: str, *, max_events: int, max_depth: int) -> None:
+    def __init__(
+        self,
+        body: bytes,
+        text: str,
+        *,
+        max_events: int,
+        max_depth: int,
+        encoding: str = "utf-8",
+        byte_offset: int = 0,
+        check_charsets: bool = False,
+    ) -> None:
         super().__init__(convert_charrefs=False)
         if type(max_depth) is not int or max_depth <= 0:
             raise MarkupReadError("max_depth must be a positive integer")
         self.events = _Events(body, max_events)
         self.text = text
+        self.encoding = encoding
+        self.check_charsets = check_charsets
         self.max_depth = max_depth
         # Open non-void tags, and each name's indexes into that stack. HTMLParser
         # infers no closing tag, so an unclosed tag (GovInfo's literal
@@ -294,7 +398,8 @@ class _HtmlEvents(HTMLParser):
         self.stack: list[str] = []
         self._open: dict[str, list[int]] = {}
         self._line = 1
-        self._column = self._character = self._byte = 0
+        self._column = self._character = 0
+        self._byte = byte_offset
 
     def position(self) -> tuple[int, int]:
         # HTMLParser counts only LF as a line boundary. Advance once through the
@@ -307,11 +412,12 @@ class _HtmlEvents(HTMLParser):
             for _ in range(line - self._line):
                 character = self.text.index("\n", character) + 1
             character += column
-        self._byte += len(self.text[self._character : character].encode("utf-8"))
+        self._byte += len(self.text[self._character : character].encode(self.encoding))
         self._line, self._column, self._character = line, column, character
         return self._byte, character
 
     def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
+        self._check_charset(tag, attrs)
         if tag not in HTML_VOID_TAGS:
             if len(self.stack) >= self.max_depth:
                 raise MarkupReadError("HTML markup exceeds the supported nesting depth")
@@ -320,9 +426,18 @@ class _HtmlEvents(HTMLParser):
         self.events.add(MarkupEvent("start", self.position()[0], name=tag, attributes=tuple(attrs)))
 
     def handle_startendtag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
+        self._check_charset(tag, attrs)
         if len(self.stack) >= self.max_depth:
             raise MarkupReadError("HTML markup exceeds the supported nesting depth")
         self.events.add(MarkupEvent("empty", self.position()[0], name=tag, attributes=tuple(attrs)))
+
+    def _check_charset(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
+        if (
+            self.check_charsets
+            and tag == "meta"
+            and any(_html_encoding(label) != self.encoding for label in _html_charsets(attrs))
+        ):
+            raise MarkupReadError("HTML markup has conflicting or late encoding declarations")
 
     def handle_endtag(self, tag: str) -> None:
         self.events.add(MarkupEvent("end", self.position()[0], name=tag))
@@ -340,7 +455,7 @@ class _HtmlEvents(HTMLParser):
         # HTMLParser can deliver a final unterminated reference as data on close.
         # Match convert_charrefs=True there, while keeping script/style data raw.
         decoded = data if self.cdata_elem else unescape(data)
-        self.events.text(decoded, start, start + len(data.encode("utf-8")))
+        self.events.text(decoded, start, start + len(data.encode(self.encoding)), source_encoding=self.encoding)
 
     def _reference(self, name: str) -> None:
         start, character = self.position()
@@ -348,7 +463,7 @@ class _HtmlEvents(HTMLParser):
         if self.text[end : end + 1] == ";":
             end += 1
         raw = self.text[character:end]
-        self.events.text(unescape(raw), start, start + len(raw.encode("utf-8")))
+        self.events.text(unescape(raw), start, start + len(raw.encode(self.encoding)), source_encoding=self.encoding)
 
     def handle_entityref(self, name: str) -> None:
         self._reference(name)
@@ -375,18 +490,33 @@ def read_html_events(
     max_bytes: int = 64 * 1024**2,
     max_events: int = MAX_EVENTS,
     max_depth: int = 256,
+    encoding_policy: Literal["utf-8", "declared-or-windows-1252"] = "utf-8",
+    declared_charsets: tuple[str, ...] = (),
 ) -> MarkupRead:
-    """Read UTF-8 HTML using HTMLParser's tolerant grammar, without suppressing text.
+    """Read HTML using HTMLParser's tolerant grammar, without suppressing text.
 
     Unknown tags and duplicate attributes survive. This is a source parser, not
     browser DOM construction: it does not infer missing tags or layout breaks.
+    The default remains strict UTF-8. The explicit compatibility policy honors
+    UTF-8, Windows-1252, ISO-8859-1 or ASCII declarations, then tries undeclared
+    UTF-8 before Windows-1252. Conflicts and undecodable bytes refuse, never
+    replacement-decode. ``source_encoding`` and ``encoding_basis`` explain the
+    choice; every span still addresses the original bytes. Transport charset
+    parameters, when retained, belong in ``declared_charsets``.
     """
     _validate_xml_input(body, max_bytes=max_bytes, error_type=MarkupReadError, label="HTML markup", allow_empty=True)
-    try:
-        text = body.decode("utf-8")
-    except UnicodeDecodeError as error:
-        raise MarkupReadError("HTML markup must be UTF-8") from error
-    parser = _HtmlEvents(body, text, max_events=max_events, max_depth=max_depth)
+    text, encoding, basis, offset = _decode_html(
+        body, encoding_policy=encoding_policy, declared_charsets=declared_charsets
+    )
+    parser = _HtmlEvents(
+        body,
+        text,
+        max_events=max_events,
+        max_depth=max_depth,
+        encoding=encoding,
+        byte_offset=offset,
+        check_charsets=encoding_policy != "utf-8",
+    )
     try:
         for offset in range(0, len(text), _HTML_FEED_CHARACTERS):
             parser.feed(text[offset : offset + _HTML_FEED_CHARACTERS])
@@ -395,7 +525,7 @@ def read_html_events(
         if isinstance(error, MarkupReadError):
             raise
         raise MarkupReadError(f"HTML markup cannot be parsed: {error}") from error
-    return parser.events.result()
+    return parser.events.result(source_encoding=encoding, encoding_basis=basis)
 
 
 def decode_html_page(body: object, max_bytes: object, *, label: str, cap: int, error_type: type[ValueError]) -> str:

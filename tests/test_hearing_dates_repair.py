@@ -108,7 +108,7 @@ def test_the_notice_spelled_without_in_is_a_placeholder(package):
     body = SimpleNamespace(
         format="htm",
         body=SimpleNamespace(media_type="text/html", byte_size=len(raw)),
-        body_capture=SimpleNamespace(body=raw),
+        body_capture=SimpleNamespace(body=raw, content_type="text/html"),
     )
     derived = body_text(body)
     assert "[TEXT NOT AVAILABLE REFER TO PDF]" in derived.text

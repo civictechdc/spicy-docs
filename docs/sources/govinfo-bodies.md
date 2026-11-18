@@ -421,14 +421,35 @@ A BILLS `xml` body declares an external DOCTYPE (`<!DOCTYPE bill PUBLIC …
 "bill.dtd">`), which `read_xml_events` refuses unless a caller says otherwise,
 so `body_text` allows it explicitly. Nothing is fetched for it: the reader
 never loads an external resource and still refuses every entity declaration.
+The body-text adapter also permits an empty internal `[]` subset after checking
+its original bytes: only XML whitespace may appear between the brackets.
+Declarations, comments, processing instructions and parameter entities in that
+subset remain refusals. Generic XML callers keep their stricter default.
 
-For a retained XML inspection, `read_xml_events` can also accept a whitespace-only
-internal DOCTYPE subset when both `allow_external_doctype=True` and
-`allow_empty_internal_subset=True` are explicit. Ordinary defaults stay strict;
-the body-text reader does not automatically enable this new option. The opt-in
-policy preserves the original bytes and positions, and still refuses entities,
-declarations, comments and other non-whitespace subset content. See the retained
-amendment fixture in `tests/fixtures/markup_compatibility/`.
+HTML body text uses the explicit `declared-or-windows-1252` decoding policy.
+It checks transport charset parameters and HTML declarations, honors supported
+UTF-8, Windows-1252, ISO-8859-1 or ASCII encodings, and refuses conflicting or
+unsupported declarations. Without a declaration it tries strict UTF-8, then
+strict Windows-1252; it never inserts replacement characters. Declarations in
+the first 1024 source bytes choose the encoding; any later declaration must
+agree. `RenditionCleanup.source_encoding` and `encoding_basis` record this
+choice. The low-level HTML reader still defaults to strict UTF-8.
+
+Both compatibility paths keep original byte positions and original input bytes.
+They do not repair malformed XML or change byte, event or depth limits. The
+retained originals and refusal controls are documented in
+[`markup_compatibility/README.md`](../../tests/fixtures/markup_compatibility/README.md).
+These examples establish bounded compatibility, not qualification of an entire
+downstream corpus or permission to select a new reading generation.
+
+The native `amendment-doc` root paired with the retained Congressional amendment
+v2.8 DTD identifier uses the existing legislative prose normalizer. It omits only
+the native `meta-house` administrative block (local paths, editor identities and
+save history) and keeps `sponsor` inline within its action sentence. Other
+pre-form facts, draft labels, foreign metadata and arbitrary `display="no"`
+fields remain visible. An unqualified amendment root keeps generic XML behavior.
+In qualified legislative prose, indentation-only whitespace before punctuation
+does not insert a prose space; explicit horizontal source spacing is preserved.
 
 For malformed retained XML, `reading.xml_recovery.recover_xml_candidate` offers
 a separate inspection path using the existing `reconstruct` extra's lxml parser.

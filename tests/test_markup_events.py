@@ -17,6 +17,8 @@ from spicy_docs.reading.xml import scan_xml
 
 FIXTURES = Path(__file__).parent / "fixtures"
 
+COMPATIBLE_HTML = {"encoding_policy": "declared-or-windows-1252"}
+
 
 def text_events(result):
     return [event for event in result.events if event.kind == "text"]
@@ -27,6 +29,88 @@ def check_spans(body, result):
         assert 0 <= event.byte_start < event.byte_end <= len(body)
         assert event.is_literal is (body[event.byte_start : event.byte_end] == event.text.encode("utf-8"))
     return "".join(event.text for event in text_events(result))
+
+
+def test_retained_undeclared_windows1252_preserves_text_and_original_spans():
+    body = (FIXTURES / "markup_compatibility/a8b5d817aa43.raw").read_bytes()
+    with pytest.raises(MarkupReadError, match="UTF-8"):
+        read_html_events(body)
+    result = read_html_events(body, **COMPATIBLE_HTML)
+    reference = _HtmlReference()
+    reference.feed(body.decode("windows-1252"))
+    reference.close()
+    assert check_spans(body, result) == "".join(reference.text)
+    assert "“Water Quality Financing Act of 2002,”" in check_spans(body, result)
+    assert (result.source_encoding, result.encoding_basis) == ("windows-1252", "windows-1252-fallback")
+    changed = [event for event in text_events(result) if "“" in event.text]
+    assert changed and all(b"\x93" in body[event.byte_start : event.byte_end] for event in changed)
+
+
+@pytest.mark.parametrize(
+    "declaration",
+    [
+        b'<meta charset="windows-1252">',
+        b'<meta http-equiv="Content-Type" content="text/html; charset=cp1252">',
+        b"<META CHARSET=windows-1252/>",
+    ],
+)
+def test_html_declared_encoding_keeps_preformatted_text_entities_and_byte_spans(declaration):
+    body = declaration + b"<pre>  \x93caf\xe9\x94\r\n    &amp; &#8364;</pre><p>end</p>"
+    result = read_html_events(body, **COMPATIBLE_HTML)
+    assert check_spans(body, result) == "  “café”\r\n    & €end"
+    assert (result.source_encoding, result.encoding_basis) == ("windows-1252", "declared")
+    assert result.events[-1].byte_start == body.index(b"</p>")
+
+
+@pytest.mark.parametrize(
+    "body,expected,basis",
+    [
+        ("<p>café — 日本語</p>".encode(), "café — 日本語", "utf-8"),
+        (b'\xef\xbb\xbf<meta charset="utf-8"><p>caf\xc3\xa9</p>', "café", "utf-8-bom"),
+        (b'<!--<meta charset="windows-1252">--><p>caf\xc3\xa9</p>', "café", "utf-8"),
+    ],
+)
+def test_html_utf8_wins_without_a_conflicting_declaration(body, expected, basis):
+    result = read_html_events(body, **COMPATIBLE_HTML)
+    assert check_spans(body, result) == expected
+    assert (result.source_encoding, result.encoding_basis) == ("utf-8", basis)
+
+
+@pytest.mark.parametrize(
+    "body",
+    [
+        b'<meta charset="utf-8"><p>\x93wrong\x94</p>',
+        b'<meta charset="windows-1252"><meta charset="utf-8"><p>text</p>',
+        b'<meta charset="windows-1252" charset="utf-8"><p>text</p>',
+        b'\xef\xbb\xbf<meta charset="windows-1252"><p>text</p>',
+        b'<meta charset="not-an-encoding"><p>text</p>',
+        b'<meta charset="utf-16"><p>text</p>',
+        b'<meta charset=""><p>text</p>',
+        b"<p>\x81undefined</p>",
+        "<p>not a supported HTML encoding</p>".encode("utf-16"),
+        b" " * 1024 + b'<meta charset="windows-1252"><p>caf\xc3\xa9</p>',
+    ],
+)
+def test_html_conflicts_unsupported_encodings_and_undecodable_bytes_refuse(body):
+    with pytest.raises(MarkupReadError):
+        read_html_events(body, **COMPATIBLE_HTML)
+
+
+def test_transport_and_meta_charsets_must_agree():
+    body = b'<meta charset="utf-8"><p>source</p>'
+    with pytest.raises(MarkupReadError, match="conflicting"):
+        read_html_events(body, declared_charsets=("windows-1252",), **COMPATIBLE_HTML)
+    result = read_html_events(b"<p>\x93source\x94</p>", declared_charsets=("cp1252",), **COMPATIBLE_HTML)
+    assert check_spans(b"<p>\x93source\x94</p>", result) == "“source”"
+    assert result.encoding_basis == "declared"
+
+
+@pytest.mark.parametrize("chunk", [1, 7, 65536])
+def test_html_windows1252_positions_survive_chunk_boundaries(monkeypatch, chunk):
+    body = b"<p>" + b"x" * 65530 + b"\x93caf\xe9\x94\n&amp;</p>"
+    expected = read_html_events(body, **COMPATIBLE_HTML)
+    monkeypatch.setattr("spicy_docs.reading.markup._HTML_FEED_CHARACTERS", chunk)
+    assert read_html_events(body, **COMPATIBLE_HTML) == expected
 
 
 @pytest.mark.parametrize("filename", ["cfr/annual-title1-vol1.xml", "uscode/title-05-s423.xml"])
@@ -252,7 +336,7 @@ def test_invalid_bound_configuration_refuses(reader, setting, limit):
 
 def test_empty_html_is_an_empty_observation_but_empty_xml_refuses():
     """Empty HTML is an empty observation while empty XML raises ``MarkupReadError``."""
-    assert read_html_events(b"") == MarkupRead((), 0, None, None)
+    assert read_html_events(b"") == MarkupRead((), 0, None, None, "utf-8", "utf-8")
     with pytest.raises(MarkupReadError, match="nonempty bytes"):
         read_xml_events(b"")
 

@@ -14,6 +14,7 @@ from .model import (
     DocumentReader,
     ExtractionError,
     ImageBackend,
+    NativeGeometryError,
     Observation,
     Page,
     PageContent,
@@ -123,6 +124,11 @@ class NativeOrOcr:
     supplies the page text records the path and its reason in a ``native-text-kept`` or ``native-text-replaced``
     issue; a replaced native layer stays the first observation. Passing the rule does not establish that a native
     layer is complete or correct.
+
+    ``native_geometry_fallback`` opts into recognition for named native-geometry
+    refusals (``zero_area`` or ``outside_page``). It is empty by default. The
+    refusal and offending source line remain as a native observation; unrelated
+    extraction errors still propagate. The caller qualifies fallback quality.
     """
 
     backend: ImageBackend
@@ -131,10 +137,13 @@ class NativeOrOcr:
     require_images: bool = True
     garble: Callable[[Observation], str | None] = control_characters
     normalize: Callable[[str], str] | None = None
+    native_geometry_fallback: tuple[str, ...] = ()
 
     def __post_init__(self):
         if self.min_chars < 0:
             raise ValueError("min_chars must be nonnegative")
+        if set(self.native_geometry_fallback) - {"zero_area", "outside_page"}:
+            raise ValueError("unknown native geometry fallback")
 
     def _route(self, page: Page, native: Observation | None) -> tuple[bool, str]:
         """Whether to recognize the page, and why."""
@@ -155,8 +164,18 @@ class NativeOrOcr:
         return bool(images), f"{count}, under {self.min_chars}; images drawn: {images}"
 
     def extract(self, page: Page) -> PageContent:
-        native = NativeText().extract(page).observations[0] if page.has_native_layer else None
-        recognize, why = self._route(page, native)
+        try:
+            native = NativeText().extract(page).observations[0] if page.has_native_layer else None
+        except NativeGeometryError as exc:
+            if exc.reason not in self.native_geometry_fallback:
+                raise
+            why = str(exc)
+            native = Observation(
+                "native", "", {}, exc.details, (), issues=(ProcessingIssue("native-geometry-refused", why),)
+            )
+            recognize = True
+        else:
+            recognize, why = self._route(page, native)
         if native is not None and not recognize:
             kept = replace(native, issues=(*native.issues, ProcessingIssue("native-text-kept", why)))
             return PageContent(kept.blocks, (kept,))

@@ -10,6 +10,20 @@ PDF, opens no file and makes no network request; it is a pure function over
 `PageResult.text` values plus the `GpoCleanupRecord` accounting of what it
 removed.
 
+Printing metadata is recognized line by line. A `VerDate` marker does not imply
+that the rest of the extracted page is a footer: native extraction can emit the
+bottom margin before the document body. Only a consecutive printing timestamp,
+named numeric printing fields, Windows file path and its matching file stem are
+removed. The first unrecognized line ends that continuation and survives.
+Ambiguous operator labels remain; preserving an unknown line takes precedence
+over producing a tidier empty page.
+
+Bullet removal requires a complete bill number and stage label, plus independent
+printing-footer or numbered-layout evidence. A matching line followed by its own
+gutter number remains content. Ordinary prose bullets survive even inside GPO
+hearings. The regression tests cover both printing-first and printing-last order,
+prose bullets, ambiguous continuation, and genuine bill labels.
+
 ```python
 from spicy_docs.extraction import DocumentExtractor, NativeText
 from spicy_docs.extraction.gpo_normalize import normalize_gpo_pages
@@ -69,10 +83,8 @@ shape under this extractor and had to be re-derived, not just ported:
    any machine id ending `PROD` and any trailing job-code token (still
    matching BillTrax's own literal example).
 
-The other five artifacts — the VerDate/DSK-line detectors that start the
-rules above, bare page numbers, bullet bill identifiers, small-caps
-single-letter splits, and doubled internal spaces from kerning — are kept
-verbatim. Doubled internal spaces and non-breaking spaces were measured at
+The bare page-number, small-caps and spacing rules retain their existing
+behavior. Doubled internal spaces and non-breaking spaces were measured at
 zero occurrences across all four real fixtures below; PyMuPDF's span
 reconstruction does not reproduce pdf-parse's kerning artifact. Both rules
 stay in place for compatibility (the same precedent BillTrax set for its own
@@ -83,10 +95,10 @@ rather than removed.
 
 | Rule | GPO artifact | Status |
 | --- | --- | --- |
-| `verdate_footer` | GPO print metadata footer, starting `VerDate …` | Re-derived: now also consumes the multi-line continuation (see artifact 2 above) |
+| `verdate_footer` | GPO print metadata footer, starting `VerDate …` | Consumes only recognized consecutive printing fields; preserves following content and unknown labels |
 | `dsk_user` | Document-processing user/job-code line | Re-derived: generalized machine-id and job-code shape (see artifact 2 above) |
 | `bare_page_number` | Bare page number or per-line gutter number, 1-4 digits | Kept verbatim |
-| `bullet_bill_id` | Bullet-prefixed bill identifier (`•HR 7148 IH`) | Kept verbatim; unmeasured on the first three fixtures below (none contains one), confirmed still present under this extractor by the sidecar's other sampled bills (`BILLS-119hr9499rh`: 2, `BILLS-119s218is`: 4 — see `docs/research/billtrax-raw-data-2026-09-19.json`, `sources.billPdfTextArtifacts`) |
+| `bullet_bill_id` | Bullet-prefixed bill and stage (`•HR 7148 IH`) | Whole-line match with printing-footer or gutter-layout evidence; prose bullets and numbered content survive |
 | `running_footer` | Unbulleted running bill-stage line (e.g. `HR 5895 PCS`) | Ported from DeltaTrack's `_RUNNING_FOOTER` (`pdf_text.py:68-71`, built for its own #140), with one addition upstream's own rule does not need: it strips only when the *next* line is not itself a bare gutter number, so a real numbered content line that happens to share the shape is not deleted with its digit — see ["Where this port now matches a DeltaTrack rule"](#where-this-port-now-matches-a-deltatrack-rule-not-imported-ported) below |
 | gutter-number adjacency (`is_gpo_layout`) | Line-numbered IH-style layout | Re-derived: adjacency instead of trailing-suffix (see artifact 1 above); at or above a minimum content-line floor the ratio alone decides, below it a page's gutter digits must also form a consecutive run starting at 1 — same section below |
 | small-caps merge | A lone uppercase letter split from the word it starts | Kept verbatim; unmeasured on the four fixtures below (none exercises it) |
@@ -270,19 +282,18 @@ fixture's line-number shape is on the wrong side of the content), for the
 same structural reason PyMuPDF's own shape needed this port re-derived from
 BillTrax's original pdf-parse-shaped rules rather than just copied.
 
-**Where a design carried over anyway (re-implemented, not imported).**
-Two of DeltaTrack's choices are extractor-shape-independent enough that this
-port adopted the same design, checked and re-derived against this repo's own
-fixtures rather than assumed from theirs:
+**Earlier shared design choices (re-implemented, not imported).**
+The original port adopted these choices against its retained fixtures. Later
+source review disproved the footer-order assumption:
 
 - Its footer rule (`pdf_text.py:72-73`,
   `_VERDATE_AND_BELOW = re.compile(r"\n?VerDate\b.*\Z", re.DOTALL)` at 72,
   `_WATERMARK_AND_BELOW` at 73, applied `pdf_text.py:164-165` inside
   `strip_page_chrome`, def at 149) truncates from `VerDate` to the end of
-  the page instead of matching each field. This port independently reached
-  and then adopted the same conclusion after measuring that a VerDate line
-  is always its page's last line across every fixture here — see the module
-  docstring's artifact 2 and `_strip_metadata` in `gpo_normalize.py`.
+  the page instead of matching each field. This port formerly did the same.
+  Congressional hearing `CHRG-115shrg39762.pdf` emits its printing metadata
+  before substantive content and disproves that assumption. The current
+  `_strip_metadata` matches known fields and preserves unknown following text.
 - Its glyph normalization (`pdf_text.py:179`, `normalize_glyphs`) collapses
   GPO's doubled-single-curly-quote convention (`‘‘…’’`) into one straight
   double quote (`pdf_text.py:192`, `text.replace("''", '"')`, after the
