@@ -141,7 +141,7 @@ OCR scale; that is distinct from a PDF rendered at a known resolution.
 
 | Component | Caller controls |
 | --- | --- |
-| `DefaultReader` | `dpi`, `max_pixels`, `table_strategy` (`lines`, `lines_strict`, or `text`), `raw_rgb`, `native_zero_area` |
+| `DefaultReader` | `dpi`, `max_pixels`, `table_strategy` (`lines`, `lines_strict`, or `text`), `raw_rgb`, `native_zero_area`, `native_inhibit_spaces` |
 | `DocumentExtractor` | strategy, reader, `max_input_bytes`, `tables`, selected pages, per-page overrides |
 | `NativeOrOcr` | recognition backend, `min_chars`, `require_images`, injected `garble` rule and `normalize` |
 | `RapidOCR` | injected engine or ONNX engine keyword options, including thread counts |
@@ -167,8 +167,13 @@ about twice as fast at the same agreement with the native layer. Whole-page Visi
 drops lines of tightly set type (a third of a dense GPO hearing page); `bands=3` reads
 three horizontal strips, each reaching 2% of the page past a boundary, and keeps one
 copy of a line both read, for 1.5 to 2 times the time. Strips can change a table's or
-column's reading order. The configuration records these settings, the macOS version
-and build and the request revision; `require_reproducible_identity()` returns it,
+column's reading order. The merge prefers a strip's core detections, then detections
+away from an internal edge. A possibly clipped edge detection is retained only when
+no other strip has already supplied an overlapping line; proximity to an edge
+alone does not prove a duplicate. This preserves recognized text, including possible
+fragments, but cannot recover text Vision never emits. The configuration records
+these settings, the macOS version and build and the request revision;
+`require_reproducible_identity()` returns it,
 refusing an injected engine or a host without Vision. Measurements: congressional-tech
 `.cache/archive-release/investigations/pdf-text-{vision-path,native-or-ocr,census}-20261108`.
 
@@ -370,6 +375,17 @@ output without measured geometry keeps `box=None`; Gemini strip references use
 `issues`, and provider-stated tables. Reconstruction can consume these shared
 blocks without a PyMuPDF dictionary; font/style data stays unknown where the
 provider does not state it. Native PyMuPDF observations retain their style reader.
+
+For a reviewed native layer whose ordinary words fragment into separate letters,
+use `DefaultReader(native_inhibit_spaces=True)`. It applies PyMuPDF's
+`TEXT_INHIBIT_SPACES` to the dictionary and, when selected, plain-text endpoint.
+Explicit source spaces remain; spaces inferred from glyph positions are suppressed.
+The native observation retains the resulting raw spans and records
+`inhibit_spaces=True` in its configuration. Include that configuration in candidate
+and checkpoint identity. The default preserves existing text and configuration.
+Compare source pages and actual output before opting in: some PDFs depend on
+inferred spaces to separate real words. This option does not repair explicit
+letter spacing or incorrect source characters.
 
 For inspection of a native layer with degenerate line coordinates, explicitly use
 `DefaultReader(native_zero_area="plain_text")` with `NativeText()`. When a finite,

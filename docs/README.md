@@ -7,12 +7,14 @@
 
 - [Installation](installation.md): core reader or optional acquisition, table and extraction tools.
 - [Source workflows](source-workflows.md): choose raw records, releases or tables.
+- [Source and text quality observations](source-quality.md): shared error-response, PDF-byte and extraction measurements with explicit review limits.
 - [Mapped markup](markup-reading.md): XML/HTML observations and original byte positions.
 - [Image headers](image-headers.md): declared dimensions without image decoding.
 - [JSON reading](json-reading.md): source values and exact record positions.
 - [PDF/image extraction API](extraction/pdf-extraction-api.md): injected readers, strategies
   and recognition backends with separate metadata, body and raw observations.
 - [Remote OCR qualification](extraction/remote-qualification.md): Gemini and OpenAI standard, Flex and Batch execution with retained requests and reviewed page expectations.
+- [Markup recovery candidates](extraction/markup-recovery.md): explicit encoding and plain XML literal repairs with retained originals, exact edits and separate content qualification.
 - [PDF page text](pdf-page-text.md): pypdf's original page strings, installed separately from any renderer, OCR engine or model.
 - [GPO text normalization](extraction-gpo.md): the post-extraction step that strips GPO line numbers, footers and page numbers from PyMuPDF page text, by page-level evidence, before any text parser reads it.
 - [PDF extraction choices](extraction/pdf-extraction-choices.md): saved native, OCR, vision

@@ -8,6 +8,7 @@ docs/cli.md	Publish, verify, and inspect	doc
 docs/decisions.md	Decisions behind the rules	doc
 docs/documentation.md	Maintain the documentation	doc
 docs/extraction-gpo.md	Normalize GPO PDF text after extraction	doc
+docs/extraction/markup-recovery.md	Inspect explicit markup recovery candidates	doc
 docs/extraction/pdf-extraction-api.md	Extract PDF and image content through injected components	doc
 docs/extraction/pdf-extraction-choices.json		config
 docs/extraction/pdf-extraction-choices.md	Choose a PDF extraction approach	doc
@@ -27,6 +28,7 @@ docs/simplification-todo.md	Work status	doc
 docs/source-domain-drift.md	Documented-value drift	doc
 docs/source-native-outcomes.md	Understand a collection outcome	doc
 docs/source-ownership.md	Who owns what	doc
+docs/source-quality.md	Observe source and extraction failures	doc
 docs/source-reference.md	Source fields and native references	doc
 docs/source-workflows.md	Choose a source workflow	doc
 docs/sources/administration-policy.md	Statements of Administration Policy	doc
@@ -273,6 +275,7 @@ src/spicy_docs/extraction/openai.py	OpenAI Responses image recognition with lite
 src/spicy_docs/extraction/pages.py	Lazy PDF rendering and image decoding; all optional imports stay at use sites.	src
 src/spicy_docs/extraction/prompts.py	Prompts retained from the FEC experiments; model output remains an observation.	src
 src/spicy_docs/extraction/pypdf.py	Raw embedded PDF page text through the optional pypdf backend.	src
+src/spicy_docs/extraction/quality.py	Measure text changes and mechanical anomalies without judging source fidelity.	src
 src/spicy_docs/extraction/remote.py	Bounded HTTP for remote recognition, sharing credential refusal and scrubbing.	src
 src/spicy_docs/interpretation/__init__.py	Shared interpretation of publisher facts: rules in tables, findings that name the rule.	src
 src/spicy_docs/interpretation/bill_actions.py	What a committee print says *happened to* a bill it names.	src
@@ -310,6 +313,7 @@ src/spicy_docs/public_tables/reader.py	Admitted public-table locations and exact
 src/spicy_docs/public_tables/verify.py	Public-table admission and the full bounded Parquet-row gate.	src
 src/spicy_docs/reading/__init__.py	Bounded reading mechanics shared by every publisher family.	src
 src/spicy_docs/reading/atom.py	Bounded Atom feed structure and exact entry spans, without a markup event list.	src
+src/spicy_docs/reading/bounded_audit.py	Stdlib-only bounded PDF/XML inspection and visual-review audit builders.	src
 src/spicy_docs/reading/direct_url.py	The commit an installed distribution records in its PEP 610 ``direct_url.json``.	src
 src/spicy_docs/reading/disbursement_date_repairs.py	Apply reviewed date corrections only to their exact retained source rows.	src
 src/spicy_docs/reading/error_pages.py	The one owner of "is this answer an error, wall or interstitial page, not the requested object?"	src
@@ -334,6 +338,7 @@ src/spicy_docs/reading/image_header.py	Read declared PNG/GIF/JPEG dimensions wit
 src/spicy_docs/reading/json_input.py	Parse source JSON without accepting ambiguous keys or unsupported numbers.	src
 src/spicy_docs/reading/literal_dates.py	Describe a source date without changing its spelling or interpreting an interval.	src
 src/spicy_docs/reading/markup.py	Ordered markup observations with original-byte text positions and no layout policy.	src
+src/spicy_docs/reading/markup_recovery.py	Explicit inspection candidates for retained markup with reviewed compatibility issues.	src
 src/spicy_docs/reading/markup_structure.py	Shared structural event tree promoted from the worked DocumentCapture converter.	src
 src/spicy_docs/reading/media_types.py	Media types stated by publishers, with a deterministic URL-suffix fallback to application/octet-stream.	src
 src/spicy_docs/reading/ocr_observations.py	Bind unplaced OCR text to an exact, measured source-image region.	src
@@ -342,6 +347,7 @@ src/spicy_docs/reading/parquet_footer.py	Footer-only Parquet facts: column names
 src/spicy_docs/reading/pdf_bytes.py	The PDF facts document routes check: the magic header, the trailer, the linearization length and the final xref.	src
 src/spicy_docs/reading/pdf_grid.py	Small positional primitives for source-owned PDF grid readers.	src
 src/spicy_docs/reading/refusals.py	Carry exact refused response bytes to the caller without changing the error.	src
+src/spicy_docs/reading/response_roles.py	Bounded source-role observations, separate from extraction and acceptance.	src
 src/spicy_docs/reading/rss.py	Shared RSS 2.0 envelope reading: root/version, one channel, item elements, namespace-safe text.	src
 src/spicy_docs/reading/s3_listing.py	Read an explicitly scoped public S3 XML listing without fetching objects.	src
 src/spicy_docs/reading/senate_disbursement_summaries.py	Read native Senate financial summaries using maintained table geometry.	src
@@ -355,6 +361,7 @@ src/spicy_docs/reading/senate_payment_candidates.py	Bounded candidates from the 
 src/spicy_docs/reading/senate_payment_review.py	Pinned, positional review evidence for Senate payment-line experiments.	src
 src/spicy_docs/reading/senate_summary_font_corrections.json		config
 src/spicy_docs/reading/summary_tables.py	Shared native observations and exact numeric cells for ruled summaries.	src
+src/spicy_docs/reading/tar_archive.py	Bounded TAR (`.tar` and `.tar.gz`/`.tgz`) inspection and selective member reads.	src
 src/spicy_docs/reading/xml.py	Bounded publisher XML parsing with inert external DTDs when explicitly allowed.	src
 src/spicy_docs/reading/xml_observations.py	Bounded XML element positions shared by source observation readers.	src
 src/spicy_docs/reading/xml_recovery.py	Bounded, unqualified XML recovery candidates over retained original bytes.	src
@@ -451,7 +458,7 @@ src/spicy_docs/sources/agency_reports/inspectors_general.py	Read retained united
 src/spicy_docs/sources/agency_reports/oversight.py	Read retained Oversight.gov report fields; originals and body text stay separate.	src
 src/spicy_docs/sources/agency_reports/report_blocks.py	Split committee-report text into header-led blocks; a pure, dependency-free port of BillTrax's report-parser.ts.	src
 src/spicy_docs/sources/agency_reports/xml_elements.py	Literal XML element observations shared by agency report and document readers.	src
-src/spicy_docs/sources/base.py	Base interface for acquisition readers.	src
+src/spicy_docs/sources/base.py	Base interface and shared metadata contracts for acquisition readers.	src
 src/spicy_docs/sources/cbo.py	CBO cost estimates: the per-Congress XML feeds, and what the bot wall refuses.	src
 src/spicy_docs/sources/cbo_pdf_cards.py	CBO PDF card observations using maintained text/structured extraction backends.	src
 src/spicy_docs/sources/census_acs.py	Literal ACS five-year county cells, metadata and bounded credentialed capture.	src
@@ -502,6 +509,7 @@ src/spicy_docs/sources/congress/press_releases.py	Appropriations committee press
 src/spicy_docs/sources/congress/record_communications.py	Read the House executive communications one Congressional Record issue printed.	src
 src/spicy_docs/sources/congress/record_speeches.py	Read one Congressional Record granule's speech turns with the @unitedstates parser, offline.	src
 src/spicy_docs/sources/congress/votes.py	House Clerk and Senate LIS roll-call vote XML: the tally source `roll_call_votes` and `member_votes` need.	src
+src/spicy_docs/sources/contracts.py	Stdlib-only shared contracts for reader metadata, cursors, locators, and visual review audits.	src
 src/spicy_docs/sources/courtlistener/__init__.py	CourtListener raw readers: bulk PostgreSQL/CSV streams, parallel local decoding, S3 listings and search.	src
 src/spicy_docs/sources/courtlistener/bulk.py	Stream CourtListener's published CSV dumps for keyless opinion text.	src
 src/spicy_docs/sources/courtlistener/csv.py	Bounded decoding of CourtListener's PostgreSQL CSV exports.	src
@@ -850,10 +858,12 @@ tests/extraction/test_gemini.py	Gemini recognition contract: multiturn history r
 tests/extraction/test_gpo_corpus_table.py	Pins gap B6's corpus-validation aggregates against the committed per-document JSON, so ``docs/extraction-gpo.md``'s…	test
 tests/extraction/test_gpo_normalize.py	Port of BillTrax's ``pdf-normalize.test.ts`` (27 cases, 9 describes), re-derived for PyMuPDF's line layout: a GPO…	test
 tests/extraction/test_native_geometry.py	Opt-in native text retention must not invent a location or hide unrelated failures.	test
+tests/extraction/test_native_spacing.py	Source spacing can recover words without removing explicit word boundaries.	test
 tests/extraction/test_observations.py	Shared observations retain provider order and distinguish inspected from measured geometry.	test
 tests/extraction/test_ocr.py	OCR backend contract: RapidOCR, AppleVision and MLX accept injected engines, preserve raw detections and confidence,…	test
 tests/extraction/test_openai.py	Responses recognition retains exact image requests, refusals, schemas and tier evidence.	test
 tests/extraction/test_pypdf.py	PypdfReader contract: a pinned backend version over a retained publisher PDF, one-based integer page selection,…	test
+tests/extraction/test_quality.py	Independent examples for text observations, without downstream review policy.	test
 tests/extraction/test_tesseract.py	Tesseract backend contract: pinned settings, fast by default; a missing library, then a missing or other model,…	test
 tests/govinfo_mods_oracle.py	Map MODS records without narrowing the publisher's vocabulary or date syntax.	test
 tests/house_formula_expectations.py	Compare retained formula output with a separately authored original-source oracle.	test
@@ -975,6 +985,7 @@ tests/test_document_capture_xml.py	Full structural reversibility over every reta
 tests/test_download_public_fallback.py	One public-site fallback shared by metadata capture and original downloads.	test
 tests/test_dry_audit_tool.py	The dry-audit diagnostic must find edited copies without treating every shape as equal.	test
 tests/test_ecfr_authority.py	Known source excerpts and counterexamples for raw AUTH metadata capture.	test
+tests/test_error_page_structures.py	Existing error-page consumers use the shared structural observations.	test
 tests/test_error_pages.py	The one shared error-page classifier: walls, publisher error pages, interstitial titles and shape.	test
 tests/test_executive_disclosures.py	Real public Form 278e replay, lawful route controls and explicit interpretation refusals.	test
 tests/test_fara.py	FARA source evidence, exact replay, changed success shape and duplicate preservation.	test
@@ -1103,6 +1114,7 @@ tests/test_lda_and_courtlistener_search.py	LDA and CourtListener list routes: UR
 tests/test_legislative_data_map_tool.py	The legislative data map tool: table rendering, evidence checks, and floor/requirement probes.	test
 tests/test_legislators.py	Community legislators crosswalk: shape rules, indexes, bounds and mocked acquisition.	test
 tests/test_markup_events.py	Markup reading: source text, byte spans, callback independence and refusal bounds.	test
+tests/test_markup_recovery.py	Explicit candidate policies preserve text, source evidence and ordinary refusals.	test
 tests/test_mirrulations_reader.py	MirrulationsReader over a fake in-memory S3 resource.	test
 tests/test_native_diff_navigation.py	Retained printings qualify navigation of additions, removals and renumbered moves.	test
 tests/test_native_reference_rows.py	Native U.S. Code and eCFR observations shaped and read through their table contracts, held to the published rows.	test
@@ -1118,6 +1130,7 @@ tests/test_opinion_markdown.py	CourtListener opinion bodies as Markdown, read ba
 tests/test_optional_dependencies.py	Core operations and setup failures with optional imports unavailable.	test
 tests/test_paged_json.py	The shared paged-JSON reader: exact page capture, credential handling, traversal refusals and pooled walks.	test
 tests/test_party_divisions.py	House and Senate history pages: sessions, divisions and party control with effective dates.	test
+tests/test_pdf_byte_assessment.py	Byte witnesses retain ambiguity and do not certify document content.	test
 tests/test_pdf_family_rollup_tool.py	The PDF-family rollup's rules and the sidecar the report is written from.	test
 tests/test_pdf_yield_mods_recheck_tool.py	The MODS recheck's readings and the sidecar the report is written from.	test
 tests/test_provider_api.py	Provider-client refusals never chain to an exception that holds the credential or the provider payload.	test
@@ -1125,6 +1138,7 @@ tests/test_proxy_client_smoke.py	The proxy client smoke harness: one bounded fet
 tests/test_public_table.py	Source-native-backed public Parquet and DuckDB behavior.	test
 tests/test_raw_archive.py	Central original-byte retention, streamed capture, bounded verification, receipts and frozen-base replay.	test
 tests/test_reader_closure.py	Reader imports stay independent of acquisition and optional table libraries.	test
+tests/test_reader_contracts_and_hooks.py	Tests for shared Reader contracts, TAR bounds/truncation, and PDF/XML visual-review audits.	test
 tests/test_reconstruction.py	Reconstruction: the profile registry, the evidence model, the parser, the serializer, and the five findings.	test
 tests/test_reconstruction_benchmark_tool.py	The CFR benchmark renders its report from the saved sidecar, and reads a granule the way the publisher spells it.	test
 tests/test_record_communications.py	The Record's executive-communications parse rule, against the publisher's own decomposition.	test
@@ -1138,6 +1152,7 @@ tests/test_replay_federal_register_release.py	Offline replay through the product
 tests/test_report_blocks.py	Header precedence, full char-span coverage, page attribution, and the mid-word hyphen guard.	test
 tests/test_report_heading_fidelity.py	Native report headings survive without becoming resolved agency identities.	test
 tests/test_report_sections.py	Parametrized ports of BillTrax's two committee-report aggregate queries, over plain row mappings.	test
+tests/test_response_roles.py	Role observations must not turn document phrases or refusal into rejection.	test
 tests/test_retained_capture_observation.py	Replay exact capture bytes; never infer source accuracy from recognizer parity.	test
 tests/test_retained_refusals.py	Retained refusals keep response evidence safe and recoverable.	test
 tests/test_sam_and_usaspending.py	SAM.gov and USAspending list routes: placeholder credentials dropped, POST pages recorded.	test

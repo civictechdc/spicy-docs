@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?xml-stylesheet type="text/xsl" href="billres.xsl"?>
+<!--<?xml version="1.0" encoding="UTF-8"?>-->
+<!--<?xml-stylesheet type="text/xsl" href="/billres.xsl"?>-->
+<!--<!DOCTYPE bill PUBLIC "-//US Congress//DTDs/bill v2.8 20020720//EN" "http://thomas.loc.gov/dtd/bill.dtd" [-->
+<!DOCTYPE bill PUBLIC "-//US Congress//DTDs/bill v2.8 20020720//EN" "http://thomas.loc.gov/dtd/bill.dtd" [
+<!ENTITY short-title2 "John Muir National Historic Site Boundary Adjustment Act">
+]>
+<bill bill-stage="Introduced-in-House" dms-id="H48E3B09D1E424A08B3F36D924330FB84" public-private="public" bill-type="olc"> 
+<form> 
+<distribution-code display="yes">I</distribution-code> 
+<congress>108th CONGRESS</congress>
+<session>2d Session</session>
+<legis-num>H. R. 3706</legis-num> 
+<current-chamber>IN THE HOUSE OF REPRESENTATIVES</current-chamber> 
+<action> 
+<action-date date="20040120">January 20, 2004</action-date> 
+<action-desc><sponsor>Mr. George Miller of California</sponsor> introduced the following bill; which was referred to the <committee-name>Committee on Resources</committee-name></action-desc>
+</action> 
+<legis-type>A BILL</legis-type> 
+<official-title>To adjust the boundary of the John Muir National Historic Site, and for other purposes.</official-title> 
+</form> 
+<legis-body id="HC78BCB947A4348F0BDCF551293F9A4D0" style="OLC"> 
+<section section-type="section-one" id="H63E1A4F606804D4393B9CC23E733943F"><enum>1.</enum><header>Short title</header><text display-inline="no-display-inline">This Act may be cited as the <quote><short-title>&short-title2;</short-title></quote>.</text></section> 
+<section id="HC8E716373193487FA346599B24B0F8B4"><enum>2.</enum><header>Boundary adjustment</header> 
+<subsection id="H1E5DDCC025D149DF8532F6883F9F00B9"><enum>(a)</enum><header>Boundary</header><text>The boundary of the John Muir National Historic Site is adjusted to include the lands generally depicted on the map entitled <quote>Boundary Map, John Muir National Historic Site</quote> numbered PWR–OL 426–80,044a and dated August 2001.</text></subsection> 
+<subsection id="H1A2676B2E8894406ACAF675F9CF492ED"><enum>(b)</enum><header>Land acquisition</header><text>The Secretary of the Interior is authorized to acquire the lands and interests in lands identified as the <quote>Boundary Adjustment Area</quote> on the map referred to in subsection (a) by donation, purchase with donated or appropriated funds, exchange, or otherwise.</text></subsection> 
+<subsection id="H87B4FACF9557491BAC21443DD422205B"><enum>(c)</enum><header>Administration</header><text>The lands and interests in lands described in subsection (b) shall be administered as part of the John Muir National Historic Site established by the Act of August 31, 1964 (78 Stat. 753; <external-xref legal-doc="usc" parsable-cite="usc/16/461">16 U.S.C. 461</external-xref> note).</text></subsection></section> 
+</legis-body> 
+</bill> 
+

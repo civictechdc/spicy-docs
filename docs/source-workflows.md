@@ -59,6 +59,7 @@ provenance; the caller chooses the source and scope.
 | Every recommendation GAO lists as open, from its recommendations database | The [GAO recommendations reader](sources/gao-recommendations.md), one Zyte request | Keep the exact CSV and its receipt; a changed header or a cut export refuses whole. The export lists only open recommendations, so a host accumulates it, and it redacts the directors' phones from anything it publishes. |
 | A CRS, GAO, regulations.gov or CBO document PDF | The [CRS files](sources/crs-files.md), [GAO files](sources/gao-files.md), [regulations.gov API](sources/regulations-gov-api.md) and [CBO](sources/cbo.md) routes | Keep the exact bytes; every PDF is proved by its magic, its trailer and the final URL, plus each publisher's own completeness witness. |
 | Text and observations from retained PDFs or images | The [extraction API](extraction/pdf-extraction-api.md), with the Docling default or an explicit page strategy and backend | Retain source bytes, metadata, body blocks and raw observations separately. Model output is derived evidence; extraction does not publish a source release. |
+| Inspection text from retained markup with reviewed encoding or plain literal-entity issues | The explicit [markup recovery candidate helpers](extraction/markup-recovery.md) | Keep original bytes, chosen policy, exact edits and a separate candidate. Strict reread does not qualify content or change ordinary reader policy. |
 | GPO print artifacts stripped from extracted bill or report PDF text, before any text-driven parser reads it | [GPO text normalization](extraction-gpo.md), a post-extraction step over `DocumentExtractor` page text | Keep the `GpoCleanupRecord` beside the normalized pages; gated on page-level evidence (a gutter line number), never applied unconditionally. |
 | Source fields from retained FOIA XML or Oversight.gov report pages | The [agency-report readers](sources/agency-reports.md) | Native XML elements remain traceable; HTML descriptions and recommendation tables stay separate from metadata. Linked originals are acquired independently. |
 | Administration statements linked to bills, with selected archived PDFs | The [administration-policy reader](sources/administration-policy.md), by commit and administration | Keep complete metadata captures, explicit many-to-many bill links, unidentified-bill statements, rescission fields, and separately selected PDF captures. |
@@ -108,6 +109,10 @@ requires an explicit source choice. SpicyRegs' public pipeline and this package'
 optional public-table export are separate products.
 
 ## Read the result before using it
+
+For retained error responses, damaged PDF byte witnesses and mechanical text
+anomalies, use the [shared quality observations](source-quality.md). Applications
+keep capture history, acceptance and recovery decisions.
 
 Read `collectionOutcome` for selectors, discovery assumptions, counts, and record
 rejections. **Accepted empty input describes an observation, not source absence.**

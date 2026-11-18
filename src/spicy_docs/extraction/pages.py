@@ -113,6 +113,10 @@ class DefaultReader:
     blocks, original spans, geometry and issues. No coordinates are assigned
     to the selected plain text. This does not prove visibility or completeness.
     The default ``"refuse"`` keeps strict geometry requirements.
+
+    ``native_inhibit_spaces=True`` suppresses spaces PyMuPDF infers from glyph
+    positions, retaining explicit source spaces. Use it for reviewed native
+    layers whose ordinary words otherwise fragment into separate letters.
     """
 
     def __init__(
@@ -123,6 +127,7 @@ class DefaultReader:
         table_strategy: str = "lines",
         raw_rgb: bool = False,
         native_zero_area: Literal["refuse", "plain_text"] = "refuse",
+        native_inhibit_spaces: bool = False,
     ):
         if not 36 <= dpi <= 1200 or max_pixels < 1:
             raise ValueError("dpi must be 36..1200 and max_pixels must be positive")
@@ -130,9 +135,12 @@ class DefaultReader:
             raise ValueError("table_strategy must be lines, lines_strict or text")
         if native_zero_area not in {"refuse", "plain_text"}:
             raise ValueError("native_zero_area must be refuse or plain_text")
+        if not isinstance(native_inhibit_spaces, bool):
+            raise TypeError("native_inhibit_spaces must be a boolean")
         self.dpi, self.max_pixels = dpi, max_pixels
         self.table_strategy, self.raw_rgb = table_strategy, raw_rgb
         self.native_zero_area = native_zero_area
+        self.native_inhibit_spaces = native_inhibit_spaces
 
     @contextmanager
     def open(self, source: bytes, media_type: str):
@@ -198,7 +206,8 @@ class _PDFPage:
         import pymupdf
 
         # Image bytes are retained by the source, not duplicated into native text extraction.
-        raw = self.page.get_text("dict", flags=pymupdf.TEXTFLAGS_DICT & ~pymupdf.TEXT_PRESERVE_IMAGES)
+        spacing_flag = pymupdf.TEXT_INHIBIT_SPACES if self.reader.native_inhibit_spaces else 0
+        raw = self.page.get_text("dict", flags=(pymupdf.TEXTFLAGS_DICT & ~pymupdf.TEXT_PRESERVE_IMAGES) | spacing_flag)
         unmapped, unreadable = unmapped_by_font(self.page.parent, self.page.get_fonts(), self.unmapped)
         blocks = []
         issues = [
@@ -243,6 +252,8 @@ class _PDFPage:
                 )
             )
         configuration = {"backend": "pymupdf", "version": version("pymupdf"), "sort": False}
+        if self.reader.native_inhibit_spaces:
+            configuration["inhibit_spaces"] = True
         if self.reader.native_zero_area == "plain_text":
             configuration["native_geometry"] = {"zero_area": "plain_text", "version": 1}
             configuration["representation"] = "lines"
@@ -257,7 +268,7 @@ class _PDFPage:
             return native
         # The dictionary endpoint can omit text that the plain endpoint retains.
         # Keep both representations separately; line boxes do not locate this text.
-        plain = self.page.get_text("text", flags=pymupdf.TEXTFLAGS_TEXT)
+        plain = self.page.get_text("text", flags=pymupdf.TEXTFLAGS_TEXT | spacing_flag)
         return Recognition(
             plain,
             {**configuration, "representation": "text"},
