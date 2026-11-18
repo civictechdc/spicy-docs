@@ -128,7 +128,8 @@ MODS_COLUMNS = ("witnesses_json", "held_date", "mods_event_id", "committee_syste
 
 @pytest.mark.parametrize("column", MODS_COLUMNS)
 def test_the_mods_columns_are_appended_after_every_existing_column(column: str) -> None:
-    assert HEARING_TRANSCRIPTS.columns[-4:] == MODS_COLUMNS
+    assert HEARING_TRANSCRIPTS.columns[-7:-3] == MODS_COLUMNS
+    assert HEARING_TRANSCRIPTS.columns[-3:] == ("body_text", "hearing_detail_json", "mods_event_ids_json")
     assert column in HEARING_TRANSCRIPTS.descriptions
 
 

@@ -71,3 +71,9 @@ def test_the_rest_of_the_collection_is_not(title: str) -> None:
 def test_a_row_missing_a_field_is_skipped_not_an_error() -> None:
     assert not is_senate_expenditure_report(None, REPORTS[0])
     assert not is_senate_expenditure_report("GPO-CDOC-119sdoc6", None)
+
+
+@pytest.mark.parametrize("meeting", [[], "119003", {"eventId": True}, {"eventId": ""}, {"eventId": "1.0"}])
+def test_malformed_meeting_fields_refuse_instead_of_claiming_no_meeting(meeting):
+    with pytest.raises(PagedJsonSourceError):
+        hearing_detail_event_id([dict(HEARING, associatedMeeting=meeting)], congress=119, jacket=64431)

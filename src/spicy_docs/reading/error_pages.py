@@ -136,6 +136,23 @@ _HTML_ROOTS: Final = frozenset(
 #: Compression a response body can carry that SpicyRegs' ``Scan`` does not decode; each is reported as a limit.
 UNDECODED_COMPRESSION: Final = ((b"BZh", "bzip2"), (b"\xfd7zXZ\x00", "xz"), (b"\x28\xb5\x2f\xfd", "zstd"))
 _HTML_MEDIA_TYPES: Final = frozenset({"text/html", "application/xhtml+xml"})
+_NON_PAGE_SNIFF_KINDS: Final = frozenset({"pdf", "zip", "gzip", "bzip2", "xz", "zstd", "binary"})
+_NON_PAGE_SOURCE_FORMATS: Final = frozenset({"pdf", "docx", "doc", "xlsx", "pptx", "zip", "gzip", "binary"})
+_PDF_HEADER_SCAN_BYTES: Final = 1024
+
+
+def _is_pdf_or_binary_payload(body: bytes, *, kind: str | None = None) -> bool:
+    """Whether ``body`` is a ``%PDF-`` document (including preamble/BOM) or a binary/compressed container."""
+    if not body:
+        return False
+    if body.startswith(PDF_MAGIC):
+        return True
+    sniffed = kind if kind is not None else sniff(body[:SNIFF_BYTES])
+    if sniffed in _NON_PAGE_SNIFF_KINDS:
+        return True
+    if sniffed in ("html", "xml", "json"):
+        return False
+    return PDF_MAGIC in body[:_PDF_HEADER_SCAN_BYTES]
 
 
 class ErrorPageMarker(str):
@@ -158,13 +175,13 @@ def detect_wall(body: bytes, *, refusal: bool | None = None) -> ErrorPageMarker 
     """The wall marker this body matches, or ``None`` when it matches none.
 
     Substring checks on the first 64 KiB of the exact bytes, no regex; a body
-    that starts ``%PDF-`` is never a wall. Block-page chrome counts on any
-    answer. The generic words count only when ``refusal`` is true (the answer
-    was a 401/403/429) or unstated (``None``, the whole vocabulary a caller
-    that does not pass the status has always had); ``refusal=False`` is any
-    other answer, such as a 2xx.
+    that carries a ``%PDF-`` header or binary/archive payload is never a wall.
+    Block-page chrome counts on any answer. The generic words count only when
+    ``refusal`` is true (the answer was a 401/403/429) or unstated (``None``,
+    the whole vocabulary a direct ``detect_wall`` caller has always had);
+    ``refusal=False`` is any other answer, such as a 2xx.
     """
-    if body.startswith(PDF_MAGIC):
+    if not body or _is_pdf_or_binary_payload(body):
         return None
     head = body[:_WALL_SCAN_BYTES]
     vocabulary = _BLOCK_PAGE_MARKERS if refusal is False else _BLOCK_PAGE_MARKERS + _REFUSAL_MARKERS
@@ -250,39 +267,58 @@ def detect_error_page(
     status_code: int | None = None,
     url: str | None = None,
     media_types: tuple[str, ...] | None = None,
+    source_format: str | None = None,
 ) -> ErrorPageMarker | None:
     """Whether an answer is a wall, an error or an interstitial page rather than the requested object.
 
-    In order: S3's AccessDenied document, a wall (:func:`detect_wall`; the
-    generic words only on a 401/403/429 or an unstated status), GovInfo's
-    soft-404 (its URL, or its marker on a GovInfo URL), and, on any answer
-    other than a refusal, on an HTML body only: a whole error or interstitial
-    title, then HTML where ``media_types`` asked for no HTML. Finally, bounded
-    HTML/XML can match a complete House or storage-error structure
-    through :func:`spicy_docs.reading.response_roles.assess_response`.
-    A PDF and an empty body are never an
-    error page. The caller decides what a match means; ``marker.wall`` tells
-    an edge refusal from a publisher's own page.
+    In order: S3's AccessDenied XML document, a wall (:func:`detect_wall`, gated
+    on HTML/XML markup or a recorded HTTP status so extracted PDF or document
+    prose discussing ``403 Forbidden``, ``Access Denied``, FOIA, or Cloudflare
+    outages never false-positives; generic refusal words fire on an explicit
+    401/403/429 or on HTML/XML when ``status_code`` is unstated), GovInfo's
+    soft-404 (its URL, or its HTML marker on a GovInfo URL), and, on any
+    non-refusal HTML body: a whole error or interstitial ``<title>``, then HTML
+    where ``media_types`` asked for no HTML. Finally, bounded non-refusal
+    HTML/XML can match a complete House or storage-error structure through
+    :func:`spicy_docs.reading.response_roles.assess_response`. A
+    ``%PDF-``/binary/archive payload, non-HTML text from a confirmed document
+    ``source_format`` (``pdf``/``docx``/``zip``), and an empty body are never
+    error pages, while raw HTML/XML error responses served for a ``.pdf``
+    request are still caught. The caller decides what a match means;
+    ``marker.wall`` tells an edge refusal from a publisher's own page.
     """
-    if not body or body.startswith(PDF_MAGIC):
+    if not body:
+        return None
+    kind = sniff(body[:SNIFF_BYTES])
+    if _is_pdf_or_binary_payload(body, kind=kind):
+        return None
+    if (
+        kind not in ("html", "xml")
+        and source_format is not None
+        and source_format.strip().lower() in _NON_PAGE_SOURCE_FORMATS
+    ):
         return None
     refusal = None if status_code is None else status_code in (401, 403, 429)
     # S3's document first: its <Message>Access Denied</Message> would
     # otherwise read as Akamai's refusal words on the 403 it comes with.
-    if _S3_ACCESS_DENIED_MARKER in body[:_WALL_SCAN_BYTES]:
+    if (refusal or kind in ("xml", "html")) and _S3_ACCESS_DENIED_MARKER in body[:_WALL_SCAN_BYTES]:
         return ErrorPageMarker(_S3_ACCESS_DENIED_MARKER.decode(), "s3-access-denied")
-    if (wall := detect_wall(body, refusal=refusal)) is not None:
+    if (kind in ("html", "xml") or status_code is not None) and (
+        wall := detect_wall(body, refusal=refusal)
+    ) is not None:
         return wall
     if url is not None and (
-        is_govinfo_error_url(url) or (urlsplit(url).netloc == _GOVINFO_ERROR_PAGE[1] and has_govinfo_error_marker(body))
+        is_govinfo_error_url(url)
+        or (kind == "html" and urlsplit(url).netloc == _GOVINFO_ERROR_PAGE[1] and has_govinfo_error_marker(body))
     ):
         return ErrorPageMarker("govinfo.gov/error", "govinfo-error")
     if refusal:
         return None
-    source_format = sniff(body[:SNIFF_BYTES])
-    if source_format not in {"html", "xml"}:
+    # ``kind`` is the sniffed body; the ``source_format`` parameter is the
+    # requested document format, so it must not drive the markup checks below.
+    if kind not in {"html", "xml"}:
         return None
-    if source_format == "html":
+    if kind == "html":
         title = _title_of(body)
         if title is not None and (phrase := error_page_title(title)) is not None:
             return ErrorPageMarker(phrase, "interstitial-title")
@@ -295,7 +331,7 @@ def detect_error_page(
     from spicy_docs.reading.response_roles import MAX_BYTES, assess_response
 
     if isinstance(body, bytes) and len(body) <= MAX_BYTES:
-        observed = assess_response(body, format=source_format)
+        observed = assess_response(body, format=kind)
         # Other template observations are advisory: their heading/phrase
         # checks can also match a quotation or a page with substantive text.
         # Only these checks qualify the complete error panel/XML response.

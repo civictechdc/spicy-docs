@@ -288,8 +288,8 @@ HEARING_TRANSCRIPTS = table_contract(
         # Appended last, the way a hosted table takes a new column (docs/tables.md):
         # the nineteen columns before it keep their order for anyone pinning it.
         "event_id": (
-            "The committee-meeting event id the Congress.gov hearing record names as its associatedMeeting, "
-            "which committee_meetings.event_id joins on; NULL where the hearing names none or was not looked up."
+            "The meeting ID Congress.gov names and this dated GovInfo MODS corroborates. "
+            "NULL without a qualified relationship. Earlier retained rows follow their original receipt policy."
         ),
         **_BODY_COMPLETENESS_COLUMNS,
         # Appended after the body-completeness pair, the way a hosted table
@@ -327,6 +327,18 @@ HEARING_TRANSCRIPTS = table_contract(
             "states its committee only there (15 of 185 published transcripts, 2026-10-03); a joint hearing names "
             "two (3 of 185). `[]` where the MODS names none (1 of 185); NULL on a row not read since the column was "
             "added."
+        ),
+        "body_text": (
+            "Text extracted from the exact retained rendition, with its digest in text_sha256. "
+            "NULL on legacy rows or where the source supplies only a placeholder."
+        ),
+        "hearing_detail_json": (
+            "Congress.gov hearing detail state and original capture reference, with the publisher's own "
+            "associated meeting value and its separate observation time. NULL on legacy rows."
+        ),
+        "mods_event_ids_json": (
+            "Every event ID named by the GovInfo MODS, in document order with repetitions retained. "
+            "NULL on legacy rows and an empty list where the MODS names none."
         ),
     },
 )
@@ -505,6 +517,8 @@ def shape_hearing_transcript(
     event_id: str | None = None,
     body_completeness: str | None = None,
     text_derivation: str | None = None,
+    body_text: str | None = None,
+    hearing_detail: dict | None = None,
 ) -> Row:
     """One ``hearing_transcripts`` row from one acquired CHRG package.
 
@@ -530,6 +544,9 @@ def shape_hearing_transcript(
     row["held_date"] = text(mods.first_held_date)
     row["mods_event_id"] = text(next(iter(mods.event_ids), None))
     row["committee_system_codes_json"] = json_column(list(dict.fromkeys(code.lower() for code in mods.committee_codes)))
+    row["body_text"] = text(body_text)
+    row["hearing_detail_json"] = json_column(hearing_detail) if hearing_detail is not None else None
+    row["mods_event_ids_json"] = json_column(list(mods.event_ids))
     return row
 
 

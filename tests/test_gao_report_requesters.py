@@ -464,3 +464,72 @@ def test_a_pdfs_bytes_read_through_its_own_text_layer():
     assert found.committees == ("Committee on Rules and Administration (Senate)",)
     assert found.members == ("Mitch McConnell, Chair", "Alex Padilla, Ranking Member")
     assert [(item.kind, item.page) for item in found.evidence] == [("number", 1), ("letter", 1)]
+
+
+@pytest.mark.parametrize(
+    "raw_product_id",
+    [
+        "gao-23-106156",
+        "GAO-23-106156",
+        "  gao-23-106156  ",
+        "/products/gao-23-106156",
+        "/products/GAO-23-106156/",
+        "products/gao-23-106156",
+        "https://www.gao.gov/products/gao-23-106156",
+        "https://www.gao.gov/products/GAO-23-106156",
+        "https://files.gao.gov/reports/GAO-23-106156/index.html",
+        "/assets/gao-23-106156.pdf",
+        "/assets/gao-23-106156.pdf#page=2",
+        "/products/gao-23-106156?utm_source=congress",
+        "GAO-23-106156.pdf",
+        "gao-23-106156.pdf#page=1",
+    ],
+)
+def test_lowercase_uppercase_and_url_slug_product_ids_normalize_cleanly(raw_product_id: str) -> None:
+    from spicy_docs.sources.gao.report_requesters import normalize_gao_product_id
+
+    assert normalize_gao_product_id(raw_product_id) == "gao-23-106156"
+    sample_pages = [
+        "GAO-23-106156\nReport to Congressional Requesters\nUnited States Government Accountability Office",
+        (
+            "441 G St. N.W.\nWashington, DC 20548\nSeptember 12, 2023\n"
+            "The Honorable Ron Wyden\nChair\nCommittee on Finance\nUnited States Senate"
+        ),
+    ]
+    found = read_requesters(sample_pages, product_id=raw_product_id)
+    assert found.product_id == "gao-23-106156"
+    assert found.requester_type == CONGRESSIONAL_REQUEST
+    assert found.committees == ("Committee on Finance (Senate)",)
+    assert found.members == ("Ron Wyden, Chair",)
+
+
+def test_lowercase_printed_cover_number_matches_even_when_letter_cites_uppercase_prior_report() -> None:
+    sample_pages = [
+        "gao-23-106156\nReport to Congressional Requesters",
+        (
+            "441 G St. N.W.\nWashington, DC 20548\nSeptember 12, 2023\n"
+            "The Honorable Ron Wyden\nChair\nCommittee on Finance\nUnited States Senate\n\n"
+            "As we previously reported in GAO-22-105000, oversight continues."
+        ),
+    ]
+    found = read_requesters(sample_pages, product_id="gao-23-106156")
+    assert found.product_id == "gao-23-106156"
+    assert found.members == ("Ron Wyden, Chair",)
+
+
+@pytest.mark.parametrize(
+    "bad_product_id",
+    [
+        "",
+        "   ",
+        "../gao-23-106156",
+        "https://evil.example.com/products/gao-23-106156",
+        "https://www.gao.gov/",
+        "not a product id",
+    ],
+)
+def test_invalid_or_traversal_product_ids_still_raise(bad_product_id: str) -> None:
+    from spicy_docs.sources.gao.native import GaoProductSourceError
+
+    with pytest.raises(GaoProductSourceError):
+        read_requesters(["GAO-23-106156\nReport to Congressional Requesters"], product_id=bad_product_id)

@@ -276,3 +276,62 @@ def test_sniff_reads_past_the_prolog_ported_from_spicy_regs():
     assert sniff(b"  [1, 2]") == "json" and sniff(b"") == "empty"
     assert sniff(b"%PDF-1.4") == "pdf" and sniff(b"PK\x03\x04") == "zip" and sniff(b"BZh9") == "bzip2"
     assert sniff(b"<br />\n<b>Warning</b>") == "html"
+
+
+@pytest.mark.parametrize(
+    "pdf_or_extracted_body",
+    [
+        (
+            b"%PDF-1.7\n1 0 obj\n<< /Title (Access Denied: FOIA Review of 403 Forbidden Cloudflare Outages) >>\n"
+            b"stream\n403 Forbidden Access Denied Attention Required! | Cloudflare Cloudflare Ray ID: 8a1b2c\nendstream"
+        ),
+        b"\xef\xbb\xbf\r\n%PDF-1.5\n403 Forbidden Access Denied captcha-delivery.com <Code>AccessDenied</Code>",
+        b"PK\x03\x04\x14\x00\x00\x00403 Forbidden Access Denied Cloudflare Ray ID",
+    ],
+)
+@pytest.mark.parametrize("status", [None, 200, 403])
+def test_pdf_and_archive_payloads_discussing_403_forbidden_or_cloudflare_never_misclassify(
+    pdf_or_extracted_body: bytes, status: int | None
+) -> None:
+    assert detect_wall(pdf_or_extracted_body, refusal=True) is None
+    assert detect_error_page(pdf_or_extracted_body, status_code=status, url="https://www.gao.gov/x.pdf") is None
+
+
+def test_extracted_plain_text_and_html_articles_discussing_403_forbidden_or_waf_outages_return_none() -> None:
+    prose = (
+        b"FOIA Oversight Report: Requesters encountered '403 Forbidden', 'Access Denied', "
+        b"'Cloudflare Ray ID: 99aa11', 'errors.edgesuite.net', 'Attention Required', 'Just a moment', "
+        b"'cf-ray', 'Request blocked', and 'captcha' during the portal outage."
+    )
+    assert detect_error_page(prose) is None
+    assert detect_error_page(prose, status_code=200, source_format="pdf") is None
+
+    # Raw HTML error/wall response served for a requested PDF (even with source_format="pdf" or quoting %PDF-) MUST fire:
+    html_wall_on_pdf = detect_error_page(
+        b"<html><title>403 Forbidden</title><body>Cloudflare Ray ID: 99aa11</body></html>",
+        source_format="pdf",
+    )
+    assert html_wall_on_pdf is not None and html_wall_on_pdf.family == "cloudflare"
+
+    html_quoting_pdf_magic = detect_error_page(
+        b"<html><head><title>403 Forbidden</title></head><body>Expected %PDF- header</body></html>"
+    )
+    assert html_quoting_pdf_magic is not None and html_quoting_pdf_magic.family == "interstitial-title"
+
+    # HTML refusal body without recorded status_code still detects generic refusal markers (INVARIANT 8):
+    unstated_html_refusal = detect_error_page(b"<html><body>Access Denied</body></html>")
+    assert unstated_html_refusal == "Access Denied" and unstated_html_refusal.family == "akamai"
+
+    # 2xx HTML article quoting refusal phrases in prose returns None:
+    html_article = (
+        b"<!doctype html><html><head><title>FOIA Portal Outage Analysis</title></head>"
+        b"<body><p>Users saw 403 Forbidden and Access Denied responses during the outage.</p></body></html>"
+    )
+    assert detect_error_page(html_article, status_code=200) is None
+
+    # Genuine HTML error titles still fire without requiring status_code:
+    html_403 = (
+        b"<!doctype html><html><head><title>403 Forbidden</title></head><body><h1>403 Forbidden</h1></body></html>"
+    )
+    found = detect_error_page(html_403)
+    assert found is not None and found.family == "interstitial-title" and found == "403 Forbidden"

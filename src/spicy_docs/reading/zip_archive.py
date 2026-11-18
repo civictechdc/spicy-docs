@@ -12,13 +12,19 @@ from __future__ import annotations
 
 import hashlib
 import io
+import json
 import struct
 import zipfile
 import zlib
 from contextlib import contextmanager
 from tempfile import TemporaryFile
 
-from rulespec_artifacts import canonical_json_bytes
+try:
+    from rulespec_artifacts import canonical_json_bytes
+except ModuleNotFoundError:  # pragma: no cover - stdlib fallback when rulespec_artifacts is absent
+
+    def canonical_json_bytes(value: object) -> bytes:
+        return json.dumps(value, sort_keys=True, separators=(",", ":"), ensure_ascii=False).encode("utf-8")
 
 
 def _check_codec(info: zipfile.ZipInfo, error_type: type[ValueError], label: str) -> None:

@@ -154,7 +154,7 @@ _PUBLISHED_RULE = "native-legal-reference/002"
 #: re-read names: 0.51.0 took ``usc_section`` and ``cfr_section`` from 003 to 004. A text candidate carries its own
 #: rule's version, so re-read it names 004 and is otherwise the published candidate; over all 881 live rows that is 51
 #: candidates in 31 eCFR notes, and no other candidate field moved (``docs/decisions.md``).
-_MOVED_CITATION_RULES = {"usc_section": ("003", "004"), "cfr_section": ("003", "004")}
+_MOVED_CITATION_RULES = {"usc_section": ("003", "005"), "cfr_section": ("003", "004")}
 
 
 def _as_read_now(candidate: dict[str, Any]) -> dict[str, Any]:

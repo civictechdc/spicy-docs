@@ -199,20 +199,26 @@ def test_the_rules_whose_published_keys_changed_moved_their_version() -> None:
     part 575``). In every case the procedure
     applied: move the version, re-pin the digests, re-pin the fixture counts.
     """
+    from spicy_docs.interpretation.citations import PROCEDURAL_CITATION_KINDS
+
     moved = {rule.name: rule.version for rule in CITATION_RULES if rule.version != "001"}
     assert moved == {
         "us_reports_cite": "002",
-        "bill_number": "006",
+        "bill_number": "007",
         "public_law": "003",
         "statutes_at_large": "002",
-        "usc_section": "004",
+        "usc_section": "005",
         "cfr_section": "004",
         "federal_register_cite": "002",
         "rin": "004",
+        "gao_product_id": "002",
         "docket_number": "003",
         "committee_name": "002",
+        "fiscal_year": "002",
     }
-    assert {rule.name for rule in CITATION_RULES if rule.reader is not None} == set(GRAMMAR_KINDS)
+    assert {rule.name for rule in CITATION_RULES if rule.reader is not None} == (
+        set(GRAMMAR_KINDS) | {"fiscal_year"} | set(PROCEDURAL_CITATION_KINDS)
+    )
 
 
 def test_the_rule_set_version_is_pinned_to_these_rules() -> None:
@@ -226,7 +232,7 @@ def test_the_rule_set_version_is_pinned_to_these_rules() -> None:
     passed the whole suite, since a reject that is no longer asserted cannot
     fail.
     """
-    assert CITATION_RULE_SET_VERSION == "5609cfaab8bb"
+    assert CITATION_RULE_SET_VERSION == "2dbb189d0e90"
 
 
 @pytest.mark.parametrize("rule", CITATION_RULES, ids=lambda rule: rule.name)
@@ -241,22 +247,26 @@ def test_a_rule_label_is_not_part_of_the_rule_set_digest() -> None:
     from spicy_docs.interpretation.citations import _rule_set_version
 
     relabelled = tuple(replace(rule, target_table=f"relabelled {rule.name}") for rule in CITATION_RULES)
-    assert _rule_set_version(relabelled) == CITATION_RULE_SET_VERSION == "5609cfaab8bb"
+    assert _rule_set_version(relabelled) == CITATION_RULE_SET_VERSION == "2dbb189d0e90"
 
 
 def test_the_stored_kinds_are_every_rule_that_reaches_a_key() -> None:
-    """Thirteen of the sixteen, and the three left out each for its own reason.
+    """Thirteen stored ``document_citations`` kinds, plus procedural/quantity rules outside that sealed table.
 
     ``rin`` and ``docket_number`` are stored because the MODS re-check found
     them to be the activity reports' largest real yield -- 87 RINs and 38
     agency dockets across the eight prints, none in any CRPT MODS -- where the
     bills and laws the rollup led with are all already stated.
     """
+    from spicy_docs.interpretation.citations import PROCEDURAL_CITATION_KINDS
+
     names = {rule.name for rule in CITATION_RULES}
     assert set(DOCUMENT_CITATION_KINDS) <= names
-    # A printed identifier no publisher prints, and two quantities that
-    # address nothing.
-    assert names - set(DOCUMENT_CITATION_KINDS) == {"bioguide_id", "dollar_amount", "fiscal_year"}
+    # A printed identifier no publisher prints, two quantities that address
+    # nothing, and the seven procedural/guidance grammar rules selectable via kinds=.
+    assert names - set(DOCUMENT_CITATION_KINDS) == (
+        {"bioguide_id", "dollar_amount", "fiscal_year"} | set(PROCEDURAL_CITATION_KINDS)
+    )
     assert {"rin", "docket_number"} <= set(DOCUMENT_CITATION_KINDS)
 
 
@@ -458,7 +468,7 @@ def grammar_reading() -> dict[str, tuple[str, str]]:
 PINNED_GRAMMAR_READING = {
     "public_law": ("003", "c88e99a4d7752d5d"),
     "statutes_at_large": ("002", "ec88c4ad033cbbf0"),
-    "usc_section": ("004", "2b33e21e303a3be0"),
+    "usc_section": ("005", "2b33e21e303a3be0"),
     "cfr_section": ("004", "6ae04af9e41fa9dc"),
     "federal_register_cite": ("002", "7c1ec1de2286fb0e"),
     "rin": ("004", "5199b682929eb361"),
@@ -1500,3 +1510,88 @@ def test_the_key_shape_describes_the_key_the_rule_builds(kind, printed, key) -> 
     assert "{volume}-{page}" in shape and "court_citations" not in shape
     if kind == "statutes_at_large":
         assert "rebuilt from the print" in shape and "140 Stat. 846" in shape
+
+
+@pytest.mark.parametrize(
+    ("text", "expected_years"),
+    [
+        ("FY 2024-2028", (2024, 2025, 2026, 2027, 2028)),
+        ("Fiscal Years 2022 through 2026", (2022, 2023, 2024, 2025, 2026)),
+        ("FISCAL YEAR 2025 and fy 2027", (2025, 2027)),
+        ("FY24-26 appropriations", (2024, 2025, 2026)),
+        ("FY 1999-02", (1999, 2000, 2001, 2002)),
+        ("Fiscal Years 2022 and 2025", (2022, 2025)),
+        ("for the fiscal year ending September 30, 2026", (2026,)),
+    ],
+)
+def test_fiscal_year_reads_any_case_and_expands_ranges(text: str, expected_years: tuple[int, ...]) -> None:
+    from spicy_docs.interpretation.citations import extract_fiscal_years
+
+    assert extract_fiscal_years(text) == expected_years
+    findings = find_citations(text, kinds=("fiscal_year",))
+    assert tuple(f.target_key for f in findings) == tuple(f"FY{yr}" for yr in expected_years)
+    assert all(f.target_resolved and f.rule_version == "002" for f in findings)
+
+
+@pytest.mark.parametrize("bad", ["H.R.39|", "S.12|", "H.R.39|1", "S.12|5"])
+def test_pipe_table_boundary_guard_never_concatenates_or_truncates_bill_numbers(bad: str) -> None:
+    from spicy_docs.interpretation.citations import bill_type_and_number
+
+    assert find_citations(bad, kinds=("bill_number",), congress=118) == ()
+    assert bill_type_and_number(bad) is None
+
+
+def test_spaced_pipe_table_reads_bill_without_concatenating_next_cell() -> None:
+    findings = find_citations("| H.R. 39 | 1 | Passed |", kinds=("bill_number",), congress=118)
+    assert [f.target_key for f in findings] == ["118-hr-39"]
+
+
+@pytest.mark.parametrize(
+    ("text", "expected_years", "expected_matched"),
+    [
+        ("during FY 2025 and 12 months", (2025,), "FY 2025"),
+        ("for Fiscal Year 2024 and 30 days", (2024,), "Fiscal Year 2024"),
+        ("FY 2025 and 55", (2025,), "FY 2025"),
+        ("in fiscal year 2025 to 30 percent", (2025,), "fiscal year 2025"),
+        ("FY 2025 to 2060", (2025,), "FY 2025"),
+        ("FY 2025-10", (2025,), "FY 2025"),
+    ],
+)
+def test_fiscal_year_never_absorbs_bare_quantities_or_out_of_range_tails(
+    text: str, expected_years: tuple[int, ...], expected_matched: str
+) -> None:
+    from spicy_docs.interpretation.citations import extract_fiscal_years
+
+    assert extract_fiscal_years(text) == expected_years
+    (finding,) = find_citations(text, kinds=("fiscal_year",))
+    assert finding.matched_text == expected_matched
+    assert text[finding.span_start : finding.span_end] == expected_matched
+
+
+def test_irc_gao_sentence_final_and_procedural_rules_via_find_citations() -> None:
+    from spicy_docs.interpretation.citations import PROCEDURAL_CITATION_KINDS
+
+    prose = (
+        "Exempt under IRC § 501(c)(3) and Section 401(k) of the Internal Revenue Code of 1986. "
+        "See GAO-23-106156. Also see B-402003. and B-402003.2. "
+        "Reported in H. Rept. 118-123 and Exec. Rept. 118-4; passed by Roll Call No. 240 "
+        "(not agreed to by a roll call 52-48); Treaty Doc. 106-01; PN1234-118; OMB Circular A-11."
+    )
+    findings = find_citations(prose, kinds=("usc_section", "gao_product_id", *PROCEDURAL_CITATION_KINDS))
+    by_kind: dict[str, list[tuple[str, str, bool]]] = {}
+    for finding in findings:
+        assert prose[finding.span_start : finding.span_end] == finding.matched_text
+        by_kind.setdefault(finding.kind, []).append((finding.target_key, finding.matched_text, finding.target_resolved))
+
+    assert by_kind["usc_section"] == [
+        ("26-501", "IRC § 501(c)(3)", True),
+        ("26-401", "Section 401(k) of the Internal Revenue Code of 1986", True),
+    ]
+    assert by_kind["gao_product_id"] == [("GAO-23-106156", "GAO-23-106156", True)]
+    assert by_kind["gao_decision"] == [("B-402003", "B-402003", True), ("B-402003.2", "B-402003.2", True)]
+    assert by_kind["committee_report"] == [("118-hrpt-123", "H. Rept. 118-123", True)]
+    assert by_kind["executive_report"] == [("118-erpt-4", "Exec. Rept. 118-4", True)]
+    assert by_kind["roll_call_vote"] == [("roll_call-240", "Roll Call No. 240", True)]
+    assert by_kind["treaty_cite"] == [("S. Treaty Doc.:106-01", "Treaty Doc. 106-01", True)]
+    assert by_kind["nomination_id"] == [("118-PN1234", "PN1234-118", True)]
+    assert by_kind["omb_instrument"] == [("circular:A-11", "OMB Circular A-11", True)]

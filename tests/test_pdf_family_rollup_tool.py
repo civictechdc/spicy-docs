@@ -205,9 +205,9 @@ def test_the_tool_runs_the_rules_its_sidecar_recorded() -> None:
 def test_every_product_rule_that_left_the_measured_pattern_moved_its_version() -> None:
     """Where the product now reads a kind differently from the 2026-09-20 measurement, it says so by version.
 
-    Eight kinds have moved: seven read through the shared grammar and
-    ``bill_number`` with its added guard. The rest still read exactly as
-    measured.
+    Ten kinds have moved: seven read through the shared grammar, ``fiscal_year``
+    through its range reader, and ``bill_number`` and ``gao_product_id`` with
+    their added boundary guards. The rest still read exactly as measured.
     """
     measured = {rule.name: rule.pattern for rule in JOIN_KEY_RULES}
     moved = {name for name, pattern in measured.items() if CITATION_RULES_BY_NAME[name].pattern != pattern}
@@ -220,7 +220,9 @@ def test_every_product_rule_that_left_the_measured_pattern_moved_its_version() -
         "cfr_section",
         "federal_register_cite",
         "rin",
+        "gao_product_id",
         "docket_number",
+        "fiscal_year",
     }
     assert all(CITATION_RULES_BY_NAME[name].version != "001" for name in moved)
 
