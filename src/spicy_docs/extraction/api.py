@@ -382,6 +382,8 @@ class DocumentExtractor:
             raise ValueError("expected application/pdf or an image media type")
         digest = hashlib.sha256(source).hexdigest()
         with self.reader.open(source, media_type) as document:
+            if pages is None and document.page_count < 1:
+                raise ExtractionError("document has no pages")
             selected = range(1, document.page_count + 1) if pages is None else tuple(pages)
             selected_members = selected if pages is None else set(selected)
             if not selected or len(selected_members) != len(selected):

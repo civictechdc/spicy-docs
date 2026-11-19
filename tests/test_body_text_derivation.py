@@ -124,20 +124,24 @@ def test_a_module_with_no_source_refuses_rather_than_digesting_nothing(monkeypat
 # prose outside local pre blocks, handles print EOF markers before block breaks,
 # and decodes under declared-or-windows-1252 (with body_text forwarding the
 # retained body_capture.content_type so transport charsets reach rendition_text);
-# both markup paths normalize CRLF/CR to LF at the reading boundary, and PDF
-# native extraction refuses inverted or non-finite boxes as invalid_box.
-# TXT derives the same text as 005,
-# but RenditionCleanup adds source_encoding and encoding_basis (None outside htm),
+# both markup paths normalize CRLF/CR to LF at the reading boundary; PDF native
+# extraction refuses inverted or non-finite boxes as invalid_box, and
+# DefaultReader.open(..., "application/pdf") refuses non-PDF markup streams and
+# zero-page containers (ss-n8eq). TXT derives the same text as 005, but
+# RenditionCleanup adds source_encoding and encoding_basis (None outside htm),
 # so no 005 record is reused unchanged.
-PINNED_DIGEST = "sha256:8e84ae822250614920435e630e0a7e5d906cbb076da3bb7f5fe16139611e6d01"
+PINNED_DIGEST = "sha256:28da8253541cb1da22c11102644c19ef45380282e76dae8da826164dd28050dd"
 
 
-def test_equivalence_keeps_pdf_and_text_reads_but_invalidates_changed_markup():
+def test_equivalence_keeps_unaffected_reads_and_invalidates_changed_renditions():
     from spicy_docs.extraction import DERIVATION_READS_AS
+    from spicy_docs.extraction.body_text import RENDITION_DERIVATIONS
 
     assert DERIVATION_READS_AS["004"] == ("003", frozenset({"pdf", "xml", "uslm", "txt"}))
     assert DERIVATION_READS_AS["005"] == ("004", frozenset({"pdf", "txt"}))
     assert DERIVATION_READS_AS["006"] == ("005", frozenset())
+    assert "pdf" not in DERIVATION_READS_AS["006"][1]
+    assert all(renditions <= set(RENDITION_DERIVATIONS) for _, renditions in DERIVATION_READS_AS.values())
 
 
 def test_txt_text_matches_005_while_serialized_record_adds_encoding_fields() -> None:

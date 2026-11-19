@@ -174,7 +174,20 @@ class DefaultReader:
         if media_type == "application/pdf":
             import pymupdf
 
-            with pymupdf.open(stream=source, filetype="pdf") as document:
+            try:
+                document = pymupdf.open(stream=source, filetype="pdf")
+            except RuntimeError as error:
+                raise ExtractionError(f"PDF could not be opened: {error}") from error
+            with document:
+                # MuPDF falls back to its HTML/XHTML/SVG/EPUB engines even when
+                # filetype="pdf" is passed (observed on LoC dot-gov row 44,
+                # 6HTC5FVAQW3DVHYRD7PVJGBBQS7GRZTL, an XHTML page under a .pdf URL).
+                if not document.is_pdf:
+                    detected = (document.metadata or {}).get("format") or "non-PDF"
+                    raise ExtractionError(
+                        f"PDF bytes opened as {detected}, not application/pdf",
+                        details={"detected_format": detected},
+                    )
                 if document.needs_pass:
                     raise ExtractionError("encrypted PDF requires decryption before extraction")
                 yield _PDF(document, self)

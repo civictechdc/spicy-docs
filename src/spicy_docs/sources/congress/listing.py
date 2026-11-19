@@ -290,11 +290,21 @@ LIST_ROUTES: dict[str, CongressListRoute] = {
     "nomination": CongressListRoute(
         "nomination", "nomination/{congress}", "nominations", optional_params=frozenset({"congress"})
     ),
+    # Upstream LibraryOfCongress/api.congress.gov limits (pinned in upstream_pin.json,
+    # ChangeLog.md blob dc22db035ba18c3d4603555c0dbf0b93b93d259f):
+    # - #171: reported cases on /v3/hearing/{congress}/{chamber} (Senate) missed
+    #   recent/upcoming Senate hearings while Senate hearings appeared under
+    #   generic Meeting type awaiting structured Senate partner data.
+    # - #159: /v3/hearing provides no upcoming-week filter or chronological sort;
+    #   callers must paginate and filter dates client-side.
     "hearing": CongressListRoute("hearing", "hearing/{congress}", "hearings", optional_params=frozenset({"congress"})),
     # One hearing by jacket number, answered as a bare object under "hearing"
     # (measured 2026-09-19, hearing/119/house/64431; fixtures README). It is
     # where hearing_transcripts.event_id comes from: the record's
     # associatedMeeting.eventId, which the map's hearing->meeting edge resolved.
+    # Pre-API congress.gov LC* identifiers (#435) are <libraryOfCongressIdentifier>
+    # hearing transcripts with no API mapping to <jacketNumber> and no
+    # committee-meeting record.
     "hearing-detail": CongressListRoute(
         "hearing-detail",
         "hearing/{congress}/{chamber}/{number}",
@@ -347,6 +357,21 @@ LIST_ROUTES: dict[str, CongressListRoute] = {
     # only when that flag is set); treaty detail nests a one-element array
     # instead, which the reader's ordinary list path already reads, so it
     # keeps single_record's False default.
+    # Confirmed upstream committee-meeting limits (upstream_pin.json):
+    # - #435: covers House >= 115th Congress and Senate >= 116th Congress only;
+    #   congress.gov LC* website eventIds are older hearing transcripts absent
+    #   from committee-meeting and lacking an API mapping to jacket numbers.
+    # - #176: open Senate markup/business meetings can omit meetingDocuments and
+    #   relatedItems.bills (relatedBills) pending structured Senate partner data.
+    # - #190: conferee/conference meetings (e.g. 118/senate/335180) can omit
+    #   the committees list, so downstream consumers must treat it as optional.
+    # - #364: committee meetings list discussed bills in relatedItems, while no
+    #   reverse /v3/bill/{congress}/{type}/{number}/committee_meetings route exists.
+    # - #182: structured committee amendment/vote records are unimplemented, though
+    #   meetingDocuments can carry "Committee Amendment" and "Committee Recorded Vote"
+    #   document attachments.
+    # - #159: upcoming-week filters are absent upstream (window_honored filters
+    #   updateDate, not meeting date).
     "committee-meeting": CongressListRoute(
         "committee-meeting",
         "committee-meeting/{congress}/{chamber}",
@@ -775,6 +800,8 @@ def hearing_detail_event_id(records: Sequence[Mapping[str, Any]], *, congress: o
     The answer is read only as the hearing asked for: exactly one record, whose ``jacketNumber`` and ``congress`` are
     the requested ones (as integers, since the package id spells a jacket with its leading zeros), else
     :class:`PagedJsonSourceError`. ``None`` means the record names no meeting, a different answer from a refusal.
+    ``committee-meeting`` covers House >= 115th and Senate >= 116th Congress with decimal ``eventId``s only; older
+    ``LC*`` website transcript identifiers are not ``committee-meeting`` keys (``api.congress.gov`` ``#435``).
     The ``hearing_transcripts.event_id`` read; spicy-regs held it until 2026-10-03.
     """
     if len(records) != 1:

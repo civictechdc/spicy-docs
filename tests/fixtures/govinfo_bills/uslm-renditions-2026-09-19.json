@@ -26,7 +26,7 @@
         "body_text_derivation_version": "006",
         "text_line_count": 14,
         "text_sha256": "7c3ab80d2902f40b86f7e4e5737f1e23ab1b38a86f6628fb24579a9452f36985",
-        "basis": "Retained original bytes rederived under derivation 006. Version 006 excludes the meta subtree, joins only known inline USLM elements while keeping conservative boundaries on elements such as actionDescription, and omits indentation spaces before punctuation. All non-whitespace text outside meta matches XML itertext in order. Historical text_line_count 31 above remains the earlier measurement."
+        "basis": "Retained original bytes rederived under derivation 006. Version 006 excludes the meta subtree, joins only known inline USLM elements while keeping conservative boundaries on elements such as actionDescription, omits indentation spaces before punctuation, and refuses non-PDF markup streams on the pdf branch (ss-n8eq). All non-whitespace text outside meta matches XML itertext in order. Historical text_line_count 31 above remains the earlier measurement."
       },
       "body_url": "https://www.govinfo.gov/content/pkg/BILLS-119hconres11enr/uslm/BILLS-119hconres11enr.xml",
       "source": "Re-derived offline from the retained fixture uslm-119hconres11enr.xml in this directory (publisher response, unchanged bytes); no request."
