@@ -8,6 +8,8 @@ import hashlib
 import http.client
 import io
 import json
+import os
+import stat
 import urllib.error
 import urllib.request
 from email.message import Message
@@ -210,6 +212,15 @@ def test_cache_containment_temp_file_exclusivity_and_encoded_redirect_guards(tmp
     assert receipt_target.read_bytes() == b'{"ok": true}\n'
     assert outside.read_bytes() == b"%PDF-1.4-untouched"
 
+    # Under umask 077, exclusive temp creation preserves 0600 on reports, receipts, and PDFs.
+    restricted_report = cache / "restricted-report.json"
+    old_umask = os.umask(0o077)
+    try:
+        atomic_write_bytes(restricted_report, b"{}\n")
+    finally:
+        os.umask(old_umask)
+    assert stat.S_IMODE(restricted_report.stat().st_mode) == 0o600
+
     for bad_parts in (("../outside",), ("a/b",), ("",)):
         with pytest.raises(DotGovBenchmarkError):
             contained_cache_path(cache, *bad_parts)
@@ -342,19 +353,51 @@ def test_downloader_enforces_concurrency_resumes_by_sha256_and_handles_archived_
 def test_default_fetcher_http_errors_and_downloader_transport_and_manifest_guards(monkeypatch, tmp_path: Path) -> None:
     target_url = "https://data.labs.loc.gov/dot-gov/pdf_data/data/ABCDEFGHIJKLMNOPQRSTUVWXYZ234567.pdf"
 
-    for status_code, hdrs, body in (
-        (403, {"Content-Type": "text/plain"}, b"Forbidden"),
-        (429, {"Retry-After": "30"}, b"Too Many Requests"),
-        (503, {}, b"<!DOCTYPE html><html><title>Just a moment...</title></html>"),
-    ):
+    # Decisive status/headers (403, 429, Retry-After, Content-Type: text/html) close and raise
+    # BEFORE reading a potentially stalled error body.
+    class _ForbidReadStream(io.BytesIO):
+        closed_flag = False
 
-        def raise_blocked(_self, _req, timeout=None, _code=status_code, _hdrs=hdrs, _body=body):
+        def read(self, *_args, **_kwargs):
+            raise AssertionError("must not read stalled body when status/headers already block")
+
+        def close(self) -> None:
+            self.closed_flag = True
+            super().close()
+
+    for status_code, hdrs in (
+        (403, {"Content-Type": "text/plain"}),
+        (429, {"Content-Type": "application/octet-stream"}),
+        (503, {"Retry-After": "30"}),
+        (502, {"Content-Type": "text/html; charset=utf-8"}),
+    ):
+        stream = _ForbidReadStream(b"unused")
+
+        def raise_decisive(_self, _req, timeout=None, _code=status_code, _hdrs=hdrs, _stream=stream):
             msg = Message()
             for k, v in _hdrs.items():
                 msg[k] = v
-            raise urllib.error.HTTPError(target_url, _code, "Blocked", msg, io.BytesIO(_body))
+            raise urllib.error.HTTPError(target_url, _code, "Blocked", msg, _stream)
 
-        monkeypatch.setattr(urllib.request.OpenerDirector, "open", raise_blocked)
+        monkeypatch.setattr(urllib.request.OpenerDirector, "open", raise_decisive)
+        with pytest.raises(DotGovDownloadBlockedError):
+            _default_url_fetcher(target_url, timeout_seconds=5.0, max_bytes=1024)
+        assert stream.closed_flag is True
+
+    # Ambiguous headerless 503 inspects up to 2 KiB, including partial bytes from IncompleteRead.
+    class _TruncatedChallengeStream(io.BytesIO):
+        def read(self, *_args, **_kwargs):
+            raise http.client.IncompleteRead(b"<!DOCTYPE html><html><title>Just a moment...</title>", 512)
+
+    for err_stream in (
+        io.BytesIO(b"<!DOCTYPE html><html><title>Just a moment...</title></html>"),
+        _TruncatedChallengeStream(),
+    ):
+
+        def raise_ambiguous_503(_self, _req, timeout=None, _stream=err_stream):
+            raise urllib.error.HTTPError(target_url, 503, "Service Unavailable", Message(), _stream)
+
+        monkeypatch.setattr(urllib.request.OpenerDirector, "open", raise_ambiguous_503)
         with pytest.raises(DotGovDownloadBlockedError):
             _default_url_fetcher(target_url, timeout_seconds=5.0, max_bytes=1024)
 
@@ -453,6 +496,23 @@ def test_default_fetcher_http_errors_and_downloader_transport_and_manifest_guard
 
     def ok_fetcher(url: str, *, timeout_seconds: float, max_bytes: int):
         return 200, {"content-type": "application/pdf"}, iter([by_url[url]])
+
+    # 4) Under umask 077, downloaded PDFs and download-receipt.json preserve 0600 permissions.
+    umask_cache = tmp_path / "cache-umask-077"
+    old_umask = os.umask(0o077)
+    try:
+        receipt_umask = download_dotgov_pdfs(
+            cache_dir=umask_cache,
+            metadata_path=csv_path,
+            expected_metadata_sha256=csv_sha,
+            concurrency=2,
+            fetcher=ok_fetcher,
+        )
+    finally:
+        os.umask(old_umask)
+    assert receipt_umask["complete"] is True
+    assert stat.S_IMODE((umask_cache / "download-receipt.json").stat().st_mode) == 0o600
+    assert stat.S_IMODE(pdf_cache_path(umask_cache, entries[0].sha256).stat().st_mode) == 0o600
 
     receipt_bad_manifest = download_dotgov_pdfs(
         cache_dir=tmp_path / "cache-bad-manifest",
@@ -574,6 +634,13 @@ def test_offline_benchmark_scores_page_counts_ocr_routing_discrepancies_and_part
     md_text = render_markdown_report(saved)
     assert report_md.read_text(encoding="utf-8") == md_text
     assert "notification-and-permission" in md_text
+
+    # Older v1 report dicts lacking 'unevaluated_samples' compute declared_samples - evaluated_samples.
+    legacy_report = json.loads(json.dumps(saved))
+    del legacy_report["ocr_sample_evaluation"]["unevaluated_samples"]
+    legacy_report["ocr_sample_evaluation"]["declared_samples"] = 5
+    legacy_report["ocr_sample_evaluation"]["evaluated_samples"] = 3
+    assert "`3/5` (`unevaluated=2`)" in render_markdown_report(legacy_report)
 
     # Strict flag without --ocr-sample-labels is refused explicitly; empty samples list is refused.
     with pytest.raises(DotGovBenchmarkError, match="requires --ocr-sample-labels"):

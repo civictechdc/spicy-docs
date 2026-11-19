@@ -30,8 +30,8 @@ import json
 import os
 import posixpath
 import re
+import secrets
 import sys
-import tempfile
 import threading
 import time
 import urllib.error
@@ -233,14 +233,23 @@ def pdf_cache_path(cache_dir: Path, sha256: str) -> Path:
 
 @contextlib.contextmanager
 def _exclusive_temp_file(parent: Path, prefix: str):
-    """Create and yield an open exclusive temporary file ``(handle, tmp_path)`` inside ``parent``."""
+    """Create and yield an open exclusive temporary file ``(handle, tmp_path)`` inside ``parent`` honoring umask."""
     if parent.is_symlink():
         raise DotGovBenchmarkError(f"refusing symlink directory for atomic write: {parent}")
     parent.mkdir(parents=True, exist_ok=True)
     if parent.is_symlink():
         raise DotGovBenchmarkError(f"refusing symlink directory for atomic write: {parent}")
-    with tempfile.NamedTemporaryFile(mode="wb", dir=parent, prefix=prefix, delete=False) as handle:
-        yield handle, Path(handle.name)
+    flags = os.O_WRONLY | os.O_CREAT | os.O_EXCL | getattr(os, "O_NOFOLLOW", 0)
+    for _ in range(16):
+        candidate = parent / f"{prefix}{secrets.token_hex(8)}"
+        try:
+            fd = os.open(candidate, flags, 0o666)
+        except FileExistsError:
+            continue
+        with os.fdopen(fd, "wb") as handle:
+            yield handle, candidate
+        return
+    raise DotGovBenchmarkError(f"could not allocate exclusive temporary file in {parent}")
 
 
 def atomic_write_bytes(path: Path, data: bytes) -> None:
@@ -252,7 +261,6 @@ def atomic_write_bytes(path: Path, data: bytes) -> None:
         with _exclusive_temp_file(path.parent, f".{path.name}.tmp.") as (handle, tmp_path):
             tmp = tmp_path
             handle.write(data)
-            os.fchmod(handle.fileno(), 0o644)
         os.replace(tmp, path)
     finally:
         if tmp is not None and tmp.exists():
@@ -492,18 +500,27 @@ def _default_url_fetcher(
         response = opener.open(request, timeout=timeout_seconds)
     except urllib.error.HTTPError as error:
         headers = {k.lower(): v for k, v in error.headers.items()} if error.headers else {}
-        try:
-            err_head = error.read(2048)
-        except (OSError, http.client.HTTPException):
-            err_head = b""
-        finally:
-            error.close()
+        content_type = headers.get("content-type")
         if (
             error.code in {401, 403, 429}
             or "cf-mitigated" in headers
             or "retry-after" in headers
-            or _looks_like_challenge_or_html(err_head, headers.get("content-type"))
+            or _looks_like_challenge_or_html(b"", content_type)
         ):
+            error.close()
+            raise DotGovDownloadBlockedError(
+                f"HTTP {error.code} from {url} (headers: cf-mitigated={headers.get('cf-mitigated')!r}, "
+                f"retry-after={headers.get('retry-after')!r})"
+            ) from error
+        try:
+            err_head = error.read(2048)
+        except http.client.IncompleteRead as partial_err:
+            err_head = bytes(partial_err.partial or b"")[:2048]
+        except (OSError, http.client.HTTPException):
+            err_head = b""
+        finally:
+            error.close()
+        if _looks_like_challenge_or_html(err_head, content_type):
             raise DotGovDownloadBlockedError(
                 f"HTTP {error.code} from {url} (headers: cf-mitigated={headers.get('cf-mitigated')!r}, "
                 f"retry-after={headers.get('retry-after')!r})"
@@ -659,11 +676,22 @@ def download_dotgov_pdfs(
                     f"(cf-mitigated={headers.get('cf-mitigated')!r}, retry-after={headers.get('retry-after')!r})"
                 )
             if status != 200 or "content-range" in headers:
-                for chunk in chunks:
-                    head.extend(chunk[: 1024 - len(head)])
-                    if len(head) >= 1024:
-                        break
-                if _looks_like_challenge_or_html(bytes(head), headers.get("content-type")):
+                content_type = headers.get("content-type")
+                if status != 200 and _looks_like_challenge_or_html(b"", content_type):
+                    raise DotGovDownloadBlockedError(f"unexpected HTTP {status} HTML/challenge body on {url}")
+                try:
+                    for chunk in chunks:
+                        head.extend(chunk[: 1024 - len(head)])
+                        if len(head) >= 1024:
+                            break
+                except http.client.IncompleteRead as partial_err:
+                    head.extend(bytes(partial_err.partial or b"")[: 1024 - len(head)])
+                    if _looks_like_challenge_or_html(bytes(head), content_type):
+                        raise DotGovDownloadBlockedError(
+                            f"unexpected HTTP {status} HTML/challenge body on {url}"
+                        ) from partial_err
+                    raise
+                if _looks_like_challenge_or_html(bytes(head), content_type):
                     raise DotGovDownloadBlockedError(f"unexpected HTTP {status} HTML/challenge body on {url}")
                 raise DotGovBenchmarkError(f"unexpected HTTP {status} or partial Content-Range from {url}")
 
@@ -678,7 +706,6 @@ def download_dotgov_pdfs(
                     sha256.update(chunk)
                     md5.update(chunk)
                     out.write(chunk)
-                os.fchmod(out.fileno(), 0o644)
 
             got_sha256 = sha256.hexdigest()
             # Check pinned SHA-256 BEFORE HTML heuristics: one legitimate row in LoC's
@@ -1499,13 +1526,16 @@ def render_markdown_report(report: Mapping[str, Any]) -> str:
 
     ocr_eval = report.get("ocr_sample_evaluation")
     if ocr_eval is not None:
+        unevaluated = ocr_eval.get("unevaluated_samples")
+        if unevaluated is None:
+            unevaluated = ocr_eval["declared_samples"] - ocr_eval["evaluated_samples"]
         lines.extend(
             [
                 "",
                 "## 5. Reviewed OCR-Routing Sample Check",
                 "",
                 f"- **Labels SHA-256:** `{ocr_eval['labels_sha256']}`",
-                f"- **Evaluated / declared samples:** `{ocr_eval['evaluated_samples']}/{ocr_eval['declared_samples']}` (`unevaluated={ocr_eval.get('unevaluated_samples', 0)}`)",
+                f"- **Evaluated / declared samples:** `{ocr_eval['evaluated_samples']}/{ocr_eval['declared_samples']}` (`unevaluated={unevaluated}`)",
                 f"- **Default `NativeOrOcr(require_images=True)` matched:** `{ocr_eval['matched_samples']}/{ocr_eval['declared_samples']}` (`disagreed={ocr_eval['disagreed_samples']}`)",
                 f"- **Unconditional `NativeOrOcr(require_images=False)` matched:** `{ocr_eval['matched_unconditional_samples']}/{ocr_eval['declared_samples']}` (`disagreed={ocr_eval['disagreed_unconditional_samples']}`)",
                 "",
@@ -1616,7 +1646,9 @@ def main(argv: Sequence[str] | None = None) -> int:
         return 2
     ocr_eval = report.get("ocr_sample_evaluation")
     if args.fail_on_ocr_disagreement and (
-        ocr_eval is None or ocr_eval["disagreed_samples"] > 0 or ocr_eval.get("unevaluated_samples", 0) > 0
+        ocr_eval is None
+        or ocr_eval["disagreed_samples"] > 0
+        or ocr_eval.get("unevaluated_samples", ocr_eval["declared_samples"] - ocr_eval["evaluated_samples"]) > 0
     ):
         return 1
     return 0
