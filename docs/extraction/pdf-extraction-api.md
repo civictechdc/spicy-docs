@@ -143,7 +143,7 @@ OCR scale; that is distinct from a PDF rendered at a known resolution.
 | --- | --- |
 | `DefaultReader` | `dpi`, `max_pixels`, `table_strategy` (`lines`, `lines_strict`, or `text`), `raw_rgb`, `native_zero_area`, `native_inhibit_spaces` |
 | `DocumentExtractor` | strategy, reader, `max_input_bytes`, `tables`, selected pages, per-page overrides |
-| `NativeOrOcr` | recognition backend, `min_chars`, `require_images`, injected `garble` rule and `normalize` |
+| `NativeOrOcr` | recognition backend, `min_chars`, `require_images`, injected `garble` rule, `normalize`, `native_geometry_fallback` |
 | `RapidOCR` | injected engine or ONNX engine keyword options, including thread counts |
 | `AppleVision` | accurate/fast recognition, languages, `language_correction`, `bands`, injected engine |
 | `Tesseract` | pinned `model` (`fast` default, `best`), `language`, `tessdata_dir`, `page_segmentation_mode`, injected engine |

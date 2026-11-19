@@ -92,9 +92,9 @@ def test_hconres11enr_row_rederives_from_the_retained_fixture_bytes():
     assert row["text_line_count"] == 31
     current = row["current_rederivation"]
     assert current["body_text_derivation_version"] == BODY_TEXT_DERIVATION_VERSION
-    assert len(derived.text.splitlines()) == current["text_line_count"] == 13
+    assert len(derived.text.splitlines()) == current["text_line_count"] == 14
     assert hashlib.sha256(derived.text.encode()).hexdigest() == current["text_sha256"]
-    # Version 005 removes bibliographic metadata, not legislative body text.
+    # Qualified USLM removes bibliographic metadata, not legislative body text.
     root.remove(root.find(f"{{{USLM_NAMESPACE}}}meta"))
     assert re.sub(r"\s+", "", derived.text) == re.sub(r"\s+", "", "".join(root.itertext()))
     assert "March 4, 2025, at 9 p.m." in derived.text

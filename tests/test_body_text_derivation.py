@@ -2,9 +2,14 @@
 
 from __future__ import annotations
 
+import hashlib
+import json
+from dataclasses import asdict
+from pathlib import Path
+
 import pytest
 
-from spicy_docs.extraction import BODY_TEXT_DERIVATION_VERSION, derivation, derivation_code_digest
+from spicy_docs.extraction import BODY_TEXT_DERIVATION_VERSION, derivation, derivation_code_digest, rendition_text
 
 
 def test_the_version_is_pinned_to_the_code_it_names() -> None:
@@ -111,12 +116,21 @@ def test_a_module_with_no_source_refuses_rather_than_digesting_nothing(monkeypat
 # DocumentExtractor(NativeText()) constructs the default reader with the option
 # false; its flags and output stay unchanged. Native-spacing controls cover both
 # that default and explicit word boundaries. Only opt-in callers change readings.
-# Version "006" (ss-n8eq): DefaultReader.open(..., "application/pdf") refuses
-# non-PDF markup streams MuPDF previously opened under filetype="pdf" (such as
-# LoC dot-gov row 44, XHTML), so a downstream store holding markup-as-PDF text
-# under "005" must not reuse it; "htm", "xml", "uslm" and "txt" stay equivalent
-# to "005" in DERIVATION_READS_AS.
-PINNED_DIGEST = "sha256:d43c3854da0d170f61735941144fb43342866878603a5ab43902e56dbee68046"
+# Version "006": PDF GPO cleanup preserves content after VerDate footers and
+# ordinary prose bullets while gating bill-stage bullets on GPO evidence; XML and
+# USLM prose normalization is scoped to qualified bill, House amendment-doc and
+# USLM vocabularies, accepts empty internal DOCTYPE subsets, keeps unknown field
+# boundaries and drops indentation spaces before punctuation; HTML normalizes
+# prose outside local pre blocks, handles print EOF markers before block breaks,
+# and decodes under declared-or-windows-1252 (with body_text forwarding the
+# retained body_capture.content_type so transport charsets reach rendition_text);
+# both markup paths normalize CRLF/CR to LF at the reading boundary; PDF native
+# extraction refuses inverted or non-finite boxes as invalid_box, and
+# DefaultReader.open(..., "application/pdf") refuses non-PDF markup streams and
+# zero-page containers (ss-n8eq). TXT derives the same text as 005, but
+# RenditionCleanup adds source_encoding and encoding_basis (None outside htm),
+# so no 005 record is reused unchanged.
+PINNED_DIGEST = "sha256:28da8253541cb1da22c11102644c19ef45380282e76dae8da826164dd28050dd"
 
 
 def test_equivalence_keeps_unaffected_reads_and_invalidates_changed_renditions():
@@ -125,6 +139,42 @@ def test_equivalence_keeps_unaffected_reads_and_invalidates_changed_renditions()
 
     assert DERIVATION_READS_AS["004"] == ("003", frozenset({"pdf", "xml", "uslm", "txt"}))
     assert DERIVATION_READS_AS["005"] == ("004", frozenset({"pdf", "txt"}))
-    assert DERIVATION_READS_AS["006"] == ("005", frozenset({"htm", "xml", "uslm", "txt"}))
+    assert DERIVATION_READS_AS["006"] == ("005", frozenset())
     assert "pdf" not in DERIVATION_READS_AS["006"][1]
     assert all(renditions <= set(RENDITION_DERIVATIONS) for _, renditions in DERIVATION_READS_AS.values())
+
+
+def test_txt_text_matches_005_while_serialized_record_adds_encoding_fields() -> None:
+    from spicy_docs.extraction import DERIVATION_READS_AS
+
+    sample = rendition_text(b"``Quote''  \r\n\x1a", rendition="txt", media_type="text/plain")
+    sample_005_record = (
+        '{"element_line_breaks": 0, "end_of_text_markers": 1, "line_endings_normalized": 1, '
+        '"markup_elements": 0, "markup_events": 0, "metadata_element_chars": 0, '
+        '"quote_pairs_collapsed": 2, "text_events": 0, "trailing_space_lines": 1, "whitespace_only_lines": 0}'
+    )
+    sample_006_record = json.dumps(asdict(sample.record), sort_keys=True)
+    assert sample.text == '"Quote"\n'
+    assert sample_006_record != sample_005_record
+    assert json.loads(sample_006_record) == json.loads(sample_005_record) | {
+        "source_encoding": None,
+        "encoding_basis": None,
+    }
+
+    cdir_bytes = (Path(__file__).parent / "fixtures/govinfo_bodies/body-CDIR-2026-02-20.excerpt.txt").read_bytes()
+    cdir = rendition_text(cdir_bytes, rendition="txt", media_type="text/plain")
+    cdir_005_record = (
+        '{"element_line_breaks": 0, "end_of_text_markers": 0, "line_endings_normalized": 111, '
+        '"markup_elements": 0, "markup_events": 0, "metadata_element_chars": 0, '
+        '"quote_pairs_collapsed": 0, "text_events": 0, "trailing_space_lines": 52, "whitespace_only_lines": 0}'
+    )
+    cdir_006_record = json.dumps(asdict(cdir.record), sort_keys=True)
+    assert hashlib.sha256(cdir.text.encode()).hexdigest() == (
+        "a9e4d367b05f775c3d4ca3264d97e848f01c9943c57a12afe8e317085dfa22f1"
+    )
+    assert cdir_006_record != cdir_005_record
+    assert json.loads(cdir_006_record) == json.loads(cdir_005_record) | {
+        "source_encoding": None,
+        "encoding_basis": None,
+    }
+    assert "txt" not in DERIVATION_READS_AS["006"][1]

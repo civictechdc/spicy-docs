@@ -17,6 +17,22 @@ class ExtractionError(RuntimeError):
         self.details = details
 
 
+class NativeGeometryError(ExtractionError):
+    """Native text could not be placed; callers may qualify a specific fallback.
+
+    ``zero_area``, ``outside_page`` and ``invalid_box`` are distinct source
+    observations; ``invalid_box`` covers inverted and non-finite coordinates and
+    is never eligible for fallback. The original line and display geometry
+    remain in ``details``.
+    """
+
+    def __init__(self, reason: str, *, details: Any = None):
+        if reason not in {"zero_area", "outside_page", "invalid_box"}:
+            raise ValueError("unknown native geometry refusal")
+        self.reason = reason
+        super().__init__(f"native text geometry refused: {reason}", details=details)
+
+
 @dataclass(frozen=True, slots=True)
 class Box:
     """Normalized displayed-page coordinates, top-left origin."""

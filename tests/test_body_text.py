@@ -173,7 +173,7 @@ def test_xml_rendition_keeps_element_boundaries_as_line_breaks() -> None:
 
 
 def test_uslm_rendition_takes_the_same_markup_reader_branch_as_xml() -> None:
-    """B7: USLM's root varies by bill type (this one is <resolution>), so it reads as generic XML."""
+    """USLM's namespace qualifies its vocabulary even when the root is resolution."""
     derived = rendition_text(BILL_USLM, rendition="uslm", media_type="application/xml")
 
     assert derived.derivation == RENDITION_DERIVATIONS["uslm"] == "markup-reader"
@@ -183,7 +183,8 @@ def test_uslm_rendition_takes_the_same_markup_reader_branch_as_xml() -> None:
     assert isinstance(record, RenditionCleanup)
     # The retained USLM fixture keeps the native body while dropping its meta container.
     assert record.markup_elements == 42
-    assert record.element_line_breaks == 12
+    # The action description and its date retain separate source-field boundaries.
+    assert record.element_line_breaks == 13
     assert record.metadata_element_chars == 436
     assert record.line_endings_normalized == 0
     lines = derived.text.split("\n")
@@ -485,8 +486,8 @@ def test_a_congressional_web_page_reads_as_its_visible_text_not_its_json_ld_scri
         "}",
     ):
         assert hidden.encode() in STATEMENT_PAGE and hidden not in text
-    # 115 title characters, 8,051 of script and 18,891 of CSS.
-    assert derived.record.metadata_element_chars == 115 + 8_051 + 18_891
+    # 115 title characters, 8,046 of script (after 5 CRLFs normalize to LF) and 18,891 of CSS.
+    assert derived.record.metadata_element_chars == 115 + 8_046 + 18_891
 
     # The head is all metadata, script and CSS, and only scripts follow the footer.
     words = text.split()
@@ -604,6 +605,39 @@ def test_undecodable_text_is_refused_rather_than_replaced() -> None:
         rendition_text(b"\xff\xfe not utf-8", rendition="txt")
 
 
+def test_html_compatibility_records_decoding_without_losing_pre_layout() -> None:
+    result = rendition_text(b"<p>\x93source\x94</p><pre>  col\n    value</pre>", rendition="htm")
+    assert result.text == '"source"\n  col\n    value'
+    assert result.record.source_encoding == "windows-1252"
+    assert result.record.encoding_basis == "windows-1252-fallback"
+    declared = rendition_text(b"<p>\x93source\x94</p>", rendition="htm", media_type="text/html; charset=cp1252")
+    assert declared.text == '"source"'
+    assert declared.record.encoding_basis == "declared"
+
+
+@pytest.mark.parametrize(
+    "media_type",
+    [
+        "text/html; charset=utf-8",
+        "text/html; charset=cp1252; charset=utf-8",
+    ],
+)
+def test_html_compatibility_preserves_transport_encoding_conflicts(media_type) -> None:
+    from spicy_docs.reading.markup import MarkupReadError
+
+    with pytest.raises(MarkupReadError):
+        rendition_text(b'<meta charset="windows-1252"><p>\x93source\x94</p>', rendition="htm", media_type=media_type)
+
+
+def test_body_text_accepts_only_an_empty_internal_xml_subset() -> None:
+    from spicy_docs.reading.markup import MarkupReadError
+
+    result = rendition_text(b'<!DOCTYPE bill SYSTEM "bill.dtd" []><bill><text>source</text></bill>', rendition="xml")
+    assert result.text == "source"
+    with pytest.raises(MarkupReadError):
+        rendition_text(b'<!DOCTYPE bill SYSTEM "bill.dtd" [<!ENTITY x "changed">]><bill>&x;</bill>', rendition="xml")
+
+
 class FakeBody:
     """The three facts `FetchedBody` names, as `GovInfoPackageBody` states them."""
 
@@ -613,10 +647,112 @@ class FakeBody:
 
     class Capture:
         body = HRPT1_HTM
+        content_type = "text/html"
 
     format = "htm"
     body = Identity()
     body_capture = Capture()
+
+
+def _acquire_govinfo_htm(raw: bytes, *, content_type: str, granule: bool = False):
+    """Acquire a real GovInfo package or granule HTML body over an offline HTTPX transport."""
+    from datetime import UTC, datetime
+
+    import httpx
+
+    from spicy_docs.sources.govinfo.body_acquisition import GovInfoBodyAcquirer, GovInfoBodyBudget
+
+    budget = GovInfoBodyBudget(
+        max_requests=4,
+        max_body_bytes=1024 * 1024,
+        max_metadata_bytes=1024 * 1024,
+        timeout_seconds=7.0,
+        min_request_interval_seconds=0,
+    )
+    if granule:
+        package_id = "CREC-2026-09-18"
+        granule_id = "CREC-2026-09-18-pt1-PgS4837-4"
+        routes = {
+            f"https://api.govinfo.gov/packages/{package_id}/granules/{granule_id}/summary": (
+                (BODIES / f"granule-summary-{granule_id}.json").read_bytes(),
+                "application/json",
+            ),
+            f"https://api.govinfo.gov/packages/{package_id}/granules/{granule_id}/mods": (
+                (BODIES / f"granule-mods-{granule_id}.xml").read_bytes(),
+                "application/xml",
+            ),
+            f"https://www.govinfo.gov/content/pkg/{package_id}/html/{granule_id}.htm": (raw, content_type),
+        }
+    else:
+        package_id = "CRPT-119hrpt1"
+        granule_id = None
+        routes = {
+            f"https://api.govinfo.gov/packages/{package_id}/summary": (
+                (BODIES / f"summary-{package_id}.json").read_bytes(),
+                "application/json",
+            ),
+            f"https://api.govinfo.gov/packages/{package_id}/mods": (
+                (BODIES / f"mods-{package_id}.xml").read_bytes(),
+                "application/xml",
+            ),
+            f"https://www.govinfo.gov/content/pkg/{package_id}/html/{package_id}.htm": (raw, content_type),
+        }
+
+    def handle(request: httpx.Request) -> httpx.Response:
+        payload, header = routes[str(request.url)]
+        return httpx.Response(200, stream=httpx.ByteStream(payload), headers={"content-type": header})
+
+    with GovInfoBodyAcquirer(
+        budget=budget,
+        api_key="test-credential-0123456789",
+        transport=httpx.MockTransport(handle),
+        clock=lambda: datetime(2026, 9, 19, tzinfo=UTC),
+    ) as client:
+        return client.acquire_granule(package_id, granule_id) if granule_id is not None else client.acquire(package_id)
+
+
+def test_fetched_body_preserves_http_charset_conflicts_and_decodes_agreeing_declarations() -> None:
+    """`body_text` passes the retained HTTP Content-Type so `body_text` and `rendition_text` make the same charset
+    decision even after `bodies.py` strips parameters onto `body.media_type`."""
+    from spicy_docs.reading.markup import MarkupReadError
+
+    for granule in (False, True):
+        for content_type, raw in (
+            ("text/html; charset=utf-8", b'<meta charset="windows-1252"><p>\x93source\x94</p>'),
+            ("text/html; charset=utf-8", b'<meta charset="windows-1252"><p>source</p>'),
+            ("text/html; charset=utf-8", b"<p>\x93source\x94</p>"),
+            ("text/html; charset=cp1252; charset=utf-8", b"<p>source</p>"),
+        ):
+            fetched = _acquire_govinfo_htm(raw, content_type=content_type, granule=granule)
+            assert fetched.body.media_type == "text/html"
+            assert fetched.body_capture.content_type == content_type
+            with pytest.raises(MarkupReadError) as direct_error:
+                rendition_text(
+                    fetched.body_capture.body,
+                    rendition=fetched.format,
+                    media_type=fetched.body_capture.content_type,
+                )
+            with pytest.raises(MarkupReadError) as fetched_error:
+                body_text(fetched)
+            assert str(fetched_error.value) == str(direct_error.value)
+
+    for content_type, raw, expected_encoding in (
+        ("text/html; charset=utf-8", '<meta charset="utf-8"><p>“source”</p>'.encode(), "utf-8"),
+        ("text/html; charset=windows-1252", b'<meta charset="windows-1252"><p>\x93source\x94</p>', "windows-1252"),
+    ):
+        fetched = _acquire_govinfo_htm(raw, content_type=content_type)
+        direct = rendition_text(
+            fetched.body_capture.body,
+            rendition=fetched.format,
+            media_type=fetched.body_capture.content_type,
+            byte_size=fetched.body.byte_size,
+        )
+        derived = body_text(fetched)
+        assert derived == direct
+        assert derived.text == '"source"'
+        assert derived.media_type == "text/html"
+        assert derived.record.source_encoding == expected_encoding
+        assert derived.record.encoding_basis == "declared"
 
 
 def test_body_text_reads_the_rendition_off_the_fetched_body() -> None:
@@ -629,9 +765,27 @@ def test_body_text_reads_the_rendition_off_the_fetched_body() -> None:
 
 
 def test_body_text_refuses_something_that_is_not_a_fetched_body() -> None:
-    """An input that does not state its format is refused."""
+    """An input missing FetchedBody fields or holding disagreeing media types is refused."""
+    from types import SimpleNamespace
+
     with pytest.raises(BodyTextError, match="must state format"):
         body_text(object())  # type: ignore[arg-type]
+    with pytest.raises(BodyTextError, match=r"body\.body_capture must state content_type"):
+        body_text(
+            SimpleNamespace(
+                format="htm",
+                body=SimpleNamespace(media_type="text/html", byte_size=len(HRPT1_HTM)),
+                body_capture=SimpleNamespace(body=HRPT1_HTM),
+            )
+        )
+    with pytest.raises(BodyTextError, match="disagrees with"):
+        body_text(
+            SimpleNamespace(
+                format="xml",
+                body=SimpleNamespace(media_type="application/xml", byte_size=len(BILL_XML)),
+                body_capture=SimpleNamespace(body=BILL_XML, content_type="text/xml; charset=utf-8"),
+            )
+        )
 
 
 # ---------------------------------------------------------------------------
@@ -675,13 +829,189 @@ def test_live_committee_report_offers_no_txt_rendition_and_its_htm_matches_the_f
     derived = body_text(result)
     assert derived.rendition == "htm"
     assert derived.derivation == "markup-reader"
-    assert derived == rendition_text(HRPT105_HTM, rendition="htm", media_type="text/html")
+    assert derived == rendition_text(HRPT105_HTM, rendition="htm", media_type=result.body_capture.content_type)
 
 
 def test_xml_metadata_is_not_prose_and_inline_citations_stay_in_the_sentence():
-    body = b"<bill><metadata><dublinCore><format>text/xml</format></dublinCore></metadata><text>Mr. Clyburn (for himself,<cosponsor> Ms. Adams</cosponsor>,) cites <external-xref>section 2</external-xref> and <quote>the <term>Act</term></quote>.</text></bill>"
+    body = b'<!DOCTYPE bill PUBLIC "-//US Congress//DTDs/bill.dtd//EN" "bill.dtd"><bill><metadata><dublinCore><format>text/xml</format></dublinCore></metadata><text>Mr. Clyburn (for himself,<cosponsor> Ms. Adams</cosponsor>,) cites <external-xref>section 2</external-xref> and <quote>the <term>Act</term></quote>.</text></bill>'
     text = rendition_text(body, rendition="xml").text
     assert text == "Mr. Clyburn (for himself, Ms. Adams,) cites section 2 and the Act."
+
+
+def test_qualified_house_amendment_reuses_legislative_prose_without_administrative_history():
+    body = (Path(__file__).parent / "fixtures/markup_compatibility/289eef3d0a85.raw").read_bytes()
+    result = rendition_text(body, rendition="xml")
+    assert "L:\\XML" not in result.text and "hhalpern" not in result.text and "5/8/2014 9:53" not in result.text
+    assert "Amendment to H. Res. 576, as Reported" in result.text
+    assert "Offered by Ms. Foxx of North Carolina" in result.text
+    assert "In section 6, add at the end of the bill before the period." in result.text
+    assert "[Discussion Draft]" in result.text and "113th CONGRESS" in result.text
+    assert result.record.metadata_element_chars > 0
+
+
+def test_unqualified_amendment_and_foreign_metadata_are_preserved():
+    generic = b"<amendment-doc><meta-house>Source facts</meta-house><text>offered by <sponsor>Alice</sponsor></text></amendment-doc>"
+    assert rendition_text(generic, rendition="xml").text == "Source facts\noffered by\nAlice"
+    qualified = (
+        b'<!DOCTYPE amendment-doc PUBLIC "-//US Congress//DTDs/amend v2.8 20020720//EN" "amend.dtd">'
+        b'<amendment-doc xmlns:x="urn:foreign"><x:meta-house>Foreign source facts</x:meta-house>'
+        b"<text>offered by <sponsor>Alice</sponsor></text></amendment-doc>"
+    )
+    assert rendition_text(qualified, rendition="xml").text == "Foreign source facts\noffered by Alice"
+
+
+@pytest.mark.parametrize("newline", [b"\n", b"\r\n", b"\r"])
+def test_legislative_indentation_does_not_insert_a_space_before_punctuation(newline: bytes):
+    body = (Path(__file__).parent / "fixtures/govinfo_bills/text-119hr6028ih.xml").read_bytes()
+    assert b"\r" not in body and b"\n" in body
+    lf_text = rendition_text(body, rendition="xml").text
+    assert lf_text.endswith("Legislative Branch Agencies Clarification Act.")
+    converted = body.replace(b"\n", newline)
+    assert rendition_text(converted, rendition="xml").text == lf_text
+    dtd = b'<!DOCTYPE bill PUBLIC "-//US Congress//DTDs/bill.dtd//EN" "bill.dtd">'
+    for template in (
+        b"<bill><text>The <quote>Act</quote>\n    .</text></bill>",
+        b"<bill><text>The <quote>Act\n    </quote>.</text></bill>",
+        b"<bill><text>The <quote><term>Act</term>\n  </quote>\n    .</text></bill>",
+        b"<bill><text>The <quote>Act</quote>\n    <term>.</term></text></bill>",
+        b"<bill><text>The <quote>Act</quote>\n    &#46;</text></bill>",
+        b"<bill><text>The Act\n    .</text></bill>",
+    ):
+        fragment = template.replace(b"\n", newline)
+        assert rendition_text(dtd + fragment, rendition="xml").text == "The Act."
+
+
+@pytest.mark.parametrize(
+    "fragment",
+    [
+        b"<bill><text>The <quote>Act</quote> .</text></bill>",
+        b"<bill><text>The <quote>Act</quote>\t.</text></bill>",
+        b"<bill><text>The <quote>Act</quote> &#46;</text></bill>",
+        b"<bill><text>The <quote>Act</quote> <term>.</term></text></bill>",
+        b"<bill><text>The <quote>Act </quote>\n    .</text></bill>",
+        b"<bill><text>The <quote>Act </quote>\r\n    .</text></bill>",
+        b"<bill><text>The <quote>Act </quote>\r    .</text></bill>",
+        b"<bill><text>The <quote><term>Act</term>\n  </quote> .</text></bill>",
+        b"<bill><text>The <quote><term>Act</term>\r\n  </quote> .</text></bill>",
+        b"<bill><text>The <quote><term>Act</term>\r\n  </quote> &#46;</text></bill>",
+        "<bill><text>The <quote>Act</quote>\u00a0.</text></bill>".encode(),
+        "<bill><text>The <quote>Act</quote>\u00a0<term>.</term></text></bill>".encode(),
+        "<bill><text>The <quote>Act\u00a0</quote>\n    .</text></bill>".encode(),
+        "<bill><text>The <quote>Act\u00a0</quote>\r\n    .</text></bill>".encode(),
+        "<bill><text>The <quote>Act\u00a0</quote>\r    .</text></bill>".encode(),
+    ],
+)
+def test_legislative_explicit_horizontal_space_before_punctuation_is_preserved(fragment: bytes):
+    dtd = b'<!DOCTYPE bill PUBLIC "-//US Congress//DTDs/bill.dtd//EN" "bill.dtd">'
+    assert rendition_text(dtd + fragment, rendition="xml").text == "The Act ."
+
+
+@pytest.mark.parametrize("newline", ["\n", "\r\n", "\r"])
+def test_no_break_space_after_newline_stays_explicit_across_line_endings(newline: str) -> None:
+    dtd = '<!DOCTYPE bill PUBLIC "-//US Congress//DTDs/bill.dtd//EN" "bill.dtd">'
+    for nbsp in ("\u00a0", "&#160;"):
+        raw = f"{dtd}<bill><text>Act{newline}{nbsp}<quote>.</quote></text></bill>".encode()
+        assert rendition_text(raw, rendition="xml").text == "Act  ."
+
+
+@pytest.mark.parametrize("newline", [b"\n", b"\r\n", b"\r"])
+def test_mixed_html_pre_and_following_block_agree_across_line_endings(newline: bytes) -> None:
+    derived = rendition_text(b"<p>I</p><pre>A" + newline + b"</pre>" + newline + b"<p>E</p>", rendition="htm")
+    assert derived.text == "I\nA\nE"
+    assert derived.record.element_line_breaks == 1
+
+
+def test_converting_lf_to_crlf_or_cr_never_changes_derived_output() -> None:
+    import random
+
+    dtd = '<!DOCTYPE bill PUBLIC "-//US Congress//DTDs/bill.dtd//EN" "bill.dtd">'
+    fixtures: list[tuple[bytes, str]] = [
+        (HRPT1_HTM, "htm"),
+        (HRPT105_HTM, "htm"),
+        (STATEMENT_PAGE, "htm"),
+        ((Path(__file__).parent / "fixtures/house_disbursements_index/current.html").read_bytes(), "htm"),
+        ((Path(__file__).parent / "fixtures/markup_compatibility/a8b5d817aa43.raw").read_bytes(), "htm"),
+        (BILL_XML, "xml"),
+        (BILL_USLM, "uslm"),
+        ((Path(__file__).parent / "fixtures/markup_compatibility/289eef3d0a85.raw").read_bytes(), "xml"),
+        (CDIR_TXT, "txt"),
+    ]
+
+    rng = random.Random(20261118)
+    xml_atoms = [
+        "Act",
+        "section 2",
+        " ",
+        "  ",
+        "\t",
+        "\u00a0",
+        "&#160;",
+        "\n",
+        "\n    ",
+        "\n\t",
+        ".",
+        ",",
+        ";",
+        ")",
+        "&#46;",
+        "<quote>Act</quote>",
+        "<quote>Act </quote>",
+        "<quote>Act\u00a0</quote>",
+        "<quote>.</quote>",
+        "<term>state\n  </term>",
+        "<term>\u00a0</term>",
+        "<section>Heading\n</section>",
+    ]
+    htm_atoms = [
+        "Intro",
+        "End",
+        " ",
+        "   ",
+        "\t",
+        "\u00a0",
+        "&nbsp;",
+        "\n",
+        "\n  ",
+        "\n\n",
+        ".",
+        ",",
+        ";",
+        ")",
+        "&#46;",
+        "<b>bold</b>",
+        "<a>link</a>",
+        "<span>\u00a0</span>",
+        "<p>Block\n</p>",
+        "<pre>A\n</pre>",
+        "<pre>  col 1\tcol 2\n\u00a0 line 2\n</pre>",
+        "<nav><a>One</a>\n<a>Two</a></nav>",
+    ]
+    generated: list[tuple[bytes, str]] = []
+    for _ in range(120):
+        xml_inner = "".join(rng.choices(xml_atoms, k=rng.randint(3, 9)))
+        generated.append((f"{dtd}<bill><metadata>m\n1</metadata><text>{xml_inner}</text></bill>".encode(), "xml"))
+        generated.append((f"<record><field>{xml_inner}</field><next>v\n2</next></record>".encode(), "xml"))
+        generated.append((f'<bill xmlns="http://schemas.gpo.gov/xml/uslm"><p>{xml_inner}</p></bill>'.encode(), "uslm"))
+        htm_inner = "".join(rng.choices(htm_atoms, k=rng.randint(3, 9)))
+        generated.append((f"<html><title>t\n1</title><body>{htm_inner}</body></html>".encode(), "htm"))
+        pre_inner = "".join(rng.choices(["A", " ", "\t", "\u00a0", ".", "\n", "<b>x</b>"], k=rng.randint(3, 8)))
+        generated.append((f"<html><title>t\n1</title><body><pre>{pre_inner}</pre></body></html>".encode(), "htm"))
+
+    for raw, rendition in [*fixtures, *generated]:
+        lf = raw.replace(b"\r\n", b"\n").replace(b"\r", b"\n")
+        expected = rendition_text(lf, rendition=rendition)
+        parts = lf.split(b"\n")
+        mixed_crlf_lf = b"".join(
+            part + ((b"\r\n", b"\n")[index % 2] if index < len(parts) - 1 else b"") for index, part in enumerate(parts)
+        )
+        mixed_crlf_cr = b"".join(
+            part + ((b"\r\n", b"\r")[index % 2] if index < len(parts) - 1 else b"") for index, part in enumerate(parts)
+        )
+        for candidate in (lf.replace(b"\n", b"\r\n"), lf.replace(b"\n", b"\r"), mixed_crlf_lf, mixed_crlf_cr):
+            actual = rendition_text(candidate, rendition=rendition)
+            assert actual.text == expected.text
+            if rendition != "txt":
+                assert actual.record == expected.record
 
 
 def test_non_pre_template_whitespace_and_adjacent_navigation_controls():
@@ -708,3 +1038,63 @@ def test_non_pre_template_whitespace_and_adjacent_navigation_controls():
 )
 def test_anchor_markup_does_not_invent_prose_word_boundaries(body, expected):
     assert rendition_text(body, rendition="htm").text == expected
+
+
+def test_mixed_pre_does_not_preserve_the_surrounding_website_template():
+    body = (
+        b"<html>\n\n\t<nav><a>About</a><a>Chair</a></nav>\n\t"
+        b"<p>anti<a>discrimination</a> law.</p>\n<pre>  A    B\n  1    2\n</pre>"
+        b"\n\t<p>After  the  table.</p></html>"
+    )
+    assert rendition_text(body, rendition="htm").text == (
+        "About Chair\nantidiscrimination law.\n  A    B\n  1    2\nAfter the table."
+    )
+
+
+def test_hidden_pre_does_not_turn_visible_prose_into_verbatim_text():
+    body = b"<template><pre>not body</pre></template>\n\n<nav><a>About</a><a>Chair</a></nav>"
+    assert rendition_text(body, rendition="htm").text == "About Chair"
+
+
+def test_unclosed_hidden_pre_does_not_change_visible_prose():
+    body = b"<template><pre>hidden</template><nav><a>About</a><a>Chair</a></nav><p>Words    here</p>"
+    assert rendition_text(body, rendition="htm").text == "About Chair\nWords here"
+
+
+def test_inline_element_boundaries_collapse_only_source_whitespace():
+    body = b"<p>The <b> Act </b> applies. anti<a>discrimination</a>.</p>"
+    assert rendition_text(body, rendition="htm").text == "The Act applies. antidiscrimination."
+
+
+@pytest.mark.parametrize("root", ["record", "bill"])
+def test_generic_xml_keeps_all_fields_separate_and_preserves_metadata(root):
+    body = f"<{root}><metadata>Original provenance</metadata><name>Alice</name><amount>100</amount></{root}>".encode()
+    result = rendition_text(body, rendition="xml")
+    assert result.text == "Original provenance\nAlice\n100"
+    assert result.record.metadata_element_chars == 0
+
+
+@pytest.mark.parametrize("prefix", ["", "u:"])
+def test_uslm_namespace_aliases_and_foreign_fields_preserve_the_same_content(prefix):
+    declaration = "xmlns:u" if prefix else "xmlns"
+    body = (
+        f'<{prefix}resolution {declaration}="http://schemas.gpo.gov/xml/uslm" xmlns:x="urn:foreign">'
+        f"<{prefix}meta>Catalog only</{prefix}meta>"
+        f"<{prefix}p>First <{prefix}term>Act</{prefix}term>.</{prefix}p>"
+        f"<{prefix}p>Second.</{prefix}p>"
+        "<x:meta>Foreign metadata</x:meta><x:name>Alice</x:name><x:amount>100</x:amount>"
+        f"<{prefix}unknown>Unknown</{prefix}unknown><{prefix}field>field</{prefix}field>"
+        f"</{prefix}resolution>"
+    ).encode()
+    result = rendition_text(body, rendition="xml")
+    assert result.text == "First Act.\nSecond.\nForeign metadata\nAlice\n100\nUnknown\nfield"
+    assert result.record.metadata_element_chars == len("Catalog only")
+
+
+def test_uslm_rebound_prefix_is_not_a_metadata_instruction():
+    body = (
+        b'<u:resolution xmlns:u="http://schemas.gpo.gov/xml/uslm">'
+        b'<u:meta xmlns:u="urn:foreign">Kept</u:meta><u:meta>Dropped</u:meta>'
+        b"<u:p>Body</u:p></u:resolution>"
+    )
+    assert rendition_text(body, rendition="xml").text == "Kept\nBody"

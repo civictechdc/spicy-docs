@@ -11,7 +11,17 @@ from importlib.metadata import version
 from typing import Literal
 
 from .font_glyphs import counts, map_line, unmapped_by_font
-from .model import RAW_RGB, Box, ExtractionError, ProcessingIssue, Raster, Recognition, TableObservation, TextBlock
+from .model import (
+    RAW_RGB,
+    Box,
+    ExtractionError,
+    NativeGeometryError,
+    ProcessingIssue,
+    Raster,
+    Recognition,
+    TableObservation,
+    TextBlock,
+)
 
 
 def _raster(image, raw: bool, box: Box | None = None) -> Raster:
@@ -23,22 +33,47 @@ def _raster(image, raw: bool, box: Box | None = None) -> Raster:
     return Raster(out.getvalue(), image.width, image.height, box or Box())
 
 
+def _valid_display_rect(page, rect_like):
+    """Rotated display rectangle for finite, non-inverted source coordinates, else ``None``."""
+    import pymupdf
+
+    coords = tuple(rect_like)
+    if len(coords) != 4 or not all(math.isfinite(value) for value in coords):
+        return None
+    x0, y0, x1, y1 = coords
+    if x0 > x1 or y0 > y1:
+        return None
+    rect = pymupdf.Rect(coords) * page.rotation_matrix
+    bounds = page.rect
+    if (
+        not all(math.isfinite(value) for value in (*rect, *bounds))
+        or bounds.width <= 0
+        or bounds.height <= 0
+        or rect.x0 > rect.x1
+        or rect.y0 > rect.y1
+    ):
+        return None
+    return rect
+
+
 def _display_box(page, rect_like, width: float, height: float) -> Box | None:
     """Normalize native coordinates after applying this page's display rotation.
 
     Native text uses the original page. Tables use the unrotated working copy,
     whose rotation matrix is the identity, so neither is rotated twice.
-    ``None`` means the rect has no area on the displayed
+    ``None`` means the rect is invalid or has no area on the displayed
     page (a table cell PyMuPDF reports no bounding box for, or geometry
     entirely outside the crop), not a zero-sized box.
     """
     import pymupdf
 
-    rect = pymupdf.Rect(rect_like) * page.rotation_matrix
-    rect &= page.rect
-    if rect.is_empty:
+    rect = _valid_display_rect(page, rect_like)
+    if rect is None:
         return None
-    return Box(rect.x0 / width, rect.y0 / height, rect.x1 / width, rect.y1 / height)
+    clipped = pymupdf.Rect(rect) & page.rect
+    if clipped.is_empty:
+        return None
+    return Box(clipped.x0 / width, clipped.y0 / height, clipped.x1 / width, clipped.y1 / height)
 
 
 def _in_page_zero_area(page, coordinates) -> bool:
@@ -48,20 +83,12 @@ def _in_page_zero_area(page, coordinates) -> bool:
     evidence that an unlocated line belongs to this page. Check the original
     coordinates before MuPDF can coerce them, then the rotated display bounds.
     """
-    import pymupdf
-
-    if not all(math.isfinite(value) for value in coordinates):
+    rect = _valid_display_rect(page, coordinates)
+    if rect is None:
         return False
-    original = pymupdf.Rect(coordinates)
-    if original.x0 > original.x1 or original.y0 > original.y1:
-        return False
-    rect = original * page.rotation_matrix
     bounds = page.rect
     return (
-        all(math.isfinite(value) for value in (*rect, *bounds))
-        and bounds.width > 0
-        and bounds.height > 0
-        and bounds.x0 <= rect.x0 <= rect.x1 <= bounds.x1
+        bounds.x0 <= rect.x0 <= rect.x1 <= bounds.x1
         and bounds.y0 <= rect.y0 <= rect.y1 <= bounds.y1
         and (rect.x0 == rect.x1 or rect.y0 == rect.y1)
     )
@@ -237,12 +264,28 @@ class _PDFPage:
                 if box is None:
                     if not text.strip():
                         continue
-                    refusal = ExtractionError("native text falls outside displayed page bounds", details=line)
-                    if self.reader.native_zero_area != "plain_text" or not _in_page_zero_area(self.page, line["bbox"]):
+                    displayed = _valid_display_rect(self.page, line["bbox"])
+                    if displayed is None:
+                        reason = "invalid_box"
+                    elif _in_page_zero_area(self.page, line["bbox"]):
+                        reason = "zero_area"
+                    else:
+                        reason = "outside_page"
+                    refusal = NativeGeometryError(
+                        reason,
+                        details={
+                            "page": self.number,
+                            "line": line,
+                            "display_bbox": None if displayed is None else list(displayed),
+                            "geometry": self.geometry,
+                        },
+                    )
+                    if self.reader.native_zero_area != "plain_text" or reason != "zero_area":
                         raise refusal
                     if strict_geometry_refusal is None:
                         strict_geometry_refusal = {
                             "error_type": type(refusal).__name__,
+                            "reason": refusal.reason,
                             "message": str(refusal),
                             "details": refusal.details,
                         }
