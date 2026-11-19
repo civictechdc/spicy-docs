@@ -1,0 +1,96 @@
+{
+  "description": "Pinned LibraryOfCongress/api.congress.gov ChangeLog.md and endpoint-doc digests plus reviewed upstream issue boundaries",
+  "repo": "LibraryOfCongress/api.congress.gov",
+  "reviewed_at": "2026-11-18",
+  "cross_repo_ticket": "ct-xh3f",
+  "changelog": {
+    "path": "ChangeLog.md",
+    "blob_sha": "dc22db035ba18c3d4603555c0dbf0b93b93d259f",
+    "bytes": 83837,
+    "latest_commit_sha": "bf9417c07d1a49cc211cba71756f4bd367561642",
+    "latest_commit_date": "2026-11-16T13:19:55Z",
+    "latest_heading": "# UPCOMING December 2026 | [Milestone](https://github.com/LibraryOfCongress/api.congress.gov/milestone/67)"
+  },
+  "docs": {
+    "Documentation/CommitteeMeetingEndpoint.md": {
+      "blob_sha": "e4044cf11536941535c2e773949406280657911f",
+      "bytes": 13744
+    },
+    "Documentation/CommitteeEndpoint.md": {
+      "blob_sha": "303af850ba53ec0a09aa3972f5674ddca16dbdc8",
+      "bytes": 19079
+    }
+  },
+  "reviewed_issues": [
+    {
+      "number": 435,
+      "state": "open",
+      "title": "Committee meeting eventIds starting with `LC` are not listed or found",
+      "affected_routes": [
+        "committee-meeting",
+        "committee-meeting-detail",
+        "hearing-detail"
+      ],
+      "impact": "/v3/committee-meeting covers House >= 115th Congress and Senate >= 116th Congress only; congress.gov LC* identifiers are pre-API hearing transcripts (<libraryOfCongressIdentifier>) not listed or resolvable in committee-meeting and lacking an API mapping to <jacketNumber>."
+    },
+    {
+      "number": 171,
+      "state": "open",
+      "title": "Hearing API data not fresh/accurate",
+      "affected_routes": [
+        "hearing",
+        "hearing-detail"
+      ],
+      "impact": "Reported cases on /v3/hearing/{congress}/{chamber} (Senate) missed recent/upcoming hearings while Senate hearings appeared under generic Meeting type awaiting structured Senate partner data."
+    },
+    {
+      "number": 176,
+      "state": "open",
+      "title": "Senate markup meetings do not have the associated meeting documents",
+      "affected_routes": [
+        "committee-meeting",
+        "committee-meeting-detail"
+      ],
+      "impact": "Open Senate business and markup meetings can omit meetingDocuments and relatedItems.bills (relatedBills) upstream pending structured Senate partner data."
+    },
+    {
+      "number": 364,
+      "state": "open",
+      "title": "Relating Committee Meetings to Bills",
+      "affected_routes": [
+        "bill-actions",
+        "committee-meeting-detail"
+      ],
+      "impact": "No reverse /v3/bill/{congress}/{billType}/{billNumber}/committee_meetings child endpoint exists (and bill actions do not carry committee-meeting eventIds); committee meetings already list discussed bills in relatedItems, so bill-to-meeting linkage must index from committee-meeting or House Committee Repository XML."
+    },
+    {
+      "number": 190,
+      "state": "open",
+      "title": "(committee-meeting details API): conferee meetings",
+      "affected_routes": [
+        "committee-meeting-detail"
+      ],
+      "impact": "Conferee/conference committee-meeting detail responses (for example 118/senate/335180) can omit committees upstream."
+    },
+    {
+      "number": 182,
+      "state": "open",
+      "title": "Include Committee Amendments, Votes",
+      "affected_routes": [
+        "committee-meeting",
+        "committee-meeting-detail"
+      ],
+      "impact": "Requests structured committee amendment and committee vote fields/endpoints; unstructured attachment links typed 'Committee Amendment' and 'Committee Recorded Vote' already appear under meetingDocuments."
+    },
+    {
+      "number": 159,
+      "state": "open",
+      "title": "Feature: (more easily) get the upcoming week's committee hearings",
+      "affected_routes": [
+        "hearing",
+        "committee-meeting"
+      ],
+      "impact": "No upcoming-week endpoint or chronological date-range filter exists on hearing; pagination is required (and committee-meeting windows filter updateDate, not meeting date)."
+    }
+  ]
+}

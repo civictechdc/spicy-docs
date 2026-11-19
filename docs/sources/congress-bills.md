@@ -197,7 +197,12 @@ The validated page routes are `summaries`, `actions` and `titles`.
 `api_summary` and `api_action` read summaries and actions without borrowing
 a date from the parent response. Hosts choose which bills to read and retain
 each exact response and its original observation time. Other advertised
-routes are part of the detail inventory. A declared cosponsor count cannot
+routes are part of the detail inventory; Congress.gov exposes no reverse
+`/committee_meetings` child route on bills and omits meeting `eventId`s on bill
+`actions`, so bill-to-meeting linkage indexes from `committee-meeting`'s
+`relatedItems` ([`api.congress.gov` `#364`](https://github.com/LibraryOfCongress/api.congress.gov/issues/364);
+see [upstream boundaries](listings.md#upstream-apicongressgov-coverage-and-schema-boundaries)).
+A declared cosponsor count cannot
 establish which members were listed or how the endpoint treated withdrawals.
 See the [Congress.gov bill endpoints](https://github.com/LibraryOfCongress/api.congress.gov/blob/main/Documentation/BillEndpoint.md)
 for historical coverage and supported numbering.
