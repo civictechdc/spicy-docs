@@ -11,7 +11,7 @@ def test_the_version_is_pinned_to_the_code_it_names() -> None:
     """A change to a module of the derivation fails here. If what a rendition derives to can change, move
     ``BODY_TEXT_DERIVATION_VERSION`` (a host re-reads its held texts); if it cannot, re-pin the digest. Either way the
     commit says which."""
-    assert (BODY_TEXT_DERIVATION_VERSION, derivation_code_digest()) == ("005", PINNED_DIGEST)
+    assert (BODY_TEXT_DERIVATION_VERSION, derivation_code_digest()) == ("006", PINNED_DIGEST)
 
 
 def test_the_derivation_is_the_modules_body_text_imports_inside_extraction_and_reading() -> None:
@@ -111,16 +111,20 @@ def test_a_module_with_no_source_refuses_rather_than_digesting_nothing(monkeypat
 # DocumentExtractor(NativeText()) constructs the default reader with the option
 # false; its flags and output stay unchanged. Native-spacing controls cover both
 # that default and explicit word boundaries. Only opt-in callers change readings.
-# The ss-n8eq reader fixes refuse non-PDF markup streams MuPDF previously opened
-# under filetype="pdf" (LoC dot-gov 6HTC5FVAQW3DVHYRD7PVJGBBQS7GRZTL, XHTML) and
-# report 0-page truncated PDFs as ExtractionError instead of caller ValueError.
-# Every real PDF (document.is_pdf and page_count >= 1) derives identically, so
-# held PDF and non-PDF renditions stay under version 005.
+# Version "006" (ss-n8eq): DefaultReader.open(..., "application/pdf") refuses
+# non-PDF markup streams MuPDF previously opened under filetype="pdf" (such as
+# LoC dot-gov row 44, XHTML), so a downstream store holding markup-as-PDF text
+# under "005" must not reuse it; "htm", "xml", "uslm" and "txt" stay equivalent
+# to "005" in DERIVATION_READS_AS.
 PINNED_DIGEST = "sha256:d43c3854da0d170f61735941144fb43342866878603a5ab43902e56dbee68046"
 
 
-def test_equivalence_keeps_pdf_and_text_reads_but_invalidates_changed_markup():
+def test_equivalence_keeps_unaffected_reads_and_invalidates_changed_renditions():
     from spicy_docs.extraction import DERIVATION_READS_AS
+    from spicy_docs.extraction.body_text import RENDITION_DERIVATIONS
 
     assert DERIVATION_READS_AS["004"] == ("003", frozenset({"pdf", "xml", "uslm", "txt"}))
     assert DERIVATION_READS_AS["005"] == ("004", frozenset({"pdf", "txt"}))
+    assert DERIVATION_READS_AS["006"] == ("005", frozenset({"htm", "xml", "uslm", "txt"}))
+    assert "pdf" not in DERIVATION_READS_AS["006"][1]
+    assert all(renditions <= set(RENDITION_DERIVATIONS) for _, renditions in DERIVATION_READS_AS.values())

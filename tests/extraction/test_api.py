@@ -689,18 +689,34 @@ def test_offline_example_exercises_native_and_injected_paths():
         (b'<?xml version="1.0"?><svg xmlns="http://www.w3.org/2000/svg" width="10" height="10"/>', "SVG"),
     ],
 )
-def test_default_reader_refuses_markup_fallback_when_opening_application_pdf(payload, expected_format):
+def test_default_reader_refuses_markup_fallback_when_opening_application_pdf(monkeypatch, payload, expected_format):
     """Regression for ss-n8eq (LoC dot-gov 6HTC5FVAQW3DVHYRD7PVJGBBQS7GRZTL): MuPDF opens HTML/XHTML/SVG
-    under ``filetype='pdf'`` with ``is_pdf == False``; ``DefaultReader`` must refuse instead of extracting
-    markup as a fake 1-page PDF."""
+    under ``filetype='pdf'`` with ``is_pdf == False``; ``DefaultReader`` must close the MuPDF handle and
+    refuse instead of extracting markup as a fake 1-page PDF."""
+    import pymupdf
+
     from spicy_docs.extraction.body_text import rendition_text
+
+    opened_docs: list[pymupdf.Document] = []
+    real_open = pymupdf.open
+
+    def tracking_open(*args, **kwargs):
+        doc = real_open(*args, **kwargs)
+        opened_docs.append(doc)
+        return doc
+
+    monkeypatch.setattr(pymupdf, "open", tracking_open)
 
     with pytest.raises(ExtractionError, match=expected_format) as err, DefaultReader().open(payload, "application/pdf"):
         pytest.fail("non-PDF markup entered DefaultReader PDF context")
     assert err.value.details == {"detected_format": expected_format}
+    assert len(opened_docs) == 1
+    assert opened_docs[0].is_closed is True
 
     with pytest.raises(ExtractionError, match=expected_format):
         rendition_text(payload, rendition="pdf")
+    assert len(opened_docs) == 2
+    assert opened_docs[1].is_closed is True
 
 
 def test_corrupt_and_zero_page_pdfs_raise_extraction_error_while_empty_selection_stays_value_error():

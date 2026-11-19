@@ -37,12 +37,29 @@ def test_packaged_upstream_pin_matches_reviewed_digests_and_issues() -> None:
 
     by_number = {item["number"]: item for item in pin["reviewed_issues"]}
     assert {435, 171, 176, 364, 190, 182, 159} <= set(by_number)
-    # Issue #364 asks for a reverse bill -> committee_meetings endpoint because meetings
-    # already list discussed bills in relatedItems.
+    # #435: House >= 115th, Senate >= 116th, LC* pre-API transcript eventIds.
+    assert "115" in by_number[435]["impact"] and "116" in by_number[435]["impact"]
+    assert "LC*" in by_number[435]["impact"]
+    # #171: documented /v3/hearing/{congress}/{chamber} route, reported freshness misses, generic Meeting type.
+    assert "/v3/hearing/{congress}/{chamber}" in by_number[171]["impact"]
+    assert "Reported cases" in by_number[171]["impact"]
+    assert "Meeting" in by_number[171]["impact"]
+    # #176: open Senate business/markup meetings can omit meetingDocuments and relatedItems.bills.
+    assert "can omit meetingDocuments and relatedItems.bills" in by_number[176]["impact"]
+    # #364: reverse bill -> committee_meetings endpoint absent while meetings already list bills in relatedItems.
     assert "committee_meetings" in by_number[364]["impact"]
     assert "relatedItems" in by_number[364]["impact"]
     assert "committee_meetings" not in BILL_CHILD_ROUTES.values()
     assert "committeeMeetings" not in BILL_CHILD_ROUTES
+    # #190: conferee meetings can omit committees.
+    assert "committees" in by_number[190]["impact"]
+    # #182: requests structured amendment/vote data while Committee Amendment / Committee Recorded Vote
+    # already appear as meetingDocuments attachment types.
+    assert "structured" in by_number[182]["impact"].lower()
+    assert "Committee Amendment" in by_number[182]["impact"]
+    assert "Committee Recorded Vote" in by_number[182]["impact"]
+    # #159: upcoming-week filter absent and committee-meeting date windows filter updateDate.
+    assert "updateDate" in by_number[159]["impact"]
 
 
 def test_lc_transcript_identifiers_and_decimal_meeting_ids_follow_issue_435_contract() -> None:
@@ -98,10 +115,11 @@ def test_offline_cli_makes_no_network_calls_and_reports_pinned_sha(monkeypatch, 
         raise AssertionError("offline mode must not invoke subprocess/gh")
 
     monkeypatch.setattr(subprocess, "check_output", forbid)
-    assert main(["--offline"]) == 0
-    payload = json.loads(capsys.readouterr().out)
-    assert payload["changelog_blob_sha"] == CONGRESS_API_CHANGELOG_BLOB_SHA
-    assert 364 in payload["reviewed_issues"]
+    for argv in ([], ["--offline"]):
+        assert main(argv) == 0
+        payload = json.loads(capsys.readouterr().out)
+        assert payload["changelog_blob_sha"] == CONGRESS_API_CHANGELOG_BLOB_SHA
+        assert 364 in payload["reviewed_issues"]
 
 
 def test_live_check_detects_unchanged_changelog_and_endpoint_doc_drift(monkeypatch, capsys) -> None:

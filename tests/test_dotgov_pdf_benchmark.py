@@ -5,8 +5,10 @@ from __future__ import annotations
 import base64
 import csv
 import hashlib
+import http.client
 import io
 import json
+import urllib.error
 import urllib.request
 from email.message import Message
 from pathlib import Path
@@ -21,7 +23,10 @@ from spicy_docs.cli.dotgov_pdf_benchmark import (
     DOTGOV_METADATA_COLUMNS,
     DotGovBenchmarkError,
     DotGovDownloadBlockedError,
+    _check_allowed_url,
+    _default_url_fetcher,
     _StrictOriginRedirectHandler,
+    atomic_write_bytes,
     contained_cache_path,
     download_dotgov_pdfs,
     evaluate_dotgov_pdfs,
@@ -29,6 +34,7 @@ from spicy_docs.cli.dotgov_pdf_benchmark import (
     pdf_cache_path,
     read_dotgov_metadata_csv,
     read_dotgov_package_manifest,
+    read_ocr_sample_labels,
     render_markdown_report,
 )
 
@@ -134,12 +140,16 @@ def _write_synthetic_corpus(
     return csv_path, csv_sha, manifest_path, manifest_sha
 
 
-def test_latin1_metadata_and_manifest_readers_verify_pins_and_reject_faults(tmp_path: Path) -> None:
+def test_latin1_metadata_and_manifest_readers_verify_pins_preserve_multiline_fields_and_reject_faults(
+    tmp_path: Path,
+) -> None:
     pdf_a = _make_pdf_two_pages_prose_and_scan()
+    multiline_producer = "Hewlett-Packard Intelligent Scanning Technology\n3\xae"
     csv_path, csv_sha, manifest_path, manifest_sha = _write_synthetic_corpus(
         tmp_path,
         [("www.energy.gov/report.pdf", pdf_a, "2", 999999)],
-        populate_cache=False,
+        populate_cache=True,
+        producer_latin1=multiline_producer,
     )
     # Confirm raw Latin-1 0xae fails strict UTF-8 decoding, matching LoC's published metadata.csv.
     with pytest.raises(UnicodeDecodeError):
@@ -151,21 +161,30 @@ def test_latin1_metadata_and_manifest_readers_verify_pins_and_reject_faults(tmp_
     assert got_c_sha == csv_sha
     assert len(entries) == 1
     entry = entries[0]
-    assert entry.producer == "Acrobat® Distiller"
+    assert entry.producer == "Hewlett-Packard Intelligent Scanning Technology\n3®"
     assert entry.original_host == "www.energy.gov"
     assert entry.tika_pages == 2
     assert entry.declared_file_size == 999999
     assert entry.object_byte_size == len(pdf_a)
 
+    report = evaluate_dotgov_pdfs(
+        cache_dir=tmp_path,
+        metadata_path=csv_path,
+        manifest_path=manifest_path,
+        expected_metadata_sha256=csv_sha,
+        expected_manifest_sha256=manifest_sha,
+    )
+    assert report["documents"][0]["tika_producer"] == "Hewlett-Packard Intelligent Scanning Technology\n3®"
+
     with pytest.raises(DotGovBenchmarkError, match="sha256 mismatch"):
         read_dotgov_metadata_csv(csv_path, expected_sha256="0" * 64)
 
 
-def test_cache_containment_and_redirect_origin_guards(tmp_path: Path) -> None:
+def test_cache_containment_temp_file_exclusivity_and_encoded_redirect_guards(tmp_path: Path) -> None:
     cache = tmp_path / "cache"
     cache.mkdir()
     outside = tmp_path / "outside.pdf"
-    outside.write_bytes(b"%PDF-1.4")
+    outside.write_bytes(b"%PDF-1.4-untouched")
 
     valid_sha = "a" * 64
     pdfs = cache / "pdfs"
@@ -176,6 +195,21 @@ def test_cache_containment_and_redirect_origin_guards(tmp_path: Path) -> None:
     with pytest.raises(DotGovBenchmarkError, match="symlink"):
         pdf_cache_path(cache, valid_sha)
 
+    # Atomic writer refuses symlink target and symlink directory, and ignores planted sibling .tmp symlinks.
+    with pytest.raises(DotGovBenchmarkError, match="symlink"):
+        atomic_write_bytes(link, b"overwritten")
+    symlink_dir = tmp_path / "symlink-dir"
+    symlink_dir.symlink_to(pdfs)
+    with pytest.raises(DotGovBenchmarkError, match="symlink directory"):
+        atomic_write_bytes(symlink_dir / "out.json", b"{}")
+
+    receipt_target = cache / "download-receipt.json"
+    planted_tmp = cache / ".download-receipt.json.tmp.planted"
+    planted_tmp.symlink_to(outside)
+    atomic_write_bytes(receipt_target, b'{"ok": true}\n')
+    assert receipt_target.read_bytes() == b'{"ok": true}\n'
+    assert outside.read_bytes() == b"%PDF-1.4-untouched"
+
     for bad_parts in (("../outside",), ("a/b",), ("",)):
         with pytest.raises(DotGovBenchmarkError):
             contained_cache_path(cache, *bad_parts)
@@ -183,11 +217,27 @@ def test_cache_containment_and_redirect_origin_guards(tmp_path: Path) -> None:
     with pytest.raises(DotGovBenchmarkError, match="64 lowercase hex"):
         pdf_cache_path(cache, "../escape")
 
+    for bad_url in (
+        "https://data.labs.loc.gov/dot-gov/pdf_data/%2e%2e/other/A.pdf",
+        "https://data.labs.loc.gov/dot-gov/pdf_data/..%2fother/A.pdf",
+        "https://data.labs.loc.gov/dot-gov/pdf_data/data%5cA.pdf",
+        "https://data.labs.loc.gov/dot-gov/pdf_data/%252e%252e/other/A.pdf",
+        "http://data.labs.loc.gov/dot-gov/pdf_data/data/A.pdf",
+        "https://data.labs.loc.gov/dot-gov/pdf_data/data/A.pdf?token=1",
+    ):
+        with pytest.raises(DotGovBenchmarkError, match="outside allowed"):
+            _check_allowed_url(bad_url)
+
     handler = _StrictOriginRedirectHandler()
     req = urllib.request.Request("https://data.labs.loc.gov/dot-gov/pdf_data/data/A.pdf")
     headers = Message()
-    with pytest.raises(DotGovDownloadBlockedError, match="outside allowed origin"):
-        handler.redirect_request(req, None, 302, "Found", headers, "https://webarchive.loc.gov/all/2012/http://x.gov")
+    for redirect_target in (
+        "https://webarchive.loc.gov/all/2012/http://x.gov",
+        "https://data.labs.loc.gov/dot-gov/pdf_data/%2e%2e/other/B.pdf",
+        "/dot-gov/pdf_data/..%2fother/B.pdf",
+    ):
+        with pytest.raises(DotGovDownloadBlockedError, match="outside allowed origin"):
+            handler.redirect_request(req, None, 302, "Found", headers, redirect_target)
 
     headers["Retry-After"] = "60"
     with pytest.raises(DotGovDownloadBlockedError, match="screening/backoff"):
@@ -287,6 +337,136 @@ def test_downloader_enforces_concurrency_resumes_by_sha256_and_handles_archived_
     assert receipt_blocked["complete"] is False
     assert receipt_blocked["aborted"] is True
     assert any("HTML/challenge" in reason for reason in receipt_blocked["abort_reasons"])
+
+
+def test_default_fetcher_http_errors_and_downloader_transport_and_manifest_guards(monkeypatch, tmp_path: Path) -> None:
+    target_url = "https://data.labs.loc.gov/dot-gov/pdf_data/data/ABCDEFGHIJKLMNOPQRSTUVWXYZ234567.pdf"
+
+    for status_code, hdrs, body in (
+        (403, {"Content-Type": "text/plain"}, b"Forbidden"),
+        (429, {"Retry-After": "30"}, b"Too Many Requests"),
+        (503, {}, b"<!DOCTYPE html><html><title>Just a moment...</title></html>"),
+    ):
+
+        def raise_blocked(_self, _req, timeout=None, _code=status_code, _hdrs=hdrs, _body=body):
+            msg = Message()
+            for k, v in _hdrs.items():
+                msg[k] = v
+            raise urllib.error.HTTPError(target_url, _code, "Blocked", msg, io.BytesIO(_body))
+
+        monkeypatch.setattr(urllib.request.OpenerDirector, "open", raise_blocked)
+        with pytest.raises(DotGovDownloadBlockedError):
+            _default_url_fetcher(target_url, timeout_seconds=5.0, max_bytes=1024)
+
+    # Plain-text 500 error without screening headers/body stays an ordinary HTTPError.
+    def raise_500(_self, _req, timeout=None):
+        msg = Message()
+        msg["Content-Type"] = "text/plain"
+        raise urllib.error.HTTPError(target_url, 500, "Internal Server Error", msg, io.BytesIO(b"upstream error"))
+
+    monkeypatch.setattr(urllib.request.OpenerDirector, "open", raise_500)
+    with pytest.raises(urllib.error.HTTPError):
+        _default_url_fetcher(target_url, timeout_seconds=5.0, max_bytes=1024)
+
+    # Verify downloader handles injected 403/503 challenge, mid-stream IncompleteRead, planted .part symlinks,
+    # generator closure, and manifest md5/size mismatches.
+    pdf_a = _make_pdf_two_pages_prose_and_scan()
+    pdf_b = _make_pdf_garbled_one_page()
+    csv_path, csv_sha, manifest_path, _manifest_sha = _write_synthetic_corpus(
+        tmp_path,
+        [
+            ("http://agency.gov/a.pdf", pdf_a, "2", None),
+            ("http://agency.gov/b.pdf", pdf_b, "1", None),
+        ],
+        populate_cache=False,
+    )
+    _, entries = read_dotgov_metadata_csv(csv_path, expected_sha256=csv_sha)
+
+    # 1) Headerless 503 HTML challenge via fetcher aborts cleanly and closes stream.
+    closed_streams: list[str] = []
+
+    def html_503_fetcher(url: str, *, timeout_seconds: float, max_bytes: int):
+        def _gen():
+            try:
+                yield b"<!DOCTYPE html><html><title>Just a moment...</title></html>"
+            finally:
+                closed_streams.append(url)
+
+        return 503, {}, _gen()
+
+    receipt_503 = download_dotgov_pdfs(
+        cache_dir=tmp_path / "cache-503",
+        metadata_path=csv_path,
+        expected_metadata_sha256=csv_sha,
+        concurrency=1,
+        fetcher=html_503_fetcher,
+    )
+    assert receipt_503["aborted"] is True
+    assert receipt_503["complete"] is False
+    assert closed_streams
+
+    # 2) Mid-stream http.client.IncompleteRead is caught into failures (receipt written, temp file unlinked,
+    # planted sibling .part symlink untouched).
+    inc_cache = tmp_path / "cache-incomplete"
+    (inc_cache / "pdfs").mkdir(parents=True)
+    outside = tmp_path / "outside-sentinel.bin"
+    outside.write_bytes(b"do-not-touch")
+    (inc_cache / "pdfs" / f".{entries[0].sha256}.pdf.part.planted").symlink_to(outside)
+
+    def incomplete_fetcher(url: str, *, timeout_seconds: float, max_bytes: int):
+        def _truncated():
+            yield pdf_a[:24]
+            raise http.client.IncompleteRead(pdf_a[:24], len(pdf_a) - 24)
+
+        return 200, {"content-type": "application/pdf"}, _truncated()
+
+    receipt_inc = download_dotgov_pdfs(
+        cache_dir=inc_cache,
+        metadata_path=csv_path,
+        expected_metadata_sha256=csv_sha,
+        concurrency=1,
+        fetcher=incomplete_fetcher,
+    )
+    assert receipt_inc["complete"] is False
+    assert receipt_inc["aborted"] is False
+    assert len(receipt_inc["failures"]) == 2
+    assert all("IncompleteRead" in item["error"] for item in receipt_inc["failures"])
+    assert (inc_cache / "download-receipt.json").is_file()
+    assert outside.read_bytes() == b"do-not-touch"
+    # Only the planted symlink remains; no exclusive .part.* temp files leaked.
+    remaining = [p.name for p in (inc_cache / "pdfs").iterdir()]
+    assert remaining == [f".{entries[0].sha256}.pdf.part.planted"]
+
+    # 3) Manifest size and md5 mismatches fail even when sha256 matches.
+    bad_manifest_payload = json.loads(manifest_path.read_text(encoding="utf-8"))
+    bad_manifest_payload["rows"][0][2] = "0" * 32  # wrong md5 on row 0
+    bad_manifest_payload["rows"][1][3] = len(pdf_b) + 99  # wrong size on row 1
+    bad_manifest_bytes = json.dumps(bad_manifest_payload).encode("utf-8")
+    bad_manifest_path = tmp_path / "bad-manifest.json"
+    bad_manifest_path.write_bytes(bad_manifest_bytes)
+    bad_manifest_sha = hashlib.sha256(bad_manifest_bytes).hexdigest()
+
+    by_url = {
+        entries[0].resolved_url(): pdf_a,
+        entries[1].resolved_url(): pdf_b,
+    }
+
+    def ok_fetcher(url: str, *, timeout_seconds: float, max_bytes: int):
+        return 200, {"content-type": "application/pdf"}, iter([by_url[url]])
+
+    receipt_bad_manifest = download_dotgov_pdfs(
+        cache_dir=tmp_path / "cache-bad-manifest",
+        metadata_path=csv_path,
+        manifest_path=bad_manifest_path,
+        expected_metadata_sha256=csv_sha,
+        expected_manifest_sha256=bad_manifest_sha,
+        concurrency=1,
+        fetcher=ok_fetcher,
+    )
+    assert receipt_bad_manifest["complete"] is False
+    errors = [f["error"] for f in receipt_bad_manifest["failures"]]
+    assert any("manifest md5 mismatch" in e for e in errors)
+    assert any("manifest size mismatch" in e for e in errors)
 
 
 def test_offline_benchmark_scores_page_counts_ocr_routing_discrepancies_and_partial_caches(tmp_path: Path) -> None:
@@ -395,6 +575,27 @@ def test_offline_benchmark_scores_page_counts_ocr_routing_discrepancies_and_part
     assert report_md.read_text(encoding="utf-8") == md_text
     assert "notification-and-permission" in md_text
 
+    # Strict flag without --ocr-sample-labels is refused explicitly; empty samples list is refused.
+    with pytest.raises(DotGovBenchmarkError, match="requires --ocr-sample-labels"):
+        main(
+            [
+                "evaluate",
+                "--cache-dir",
+                str(tmp_path),
+                "--metadata-csv",
+                str(csv_path),
+                "--metadata-sha256",
+                csv_sha,
+                "--fail-on-ocr-disagreement",
+                "--report-json",
+                str(report_json),
+            ]
+        )
+    empty_labels = tmp_path / "empty-labels.json"
+    empty_labels.write_text('{"samples": []}', encoding="utf-8")
+    with pytest.raises(DotGovBenchmarkError, match="nonempty"):
+        read_ocr_sample_labels(empty_labels)
+
     # Disagreement in OCR sample labels exits 0 by default (descriptive trade-off) and 1 with --fail-on-ocr-disagreement.
     bad_labels = tmp_path / "bad-labels.json"
     bad_labels.write_text(
@@ -433,7 +634,88 @@ def test_offline_benchmark_scores_page_counts_ocr_routing_discrepancies_and_part
         == 1
     )
 
-    # Missing cached file refuses by default and marks complete=False (exit 2) under --allow-partial.
+    # Out-of-range page and unopened/encrypted document labels are accounted for as unevaluated disagreements,
+    # never silently dropped from ocr_sample_evaluation.
+    uneval_labels = tmp_path / "uneval-labels.json"
+    uneval_labels.write_text(
+        json.dumps(
+            {
+                "samples": [
+                    {
+                        "sha256": entries[0].sha256,
+                        "page": 1,
+                        "expected_route_ocr": False,
+                        "category": "valid_page",
+                        "note": "Evaluates cleanly and matches.",
+                    },
+                    {
+                        "sha256": entries[0].sha256,
+                        "page": 99,
+                        "expected_route_ocr": False,
+                        "category": "out_of_range_page",
+                        "note": "2-page PDF has no page 99.",
+                    },
+                    {
+                        "sha256": entries[4].sha256,
+                        "page": 1,
+                        "expected_route_ocr": False,
+                        "category": "encrypted_unopened",
+                        "note": "Password-locked PDF cannot be opened.",
+                    },
+                ]
+            }
+        ),
+        encoding="utf-8",
+    )
+    assert (
+        main(
+            [
+                "evaluate",
+                "--cache-dir",
+                str(tmp_path),
+                "--metadata-csv",
+                str(csv_path),
+                "--metadata-sha256",
+                csv_sha,
+                "--ocr-sample-labels",
+                str(uneval_labels),
+                "--fail-on-ocr-disagreement",
+                "--report-json",
+                str(report_json),
+            ]
+        )
+        == 1
+    )
+    uneval_saved = json.loads(report_json.read_text(encoding="utf-8"))["ocr_sample_evaluation"]
+    assert uneval_saved["declared_samples"] == 3
+    assert uneval_saved["evaluated_samples"] == 1
+    assert uneval_saved["unevaluated_samples"] == 2
+    assert uneval_saved["matched_samples"] == 1
+    assert uneval_saved["disagreed_samples"] == 2
+    assert len(uneval_saved["results"]) == 3
+    reasons = [r["route_reason"] for r in uneval_saved["results"] if not r["evaluated"]]
+    assert any("page_out_of_range" in r for r in reasons)
+    assert any("document_not_opened" in r for r in reasons)
+
+    # Missing cached file refuses by default and marks complete=False (exit 2) under --allow-partial,
+    # while recording any label on the missing file as cache_missing_from_cache.
+    missing_label = tmp_path / "missing-label.json"
+    missing_label.write_text(
+        json.dumps(
+            {
+                "samples": [
+                    {
+                        "sha256": entries[5].sha256,
+                        "page": 1,
+                        "expected_route_ocr": False,
+                        "category": "missing_cache_entry",
+                        "note": "Unlinked below.",
+                    }
+                ]
+            }
+        ),
+        encoding="utf-8",
+    )
     pdf_cache_path(tmp_path, entries[5].sha256).unlink()
     with pytest.raises(DotGovBenchmarkError, match="cache incomplete"):
         evaluate_dotgov_pdfs(cache_dir=tmp_path, metadata_path=csv_path, expected_metadata_sha256=csv_sha)
@@ -448,6 +730,8 @@ def test_offline_benchmark_scores_page_counts_ocr_routing_discrepancies_and_part
                 str(csv_path),
                 "--metadata-sha256",
                 csv_sha,
+                "--ocr-sample-labels",
+                str(missing_label),
                 "--allow-partial",
                 "--report-json",
                 str(report_json),
@@ -455,4 +739,7 @@ def test_offline_benchmark_scores_page_counts_ocr_routing_discrepancies_and_part
         )
         == 2
     )
-    assert json.loads(report_json.read_text(encoding="utf-8"))["complete"] is False
+    partial_saved = json.loads(report_json.read_text(encoding="utf-8"))
+    assert partial_saved["complete"] is False
+    assert partial_saved["ocr_sample_evaluation"]["unevaluated_samples"] == 1
+    assert partial_saved["ocr_sample_evaluation"]["results"][0]["route_reason"] == "cache_missing_from_cache"

@@ -292,8 +292,9 @@ LIST_ROUTES: dict[str, CongressListRoute] = {
     ),
     # Upstream LibraryOfCongress/api.congress.gov limits (pinned in upstream_pin.json,
     # ChangeLog.md blob dc22db035ba18c3d4603555c0dbf0b93b93d259f):
-    # - #171: /v3/hearing/senate lags recent Senate hearings and Senate hearings
-    #   appear under generic Meeting type awaiting structured Senate partner data.
+    # - #171: reported cases on /v3/hearing/{congress}/{chamber} (Senate) missed
+    #   recent/upcoming Senate hearings while Senate hearings appeared under
+    #   generic Meeting type awaiting structured Senate partner data.
     # - #159: /v3/hearing provides no upcoming-week filter or chronological sort;
     #   callers must paginate and filter dates client-side.
     "hearing": CongressListRoute("hearing", "hearing/{congress}", "hearings", optional_params=frozenset({"congress"})),
@@ -360,14 +361,17 @@ LIST_ROUTES: dict[str, CongressListRoute] = {
     # - #435: covers House >= 115th Congress and Senate >= 116th Congress only;
     #   congress.gov LC* website eventIds are older hearing transcripts absent
     #   from committee-meeting and lacking an API mapping to jacket numbers.
-    # - #176: open Senate markup/business meetings omit meetingDocuments and
+    # - #176: open Senate markup/business meetings can omit meetingDocuments and
     #   relatedItems.bills (relatedBills) pending structured Senate partner data.
     # - #190: conferee/conference meetings (e.g. 118/senate/335180) can omit
     #   the committees list, so downstream consumers must treat it as optional.
     # - #364: committee meetings list discussed bills in relatedItems, while no
     #   reverse /v3/bill/{congress}/{type}/{number}/committee_meetings route exists.
-    # - #182 & #159: committee amendments/votes and upcoming-week filters are
-    #   absent upstream (window_honored filters updateDate, not meeting date).
+    # - #182: structured committee amendment/vote records are unimplemented, though
+    #   meetingDocuments can carry "Committee Amendment" and "Committee Recorded Vote"
+    #   document attachments.
+    # - #159: upcoming-week filters are absent upstream (window_honored filters
+    #   updateDate, not meeting date).
     "committee-meeting": CongressListRoute(
         "committee-meeting",
         "committee-meeting/{congress}/{chamber}",

@@ -21,12 +21,17 @@ from __future__ import annotations
 
 import argparse
 import concurrent.futures
+import contextlib
 import csv
 import hashlib
+import http.client
+import io
 import json
 import os
+import posixpath
 import re
 import sys
+import tempfile
 import threading
 import time
 import urllib.error
@@ -37,7 +42,7 @@ from dataclasses import dataclass
 from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
-from urllib.parse import urljoin, urlsplit
+from urllib.parse import unquote, urljoin, urlsplit
 
 DOTGOV_PDF_PACKAGE_URL = "https://data.labs.loc.gov/dot-gov/pdf_data/"
 DOTGOV_ALLOWED_HOST = "data.labs.loc.gov"
@@ -179,13 +184,24 @@ def _check_sha256(value: str, label: str = "sha256") -> str:
 
 def _check_allowed_url(url: str) -> str:
     parts = urlsplit(url)
+    raw_lower = parts.path.lower()
+    decoded = unquote(parts.path)
+    normalized = posixpath.normpath(decoded) if decoded else ""
+    if decoded.endswith("/") and not normalized.endswith("/"):
+        normalized += "/"
     if (
         parts.scheme != "https"
         or parts.netloc != DOTGOV_ALLOWED_HOST
-        or not parts.path.startswith(DOTGOV_ALLOWED_PATH_PREFIX)
         or parts.query
         or parts.fragment
-        or ".." in parts.path.split("/")
+        or "%2f" in raw_lower
+        or "%5c" in raw_lower
+        or "\\" in decoded
+        or "\x00" in decoded
+        or unquote(decoded) != decoded
+        or normalized != parts.path
+        or not normalized.startswith(DOTGOV_ALLOWED_PATH_PREFIX)
+        or any(seg in {".", ".."} for seg in decoded.split("/"))
     ):
         raise DotGovBenchmarkError(f"URL outside allowed LoC dot-gov pdf_data origin: {url!r}")
     return url
@@ -215,15 +231,31 @@ def pdf_cache_path(cache_dir: Path, sha256: str) -> Path:
     return contained_cache_path(cache_dir, "pdfs", f"{checked}.pdf")
 
 
+@contextlib.contextmanager
+def _exclusive_temp_file(parent: Path, prefix: str):
+    """Create and yield an open exclusive temporary file ``(handle, tmp_path)`` inside ``parent``."""
+    if parent.is_symlink():
+        raise DotGovBenchmarkError(f"refusing symlink directory for atomic write: {parent}")
+    parent.mkdir(parents=True, exist_ok=True)
+    if parent.is_symlink():
+        raise DotGovBenchmarkError(f"refusing symlink directory for atomic write: {parent}")
+    with tempfile.NamedTemporaryFile(mode="wb", dir=parent, prefix=prefix, delete=False) as handle:
+        yield handle, Path(handle.name)
+
+
 def atomic_write_bytes(path: Path, data: bytes) -> None:
-    """Write ``data`` to a sibling temporary file and replace ``path`` atomically."""
-    path.parent.mkdir(parents=True, exist_ok=True)
-    tmp = path.parent / f".{path.name}.tmp.{os.getpid()}.{threading.get_ident()}"
+    """Write ``data`` via an exclusively created sibling temporary file and replace ``path`` atomically."""
+    if path.is_symlink():
+        raise DotGovBenchmarkError(f"refusing to overwrite symlink: {path}")
+    tmp: Path | None = None
     try:
-        tmp.write_bytes(data)
+        with _exclusive_temp_file(path.parent, f".{path.name}.tmp.") as (handle, tmp_path):
+            tmp = tmp_path
+            handle.write(data)
+            os.fchmod(handle.fileno(), 0o644)
         os.replace(tmp, path)
     finally:
-        if tmp.exists():
+        if tmp is not None and tmp.exists():
             tmp.unlink(missing_ok=True)
 
 
@@ -305,7 +337,7 @@ def read_dotgov_metadata_csv(
         if actual_sha256 != pinned:
             raise DotGovBenchmarkError(f"metadata.csv sha256 mismatch: expected {pinned}, got {actual_sha256}")
     text = raw.decode("latin-1")
-    reader = csv.DictReader(text.splitlines(), restkey="__extra__", restval="__missing__")
+    reader = csv.DictReader(io.StringIO(text, newline=""), restkey="__extra__", restval="__missing__")
     if reader.fieldnames is None or tuple(reader.fieldnames) != DOTGOV_METADATA_COLUMNS:
         raise DotGovBenchmarkError(
             f"metadata.csv columns {reader.fieldnames!r} do not match expected {list(DOTGOV_METADATA_COLUMNS)}"
@@ -460,8 +492,18 @@ def _default_url_fetcher(
         response = opener.open(request, timeout=timeout_seconds)
     except urllib.error.HTTPError as error:
         headers = {k.lower(): v for k, v in error.headers.items()} if error.headers else {}
-        error.close()
-        if error.code in {401, 403, 429} or "cf-mitigated" in headers or "retry-after" in headers:
+        try:
+            err_head = error.read(2048)
+        except (OSError, http.client.HTTPException):
+            err_head = b""
+        finally:
+            error.close()
+        if (
+            error.code in {401, 403, 429}
+            or "cf-mitigated" in headers
+            or "retry-after" in headers
+            or _looks_like_challenge_or_html(err_head, headers.get("content-type"))
+        ):
             raise DotGovDownloadBlockedError(
                 f"HTTP {error.code} from {url} (headers: cf-mitigated={headers.get('cf-mitigated')!r}, "
                 f"retry-after={headers.get('retry-after')!r})"
@@ -602,14 +644,31 @@ def download_dotgov_pdfs(
             return ("skipped_after_abort", 0, None)
         url = entry.resolved_url(package_url)
         target = pdf_cache_path(cache_dir, entry.sha256)
-        tmp = target.parent / f".{entry.sha256}.pdf.part.{os.getpid()}.{threading.get_ident()}"
+        tmp: Path | None = None
+        chunks: Any = None
         sha256 = hashlib.sha256()
         md5 = hashlib.md5()
         size = 0
         head = bytearray()
         try:
-            _status, headers, chunks = active_fetcher(url, timeout_seconds=timeout_seconds, max_bytes=max_file_bytes)
-            with tmp.open("wb") as out:
+            status, raw_headers, chunks = active_fetcher(url, timeout_seconds=timeout_seconds, max_bytes=max_file_bytes)
+            headers = {k.lower(): v for k, v in raw_headers.items()}
+            if status in {401, 403, 429} or "cf-mitigated" in headers or "retry-after" in headers:
+                raise DotGovDownloadBlockedError(
+                    f"screened or rate-limited HTTP {status} from {url} "
+                    f"(cf-mitigated={headers.get('cf-mitigated')!r}, retry-after={headers.get('retry-after')!r})"
+                )
+            if status != 200 or "content-range" in headers:
+                for chunk in chunks:
+                    head.extend(chunk[: 1024 - len(head)])
+                    if len(head) >= 1024:
+                        break
+                if _looks_like_challenge_or_html(bytes(head), headers.get("content-type")):
+                    raise DotGovDownloadBlockedError(f"unexpected HTTP {status} HTML/challenge body on {url}")
+                raise DotGovBenchmarkError(f"unexpected HTTP {status} or partial Content-Range from {url}")
+
+            with _exclusive_temp_file(target.parent, f".{entry.sha256}.pdf.part.") as (out, tmp_path):
+                tmp = tmp_path
                 for chunk in chunks:
                     if abort_event.is_set():
                         return ("skipped_after_abort", 0, None)
@@ -619,11 +678,12 @@ def download_dotgov_pdfs(
                     sha256.update(chunk)
                     md5.update(chunk)
                     out.write(chunk)
+                os.fchmod(out.fileno(), 0o644)
 
             got_sha256 = sha256.hexdigest()
             # Check pinned SHA-256 BEFORE HTML heuristics: one legitimate row in LoC's
-            # published corpus (6HTC5FVAQW3DVHYRD7PVJGBBQS7GRZTL) is an archived .gov XHTML
-            # error page whose exact bytes match metadata.csv's pinned sha256.
+            # published corpus (6HTC5FVAQW3DVHYRD7PVJGBBQS7GRZTL) is an archived XHTML
+            # page whose exact bytes match metadata.csv's pinned sha256.
             if got_sha256 != entry.sha256:
                 if _looks_like_challenge_or_html(bytes(head), headers.get("content-type")):
                     raise DotGovDownloadBlockedError(
@@ -649,10 +709,13 @@ def download_dotgov_pdfs(
             with abort_lock:
                 abort_reasons.append(str(blocked))
             return ("blocked", 0, str(blocked))
-        except (OSError, urllib.error.URLError, DotGovBenchmarkError, ValueError) as error:
+        except (OSError, http.client.HTTPException, urllib.error.URLError, DotGovBenchmarkError, ValueError) as error:
             return ("failed", 0, f"{type(error).__name__}: {error}")
         finally:
-            if tmp.exists():
+            close_chunks = getattr(chunks, "close", None)
+            if callable(close_chunks):
+                close_chunks()
+            if tmp is not None and tmp.exists():
                 tmp.unlink(missing_ok=True)
 
     if pending:
@@ -768,6 +831,7 @@ def _evaluate_single_pdf(
     max_single_letter_run = 0
 
     sample_evaluations: list[dict[str, Any]] = []
+    recorded_sample_pages: set[int] = set()
 
     if len(body) > max_input_bytes:
         pymupdf_status = "exceeds_max_input_bytes"
@@ -807,6 +871,7 @@ def _evaluate_single_pdf(
                         if recognition is None:
                             if page_num in sample_pages_for_entry:
                                 label = sample_pages_for_entry[page_num]
+                                recorded_sample_pages.add(page_num)
                                 sample_evaluations.append(
                                     {
                                         "sha256": entry.sha256,
@@ -815,8 +880,13 @@ def _evaluate_single_pdf(
                                         "category": label.category,
                                         "expected_route_ocr": label.expected_route_ocr,
                                         "actual_route_ocr": None,
+                                        "actual_route_ocr_unconditional": None,
                                         "route_reason": "native_extraction_refused",
+                                        "nonspace_chars": None,
+                                        "image_bearing": has_image,
+                                        "evaluated": False,
                                         "matched": False,
+                                        "matched_unconditional": False,
                                         "note": label.note,
                                     }
                                 )
@@ -873,6 +943,7 @@ def _evaluate_single_pdf(
 
                         if page_num in sample_pages_for_entry:
                             label = sample_pages_for_entry[page_num]
+                            recorded_sample_pages.add(page_num)
                             sample_evaluations.append(
                                 {
                                     "sha256": entry.sha256,
@@ -885,6 +956,7 @@ def _evaluate_single_pdf(
                                     "route_reason": why_default,
                                     "nonspace_chars": nonspace,
                                     "image_bearing": has_image,
+                                    "evaluated": True,
                                     "matched": route_default == label.expected_route_ocr,
                                     "matched_unconditional": route_uncond == label.expected_route_ocr,
                                     "note": label.note,
@@ -902,6 +974,33 @@ def _evaluate_single_pdf(
         except (RuntimeError, ValueError, TypeError) as open_err:
             pymupdf_status = "open_error"
             pymupdf_error = f"{type(open_err).__name__}: {open_err}"
+
+    for page_num, label in sorted(sample_pages_for_entry.items()):
+        if page_num in recorded_sample_pages:
+            continue
+        reason = (
+            f"page_out_of_range (page {page_num} > page_count {pymupdf_page_count})"
+            if pymupdf_status == "ok" and pymupdf_page_count is not None
+            else f"document_not_opened ({pymupdf_status})"
+        )
+        sample_evaluations.append(
+            {
+                "sha256": entry.sha256,
+                "digest": entry.digest,
+                "page": page_num,
+                "category": label.category,
+                "expected_route_ocr": label.expected_route_ocr,
+                "actual_route_ocr": None,
+                "actual_route_ocr_unconditional": None,
+                "route_reason": reason,
+                "nonspace_chars": None,
+                "image_bearing": None,
+                "evaluated": False,
+                "matched": False,
+                "matched_unconditional": False,
+                "note": label.note,
+            }
+        )
 
     pypdf_status = "ok"
     pypdf_error: str | None = None
@@ -1085,24 +1184,49 @@ def evaluate_dotgov_pdfs(
     documents: list[dict[str, Any]] = []
     ocr_sample_results: list[dict[str, Any]] = []
 
+    def _record_missing_cache_labels(entry: DotGovPdfEntry, reason: str) -> None:
+        for page_num, label in sorted(labels_by_sha.get(entry.sha256, {}).items()):
+            ocr_sample_results.append(
+                {
+                    "sha256": entry.sha256,
+                    "digest": entry.digest,
+                    "page": page_num,
+                    "category": label.category,
+                    "expected_route_ocr": label.expected_route_ocr,
+                    "actual_route_ocr": None,
+                    "actual_route_ocr_unconditional": None,
+                    "route_reason": f"cache_{reason}",
+                    "nonspace_chars": None,
+                    "image_bearing": None,
+                    "evaluated": False,
+                    "matched": False,
+                    "matched_unconditional": False,
+                    "note": label.note,
+                }
+            )
+
     for entry in entries:
         path = pdf_cache_path(cache_dir, entry.sha256)
         if not path.is_file():
             missing_or_corrupt.append({"digest": entry.digest, "sha256": entry.sha256, "reason": "missing_from_cache"})
+            _record_missing_cache_labels(entry, "missing_from_cache")
             continue
         body = path.read_bytes()
         if hashlib.sha256(body).hexdigest() != entry.sha256:
             missing_or_corrupt.append({"digest": entry.digest, "sha256": entry.sha256, "reason": "sha256_mismatch"})
+            _record_missing_cache_labels(entry, "sha256_mismatch")
             continue
         if entry.object_byte_size is not None and len(body) != entry.object_byte_size:
             missing_or_corrupt.append(
                 {"digest": entry.digest, "sha256": entry.sha256, "reason": "manifest_size_mismatch"}
             )
+            _record_missing_cache_labels(entry, "manifest_size_mismatch")
             continue
         if entry.object_md5 is not None and hashlib.md5(body).hexdigest() != entry.object_md5:
             missing_or_corrupt.append(
                 {"digest": entry.digest, "sha256": entry.sha256, "reason": "manifest_md5_mismatch"}
             )
+            _record_missing_cache_labels(entry, "manifest_md5_mismatch")
             continue
 
         doc_record, sample_evals = _evaluate_single_pdf(
@@ -1187,16 +1311,19 @@ def evaluate_dotgov_pdfs(
 
     ocr_sample_summary: dict[str, Any] | None = None
     if ocr_sample_labels_path is not None:
+        evaluated_samples = sum(1 for item in ocr_sample_results if item.get("evaluated", False))
+        unevaluated_samples = total_labels - evaluated_samples
         matched_labels = sum(1 for item in ocr_sample_results if item["matched"])
         matched_uncond = sum(1 for item in ocr_sample_results if item.get("matched_unconditional"))
         ocr_sample_summary = {
             "labels_sha256": ocr_labels_sha256,
             "declared_samples": total_labels,
-            "evaluated_samples": len(ocr_sample_results),
+            "evaluated_samples": evaluated_samples,
+            "unevaluated_samples": unevaluated_samples,
             "matched_samples": matched_labels,
-            "disagreed_samples": len(ocr_sample_results) - matched_labels,
+            "disagreed_samples": total_labels - matched_labels,
             "matched_unconditional_samples": matched_uncond,
-            "disagreed_unconditional_samples": len(ocr_sample_results) - matched_uncond,
+            "disagreed_unconditional_samples": total_labels - matched_uncond,
             "results": ocr_sample_results,
         }
 
@@ -1378,6 +1505,7 @@ def render_markdown_report(report: Mapping[str, Any]) -> str:
                 "## 5. Reviewed OCR-Routing Sample Check",
                 "",
                 f"- **Labels SHA-256:** `{ocr_eval['labels_sha256']}`",
+                f"- **Evaluated / declared samples:** `{ocr_eval['evaluated_samples']}/{ocr_eval['declared_samples']}` (`unevaluated={ocr_eval.get('unevaluated_samples', 0)}`)",
                 f"- **Default `NativeOrOcr(require_images=True)` matched:** `{ocr_eval['matched_samples']}/{ocr_eval['declared_samples']}` (`disagreed={ocr_eval['disagreed_samples']}`)",
                 f"- **Unconditional `NativeOrOcr(require_images=False)` matched:** `{ocr_eval['matched_unconditional_samples']}/{ocr_eval['declared_samples']}` (`disagreed={ocr_eval['disagreed_unconditional_samples']}`)",
                 "",
@@ -1466,6 +1594,9 @@ def main(argv: Sequence[str] | None = None) -> int:
         )
         return 0 if receipt["complete"] else 2
 
+    if args.fail_on_ocr_disagreement and args.ocr_sample_labels is None:
+        raise DotGovBenchmarkError("--fail-on-ocr-disagreement requires --ocr-sample-labels")
+
     report = evaluate_dotgov_pdfs(
         cache_dir=args.cache_dir,
         metadata_path=args.metadata_csv,
@@ -1484,7 +1615,9 @@ def main(argv: Sequence[str] | None = None) -> int:
     if not report["complete"]:
         return 2
     ocr_eval = report.get("ocr_sample_evaluation")
-    if args.fail_on_ocr_disagreement and ocr_eval is not None and ocr_eval["disagreed_samples"] > 0:
+    if args.fail_on_ocr_disagreement and (
+        ocr_eval is None or ocr_eval["disagreed_samples"] > 0 or ocr_eval.get("unevaluated_samples", 0) > 0
+    ):
         return 1
     return 0
 

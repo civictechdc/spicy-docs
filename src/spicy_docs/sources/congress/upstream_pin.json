@@ -41,7 +41,7 @@
         "hearing",
         "hearing-detail"
       ],
-      "impact": "/v3/hearing/senate lags recent Senate hearings and Senate hearings appear under generic Meeting type awaiting structured Senate partner data."
+      "impact": "Reported cases on /v3/hearing/{congress}/{chamber} (Senate) missed recent/upcoming hearings while Senate hearings appeared under generic Meeting type awaiting structured Senate partner data."
     },
     {
       "number": 176,
@@ -51,7 +51,7 @@
         "committee-meeting",
         "committee-meeting-detail"
       ],
-      "impact": "Open Senate business and markup meetings lack meetingDocuments and relatedItems.bills (relatedBills) upstream pending structured Senate partner data."
+      "impact": "Open Senate business and markup meetings can omit meetingDocuments and relatedItems.bills (relatedBills) upstream pending structured Senate partner data."
     },
     {
       "number": 364,
@@ -80,7 +80,7 @@
         "committee-meeting",
         "committee-meeting-detail"
       ],
-      "impact": "Committee amendments and committee roll-call votes are not exposed by the Congress.gov API."
+      "impact": "Requests structured committee amendment and committee vote fields/endpoints; unstructured attachment links typed 'Committee Amendment' and 'Committee Recorded Vote' already appear under meetingDocuments."
     },
     {
       "number": 159,
