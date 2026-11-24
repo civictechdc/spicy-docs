@@ -225,6 +225,88 @@ def test_a_statviewer_link_left_of_the_act_section_column_is_refused():
     line = b'42    5301         nt new           119-70 <a href="/statviewer.htm?volume=140&page=3">3</a>'
     with pytest.raises(UsCodeSourceError, match="left of the act-section column"):
         parse_classification_table(cut_pre_block(TABLE, line), congress=119, session=2)
+    blank_target = (
+        b'42    5301         nt new           119-70 <a target="_blank" href="/statviewer.html?volume=140&page=3">3</a>'
+    )
+    with pytest.raises(UsCodeSourceError, match="left of the act-section column"):
+        parse_classification_table(cut_pre_block(TABLE, blank_target), congress=119, session=2)
+
+
+@pytest.mark.parametrize(
+    "anchor",
+    [
+        b'<a target="_blank" href="/statviewer.html?volume=140&page=3">3</a>',
+        b'<a href="/statviewer.html?volume=140&page=3" target="_blank">3</a>',
+        b'<a class="stat" target="_blank" href="/statviewer.html?volume=140&page=3" rel="noopener">3</a>',
+        b'<a target="_blank" href="/statviewer.htm?volume=140&page=3">3</a>',
+    ],
+    ids=["target-before", "target-after", "attrs-both-sides", "htm-with-target"],
+)
+def test_statviewer_links_with_attributes_and_html_extension_parse_cleanly(anchor):
+    line = b"42    5301         nt new           119-70   1                        " + anchor
+    table = parse_classification_table(cut_pre_block(TABLE, line), congress=119, session=2)
+    [row] = table.records
+    assert (row.usc_title, row.usc_section, row.description, row.law_number, row.act_section) == (
+        "42",
+        "5301",
+        "nt new",
+        "119-70",
+        "1",
+    )
+    assert (row.statutes_at_large_page, row.link_volume, row.link_page) == ("3", "140", "3")
+
+
+def test_live_statviewer_html_table_matches_legacy_links_and_allows_unlinked_rows():
+    live_shaped = TABLE.replace(b'href="/statviewer.htm?', b'target="_blank" href="/statviewer.html?')
+    assert parse_classification_table(live_shaped, congress=119, session=2) == parse_classification_table(
+        TABLE, congress=119, session=2
+    )
+    unlinked_line = b"42    5301         nt new           119-70   1                        3"
+    [row] = parse_classification_table(cut_pre_block(TABLE, unlinked_line), congress=119, session=2).records
+    assert (row.statutes_at_large_page, row.link_volume, row.link_page) == ("3", None, None)
+
+
+def test_a_multi_link_page_span_keeps_the_full_printed_span_and_first_link_target():
+    span_line = (
+        b"42    1396a                         119-75   6101(a)-(b)(2)           "
+        b'<a target="_blank" href="/statviewer.html?volume=140&page=637">637</a>, '
+        b'<a target="_blank" href="/statviewer.html?volume=140&page=638">638</a>'
+    )
+    [row] = parse_classification_table(cut_pre_block(TABLE, span_line), congress=119, session=2).records
+    assert (row.usc_title, row.usc_section, row.law_number, row.act_section) == (
+        "42",
+        "1396a",
+        "119-75",
+        "6101(a)-(b)(2)",
+    )
+    assert (row.statutes_at_large_page, row.link_volume, row.link_page) == ("637, 638", "140", "637")
+
+
+@pytest.mark.parametrize(
+    "bad_anchor",
+    [
+        b'<a target="_blank" href="/other.html?volume=140&page=3">3</a>',
+        b'<a target="_blank" href="https://uscode.house.gov/statviewer.html?volume=140&page=3">3</a>',
+        b'<a target="_blank" href="/statviewer.xhtml?volume=140&page=3">3</a>',
+        b'<a target="_blank" href="/statviewer.html">3</a>',
+        b'<a data-href="/statviewer.html?volume=140&page=3">3</a>',
+        b'<a target="_blank" href="/statviewer.html?volume=140&page=3"><b>3</b></a>',
+        b'<a href="/other.html">x</a> <a target="_blank" href="/statviewer.html?volume=140&page=3">3</a>',
+    ],
+    ids=[
+        "non-statviewer-path",
+        "absolute-url",
+        "wrong-extension",
+        "missing-query",
+        "data-href-only",
+        "nested-markup-in-text",
+        "extra-non-statviewer-link",
+    ],
+)
+def test_non_statviewer_or_extra_markup_links_are_still_refused(bad_anchor):
+    line = b"42    5301         nt new           119-70   1                        " + bad_anchor
+    with pytest.raises(UsCodeSourceError, match="markup other than a statviewer link"):
+        parse_classification_table(cut_pre_block(TABLE, line), congress=119, session=2)
 
 
 def test_a_row_named_for_another_congress_is_refused():

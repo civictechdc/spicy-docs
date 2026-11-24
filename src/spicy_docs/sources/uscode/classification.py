@@ -60,7 +60,10 @@ _PREPARED = re.compile(
 )
 _VOLUME_HEADER = re.compile(r"(?P<volume>[0-9]+) Stat\.")
 _LAW_NUMBER = re.compile(r"(?P<congress>[1-9][0-9]{0,2})-(?P<number>[1-9][0-9]*)")
-_STAT_LINK = re.compile(r'<a href="(?P<href>/statviewer\.htm\?[^"]*)">(?P<text>[^<]*)</a>', re.IGNORECASE)
+_STAT_LINK = re.compile(
+    r'<a\s+(?:[^<>]*?\s+)?href="(?P<href>/statviewer\.html?\?[^"]*)"(?:\s+[^<>]*)?>(?P<text>[^<]*)</a>',
+    re.IGNORECASE,
+)
 _STATED_RANGE = re.compile(r"(?P<first>[1-9][0-9]{0,2}-[1-9][0-9]*)(?: through (?P<last>[1-9][0-9]{0,2}-[1-9][0-9]*))?")
 _COLUMNS = ("Title", "Section", "Description", "Pub. L.", "Sec.")
 
@@ -146,7 +149,8 @@ class ClassificationRecord:
     blank, which the page's own legend reads as "amended"; that reading is
     the consumer's. ``statutes_at_large_page`` is the printed column text --
     one page, or a span like ``637, 638`` -- and the two ``link_*`` fields are
-    the ``statviewer`` link's own volume and page where the row carries one.
+    the ``statviewer`` link's own volume and page where the row carries one (the
+    first link when a span links multiple pages).
     """
 
     seq: int
@@ -241,13 +245,14 @@ def _record(line: str, seq: int, offsets: dict[str, int], congress: int) -> Clas
     """
     link_volume = link_page = None
     page_column = offsets["Stat."]
-    link = _STAT_LINK.search(line)
-    if link is not None:
-        query = parse_qs(urlsplit(link["href"]).query, keep_blank_values=True)
+    links = list(_STAT_LINK.finditer(line))
+    if links:
+        first = links[0]
+        query = parse_qs(urlsplit(first["href"]).query, keep_blank_values=True)
         link_volume = (query.get("volume") or [""])[0] or None
         link_page = (query.get("page") or [""])[0] or None
-        page_column = link.start()
-        line = line[: link.start()] + link["text"] + line[link.end() :]
+        page_column = first.start()
+        line = _STAT_LINK.sub(lambda match: match["text"], line)
     if "<" in line:
         raise UsCodeSourceError(f"classification table row {seq} carries markup other than a statviewer link")
     if page_column <= offsets["Sec."]:
