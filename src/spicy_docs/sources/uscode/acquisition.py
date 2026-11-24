@@ -22,6 +22,7 @@ from typing import TYPE_CHECKING
 from spicy_docs.sources.uscode.core import (
     DEFAULT_MAX_ARCHIVE_ENTRIES,
     DEFAULT_MAX_ENTRIES_PER_PAGE,
+    DEFAULT_MAX_PAGE_BYTES,
     DEFAULT_MAX_TABLE3_MEMBER_BYTES,
     DEFAULT_MAX_XML_BYTES,
     MAX_USCODE_BYTES,
@@ -34,12 +35,15 @@ from spicy_docs.sources.uscode.core import (
     table3_act_locator,
     table3_bulk_locator,
     table3_file_name,
+    table3_lookup_locator,
     title_xml_locator,
 )
 from spicy_docs.sources.uscode.popular_names import PopularNames, parse_popular_names
 from spicy_docs.sources.uscode.table3 import (
     Table3Bulk,
+    Table3Lookup,
     Table3Page,
+    parse_table3_lookup,
     parse_table3_page,
     read_table3_bulk_archive,
 )
@@ -81,6 +85,7 @@ type UsCodeResult = (
     | PopularNames
     | Table3Page
     | Table3Bulk
+    | Table3Lookup
     | ClassificationIndex
     | ClassificationTable
 )
@@ -89,6 +94,7 @@ type UsCodeResult = (
 #: route. Accepting it declares that absence rather than hiding it; the zip
 #: readers still refuse anything that is not a zip, with its bytes attached.
 ZIP_MEDIA_TYPES = ("", "application/zip", "application/x-zip-compressed")
+GZIP_MEDIA_TYPES = ("application/gzip", "application/x-gzip", "application/octet-stream")
 HTML_MEDIA_TYPES = ("text/html", "application/xhtml+xml")
 
 
@@ -271,7 +277,12 @@ class UsCodeAcquirer(SourceAcquirer):
         )
 
     def acquire_table3_act(
-        self, key: str, *, max_bytes: int | None = None, max_rows: int = DEFAULT_MAX_ENTRIES_PER_PAGE
+        self,
+        key: str,
+        *,
+        static: bool = False,
+        max_bytes: int | None = None,
+        max_rows: int = DEFAULT_MAX_ENTRIES_PER_PAGE,
     ) -> UsCodeAcquisition:
         """Capture one act's Table III page and prove the act it states is the act requested.
 
@@ -281,15 +292,37 @@ class UsCodeAcquirer(SourceAcquirer):
         its ``response-incomplete`` evidence. Those bytes are a prefix of every
         served page, so they never establish absence; the bulk file does.
         """
-        table3_file_name(key)
+        table3_file_name(key, static=static)
         return self._acquire(
-            table3_act_locator(key),
+            table3_act_locator(key, static=static),
             operation="table3-act",
-            selection={"key": key},
+            selection={"key": key, "static": True} if static else {"key": key},
             media_types=HTML_MEDIA_TYPES,
             read=lambda body, limit: parse_table3_page(body, key=key, max_bytes=limit, max_rows=max_rows),
             max_bytes=max_bytes,
             retain_dropped_body=True,
+        )
+
+    def acquire_table3_lookup(
+        self,
+        *,
+        max_bytes: int | None = None,
+        max_decompressed_bytes: int = DEFAULT_MAX_PAGE_BYTES,
+        max_entries: int = DEFAULT_MAX_ENTRIES_PER_PAGE,
+    ) -> UsCodeAcquisition:
+        """Capture OLRC's static Table III lookup index (``table3_lookup.json.gz``)."""
+        return self._acquire(
+            table3_lookup_locator(),
+            operation="table3-lookup",
+            selection=None,
+            media_types=GZIP_MEDIA_TYPES,
+            read=lambda body, limit: parse_table3_lookup(
+                body,
+                max_bytes=limit,
+                max_decompressed_bytes=max_decompressed_bytes,
+                max_entries=max_entries,
+            ),
+            max_bytes=max_bytes,
         )
 
     def acquire_table3_bulk(

@@ -13,7 +13,7 @@ from pathlib import Path
 import httpx
 import pytest
 
-from spicy_docs.sources.uscode import ReleasePoint, TitleSelection, UsCodeSourceError
+from spicy_docs.sources.uscode import ReleasePoint, Table3Record, TitleSelection, UsCodeSourceError
 from spicy_docs.sources.uscode.acquisition import (
     UsCodeAcquirer,
     UsCodeAcquisitionBudget,
@@ -28,6 +28,8 @@ TITLE_ZIP = (FIXTURES / "xml_usc01@119-103.zip").read_bytes()
 ANNUAL_HTML = (FIXTURES / "annual-2024usc01-head.htm").read_bytes()
 POPULAR_NAMES = (FIXTURES / "popularnames-head.htm").read_bytes()
 TABLE3_PAGE = (FIXTURES / "table3-1955_360-head.htm").read_bytes()
+TABLE3_STATIC_PAGE = (FIXTURES / "table3-119_73.html").read_bytes()
+TABLE3_LOOKUP = (FIXTURES / "table3-lookup-slice.json.gz").read_bytes()
 TABLE3_TRUNCATED = (FIXTURES / "table3-100_234-truncated.htm").read_bytes()
 BULK_XML = (FIXTURES / "table3-fulldump-head.xml").read_bytes()
 
@@ -180,6 +182,22 @@ def test_corpus_without_a_title_is_refused_with_its_exact_capture():
             "text/html;charset=UTF-8",
             "https://uscode.house.gov/table3/1955_360.htm",
         ),
+        (
+            "table3_act",
+            ("119-73",),
+            {"static": True},
+            TABLE3_STATIC_PAGE,
+            "text/html",
+            "https://uscode.house.gov/table3/119_73.html",
+        ),
+        (
+            "table3_lookup",
+            (),
+            {},
+            TABLE3_LOOKUP,
+            "application/gzip",
+            "https://uscode.house.gov/table3/table3_lookup.json.gz",
+        ),
         ("table3_bulk", (), {}, BULK_ZIP, None, "https://uscode.house.gov/table3/table3-xml-bulk.zip"),
     ],
 )
@@ -299,6 +317,26 @@ def test_an_invalid_table3_key_never_makes_a_request():
     with UsCodeAcquirer(budget=BUDGET, transport=transport) as source, pytest.raises(UsCodeSourceError):
         source.acquire_table3_act("1955-360")
     assert not transport.calls
+
+
+def test_acquire_table3_lookup_and_static_act_page():
+    transport = Transport(
+        response(TABLE3_LOOKUP, content_type="application/gzip"),
+        response(TABLE3_STATIC_PAGE, content_type="text/html"),
+        response(b"<html>bad</html>", content_type="text/html"),
+    )
+    with UsCodeAcquirer(budget=BUDGET, transport=transport) as source:
+        lookup = source.acquire_table3_lookup()
+        page = source.acquire_table3_act("119-73", static=True)
+        with pytest.raises(UsCodeSourceError, match="Content-Type"):
+            source.acquire_table3_lookup()
+    assert lookup.operation == "table3-lookup" and lookup.selection is None
+    assert lookup.result.entries[-1].citation == "119-73"
+    assert lookup.result.entries[-1].filename == "119_73.html"
+    assert page.selection == {"key": "119-73", "static": True}
+    assert page.result.release_point is None
+    assert page.result.records[0] == Table3Record("1", "139", "2003", "18", "1 nt", None)
+    assert len(page.result.records) == 8
 
 
 def test_retries_consume_request_budget_and_next_operation_starts_a_new_count():

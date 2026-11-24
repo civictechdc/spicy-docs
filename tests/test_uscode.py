@@ -3,7 +3,9 @@
 Covers selections and locators, release-point USLM titles, annual historical archives, the Popular Name Tool, and
 Table III pages and the bulk member, with each refusal naming the failed check."""
 
+import gzip
 import io
+import json
 import zipfile
 from pathlib import Path
 
@@ -14,6 +16,8 @@ from spicy_docs.sources.uscode import (
     MAX_USCODE_BYTES,
     TITLES,
     ReleasePoint,
+    Table3LookupEntry,
+    Table3Record,
     TitleSelection,
     UsCodeSourceError,
     annual_archive_locator,
@@ -21,12 +25,14 @@ from spicy_docs.sources.uscode import (
     iter_act_fragments,
     iter_table3_acts,
     parse_popular_names,
+    parse_table3_lookup,
     parse_table3_page,
     popular_names_locator,
     read_table3_bulk_archive,
     table3_act_locator,
     table3_bulk_locator,
     table3_file_name,
+    table3_lookup_locator,
     title_xml_locator,
     validate_annual_title_html,
     validate_title_xml,
@@ -42,6 +48,8 @@ ANNUAL_HTML = (FIXTURES / "annual-2024usc01-head.htm").read_bytes()
 POPULAR_NAMES = (FIXTURES / "popularnames-head.htm").read_bytes()
 TABLE3_CHAPTER = (FIXTURES / "table3-1955_360-head.htm").read_bytes()
 TABLE3_LAW = (FIXTURES / "table3-111_226-head.htm").read_bytes()
+TABLE3_STATIC_LAW = (FIXTURES / "table3-119_73.html").read_bytes()
+TABLE3_LOOKUP = (FIXTURES / "table3-lookup-slice.json.gz").read_bytes()
 TABLE3_TRUNCATED = (FIXTURES / "table3-100_234-truncated.htm").read_bytes()
 BULK_XML = (FIXTURES / "table3-fulldump-head.xml").read_bytes()
 
@@ -136,6 +144,10 @@ def test_table3_file_names_follow_the_rule_the_publishers_own_page_applies():
     assert table3_file_name("1955:360") == "1955_360.htm"
     assert table3_file_name("111-226") == "111_226.htm"
     assert table3_act_locator("90-148") == "https://uscode.house.gov/table3/90_148.htm"
+    assert table3_file_name("119-73", static=True) == "119_73.html"
+    assert table3_file_name("1955:360", static=True) == "1955_360.html"
+    assert table3_act_locator("119-73", static=True) == "https://uscode.house.gov/table3/119_73.html"
+    assert table3_lookup_locator() == "https://uscode.house.gov/table3/table3_lookup.json.gz"
     for key in ("1955-360", "119_21", "0-1", "1955:", "abc", "", "119-21.htm", None):
         with pytest.raises(UsCodeSourceError):
             table3_file_name(key)
@@ -542,6 +554,82 @@ def test_an_act_the_table_does_not_hold_is_refused_not_read_as_no_classification
 def test_table3_page_refusals(body, kwargs, message):
     with pytest.raises(UsCodeSourceError, match=message):
         parse_table3_page(body, **{"key": "1955:360", **kwargs})
+
+
+def test_table3_static_html_page_extracts_records_without_currency_header():
+    result = parse_table3_page(TABLE3_STATIC_LAW, key="119-73")
+    assert result.source == "table3-act" and result.key == "119-73"
+    assert result.stated_key == "119–73" and result.identity_basis == ("act-key:native",)
+    assert result.release_point is None
+    assert result.congress == "119th Cong." and result.statutes_at_large_volume == "139 Stat."
+    assert result.act_date == "Jan. 23, 2026"
+    assert (result.prior_act, result.next_act) == ("119–72", None)
+    assert result.records == (
+        Table3Record("1", "139", "2003", "18", "1 nt", None),
+        Table3Record("2(a)", "139", "2003", "18", "3771A", None),
+        Table3Record("2(b)", "139", "2007", "18", "prec. 3771", None),
+        Table3Record("4", "139", "2008", "34", "10110 nt", None),
+        Table3Record("6(a)", "139", "2009", "18", "28", None),
+        Table3Record("6(b)", "139", "2009", "18", "prec. 1", None),
+        Table3Record("7", "139", "2009", "22", "7102", None),
+        Table3Record("8", "139", "2010", "18", "28 nt", None),
+    )
+
+
+def test_table3_static_html_keeps_status_and_strips_pdf_caption_link():
+    with_status = TABLE3_STATIC_LAW.replace(
+        b'<span class="act">119&ndash;73</span>',
+        b'<span class="act">119&ndash;73<a href="/statutes/pl/119/73.pdf">(pdf)</a></span>',
+        1,
+    ).replace(
+        b'<td class="unitedstatescodestatus"></td>',
+        b'<td class="unitedstatescodestatus">Elim.</td>',
+        1,
+    )
+    result = parse_table3_page(with_status, key="119-73")
+    assert result.stated_key == "119–73"
+    assert result.records[0] == Table3Record("1", "139", "2003", "18", "1 nt", "Elim.")
+
+
+def test_table3_lookup_reads_typed_entries_from_gzipped_json():
+    lookup = parse_table3_lookup(TABLE3_LOOKUP)
+    assert lookup.source == "table3-lookup"
+    assert lookup.identity_basis == ("lookup-entries:native",)
+    assert len(lookup.entries) == 10
+    assert lookup.entries[0] == Table3LookupEntry("1789:1", "1789_1.html")
+    assert lookup.entries[0].url == "https://uscode.house.gov/table3/1789_1.html"
+    assert lookup.entries[4] == Table3LookupEntry("1789:Pub. R. 3", "1789_PubR3.html")
+    assert lookup.entries[-1] == Table3LookupEntry("119-73", "119_73.html")
+
+
+@pytest.mark.parametrize(
+    "body,kwargs,message",
+    [
+        (b"", {}, "nonempty"),
+        (b"not-gzip", {}, "malformed"),
+        (TABLE3_LOOKUP + b"trailing", {}, "trailing data"),
+        (gzip.compress(b"x" * 2048), {"max_bytes": 512}, "exceeds its byte bound"),
+        (gzip.compress(b"\xff\xfe"), {}, "UTF-8"),
+        (gzip.compress(b"{not json"), {}, "valid JSON"),
+        (gzip.compress(b"[]"), {}, "nonempty JSON array"),
+        (TABLE3_LOOKUP, {"max_entries": 2}, "more entries than max_entries"),
+        (gzip.compress(json.dumps(["119-73"]).encode()), {}, "must be a JSON object"),
+        (gzip.compress(json.dumps([{"citation": "", "filename": "119_73.html"}]).encode()), {}, "lacks a citation"),
+        (
+            gzip.compress(json.dumps([{"citation": "119-73", "filename": "../119_73.html"}]).encode()),
+            {},
+            "invalid filename",
+        ),
+        (
+            gzip.compress(json.dumps([{"citation": "119-73", "filename": "119_73.htm"}]).encode()),
+            {},
+            "invalid filename",
+        ),
+    ],
+)
+def test_table3_lookup_refusals(body, kwargs, message):
+    with pytest.raises(UsCodeSourceError, match=message):
+        parse_table3_lookup(body, **kwargs)
 
 
 def test_table3_bulk_archive_censuses_the_member_the_publisher_names():

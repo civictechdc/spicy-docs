@@ -50,6 +50,7 @@ type UsCodeSource = Literal[
     "popular-names",
     "table3-act",
     "table3-bulk",
+    "table3-lookup",
     "classification-index",
     "classification-table",
 ]
@@ -186,27 +187,34 @@ def popular_names_locator() -> str:
     return f"{OLRC}/popularnames/popularnames.htm"
 
 
-def table3_file_name(key: str) -> str:
+def table3_file_name(key: str, *, static: bool = False) -> str:
     """The Table III file name for an act key, by the rule the publisher's own page applies.
 
     ``table3years.htm`` ships ``getActFileName()``: replace the *first* ``-``,
-    then the ``:``, with ``_``, drop spaces and periods, append ``.htm``. Both
-    key shapes contain exactly one separator, so the single replacement is
-    total; the rule is transcribed rather than re-derived.
+    then the ``:``, with ``_``, drop spaces and periods, append ``.htm`` (or
+    ``.html`` for static-site act pages when ``static=True``). Both key shapes
+    contain exactly one separator, so the single replacement is total; the rule
+    is transcribed rather than re-derived.
     """
     if not isinstance(key, str) or _TABLE3_KEY.fullmatch(key) is None:
         raise UsCodeSourceError("Table III key must be a public law or a pre-1957 chapter key")
-    return key.replace("-", "_", 1).replace(":", "_", 1) + ".htm"
+    suffix = ".html" if static else ".htm"
+    return key.replace("-", "_", 1).replace(":", "_", 1) + suffix
 
 
-def table3_act_locator(key: str) -> str:
-    """One act's Table III page."""
-    return f"{OLRC}/table3/{table3_file_name(key)}"
+def table3_act_locator(key: str, *, static: bool = False) -> str:
+    """One act's Table III page (``.htm`` by default, ``.html`` when ``static=True``)."""
+    return f"{OLRC}/table3/{table3_file_name(key, static=static)}"
 
 
 def table3_bulk_locator() -> str:
     """The whole of Table III in one zip, as ``table3years.htm`` links it."""
     return f"{OLRC}/table3/table3-xml-bulk.zip"
+
+
+def table3_lookup_locator() -> str:
+    """The static Table III act lookup index (``table3_lookup.json.gz``)."""
+    return f"{OLRC}/table3/table3_lookup.json.gz"
 
 
 def _visible(parts: list[str]) -> str:

@@ -14,7 +14,9 @@ page also names its prior and next act (``Table3Page.prior_act``,
 
 from __future__ import annotations
 
+import json
 import re
+import zlib
 from collections.abc import Iterator
 from dataclasses import astuple, dataclass
 from html.parser import HTMLParser
@@ -29,6 +31,7 @@ from spicy_docs.sources.uscode.core import (
     DEFAULT_MAX_ENTRIES_PER_PAGE,
     DEFAULT_MAX_PAGE_BYTES,
     DEFAULT_MAX_TABLE3_MEMBER_BYTES,
+    OLRC,
     ReleasePoint,
     UsCodeSource,
     UsCodeSourceError,
@@ -56,7 +59,15 @@ _TABLE3_CONTEXT = ("congress", "statutesatlargevolume", "textdate", "prioract", 
 #: Caption furniture, not part of a caption's value: the jump-to-index arrows
 #: (``&uarr;``) and the act's scanned-PDF link, which renders as "(pdf)" inside
 #: the very span that states the act key.
-_TABLE3_NAVIGATION = ("table3congresses.htm", "table3statutesatlarge.htm", "table3years.htm", ".pdf")
+_TABLE3_NAVIGATION = (
+    "table3congresses.htm",
+    "table3congresses.html",
+    "table3statutesatlarge.htm",
+    "table3statutesatlarge.html",
+    "table3years.htm",
+    "table3years.html",
+    ".pdf",
+)
 _TABLE3_ROW_CLASS = re.compile(r"table3row_(?:odd|even)")
 TABLE3_READER_VERSION = "table3-native-rows-v2"
 
@@ -131,7 +142,7 @@ class _Table3Reader(HTMLParser):
             href = values.get("href") or ""
             if self._cell is not None and href:
                 self._links.append(href)
-            if self._span is not None and href.endswith(_TABLE3_NAVIGATION):
+            if self._span is not None and urlsplit(href).path.endswith(_TABLE3_NAVIGATION):
                 self._navigation = True
 
     def handle_data(self, data: str) -> None:
@@ -199,7 +210,7 @@ def parse_table3_page(
         volume = page = None
         for href in links:
             parsed = urlsplit(href)
-            if parsed.path.endswith("/statviewer.htm"):
+            if parsed.path.endswith(("/statviewer.htm", "/statviewer.html")):
                 query = parse_qs(parsed.query, keep_blank_values=True)
                 volume = (query.get("volume") or [""])[0] or None
                 page = (query.get("page") or [""])[0] or None
@@ -229,6 +240,84 @@ def parse_table3_page(
         reader.context.get("nextact"),
         tuple(records),
     )
+
+
+@dataclass(frozen=True, slots=True)
+class Table3LookupEntry:
+    """One act entry in OLRC's static ``table3_lookup.json.gz`` index."""
+
+    citation: str
+    filename: str
+
+    @property
+    def url(self) -> str:
+        return f"{OLRC}/table3/{self.filename}"
+
+
+@dataclass(frozen=True, slots=True)
+class Table3Lookup:
+    """OLRC's static Table III act lookup index (``table3_lookup.json.gz``)."""
+
+    source: UsCodeSource
+    entries: tuple[Table3LookupEntry, ...]
+    identity_basis: tuple[str, ...] = ("lookup-entries:native",)
+
+
+def parse_table3_lookup(
+    body: bytes,
+    *,
+    max_bytes: int = DEFAULT_MAX_PAGE_BYTES,
+    max_decompressed_bytes: int | None = None,
+    max_entries: int = DEFAULT_MAX_ENTRIES_PER_PAGE,
+) -> Table3Lookup:
+    """Read OLRC's static ``table3_lookup.json.gz`` into typed act entries."""
+    compressed_limit = _limit(max_bytes)
+    decompressed_limit = (
+        compressed_limit if max_decompressed_bytes is None else _limit(max_decompressed_bytes, "max_decompressed_bytes")
+    )
+    _count(max_entries, "max_entries")
+    data = _body(body, compressed_limit, "Table III lookup")
+    decoder = zlib.decompressobj(16 + zlib.MAX_WBITS)
+    try:
+        raw = decoder.decompress(data, decompressed_limit + 1)
+    except zlib.error as error:
+        raise UsCodeSourceError("Table III lookup gzip body is malformed") from error
+    if len(raw) > decompressed_limit or decoder.unconsumed_tail:
+        raise UsCodeSourceError("Table III lookup decoded JSON exceeds its byte bound")
+    if not decoder.eof or decoder.unused_data:
+        raise UsCodeSourceError("Table III lookup gzip body is incomplete or has trailing data")
+    try:
+        text = raw.decode("utf-8")
+    except UnicodeDecodeError as error:
+        raise UsCodeSourceError("Table III lookup is not the UTF-8 the publisher declares") from error
+    try:
+        payload = json.loads(text)
+    except json.JSONDecodeError as error:
+        raise UsCodeSourceError("Table III lookup is not valid JSON") from error
+    if not isinstance(payload, list) or not payload:
+        raise UsCodeSourceError("Table III lookup must be a nonempty JSON array")
+    if len(payload) > max_entries:
+        raise UsCodeSourceError("Table III lookup states more entries than max_entries")
+    entries: list[Table3LookupEntry] = []
+    for index, item in enumerate(payload):
+        if not isinstance(item, dict):
+            raise UsCodeSourceError(f"Table III lookup entry {index} must be a JSON object")
+        citation = item.get("citation")
+        filename = item.get("filename")
+        if not isinstance(citation, str) or not citation.strip():
+            raise UsCodeSourceError(f"Table III lookup entry {index} lacks a citation")
+        if (
+            not isinstance(filename, str)
+            or not filename
+            or filename != filename.strip()
+            or "/" in filename
+            or "\\" in filename
+            or ".." in filename
+            or not filename.endswith(".html")
+        ):
+            raise UsCodeSourceError(f"Table III lookup entry {index} has an invalid filename")
+        entries.append(Table3LookupEntry(citation=citation, filename=filename))
+    return Table3Lookup("table3-lookup", tuple(entries))
 
 
 _ACT_OPEN = b"<act "
