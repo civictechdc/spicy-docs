@@ -30,9 +30,15 @@ jobs:
       - name: Write the api.data.gov credential
         # Header-only at request time (spicy_docs.transport.credentials); this file only ever
         # exists on the ephemeral runner and is never logged, committed or uploaded.
+        env:
+          API_GOV: ${{ secrets.API_GOV }}
         run: |
-          printf 'API_GOV=%s\n' "${{ secrets.API_GOV }}" > .env
-          chmod 600 .env
+          if [ -n "$API_GOV" ]; then
+            printf 'API_GOV=%s\n' "$API_GOV" > .env
+            chmod 600 .env
+          else
+            echo "::warning::API_GOV secret is not configured; keyed integration tests will skip"
+          fi
       - name: Run the live integration tests
         env:
           SPICY_DOCS_ENV_FILE: ${{ github.workspace }}/.env

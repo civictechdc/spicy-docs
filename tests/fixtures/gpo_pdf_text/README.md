@@ -41,7 +41,12 @@ measured directly from that fetch (there is no sidecar entry for it).
 Extracted 2026-09-19 with PyMuPDF 1.28.2 via
 `extraction.DocumentExtractor(extraction.NativeText()).extract(source,
 media_type="application/pdf")`, one `PageResult.text` per page, joined into
-this file as a JSON list. No normalization has been applied to these files;
+this file as a JSON list. On 2026-11-24, `BILLS-119hr4727ih.json` and
+`CRPT-119hrpt105.json` were re-captured with the same extractor so their
+end-of-document `BGsddV01` symbol-font glyph reflects `extraction.font_glyphs`'s
+`BGsddV01 'Æ' -> '○'` mapping (page 1 of `BILLS-119hr4727ih`, page 3 of
+`CRPT-119hrpt105`; character counts `854` and `7,111` unchanged). No
+normalization has been applied to these files;
 `tests/extraction/test_gpo_normalize.py` normalizes them at test time and
 asserts the measured `GpoCleanupRecord` counts (`docs/extraction-gpo.md` has
 the same table with the after-normalization reduction).

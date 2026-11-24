@@ -6,15 +6,19 @@ renditions; a non-network canary pins the acquisition inputs that shape them.
 
 from __future__ import annotations
 
+import copy
 import hashlib
 import json
+from collections.abc import Iterable, Mapping
 from datetime import UTC, datetime
 from pathlib import Path
+from typing import Any
 
 import httpx
 import pytest
 from rulespec_artifacts import LocalMemberSource, Producer
 
+from spicy_docs.releases.observations import _source_state_digest
 from spicy_docs.source_native import (
     SourceNativeReleaseBuild,
     SourceNativeReleasePublisher,
@@ -47,20 +51,78 @@ _IMPLEMENTATION_ID = "pkg:pypi/spicy-regs@0.1.7?checksum=sha256:" + "a" * 64
 # executive_order_notes; the live re-run on 2026-10-21 moved only the digest:
 # 93 records, the same first and last ids, 84 without topics, 372 renditions,
 # 93 body-xml locators, and all 93 records now carry the three new fields.
-# The canary below moved with exactly those three fields and the version
-# bump, and _RENDITION_FIELDS is unchanged. Refresh this pin whenever
-# DOCUMENT_FIELDS or _RENDITION_FIELDS change; investigate any other
-# difference before updating this expectation.
-_SOURCE_STATE_DIGEST = "sha256:83982996de23800139dbf0f20520b174d792fe64716e17a709127772016f41ce"
+#
+# Live re-run on 2026-11-24: Federal Register periodically re-polls
+# regulations.gov for linked dockets (observed on 2026-07064, whose
+# regulations_dot_gov_info.checked_regulationsdotgov_at moved to
+# 2026-11-11T18:55:05Z). Those live polling fields inside
+# regulations_dot_gov_info (checked_regulationsdotgov_at, comments_count,
+# supporting_documents_count, supporting_documents) reflect remote docket state
+# at poll time rather than Federal Register publication state, so this gate
+# masks them when computing _STABLE_SOURCE_STATE_DIGEST while keeping
+# regulations_dot_gov_info in production DOCUMENT_FIELDS and pinning the raw
+# link fields (agency_id, comments_url, docket_id, document_id,
+# regulation_id_number, regulatory_plan, title). Refresh this pin whenever
+# DOCUMENT_FIELDS, _RENDITION_FIELDS, or non-polling record fields change;
+# investigate any other difference before updating this expectation.
+_VOLATILE_REGULATIONS_DOT_GOV_FIELDS = frozenset(
+    {
+        "checked_regulationsdotgov_at",
+        "comments_count",
+        "supporting_documents",
+        "supporting_documents_count",
+    }
+)
+_STABLE_SOURCE_STATE_DIGEST = "sha256:2a4688bc346c12cfb431c8cddc7981619824c421265450ad70909f4cdeca181a"
 # Non-network canary for the pin above. (FEDERAL_REGISTER_ACQUISITION_POLICY_VERSION,
 # DOCUMENT_FIELDS, _RENDITION_FIELDS) are exactly the inputs a live fetch's shape
-# depends on, and the September drift (see the comment above _SOURCE_STATE_DIGEST)
+# depends on, and the September drift (see the comment above _STABLE_SOURCE_STATE_DIGEST)
 # was one of them changing while the live pin, which only an opt-in integration
 # run re-derives, sat still. When this digest test fails, one of those three
-# inputs changed: refresh _SOURCE_STATE_DIGEST -- and the record/rendition counts
-# asserted in the live test below -- by re-running the live test, in the SAME
-# change that updates this recorded value.
+# inputs changed: refresh _STABLE_SOURCE_STATE_DIGEST -- and the record/rendition
+# counts asserted in the live test below -- by re-running the live test, in the
+# SAME change that updates this recorded value.
 _ACQUISITION_INPUTS_DIGEST = "sha256:f40a73b5bad7c1a8f276c3f75944b395d39549dcf314028184eb4bebf8b1f71b"
+
+
+def _mask_volatile_regulations_dot_gov_fields(envelope: Mapping[str, Any]) -> dict[str, Any]:
+    """Return a copy of a source-record envelope with volatile regulations.gov poll fields stripped."""
+    masked = copy.deepcopy(dict(envelope))
+    record = masked.get("record")
+    if isinstance(record, dict):
+        info = record.get("regulations_dot_gov_info")
+        if isinstance(info, dict):
+            record["regulations_dot_gov_info"] = {
+                key: value for key, value in info.items() if key not in _VOLATILE_REGULATIONS_DOT_GOV_FIELDS
+            }
+    return masked
+
+
+def _source_state_digest_for_rows(
+    records: Iterable[Mapping[str, Any]],
+    renditions: Iterable[Mapping[str, Any]],
+    *,
+    mask_volatile: bool,
+) -> str:
+    scopes = [
+        {
+            "fields": dict(_SCOPE),
+            "scopeId": FEDERAL_REGISTER_PROFILE.scope_id,
+            "scopeKind": "source-collection",
+            "sourceSystemId": FEDERAL_REGISTER_PROFILE.source_system_id,
+        }
+    ]
+    schemas = [FEDERAL_REGISTER_PROFILE.source_schema_declaration()]
+    record_rows = (
+        [_mask_volatile_regulations_dot_gov_fields(record) for record in records] if mask_volatile else list(records)
+    )
+    rendition_rows = list(renditions)
+    return _source_state_digest(
+        (len(scopes), scopes),
+        (len(schemas), schemas),
+        (len(record_rows), record_rows),
+        (len(rendition_rows), rendition_rows),
+    )
 
 
 def _acquisition_inputs_digest() -> str:
@@ -75,6 +137,47 @@ def _acquisition_inputs_digest() -> str:
 def test_federal_register_acquisition_inputs_are_the_pinned_value() -> None:
     """Costs no network; see the module-level comment above ``_ACQUISITION_INPUTS_DIGEST``."""
     assert _acquisition_inputs_digest() == _ACQUISITION_INPUTS_DIGEST
+
+
+def test_stable_source_state_digest_masks_volatile_regulations_dot_gov_polling_fields() -> None:
+    """Volatile regulations.gov poll fields do not move the stable digest while link fields do."""
+    base_record = {
+        "sourceRecordId": "2026-07064@2026-04-13",
+        "record": {
+            "document_number": "2026-07064",
+            "publication_date": "2026-04-13",
+            "regulations_dot_gov_info": {
+                "agency_id": "RHS",
+                "checked_regulationsdotgov_at": "2026-10-21T00:00:00Z",
+                "comments_count": 0,
+                "docket_id": "RHS-24-MFH-0044",
+                "document_id": "RHS-24-MFH-0044-0003",
+                "supporting_documents": [],
+                "supporting_documents_count": 0,
+            },
+        },
+    }
+    repoll_record = copy.deepcopy(base_record)
+    repoll_record["record"]["regulations_dot_gov_info"].update(
+        {
+            "checked_regulationsdotgov_at": "2026-11-11T18:55:05Z",
+            "comments_count": 4,
+            "supporting_documents": [{"document_id": "RHS-24-MFH-0044-0004", "title": "Supporting material"}],
+            "supporting_documents_count": 1,
+        }
+    )
+    link_change_record = copy.deepcopy(base_record)
+    link_change_record["record"]["regulations_dot_gov_info"]["docket_id"] = "RHS-24-MFH-9999"
+
+    assert _source_state_digest_for_rows([base_record], [], mask_volatile=True) == _source_state_digest_for_rows(
+        [repoll_record], [], mask_volatile=True
+    )
+    assert _source_state_digest_for_rows([base_record], [], mask_volatile=False) != _source_state_digest_for_rows(
+        [repoll_record], [], mask_volatile=False
+    )
+    assert _source_state_digest_for_rows([base_record], [], mask_volatile=True) != _source_state_digest_for_rows(
+        [link_change_record], [], mask_volatile=True
+    )
 
 
 def _completed_at() -> datetime:
@@ -125,7 +228,8 @@ def test_pinned_federal_register_day_publishes_and_replays_exactly(tmp_path: Pat
     records = list(reader.iter_records())
     renditions = list(reader.iter_renditions())
 
-    assert reader.source_state_digest == _SOURCE_STATE_DIGEST
+    assert reader.source_state_digest == _source_state_digest_for_rows(records, renditions, mask_volatile=False)
+    assert _source_state_digest_for_rows(records, renditions, mask_volatile=True) == _STABLE_SOURCE_STATE_DIGEST
     assert len(records) == 93
     assert len(renditions) == 372
     # _SCOPE is one closed day, so every record's publication_date is 2026-04-13.
