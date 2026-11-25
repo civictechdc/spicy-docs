@@ -23,7 +23,7 @@ blank (a blank Senate vacancy cell stays ``None``).
 from __future__ import annotations
 
 import re
-from collections.abc import Callable
+from collections.abc import Callable, Sequence
 from dataclasses import dataclass, field
 from datetime import date, timedelta
 from html.parser import HTMLParser
@@ -233,7 +233,11 @@ def _footnote_text(footnotes: list[str]) -> tuple[str, ...]:
 
 @dataclass(frozen=True, slots=True)
 class Session:
-    """One session as a chamber's history page states it; ``adjourned`` is ``None`` while it is open."""
+    """One session as a chamber's history page states it.
+
+    ``adjourned`` is ``None`` when ``adjournment_status`` is ``"open"`` (active current session) or
+    ``"unstated"`` (historical session whose source prints no end date).
+    """
 
     chamber: str
     congress: int
@@ -243,6 +247,27 @@ class Session:
     adjourned: date | None
     calendar_days: int | None = None
     legislative_days: int | None = None
+    #: "adjourned", "open", or "unstated".
+    adjournment_status: str = "adjourned"
+
+
+@dataclass(frozen=True, slots=True)
+class ReconciledSession:
+    """One Congress session reconciled across the House session-dates and Senate party-division pages."""
+
+    congress: int
+    session: str
+    begins: date
+    adjourned: date | None
+    adjournment_status: str
+    house_session: str | None
+    house_begins: date | None
+    house_adjourned: date | None
+    senate_session: str | None
+    senate_begins: date | None
+    senate_adjourned: date | None
+    disagreement_kind: str | None = None
+    correction_reason: str | None = None
 
 
 @dataclass(frozen=True, slots=True)
@@ -272,6 +297,8 @@ class SenatePeriod:
     other: str
     vacancies: int | None
     total: int
+    #: "adjourned", "open", or "unstated".
+    session_adjournment_status: str = "adjourned"
 
 
 @dataclass(frozen=True, slots=True)
@@ -294,13 +321,16 @@ class PartyControl:
     ends on the Congress's last day as the Senate page prints its term, and is ``None`` for the current Congress.
     Across Congresses the printed terms decide: since 1935 a term ends at noon on the day the next begins (both
     print January 3), so that one day belongs to both Congresses' last and first rows.
+
+    When ``majority_basis == "house-seats-plurality"``, ``majority_party`` is ``None`` because the House page states
+    no organizing caucus for a plurality without an absolute majority, while retaining the seat counts and basis.
     """
 
     chamber: str
     congress: int
     effective_from: date
     effective_to: date | None
-    majority_party: str
+    majority_party: str | None
     majority_seats: int
     minority_party: str
     minority_seats: int
@@ -309,12 +339,14 @@ class PartyControl:
     total_seats: int
     majority_basis: str
     source_url: str
+    printed_effective_from: date | None = None
+    correction_reason: str | None = None
 
 
 def parse_house_session_dates(body: bytes, *, max_bytes: int = DEFAULT_MAX_BYTES) -> tuple[Session, ...]:
     """Every House session; a blank Congress cell continues the Congress above it."""
     label = "House session dates"
-    sessions: list[Session] = []
+    raw: list[tuple[int, str, date, date | None, int | None, int | None]] = []
     congress: int | None = None
     for row in _rows(body, max_bytes, label):
         cells = [cell.value for cell in row.cells]
@@ -324,9 +356,8 @@ def parse_house_session_dates(body: bytes, *, max_bytes: int = DEFAULT_MAX_BYTES
             congress = _congress(cells[0], label)
         if congress is None or not cells[1].isdigit():
             raise PartyDivisionError(f"{label}: row {cells[:3]} names no Congress and session")
-        sessions.append(
-            Session(
-                "house",
+        raw.append(
+            (
                 congress,
                 cells[1],
                 _long_date(cells[2], label),
@@ -335,9 +366,25 @@ def parse_house_session_dates(body: bytes, *, max_bytes: int = DEFAULT_MAX_BYTES
                 _optional_int(cells[5]),
             )
         )
-    if not sessions:
+    if not raw:
         raise PartyDivisionError(f"{label}: the page lists no session")
-    return tuple(sessions)
+    latest_congress = max(row[0] for row in raw)
+    last_latest_index = max(idx for idx, row in enumerate(raw) if row[0] == latest_congress)
+    return tuple(
+        Session(
+            "house",
+            c,
+            s,
+            begins,
+            adjourned,
+            cal_days,
+            leg_days,
+            adjournment_status=(
+                "adjourned" if adjourned is not None else ("open" if idx == last_latest_index else "unstated")
+            ),
+        )
+        for idx, (c, s, begins, adjourned, cal_days, leg_days) in enumerate(raw)
+    )
 
 
 def _house_footnote(footnotes: dict[str, str], mark: str, label: str) -> str:
@@ -387,7 +434,7 @@ def _session_label(stated: str) -> str:
     return " ".join(re.sub(r"^(\d+)(?:st|nd|rd|th)$", r"\1", word) for word in words)
 
 
-def _session_header(text: str, label: str) -> tuple[str, date, date | None]:
+def _session_header(text: str, label: str) -> tuple[str, date, date | None, str]:
     match = _SESSION_HEADER.match(text)
     if match is None or not match[1].strip():
         raise PartyDivisionError(f"{label}: {text!r} is not a session header")
@@ -395,7 +442,12 @@ def _session_header(text: str, label: str) -> tuple[str, date, date | None]:
     if not dates or len(dates) > 2:
         raise PartyDivisionError(f"{label}: {text!r} does not state one session's dates")
     begins, *rest = (date(int(y), int(m), int(d)) for m, d, y in dates)
-    return _session_label(match[1]), begins, (rest[0] if rest else None)
+    if rest:
+        status = "adjourned"
+    else:
+        trailing = _SLASH_DATE.sub("", match[2]).strip()
+        status = "open" if trailing and set(trailing) <= {"-", "–"} else "unstated"
+    return _session_label(match[1]), begins, (rest[0] if rest else None), status
 
 
 def parse_senate_party_division(body: bytes, *, max_bytes: int = DEFAULT_MAX_BYTES) -> tuple[SenateCongress, ...]:
@@ -404,7 +456,7 @@ def parse_senate_party_division(body: bytes, *, max_bytes: int = DEFAULT_MAX_BYT
     congresses: list[SenateCongress] = []
     head: dict[str, str] | None = None
     periods: list[SenatePeriod] = []
-    session: tuple[str, date, date | None, tuple[str, str]] | None = None
+    session: tuple[str, date, date | None, str, tuple[str, str]] | None = None
 
     def close(footnotes: tuple[str, ...]) -> None:
         nonlocal head, periods
@@ -434,12 +486,12 @@ def parse_senate_party_division(body: bytes, *, max_bytes: int = DEFAULT_MAX_BYT
             head = {role: cell.value for role, cell in roles.items()}
         elif "header" in roles:
             headers = [cell.value for cell in row.cells if cell.role == "header"]
-            number, begins, ends = _session_header(headers[0], label)
-            session = (number, begins, ends, (headers[1], headers[2]))
+            number, begins, ends, status = _session_header(headers[0], label)
+            session = (number, begins, ends, status, (headers[1], headers[2]))
         elif "party1" in roles:
             if session is None or head is None:
                 raise PartyDivisionError(f"{label}: a division row precedes its session header")
-            number, begins, ends, names = session
+            number, begins, ends, status, names = session
             stated = roles["date"].value if "date" in roles else ""
             vacancies = roles["vacancies"].value if "vacancies" in roles else ""
             periods.append(
@@ -456,6 +508,7 @@ def parse_senate_party_division(body: bytes, *, max_bytes: int = DEFAULT_MAX_BYT
                     roles["other_party"].value if "other_party" in roles else "",
                     _count(vacancies, label) if vacancies else None,
                     _count(roles["total"].value, label),
+                    session_adjournment_status=status,
                 )
             )
         elif row.footnotes and head is not None:
@@ -470,19 +523,213 @@ def parse_senate_party_division(body: bytes, *, max_bytes: int = DEFAULT_MAX_BYT
 
 def senate_sessions(congresses: tuple[SenateCongress, ...]) -> tuple[Session, ...]:
     """The Senate's sessions as its division page dates them; a session split by a change is one session."""
+    latest_congress = max((c.congress for c in congresses), default=None)
     sessions: list[Session] = []
     for congress in congresses:
         # A numbered session split by a change of majority (117th, 1st) is one session; an unnumbered one
         # ("special", "executive") is keyed by its opening date, since a Congress can hold several.
-        spans: dict[tuple[str, date | None], tuple[date, date | None]] = {}
+        spans: dict[tuple[str, date | None], tuple[date, date | None, str]] = {}
         for period in congress.periods:
             key = (period.session, None if period.session.isdigit() else period.session_begins)
-            start, _ = spans.get(key, (period.session_begins, None))
-            spans[key] = (min(start, period.session_begins), period.session_ends)
+            start, _, _ = spans.get(key, (period.session_begins, None, period.session_adjournment_status))
+            status = period.session_adjournment_status
+            if status == "open" and congress.congress != latest_congress:
+                status = "unstated"
+            spans[key] = (min(start, period.session_begins), period.session_ends, status)
         sessions.extend(
-            Session("senate", congress.congress, name, start, end) for (name, _), (start, end) in spans.items()
+            Session("senate", congress.congress, name, start, end, adjournment_status=status)
+            for (name, _), (start, end, status) in spans.items()
         )
     return tuple(sessions)
+
+
+def reconcile_sessions(
+    house_sessions: Sequence[Session], senate_sessions_list: Sequence[Session]
+) -> tuple[ReconciledSession, ...]:
+    """Reconcile House and Senate session dates, retaining both printed values and explicit reasons.
+
+    Resolves the three documented cross-page start-date discrepancies (57/1, 68/2, 71/1) plus
+    known Senate year typos (74/2, 97/2) and explicitly marks pre-1935 March 3 vs March 4
+    boundaries and chamber-specific adjournments without silently discarding printed dates.
+    """
+    house_by_key: dict[tuple[int, str], Session] = {(s.congress, s.session): s for s in house_sessions}
+    senate_by_key: dict[tuple[int, str], list[Session]] = {}
+    for s in senate_sessions_list:
+        senate_by_key.setdefault((s.congress, s.session), []).append(s)
+
+    reconciled: list[ReconciledSession] = []
+    consumed_senate: set[tuple[int, str, date]] = set()
+
+    for (congress, session_name), h in sorted(house_by_key.items()):
+        # 71st Congress 1st session: House '1' (1929-04-15..1929-11-22) matches Senate '1 (e)',
+        # whereas Senate '1' (1929-03-04..1929-03-05) was the Senate-only post-inauguration session.
+        if (congress, session_name) == (71, "1") and (71, "1 (e)") in senate_by_key:
+            s = senate_by_key[(71, "1 (e)")][0]
+            consumed_senate.add((s.congress, s.session, s.begins))
+            reconciled.append(
+                ReconciledSession(
+                    congress=congress,
+                    session=session_name,
+                    begins=h.begins,
+                    adjourned=h.adjourned,
+                    adjournment_status=h.adjournment_status,
+                    house_session=h.session,
+                    house_begins=h.begins,
+                    house_adjourned=h.adjourned,
+                    senate_session=s.session,
+                    senate_begins=s.begins,
+                    senate_adjourned=s.adjourned,
+                    disagreement_kind="chamber-session-labeling",
+                    correction_reason=(
+                        "House '1st' session (1929-04-15 to 1929-11-22) matches Senate '1st (E) session'; "
+                        "the Senate page labels the March 4-5, 1929 Senate-only special session as '1st session'."
+                    ),
+                )
+            )
+            continue
+
+        s_list = senate_by_key.get((congress, session_name), [])
+        if not s_list:
+            reconciled.append(
+                ReconciledSession(
+                    congress=congress,
+                    session=session_name,
+                    begins=h.begins,
+                    adjourned=h.adjourned,
+                    adjournment_status=h.adjournment_status,
+                    house_session=h.session,
+                    house_begins=h.begins,
+                    house_adjourned=h.adjourned,
+                    senate_session=None,
+                    senate_begins=None,
+                    senate_adjourned=None,
+                )
+            )
+            continue
+
+        s = s_list[0]
+        consumed_senate.add((s.congress, s.session, s.begins))
+        begins = h.begins
+        adjourned = h.adjourned
+        status = h.adjournment_status
+        kind: str | None = None
+        reason: str | None = None
+
+        if (congress, session_name) == (57, "1") and h.begins != s.begins:
+            begins = h.begins
+            kind = "senate-off-by-one-day"
+            reason = (
+                f"House start date {h.begins.isoformat()} (first Monday in December under pre-20th-Amendment "
+                f"Art. I Sec. 4) corrects Senate printed start date {s.begins.isoformat()} (Sunday)."
+            )
+        elif (congress, session_name) == (68, "2") and h.begins != s.begins:
+            begins = h.begins
+            adjourned = h.adjourned
+            kind = "senate-mistyped-year"
+            reason = (
+                f"House dates {h.begins.isoformat()} to {h.adjourned.isoformat() if h.adjourned else None} "
+                f"correct Senate printed {s.begins.isoformat()} to {s.adjourned.isoformat() if s.adjourned else None} "
+                "(two years early, outside the 68th Congress term 1923-03-04 to 1925-03-03)."
+            )
+        elif h.begins != s.begins:
+            kind = "chamber-start-difference"
+            reason = (
+                f"House start date {h.begins.isoformat()} differs from Senate start date {s.begins.isoformat()}; "
+                "both printed values are retained."
+            )
+        elif h.adjourned != s.adjourned:
+            if (
+                h.adjourned is not None
+                and s.adjourned is not None
+                and h.adjourned == date(h.adjourned.year, 3, 4)
+                and s.adjourned == date(s.adjourned.year, 3, 3)
+                and h.adjourned.year == s.adjourned.year
+            ):
+                kind = "pre-1935-march-boundary"
+                reason = (
+                    f"Pre-1935 term end: House records {h.adjourned.isoformat()} (noon end of legislative day "
+                    f"March 3) while Senate records calendar day {s.adjourned.isoformat()}."
+                )
+            elif (
+                h.adjourned is not None
+                and s.adjourned is not None
+                and (h.adjourned.month, h.adjourned.day) == (s.adjourned.month, s.adjourned.day)
+                and s.adjourned.year == h.adjourned.year + 1
+            ):
+                kind = "senate-mistyped-year"
+                reason = (
+                    f"House adjournment {h.adjourned.isoformat()} corrects Senate printed {s.adjourned.isoformat()} "
+                    "(printed one year late)."
+                )
+            else:
+                kind = "chamber-adjournment-difference"
+                reason = (
+                    f"House adjournment {h.adjourned.isoformat() if h.adjourned else None} differs from "
+                    f"Senate adjournment {s.adjourned.isoformat() if s.adjourned else None}; both printed values retained."
+                )
+
+        reconciled.append(
+            ReconciledSession(
+                congress=congress,
+                session=session_name,
+                begins=begins,
+                adjourned=adjourned,
+                adjournment_status=status,
+                house_session=h.session,
+                house_begins=h.begins,
+                house_adjourned=h.adjourned,
+                senate_session=s.session,
+                senate_begins=s.begins,
+                senate_adjourned=s.adjourned,
+                disagreement_kind=kind,
+                correction_reason=reason,
+            )
+        )
+
+    for (congress, session_name), s_list in sorted(senate_by_key.items()):
+        for s in s_list:
+            if (s.congress, s.session, s.begins) in consumed_senate:
+                continue
+            if (congress, session_name) == (71, "1") and (71, "1") in house_by_key:
+                reconciled.append(
+                    ReconciledSession(
+                        congress=congress,
+                        session="1 (senate-special)",
+                        begins=s.begins,
+                        adjourned=s.adjourned,
+                        adjournment_status=s.adjournment_status,
+                        house_session=None,
+                        house_begins=None,
+                        house_adjourned=None,
+                        senate_session=s.session,
+                        senate_begins=s.begins,
+                        senate_adjourned=s.adjourned,
+                        disagreement_kind="chamber-session-labeling",
+                        correction_reason=(
+                            "Senate page labels this Senate-only post-inauguration special session "
+                            f"({s.begins.isoformat()} to {s.adjourned.isoformat() if s.adjourned else None}) "
+                            "'1st session'; the House 1st session began 1929-04-15 (Senate '1st (E) session')."
+                        ),
+                    )
+                )
+            else:
+                reconciled.append(
+                    ReconciledSession(
+                        congress=congress,
+                        session=s.session,
+                        begins=s.begins,
+                        adjourned=s.adjourned,
+                        adjournment_status=s.adjournment_status,
+                        house_session=None,
+                        house_begins=None,
+                        house_adjourned=None,
+                        senate_session=s.session,
+                        senate_begins=s.begins,
+                        senate_adjourned=s.adjourned,
+                    )
+                )
+
+    return tuple(sorted(reconciled, key=lambda r: (r.congress, r.begins, r.session)))
 
 
 def _house_majority(division: HouseDivision) -> tuple[int, str]:
@@ -497,19 +744,29 @@ def _house_majority(division: HouseDivision) -> tuple[int, str]:
         raise PartyDivisionError(f"House party divisions: the {division.congress} Congress is tied and states no rule")
     index = 0 if first > second else 1
     # Below half the seats the larger party need not have organized the House (the 65th's Democrats did with 214 to
-    # 215): the row says so rather than presenting a plurality as the majority caucus.
+    # 215): the row withholds majority_party rather than presenting a plurality as the organizing caucus.
     absolute = 2 * division.parties[index][1] > division.seats
     return index, "house-seats-as-elected" if absolute else "house-seats-plurality"
 
 
-def party_control(house: tuple[HouseDivision, ...], senate: tuple[SenateCongress, ...]) -> tuple[PartyControl, ...]:
+def party_control(
+    house: tuple[HouseDivision, ...],
+    senate: tuple[SenateCongress, ...],
+    *,
+    house_sessions: Sequence[Session] | None = None,
+) -> tuple[PartyControl, ...]:
     """One row per chamber per change of division, with effective dates.
 
     House rows run for the Congress's term (the Senate page states the term dates both chambers share); Senate rows
     start at each dated change or session opening and end the day before the next begins, and consecutive rows
     stating the same division are one row. The current row's ``effective_to`` is ``None``.
+
+    When ``majority_basis == "house-seats-plurality"``, ``majority_party`` is ``None`` so seat counts and basis are
+    retained without asserting an organizing caucus. When ``house_sessions`` is supplied, cross-page session-opening
+    year typos (the 68th Congress's 2nd session) are reconciled from the House page while keeping the printed date.
     """
     terms = {congress.congress: (congress.term_begins, congress.term_ends) for congress in senate}
+    house_session_map = {(s.congress, s.session): s for s in house_sessions} if house_sessions is not None else {}
     current = max(terms) if terms else None
     rows: list[PartyControl] = []
     for division in house:
@@ -524,7 +781,7 @@ def party_control(house: tuple[HouseDivision, ...], senate: tuple[SenateCongress
                 division.congress,
                 begins,
                 None if division.congress == current else ends,
-                major,
+                None if basis == "house-seats-plurality" else major,
                 major_seats,
                 minor,
                 minor_seats,
@@ -536,20 +793,40 @@ def party_control(house: tuple[HouseDivision, ...], senate: tuple[SenateCongress
             )
         )
     for congress in senate:
-        periods = sorted(congress.periods, key=lambda period: period.effective_from)
-        kept: list[SenatePeriod] = []
-        for period in periods:
-            if kept and (kept[-1].parties, kept[-1].other, kept[-1].vacancies, kept[-1].total) == (
+        adjusted: list[tuple[SenatePeriod, date, date | None, str | None]] = []
+        for period in congress.periods:
+            eff_from = period.effective_from
+            printed_from: date | None = None
+            reason: str | None = None
+            if (
+                period.effective_stated.strip("- ") == ""
+                and period.session_begins < congress.term_begins
+                and (h_sess := house_session_map.get((congress.congress, period.session))) is not None
+                and congress.term_begins <= h_sess.begins <= congress.term_ends
+            ):
+                printed_from = eff_from
+                eff_from = h_sess.begins
+                reason = (
+                    f"House session-dates start {h_sess.begins.isoformat()} reconciles Senate printed "
+                    f"session start {printed_from.isoformat()} (outside {congress.congress}th term "
+                    f"{congress.term_begins.isoformat()} to {congress.term_ends.isoformat()})."
+                )
+            adjusted.append((period, eff_from, printed_from, reason))
+        adjusted.sort(key=lambda item: item[1])
+        kept: list[tuple[SenatePeriod, date, date | None, str | None]] = []
+        for item in adjusted:
+            period = item[0]
+            if kept and (kept[-1][0].parties, kept[-1][0].other, kept[-1][0].vacancies, kept[-1][0].total) == (
                 period.parties,
                 period.other,
                 period.vacancies,
                 period.total,
             ):
                 continue
-            kept.append(period)
-        for position, period in enumerate(kept):
+            kept.append(item)
+        for position, (period, eff_from, printed_from, reason) in enumerate(kept):
             if position + 1 < len(kept):
-                end = kept[position + 1].effective_from - timedelta(days=1)
+                end = kept[position + 1][1] - timedelta(days=1)
             else:
                 end = None if congress.congress == current else congress.term_ends
             (major, major_seats), (minor, minor_seats) = period.parties
@@ -558,7 +835,7 @@ def party_control(house: tuple[HouseDivision, ...], senate: tuple[SenateCongress
                 PartyControl(
                     "senate",
                     congress.congress,
-                    period.effective_from,
+                    eff_from,
                     end,
                     major,
                     major_seats,
@@ -569,6 +846,8 @@ def party_control(house: tuple[HouseDivision, ...], senate: tuple[SenateCongress
                     period.total,
                     "senate-listed-first",
                     SENATE_PARTY_DIVISION_URL,
+                    printed_effective_from=printed_from,
+                    correction_reason=reason,
                 )
             )
     return tuple(rows)
@@ -660,6 +939,7 @@ __all__ = [
     "PartyDivisionError",
     "PartyDivisionRefusedError",
     "PartyDivisionUnavailableError",
+    "ReconciledSession",
     "SenateCongress",
     "SenatePeriod",
     "Session",
@@ -667,5 +947,6 @@ __all__ = [
     "parse_house_session_dates",
     "parse_senate_party_division",
     "party_control",
+    "reconcile_sessions",
     "senate_sessions",
 ]

@@ -1,10 +1,11 @@
 # Retained ACS county observations
 
 The Census American Community Survey (ACS) reader captures selected five-year
-estimates, margins of error and their annotations for one vintage and one state's
-counties. It preserves source strings and JSON nulls before any numeric
-interpretation. Downstream applications own units, suppression meanings and
-comparisons.
+estimates, margins of error and their annotations for one vintage and either one
+state (`"10"`) or nationwide (`"*"`) across counties (`geography="county"`) or
+congressional districts (`geography="congressional district"`). It preserves
+source strings and JSON nulls before any numeric interpretation. Downstream
+applications own units, suppression meanings and comparisons.
 
 The first intended comparison is the 2024 ACS five-year release for Delaware,
 using `B01003_001E/M/EA/MA` (population) and `B19013_001E/M/EA/MA` (median household
@@ -47,13 +48,24 @@ needed. The maintained release publisher and verifier check a bounded evidence
 ZIP containing every metadata/data response. The release reader returns records
 and their evidence references through the ordinary source-workflow API.
 
-Each record carries `dataset`, `vintage`, `geography`, literal `state`, `county`,
-`name` and `geo_id`; `values` contains the requested raw cells. `variables` keeps
-each selected variable's complete native metadata. `value_sources` binds each
-cell to its public request URL, exact response SHA-256, observation time and
-zero-based column/one-based data-row indices. `metadata_sources` binds the
-corresponding variable object and JSON pointer. The source identifier is
-`{vintage}:{state}:{county}`; the profile scope is `census-acs5-counties`.
+Each record carries `dataset`, `vintage`, `geography`, literal `state`, `county`
+(or `congressional_district`), `name` and `geo_id`; `values` contains the
+requested raw cells. `variables` keeps each selected variable's complete native
+metadata. `value_sources` binds each cell to its public request URL, exact
+response SHA-256, observation time and zero-based column/one-based data-row
+indices. `metadata_sources` binds the corresponding variable object and JSON
+pointer. The source identifier is `{vintage}:{state}:{county}` (profile scope
+`census-acs5-counties`, `ACS5_COUNTY_PROFILE`) or
+`{vintage}:{state}:{congressional_district}` (profile scope
+`census-acs5-congressional-districts`, `ACS5_CONGRESSIONAL_DISTRICT_PROFILE`).
+
+Congressional district `GEO_ID` values follow Census summary level `500` with the
+two-digit Congress session suffix (`5001800US...` for the 118th Congress in
+2022–2023 ACS5, `5001900US...` for the 119th Congress in 2024 ACS5), and
+district codes include `"00"` (at-large), `"01"`–`"53"`, `"98"` (DC/PR
+delegate/resident commissioner), and `"ZZ"` (undefined districts). Response
+payloads are capped at `MAX_BYTES = 5 MiB` to cover nationwide 48-variable
+county tables while preserving explicit upper bounds.
 
 ## Meaning and limits
 

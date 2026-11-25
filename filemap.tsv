@@ -462,8 +462,8 @@ src/spicy_docs/sources/agency_reports/xml_elements.py	Literal XML element observ
 src/spicy_docs/sources/base.py	Base interface and shared metadata contracts for acquisition readers.	src
 src/spicy_docs/sources/cbo.py	CBO cost estimates: the per-Congress XML feeds, and what the bot wall refuses.	src
 src/spicy_docs/sources/cbo_pdf_cards.py	CBO PDF card observations using maintained text/structured extraction backends.	src
-src/spicy_docs/sources/census_acs.py	Literal ACS five-year county cells, metadata and bounded credentialed capture.	src
-src/spicy_docs/sources/census_acs_profile.py	Publish and independently replay one retained ACS county query with exact source bytes.	src
+src/spicy_docs/sources/census_acs.py	Literal ACS five-year county and congressional district cells, metadata and bounded credentialed capture.	src
+src/spicy_docs/sources/census_acs_profile.py	Publish and independently replay one retained ACS county or congressional district query with exact source bytes.	src
 src/spicy_docs/sources/census_geocoder.py	Bounded Census geography lookups over the maintained capture transport.	src
 src/spicy_docs/sources/census_geocoder_profile.py	Retain and independently replay one exact Census geography lookup.	src
 src/spicy_docs/sources/cfr/__init__.py	Source identities, locators and offline CFR/eCFR response validation.	src

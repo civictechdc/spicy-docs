@@ -5,7 +5,7 @@ is needed. In particular, offline Federal Register replay must not import GAO's
 live transport as a side effect of obtaining its profile.
 """
 
-from spicy_docs.sources.census_acs_profile import ACS5_COUNTY_PROFILE
+from spicy_docs.sources.census_acs_profile import ACS5_CONGRESSIONAL_DISTRICT_PROFILE, ACS5_COUNTY_PROFILE
 from spicy_docs.sources.census_geocoder_profile import GEOCODER_PROFILE
 from spicy_docs.sources.cms_profile import CMS_PROFILE
 from spicy_docs.sources.fec.audit_profile import FEC_AUDIT_QUERY_PROFILE
@@ -36,6 +36,7 @@ from spicy_docs.sources.regulations_gov.profile import (
 from spicy_docs.sources.treasury_fiscal_profile import TREASURY_FISCAL_PROFILE
 
 __all__ = [
+    "ACS5_CONGRESSIONAL_DISTRICT_PROFILE",
     "ACS5_COUNTY_PROFILE",
     "CMS_PROFILE",
     "FEC_AUDIT_QUERY_PROFILE",

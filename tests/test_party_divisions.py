@@ -26,6 +26,7 @@ from spicy_docs.sources.congress.party_divisions import (
     parse_house_session_dates,
     parse_senate_party_division,
     party_control,
+    reconcile_sessions,
     senate_sessions,
 )
 
@@ -127,8 +128,19 @@ def test_party_control_is_one_row_per_change_with_effective_dates():
         r.majority_party == "Republicans" and r.source_url == SENATE_PARTY_DIVISION_URL for r in senate_83
     )
     # Seven Congresses' larger party held no more than half the House: marked, never called the majority caucus.
-    plurality = {r.congress for r in rows if r.majority_basis == "house-seats-plurality"}
-    assert plurality == {18, 31, 34, 36, 38, 46, 65}
+    plurality = [r for r in rows if r.majority_basis == "house-seats-plurality"]
+    assert {r.congress for r in plurality} == {18, 31, 34, 36, 38, 46, 65}
+    assert all(
+        r.majority_party is None and r.majority_seats > 0 and r.minority_seats > 0 and r.total_seats > 0
+        for r in plurality
+    )
+    house_65 = next(r for r in plurality if r.congress == 65)
+    assert (house_65.majority_seats, house_65.minority_party, house_65.minority_seats, house_65.total_seats) == (
+        215,
+        "Democrats",
+        214,
+        435,
+    )
     # The page's one truncated header ("Pro-Admi", 2nd Congress) carries its era's spelling.
     assert "Pro-Admi" not in {r.majority_party for r in rows}
 
@@ -195,3 +207,88 @@ def test_the_acquirer_names_a_bot_wall_and_keeps_an_unavailable_answer():
         with pytest.raises(PartyDivisionUnavailableError) as unavailable:
             source.acquire_house_divisions()
     assert unavailable.value.capture.status_code == 404
+
+
+def test_unstated_historical_adjournments_are_distinct_from_open_sessions():
+    house = parse_house_session_dates(SESSIONS)
+    open_house = [s for s in house if s.adjourned is None]
+    assert [(s.congress, s.session, s.adjournment_status) for s in open_house] == [(119, "2", "open")]
+    assert all(s.adjournment_status == "adjourned" for s in house if s.adjourned is not None)
+
+    # A historical blank House adjournment cell is "unstated", never "open".
+    historical_blank = SESSIONS.replace(b"Sep. 29, 1789", b"", 1)
+    assert historical_blank != SESSIONS
+    parsed_blank = parse_house_session_dates(historical_blank)
+    assert (parsed_blank[0].adjourned, parsed_blank[0].adjournment_status) == (None, "unstated")
+
+    senate = senate_sessions(parse_senate_party_division(SENATE))
+    senate_no_end = [(s.congress, s.session, s.adjournment_status) for s in senate if s.adjourned is None]
+    assert senate_no_end == [
+        (2, "executive", "unstated"),
+        (3, "executive", "unstated"),
+        (5, "special", "unstated"),
+        (119, "2", "open"),
+    ]
+
+
+def test_reconcile_sessions_retains_originals_and_reasons_for_cross_page_mismatches():
+    house = parse_house_session_dates(SESSIONS)
+    senate = senate_sessions(parse_senate_party_division(SENATE))
+    reconciled = reconcile_sessions(house, senate)
+    by_key = {(r.congress, r.session): r for r in reconciled}
+
+    # (1) 57th, 1st: House 1901-12-02 (first Monday in December) resolves Senate 1901-12-01 (Sunday).
+    r_57_1 = by_key[(57, "1")]
+    assert (r_57_1.begins, r_57_1.house_begins, r_57_1.senate_begins) == (
+        date(1901, 12, 2),
+        date(1901, 12, 2),
+        date(1901, 12, 1),
+    )
+    assert r_57_1.disagreement_kind == "senate-off-by-one-day"
+    assert r_57_1.correction_reason is not None and "first Monday" in r_57_1.correction_reason
+
+    # (2) 68th, 2nd: House 1924-12-01..1925-03-04 resolves Senate mistyped 1922-12-01..1923-03-03.
+    r_68_2 = by_key[(68, "2")]
+    assert (r_68_2.begins, r_68_2.adjourned) == (date(1924, 12, 1), date(1925, 3, 4))
+    assert (r_68_2.house_begins, r_68_2.house_adjourned) == (date(1924, 12, 1), date(1925, 3, 4))
+    assert (r_68_2.senate_begins, r_68_2.senate_adjourned) == (date(1922, 12, 1), date(1923, 3, 3))
+    assert r_68_2.disagreement_kind == "senate-mistyped-year"
+    assert r_68_2.correction_reason is not None and "68th Congress term" in r_68_2.correction_reason
+
+    # (3) 71st, 1st: House '1' pairs with Senate '1 (e)'; Senate's '1' (Mar 4-5) is kept separately.
+    r_71_1 = by_key[(71, "1")]
+    assert (r_71_1.begins, r_71_1.adjourned, r_71_1.house_session, r_71_1.senate_session) == (
+        date(1929, 4, 15),
+        date(1929, 11, 22),
+        "1",
+        "1 (e)",
+    )
+    assert r_71_1.disagreement_kind == "chamber-session-labeling"
+    r_71_sp = by_key[(71, "1 (senate-special)")]
+    assert (r_71_sp.begins, r_71_sp.adjourned, r_71_sp.senate_session, r_71_sp.house_session) == (
+        date(1929, 3, 4),
+        date(1929, 3, 5),
+        "1",
+        None,
+    )
+    assert r_71_sp.disagreement_kind == "chamber-session-labeling"
+
+    # Pre-1935 boundaries, Senate adjournment year typos (74/2, 97/2) and open/unstated statuses also survive.
+    assert by_key[(23, "2")].disagreement_kind == "pre-1935-march-boundary"
+    assert (by_key[(74, "2")].adjourned, by_key[(74, "2")].senate_adjourned) == (date(1936, 6, 20), date(1937, 6, 20))
+    assert (by_key[(97, "2")].adjourned, by_key[(97, "2")].senate_adjourned) == (date(1982, 12, 21), date(1983, 12, 21))
+    assert (by_key[(2, "executive")].adjourned, by_key[(2, "executive")].adjournment_status) == (None, "unstated")
+    assert (by_key[(119, "2")].adjourned, by_key[(119, "2")].adjournment_status) == (None, "open")
+
+
+def test_party_control_reconciles_68th_senate_session_when_house_sessions_supplied():
+    house_sess = parse_house_session_dates(SESSIONS)
+    house_div = parse_house_party_divisions(HOUSE)
+    senate_div = parse_senate_party_division(SENATE)
+    rows = party_control(house_div, senate_div, house_sessions=house_sess)
+    senate_68 = [r for r in rows if r.chamber == "senate" and r.congress == 68]
+    assert [(r.effective_from, r.effective_to, r.majority_seats, r.printed_effective_from) for r in senate_68] == [
+        (date(1923, 12, 3), date(1924, 11, 30), 51, None),
+        (date(1924, 12, 1), date(1925, 3, 3), 52, date(1922, 12, 1)),
+    ]
+    assert senate_68[1].correction_reason is not None and "1924-12-01" in senate_68[1].correction_reason
