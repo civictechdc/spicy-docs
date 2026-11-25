@@ -8,12 +8,17 @@ import pytest
 
 from spicy_docs.reading import house_ptr
 from spicy_docs.sources.house_disclosures import (
+    DEFAULT_INDEX_YEARS,
     HouseDisclosureAcquirer,
     HouseDisclosureError,
     index_url,
+    index_years,
+    is_native_ptr_candidate,
     parse_index_tsv,
     parse_index_zip,
+    parse_index_zips,
     report_url,
+    select_ptr_rows,
 )
 from spicy_docs.transport.credentials import CredentialRefusedError
 
@@ -206,3 +211,125 @@ def test_acquisition_uses_direct_exact_get_and_refuses_error_shape_and_status():
             pytest.raises((ValueError, CredentialRefusedError)),
         ):
             acquirer.acquire_ptr(year=2025, doc_id="20030591")
+
+
+def _index_zip(year: int, rows: list[bytes]) -> bytes:
+    import io
+    import zipfile
+
+    buf = io.BytesIO()
+    with zipfile.ZipFile(buf, "w", zipfile.ZIP_DEFLATED) as zf:
+        zf.writestr(f"{year}FD.txt", HEADER + b"".join(rows))
+    return buf.getvalue()
+
+
+def test_multi_year_index_years_and_parse_index_zips_cover_2008_through_2026():
+    assert DEFAULT_INDEX_YEARS == tuple(range(2008, 2027))
+    assert index_years() == DEFAULT_INDEX_YEARS
+    assert index_years(start_year=2024, end_year=2026) == (2024, 2025, 2026)
+    assert index_years([2008, 2025, 2026]) == (2008, 2025, 2026)
+
+    for bad_kwargs in [
+        {"years": []},
+        {"years": [2025, 2025]},
+        {"years": [2007]},
+        {"start_year": 2026, "end_year": 2024},
+    ]:
+        with pytest.raises(HouseDisclosureError):
+            index_years(**bad_kwargs)
+
+    z2008 = _index_zip(2008, [b"\tSmith\tJane\t\tA\tCA01\t2008\t5/15/2008\t1000001\n"])
+    z2025 = _index_zip(
+        2025,
+        [
+            b"\tDoe\tJohn\t\tP\tNY01\t2025\t7/1/2025\t20030591\n",
+            b"\tRoe\tPat\t\tB\tTX02\t2025\t7/2/2025\t10030592\n",
+        ],
+    )
+    z2026 = _index_zip(2026, [b"\tLee\tKim\t\tP\tWA03\t2026\t1/15/2026\t20040001\n"])
+
+    rows = parse_index_zips({2008: z2008, 2025: z2025, 2026: z2026})
+    assert [(r.index_year, r.filing_type, r.doc_id) for r in rows] == [
+        (2008, "A", "1000001"),
+        (2025, "P", "20030591"),
+        (2025, "B", "10030592"),
+        (2026, "P", "20040001"),
+    ]
+    assert not is_native_ptr_candidate(rows[0])  # Form A scoped out
+    assert not is_native_ptr_candidate(rows[2])  # Form B scoped out
+    ptrs = select_ptr_rows(rows)
+    assert [(r.index_year, r.doc_id) for r in ptrs] == [(2025, "20030591"), (2026, "20040001")]
+
+
+def test_acquirer_supports_multi_year_index_and_ptr_budgets_and_refuses_forms_a_b():
+    archives = {
+        yr: _index_zip(
+            yr,
+            [
+                f"\tFiler{yr}\tAlex\t\tP\tIL10\t{yr}\t7/1/{yr}\t{yr}001\n".encode(),
+                f"\tAnnual{yr}\tSam\t\tA\tIL10\t{yr}\t5/15/{yr}\t{yr}002\n".encode(),
+                f"\tNewFiler{yr}\tPat\t\tB\tIL10\t{yr}\t5/16/{yr}\t{yr}003\n".encode(),
+            ],
+        )
+        for yr in range(2008, 2027)
+    }
+    calls = []
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        url = str(request.url)
+        calls.append(url)
+        for yr, body in archives.items():
+            if url == index_url(yr):
+                return httpx.Response(200, headers={"content-type": "application/zip"}, stream=httpx.ByteStream(body))
+        if url == report_url(2025, "20030591", ptr=True):
+            return httpx.Response(
+                200, headers={"content-type": "application/pdf"}, stream=httpx.ByteStream(original("20030591"))
+            )
+        if url == report_url(2025, "20030594", ptr=True):
+            return httpx.Response(
+                200, headers={"content-type": "application/pdf"}, stream=httpx.ByteStream(original("20030594"))
+            )
+        if url == report_url(2025, "20026590", ptr=True):
+            return httpx.Response(
+                200, headers={"content-type": "application/pdf"}, stream=httpx.ByteStream(original("20026590"))
+            )
+        return httpx.Response(404, stream=httpx.ByteStream(b"missing"))
+
+    # Full 2008-2026 batch succeeds under single configurable budget (>2 pilot limit).
+    with HouseDisclosureAcquirer(
+        max_requests=25, min_request_interval_seconds=0, transport=httpx.MockTransport(handler)
+    ) as acquirer:
+        captures = acquirer.acquire_indexes(start_year=2008, end_year=2026)
+        assert [c.year for c in captures] == list(range(2008, 2027))
+        assert len(calls) == 19
+
+        # Batch PTR acquisition >2 PDFs under lifted budget; blank ownership remains "" (never "Self").
+        ptrs = acquirer.acquire_ptrs([(2025, "20030591"), (2025, "20030594"), (2025, "20026590")])
+        assert [p.doc_id for p in ptrs] == ["20030591", "20030594", "20026590"]
+        parsed_first = house_ptr.read_ptr_pdf(ptrs[0].capture.body, doc_id="20030591")
+        assert parsed_first["transactions"][0]["owner_raw"] == ""
+
+        # Forms A and B are explicitly refused before any HTTP request is made.
+        annual_a = next(r for r in captures[0].rows if r.filing_type == "A")
+        annual_b = next(r for r in captures[0].rows if r.filing_type == "B")
+        before_calls = len(calls)
+        with pytest.raises(HouseDisclosureError, match="outside native PTR scope"):
+            acquirer.acquire_ptrs([annual_a])
+        with pytest.raises(HouseDisclosureError, match="outside native PTR scope"):
+            acquirer.acquire_ptrs([annual_b])
+        assert len(calls) == before_calls
+
+    # Tight max_requests budget still refuses cleanly when batch exceeds budget.
+    with (
+        HouseDisclosureAcquirer(
+            max_requests=2, min_request_interval_seconds=0, transport=httpx.MockTransport(handler)
+        ) as tight,
+        pytest.raises(HouseDisclosureError, match="budget"),
+    ):
+        tight.acquire_indexes([2024, 2025, 2026])
+
+    # Corrupt deflate payload inside ZIP raises HouseDisclosureError rather than raw zlib.error.
+    corrupt_zip = bytearray(_index_zip(2025, [b"\tDoe\tJohn\t\tP\tNY01\t2025\t7/1/2025\t20030591\n"]))
+    corrupt_zip[35] ^= 0xFF
+    with pytest.raises(HouseDisclosureError, match="cannot be read"):
+        parse_index_zip(bytes(corrupt_zip), year=2025)
