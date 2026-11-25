@@ -94,6 +94,7 @@ docs/sources/legislators.md	Community legislators crosswalk	doc
 docs/sources/listings.md	Walk publisher list pages	doc
 docs/sources/nppes.md	Read retained NPPES provider observations	doc
 docs/sources/ofac.md	OFAC enhanced sanctions snapshots	doc
+docs/sources/oira.md	Read RegInfo.gov OIRA EO 12866 bulk XML	doc
 docs/sources/party-divisions.md	Read session dates and chamber party control from the House and Senate history pages	doc
 docs/sources/press-releases.md	Appropriations committee press releases	doc
 docs/sources/public-comments.md	Captured public comments	doc
@@ -638,6 +639,7 @@ src/spicy_docs/sources/mirrulations.py	Reader connector for the Mirrulations S3 
 src/spicy_docs/sources/nppes.py	Read pinned NPPES CSV cohorts without losing literal cells or repeated sidecar rows.	src
 src/spicy_docs/sources/ofac.py	Literal OFAC enhanced XML observations from one pinned official ZIP.	src
 src/spicy_docs/sources/ofac_profile.py	One pinned OFAC enhanced export through the maintained source-release stream.	src
+src/spicy_docs/sources/oira.py	Reader for RegInfo.gov OIRA Executive Order 12866 bulk XML reviews and meetings.	src
 src/spicy_docs/sources/public_comments/__init__.py	Profile for exact captures of the community public-comment table.	src
 src/spicy_docs/sources/public_comments/native.py	Capture exact spicy-regs public comment partitions as source-native releases.	src
 src/spicy_docs/sources/public_comments/profile.py	Profile for exact captures of the community public-comment table.	src
@@ -1133,6 +1135,7 @@ tests/test_ocr_batch.py	Batch qualification retains asynchronous failures and re
 tests/test_ocr_capture.py	Capture must preserve literal outcomes and paid-request recovery without claiming accuracy.	test
 tests/test_ocr_qualification.py	The qualification gate detects omissions, reordered text, wrong cells and incomplete reads.	test
 tests/test_ofac.py	Source fidelity, exact selected-list admission and ordinary signed-redirect transport.	test
+tests/test_oira.py	Offline tests for the RegInfo.gov OIRA EO 12866 bulk XML reader.	test
 tests/test_opinion_markdown.py	CourtListener opinion bodies as Markdown, read back by an independent parser (marko, GFM + footnotes).	test
 tests/test_optional_dependencies.py	Core operations and setup failures with optional imports unavailable.	test
 tests/test_paged_json.py	The shared paged-JSON reader: exact page capture, credential handling, traversal refusals and pooled walks.	test
