@@ -28,7 +28,10 @@ from zipfile import ZIP_DEFLATED, ZIP_STORED, BadZipFile, ZipFile, ZipInfo
 
 from spicy_docs.reading.media_types import bare_media_type
 from spicy_docs.reading.refusals import RefusedResponse, attach_refused_response
-from spicy_docs.transport.captured import CapturedBodyResponse, attach_capture, observed_instant, refused_capture
+from spicy_docs.transport.captured import CapturedBodyResponse, attach_capture, observed_instant
+from spicy_docs.transport.credentials import CredentialRefusedError, failure_reason
+from spicy_docs.transport.http import RetryableHTTPStatusError
+from spicy_docs.transport.retry import retry_http
 from spicy_docs.transport.source_acquirer import (
     SourceAcquirer,
     check_byte_bound,
@@ -49,6 +52,7 @@ PARSER_VERSION = "irs-527-v1"
 DEFAULT_MAX_ARCHIVE_BYTES = 2 * 1024**3
 DEFAULT_MAX_MEMBER_BYTES = 16 * 1024**3
 DEFAULT_MAX_LINE_BYTES = 64 * 1024
+_REFUSAL_BODY_MAX_BYTES = 1024 * 1024
 DEFAULT_USER_AGENT = "spicy-docs-irs-527/1.0"
 ARCHIVE_MEDIA_TYPES = ("application/zip", "application/x-zip-compressed", "application/octet-stream")
 RECORD_TYPES = ("H", "1", "2", "A", "B", "D", "E", "R", "F")
@@ -554,6 +558,48 @@ def iter_archive_records(
         raise Irs527Error(f"IRS 527 ZIP could not be read: {error}") from error
 
 
+class _RetryableIrs527TransportError(ConnectionError):
+    """Retryable transport error during streaming download without raw provider text."""
+
+
+def _refusal_media_type(response: httpx.Response) -> str:
+    if response.headers.get("content-encoding", "identity").strip().lower() != "identity":
+        return "application/octet-stream"
+    return (response.headers.get("content-type") or "application/octet-stream").split(";", 1)[0].strip() or (
+        "application/octet-stream"
+    )
+
+
+def _stated_content_length(response: httpx.Response) -> int | None:
+    stated = response.headers.get("content-length")
+    return int(stated) if stated is not None and stated.isascii() and stated.isdigit() else None
+
+
+def _read_bounded_refusal(
+    response: httpx.Response,
+    *,
+    max_bytes: int,
+    default_reason: str | None,
+) -> tuple[bytes | None, str, str | None, int | None, int | None]:
+    """Read at most ``max_bytes`` of a refused/non-200 response without buffering bulk payloads."""
+    import httpx
+
+    media_type = _refusal_media_type(response)
+    stated = _stated_content_length(response)
+    if stated is not None and stated > max_bytes:
+        return None, media_type, "response-byte-limit", None, stated
+    body = bytearray()
+    try:
+        for chunk in response.iter_raw(chunk_size=min(max_bytes + 1, 64 * 1024)):
+            observed = len(body) + len(chunk)
+            if observed > max_bytes:
+                return None, media_type, "response-byte-limit", observed, stated
+            body.extend(chunk)
+    except (httpx.RequestError, CredentialRefusedError):
+        return None, media_type, "response-unavailable", len(body), stated
+    return bytes(body), media_type, default_reason, len(body), stated
+
+
 class Irs527Acquirer(SourceAcquirer):
     """Bounded GET-only acquirer for IRS 527 ``PolOrgsFullData.zip``.
 
@@ -622,110 +668,332 @@ class Irs527Acquirer(SourceAcquirer):
         )
         return capture
 
-    def download_full_data(self, destination: Path, *, max_bytes: int | None = None) -> Irs527ArchiveDownload:
+    def download_full_data(
+        self,
+        destination: Path,
+        *,
+        max_bytes: int | None = None,
+        max_attempts: int | None = None,
+    ) -> Irs527ArchiveDownload:
         """Stream ``PolOrgsFullData.zip`` via GET directly to ``destination`` without buffering in memory."""
+        import httpx
+
         limit = self.max_bytes if max_bytes is None else max_bytes
         check_byte_bound(limit, "max_bytes", self.max_bytes)
+        if max_attempts is not None:
+            check_request_count(max_attempts, "max_attempts")
+        refusal_limit = min(limit, _REFUSAL_BODY_MAX_BYTES)
         target = Path(destination)
         target.parent.mkdir(parents=True, exist_ok=True)
         temp_path = target.with_name(f".{target.name}.part")
         self._http.reset_budget()
-        digest = hashlib.sha256()
-        observed = 0
-        status = 0
-        resolved_url = FULL_DATA_URL
-        content_type: str | None = None
-        observed_at = observed_instant(self._clock)
-        try:
-            with self._http._response("GET", FULL_DATA_URL, {"Accept-Encoding": "identity"}, None) as response:
-                status = response.status_code
-                resolved_url = str(response.url)
-                content_type = response.headers.get("content-type")
-                observed_at = observed_instant(self._clock)
-                if status in (401, 403):
-                    from spicy_docs.transport.credentials import CredentialRefusedError
-
-                    error = CredentialRefusedError(f"Body source answered HTTP {status}; stopping acquisition")
-                    attach_refused_response(
-                        error,
-                        RefusedResponse(
-                            FULL_DATA_URL,
-                            "transport",
-                            None,
-                            content_type or "application/octet-stream",
-                            "access-refused",
-                        ),
-                    )
-                    raise error
-                if status != 200:
-                    raise Irs527Error(f"IRS 527 source answered HTTP {status}")
-                check_final_url(
-                    resolved_url,
+        remaining = self.remaining_requests
+        if remaining <= 0:
+            budget_error = Irs527Error("Source acquisition exhausted its total request budget")
+            attach_refused_response(
+                budget_error,
+                RefusedResponse(
                     FULL_DATA_URL,
-                    error_type=Irs527Error,
-                    message="IRS 527 final URL differs from fullData endpoint",
+                    "before-request",
+                    None,
+                    "application/octet-stream",
+                    "request-budget-exhausted",
+                ),
+            )
+            budget_error.__dict__[self.context_key] = {
+                "url": FULL_DATA_URL,
+                "method": "GET",
+                "requestCount": self._http.request_count,
+            }
+            raise budget_error
+        attempts = remaining if max_attempts is None else min(remaining, max_attempts)
+
+        def _attach_failure_evidence(
+            error: Exception,
+            *,
+            response: httpx.Response | None,
+            status: int,
+            resolved_url: str,
+            content_type: str | None,
+            observed_at: str,
+            stage: str,
+            default_reason: str | None,
+        ) -> None:
+            if response is not None:
+                body_bytes, media_type, reason, observed_size, stated_size = _read_bounded_refusal(
+                    response, max_bytes=refusal_limit, default_reason=default_reason
                 )
-                encoding = response.headers.get("content-encoding", "identity").strip().lower()
-                if encoding != "identity":
-                    raise Irs527Error("IRS 527 response uses unsupported content encoding")
-                if bare_media_type(content_type) not in ARCHIVE_MEDIA_TYPES:
-                    raise Irs527Error("IRS 527 source Content-Type differs from ZIP")
-                stated = response.headers.get("content-length")
-                if stated is not None:
-                    if not stated.isascii() or not stated.isdigit():
-                        raise Irs527Error("IRS 527 response Content-Length is invalid")
-                    if int(stated) > limit:
-                        raise Irs527Error("IRS 527 response exceeds its byte bound")
-                first_prefix = bytearray()
-                with open(temp_path, "wb") as out:
-                    for chunk in response.iter_raw(chunk_size=64 * 1024):
-                        observed += len(chunk)
-                        if observed > limit:
-                            raise Irs527Error("IRS 527 response exceeds its byte bound")
-                        if len(first_prefix) < 4:
-                            first_prefix.extend(chunk[: 4 - len(first_prefix)])
-                            if len(first_prefix) == 4 and bytes(first_prefix) != b"PK\x03\x04":
-                                raise Irs527Error("IRS 527 response does not start with a ZIP local file header")
-                        digest.update(chunk)
-                        out.write(chunk)
-                if len(first_prefix) < 4 or bytes(first_prefix) != b"PK\x03\x04":
-                    raise Irs527Error("IRS 527 response does not start with a ZIP local file header")
-                if stated is not None and int(stated) != observed:
-                    raise Irs527Error("IRS 527 response size differs from Content-Length")
-            temp_path.replace(target)
-        except Exception as error:
+            else:
+                body_bytes = None
+                media_type = (content_type or "application/octet-stream").split(";", 1)[0].strip()
+                reason = default_reason or "response-unavailable"
+                observed_size = None
+                stated_size = None
+            attach_refused_response(
+                error,
+                RefusedResponse(
+                    FULL_DATA_URL,
+                    stage,
+                    body_bytes,
+                    media_type,
+                    reason,
+                    observed_size,
+                    stated_size,
+                ),
+            )
+            attach_capture(
+                error,
+                CapturedBodyResponse(
+                    requested_url=FULL_DATA_URL,
+                    resolved_url=resolved_url,
+                    status_code=status,
+                    content_type=content_type or media_type,
+                    observed_at=observed_at,
+                    body=body_bytes if body_bytes is not None else b"",
+                ),
+            )
+
+        def attempt() -> Irs527ArchiveDownload:
             if temp_path.exists():
                 temp_path.unlink()
+            digest = hashlib.sha256()
+            observed = 0
+            status = 0
+            resolved_url = FULL_DATA_URL
+            content_type: str | None = None
+            observed_at = observed_instant(self._clock)
+            try:
+                with self._http.open_stream("GET", FULL_DATA_URL, headers={"Accept-Encoding": "identity"}) as response:
+                    status = response.status_code
+                    resolved_url = str(response.url)
+                    content_type = response.headers.get("content-type")
+                    observed_at = (
+                        response.extensions["spicy_docs_retained_observed_at"]
+                        if "spicy_docs_retained_observed_at" in response.extensions
+                        else observed_instant(self._clock)
+                    )
+                    if status in (401, 403):
+                        body_bytes, media_type, reason, observed_size, stated_size = _read_bounded_refusal(
+                            response, max_bytes=refusal_limit, default_reason="access-refused"
+                        )
+                        error = CredentialRefusedError(f"Body source answered HTTP {status}; stopping acquisition")
+                        attach_refused_response(
+                            error,
+                            RefusedResponse(
+                                FULL_DATA_URL,
+                                "transport",
+                                body_bytes,
+                                media_type,
+                                reason,
+                                observed_size,
+                                stated_size,
+                            ),
+                        )
+                        raise error
+                    if status == 429 or status >= 500:
+                        retry_error = RetryableHTTPStatusError(
+                            f"Body source answered retryable HTTP {status}",
+                            request=response.request,
+                            response=response,
+                        )
+                        _attach_failure_evidence(
+                            retry_error,
+                            response=response,
+                            status=status,
+                            resolved_url=resolved_url,
+                            content_type=content_type,
+                            observed_at=observed_at,
+                            stage="transport",
+                            default_reason=f"http-{status}",
+                        )
+                        raise retry_error
+                    validation_failure: str | None = None
+                    if status != 200:
+                        validation_failure = f"IRS 527 source answered HTTP {status}"
+                    elif resolved_url != FULL_DATA_URL:
+                        validation_failure = "IRS 527 final URL differs from fullData endpoint"
+                    elif response.headers.get("content-encoding", "identity").strip().lower() != "identity":
+                        validation_failure = "IRS 527 response uses unsupported content encoding"
+                    elif bare_media_type(content_type) not in ARCHIVE_MEDIA_TYPES:
+                        validation_failure = "IRS 527 source Content-Type differs from ZIP"
+                    if validation_failure is not None:
+                        error = Irs527Error(validation_failure)
+                        _attach_failure_evidence(
+                            error,
+                            response=response,
+                            status=status,
+                            resolved_url=resolved_url,
+                            content_type=content_type,
+                            observed_at=observed_at,
+                            stage="source-validation",
+                            default_reason=None,
+                        )
+                        raise error
+                    stated = response.headers.get("content-length")
+                    if stated is not None:
+                        if not stated.isascii() or not stated.isdigit():
+                            raise Irs527Error("IRS 527 response Content-Length is invalid")
+                        if int(stated) > limit:
+                            oversize_error = Irs527Error("IRS 527 response exceeds its byte bound")
+                            attach_refused_response(
+                                oversize_error,
+                                RefusedResponse(
+                                    FULL_DATA_URL,
+                                    "transport",
+                                    None,
+                                    _refusal_media_type(response),
+                                    "response-byte-limit",
+                                    stated_byte_size=int(stated),
+                                ),
+                            )
+                            raise oversize_error
+                    first_prefix = bytearray()
+                    with open(temp_path, "wb") as out:
+                        for chunk in response.iter_raw(chunk_size=64 * 1024):
+                            observed += len(chunk)
+                            if observed > limit:
+                                oversize_error = Irs527Error("IRS 527 response exceeds its byte bound")
+                                attach_refused_response(
+                                    oversize_error,
+                                    RefusedResponse(
+                                        FULL_DATA_URL,
+                                        "transport",
+                                        None,
+                                        _refusal_media_type(response),
+                                        "response-byte-limit",
+                                        observed,
+                                        int(stated) if stated is not None else None,
+                                    ),
+                                )
+                                raise oversize_error
+                            if len(first_prefix) < 4:
+                                first_prefix.extend(chunk[: 4 - len(first_prefix)])
+                                if len(first_prefix) == 4 and bytes(first_prefix) != b"PK\x03\x04":
+                                    prefix_error = Irs527Error(
+                                        "IRS 527 response does not start with a ZIP local file header"
+                                    )
+                                    attach_refused_response(
+                                        prefix_error,
+                                        RefusedResponse(
+                                            FULL_DATA_URL,
+                                            "source-validation",
+                                            bytes(first_prefix),
+                                            _refusal_media_type(response),
+                                            observed_byte_size=len(first_prefix),
+                                        ),
+                                    )
+                                    raise prefix_error
+                            digest.update(chunk)
+                            out.write(chunk)
+                    if len(first_prefix) < 4 or bytes(first_prefix) != b"PK\x03\x04":
+                        prefix_error = Irs527Error("IRS 527 response does not start with a ZIP local file header")
+                        attach_refused_response(
+                            prefix_error,
+                            RefusedResponse(
+                                FULL_DATA_URL,
+                                "source-validation",
+                                bytes(first_prefix),
+                                _refusal_media_type(response),
+                                observed_byte_size=len(first_prefix),
+                            ),
+                        )
+                        raise prefix_error
+                    if stated is not None and int(stated) != observed:
+                        raise Irs527Error("IRS 527 response size differs from Content-Length")
+                temp_path.replace(target)
+            except httpx.RequestError as request_error:
+                if temp_path.exists():
+                    temp_path.unlink()
+                transport_error = _RetryableIrs527TransportError(
+                    f"IRS 527 transport failed while downloading archive: {failure_reason(request_error)}"
+                )
+                attach_refused_response(
+                    transport_error,
+                    RefusedResponse(
+                        FULL_DATA_URL,
+                        "transport",
+                        None,
+                        (content_type or "application/octet-stream").split(";", 1)[0].strip(),
+                        "response-unavailable",
+                        observed if observed > 0 else None,
+                    ),
+                )
+                raise transport_error from None
+            except Exception as error:
+                if temp_path.exists():
+                    temp_path.unlink()
+                if isinstance(error, Irs527Error) and "refused_response" not in error.__dict__:
+                    _attach_failure_evidence(
+                        error,
+                        response=None,
+                        status=status,
+                        resolved_url=resolved_url,
+                        content_type=content_type,
+                        observed_at=observed_at,
+                        stage="source-validation",
+                        default_reason="response-unavailable",
+                    )
+                elif isinstance(error, Irs527Error) and "capture" not in error.__dict__:
+                    refused = error.__dict__.get("refused_response")
+                    attach_capture(
+                        error,
+                        CapturedBodyResponse(
+                            requested_url=FULL_DATA_URL,
+                            resolved_url=resolved_url,
+                            status_code=status,
+                            content_type=content_type or "application/octet-stream",
+                            observed_at=observed_at,
+                            body=refused.response_bytes
+                            if isinstance(refused, RefusedResponse) and refused.response_bytes is not None
+                            else b"",
+                        ),
+                    )
+                raise
+            return Irs527ArchiveDownload(
+                requested_url=FULL_DATA_URL,
+                resolved_url=resolved_url,
+                status_code=status,
+                content_type=content_type,
+                observed_at=observed_at,
+                path=target,
+                byte_size=observed,
+                sha256="sha256:" + digest.hexdigest(),
+            )
+
+        try:
+            return retry_http(
+                attempt,
+                retryable=(_RetryableIrs527TransportError, RetryableHTTPStatusError),
+                max_attempts=attempts,
+            )
+        except RetryableHTTPStatusError as error:
+            wrapped = Irs527Error(f"IRS 527 source answered HTTP {error.response.status_code}")
+            for key in ("refused_response", "capture"):
+                if key in error.__dict__:
+                    wrapped.__dict__[key] = error.__dict__[key]
+            wrapped.__dict__[self.context_key] = {
+                "url": FULL_DATA_URL,
+                "method": "GET",
+                "requestCount": self._http.request_count,
+            }
+            raise wrapped from error
+        except _RetryableIrs527TransportError as error:
+            wrapped = Irs527Error(str(error))
+            if "refused_response" in error.__dict__:
+                wrapped.__dict__["refused_response"] = error.__dict__["refused_response"]
+            wrapped.__dict__[self.context_key] = {
+                "url": FULL_DATA_URL,
+                "method": "GET",
+                "requestCount": self._http.request_count,
+            }
+            raise wrapped from error
+        except Exception as error:
             error.__dict__[self.context_key] = {
                 "url": FULL_DATA_URL,
                 "method": "GET",
                 "requestCount": self._http.request_count,
             }
-            if isinstance(error, Irs527Error) and "refused_response" not in error.__dict__:
-                failure_capture = CapturedBodyResponse(
-                    requested_url=FULL_DATA_URL,
-                    resolved_url=resolved_url,
-                    status_code=status,
-                    content_type=content_type or "application/octet-stream",
-                    observed_at=observed_at,
-                    body=b"",
-                )
-                attach_capture(error, failure_capture)
-                attach_refused_response(
-                    error,
-                    refused_capture(failure_capture, stage="source-validation"),
-                )
             raise
-        return Irs527ArchiveDownload(
-            requested_url=FULL_DATA_URL,
-            resolved_url=resolved_url,
-            status_code=status,
-            content_type=content_type,
-            observed_at=observed_at,
-            path=target,
-            byte_size=observed,
-            sha256="sha256:" + digest.hexdigest(),
-        )
 
 
 __all__ = [

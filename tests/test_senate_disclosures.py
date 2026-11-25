@@ -173,3 +173,99 @@ def test_native_exact_hour_timestamp_preserves_source_precision():
     assert parse_electronic_ptr(raw, filing)["filed_at_raw"] == "Filed 10/30/2025 @ 5 PM"
     with pytest.raises(SenateDisclosureError, match="timestamp"):
         parse_electronic_ptr(raw.replace(b"@ 5 PM", b"@ 13 PM"), filing)
+
+
+def test_open_sets_explicit_user_agent_and_completes_session():
+    seen = []
+
+    def respond(request: httpx.Request) -> httpx.Response:
+        seen.append((request.method, str(request.url), request.headers.get("User-Agent")))
+        if request.method == "GET":
+            return httpx.Response(
+                200,
+                headers={"Content-Type": "text/html", "Set-Cookie": "csrftoken=csrf-abc; Path=/"},
+                stream=httpx.ByteStream(
+                    b'<form><input type="hidden" name="csrfmiddlewaretoken" value="form-tok"/></form>'
+                ),
+            )
+        return httpx.Response(
+            302,
+            headers={"Location": "/search/", "Set-Cookie": "sessionid=sess-xyz; Path=/"},
+            stream=httpx.ByteStream(b""),
+        )
+
+    reader = SenateEfdReader.open(accepted_terms=True, interval=0, transport=httpx.MockTransport(respond))
+    try:
+        assert seen == [
+            ("GET", "https://efdsearch.senate.gov/search/home/", "spicy-docs-senate-disclosures/1.0"),
+            ("POST", "https://efdsearch.senate.gov/search/home/", "spicy-docs-senate-disclosures/1.0"),
+        ]
+    finally:
+        reader.close()
+
+
+def test_open_403_attaches_sanitized_refusal_metadata_without_leaking_secrets():
+    def get_403(_request: httpx.Request) -> httpx.Response:
+        return httpx.Response(
+            403,
+            headers={
+                "Content-Type": "text/html; charset=utf-8",
+                "Server": "AkamaiGHost",
+                "X-Akamai-Request-Id": "ak-ref-1",
+                "Set-Cookie": "secret_cookie=DO_NOT_LEAK; Path=/",
+            },
+            stream=httpx.ByteStream(b"<html>Access Denied</html>"),
+        )
+
+    with pytest.raises(SenateDisclosureError, match="HTTP 403") as exc_info:
+        SenateEfdReader.open(accepted_terms=True, interval=0, transport=httpx.MockTransport(get_403))
+    err = exc_info.value
+    assert err.refused_response.response_bytes == b"<html>Access Denied</html>"
+    assert err.refused_response.media_type == "text/html"
+    assert err.refused_response.unavailable_reason == "access-refused"
+    assert err.capture.status_code == 403
+    meta = err.senate_agreement_refusal
+    assert meta["status_code"] == 403
+    assert meta["method"] == "GET"
+    assert ("server", "AkamaiGHost") in meta["headers"]
+    assert ("x-akamai-request-id", "ak-ref-1") in meta["headers"]
+    assert all("set-cookie" not in name and "DO_NOT_LEAK" not in val for name, val in meta["headers"])
+
+    # POST 403 echoing session CSRF token withholds body and scrubs headers
+    def post_403(request: httpx.Request) -> httpx.Response:
+        if request.method == "GET":
+            return httpx.Response(
+                200,
+                headers={"Content-Type": "text/html", "Set-Cookie": "csrftoken=SECRET_CSRF_TOKEN; Path=/"},
+                stream=httpx.ByteStream(
+                    b'<form><input type="hidden" name="csrfmiddlewaretoken" value="SECRET_FORM_TOKEN"/></form>'
+                ),
+            )
+        return httpx.Response(
+            403,
+            headers={
+                "Content-Type": "text/html",
+                "Set-Cookie": "sessionid=SECRET_SESS; Path=/",
+                "X-Request-Id": "req-SECRET_CSRF_TOKEN",
+            },
+            stream=httpx.ByteStream(b"Refused for token SECRET_FORM_TOKEN"),
+        )
+
+    with pytest.raises(SenateDisclosureError, match="HTTP 403") as post_exc:
+        SenateEfdReader.open(accepted_terms=True, interval=0, transport=httpx.MockTransport(post_403))
+    post_err = post_exc.value
+    assert post_err.refused_response.response_bytes is None
+    assert post_err.refused_response.unavailable_reason == "session-material-echoed"
+    post_meta = post_err.senate_agreement_refusal
+    assert post_meta["method"] == "POST"
+    assert ("x-request-id", "req-<redacted>") in post_meta["headers"]
+    assert all("SECRET" not in val for _name, val in post_meta["headers"])
+
+    # Transport error attaches unavailable refusal metadata
+    def transport_fail(_request: httpx.Request) -> httpx.Response:
+        raise httpx.ConnectError("connection dropped")
+
+    with pytest.raises(SenateDisclosureError, match="transport failed") as net_exc:
+        SenateEfdReader.open(accepted_terms=True, interval=0, transport=httpx.MockTransport(transport_fail))
+    assert net_exc.value.refused_response.unavailable_reason == "response-unavailable"
+    assert net_exc.value.senate_agreement_refusal["unavailable_reason"] == "response-unavailable"

@@ -12,6 +12,7 @@ outside this reader. A selected year is the filing/submission year.
 from __future__ import annotations
 
 import json
+import math
 import re
 import time
 from dataclasses import dataclass
@@ -19,7 +20,10 @@ from datetime import date
 from urllib.parse import urlencode, urlsplit
 from uuid import UUID
 
+from spicy_docs.reading.refusals import RefusedResponse, attach_refused_response
 from spicy_docs.transport.capture import BoundedHttpCapture
+from spicy_docs.transport.captured import CapturedBodyResponse, attach_capture, observed_instant
+from spicy_docs.transport.credentials import scrub_credential
 from spicy_docs.transport.source_acquirer import utc_now
 
 ORIGIN = "https://efdsearch.senate.gov"
@@ -27,6 +31,23 @@ SEARCH_URL = ORIGIN + "/search/report/data/"
 PARSER_REVISION = "2965e8796bd4cb9423a83b964a1f9dbd076a0ad6"
 HEADERS = ("#", "Transaction Date", "Owner", "Ticker", "Asset Name", "Asset Type", "Type", "Amount", "Comment")
 MAX_BYTES = 2 * 1024 * 1024
+DEFAULT_USER_AGENT = "spicy-docs-senate-disclosures/1.0"
+_AGREEMENT_REFUSAL_MAX_BYTES = 65536
+_SAFE_REFUSAL_HEADERS = (
+    "content-type",
+    "content-length",
+    "content-encoding",
+    "location",
+    "retry-after",
+    "server",
+    "date",
+    "via",
+    "cf-ray",
+    "x-cache",
+    "x-akamai-request-id",
+    "x-request-id",
+    "x-served-by",
+)
 _TITLE = re.compile(r"Periodic Transaction Report for (\d{2}/\d{2}/\d{4})(?: \(Amendment(?: (\d+))?\))?")
 _PATH = re.compile(r"/search/view/(ptr|paper)/([0-9a-fA-F-]{36})/")
 
@@ -240,12 +261,123 @@ def parse_electronic_ptr(body, filing):
     return {"filer_heading": name, "filed_at_raw": filed[0], "transaction_count": total, "transactions": transactions}
 
 
+def _validate_user_agent(user_agent):
+    if not isinstance(user_agent, str) or not user_agent.strip() or any(ch in user_agent for ch in "\r\n\0"):
+        raise SenateDisclosureError("Senate user_agent must be a single non-empty header value")
+    return user_agent.strip()
+
+
+def _scrub_secret_text(value: str, secrets: tuple[str, ...]) -> str:
+    cleaned = scrub_credential(value, *secrets)
+    for secret in secrets:
+        if secret:
+            cleaned = cleaned.replace(secret, "<redacted>")
+    return cleaned
+
+
+def _sanitized_refusal_headers(headers, *, secrets: tuple[str, ...]) -> tuple[tuple[str, str], ...]:
+    sanitized: list[tuple[str, str]] = []
+    for name in _SAFE_REFUSAL_HEADERS:
+        for value in headers.get_list(name):
+            sanitized.append((name, _scrub_secret_text(value, secrets)[:512]))
+    return tuple(sanitized)
+
+
+def _read_bounded_agreement_refusal(
+    response,
+    *,
+    max_bytes: int,
+    secrets: tuple[str, ...],
+) -> tuple[bytes | None, str, str | None, int | None, int | None]:
+    import httpx
+
+    encoding = response.headers.get("content-encoding", "identity").strip().lower()
+    if encoding != "identity":
+        media_type = "application/octet-stream"
+    else:
+        media_type = (response.headers.get("content-type") or "application/octet-stream").split(";", 1)[0].strip() or (
+            "application/octet-stream"
+        )
+    stated_raw = response.headers.get("content-length")
+    stated = int(stated_raw) if stated_raw is not None and stated_raw.isascii() and stated_raw.isdigit() else None
+    if stated is not None and stated > max_bytes:
+        return None, media_type, "response-byte-limit", None, stated
+    body = bytearray()
+    try:
+        for chunk in response.iter_raw(chunk_size=min(max_bytes + 1, 64 * 1024)):
+            observed = len(body) + len(chunk)
+            if observed > max_bytes:
+                return None, media_type, "response-byte-limit", observed, stated
+            body.extend(chunk)
+    except httpx.HTTPError:
+        return None, media_type, "response-unavailable", len(body), stated
+    raw_bytes = bytes(body)
+    if any(secret.encode() in raw_bytes for secret in secrets if secret):
+        return None, media_type, "session-material-echoed", len(raw_bytes), stated
+    reason = "access-refused" if response.status_code in (401, 403) else f"http-{response.status_code}"
+    return raw_bytes, media_type, reason, len(raw_bytes), stated
+
+
+def _attach_agreement_refusal(
+    error: SenateDisclosureError,
+    response,
+    *,
+    url: str,
+    method: str,
+    secrets: tuple[str, ...],
+) -> None:
+    body_bytes, media_type, reason, observed_size, stated_size = _read_bounded_agreement_refusal(
+        response, max_bytes=_AGREEMENT_REFUSAL_MAX_BYTES, secrets=secrets
+    )
+    safe_headers = _sanitized_refusal_headers(response.headers, secrets=secrets)
+    resolved_url = _scrub_secret_text(str(response.url), secrets)
+    observed_at = observed_instant(utc_now)
+    attach_refused_response(
+        error,
+        RefusedResponse(
+            url,
+            "transport",
+            body_bytes,
+            media_type,
+            reason,
+            observed_size,
+            stated_size,
+        ),
+    )
+    if body_bytes is not None:
+        attach_capture(
+            error,
+            CapturedBodyResponse(
+                requested_url=url,
+                resolved_url=resolved_url,
+                status_code=response.status_code,
+                content_type=response.headers.get("content-type"),
+                observed_at=observed_at,
+                body=body_bytes,
+                method=method,
+                response_headers=safe_headers,
+            ),
+        )
+    error.__dict__["senate_agreement_refusal"] = {
+        "url": url,
+        "resolved_url": resolved_url,
+        "method": method,
+        "status_code": response.status_code,
+        "media_type": media_type,
+        "unavailable_reason": reason,
+        "observed_byte_size": observed_size,
+        "stated_byte_size": stated_size,
+        "headers": safe_headers,
+    }
+
+
 class SenateEfdReader:
     """Protected reads with ephemeral caller-owned agreement/session credentials."""
 
-    def __init__(self, *, cookie, csrf, max_requests=200, transport=None, interval=0.5):
+    def __init__(self, *, cookie, csrf, max_requests=200, transport=None, interval=0.5, user_agent=DEFAULT_USER_AGENT):
         if not cookie or not csrf:
             raise SenateDisclosureError("An accepted Senate public agreement session is required")
+        agent = _validate_user_agent(user_agent)
         self._headers = {
             "Cookie": cookie,
             "X-CSRFToken": csrf,
@@ -257,17 +389,27 @@ class SenateEfdReader:
             max_requests=max_requests,
             timeout_seconds=30,
             min_request_interval_seconds=interval,
-            user_agent="spicy-docs-senate-disclosures/1.0",
+            user_agent=agent,
             error_type=SenateDisclosureError,
             transport=transport,
             clock=utc_now,
         )
 
     @classmethod
-    def open(cls, *, accepted_terms=False, **kwargs):
+    def open(cls, *, accepted_terms=False, user_agent=DEFAULT_USER_AGENT, **kwargs):
         """Two bounded public-session requests; no token/cookie enters retained evidence."""
         if accepted_terms is not True:
             raise SenateDisclosureError("Explicit acceptance of Senate eFD use restrictions is required")
+        agent = _validate_user_agent(user_agent)
+        interval = kwargs.get("interval", 0.5)
+        if (
+            isinstance(interval, bool)
+            or not isinstance(interval, (int, float))
+            or not math.isfinite(interval)
+            or interval < 0
+        ):
+            raise SenateDisclosureError("Senate request interval must be finite and nonnegative")
+        transport = kwargs.get("transport")
         import httpx
 
         from spicy_docs.transport.bounded import bounded_response_chunks
@@ -275,33 +417,72 @@ class SenateEfdReader:
         home = ORIGIN + "/search/home/"
         try:
             with httpx.Client(
-                timeout=30, follow_redirects=False, trust_env=False, headers={"Accept-Encoding": "identity"}
+                timeout=30,
+                follow_redirects=False,
+                trust_env=False,
+                transport=transport,
+                headers={"User-Agent": agent, "Accept-Encoding": "identity"},
             ) as session:
                 with session.stream("GET", home) as response:
                     if response.status_code != 200:
-                        raise SenateDisclosureError(f"Senate agreement unavailable: HTTP {response.status_code}")
+                        error = SenateDisclosureError(f"Senate agreement unavailable: HTTP {response.status_code}")
+                        _attach_agreement_refusal(
+                            error,
+                            response,
+                            url=home,
+                            method="GET",
+                            secrets=tuple(s for s in session.cookies.values() if s),
+                        )
+                        raise error
                     body = b"".join(
                         bounded_response_chunks(response, max_bytes=65536, error_type=SenateDisclosureError)
                     )
                 tokens = soup(body).select('input[name="csrfmiddlewaretoken"]')
                 if len(tokens) != 1 or not tokens[0].get("value"):
                     raise SenateDisclosureError("Senate public agreement token is unavailable")
-                time.sleep(0.5)
+                csrf_token = tokens[0]["value"]
+                if interval > 0:
+                    time.sleep(interval)
                 with session.stream(
                     "POST",
                     home,
                     data={"prohibition_agreement": "1"},
-                    headers={"Referer": home, "X-CSRFToken": tokens[0]["value"]},
+                    headers={"Referer": home, "X-CSRFToken": csrf_token},
                 ) as response:
                     if response.status_code != 302 or response.headers.get("location") != "/search/":
-                        raise SenateDisclosureError(f"Senate agreement refused: HTTP {response.status_code}")
+                        error = SenateDisclosureError(f"Senate agreement refused: HTTP {response.status_code}")
+                        secrets = tuple(s for s in (*session.cookies.values(), csrf_token) if s)
+                        _attach_agreement_refusal(
+                            error,
+                            response,
+                            url=home,
+                            method="POST",
+                            secrets=secrets,
+                        )
+                        raise error
                     # The agreement body is session material, not a filing.
                     b"".join(bounded_response_chunks(response, max_bytes=65536, error_type=SenateDisclosureError))
                 cookie = "; ".join(k + "=" + v for k, v in session.cookies.items())
                 csrf = session.cookies.get("csrftoken")
-                return cls(cookie=cookie, csrf=csrf, **kwargs)
+                return cls(cookie=cookie, csrf=csrf, user_agent=agent, **kwargs)
         except httpx.HTTPError:
-            raise SenateDisclosureError("Senate public agreement transport failed") from None
+            error = SenateDisclosureError("Senate public agreement transport failed")
+            attach_refused_response(
+                error,
+                RefusedResponse(home, "transport", None, "application/octet-stream", "response-unavailable"),
+            )
+            error.__dict__["senate_agreement_refusal"] = {
+                "url": home,
+                "resolved_url": home,
+                "method": "GET",
+                "status_code": None,
+                "media_type": "application/octet-stream",
+                "unavailable_reason": "response-unavailable",
+                "observed_byte_size": None,
+                "stated_byte_size": None,
+                "headers": (),
+            }
+            raise error from None
 
     def _capture(self, url, **kwargs):
         capture = self.client.capture(url, max_bytes=MAX_BYTES, request_headers=self._headers, max_attempts=1, **kwargs)

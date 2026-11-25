@@ -76,6 +76,7 @@ exhaustion apart from a per-rung transport refusal (which keeps stage
 
 from __future__ import annotations
 
+import logging
 import math
 import time
 from collections.abc import Callable
@@ -101,9 +102,17 @@ from spicy_docs.transport.source_acquirer import utc_now
 if TYPE_CHECKING:
     from spicy_docs.transport.captured import CapturedBodyResponse
 
+logger = logging.getLogger(__name__)
+
 #: The direct rung's client when the caller names none; the walled hosts have
 #: refused every agent spelling tested, so this states who asked, nothing more.
 DEFAULT_USER_AGENT: Final = "SpicyDocs walled-fetch/1.0"
+
+#: Default bounded retries for the opt-in ``ZYTE_SESSION`` rung when budget allows
+#: (``ss-9hup``: transient Zyte 520s / Akamai walls can clear on a subsequent session).
+DEFAULT_SESSION_MAX_ATTEMPTS: Final = 3
+DEFAULT_SESSION_RETRY_DELAY_SECONDS: Final = 2.0
+_MAX_SESSION_RETRY_DELAY_SECONDS: Final = 10.0
 
 #: The longest Retry-After wait the direct rung honors. A 429 still gets one
 #: bounded attempt and still escalates; honoring the header only paces the
@@ -179,6 +188,7 @@ class WalledFetchResult:
     transport: Transport
     wall: str | None
     request_id: str | None
+    rung_outcomes: tuple[RungOutcome, ...] = field(default=(), compare=False)
 
 
 class WalledFetchError(ValueError):
@@ -483,6 +493,36 @@ def _exhausted(url: str, outcomes: tuple[RungOutcome, ...], *, request_limit: in
     return error
 
 
+def _log_rung_attempt(transport: Transport, attempt: int, outcome: RungOutcome) -> None:
+    detail = f": {outcome.detail}" if outcome.detail else ""
+    logger.warning("walled_fetch: %s attempt %d failed (%s)%s", transport.value, attempt, outcome.kind, detail)
+
+
+def _log_rung_success(transport: Transport, attempt: int, prior_failures: int) -> None:
+    if prior_failures > 0:
+        logger.warning(
+            "walled_fetch: %s succeeded on attempt %d after %d failed rung attempt(s)",
+            transport.value,
+            attempt,
+            prior_failures,
+        )
+
+
+def _with_rung_outcomes(result: WalledFetchResult, outcomes: tuple[RungOutcome, ...]) -> WalledFetchResult:
+    if not outcomes or result.rung_outcomes:
+        return result
+    return WalledFetchResult(
+        body=result.body,
+        status_code=result.status_code,
+        content_type=result.content_type,
+        final_url=result.final_url,
+        transport=result.transport,
+        wall=result.wall,
+        request_id=result.request_id,
+        rung_outcomes=outcomes,
+    )
+
+
 def walled_fetch(
     url: str,
     *,
@@ -493,6 +533,8 @@ def walled_fetch(
     session_rung: bool = False,
     session_page: str | None = None,
     max_requests: int | None = None,
+    session_max_attempts: int = DEFAULT_SESSION_MAX_ATTEMPTS,
+    session_retry_delay_seconds: float = DEFAULT_SESSION_RETRY_DELAY_SECONDS,
     before_request: Callable[[], None] | None = None,
     publisher_page: Callable[[bytes], bool] | None = None,
     media_types: tuple[str, ...] | None = None,
@@ -547,6 +589,15 @@ def walled_fetch(
         isinstance(max_requests, bool) or not isinstance(max_requests, int) or max_requests <= 0
     ):
         raise WalledFetchError("max_requests must be a positive integer")
+    if isinstance(session_max_attempts, bool) or not isinstance(session_max_attempts, int) or session_max_attempts <= 0:
+        raise WalledFetchError("session_max_attempts must be a positive integer")
+    if (
+        isinstance(session_retry_delay_seconds, bool)
+        or not isinstance(session_retry_delay_seconds, (int, float))
+        or not math.isfinite(session_retry_delay_seconds)
+        or session_retry_delay_seconds < 0
+    ):
+        raise WalledFetchError("session_retry_delay_seconds must be finite and nonnegative")
     if publisher_page is not None and not callable(publisher_page):
         raise WalledFetchError("publisher_page must be callable when given")
     if media_types is not None and (
@@ -583,22 +634,59 @@ def walled_fetch(
                 f"max_requests={max_requests} stops before the session rung, which is attempt {session_position + 1}"
             )
     outcomes: list[RungOutcome] = []
+    charged_requests = 0
     for transport, provider, rung in rungs[:max_requests]:
         if isinstance(provider, str):
             # Resolved without a credential: this rung makes no request, so it is neither charged nor paced.
-            answer: WalledFetchResult | RungOutcome = RungOutcome(transport, "credential-error", detail=provider)
-        else:
-            if before_request is not None and not (transport is Transport.DIRECT and direct is not None):
-                before_request()
-            answer = rung()
+            outcome = RungOutcome(transport, "credential-error", detail=provider)
+            outcomes.append(outcome)
+            _log_rung_attempt(transport, 1, outcome)
+            continue
+        if transport is Transport.ZYTE_SESSION:
+            reserved_after = 1 if (allow_browser and not isinstance(zyte, str)) else 0
+            deadline = time.monotonic() + (session_max_attempts * timeout_seconds)
+            for attempt in range(1, session_max_attempts + 1):
+                if attempt > 1:
+                    if max_requests is not None and charged_requests + reserved_after >= max_requests:
+                        break
+                    remaining_wall = deadline - time.monotonic()
+                    if remaining_wall <= 0:
+                        break
+                    delay = min(
+                        session_retry_delay_seconds * (attempt - 1),
+                        _MAX_SESSION_RETRY_DELAY_SECONDS,
+                        remaining_wall,
+                    )
+                    if delay > 0:
+                        time.sleep(delay)
+                if before_request is not None:
+                    before_request()
+                charged_requests += 1
+                answer = rung()
+                if isinstance(answer, WalledFetchResult):
+                    _log_rung_success(transport, attempt, len(outcomes))
+                    return _with_rung_outcomes(answer, tuple(outcomes))
+                outcomes.append(answer)
+                _log_rung_attempt(transport, attempt, answer)
+                if answer.kind == "credential-error":
+                    break
+            continue
+        if before_request is not None and not (transport is Transport.DIRECT and direct is not None):
+            before_request()
+        charged_requests += 1
+        answer = rung()
         if isinstance(answer, WalledFetchResult):
-            return answer
+            _log_rung_success(transport, 1, len(outcomes))
+            return _with_rung_outcomes(answer, tuple(outcomes))
         outcomes.append(answer)
+        _log_rung_attempt(transport, 1, answer)
     request_limit = max_requests if max_requests is not None and max_requests < len(rungs) else None
     raise _exhausted(url, tuple(outcomes), request_limit=request_limit)
 
 
 __all__ = [
+    "DEFAULT_SESSION_MAX_ATTEMPTS",
+    "DEFAULT_SESSION_RETRY_DELAY_SECONDS",
     "DEFAULT_USER_AGENT",
     "DirectCapture",
     "ProxyFetchers",

@@ -310,6 +310,8 @@ class SourceAcquirer:
         refusal: Callable[[str], Exception] | None = None,
         session_rung: bool = False,
         session_page: str | None = None,
+        session_max_attempts: int | None = None,
+        session_retry_delay_seconds: float | None = None,
     ) -> tuple[Result, CapturedBodyResponse, WalledFetchResult]:
         """One operation through the shared ``walled_fetch`` ladder, then :meth:`capture_validated`'s checks.
 
@@ -345,6 +347,11 @@ class SourceAcquirer:
         capture = None
         try:
             try:
+                session_options: dict[str, object] = {}
+                if session_max_attempts is not None:
+                    session_options["session_max_attempts"] = session_max_attempts
+                if session_retry_delay_seconds is not None:
+                    session_options["session_retry_delay_seconds"] = session_retry_delay_seconds
                 answer = walled_fetch(
                     url,
                     max_bytes=max_bytes,
@@ -357,6 +364,7 @@ class SourceAcquirer:
                     session_page=session_page,
                     direct=self._direct_attempt,
                     proxies=self._proxies,
+                    **session_options,
                 )
             except WalledFetchError as error:
                 kinds = {outcome.kind for outcome in error.rung_outcomes}

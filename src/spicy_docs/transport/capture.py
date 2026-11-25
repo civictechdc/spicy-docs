@@ -218,6 +218,19 @@ class BoundedHttpCapture:
         self._count_request()
 
     @contextmanager
+    def open_stream(
+        self,
+        method: str,
+        url: str,
+        *,
+        headers: Mapping[str, str] | None = None,
+        content: bytes | None = None,
+    ) -> Iterator[httpx.Response]:
+        """Open one paced, budget-checked streaming HTTP response without buffering the body."""
+        with self._response(method, url, headers, content) as response:
+            yield response
+
+    @contextmanager
     def _response(self, method, url, headers, content):
         if self._replay_response is not None:
             # Exhaustion must refuse before consuming the checkpoint's next page.

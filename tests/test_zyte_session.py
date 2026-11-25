@@ -328,3 +328,158 @@ def test_a_budget_without_room_for_the_session_rung_stops_before_it(monkeypatch)
             _capture_walled(source, session_rung=True)
         assert source.request_count == 0
     assert calls == []
+
+
+def test_session_rung_retries_within_budget_and_records_outcomes_and_warnings(monkeypatch, caplog) -> None:
+    from spicy_docs.sources.firecrawl import FirecrawlTransportError
+
+    elapsed = [0.0]
+    sleeps = []
+    monkeypatch.setattr(capture_module.time, "monotonic", lambda: elapsed[0])
+    monkeypatch.setattr(capture_module.time, "sleep", lambda delay: elapsed.__setitem__(0, elapsed[0] + delay))
+    monkeypatch.setattr(walled_fetch_module.time, "monotonic", lambda: elapsed[0])
+    monkeypatch.setattr(
+        walled_fetch_module.time,
+        "sleep",
+        lambda delay: (sleeps.append(delay), elapsed.__setitem__(0, elapsed[0] + delay)),
+    )
+
+    class RetryingZyte(_Raw):
+        def __init__(self, calls):
+            super().__init__("zyte", calls, zyte.ZyteTransportError)
+            self.session_attempts = 0
+
+        def fetch_in_session(self, url, *, session_url, timeout_seconds, max_bytes):
+            self.session_attempts += 1
+            self.calls.append(("session", self.session_attempts, session_url))
+            if self.session_attempts == 1:
+                raise zyte.ZyteTransportError("Zyte acquisition failed with HTTP 520 (/download/temporary-error)")
+            if self.session_attempts == 2:
+                return SimpleNamespace(
+                    resolved_url=url,
+                    status_code=403,
+                    content_type="text/html",
+                    body=b"<title>Access Denied</title>",
+                    request_id="zyte-session-2",
+                )
+            return SimpleNamespace(
+                resolved_url=url,
+                status_code=200,
+                content_type="text/xml",
+                body=XML,
+                request_id="zyte-session-3",
+            )
+
+    calls = []
+    proxies = walled_fetch_module.ProxyFetchers(
+        zyte=RetryingZyte(calls), firecrawl=_Raw("firecrawl", calls, FirecrawlTransportError)
+    )
+    monkeypatch.setattr(walled_fetch_module.ProxyFetchers, "from_environment", classmethod(lambda _cls: proxies))
+
+    with caplog.at_level("WARNING", logger=walled_fetch_module.__name__), _source(max_requests=6) as source:
+        body, capture, answer = _capture_walled(source, session_rung=True)
+        assert source.request_count == 6
+
+    assert body == capture.body == XML
+    assert answer.transport is Transport.ZYTE_SESSION and answer.request_id == "zyte-session-3"
+    assert calls == [
+        "zyte",
+        "firecrawl",
+        ("session", 1, ROOT),
+        ("session", 2, ROOT),
+        ("session", 3, ROOT),
+    ]
+    assert sleeps == [2.0, 1.0]
+    assert [(o.transport, o.kind) for o in answer.rung_outcomes] == [
+        (Transport.DIRECT, "publisher-refused"),
+        (Transport.ZYTE_HTTP, "transport-error"),
+        (Transport.FIRECRAWL_RAW, "transport-error"),
+        (Transport.ZYTE_SESSION, "transport-error"),
+        (Transport.ZYTE_SESSION, "wall"),
+    ]
+    assert "zyte_session attempt 1 failed (transport-error)" in caplog.text
+    assert "zyte_session attempt 2 failed (wall)" in caplog.text
+    assert "zyte_session succeeded on attempt 3" in caplog.text
+
+
+def test_session_rung_retry_respects_budget_and_browser_reservation(monkeypatch) -> None:
+    from spicy_docs.sources.firecrawl import FirecrawlTransportError
+
+    monkeypatch.setattr(walled_fetch_module.time, "sleep", lambda _delay: None)
+
+    class AlwaysFailingZyte(_Raw):
+        def fetch(self, url, **_kwargs):
+            self.calls.append(("zyte", _kwargs.get("mode")))
+            raise zyte.ZyteTransportError("Zyte acquisition failed with HTTP 520")
+
+        def fetch_in_session(self, url, *, session_url, timeout_seconds, max_bytes):
+            self.calls.append(("session", session_url))
+            raise zyte.ZyteTransportError("Zyte session failed with HTTP 520")
+
+    calls = []
+    proxies = walled_fetch_module.ProxyFetchers(
+        zyte=AlwaysFailingZyte("zyte", calls, zyte.ZyteTransportError),
+        firecrawl=_Raw("firecrawl", calls, FirecrawlTransportError),
+    )
+    monkeypatch.setattr(walled_fetch_module.ProxyFetchers, "from_environment", classmethod(lambda _cls: proxies))
+
+    # max_requests=5 allows 2 session attempts (direct=1, zyte_http=2, firecrawl=3, session=4,5)
+    with _source(max_requests=5) as source, pytest.raises(walled_fetch_module.WalledFetchError) as raised:
+        _capture_walled(source, session_rung=True)
+    assert source.request_count == 5
+    assert [o.transport for o in raised.value.rung_outcomes] == [
+        Transport.DIRECT,
+        Transport.ZYTE_HTTP,
+        Transport.FIRECRAWL_RAW,
+        Transport.ZYTE_SESSION,
+        Transport.ZYTE_SESSION,
+    ]
+
+    # When allow_browser=True and max_requests=6, 1 slot is reserved for ZYTE_BROWSER
+    calls.clear()
+    with pytest.raises(walled_fetch_module.WalledFetchError) as browser_exc:
+        walled_fetch_module.walled_fetch(
+            TARGET,
+            max_bytes=100_000,
+            timeout_seconds=5.0,
+            allow_browser=True,
+            session_rung=True,
+            max_requests=6,
+            direct=lambda url, max_bytes: capture_module.CapturedBodyResponse(
+                requested_url=url,
+                resolved_url=url,
+                status_code=403,
+                content_type="text/html",
+                observed_at="2026-11-25T00:00:00Z",
+                body=b"Forbidden",
+            ),
+            proxies=proxies,
+        )
+    assert [o.transport for o in browser_exc.value.rung_outcomes] == [
+        Transport.DIRECT,
+        Transport.ZYTE_HTTP,
+        Transport.FIRECRAWL_RAW,
+        Transport.ZYTE_SESSION,
+        Transport.ZYTE_SESSION,
+        Transport.ZYTE_BROWSER,
+    ]
+
+    # Unbounded max_requests=None is still bounded by session_max_attempts (default 3)
+    calls.clear()
+    with pytest.raises(walled_fetch_module.WalledFetchError) as bounded_exc:
+        walled_fetch_module.walled_fetch(
+            TARGET,
+            max_bytes=100_000,
+            timeout_seconds=5.0,
+            session_rung=True,
+            direct=lambda url, max_bytes: capture_module.CapturedBodyResponse(
+                requested_url=url,
+                resolved_url=url,
+                status_code=403,
+                content_type="text/html",
+                observed_at="2026-11-25T00:00:00Z",
+                body=b"Forbidden",
+            ),
+            proxies=proxies,
+        )
+    assert [o.transport for o in bounded_exc.value.rung_outcomes].count(Transport.ZYTE_SESSION) == 3

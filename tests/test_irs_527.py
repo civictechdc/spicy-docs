@@ -235,3 +235,153 @@ def test_irs_527_acquirer_uses_get_with_user_agent_never_head_and_streams_to_dis
             assert exc_info.value.capture.status_code == status
             assert exc_info.value.capture.content_type == ctype
             assert exc_info.value.refused_response.media_type == ctype
+
+
+def test_irs_527_download_retries_transient_429_5xx_and_stream_drop_without_buffering(tmp_path, monkeypatch):
+    monkeypatch.setattr("spicy_docs.transport.retry.time.sleep", lambda _delay: None)
+    payload = f"{SAMPLE_H}\n{SAMPLE_1}\nF|20261121|0919|1|\n".encode("latin-1")
+    zip_bytes = _make_full_data_zip(payload)
+    attempts = 0
+
+    class DroppedZipStream(httpx.SyncByteStream):
+        def __iter__(self):
+            yield zip_bytes[:10]
+            raise httpx.ReadError("connection reset mid-stream")
+
+    def handler(_request: httpx.Request) -> httpx.Response:
+        nonlocal attempts
+        attempts += 1
+        if attempts == 1:
+            return httpx.Response(429, headers={"Content-Type": "text/plain"}, stream=httpx.ByteStream(b"slow down"))
+        if attempts == 2:
+            return httpx.Response(503, headers={"Content-Type": "text/html"}, stream=httpx.ByteStream(b"busy"))
+        if attempts == 3:
+            return httpx.Response(200, headers={"Content-Type": "application/zip"}, stream=DroppedZipStream())
+        return httpx.Response(
+            200,
+            headers={"Content-Type": "application/zip", "Content-Length": str(len(zip_bytes))},
+            stream=httpx.ByteStream(zip_bytes),
+        )
+
+    dest = tmp_path / "PolOrgsFullData.zip"
+    with irs_527.Irs527Acquirer(
+        max_requests=4, min_request_interval_seconds=0, transport=httpx.MockTransport(handler)
+    ) as acquirer:
+        dl = acquirer.download_full_data(dest)
+        assert acquirer.request_count == 4
+    assert attempts == 4
+    assert dl.byte_size == len(zip_bytes)
+    assert dest.read_bytes() == zip_bytes
+    assert not dest.with_name(f".{dest.name}.part").exists()
+    assert len(list(irs_527.iter_archive_records(dest))) == 3
+
+
+def test_irs_527_download_retains_bounded_refusal_bodies_on_403_404_and_exhausted_5xx(tmp_path, monkeypatch):
+    monkeypatch.setattr("spicy_docs.transport.retry.time.sleep", lambda _delay: None)
+
+    # 403 -> CredentialRefusedError on first attempt, retains bounded body
+    with (
+        irs_527.Irs527Acquirer(
+            max_requests=4,
+            min_request_interval_seconds=0,
+            transport=httpx.MockTransport(
+                lambda _req: httpx.Response(
+                    403, headers={"Content-Type": "text/html; charset=utf-8"}, stream=httpx.ByteStream(b"Akamai Denied")
+                )
+            ),
+        ) as acquirer,
+        pytest.raises(CredentialRefusedError) as refused_exc,
+    ):
+        acquirer.download_full_data(tmp_path / "forbidden.zip")
+    assert acquirer.request_count == 1
+    assert refused_exc.value.refused_response.response_bytes == b"Akamai Denied"
+    assert refused_exc.value.refused_response.media_type == "text/html"
+    assert refused_exc.value.refused_response.unavailable_reason == "access-refused"
+
+    # Oversized 403 (> 1 MiB) is bounded rather than buffered in RAM
+    huge_refusal = b"x" * (irs_527._REFUSAL_BODY_MAX_BYTES + 128)
+    with (
+        irs_527.Irs527Acquirer(
+            min_request_interval_seconds=0,
+            transport=httpx.MockTransport(
+                lambda _req: httpx.Response(
+                    403, headers={"Content-Type": "text/html"}, stream=httpx.ByteStream(huge_refusal)
+                )
+            ),
+        ) as acquirer,
+        pytest.raises(CredentialRefusedError) as huge_exc,
+    ):
+        acquirer.download_full_data(tmp_path / "huge-403.zip")
+    assert huge_exc.value.refused_response.response_bytes is None
+    assert huge_exc.value.refused_response.unavailable_reason == "response-byte-limit"
+
+    # Exhausted 503 preserves bounded refusal body on Irs527Error
+    with (
+        irs_527.Irs527Acquirer(
+            max_requests=2,
+            min_request_interval_seconds=0,
+            transport=httpx.MockTransport(
+                lambda _req: httpx.Response(
+                    503, headers={"Content-Type": "text/plain"}, stream=httpx.ByteStream(b"upstream outage")
+                )
+            ),
+        ) as acquirer,
+        pytest.raises(irs_527.Irs527Error, match="503") as retry_exc,
+    ):
+        acquirer.download_full_data(tmp_path / "outage.zip")
+    assert acquirer.request_count == 2
+    assert retry_exc.value.capture.status_code == 503
+    assert retry_exc.value.capture.body == b"upstream outage"
+    assert retry_exc.value.refused_response.response_bytes == b"upstream outage"
+
+    # 404 preserves bounded body instead of b""
+    with (
+        irs_527.Irs527Acquirer(
+            min_request_interval_seconds=0,
+            transport=httpx.MockTransport(
+                lambda _req: httpx.Response(
+                    404, headers={"Content-Type": "text/html"}, stream=httpx.ByteStream(b"missing page")
+                )
+            ),
+        ) as acquirer,
+        pytest.raises(irs_527.Irs527Error, match="404") as not_found_exc,
+    ):
+        acquirer.download_full_data(tmp_path / "missing.zip")
+    assert not_found_exc.value.capture.body == b"missing page"
+    assert not_found_exc.value.refused_response.response_bytes == b"missing page"
+
+
+def test_irs_527_download_handles_observed_evidence_transport(tmp_path):
+    payload = f"{SAMPLE_H}\n{SAMPLE_1}\nF|20261121|0919|1|\n".encode("latin-1")
+    zip_bytes = _make_full_data_zip(payload)
+
+    class ObservedTransport(httpx.BaseTransport):
+        def handle_request(self, request: httpx.Request) -> httpx.Response:
+            return httpx.Response(
+                200,
+                headers={"Content-Type": "application/zip"},
+                stream=httpx.ByteStream(zip_bytes),
+                extensions={"spicy_docs_retained_observed_at": "2026-11-25T12:00:00Z"},
+            )
+
+    with irs_527.Irs527Acquirer(min_request_interval_seconds=0, transport=ObservedTransport()) as acquirer:
+        dl = acquirer.download_full_data(tmp_path / "observed.zip")
+    assert dl.observed_at == "2026-11-25T12:00:00Z"
+
+    class EvidenceRefusalStream(httpx.SyncByteStream):
+        def __iter__(self):
+            raise CredentialRefusedError("evidence transport withheld 403 bytes")
+            yield b""
+
+    with (
+        irs_527.Irs527Acquirer(
+            min_request_interval_seconds=0,
+            transport=httpx.MockTransport(
+                lambda _req: httpx.Response(403, headers={"Content-Type": "text/html"}, stream=EvidenceRefusalStream())
+            ),
+        ) as acquirer,
+        pytest.raises(CredentialRefusedError) as exc_info,
+    ):
+        acquirer.download_full_data(tmp_path / "evidence-403.zip")
+    assert exc_info.value.refused_response.response_bytes is None
+    assert exc_info.value.refused_response.unavailable_reason == "response-unavailable"
