@@ -72,6 +72,7 @@
 - [Grants.gov opportunity snapshots](sources/grants-gov.md): one explicit dated v2 ZIP acquired with expected size and ETag, kept compressed in the blob store.
 - [OFAC enhanced sanctions snapshots](sources/ofac.md): explicitly selected `sdn` or `consolidated` enhanced ZIPs, every redirect hop checked against the selected official export.
 - [Unified Agenda](sources/unified-agenda.md): one reginfo.gov edition file, proved from every record.
+- [OIRA EO 12866 reviews and meetings](sources/oira.md): reginfo.gov bulk XML reviews, under-review filings, and meeting logs with exact-byte provenance.
 - [U.S. Code](sources/uscode.md): OLRC release-point USLM titles, annual archives, the Popular Name Tool and Table III · [structure](sources/uscode-structure.md) · [references and source credits](sources/uscode-references.md).
 - [U.S. Code section bodies](sources/uscode-section-bodies.md): read section text, source credits and notes from retained annual and release-point editions.
 - [OLRC classification tables](sources/uscode-classification.md): the per-Congress table of which Code sections each new public law touched, proving the Congress and session its own caption states.
