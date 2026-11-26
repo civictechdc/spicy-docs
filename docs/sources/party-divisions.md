@@ -63,7 +63,7 @@ A 401/403 (the Senate host's bot wall) raises `PartyDivisionRefusedError`.
 - **Blank stays blank.** The Senate page leaves the vacancy cell of the 118th Congress's 1/3/2024 row empty;
   `vacancies` is `None` there, not a computed 0.
 
-## Visual review (2026-10-31)
+## Visual review (2026-10-31; House session dates rendered 2026-11-26)
 
 Originals: the three fixtures in `tests/fixtures/party_divisions/` (sha256 of each in `PROVENANCE.md`), rendered
 with headless Chrome from the retained bytes. Reviewed against the parsed records:
@@ -75,6 +75,13 @@ with headless Chrome from the retained bytes. Reviewed against the parsed record
   rows 11/13/1820 and 1/20/1821 matched.
 - House party divisions, 31st-75th Congress band: era header rows (Democrats/Oppositions for the 34th,
   Democrats/Republicans after), the 40th's `226¹` seat total and the 72nd's footnote 2 matched.
+- House session dates (`house-session-dates-2026-10-31.html.gz`, rendered 2026-11-26 with headless Chrome
+  across the top rows 1st-9th Congresses, middle rows 57th/58th/68th/69th/71st, and tail rows 116th-119th):
+  every rendered cell matched `parse_house_session_dates`, including 1st Congress sessions 1-3 (`Mar. 4, 1789`
+  to `Mar. 3, 1791`), the unspaced `Nov.17, 1800` opening in 6th/2 (`Mar. 3, 1801`), 57th/1 (`Dec. 2, 1901` to
+  `Jul. 1, 1902`), 68th/2 (`Dec. 1, 1924` to `Mar. 4, 1925`), 71st/1 (`Apr. 15, 1929` to `Nov. 22, 1929`), and
+  119th/2 (`Jan. 3, 2026` with blank adjournment date and day counts, yielding `adjourned = None` and
+  `adjournment_status = "open"`).
 - Findings, each with its handling: the Senate header "Pro-Admi" (2nd Congress, 1st session) and a singular
   "Republican" header are the publisher's spellings of their era's party; `SenatePeriod` keeps them and
   `PartyControl` uses "Pro-Admin" / "Republicans" (`_PARTY_SPELLINGS`). The House session page's link title
@@ -82,5 +89,6 @@ with headless Chrome from the retained bytes. Reviewed against the parsed record
   The seven plurality House Congresses above are an unresolved issue, not a correction.
 
 Limits: one capture of each page; the Senate review covered three of 119 Congress folds and the page top,
-the House review one band of the divisions table; the session-dates page was checked through the parsed
-first, last and `Nov.17, 1800` rows, not a rendered image.
+the House divisions review one band of the divisions table, and the House session-dates rendered review
+covered the sampled early, reconciled-mismatch, and current Congress bands above rather than every row
+of all 119 Congresses.
