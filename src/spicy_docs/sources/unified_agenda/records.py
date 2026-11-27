@@ -17,10 +17,13 @@ MAX_RECORDS = 100_000
 _FIELDS = frozenset(
     {
         "RIN",
+        "PARENT_RIN",
         "PUBLICATION",
         "CFR_LIST",
         "LEGAL_AUTHORITY_LIST",
+        "LEGAL_DLINE_LIST",
         "TIMETABLE_LIST",
+        "CHILD_RIN_LIST",
         "ADDITIONAL_INFO",
         "AGENCY",
         "PARENT_AGENCY",
@@ -172,13 +175,13 @@ def scan_unified_agenda_records(
 ) -> UnifiedAgendaRecordScan:
     """Read direct ``RIN_INFO`` records and their fixed selected metadata fields in one pass.
 
-    RIN, PUBLICATION, CFR_LIST, LEGAL_AUTHORITY_LIST, TIMETABLE_LIST, ADDITIONAL_INFO, AGENCY,
-    PARENT_AGENCY, RULE_TITLE, ABSTRACT, PRIORITY_CATEGORY, RIN_STATUS, RULE_STAGE, MAJOR and
-    RELATED_RIN_LIST survive in source order with all repetitions and unknown descendants, while other fields stay in the
-    retained input; selection uses exact unqualified publisher tag names, and selected descendants
-    retain expanded names and literal attributes. No control-byte repair, whitespace collapse or
-    citation interpretation runs; XML decoding and newline rules apply, and HTML within CDATA remains
-    literal text.
+    RIN, PARENT_RIN, PUBLICATION, CFR_LIST, LEGAL_AUTHORITY_LIST, LEGAL_DLINE_LIST, TIMETABLE_LIST,
+    CHILD_RIN_LIST, ADDITIONAL_INFO, AGENCY, PARENT_AGENCY, RULE_TITLE, ABSTRACT, PRIORITY_CATEGORY,
+    RIN_STATUS, RULE_STAGE, MAJOR and RELATED_RIN_LIST survive in source order with all repetitions
+    and unknown descendants, while other fields stay in the retained input; selection uses exact
+    unqualified publisher tag names, and selected descendants retain expanded names and literal
+    attributes. No control-byte repair, whitespace collapse or citation interpretation runs; XML
+    decoding and newline rules apply, and HTML within CDATA remains literal text.
 
     Missing or repeated identities and empty records remain raw observations, with RIN and
     selected-edition identity checked separately by the acquisition validator; callbacks run at
