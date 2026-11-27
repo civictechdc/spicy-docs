@@ -22,6 +22,7 @@ from collections.abc import Callable, Iterable, Mapping, Sequence
 from dataclasses import dataclass
 
 from spicy_docs.interpretation.citations import find_citations
+from spicy_docs.reading.xml_text import XmlTextIndex
 from spicy_docs.schemas.native_reference_rows import NATIVE_LEGAL_REFERENCE_RULE, NATIVE_LEGAL_REFERENCES
 from spicy_docs.schemas.tables import Row, TableContractError, digest, json_column, usc_section_key
 
@@ -43,6 +44,16 @@ _PUBLIC_LAW_HREF = re.compile(r"/us/pl/([1-9][0-9]*)/([1-9][0-9]*)")
 _FIRST_NUMBERED_PUBLIC_LAW_CONGRESS = 57
 #: A ``cfr_section`` key that names a part, not a section: title and part only.
 _CFR_PART_KEY = re.compile(r"[0-9]+-[0-9]+")
+
+#: The character-offset columns appended under ``native-legal-reference/004`` beside positional XPath.
+_SPAN_COLUMNS = (
+    "text_rendition",
+    "text_offset_unit",
+    "text_rendition_sha256",
+    "text_span_start",
+    "text_span_end",
+    "span_text",
+)
 
 #: The host's lookup: a copy of every candidate of a run, in order, and each read text's digest by
 #: ``(document_kind, document_key)``, to one outcome per candidate in the same order, each the candidate with every
@@ -76,21 +87,47 @@ def _href_target(href: str) -> tuple[str, str, str] | None:
     return None
 
 
-def interpret_native_reference(row: Mapping[str, str | None]) -> NativeReferenceReading:
+def _row_rendition_span(row: Mapping[str, str | None]) -> tuple[int, int] | None:
+    """Parse ``(text_span_start, text_span_end)`` from a shaped row, or ``None`` when absent."""
+    start_raw, end_raw = row.get("text_span_start"), row.get("text_span_end")
+    if start_raw is None and end_raw is None:
+        return None
+    if start_raw is None or end_raw is None:
+        raise TableContractError("text_span_start and text_span_end must be provided together or both NULL")
+    try:
+        start, end = int(start_raw), int(end_raw)
+    except ValueError as error:
+        raise TableContractError("text_span_start and text_span_end must be decimal integers") from error
+    if start < 0 or end <= start:
+        raise TableContractError("text_span_start and text_span_end must satisfy 0 <= start < end")
+    return start, end
+
+
+def interpret_native_reference(
+    row: Mapping[str, str | None],
+    *,
+    text_index: XmlTextIndex | None = None,
+) -> NativeReferenceReading:
     """Read one shaped ``native_legal_references`` row: an href's exact target, or the citations in a note's text.
 
     An href yields at most one candidate, keyed ``<document key>:href``; text yields one per finding, keyed by its
-    position, with its span, the text's digest and the citation rule that found it. A ``cfr_section`` finding that
-    names only a part is ``cfr_part``, so no lookup treats it as a section.
+    position, with its span, the text's digest and the citation rule that found it. When the row carries character
+    offsets into a named readable-text rendition (and, for multi-block notes, a matching :class:`XmlTextIndex`), each
+    candidate also records ``rendition_span_start`` and ``rendition_span_end`` in ``unicode_code_points`` over that
+    rendition. A ``cfr_section`` finding that names only a part is ``cfr_part``, so no lookup treats it as a section.
     """
     common: dict[str, object] = {
         "document_kind": row["source_family"],
         "document_key": _document_key(row),
         "source_record_key": row["source_record_key"],
     }
+    row_span = _row_rendition_span(row)
+    row_digest = row.get("text_rendition_sha256")
+    if text_index is not None and row_digest is not None and row_digest != text_index.rendition_sha256:
+        raise TableContractError("text_index rendition digest differs from row text_rendition_sha256")
     if row["observation_kind"] == "native_reference":
         href = row["href"] or ""
-        legislative = row["source_family"] in {"bill", "law"}
+        legislative = row["source_family"] in {"bill", "law", "statute"}
         allowed = row["element_tag"] in _REFERENCE_TAGS or (legislative and row["element_tag"] == _GPO_REFERENCE_TAG)
         target = _href_target(href) if allowed else None
         rule = LEGISLATIVE_HREF_RULE if legislative else NATIVE_HREF_RULE
@@ -107,7 +144,7 @@ def interpret_native_reference(row: Mapping[str, str | None]) -> NativeReference
         if target is None:
             return NativeReferenceReading("unsupported_href", ())
         kind, key, status = target
-        candidate = {
+        candidate: dict[str, object] = {
             **common,
             "occurrence_key": f"{common['document_key']}:{suffix}",
             "cite_kind": kind,
@@ -116,11 +153,39 @@ def interpret_native_reference(row: Mapping[str, str | None]) -> NativeReference
             "target_resolved": True,
             "derivation_rule": rule,
         }
+        if row_span is not None and row.get("text_rendition") is not None:
+            candidate["rendition_span_start"] = row_span[0]
+            candidate["rendition_span_end"] = row_span[1]
         return NativeReferenceReading(status, (candidate,))
     note = row["text"] or ""
     text_sha256 = digest(note)
-    candidates = tuple(
-        {
+    source_path = row.get("source_path")
+    use_text_index = (
+        row_span is not None
+        and text_index is not None
+        and row.get("text_rendition") is not None
+        and row_digest == text_index.rendition_sha256
+    )
+    if use_text_index:
+        assert text_index is not None
+        if not source_path or source_path not in text_index.nodes:
+            raise TableContractError(f"source_path {source_path!r} is missing from text_index")
+        node = text_index.nodes[source_path]
+        lo, hi = node["source_start"], node["source_end"]
+        if text_index.source_text[lo:hi] != note:
+            raise TableContractError(f"row text at {source_path!r} differs from text_index decoded source text")
+    candidates_list: list[dict[str, object]] = []
+    for index, finding in enumerate(find_citations(note, kinds=TEXT_CITATION_KINDS)):
+        doc_span: tuple[int, int] | None = None
+        if use_text_index and source_path:
+            assert text_index is not None
+            try:
+                doc_span = text_index.map_element_subspan(source_path, finding.span_start, finding.span_end)
+            except (KeyError, ValueError) as error:
+                raise TableContractError(f"failed to map text citation span at {source_path!r}") from error
+        elif row_span is not None and row.get("text_rendition") is not None and row.get("span_text") == note:
+            doc_span = (row_span[0] + finding.span_start, row_span[0] + finding.span_end)
+        item: dict[str, object] = {
             **common,
             "occurrence_key": f"{common['document_key']}:{index}",
             "cite_kind": (
@@ -137,8 +202,11 @@ def interpret_native_reference(row: Mapping[str, str | None]) -> NativeReference
             "derivation_rule": finding.target_rule,
             "derivation_version": finding.rule_version,
         }
-        for index, finding in enumerate(find_citations(note, kinds=TEXT_CITATION_KINDS))
-    )
+        if doc_span is not None:
+            item["rendition_span_start"] = doc_span[0]
+            item["rendition_span_end"] = doc_span[1]
+        candidates_list.append(item)
+    candidates = tuple(candidates_list)
     status = "partial_text_findings" if candidates else "no_qualified_text_findings"
     return NativeReferenceReading(status, candidates, text_sha256)
 
@@ -148,7 +216,12 @@ def _keeps(outcome: Mapping[str, object], field: str, value: object) -> bool:
     return field in outcome and type(outcome[field]) is type(value) and outcome[field] == value
 
 
-def interpret_native_references(rows: Sequence[Row], *, resolve: TargetLookup) -> list[Row]:
+def interpret_native_references(
+    rows: Sequence[Row],
+    *,
+    resolve: TargetLookup,
+    text_indexes: Mapping[tuple[str, str], XmlTextIndex] | None = None,
+) -> list[Row]:
     """Complete shaped observation rows: read each, look every candidate up in one ``resolve`` call, spell the rest.
 
     One lookup for the whole run, so a distinct target key is read once however many observations name it, and the
@@ -157,8 +230,10 @@ def interpret_native_references(rows: Sequence[Row], *, resolve: TargetLookup) -
     each keeping every field of its candidate, type included; anything else refuses, and no more than one outcome past
     the candidates is read. Two rows naming one observation (one
     ``scope_id`` and ``occurrence_index``) refuse before the lookup, since their candidates would share their keys.
-    ``target_candidates_json`` is :func:`json_column`'s spelling, and each completed row is checked against the
-    contract.
+    When ``text_indexes`` is supplied (keyed by ``(scope_id, input_sha256)``), multi-block text observations project
+    each text citation's sub-span through the document's ``source_map`` into ``rendition_span_start`` /
+    ``rendition_span_end``. ``target_candidates_json`` is :func:`json_column`'s spelling, and each completed row is
+    checked against the contract.
     """
     documents: set[str] = set()
     for row in rows:
@@ -166,7 +241,15 @@ def interpret_native_references(rows: Sequence[Row], *, resolve: TargetLookup) -
         if document in documents:
             raise TableContractError(f"two rows name observation {document}; a run reads each once")
         documents.add(document)
-    readings = [interpret_native_reference(row) for row in rows]
+    readings = [
+        interpret_native_reference(
+            row,
+            text_index=(
+                None if text_indexes is None else text_indexes.get((str(row["scope_id"]), str(row["input_sha256"])))
+            ),
+        )
+        for row in rows
+    ]
     candidates = [candidate for reading in readings for candidate in reading.candidates]
     texts = {
         (str(row["source_family"]), _document_key(row)): reading.text_sha256
@@ -187,8 +270,12 @@ def interpret_native_references(rows: Sequence[Row], *, resolve: TargetLookup) -
     start = 0
     for row, reading in zip(rows, readings, strict=True):
         end = start + len(reading.candidates)
+        span_defaults: dict[str, str | None] = (
+            {} if any(col in row for col in _SPAN_COLUMNS) else dict.fromkeys(_SPAN_COLUMNS)
+        )
         filled = {
             **row,
+            **span_defaults,
             "interpretation_status": reading.status,
             "target_candidates_json": json_column([dict(outcome) for outcome in outcomes[start:end]]),
             "rule_version": NATIVE_LEGAL_REFERENCE_RULE,

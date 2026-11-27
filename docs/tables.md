@@ -112,7 +112,7 @@ column are the contract's.
 | `federal_register` | One row per dated Federal Register document: a rule, proposed rule, notice or presidential document. | `document_number`, `publication_date` | none | `schemas.federal_register` (`project_federal_register_document`), plus the host's `rin` |
 | `fec_committee_history` | One row per FEC committee per two-year cycle, as that cycle's bulk committee master states it. | `committee_id`, `cycle` | none | `schemas.fec_committee_history` (`project_committee_master_row`) over `sources.fec.committee_master` |
 | `fec_candidate_history` | One row per FEC candidate per two-year cycle, as that cycle's bulk candidate master states it. | `candidate_id`, `cycle` | none | `schemas.fec_candidate_history` (`project_candidate_master_row`) over `sources.fec.candidate_master` |
-| `native_legal_references` | One scanner observation in one pinned U.S. Code, eCFR, bill or law XML input: a native href or source credit, or an AUTH or SOURCE note, with every target read from it nested rather than multiplied. | `scope_id`, `input_sha256`, `occurrence_index` | none | `schemas.native_reference_rows`, `interpretation.native_legal_references`, with the host's target lookup |
+| `native_legal_references` | One scanner observation in one pinned U.S. Code, eCFR, bill, law or Statutes at Large XML input: a native href or source credit, or an AUTH or SOURCE note, with every target read from it nested rather than multiplied. | `scope_id`, `input_sha256`, `occurrence_index` | none | `schemas.native_reference_rows`, `interpretation.native_legal_references`, with the host's target lookup |
 | `native_legal_reference_reads` | One row per input scope: its latest complete read of the selected shapes, including a read that found none. | `scope_id` | none | `schemas.native_reference_rows` (`shape_native_reference_read`) |
 | `gao_recommendations` | One row per recommendation per agency that GAO's open-recommendations export has listed, with its status as last listed. | `recommendation_id` | `last_seen` | `schemas.gao_recommendation_tables` (`shape_gao_recommendation`) over `sources.gao.recommendations`; the host keeps a row once the export stops listing it |
 | `gao_decisions` | One row per legal decision page GAO's own Month in Review or Annual Index lists with a number: every B-numbered decision and every docket- or P-numbered other. Federal Agency Major Rule Reports, B-numbered from April 2017, are products, not rows here. | `decision_number`, `url` | none | `schemas.gao_decision_tables` (`shape_gao_decision`) over `sources.gao.month_in_review`, with the outcome from `interpretation.gao_decisions` and, where the decision's page was read, its caption from `sources.gao.decision_pages`; the host re-applies the outcome table to every held row |
@@ -1229,9 +1229,15 @@ publish one row and 4 publish two (`CRPT-108hrpt24`, `-119hrpt455`,
 `native_legal_references` holds one row per observation from a pinned XML input.
 Readers cover U.S. Code hrefs and source credits (`sources/uscode/references.py`),
 eCFR AUTH and SOURCE notes (`sources/cfr/authority.py`), and selected native
-bill and law references (`sources/congress/native_references.py` and
+bill, law and Statutes at Large (`STATUTE-*.xml`) references
+(`sources/congress/native_references.py` and
 `sources/govinfo/native_references.py`). `native_legal_reference_reads` holds one
 row per input scope: its latest complete read, zero observations included.
+Under `native-legal-reference/004`, both tables carry optional character-offset
+rendition metadata (`text_rendition`, `text_offset_unit = unicode_code_points`,
+`text_rendition_sha256`) and observations carry `text_span_start`,
+`text_span_end` and `span_text` beside positional XPath `source_path` via
+`reading/xml_text.py`.
 The contracts state the columns the fork already publishes, in its order, and
 the identities its host already merges on
 ([decision](decisions.md#the-native-legal-reference-tables-have-contracts-and-an-observation-is-spelled-at-joined1)).

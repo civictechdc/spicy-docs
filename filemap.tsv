@@ -369,6 +369,7 @@ src/spicy_docs/reading/tar_archive.py	Bounded TAR (`.tar` and `.tar.gz`/`.tgz`) 
 src/spicy_docs/reading/xml.py	Bounded publisher XML parsing with inert external DTDs when explicitly allowed.	src
 src/spicy_docs/reading/xml_observations.py	Bounded XML element positions shared by source observation readers.	src
 src/spicy_docs/reading/xml_recovery.py	Bounded, unqualified XML recovery candidates over retained original bytes.	src
+src/spicy_docs/reading/xml_text.py	Readable publisher XML with exact character-offset source maps across USLM, eCFR, and bill DTD profiles.	src
 src/spicy_docs/reading/xml_tree.py	Bounded source XML trees with ordered decoded text and namespace context.	src
 src/spicy_docs/reading/yaml_input.py	Read bounded, string-keyed source YAML with literal dates and unambiguous fields.	src
 src/spicy_docs/reading/zip_archive.py	One bounded zip reader for the archive routes: a proved shape, bounded entries, checked sizes.	src
@@ -430,7 +431,7 @@ src/spicy_docs/schemas/hearing_bill_link_tables.py	One row per (hearing revision
 src/spicy_docs/schemas/house_floor_tables.py	House floor feed observations, entry revisions and literal link occurrences.	src
 src/spicy_docs/schemas/law_tables.py	The ``laws`` table (Congress.gov law list rows joined to their PLAW USLM citation), ``law_code_sections`` (OLRC…	src
 src/spicy_docs/schemas/legislator_tables.py	The ``members`` and ``member_terms`` tables: one row per legislator in one capture of the community crosswalk, and one…	src
-src/spicy_docs/schemas/native_reference_rows.py	The native legal-reference tables: literal U.S. Code and eCFR XML observations, and each complete read of an input.	src
+src/spicy_docs/schemas/native_reference_rows.py	The native legal-reference tables: literal U.S. Code, eCFR, bill, law and Statutes at Large XML observations, and each…	src
 src/spicy_docs/schemas/native_types.py	Stdlib-only native table type grammar and exact value validation.	src
 src/spicy_docs/schemas/regulations.py	The regulations.gov docket, document and comment record types, and the contracts of the tables published from them.	src
 src/spicy_docs/schemas/regulations_attribute_tables.py	The Regulations.gov attribute tables: what a document's, docket's or comment's API detail record states beyond the…	src
@@ -448,6 +449,7 @@ src/spicy_docs/schemas/source_native_release/2.0/source-native-record.schema.jso
 src/spicy_docs/schemas/source_native_release/2.0/source-schema-declaration.schema.json		config
 src/spicy_docs/schemas/spicy_regs_public_tables.py	The sixteen-column logical spicy-regs public comment row, the fifteen-column partition file, and the one projection…	src
 src/spicy_docs/schemas/tables.py	The :class:`TableContract` record every published table declares, its member-key spellings, and the value helpers…	src
+src/spicy_docs/schemas/text_spans.py	Stdlib-only character-offset text span shape and rendition vocabulary.	src
 src/spicy_docs/source_native/__init__.py	Supported source-native API; implementations live in :mod:`spicy_docs.releases`.	src
 src/spicy_docs/source_native/federal_register.py	Current Federal Register API; source implementation lives with its profile.	src
 src/spicy_docs/source_native/profiles.py	Public profiles for supported source-native releases.	src
@@ -616,11 +618,11 @@ src/spicy_docs/sources/govinfo/directory_rosters.py	Printed committee rosters fr
 src/spicy_docs/sources/govinfo/discovery.py	Bounded GovInfo JSON discovery: what packages a collection published or changed, and a package's granules.	src
 src/spicy_docs/sources/govinfo/law_text.py	Read native sections from retained, identity-validated public/private-law USLM.	src
 src/spicy_docs/sources/govinfo/mods.py	Map MODS records without narrowing the publisher's vocabulary or date syntax.	src
-src/spicy_docs/sources/govinfo/native_references.py	Literal law USLM references through the maintained bounded XML scanner.	src
+src/spicy_docs/sources/govinfo/native_references.py	Literal law and Statutes at Large USLM references through the maintained bounded XML scanner.	src
 src/spicy_docs/sources/govinfo/premis.py	Literal GovInfo PREMIS 2 preservation metadata, including files without fixity.	src
 src/spicy_docs/sources/govinfo/preservation.py	Package preservation observations and exact historical-file comparison.	src
 src/spicy_docs/sources/govinfo/senate_expenditure_reports.py	Which GovInfo CDOC package is the Secretary of the Senate's semiannual expenditure report.	src
-src/spicy_docs/sources/govinfo/uslm.py	Explicit GovInfo USLM sources: public and private laws (PLAW) and statute compilations (COMPS).	src
+src/spicy_docs/sources/govinfo/uslm.py	Explicit GovInfo USLM sources: public and private laws (PLAW), statute compilations (COMPS), and Statutes at Large…	src
 src/spicy_docs/sources/govinfo/uslm_acquisition.py	Acquire explicit GovInfo USLM sources with exact bytes and bounded HTTP evidence.	src
 src/spicy_docs/sources/grants_gov.py	Literal Grants.gov daily XML records using the maintained ZIP and XML readers.	src
 src/spicy_docs/sources/grants_gov_profile.py	One admitted Grants.gov daily export through the existing source-release file stream.	src
@@ -1122,7 +1124,7 @@ tests/test_iri_minting.py	The minting layer, each rule pinned by the evidence th
 tests/test_irs_527.py	Offline unit tests for IRS 527 PolOrgsFullData.zip streaming reader and HTTP acquirer.	test
 tests/test_irs_form990.py	Bounded IRS selection, XML identity and source-change controls.	test
 tests/test_json_records.py	The shared JSON record reader: frozen-parser parity, exact record slices, and named refusals.	test
-tests/test_law_native_references.py	Complete retained law references use distinct law scope and literal namespace.	test
+tests/test_law_native_references.py	Complete retained law and Statutes at Large references keep distinct scopes, spans and bounded failures.	test
 tests/test_law_tables.py	Enacted-law rows: the citation reaches the row only through a proved join.	test
 tests/test_law_text.py	Native law sections keep their own identities and never borrow enrolled text.	test
 tests/test_lda_and_courtlistener_search.py	LDA and CourtListener list routes: URL selection, credentials, and page continuations.	test
@@ -1368,6 +1370,7 @@ tests/test_web_archive.py	Web archive captures: archive hosts only, one run budg
 tests/test_white_house.py	Real retained White House pages, changed shapes, explicit empty and continuation refusal.	test
 tests/test_xml_observations.py	Current-element capture matches the ancestry snapshot without copying it.	test
 tests/test_xml_recovery.py	Recovery retains both identities and never promotes valid syntax to complete source text.	test
+tests/test_xml_text.py	Readable XML text renditions and exact code-point character-offset maps.	test
 tests/test_yaml_input.py	YAML evidence parsing refuses silent data loss and preserves literal dates.	test
 tests/test_zip_archive.py	Expansion refusals happen before CRC decompression, even for ignored entries.	test
 tests/test_zyte_session.py	The Zyte browser-session rung: a same-origin fetch from a session page, returned as the captured raw response.	test

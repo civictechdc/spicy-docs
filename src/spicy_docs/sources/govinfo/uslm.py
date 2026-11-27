@@ -1,10 +1,11 @@
-"""Explicit GovInfo USLM sources: public and private laws (PLAW) and statute compilations (COMPS).
+"""Explicit GovInfo USLM sources: public and private laws (PLAW), statute compilations (COMPS), and Statutes at Large (STATUTE).
 
-Both collections are keyless GovInfo bulkdata in United States Legislative
+All three collections are keyless GovInfo bulkdata in United States Legislative
 Markup (USLM), which the publisher labels beta. Each file states its own
 identity in ``<meta>``: a law names its Congress, public/private kind, number
 and citable forms; a compilation names its file identifier, act title and, when
-present, the public law it is current through. Validation proves that native
+present, the public law it is current through; a Statutes at Large volume names
+its volume number (and one or more Congresses). Validation proves that native
 identity against the request and the caller keeps the exact bytes. Archive
 readers apply the same checks to every entry of a bulkdata zip, both ways:
 each entry's name must parse to a selection and its content must agree.
@@ -31,10 +32,11 @@ MAX_USLM_BYTES = 256 * 1024 * 1024
 DEFAULT_MAX_ARCHIVE_ENTRIES = 4096
 KINDS = ("public", "private")
 type LawKind = Literal["public", "private"]
-type UslmSource = Literal["public-law", "statute-compilation"]
+type UslmSource = Literal["public-law", "statute-compilation", "statutes-at-large"]
 
 _PLAW_NAME = re.compile(r"PLAW-([0-9]+)(publ|pvtl)([0-9]+)\.xml")
 _COMPS_NAME = re.compile(r"COMPS-([0-9]+)\.xml")
+_STATUTE_NAME = re.compile(r"STATUTE-([1-9][0-9]*)\.xml")
 
 
 class UslmSourceError(ValueError):
@@ -58,6 +60,7 @@ def _positive(value: int, name: str, limit: int) -> int:
 # Congress numbers are small; law numbers and compilation file identifiers are
 # publisher-assigned and can be large (the Social Security Act is COMPS-88888888).
 _MAX_CONGRESS = 999
+_MAX_VOLUME = 999
 _MAX_NUMBER = 999_999
 _MAX_FILE_ID = 999_999_999
 
@@ -118,6 +121,31 @@ class StatuteCompilationSelection:
         return cls(int(match[1]))
 
 
+@dataclass(frozen=True, slots=True)
+class StatutesAtLargeSelection:
+    """One Statutes at Large volume, by volume number, with its publisher file name."""
+
+    volume: int
+
+    def __post_init__(self) -> None:
+        _positive(self.volume, "volume", _MAX_VOLUME)
+
+    @property
+    def file_name(self) -> str:
+        return f"STATUTE-{self.volume}.xml"
+
+    @property
+    def citation(self) -> str:
+        return f"{self.volume} Stat."
+
+    @classmethod
+    def from_file_name(cls, name: str) -> StatutesAtLargeSelection:
+        match = _STATUTE_NAME.fullmatch(name)
+        if match is None:
+            raise UslmSourceError("statutes at large file name is unsupported")
+        return cls(int(match[1]))
+
+
 def public_law_xml_locator(selection: PublicLawSelection) -> str:
     if not isinstance(selection, PublicLawSelection):
         raise UslmSourceError("selection must be a PublicLawSelection")
@@ -141,6 +169,12 @@ def statute_compilation_xml_locator(selection: StatuteCompilationSelection) -> s
 def statute_compilations_archive_locator() -> str:
     """The whole collection in one zip; per-file listing times are not act currency."""
     return f"{BULKDATA}/COMPS/COMPS.zip"
+
+
+def statutes_at_large_xml_locator(selection: StatutesAtLargeSelection) -> str:
+    if not isinstance(selection, StatutesAtLargeSelection):
+        raise UslmSourceError("selection must be a StatutesAtLargeSelection")
+    return f"{BULKDATA}/STATUTE/{selection.volume}/{selection.file_name}"
 
 
 @dataclass(frozen=True, slots=True)
@@ -171,9 +205,14 @@ class UslmMetadata:
     file_id: str | None = None
     short_title: str | None = None
     current_through_public_law: tuple[str, ...] = ()
-    #: Every ``<page identifier>`` a law states, in document order: the Statutes at Large page each printed page
-    #: is (``/us/stat/140/745``). Read for public and private laws; empty elsewhere.
+    #: Every ``<page identifier>`` a law or Statutes at Large volume states, in document order: the Statutes at Large
+    #: page each printed page is (``/us/stat/140/745``). Read for public and private laws and Statutes at Large; empty elsewhere.
     page_identifiers: tuple[str, ...] = ()
+    #: Native Statutes at Large volume number stated in ``<meta><volume>``; ``None`` on laws and compilations.
+    volume: str | None = None
+    #: Every ``<congress>`` stated in root ``<meta>``, in document order (multi-Congress early Statutes at Large volumes
+    #: state several, e.g., Volume 1 states Congresses 1 through 5).
+    congresses: tuple[str, ...] = ()
 
 
 def _u(tag: str, namespace: str = USLM_NAMESPACE) -> str:
@@ -189,6 +228,7 @@ _META_FIELDS = (
     _dc("type"),
     _u("docNumber"),
     _u("congress"),
+    _u("volume"),
     _u("publicPrivate"),
     _u("citableAs"),
     _u("approvedDate"),
@@ -379,6 +419,46 @@ def validate_statute_compilation_xml(
         file_id=file_ids[0],
         short_title=scan.meta(_u("citableAsShortTitle")),
         current_through_public_law=scan.meta_values(_u("currentThroughPublicLaw")),
+    )
+
+
+def validate_statutes_at_large_xml(
+    body: bytes,
+    *,
+    selection: StatutesAtLargeSelection,
+    final_url: str,
+    max_bytes: int = DEFAULT_MAX_BYTES,
+) -> UslmMetadata:
+    """Prove a Statutes at Large volume's native ``<meta><volume>`` matches the request.
+
+    Top-level ``<meta>`` in GovInfo ``STATUTE-*.xml`` omits ``<dc:title>`` and may state multiple
+    ``<congress>`` values (for example, Volume 1 covers Congresses 1 through 5). All stated
+    Congresses survive in ``congresses``; ``congress`` holds the sole value when one is stated.
+    """
+    if final_url != statutes_at_large_xml_locator(selection):
+        raise UslmSourceError("statutes at large response URL differs from the requested volume")
+    scan = _scan(body, "statutesAtLarge", max_bytes)
+    volume = scan.meta(_u("volume"), required=True)
+    if volume != str(selection.volume):
+        raise UslmIdentityError("statutes at large native volume differs from the request")
+    congresses = scan.meta_values(_u("congress"))
+    return UslmMetadata(
+        "statutes-at-large",
+        "statutesAtLarge",
+        scan.meta(_dc("title")) or "",
+        scan.meta(_dc("type")),
+        scan.meta(_u("docNumber")),
+        congresses[0] if len(congresses) == 1 else None,
+        scan.meta_values(_u("citableAs")),
+        scan.meta(_u("approvedDate")),
+        scan.meta(_u("processedBy")),
+        scan.meta(_u("processedDate")),
+        scan.schema_location,
+        ("volume:native",),
+        body_present=scan.body_text,
+        page_identifiers=tuple(scan.page_identifiers),
+        volume=volume,
+        congresses=congresses,
     )
 
 

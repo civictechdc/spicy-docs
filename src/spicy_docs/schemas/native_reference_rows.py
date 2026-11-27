@@ -1,4 +1,4 @@
-"""The native legal-reference tables: literal U.S. Code and eCFR XML observations, and each complete read of an input.
+"""The native legal-reference tables: literal U.S. Code, eCFR, bill, law and Statutes at Large XML observations, and each complete read of an input.
 
 These shapers do not parse citations, resolve targets or assert legal effect: an observation row leaves them with its
 three interpretation columns NULL, and ``interpretation.native_legal_references.interpret_native_references`` fills
@@ -24,15 +24,26 @@ from spicy_docs.schemas.tables import (
     table_contract,
     text,
 )
+from spicy_docs.schemas.text_spans import (
+    TEXT_OFFSET_UNIT,
+    TEXT_RENDITIONS,
+    XmlTextSpan,
+)
 
 #: The one digest spelling a published digest column takes (``tables.digest``'s).
 _SHA256 = re.compile(r"sha256:[0-9a-f]{64}")
 
-#: The rule both tables' ``rule_version`` names: the scanners' selected shapes and
-#: ``interpretation.native_legal_references``' reading, including the citation rules it calls. Any change among them
-#: that moves a published value moves it. ``/003`` since citation rules 004 re-versioned text candidates (spicy-docs
-#: 0.51.0) and ``json_column`` re-spelled ``target_candidates_json``; ``/002`` rows were read by spicy-regs.
-NATIVE_LEGAL_REFERENCE_RULE = "native-legal-reference/003"
+#: Valid named readable-text renditions whose code-point offsets a native reference row may carry.
+_VALID_RENDITIONS = TEXT_RENDITIONS
+
+#: The rule both tables' ``rule_version`` names: the scanners' selected shapes, the character-offset text rendition
+#: contract, and ``interpretation.native_legal_references``' reading, including the citation rules it calls. Any change
+#: among them that moves a published value moves it. ``/004`` adds character-offset spans beside positional XPath
+#: (``text_rendition``, ``text_offset_unit``, ``text_rendition_sha256``, ``text_span_start``, ``text_span_end``,
+#: ``span_text``, plus per-candidate ``rendition_span_start`` / ``rendition_span_end``) and Statutes at Large
+#: (``statute``) extraction; ``/003`` was XPath-only for ``uscode``, ``ecfr``, ``bill`` and ``law``; ``/002`` rows were
+#: read by spicy-regs.
+NATIVE_LEGAL_REFERENCE_RULE = "native-legal-reference/004"
 
 
 class _Element(Protocol):
@@ -84,6 +95,7 @@ _READ_SHAPES: dict[str, tuple[tuple[str, ...], tuple[str, ...]]] = {
     "uscode": (("href", "sourceCredit"), ()),
     "bill": (("href", "ref", "external-xref"), ("unmarked prose",)),
     "law": (("href", "ref"), ("sourceCredit", "unmarked prose")),
+    "statute": (("href", "ref"), ("sourceCredit", "unmarked prose")),
 }
 
 
@@ -108,7 +120,7 @@ NATIVE_LEGAL_REFERENCE_READS = table_contract(
             "The scope this read replaced, spelled as `native_reference_scope_id` spells it; a complete read "
             "supersedes the scope's earlier read and every observation row it produced."
         ),
-        "source_family": "The scanner family that read the input: `uscode`, `ecfr`, `bill` or `law`.",
+        "source_family": "The scanner family that read the input: `uscode`, `ecfr`, `bill`, `law` or `statute`.",
         "source_record_key": "The caller's record identity for the input, retained literally.",
         "edition": (
             "The edition or request date the caller's checked capture metadata states, literally; NULL when it "
@@ -124,7 +136,8 @@ NATIVE_LEGAL_REFERENCE_READS = table_contract(
         ),
         "selected_shapes_json": (
             "The source shapes this read selected, as a JSON array: `AUTH` and `SOURCE` for eCFR, `href` and "
-            "`sourceCredit` for the U.S. Code; `href`, `ref` and `external-xref` for bills; `href` and `ref` for laws."
+            "`sourceCredit` for the U.S. Code; `href`, `ref` and `external-xref` for bills; `href` and `ref` for laws "
+            "and Statutes at Large."
         ),
         "unsupported_shapes_json": (
             "The shapes this read knowingly left out, as a JSON array (`PARAUTH` and `SECAUTH` for eCFR); not a "
@@ -135,14 +148,27 @@ NATIVE_LEGAL_REFERENCE_READS = table_contract(
             f"`{NATIVE_LEGAL_REFERENCE_RULE}` (`NATIVE_LEGAL_REFERENCE_RULE`): the rule this read ran under, the same "
             "as its observation rows'; comparable for equality only."
         ),
+        "text_rendition": (
+            "The named readable-text rendition produced for this input (`uslm-block-boundaries/1`, "
+            "`ecfr-block-boundaries/1`, or `bill-dtd-block-boundaries/1`); NULL when no text rendition was produced."
+        ),
+        "text_offset_unit": (
+            "The offset unit of character spans in text_rendition: `unicode_code_points` (0-based half-open "
+            "code-point indices); NULL when text_rendition is NULL."
+        ),
+        "text_rendition_sha256": (
+            "`sha256:` digest of the UTF-8 encoding of the complete text_rendition string; NULL when text_rendition "
+            "is NULL."
+        ),
     },
 )
 
 NATIVE_LEGAL_REFERENCES = table_contract(
     "native_legal_references",
     grain=(
-        "One scanner observation in one pinned U.S. Code, eCFR, bill or law XML input: a native href or source credit, or an "
-        "AUTH or SOURCE note, with every target read from it nested rather than multiplied."
+        "One scanner observation in one pinned U.S. Code, eCFR, bill, law or Statutes at Large XML input: a native "
+        "href or source credit, or an AUTH or SOURCE note, with every target read from it nested rather than "
+        "multiplied."
     ),
     identity=("scope_id", "input_sha256", "occurrence_index"),
     # No component can hold "@": the first two are sha256: digests and the third a decimal ordinal (none of the 881
@@ -155,7 +181,9 @@ NATIVE_LEGAL_REFERENCES = table_contract(
             "The input's replacement scope, `native_reference_scope_id` over source_family, source_record_key and "
             "edition; a complete read replaces every row of its scope, and a successful empty read clears it."
         ),
-        "source_family": "The scanner family that read the input: `uscode`, `ecfr`, `bill` or `law`, fixed by the shaper.",
+        "source_family": (
+            "The scanner family that read the input: `uscode`, `ecfr`, `bill`, `law` or `statute`, fixed by the shaper."
+        ),
         "source_record_key": "The caller's record identity for the input, retained literally.",
         "edition": (
             "The edition or request date the caller's checked capture metadata states, literally; NULL when it "
@@ -178,8 +206,9 @@ NATIVE_LEGAL_REFERENCES = table_contract(
             "positional XPath and tag."
         ),
         "observation_kind": (
-            "`native_reference` for a bill or law observation, `native_reference` or `source_credit` for a U.S. Code observation, `authority` (AUTH) or `source_note` "
-            "(SOURCE) for an eCFR note."
+            "`native_reference` for a bill, law or Statutes at Large observation, `native_reference` or "
+            "`source_credit` for a U.S. Code observation, `authority` (AUTH) or `source_note` (SOURCE) for an eCFR "
+            "note."
         ),
         "href": (
             "The element's href exactly as stated, an empty string when stated empty; NULL when absent, and on "
@@ -200,9 +229,9 @@ NATIVE_LEGAL_REFERENCES = table_contract(
         ),
         "interpretation_status": (
             "How the reading under rule_version read this observation: `native_section_href`, "
-            "`native_statute_href`, `native_public_law_href` or `unsupported_href` for an href, `native_bill_usc_cite` for a qualified bill DTD cite, "
-            "`partial_text_findings` or `no_qualified_text_findings` for text; it does not claim exhaustive "
-            "extraction."
+            "`native_statute_href`, `native_public_law_href` or `unsupported_href` for an href, "
+            "`native_bill_usc_cite` for a qualified bill DTD cite, `partial_text_findings` or "
+            "`no_qualified_text_findings` for text; it does not claim exhaustive extraction."
         ),
         "target_candidates_json": (
             "The typed targets the reading found, as a JSON array in reading order, each with the outcome of the "
@@ -212,6 +241,31 @@ NATIVE_LEGAL_REFERENCES = table_contract(
         "rule_version": (
             f"`{NATIVE_LEGAL_REFERENCE_RULE}` (`NATIVE_LEGAL_REFERENCE_RULE`): the scanners' selected shapes and the "
             "reading this row was produced under, comparable for equality only."
+        ),
+        "text_rendition": (
+            "The named readable-text rendition into which text_span_start and text_span_end index "
+            "(`uslm-block-boundaries/1`, `ecfr-block-boundaries/1`, or `bill-dtd-block-boundaries/1`); NULL when no "
+            "text map was produced."
+        ),
+        "text_offset_unit": (
+            "The offset unit of text_span_start and text_span_end: `unicode_code_points` (0-based half-open "
+            "code-point indices in text_rendition); NULL when text_rendition is NULL."
+        ),
+        "text_rendition_sha256": (
+            "`sha256:` digest of the UTF-8 encoding of the complete text_rendition string, binding the offsets to "
+            "the exact rendition beside input_sha256 and source_path; NULL when text_rendition is NULL."
+        ),
+        "text_span_start": (
+            "Inclusive 0-based start offset of the observed element's text in text_rendition, as decimal text in "
+            "text_offset_unit; NULL when the element carries no text or no text map was produced."
+        ),
+        "text_span_end": (
+            "Exclusive 0-based end offset of the observed element's text in text_rendition, as decimal text in "
+            "text_offset_unit, so slicing text_rendition yields span_text; NULL when text_span_start is NULL."
+        ),
+        "span_text": (
+            "The exact slice of text_rendition at [text_span_start:text_span_end] for this element; NULL when "
+            "text_span_start is NULL."
         ),
     },
 )
@@ -241,6 +295,58 @@ def _check_input(
             raise TableContractError(f"{name} must be a nonnegative integer")
 
 
+def _check_text_rendition(
+    text_rendition: str | None,
+    text_offset_unit: str | None,
+    text_rendition_sha256: str | None,
+) -> None:
+    """Require rendition metadata to be either all NULL or a complete valid rendition triple."""
+    fields = (text_rendition, text_offset_unit, text_rendition_sha256)
+    if all(value is None for value in fields):
+        return
+    if any(value is None for value in fields):
+        raise TableContractError(
+            "text_rendition, text_offset_unit and text_rendition_sha256 must be provided together or all NULL"
+        )
+    if text_rendition not in _VALID_RENDITIONS:
+        raise TableContractError(f"unsupported text_rendition {text_rendition!r}")
+    if text_offset_unit != TEXT_OFFSET_UNIT:
+        raise TableContractError(f"text_offset_unit must be {TEXT_OFFSET_UNIT!r}, not {text_offset_unit!r}")
+    if not isinstance(text_rendition_sha256, str) or _SHA256.fullmatch(text_rendition_sha256) is None:
+        raise TableContractError(
+            f"text_rendition_sha256 must be spelled sha256: plus 64 lowercase hex, not {text_rendition_sha256!r}"
+        )
+
+
+def _shaped_text_span(
+    text_span: XmlTextSpan | None,
+) -> tuple[str | None, str | None, str | None, str | None, str | None, str | None]:
+    if text_span is None:
+        return (None, None, None, None, None, None)
+    if not isinstance(text_span, XmlTextSpan):
+        raise TableContractError("text_span must be an XmlTextSpan or None")
+    _check_text_rendition(text_span.rendition, text_span.offset_unit, text_span.rendition_sha256)
+    if text_span.start is None and text_span.end is None and text_span.text is None:
+        return (text_span.rendition, text_span.offset_unit, text_span.rendition_sha256, None, None, None)
+    if (
+        type(text_span.start) is not int
+        or type(text_span.end) is not int
+        or text_span.start < 0
+        or text_span.end <= text_span.start
+        or not isinstance(text_span.text, str)
+        or len(text_span.text) != text_span.end - text_span.start
+    ):
+        raise TableContractError("text_span start/end/text must form a valid non-empty code-point slice")
+    return (
+        text_span.rendition,
+        text_span.offset_unit,
+        text_span.rendition_sha256,
+        text(text_span.start),
+        text(text_span.end),
+        text_span.text,
+    )
+
+
 def _observation_row(
     observation: _Observation,
     *,
@@ -256,6 +362,7 @@ def _observation_row(
     text_runs: Sequence[str] | None = None,
     cfr_title: str | None = None,
     cfr_part: str | None = None,
+    text_span: XmlTextSpan | None = None,
 ) -> Row:
     """One ``native_legal_references`` row in contract order, checked and keyed, its interpretation columns NULL.
 
@@ -269,6 +376,7 @@ def _observation_row(
         title=cfr_title,
         occurrence_index=occurrence_index,
     )
+    rendition, offset_unit, rendition_sha256, span_start, span_end, span_text = _shaped_text_span(text_span)
     element, ancestors = observation.element, observation.ancestors
     row: Row = {
         "scope_id": native_reference_scope_id(source_family, source_record_key, edition),
@@ -296,6 +404,12 @@ def _observation_row(
         "interpretation_status": None,
         "target_candidates_json": None,
         "rule_version": None,
+        "text_rendition": rendition,
+        "text_offset_unit": offset_unit,
+        "text_rendition_sha256": rendition_sha256,
+        "text_span_start": span_start,
+        "text_span_end": span_end,
+        "span_text": span_text,
     }
     NATIVE_LEGAL_REFERENCES.spelled_key(row)
     return NATIVE_LEGAL_REFERENCES.checked(row)
@@ -309,6 +423,7 @@ def shape_uscode_reference(
     occurrence_index: int,
     source_locator: str,
     edition: str | None = None,
+    text_span: XmlTextSpan | None = None,
 ) -> Row:
     """Keep every href shape, including empty/absent and unknown namespaces."""
     return _observation_row(
@@ -321,6 +436,7 @@ def shape_uscode_reference(
         source_locator=source_locator,
         edition=edition,
         href=observation.href,
+        text_span=text_span,
     )
 
 
@@ -333,10 +449,11 @@ def shape_legislative_reference(
     occurrence_index: int,
     source_locator: str,
     edition: str | None = None,
+    text_span: XmlTextSpan | None = None,
 ) -> Row:
-    """Keep bill/law native forms literally, without changing existing Code rows."""
-    if source_family not in {"bill", "law"}:
-        raise TableContractError("legislative reference family must be bill or law")
+    """Keep bill, law and Statutes at Large native forms literally, without changing existing Code rows."""
+    if source_family not in {"bill", "law", "statute"}:
+        raise TableContractError("legislative reference family must be bill, law or statute")
     return _observation_row(
         observation,
         source_family=source_family,
@@ -347,6 +464,7 @@ def shape_legislative_reference(
         source_locator=source_locator,
         edition=edition,
         href=observation.href,
+        text_span=text_span,
     )
 
 
@@ -358,6 +476,7 @@ def shape_uscode_source_credit(
     occurrence_index: int,
     source_locator: str,
     edition: str | None = None,
+    text_span: XmlTextSpan | None = None,
 ) -> Row:
     """Keep historical source-credit text separately from native href occurrences."""
     return _observation_row(
@@ -370,6 +489,7 @@ def shape_uscode_source_credit(
         source_locator=source_locator,
         edition=edition,
         note_text=observation.text,
+        text_span=text_span,
     )
 
 
@@ -382,6 +502,7 @@ def shape_ecfr_note(
     source_locator: str,
     edition: str | None = None,
     title: str | None = None,
+    text_span: XmlTextSpan | None = None,
 ) -> Row:
     """Keep AUTH and SOURCE roles, literal text and ancestry; infer no title from a fragment.
 
@@ -406,6 +527,7 @@ def shape_ecfr_note(
         text_runs=observation.text_runs,
         cfr_title=title,
         cfr_part=None if part is None else part.attributes.get("N"),
+        text_span=text_span,
     )
 
 
@@ -419,12 +541,15 @@ def shape_native_reference_read(
     source_bytes: int,
     occurrence_count: int,
     manifest_sha256: str,
+    text_rendition: str | None = None,
+    text_offset_unit: str | None = None,
+    text_rendition_sha256: str | None = None,
 ) -> Row:
     """The ``native_legal_reference_reads`` row of one input whose scan completed, zero observations included.
 
     The family names the selected and unsupported shapes; ``source_bytes`` and ``occurrence_count`` are the input's
     length and the observation rows its scan produced. Refuses an unknown family, a manifest digest not spelled
-    ``sha256:``, and every input :func:`_check_input` refuses.
+    ``sha256:``, incomplete or invalid rendition metadata, and every input :func:`_check_input` refuses.
     """
     if source_family not in _READ_SHAPES:
         raise TableContractError(f"no native reference scanner reads the {source_family!r} family")
@@ -440,6 +565,7 @@ def shape_native_reference_read(
         raise TableContractError(
             f"manifest_sha256 must be spelled sha256: plus 64 lowercase hex, not {manifest_sha256!r}"
         )
+    _check_text_rendition(text_rendition, text_offset_unit, text_rendition_sha256)
     selected, unsupported = _READ_SHAPES[source_family]
     row: Row = {
         "scope_id": native_reference_scope_id(source_family, source_record_key, edition),
@@ -455,6 +581,9 @@ def shape_native_reference_read(
         "unsupported_shapes_json": json_column(list(unsupported)),
         "manifest_sha256": manifest_sha256,
         "rule_version": NATIVE_LEGAL_REFERENCE_RULE,
+        "text_rendition": text_rendition,
+        "text_offset_unit": text_offset_unit,
+        "text_rendition_sha256": text_rendition_sha256,
     }
     NATIVE_LEGAL_REFERENCE_READS.spelled_key(row)
     return NATIVE_LEGAL_REFERENCE_READS.checked(row)

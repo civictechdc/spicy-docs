@@ -7,6 +7,7 @@ from .uslm import (
     MAX_USLM_BYTES,
     PublicLawSelection,
     StatuteCompilationSelection,
+    StatutesAtLargeSelection,
     UslmArchive,
     UslmArchiveEntry,
     UslmIdentityError,
@@ -19,8 +20,10 @@ from .uslm import (
     read_statute_compilations_archive,
     statute_compilation_xml_locator,
     statute_compilations_archive_locator,
+    statutes_at_large_xml_locator,
     validate_public_law_xml,
     validate_statute_compilation_xml,
+    validate_statutes_at_large_xml,
 )
 
 __all__ = [
@@ -32,6 +35,7 @@ __all__ = [
     "ModsRecord",
     "PublicLawSelection",
     "StatuteCompilationSelection",
+    "StatutesAtLargeSelection",
     "UslmArchive",
     "UslmArchiveEntry",
     "UslmIdentityError",
@@ -45,6 +49,8 @@ __all__ = [
     "read_statute_compilations_archive",
     "statute_compilation_xml_locator",
     "statute_compilations_archive_locator",
+    "statutes_at_large_xml_locator",
     "validate_public_law_xml",
     "validate_statute_compilation_xml",
+    "validate_statutes_at_large_xml",
 ]

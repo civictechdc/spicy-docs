@@ -32,6 +32,16 @@ from spicy_docs.sources.uscode.references import scan_uscode_references
 FIXTURES = Path(__file__).parent / "fixtures"
 #: The columns the reading fills after shaping: what it read, the targets it found, and the rule it ran under.
 READING_COLUMNS = ("interpretation_status", "target_candidates_json", "rule_version")
+#: The character-offset columns appended under ``native-legal-reference/004`` beside positional XPath.
+SPAN_COLUMNS = (
+    "text_rendition",
+    "text_offset_unit",
+    "text_rendition_sha256",
+    "text_span_start",
+    "text_span_end",
+    "span_text",
+)
+READ_SPAN_COLUMNS = ("text_rendition", "text_offset_unit", "text_rendition_sha256")
 
 
 def no_target_tables(candidates: list[dict[str, object]], texts: dict[tuple[str, str], str]) -> list[dict[str, object]]:
@@ -213,11 +223,13 @@ def test_the_shaped_and_read_us_code_rows_are_the_published_rows() -> None:
     assert len(published) == 8
     mine = [shaped[row["occurrence_index"]] for row in published]
     for row, shaped_row in zip(published, mine, strict=True):
-        assert list(shaped_row) == list(row)
+        assert list(shaped_row)[: len(row)] == list(row)
+        assert list(shaped_row)[len(row) :] == list(SPAN_COLUMNS)
         assert {c: shaped_row[c] for c in row if c not in READING_COLUMNS} == {
             c: row[c] for c in row if c not in READING_COLUMNS
         }
         assert [shaped_row[c] for c in READING_COLUMNS] == [None, None, None]
+        assert [shaped_row[c] for c in SPAN_COLUMNS] == [None] * len(SPAN_COLUMNS)
     completed = interpret_native_references(mine, resolve=_replayed_lookup(published))
     respelled = []
     moved = ("target_candidates_json", "rule_version")
@@ -237,7 +249,7 @@ def test_the_reading_reproduces_each_published_rows_reading() -> None:
     Each candidate is the published one but for a moved citation rule's version, which moves on eCFR note 0 alone.
     """
     published = _published()["native_legal_references"]
-    stripped = [{**row, **dict.fromkeys(READING_COLUMNS)} for row in published]
+    stripped = [{**row, **dict.fromkeys(READING_COLUMNS), **dict.fromkeys(SPAN_COLUMNS)} for row in published]
     completed = interpret_native_references(stripped, resolve=_replayed_lookup(published))
     moved = []
     for row, done in zip(published, completed, strict=True):
@@ -418,12 +430,12 @@ def test_every_rule_version_is_the_rule_constant_its_descriptions_name() -> None
     # The published rows predate the move; the rule moved because their values do.
     published = _published()
     assert {row["rule_version"] for table in published.values() for row in table} == {_PUBLISHED_RULE}
-    assert NATIVE_LEGAL_REFERENCE_RULE == "native-legal-reference/003"
+    assert NATIVE_LEGAL_REFERENCE_RULE == "native-legal-reference/004"
 
 
 def test_the_read_rows_are_the_published_read_rows() -> None:
     """The U.S. Code read from the archive's own bytes and count; the eCFR read from its published values. Each is the
-    published row under the current rule."""
+    published row under the current rule, with the appended /004 rendition columns NULL when no text map is passed."""
     body = _usc01()
     published = {row["source_family"]: row for row in _published()["native_legal_reference_reads"]}
     manifest = published["uscode"]["manifest_sha256"]
@@ -435,7 +447,10 @@ def test_the_read_rows_are_the_published_read_rows() -> None:
         manifest_sha256=manifest,
         **_USC01_CONTEXT,
     )
-    republished = {family: {**row, "rule_version": NATIVE_LEGAL_REFERENCE_RULE} for family, row in published.items()}
+    republished = {
+        family: {**row, "rule_version": NATIVE_LEGAL_REFERENCE_RULE, **dict.fromkeys(READ_SPAN_COLUMNS)}
+        for family, row in published.items()
+    }
     assert {row["rule_version"] for row in published.values()} == {_PUBLISHED_RULE}
     assert list(usc.items()) == list(republished["uscode"].items())
     ecfr = published["ecfr"]
@@ -623,3 +638,210 @@ def test_legislative_namespace_and_dtd_reference_typing_preserves_old_families()
         interpret_native_reference({**shaped[1], "element_tag": "{urn:unknown}external-xref"}).status
         == "unsupported_href"
     )
+
+
+def test_character_offset_spans_slice_exact_rendition_for_uscode_ecfr_and_statute() -> None:
+    from spicy_docs.reading.xml_text import ECFR_RENDITION, TEXT_OFFSET_UNIT, USLM_RENDITION, read_xml_text_index
+
+    # 1. U.S. Code fixture: repeated identical refs and source credit keep exact distinct spans beside source_path.
+    usc_body = (FIXTURES / "uscode/title-05-s423.xml").read_bytes()
+    usc_index = read_xml_text_index(usc_body, source_family="uscode")
+    usc_sha = _sha256(usc_body)
+    usc_rows: list[dict[str, str | None]] = []
+    scan_uscode_references(
+        usc_body,
+        on_reference=lambda o: usc_rows.append(
+            shape_uscode_reference(
+                o,
+                source_record_key="/us/usc/t5/s423",
+                input_sha256=usc_sha,
+                occurrence_index=len(usc_rows),
+                source_locator="retained:title-05-s423.xml",
+                text_span=usc_index.span_for_xpath(o.element.source_xpath),
+            )
+        ),
+        on_source_credit=lambda o: usc_rows.append(
+            shape_uscode_source_credit(
+                o,
+                source_record_key="/us/usc/t5/s423",
+                input_sha256=usc_sha,
+                occurrence_index=len(usc_rows),
+                source_locator="retained:title-05-s423.xml",
+                text_span=usc_index.span_for_xpath(o.element.source_xpath),
+            )
+        ),
+    )
+    completed_usc = interpret_native_references(
+        usc_rows,
+        resolve=no_target_tables,
+        text_indexes={(usc_rows[0]["scope_id"] or "", usc_sha): usc_index},
+    )
+    repeated = [r for r in completed_usc if r["span_text"] == "section 415(a) of this title"]
+    assert len(repeated) == 2
+    assert repeated[0]["source_path"] != repeated[1]["source_path"]
+    assert int(repeated[0]["text_span_end"] or "0") < int(repeated[1]["text_span_start"] or "0")
+    for r in completed_usc:
+        assert r["text_rendition"] == USLM_RENDITION and r["text_offset_unit"] == TEXT_OFFSET_UNIT
+        assert r["text_rendition_sha256"] == usc_index.rendition_sha256
+        s, e = int(r["text_span_start"] or "0"), int(r["text_span_end"] or "0")
+        assert usc_index.text[s:e] == r["span_text"]
+        for cand in json.loads(r["target_candidates_json"] or "[]"):
+            cs, ce = cand["rendition_span_start"], cand["rendition_span_end"]
+            expected = r["span_text"] if r["observation_kind"] == "native_reference" else cand["matched_text"]
+            assert usc_index.text[cs:ce] == expected
+
+    # 2. eCFR fixture: multi-block <AUTH><HED>+<PSPACE> maps each note citation past the inserted \n\n accurately.
+    ecfr_body = (FIXTURES / "cfr/ecfr-authority-title1-part18.xml").read_bytes()
+    ecfr_index = read_xml_text_index(ecfr_body, source_family="ecfr")
+    ecfr_sha = _sha256(ecfr_body)
+    ecfr_rows: list[dict[str, str | None]] = []
+    scan_ecfr_authority_notes(
+        ecfr_body,
+        on_authority=lambda o: ecfr_rows.append(
+            shape_ecfr_note(
+                o,
+                source_record_key="retained:part18",
+                input_sha256=ecfr_sha,
+                occurrence_index=len(ecfr_rows),
+                source_locator="retained:ecfr-authority-title1-part18.xml",
+                text_span=ecfr_index.span_for_xpath(o.element.source_xpath),
+            )
+        ),
+        on_source=lambda o: ecfr_rows.append(
+            shape_ecfr_note(
+                o,
+                source_record_key="retained:part18",
+                input_sha256=ecfr_sha,
+                occurrence_index=len(ecfr_rows),
+                source_locator="retained:ecfr-authority-title1-part18.xml",
+                text_span=ecfr_index.span_for_xpath(o.element.source_xpath),
+            )
+        ),
+    )
+    completed_ecfr = interpret_native_references(
+        ecfr_rows,
+        resolve=no_target_tables,
+        text_indexes={(ecfr_rows[0]["scope_id"] or "", ecfr_sha): ecfr_index},
+    )
+    auth = completed_ecfr[0]
+    assert auth["text_rendition"] == ECFR_RENDITION
+    assert auth["span_text"] != auth["text"]  # \n\n inserted between <HED> and <PSPACE>
+    cands = json.loads(auth["target_candidates_json"] or "[]")
+    assert len(cands) >= 2
+    for cand in cands:
+        assert ecfr_index.text[cand["rendition_span_start"] : cand["rendition_span_end"]] == cand["matched_text"]
+
+
+def test_text_span_and_rendition_validation_refuses_inconsistent_metadata() -> None:
+    from spicy_docs.reading.xml_text import TEXT_OFFSET_UNIT, USLM_RENDITION, XmlTextSpan
+
+    ref = _one_reference()
+    good_sha = "sha256:" + "a" * 64
+    empty_span = XmlTextSpan(USLM_RENDITION, TEXT_OFFSET_UNIT, good_sha, None, None, None, 0, 0)
+    shaped = shape_uscode_reference(ref, **_GOOD, text_span=empty_span)
+    assert (
+        shaped["text_rendition"] == USLM_RENDITION and shaped["text_span_start"] is None and shaped["span_text"] is None
+    )
+
+    for bad_span in (
+        XmlTextSpan("unknown/1", TEXT_OFFSET_UNIT, good_sha, 0, 1, "x", 0, 1),
+        XmlTextSpan(USLM_RENDITION, "utf8_bytes", good_sha, 0, 1, "x", 0, 1),
+        XmlTextSpan(USLM_RENDITION, TEXT_OFFSET_UNIT, "bad-digest", 0, 1, "x", 0, 1),
+        XmlTextSpan(USLM_RENDITION, TEXT_OFFSET_UNIT, good_sha, 5, 5, "", 5, 5),
+        XmlTextSpan(USLM_RENDITION, TEXT_OFFSET_UNIT, good_sha, 0, 4, "ab", 0, 4),
+        XmlTextSpan(USLM_RENDITION, TEXT_OFFSET_UNIT, good_sha, 0, None, "a", 0, 1),
+    ):
+        with pytest.raises(TableContractError):
+            shape_uscode_reference(ref, **_GOOD, text_span=bad_span)
+
+    read_base: dict[str, Any] = {
+        "source_family": "statute",
+        "source_record_key": "STATUTE-137",
+        "edition": None,
+        "input_sha256": good_sha,
+        "source_locator": "https://www.govinfo.gov/bulkdata/STATUTE/137/STATUTE-137.xml",
+        "source_bytes": 100,
+        "occurrence_count": 0,
+        "manifest_sha256": good_sha,
+    }
+    ok_read = shape_native_reference_read(
+        **read_base,
+        text_rendition=USLM_RENDITION,
+        text_offset_unit=TEXT_OFFSET_UNIT,
+        text_rendition_sha256=good_sha,
+    )
+    assert ok_read["source_family"] == "statute" and ok_read["text_rendition"] == USLM_RENDITION
+    with pytest.raises(TableContractError, match="provided together"):
+        shape_native_reference_read(**read_base, text_rendition=USLM_RENDITION)
+    with pytest.raises(TableContractError, match="text_offset_unit"):
+        shape_native_reference_read(
+            **read_base, text_rendition=USLM_RENDITION, text_offset_unit="bytes", text_rendition_sha256=good_sha
+        )
+
+
+def test_interpret_text_index_guards_and_legacy_20_column_rows() -> None:
+    from spicy_docs.reading.xml_text import USLM_RENDITION, read_xml_text_index
+
+    usc_body = (FIXTURES / "uscode/title-05-s423.xml").read_bytes()
+    usc_index = read_xml_text_index(usc_body, source_family="uscode")
+    other_index = read_xml_text_index(b"<ECFR><P>different</P></ECFR>", source_family="ecfr")
+    usc_sha = _sha256(usc_body)
+    refs: list[dict[str, str | None]] = []
+    credits: list[dict[str, str | None]] = []
+    scan_uscode_references(
+        usc_body,
+        on_reference=lambda o: refs.append(
+            shape_uscode_reference(
+                o,
+                source_record_key="/us/usc/t5/s423",
+                input_sha256=usc_sha,
+                occurrence_index=len(refs),
+                source_locator="retained:title-05-s423.xml",
+                text_span=usc_index.span_for_xpath(o.element.source_xpath),
+            )
+        ),
+        on_source_credit=lambda o: credits.append(
+            shape_uscode_source_credit(
+                o,
+                source_record_key="/us/usc/t5/s423",
+                input_sha256=usc_sha,
+                occurrence_index=100 + len(credits),
+                source_locator="retained:title-05-s423.xml",
+                text_span=usc_index.span_for_xpath(o.element.source_xpath),
+            )
+        ),
+    )
+
+    # 1. Mismatched text_index digest must refuse on BOTH native_reference and text notes.
+    with pytest.raises(TableContractError, match="rendition digest differs"):
+        interpret_native_reference(refs[0], text_index=other_index)
+    with pytest.raises(TableContractError, match="rendition digest differs"):
+        interpret_native_reference(credits[0], text_index=other_index)
+
+    # 2. A text note shaped without text_span must NOT emit orphaned rendition_span_start/end even with text_index.
+    no_span_credit = {**credits[0], **dict.fromkeys(SPAN_COLUMNS)}
+    reading_no_span = interpret_native_reference(no_span_credit, text_index=usc_index)
+    assert reading_no_span.candidates
+    assert all("rendition_span_start" not in c and "rendition_span_end" not in c for c in reading_no_span.candidates)
+
+    # 3. Missing source_path or mismatched note text against text_index raises TableContractError (not KeyError/ValueError).
+    with pytest.raises(TableContractError, match="missing from text_index"):
+        interpret_native_reference({**credits[0], "source_path": "/*[1]/*[999]"}, text_index=usc_index)
+    with pytest.raises(TableContractError, match="differs from text_index"):
+        interpret_native_reference({**credits[0], "text": "tampered 5 U.S.C. 553"}, text_index=usc_index)
+
+    # 4. Legacy 20-column /002 or /003 rows (missing all 6 /004 span columns) succeed in interpret_native_references.
+    legacy_rows = [{k: v for k, v in row.items() if k not in SPAN_COLUMNS} for row in (refs[0], credits[0])]
+    assert all(len(row) == 20 for row in legacy_rows)
+    completed_legacy = interpret_native_references(legacy_rows, resolve=no_target_tables)
+    assert len(completed_legacy) == 2
+    for row in completed_legacy:
+        assert row["rule_version"] == NATIVE_LEGAL_REFERENCE_RULE
+        assert all(row[col] is None for col in SPAN_COLUMNS)
+        for cand in json.loads(row["target_candidates_json"] or "[]"):
+            assert "rendition_span_start" not in cand and "rendition_span_end" not in cand
+
+    # 5. A partial subset of the 6 span columns must still be refused by NATIVE_LEGAL_REFERENCES.checked().
+    partial_row = {**legacy_rows[0], "text_rendition": USLM_RENDITION}
+    with pytest.raises(TableContractError):
+        interpret_native_references([partial_row], resolve=no_target_tables)

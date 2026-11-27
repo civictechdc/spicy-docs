@@ -1,0 +1,95 @@
+﻿<?xml version="1.0" encoding="UTF-8"?>
+<?xml-stylesheet type="text/css" href="uslm.css"?>
+<statutesAtLarge xmlns="http://schemas.gpo.gov/xml/uslm" xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:dcterms="http://purl.org/dc/terms/" xml:lang="en" xsi:schemaLocation="http://schemas.gpo.gov/xml/uslm https://www.govinfo.gov/schemas/xml/uslm/uslm-2.0.17.xsd">
+<meta>
+<dc:publisher>United States Government Publishing Office</dc:publisher>
+<dc:format>text/xml</dc:format>
+<dc:language>EN</dc:language>
+<dc:rights>Pursuant to Title 17 Section 105 of the United States Code, this file is not subject to copyright protection and is in the public domain.</dc:rights>
+<processedBy>Digitization Vendor</processedBy>
+<processedDate>2026-01-19</processedDate>
+<congress>82</congress><session>1</session>
+<dc:date>1951</dc:date>
+<volume>65</volume>
+</meta>
+<main><collection role="statutesParts"><component role="statutesPart">
+<pLaw>
+<meta>
+<dc:title>Public Law 1: To extend for two years the existing privilege of free importation of gifts from members of the Armed Forces of the United States on duty abroad.</dc:title>
+<dc:type>Public Law</dc:type>
+<docNumber>1</docNumber>
+<citableAs>Public Law 1</citableAs>
+<citableAs>65 Stat. 3</citableAs>
+<approvedDate>1951-02-21</approvedDate>
+<dc:publisher>United States Government Publishing Office</dc:publisher>
+<dc:format>text/xml</dc:format>
+<dc:language>EN</dc:language>
+<dc:rights>Pursuant to Title 17 Section 105 of the United States Code, this file is not subject to copyright protection and is in the public domain.</dc:rights>
+<processedBy>Digitization Vendor</processedBy>
+<processedDate>2026-01-19</processedDate>
+<congress>82</congress>
+<session>1</session>
+<publicPrivate>public</publicPrivate>
+</meta>
+<preface>
+<dc:type>Public Law</dc:type> <docNumber>1</docNumber>
+<p class="rightAlign smallCaps">chapter 1</p>
+</preface>
+<main>
+<longTitle>
+<docTitle>AN ACT</docTitle>
+<officialTitle>To extend for two years the existing privilege of free importation of gifts from members of the Armed Forces of the United States on duty abroad.</officialTitle><sidenote><p class="centered fontsize8"><approvedDate date="1951-02-21">February 21, 1951</approvedDate></p><p class="centered fontsize8">[<ref href="/us/bill/82/hr/2141">H. R. 2141</ref>]</p></sidenote>
+</longTitle>
+<enactingFormula><i>Be it enacted by the Senate and House of Representatives of the United States of America in Congress assembled</i>, </enactingFormula>
+<section class="inline">
+<content class="inline">That section 2 of the Act of December 5, 1942, entitled “An Act to accord free entry to bona fide gifts from members of the Armed Forces of the United States on duty abroad”, as amended (U. S. C., 1946 edition, Supp. III,<sidenote><p class="firstIndent1 fontsize8"><ref href="/us/stat/63/612">63 Stat. 612</ref>.</p><p class="firstIndent1 fontsize8"><ref href="/us/usc/t50/s847">50 U. S. C., Sup. IV. app. § 847</ref>.</p></sidenote> title 50 App., sec. 847), is hereby amended by striking out “<quotedText>July 1, 1951</quotedText>” and inserting in lieu thereof “<quotedText>July 1, 1953</quotedText>”.</content>
+</section>
+<action>
+<actionDescription>Approved February 21, 1951.</actionDescription>
+</action>
+</main>
+</pLaw>
+<pLaw>
+<meta>
+<dc:title>Public Law 2: Amending section 5012 of the Internal Revenue Code.</dc:title>
+<dc:type>Public Law</dc:type>
+<docNumber>2</docNumber>
+<citableAs>Public Law 2</citableAs>
+<citableAs>65 Stat. 3</citableAs>
+<approvedDate>1951-02-28</approvedDate>
+<dc:publisher>United States Government Publishing Office</dc:publisher>
+<dc:format>text/xml</dc:format>
+<dc:language>EN</dc:language>
+<dc:rights>Pursuant to Title 17 Section 105 of the United States Code, this file is not subject to copyright protection and is in the public domain.</dc:rights>
+<processedBy>Digitization Vendor</processedBy>
+<processedDate>2026-01-19</processedDate>
+<congress>82</congress>
+<session>1</session>
+<publicPrivate>public</publicPrivate>
+</meta>
+<preface>
+<dc:type>Public Law</dc:type> <docNumber>2</docNumber>
+<p class="rightAlign smallCaps">chapter 2</p>
+</preface>
+<main>
+<longTitle>
+<docTitle>JOINT RESOLUTION</docTitle>
+<officialTitle>Amending section 5012 of the Internal Revenue Code.</officialTitle><sidenote><p class="centered fontsize8"><approvedDate date="1951-02-28">February 28, 1951</approvedDate></p><p class="centered fontsize8">[<ref href="/us/bill/82/hjres/87">H. J. Res. 87</ref>]</p></sidenote>
+</longTitle>
+<resolvingClause class="indent0 firstIndent0 fontsize10"><i>Resolved by the Senate and House of Representatives of the United States of America in Congress assembled</i>, </resolvingClause>
+<section class="inline">
+<content class="inline">That section 5012 of the Internal Revenue Code (relating to powers of the Joint Committee on Internal Revenue Taxation to obtain data) is hereby amended <sidenote><p class="firstIndent1 fontsize8"><ref href="/us/stat/56/970">56 Stat. 970</ref>.</p><p class="firstIndent1 fontsize8"><ref href="/us/usc/t26/s5012">26 U. S. C.§ 5012</ref>.</p></sidenote>by adding at the end thereof the following new subsection:
+<quotedContent>
+<subsection class="indent0 fontsize10">
+<num value="c">“(c) </num>
+<content>Subsections (a) and (b) shall be applied in accordance with their provisions without regard to Reorganization Plan Numbered 26 of 1950 or to any other reorganization plan becoming effective on, before, or after the date of the enactment of this subsection.”</content>
+</subsection>
+</quotedContent>
+</content>
+</section>
+<action>
+<actionDescription>Approved February 28, 1951.</actionDescription>
+</action>
+</main>
+</pLaw>
+</component></collection></main></statutesAtLarge>

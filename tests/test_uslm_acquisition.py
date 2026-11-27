@@ -7,7 +7,12 @@ from pathlib import Path
 import httpx
 import pytest
 
-from spicy_docs.sources.govinfo.uslm import PublicLawSelection, StatuteCompilationSelection, UslmSourceError
+from spicy_docs.sources.govinfo.uslm import (
+    PublicLawSelection,
+    StatuteCompilationSelection,
+    StatutesAtLargeSelection,
+    UslmSourceError,
+)
 from spicy_docs.sources.govinfo.uslm_acquisition import (
     UslmAcquirer,
     UslmAcquisitionBudget,
@@ -283,3 +288,46 @@ def test_unsolicited_compression_is_refused_and_identity_encoding_is_requested()
     with UslmAcquirer(budget=BUDGET, transport=transport) as source, pytest.raises(UslmSourceError, match="encoding"):
         source.acquire_public_law(LAW)
     assert transport.calls[0].headers["accept-encoding"] == "identity"
+
+
+def test_statutes_at_large_acquisition_and_missing_refusal():
+    statute_xml = (FIXTURES / "statute-137-excerpt.xml").read_bytes()
+    selection = StatutesAtLargeSelection(137)
+    transport = Transport(
+        response(statute_xml, content_type="text/xml"),
+        response(b"not found", status=404),
+        response(statute_xml.replace(b"<volume>137</volume>", b"<volume>136</volume>"), content_type="text/xml"),
+    )
+    with UslmAcquirer(budget=BUDGET, transport=transport) as source:
+        ok = source.acquire_statutes_at_large(selection)
+        assert ok.capture.body == statute_xml and ok.metadata.volume == "137"
+        assert ok.capture.requested_url == "https://www.govinfo.gov/bulkdata/STATUTE/137/STATUTE-137.xml"
+        with pytest.raises(UslmSourceUnavailableError):
+            source.acquire_statutes_at_large(StatutesAtLargeSelection(139))
+        with pytest.raises(UslmSourceError, match="native volume"):
+            source.acquire_statutes_at_large(selection)
+
+
+def test_uslm_capture_cli_accepts_statutes_at_large_route(tmp_path, monkeypatch):
+    from examples import uslm_capture
+
+    captured: list[tuple] = []
+
+    def fake_run_capture(output, *, route, selection, budget):
+        captured.append((output, route, selection, budget))
+        return {"outcome": "captured", "route": route}
+
+    monkeypatch.setattr(uslm_capture, "run_capture", fake_run_capture)
+    out = tmp_path / "out"
+    rc = uslm_capture.main(["statutes-at-large", "--volume", "137", "--output", str(out), "--max-bytes", "1048576"])
+    assert rc == 0
+    assert captured == [
+        (
+            out,
+            "statutes-at-large",
+            StatutesAtLargeSelection(137),
+            UslmAcquisitionBudget(
+                max_requests=2, max_bytes=1048576, timeout_seconds=60, min_request_interval_seconds=1
+            ),
+        )
+    ]

@@ -20,6 +20,7 @@ from spicy_docs.sources.govinfo.uslm import (
     LawKind,
     PublicLawSelection,
     StatuteCompilationSelection,
+    StatutesAtLargeSelection,
     UslmArchive,
     UslmMetadata,
     UslmSourceError,
@@ -29,8 +30,10 @@ from spicy_docs.sources.govinfo.uslm import (
     read_statute_compilations_archive,
     statute_compilation_xml_locator,
     statute_compilations_archive_locator,
+    statutes_at_large_xml_locator,
     validate_public_law_xml,
     validate_statute_compilation_xml,
+    validate_statutes_at_large_xml,
 )
 from spicy_docs.transport.captured import CapturedBodyResponse
 from spicy_docs.transport.source_acquirer import (
@@ -45,7 +48,9 @@ from spicy_docs.transport.source_acquirer import (
 if TYPE_CHECKING:
     import httpx
 
-type UslmSelection = PublicLawSelection | StatuteCompilationSelection | tuple[int, LawKind] | None
+type UslmSelection = (
+    PublicLawSelection | StatuteCompilationSelection | StatutesAtLargeSelection | tuple[int, LawKind] | None
+)
 
 
 @dataclass(frozen=True, slots=True)
@@ -69,7 +74,7 @@ class UslmAcquisitionBudget:
 
 @dataclass(frozen=True, slots=True)
 class UslmXmlAcquisition:
-    selection: PublicLawSelection | StatuteCompilationSelection
+    selection: PublicLawSelection | StatuteCompilationSelection | StatutesAtLargeSelection
     metadata: UslmMetadata
     capture: CapturedBodyResponse
     request_count: int
@@ -94,7 +99,7 @@ class UslmSourceUnavailableError(UslmSourceError):
 
 
 def _selection_fields(selection: UslmSelection) -> dict | None:
-    if isinstance(selection, (PublicLawSelection, StatuteCompilationSelection)):
+    if isinstance(selection, (PublicLawSelection, StatuteCompilationSelection, StatutesAtLargeSelection)):
         return asdict(selection)
     if selection is None:
         return None
@@ -158,7 +163,7 @@ class UslmAcquirer(SourceAcquirer):
     def _xml(
         self,
         url: str,
-        selection: PublicLawSelection | StatuteCompilationSelection,
+        selection: PublicLawSelection | StatuteCompilationSelection | StatutesAtLargeSelection,
         operation: str,
         validate: Callable[[bytes, str, int], UslmMetadata],
         max_bytes: int | None,
@@ -210,6 +215,20 @@ class UslmAcquirer(SourceAcquirer):
             selection,
             "statute-compilation",
             lambda xml, url, limit: validate_statute_compilation_xml(
+                xml, selection=selection, final_url=url, max_bytes=limit
+            ),
+            max_bytes,
+        )
+
+    def acquire_statutes_at_large(
+        self, selection: StatutesAtLargeSelection, *, max_bytes: int | None = None
+    ) -> UslmXmlAcquisition:
+        """Capture one Statutes at Large volume's USLM XML and prove its native volume identity."""
+        return self._xml(
+            statutes_at_large_xml_locator(selection),
+            selection,
+            "statutes-at-large",
+            lambda xml, url, limit: validate_statutes_at_large_xml(
                 xml, selection=selection, final_url=url, max_bytes=limit
             ),
             max_bytes,

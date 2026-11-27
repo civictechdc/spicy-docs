@@ -15,6 +15,8 @@ from spicy_docs.sources.govinfo.uslm import (
     MAX_USLM_BYTES,
     PublicLawSelection,
     StatuteCompilationSelection,
+    StatutesAtLargeSelection,
+    UslmIdentityError,
     UslmSourceError,
     public_law_archive_locator,
     public_law_xml_locator,
@@ -22,8 +24,10 @@ from spicy_docs.sources.govinfo.uslm import (
     read_statute_compilations_archive,
     statute_compilation_xml_locator,
     statute_compilations_archive_locator,
+    statutes_at_large_xml_locator,
     validate_public_law_xml,
     validate_statute_compilation_xml,
+    validate_statutes_at_large_xml,
 )
 from tests.source_fixtures import archive_bytes as archive
 
@@ -341,3 +345,71 @@ def test_archive_bounds_are_validated_before_reading():
         read_public_law_archive(body, congress=119, kind="public", max_entries=0)
     with pytest.raises(UslmSourceError):
         read_public_law_archive(body, congress=119, kind="Public")
+
+
+def test_statutes_at_large_selection_locator_validation_and_refusals():
+    """Statutes at Large selections, locators, multi-Congress meta, fixtures, and identity/shape refusals."""
+    sel65 = StatutesAtLargeSelection(65)
+    sel137 = StatutesAtLargeSelection(137)
+    assert sel137.file_name == "STATUTE-137.xml" and sel137.citation == "137 Stat."
+    assert StatutesAtLargeSelection.from_file_name("STATUTE-137.xml") == sel137
+    assert statutes_at_large_xml_locator(sel137) == "https://www.govinfo.gov/bulkdata/STATUTE/137/STATUTE-137.xml"
+
+    for bad_vol in (0, -1, True, "137", 1000):
+        with pytest.raises(UslmSourceError):
+            StatutesAtLargeSelection(bad_vol)  # type: ignore[arg-type]
+    for bad_name in ("STATUTE-01.xml", "STATUTE-0.xml", "statute-137.xml", "PLAW-119publ1.xml", "dir/STATUTE-1.xml"):
+        with pytest.raises(UslmSourceError):
+            StatutesAtLargeSelection.from_file_name(bad_name)
+    with pytest.raises(UslmSourceError):
+        statutes_at_large_xml_locator(LAW)  # type: ignore[arg-type]
+
+    meta65 = validate_statutes_at_large_xml(
+        (FIXTURES / "statute-65-excerpt.xml").read_bytes(),
+        selection=sel65,
+        final_url=statutes_at_large_xml_locator(sel65),
+    )
+    assert (meta65.source, meta65.root_tag, meta65.volume, meta65.congress, meta65.congresses) == (
+        "statutes-at-large",
+        "statutesAtLarge",
+        "65",
+        "82",
+        ("82",),
+    )
+    assert meta65.identity_basis == ("volume:native",) and meta65.body_present is True
+
+    meta137 = validate_statutes_at_large_xml(
+        (FIXTURES / "statute-137-excerpt.xml").read_bytes(),
+        selection=sel137,
+        final_url=statutes_at_large_xml_locator(sel137),
+    )
+    assert meta137.volume == "137" and meta137.congress == "118"
+    assert meta137.page_identifiers == ("/us/stat/137/50", "/us/stat/137/51", "/us/stat/137/128")
+
+    # Early volumes (e.g., Vol. 1) span multiple Congresses; all survive in congresses and congress stays None.
+    multi = (
+        b"<statutesAtLarge " + NS + b"><meta><congress>1</congress><congress>2</congress><volume>1</volume></meta>"
+        b"<main><p>Be it enacted.</p></main></statutesAtLarge>"
+    )
+    sel1 = StatutesAtLargeSelection(1)
+    meta1 = validate_statutes_at_large_xml(multi, selection=sel1, final_url=statutes_at_large_xml_locator(sel1))
+    assert meta1.volume == "1" and meta1.congress is None and meta1.congresses == ("1", "2")
+
+    with pytest.raises(UslmIdentityError, match="native volume"):
+        validate_statutes_at_large_xml(
+            multi.replace(b"<volume>1</volume>", b"<volume>2</volume>"),
+            selection=sel1,
+            final_url=statutes_at_large_xml_locator(sel1),
+        )
+    for bad_body, match in (
+        (multi.replace(b"<volume>1</volume>", b""), "lacks an identity field"),
+        (multi.replace(b"<volume>1</volume>", b"<volume>1</volume><volume>1</volume>"), "repeats an identity field"),
+        (MINIMAL_LAW, "root"),
+        (multi.replace(b"<main><p>Be it enacted.</p></main>", b"<main/>"), "source content"),
+        (b"<html><body>Error</body></html>", "root"),
+        (multi[:-10], "malformed"),
+    ):
+        with pytest.raises(UslmSourceError, match=match):
+            validate_statutes_at_large_xml(bad_body, selection=sel1, final_url=statutes_at_large_xml_locator(sel1))
+    with pytest.raises(UslmSourceError, match="URL"):
+        validate_statutes_at_large_xml(multi, selection=sel1, final_url=statutes_at_large_xml_locator(sel137))

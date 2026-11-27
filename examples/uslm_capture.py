@@ -17,7 +17,7 @@ from pathlib import Path
 
 import httpx
 
-from spicy_docs.sources.govinfo.uslm import PublicLawSelection, StatuteCompilationSelection
+from spicy_docs.sources.govinfo.uslm import PublicLawSelection, StatuteCompilationSelection, StatutesAtLargeSelection
 from spicy_docs.sources.govinfo.uslm_acquisition import UslmAcquirer, UslmAcquisitionBudget, UslmSelection
 from spicy_docs.transport.capture import CapturedBodyResponse
 from spicy_docs.transport.credentials import scrub_credential
@@ -30,7 +30,7 @@ def _utc_now() -> datetime:
 
 def _selection_fields(selection: UslmSelection) -> dict | None:
     """A selection as the receipt's plain JSON fields: a dataclass, a congress/kind pair, or None."""
-    if isinstance(selection, (PublicLawSelection, StatuteCompilationSelection)):
+    if isinstance(selection, (PublicLawSelection, StatuteCompilationSelection, StatutesAtLargeSelection)):
         return asdict(selection)
     return {"congress": selection[0], "kind": selection[1]} if selection is not None else None
 
@@ -41,6 +41,8 @@ def _acquire(client: UslmAcquirer, route: str, selection: UslmSelection):
         return client.acquire_public_law(selection)
     if route == "statute-compilation" and isinstance(selection, StatuteCompilationSelection):
         return client.acquire_statute_compilation(selection)
+    if route == "statutes-at-large" and isinstance(selection, StatutesAtLargeSelection):
+        return client.acquire_statutes_at_large(selection)
     if route == "public-law-archive" and isinstance(selection, tuple):
         return client.acquire_public_law_archive(*selection)
     if route == "statute-compilations-archive" and selection is None:
@@ -176,6 +178,8 @@ def main(argv: Sequence[str] | None = None) -> int:
     law.add_argument("--number", type=int, required=True)
     comp = routes.add_parser("statute-compilation", parents=[common], help="request one statute compilation")
     comp.add_argument("--file-id", type=int, required=True)
+    statute = routes.add_parser("statutes-at-large", parents=[common], help="request one Statutes at Large volume XML")
+    statute.add_argument("--volume", type=int, required=True)
     laws = routes.add_parser("public-law-archive", parents=[common], help="request one Congress/kind zip of laws")
     laws.add_argument("--congress", type=int, required=True)
     laws.add_argument("--kind", choices=("public", "private"), default="public")
@@ -187,6 +191,8 @@ def main(argv: Sequence[str] | None = None) -> int:
             selection = PublicLawSelection(args.congress, args.kind, args.number)
         elif args.route == "statute-compilation":
             selection = StatuteCompilationSelection(args.file_id)
+        elif args.route == "statutes-at-large":
+            selection = StatutesAtLargeSelection(args.volume)
         elif args.route == "public-law-archive":
             selection = (args.congress, args.kind)
         budget = UslmAcquisitionBudget(

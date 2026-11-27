@@ -1538,16 +1538,21 @@ def _native_reference_cases() -> list[ShapedCase]:
     published row keeps the footer's column order, so a column the contract moves fails the round-trip. The fragments'
     targets are looked up by a stub, since no fixture here holds a target table.
     """
+    from functools import partial
+
     from spicy_docs.interpretation.native_legal_references import interpret_native_references
+    from spicy_docs.reading.xml_text import read_xml_text_index
     from spicy_docs.schemas.native_reference_rows import (
         shape_ecfr_note,
+        shape_legislative_reference,
         shape_native_reference_read,
         shape_uscode_reference,
         shape_uscode_source_credit,
     )
     from spicy_docs.sources.cfr.authority import scan_ecfr_authority_notes
+    from spicy_docs.sources.govinfo.native_references import scan_statute_references
     from spicy_docs.sources.uscode.references import scan_uscode_references
-    from tests.test_native_reference_rows import no_target_tables
+    from tests.test_native_reference_rows import READ_SPAN_COLUMNS, SPAN_COLUMNS, no_target_tables
 
     cases: list[ShapedCase] = []
     for source_family, fixture, record, preimage, scan, callbacks in (
@@ -1567,18 +1572,38 @@ def _native_reference_cases() -> list[ShapedCase]:
             scan_ecfr_authority_notes,
             {"on_authority": shape_ecfr_note, "on_source": shape_ecfr_note},
         ),
+        (
+            "statute",
+            "uslm/statute-137-excerpt.xml",
+            "STATUTE-137",
+            b'["statute","STATUTE-137",null]',
+            scan_statute_references,
+            {"on_reference": partial(shape_legislative_reference, source_family="statute")},
+        ),
     ):
         body = (FIXTURES / fixture).read_bytes()
         scope = "sha256:" + hashlib.sha256(preimage).hexdigest()
         input_sha256 = "sha256:" + hashlib.sha256(body).hexdigest()
+        text_index = read_xml_text_index(body, source_family=source_family)
         context = {"source_record_key": record, "input_sha256": input_sha256, "source_locator": f"retained:{fixture}"}
         rows: list[dict[str, Any]] = []
 
-        def admit(shaper, rows=rows, context=context):
-            return lambda observation: rows.append(shaper(observation, occurrence_index=len(rows), **context))
+        def admit(shaper, rows=rows, context=context, text_index=text_index):
+            return lambda observation: rows.append(
+                shaper(
+                    observation,
+                    occurrence_index=len(rows),
+                    text_span=text_index.span_for_xpath(observation.element.source_xpath),
+                    **context,
+                )
+            )
 
         scan(body, **{name: admit(shaper) for name, shaper in callbacks.items()})
-        read = interpret_native_references(rows, resolve=no_target_tables)
+        read = interpret_native_references(
+            rows,
+            resolve=no_target_tables,
+            text_indexes={(scope, input_sha256): text_index},
+        )
         cases += [_case("native_legal_references", row, (scope, input_sha256, str(i))) for i, row in enumerate(read)]
         row = shape_native_reference_read(
             source_family=source_family,
@@ -1589,12 +1614,19 @@ def _native_reference_cases() -> list[ShapedCase]:
             source_bytes=len(body),
             occurrence_count=len(rows),
             manifest_sha256="sha256:" + hashlib.sha256(b"retained fragments").hexdigest(),
+            text_rendition=text_index.rendition,
+            text_offset_unit=text_index.offset_unit,
+            text_rendition_sha256=text_index.rendition_sha256,
         )
         cases.append(_case("native_legal_reference_reads", row, (scope,)))
     published = _published_native_reference_rows()
     assert set(published) == set(_PUBLISHED_NATIVE_IDS)
+    appended = {
+        "native_legal_references": dict.fromkeys(SPAN_COLUMNS),
+        "native_legal_reference_reads": dict.fromkeys(READ_SPAN_COLUMNS),
+    }
     return cases + [
-        _case(table, row, identity)
+        _case(table, {**row, **appended[table]}, identity)
         for table, identities in _PUBLISHED_NATIVE_IDS.items()
         for row, identity in zip(published[table], identities, strict=True)
     ]
@@ -2199,12 +2231,20 @@ FILLED_BY: dict[str, tuple[str, ...]] = {
     # the host published and removes the contracts' own sentences.
     "native_legal_references": (
         "schemas/native_reference_rows.py",
+        "schemas/text_spans.py",
         "interpretation/native_legal_references.py",
         "sources/uscode/references.py",
         "sources/cfr/authority.py",
+        "sources/congress/native_references.py",
+        "sources/govinfo/native_references.py",
         "reading/xml_observations.py",
+        "reading/xml_text.py",
     ),
-    "native_legal_reference_reads": ("schemas/native_reference_rows.py",),
+    "native_legal_reference_reads": (
+        "schemas/native_reference_rows.py",
+        "schemas/text_spans.py",
+        "reading/xml_text.py",
+    ),
     "gao_recommendations": ("schemas/gao_recommendation_tables.py", "sources/gao/recommendations.py"),
 }
 
