@@ -36,6 +36,7 @@ docs/sources/agency-report-blocks.md	Parse agency-report blocks	doc
 docs/sources/agency-reports.md	Read retained agency reports	doc
 docs/sources/bill-stage.md	Read a bill's legislative stage	doc
 docs/sources/billstatus-guide.md	Read BILLSTATUS guide code tables	doc
+docs/sources/cbo-data.md	CBO Open Data baselines (`US-CBO/cbo-data`)	doc
 docs/sources/cbo.md	CBO cost estimates	doc
 docs/sources/census-acs.md	Retained ACS county observations	doc
 docs/sources/census-geocoder.md	Retained Census geography lookups	doc
@@ -462,6 +463,7 @@ src/spicy_docs/sources/agency_reports/report_blocks.py	Split committee-report te
 src/spicy_docs/sources/agency_reports/xml_elements.py	Literal XML element observations shared by agency report and document readers.	src
 src/spicy_docs/sources/base.py	Base interface and shared metadata contracts for acquisition readers.	src
 src/spicy_docs/sources/cbo.py	CBO cost estimates: the per-Congress XML feeds, and what the bot wall refuses.	src
+src/spicy_docs/sources/cbo_data.py	Read commit-pinned US-CBO/cbo-data catalog, schemas, and tidy CSV vintages.	src
 src/spicy_docs/sources/cbo_pdf_cards.py	CBO PDF card observations using maintained text/structured extraction backends.	src
 src/spicy_docs/sources/census_acs.py	Literal ACS five-year county and congressional district cells, metadata and bounded credentialed capture.	src
 src/spicy_docs/sources/census_acs_profile.py	Publish and independently replay one retained ACS county or congressional district query with exact source bytes.	src
@@ -921,6 +923,7 @@ tests/test_capture_byte_bound.py	A body refused at the byte bound carries the Co
 tests/test_capture_replay_hook.py	A transport's ``replay_response`` hook must be callable, or configuration refuses.	test
 tests/test_cbo.py	CBO's per-Congress feed read as an observation whose Links name publications.	test
 tests/test_cbo_absence_paragraphs.py	The publisher's single-newline HTML paragraphs keep their own reasons.	test
+tests/test_cbo_data.py	Tests for commit-pinned US-CBO/cbo-data catalog, schemas, CSV parsing, and acquisition.	test
 tests/test_cbo_estimate_card.py	The "At A Glance" card of an archived CBO publication page, read behind its gate.	test
 tests/test_cbo_estimates.py	The CBO letter rule: the recital gate, the located span, the publisher's reason, and the version.	test
 tests/test_cbo_pdf_cards.py	Bounded real first-page controls; full PDF qualification remains separate.	test
