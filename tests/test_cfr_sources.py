@@ -153,6 +153,56 @@ def test_roster_empty_and_error_content_refuses(body):
         parse_ecfr_titles(body)
 
 
+@pytest.mark.parametrize(
+    ("mutate", "message"),
+    [
+        (lambda source: source.__setitem__("extra", True), "top-level fields drifted"),
+        (lambda source: source["meta"].__setitem__("extra", "x"), "meta fields drifted"),
+        (lambda source: source["titles"][0].__setitem__("extra", "x"), "unknown fields"),
+        (lambda source: source["titles"][0].pop("up_to_date_as_of"), "missing required fields"),
+        (lambda source: source["titles"][34].__setitem__("latest_amended_on", "2026-08-01"), "reserved but carries"),
+        (lambda source: source["titles"][34].__setitem__("latest_issue_date", "2026-08-01"), "reserved but carries"),
+        (lambda source: source["titles"][34].__setitem__("up_to_date_as_of", "2026-08-20"), "reserved but carries"),
+    ],
+    ids=[
+        "extra-top-level",
+        "extra-meta",
+        "extra-row-field",
+        "missing-row-field",
+        "reserved-with-amended",
+        "reserved-with-issue",
+        "reserved-with-as-of",
+    ],
+)
+def test_roster_refuses_field_drift_and_reserved_title_dates(mutate, message):
+    """Extra top-level/meta/row fields, missing core row fields, and reserved titles with dates are refused."""
+    source = json.loads((FIXTURES / "ecfr-titles.json").read_bytes())
+    mutate(source)
+    with pytest.raises(CfrSourceError, match=message):
+        parse_ecfr_titles(json.dumps(source).encode())
+
+
+@pytest.mark.parametrize("field", ["latest_amended_on", "latest_issue_date", "up_to_date_as_of"])
+def test_roster_opt_in_strict_active_dates_and_as_of_match(field):
+    """Strict active-date and meta.date alignment refusals are opt-in so in-progress titles stay supported."""
+    original = (FIXTURES / "ecfr-titles.json").read_bytes()
+    assert len(parse_ecfr_titles(original, require_active_dates=True, require_as_of_match=True).titles) == 50
+
+    missing_date = json.loads(original)
+    missing_date["titles"][0][field] = None
+    encoded = json.dumps(missing_date).encode()
+    assert getattr(parse_ecfr_titles(encoded).titles[0], field) is None
+    with pytest.raises(CfrSourceError, match="missing a version date"):
+        parse_ecfr_titles(encoded, require_active_dates=True)
+
+    skewed = json.loads(original)
+    skewed["titles"][0]["up_to_date_as_of"] = "2026-08-19"
+    encoded_skewed = json.dumps(skewed).encode()
+    assert parse_ecfr_titles(encoded_skewed).titles[0].up_to_date_as_of == "2026-08-19"
+    with pytest.raises(CfrSourceError, match="does not match meta.date"):
+        parse_ecfr_titles(encoded_skewed, require_as_of_match=True)
+
+
 def test_api_metadata_does_not_invent_title_context_or_equal_amendment_date():
     """API metadata invents no title context and keeps both amendment-date spellings, with identity basis naming
     native vs request-url facts.

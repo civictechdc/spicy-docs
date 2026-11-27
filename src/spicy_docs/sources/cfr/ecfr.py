@@ -50,8 +50,29 @@ def _object(pairs: list[tuple[str, object]]) -> dict[str, object]:
     return result
 
 
-def parse_ecfr_titles(body: bytes, *, max_bytes: int = DEFAULT_MAX_BYTES) -> EcfrTitles:
-    """Read the complete roster; currency and processing fields stay distinct."""
+_ECFR_ROOT_FIELDS = frozenset({"titles", "meta"})
+_ECFR_META_FIELDS = frozenset({"date", "import_in_progress"})
+_ECFR_TITLE_REQUIRED_FIELDS = frozenset(
+    {"number", "name", "latest_amended_on", "latest_issue_date", "up_to_date_as_of", "reserved"}
+)
+_ECFR_TITLE_ALLOWED_FIELDS = _ECFR_TITLE_REQUIRED_FIELDS | {"processing_in_progress"}
+
+
+def parse_ecfr_titles(
+    body: bytes,
+    *,
+    max_bytes: int = DEFAULT_MAX_BYTES,
+    require_active_dates: bool = False,
+    require_as_of_match: bool = False,
+) -> EcfrTitles:
+    """Read the complete roster; currency and processing fields stay distinct.
+
+    Refuses extra top-level/meta/row fields, missing core row fields, and
+    reserved titles carrying currency dates. Pass ``require_active_dates=True``
+    to also refuse non-reserved titles with null dates (off by default because
+    in-progress titles may omit a date) and ``require_as_of_match=True`` to
+    require every active title's ``up_to_date_as_of`` to equal ``meta.date``.
+    """
     _limit(max_bytes)
     if not isinstance(body, bytes) or not body or len(body) > max_bytes:
         raise CfrSourceError("eCFR titles must be nonempty bytes within max_bytes")
@@ -61,14 +82,24 @@ def parse_ecfr_titles(body: bytes, *, max_bytes: int = DEFAULT_MAX_BYTES) -> Ecf
         raise CfrSourceError("eCFR titles JSON is malformed") from error
     if not isinstance(root, dict) or not isinstance(root.get("titles"), list) or not isinstance(root.get("meta"), dict):
         raise CfrSourceError("eCFR titles requires titles and meta")
+    if set(root) != _ECFR_ROOT_FIELDS:
+        raise CfrSourceError(f"eCFR titles top-level fields drifted from titles and meta: {sorted(root)}")
     meta = root["meta"]
     if type(meta.get("import_in_progress")) is not bool:
         raise CfrSourceError("eCFR titles requires boolean meta.import_in_progress")
     as_of = _date(meta.get("date"))
+    if set(meta) != _ECFR_META_FIELDS:
+        raise CfrSourceError(f"eCFR titles meta fields drifted from date and import_in_progress: {sorted(meta)}")
     titles = []
     for row in root["titles"]:
         if not isinstance(row, dict) or not isinstance(row.get("name"), str) or not row["name"].strip():
             raise CfrSourceError("eCFR title requires a literal name")
+        unknown = set(row) - _ECFR_TITLE_ALLOWED_FIELDS
+        if unknown:
+            raise CfrSourceError(f"eCFR title carries unknown fields: {sorted(unknown)}")
+        missing = _ECFR_TITLE_REQUIRED_FIELDS - set(row)
+        if missing:
+            raise CfrSourceError(f"eCFR title is missing required fields: {sorted(missing)}")
         number = _title(row.get("number"), allow_reserved=True)
         if type(row.get("reserved")) is not bool:
             raise CfrSourceError("eCFR title requires a boolean reserved field")
@@ -79,6 +110,14 @@ def parse_ecfr_titles(body: bytes, *, max_bytes: int = DEFAULT_MAX_BYTES) -> Ecf
         for value in dates:
             if value is not None:
                 _date(value)
+        if row["reserved"]:
+            if any(value is not None for value in dates):
+                raise CfrSourceError(f"eCFR title {number} is reserved but carries version dates")
+        else:
+            if require_active_dates and any(value is None for value in dates):
+                raise CfrSourceError(f"eCFR title {number} is active but is missing a version date")
+            if require_as_of_match and dates[2] != as_of:
+                raise CfrSourceError(f"eCFR title {number} up_to_date_as_of does not match meta.date")
         titles.append(
             EcfrTitle(
                 number,

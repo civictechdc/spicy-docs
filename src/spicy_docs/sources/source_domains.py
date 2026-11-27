@@ -25,6 +25,7 @@ import re
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 from pathlib import Path
+from types import MappingProxyType
 from xml.etree import ElementTree as ET
 
 DEFAULT_SOURCE_DOMAIN_DIR = Path("sample-data/source-domains")
@@ -136,36 +137,103 @@ def read_capture(capture: DocumentedEnumerationCapture, *, root: Path | str = DE
 _OPENAPI_SCHEMA_INDENT = 4
 _OPENAPI_KEY_INDENT = 6
 _OPENAPI_ITEM_INDENT = 8
+_OPENAPI_ALLOWED_SCHEMA_KEYS = frozenset({"type", "description", "enum"})
 
 
-def openapi_schema_enum(payload: bytes, schema_name: str) -> tuple[str, ...]:
+def openapi_schema_enum(
+    payload: bytes,
+    schema_name: str,
+    *,
+    require_description: bool = False,
+) -> tuple[str, ...]:
     """Return the ``enum`` members of one ``components.schemas`` entry, in source order.
 
     Trailing whitespace is not part of a plain YAML scalar, and the capture has
     one value that carries it (``Nonrulemaking ``), so each member is right-
     stripped. Nothing else is normalized: ``Supporting & Related Material``
     keeps its literal ampersand because that is what the API returns.
+
+    Refuses non-UTF-8 payloads, schemas outside ``components.schemas``,
+    non-string ``type``, duplicate or unsupported schema keys, blank
+    descriptions, blank or duplicate enum members, and inline flow enums. Pass
+    ``require_description=True`` to also require a ``description`` key.
     """
 
-    lines = payload.decode("utf-8").splitlines()
+    try:
+        lines = payload.decode("utf-8").splitlines()
+    except UnicodeDecodeError as error:
+        raise SourceDomainError(f"openapi capture is not valid UTF-8: {error}") from error
+
     header = " " * _OPENAPI_SCHEMA_INDENT + schema_name + ":"
-    starts = [index for index, line in enumerate(lines) if line.rstrip() == header]
+    starts: list[int] = []
+    in_components = False
+    in_schemas = False
+    for index, line in enumerate(lines):
+        stripped = line.lstrip()
+        if not stripped or stripped.startswith("#"):
+            continue
+        if not line[0].isspace():
+            in_components = line.rstrip() == "components:"
+            in_schemas = False
+            continue
+        if in_components and line.startswith("  ") and not line[2].isspace():
+            in_schemas = line.rstrip() == "  schemas:"
+            continue
+        if in_schemas and line.rstrip() == header:
+            starts.append(index)
+
     if len(starts) != 1:
         raise SourceDomainError(f"openapi capture declares schema {schema_name!r} {len(starts)} times, expected once")
 
     values: list[str] = []
+    seen_keys: set[str] = set()
+    schema_type: str | None = None
+    has_description = False
     in_enum = False
     for line in lines[starts[0] + 1 :]:
         if line.strip() and not line.startswith(" " * (_OPENAPI_SCHEMA_INDENT + 1)):
             break  # dedented out of the schema block
-        if line.startswith(" " * _OPENAPI_KEY_INDENT) and not line[_OPENAPI_KEY_INDENT].isspace():
-            in_enum = line.rstrip() == " " * _OPENAPI_KEY_INDENT + "enum:"
+        if (
+            len(line) > _OPENAPI_KEY_INDENT
+            and line.startswith(" " * _OPENAPI_KEY_INDENT)
+            and not line[_OPENAPI_KEY_INDENT].isspace()
+        ):
+            key, sep, raw_value = line[_OPENAPI_KEY_INDENT:].partition(":")
+            if not sep or not key:
+                raise SourceDomainError(f"openapi schema {schema_name!r} carries a malformed line {line!r}")
+            if key in seen_keys:
+                raise SourceDomainError(f"openapi schema {schema_name!r} repeats key {key!r}")
+            seen_keys.add(key)
+            if key not in _OPENAPI_ALLOWED_SCHEMA_KEYS:
+                raise SourceDomainError(f"openapi schema {schema_name!r} carries an unsupported key {key!r}")
+            if key == "type":
+                schema_type = raw_value.strip()
+                in_enum = False
+            elif key == "description":
+                if not raw_value.strip():
+                    raise SourceDomainError(f"openapi schema {schema_name!r} states a blank description")
+                has_description = True
+                in_enum = False
+            else:
+                if raw_value.strip():
+                    raise SourceDomainError(f"openapi schema {schema_name!r} enum must be a block sequence")
+                in_enum = True
             continue
         if in_enum:
             item = " " * _OPENAPI_ITEM_INDENT + "- "
             if not line.startswith(item):
                 raise SourceDomainError(f"openapi schema {schema_name!r} enum carries a non-item line {line!r}")
-            values.append(line[len(item) :].rstrip())
+            member = line[len(item) :].rstrip()
+            if not member:
+                raise SourceDomainError(f"openapi schema {schema_name!r} enum contains a blank member")
+            values.append(member)
+        elif line.strip():
+            raise SourceDomainError(f"openapi schema {schema_name!r} carries an unexpected line {line!r}")
+
+    if schema_type != "string":
+        raise SourceDomainError(f"openapi schema {schema_name!r} must declare type: string, got {schema_type!r}")
+    if require_description and not has_description:
+        raise SourceDomainError(f"openapi schema {schema_name!r} is missing a description")
     if not values:
         raise SourceDomainError(f"openapi schema {schema_name!r} states no enum members")
     if len(set(values)) != len(values):
@@ -177,10 +245,19 @@ def openapi_schema_enum(payload: bytes, schema_name: str) -> tuple[str, ...]:
 
 # Every controlled Unified Agenda field is declared ``<xs:restriction
 # base="xs:string"/>`` with no facets; the value list exists only as this
-# sentence in the element's xs:documentation. Values are double-quoted, which is
-# what lets "Substantive, Nonsignificant" survive as one value despite its comma.
-_XSD_OPTIONS_PREFIX = re.compile(r"^One of the following options:\s*")
-_XSD_QUOTED_OPTION = re.compile(r'"([^"]+)"')
+# sentence in the element's xs:documentation. Nineteen lists quote their
+# values (which lets "Substantive, Nonsignificant" survive despite its comma);
+# TTBL_ACTION omits the word "options" and writes an unquoted comma list; and
+# RFA_REQUIRED opens with one pinned field-description sentence before
+# "One of the following options:".
+_XSD_OPTIONS_PATTERN = re.compile(
+    r"^(?P<prefix>.*?)One of the following(?P<options>\s+options)?:\s*(?P<body>.+)$",
+    re.DOTALL,
+)
+_XSD_QUOTED_OPTION = re.compile(r'"([^"]*)"')
+_XSD_DOCUMENTED_PREFIXES: Mapping[str, str] = MappingProxyType(
+    {"RFA_REQUIRED": "Regulatory Flexibility Analysis Required."}
+)
 
 # A DOCTYPE is where entity-expansion and XXE payloads live; this publisher emits
 # none. Same guard the document-population readers apply.
@@ -198,28 +275,72 @@ def _parse_xsd(payload: bytes) -> ET.Element:
         raise SourceDomainError(f"reginfo XSD is not well-formed XML: {error}") from error
 
 
-def xsd_documented_options(payload: bytes, element_name: str) -> tuple[tuple[str, ...], int]:
+def xsd_documented_options(
+    payload: bytes,
+    element_name: str,
+    *,
+    container_type: str | None = None,
+    expected_prefix: str | None = None,
+    quoted: bool | None = None,
+) -> tuple[tuple[str, ...], int]:
     """Return one element's documented options and the raw count the sentence lists.
 
     The sentence is publisher prose, and this publisher's prose repeats itself:
-    ``PRIORITY_CATEGORY`` lists ``Not Major`` twice. A literal duplicate is folded
-    into one value — inventing a second meaning for it would be worse — and the
-    raw count is returned alongside so a caller can pin both numbers.
+    ``PRIORITY_CATEGORY`` lists ``Not Major`` twice and ``TTBL_ACTION`` lists
+    ``NPRM`` twice. A literal duplicate is folded into one value — inventing a
+    second meaning for it would be worse — and the raw count is returned
+    alongside so a caller can pin both numbers.
+
+    Handles all 20 Unified Agenda documented option lists, including
+    ``RFA_REQUIRED`` (whose pinned opening sentence is verified verbatim) and
+    ``TTBL_ACTION`` (whose ``One of the following:`` unquoted comma list is
+    parsed verbatim). Pass ``container_type``, ``expected_prefix``, or
+    ``quoted`` to pin those expectations explicitly.
     """
 
     root = _parse_xsd(payload)
-    matches = [element for element in root.iter(f"{_XSD_NS}element") if element.get("name") == element_name]
+    scope: ET.Element = root
+    if container_type is not None:
+        complex_types = [
+            element for element in root.findall(f"./{_XSD_NS}complexType") if element.get("name") == container_type
+        ]
+        if len(complex_types) != 1:
+            raise SourceDomainError(
+                f"reginfo XSD declares complexType {container_type!r} {len(complex_types)} times, expected once"
+            )
+        scope = complex_types[0]
+    matches = [element for element in scope.iter(f"{_XSD_NS}element") if element.get("name") == element_name]
     if len(matches) != 1:
         raise SourceDomainError(f"reginfo XSD declares element {element_name!r} {len(matches)} times, expected once")
     documentation = matches[0].find(f"{_XSD_NS}annotation/{_XSD_NS}documentation")
     if documentation is None or not (documentation.text or "").strip():
         raise SourceDomainError(f"reginfo XSD element {element_name!r} carries no documentation string")
     sentence = (documentation.text or "").strip()
-    if _XSD_OPTIONS_PREFIX.match(sentence) is None:
+    match = _XSD_OPTIONS_PATTERN.match(sentence)
+    if match is None:
         raise SourceDomainError(f"reginfo XSD element {element_name!r} does not state an option list: {sentence!r}")
-    raw = [value.strip() for value in _XSD_QUOTED_OPTION.findall(sentence)]
-    if not raw:
-        raise SourceDomainError(f"reginfo XSD element {element_name!r} quotes no options")
+    prefix = match.group("prefix").strip()
+    allowed_prefix = _XSD_DOCUMENTED_PREFIXES.get(element_name, "") if expected_prefix is None else expected_prefix
+    if prefix != allowed_prefix:
+        raise SourceDomainError(
+            f"reginfo XSD element {element_name!r} documentation prefix drifted: "
+            f"expected {allowed_prefix!r}, got {prefix!r}"
+        )
+    body = match.group("body").strip().rstrip(".").strip()
+    use_quoted = (match.group("options") is not None) if quoted is None else quoted
+    if use_quoted:
+        quoted_raw = _XSD_QUOTED_OPTION.findall(body)
+        if not quoted_raw:
+            raise SourceDomainError(f"reginfo XSD element {element_name!r} quotes no options")
+        raw = [value.strip() for value in quoted_raw]
+        if any(not value for value in raw):
+            raise SourceDomainError(f"reginfo XSD element {element_name!r} quotes a blank option")
+    else:
+        if not body:
+            raise SourceDomainError(f"reginfo XSD element {element_name!r} lists no options")
+        raw = [part.strip() for part in body.split(",")]
+        if any(not value for value in raw):
+            raise SourceDomainError(f"reginfo XSD element {element_name!r} lists a blank option")
     folded: list[str] = []
     for value in raw:
         if value not in folded:

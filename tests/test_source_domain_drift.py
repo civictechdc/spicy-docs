@@ -254,6 +254,183 @@ def test_an_openapi_schema_that_is_not_an_enum_is_refused():
         openapi_schema_enum(payload, "DocumentType")
 
 
+def test_openapi_schema_enum_reads_all_three_pinned_enums():
+    openapi = (DOMAIN_DIR / "regulations-gov-openapi-v4-2026-08-03.yaml").read_bytes()
+    assert openapi_schema_enum(openapi, "DocumentType", require_description=True) == (
+        "Notice",
+        "Rule",
+        "Proposed Rule",
+        "Supporting & Related Material",
+        "Other",
+    )
+    assert openapi_schema_enum(openapi, "DocketType", require_description=True) == ("Rulemaking", "Nonrulemaking")
+    assert openapi_schema_enum(openapi, "SubmitterType", require_description=True) == (
+        "Anonymous",
+        "Individual",
+        "Organization",
+    )
+
+
+@pytest.mark.parametrize(
+    ("payload", "kwargs", "message"),
+    [
+        (
+            b"components:\n  schemas:\n    DocketType:\n      type: string\n      description: docket\n      enum:\n        - Rulemaking\n        - \n",
+            {},
+            "blank member",
+        ),
+        (
+            b"components:\n  schemas:\n    DocketType:\n      type: string\n      description: docket\n      enum:\n        - Rulemaking\n        -    \n",
+            {},
+            "blank member",
+        ),
+        (
+            b"components:\n  schemas:\n    DocketType:\n      type: integer\n      description: docket\n      enum:\n        - Rulemaking\n",
+            {},
+            "type: string",
+        ),
+        (
+            b"components:\n  schemas:\n    DocketType:\n      description: docket\n      enum:\n        - Rulemaking\n",
+            {},
+            "type: string",
+        ),
+        (
+            b"components:\n  schemas:\n    DocketType:\n      type: string\n      description:   \n      enum:\n        - Rulemaking\n",
+            {},
+            "blank description",
+        ),
+        (
+            b"components:\n  schemas:\n    DocketType:\n      type: string\n      enum:\n        - Rulemaking\n",
+            {"require_description": True},
+            "missing a description",
+        ),
+        (
+            b"components:\n  schemas:\n    DocketType:\n      type: string\n      nullable: true\n      enum:\n        - Rulemaking\n",
+            {},
+            "unsupported key",
+        ),
+        (
+            b"components:\n  schemas:\n    DocketType:\n      type: string\n      enum: [Rulemaking]\n",
+            {},
+            "block sequence",
+        ),
+        (
+            b"components:\n  schemas:\n    DocketType:\n      type: string\n      enum:\n        - Rulemaking\n      enum:\n        - Nonrulemaking\n",
+            {},
+            "repeats key",
+        ),
+        (
+            b"paths:\n  other:\n    DocketType:\n      type: string\n      enum:\n        - Rulemaking\n",
+            {},
+            "0 times",
+        ),
+        (
+            b"components:\n  schemas:\n    DocketType:\n      type: string\n      \n      enum:\n        - Rulemaking\n        - Rulemaking\n",
+            {},
+            "repeats an enum member",
+        ),
+        (b"\xff\xfe", {}, "not valid UTF-8"),
+    ],
+    ids=[
+        "blank-member",
+        "whitespace-member",
+        "non-string-type",
+        "missing-type",
+        "blank-description",
+        "missing-description-opt-in",
+        "unsupported-key",
+        "flow-enum",
+        "duplicate-enum-key",
+        "outside-components-schemas",
+        "duplicate-member-with-blank-indent-line",
+        "invalid-utf8",
+    ],
+)
+def test_openapi_schema_enum_refuses_mutations(payload, kwargs, message):
+    with pytest.raises(SourceDomainError, match=message):
+        openapi_schema_enum(payload, "DocketType", **kwargs)
+
+
+def test_xsd_documented_options_reads_all_twenty_unified_agenda_lists():
+    """All 20 documented option lists in the pinned reginfo XSD parse verbatim, including RFA_REQUIRED and TTBL_ACTION."""
+    xsd = (DOMAIN_DIR / "reginfo-rin-data-ver10262011.xsd").read_bytes()
+    expected_counts = (
+        ("RIN_INFOType", "PRIORITY_CATEGORY", 6, 7),
+        ("RIN_INFOType", "RIN_STATUS", 2, 2),
+        ("RIN_INFOType", "RULE_STAGE", 6, 6),
+        ("RIN_INFOType", "MAJOR", 3, 3),
+        ("RIN_INFOType", "UNFUNDED_MANDATE", 4, 4),
+        ("RIN_INFOType", "EO_13771_DESIGNATION", 6, 6),
+        ("RIN_INFOType", "RFA_SECTION_610_REVIEW", 4, 4),
+        ("RIN_INFOType", "RPLAN_ENTRY", 2, 2),
+        ("RIN_INFOType", "RFA_REQUIRED", 3, 3),
+        ("RIN_INFOType", "SMALL_ENTITY", 6, 6),
+        ("RIN_INFOType", "GOVT_LEVEL", 6, 6),
+        ("RIN_INFOType", "FEDERALISM", 3, 3),
+        ("RIN_INFOType", "ENERGY_AFFECTED", 3, 3),
+        ("RIN_INFOType", "PRINT_PAPER", 3, 3),
+        ("RIN_INFOType", "INTERNATIONAL_INTEREST", 3, 3),
+        ("LEGAL_DLINE_INFOType", "DLINE_TYPE", 4, 4),
+        ("LEGAL_DLINE_INFOType", "DLINE_ACTION_STAGE", 5, 5),
+        ("TIMETABLEType", "TTBL_ACTION", 34, 35),
+        ("RELATED_RINType", "RIN_RELATION", 5, 5),
+        ("RELATED_AGENCYType", "AGENCY_RELATION", 2, 2),
+    )
+    total_distinct = 0
+    for container_type, element_name, distinct_count, raw_count in expected_counts:
+        values, raw = xsd_documented_options(xsd, element_name)
+        scoped_values, scoped_raw = xsd_documented_options(xsd, element_name, container_type=container_type)
+        assert (values, raw) == (scoped_values, scoped_raw)
+        assert (len(values), raw) == (distinct_count, raw_count), element_name
+        total_distinct += len(values)
+    assert total_distinct == 110
+
+    rfa_values, rfa_raw = xsd_documented_options(xsd, "RFA_REQUIRED")
+    assert (rfa_values, rfa_raw) == (("Yes", "No", "Undetermined"), 3)
+    ttbl_values, ttbl_raw = xsd_documented_options(xsd, "TTBL_ACTION")
+    assert (len(ttbl_values), ttbl_raw) == (34, 35)
+    assert "NPRM" in ttbl_values
+    assert "Supplemental NPRM. FInal Action" in ttbl_values
+
+
+def test_xsd_documented_options_refuses_prefix_drift_and_blank_options():
+    xsd = (DOMAIN_DIR / "reginfo-rin-data-ver10262011.xsd").read_bytes()
+    drifted_rfa = xsd.replace(
+        b"Regulatory Flexibility Analysis Required. One of the following",
+        b"Regulatory Flexibility Analysis. One of the following",
+    )
+    assert drifted_rfa != xsd
+    with pytest.raises(SourceDomainError, match="prefix drifted"):
+        xsd_documented_options(drifted_rfa, "RFA_REQUIRED")
+
+    unexpected_prefix = xsd.replace(
+        b'<xs:documentation>One of the following options: "Yes", "No" and "Undetermined".</xs:documentation>',
+        b'<xs:documentation>Major flag. One of the following options: "Yes", "No" and "Undetermined".</xs:documentation>',
+        1,
+    )
+    with pytest.raises(SourceDomainError, match="prefix drifted"):
+        xsd_documented_options(unexpected_prefix, "MAJOR")
+
+    with pytest.raises(SourceDomainError, match="complexType"):
+        xsd_documented_options(xsd, "MAJOR", container_type="MISSINGType")
+
+    blank_quoted = (
+        b'<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema">'
+        b'<xs:element name="MAJOR"><xs:annotation><xs:documentation>One of the following options: "Yes", "".</xs:documentation>'
+        b"</xs:annotation></xs:element></xs:schema>"
+    )
+    with pytest.raises(SourceDomainError, match="blank option"):
+        xsd_documented_options(blank_quoted, "MAJOR")
+
+    blank_unquoted = (
+        b'<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema">'
+        b'<xs:element name="TTBL_ACTION"><xs:annotation><xs:documentation>One of the following: NPRM, , Final Rule.</xs:documentation>'
+        b"</xs:annotation></xs:element></xs:schema>"
+    )
+    with pytest.raises(SourceDomainError, match="blank option"):
+        xsd_documented_options(blank_unquoted, "TTBL_ACTION")
+
+
 def test_an_xsd_documentation_string_without_an_option_list_is_refused():
     payload = (
         b'<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema">'

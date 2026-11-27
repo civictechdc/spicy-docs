@@ -229,9 +229,10 @@ class _FeedScan:
     5.6 ms, while peak allocation falls from 2,195 KiB to 961 KiB.
     """
 
-    def __init__(self) -> None:
+    def __init__(self, *, require_description: bool = False) -> None:
         self.items: list[CboEstimateItem] = []
         self.depth = 0
+        self._require_description = require_description
         self._fields: dict[str, str] = {}
         self._key: str | None = None
         self._parts: list[str] | None = None
@@ -279,6 +280,10 @@ class _FeedScan:
         missing = [name for name in ("Title", "Date", "Link") if not self._fields.get(name)]
         if missing:
             raise CboSourceError("CBO feed item requires a nonempty " + ", ".join(missing))
+        if tuple(self._fields) != _ITEM_FIELDS:
+            raise CboSourceError("CBO feed item must carry Title, Date, Link, Description, Bill_Number in order")
+        if self._require_description and not self._fields["Description"]:
+            raise CboSourceError("CBO feed item requires a nonempty Description")
         link = self._fields["Link"]
         return CboEstimateItem(
             index=index,
@@ -583,11 +588,24 @@ def feed_item_pub_date(item: CboEstimateItem) -> str:
     return moment.astimezone(UTC).strftime("%Y-%m-%dT%H:%M:%SZ")
 
 
-def parse_cbo_cost_estimates_feed(body: bytes, *, max_bytes: int = DEFAULT_MAX_BYTES) -> CboCostEstimatesFeed:
-    """Read CBO's ``<response>`` of ``<item key="N">`` elements; every Link must name a publication."""
+def parse_cbo_cost_estimates_feed(
+    body: bytes,
+    *,
+    max_bytes: int = DEFAULT_MAX_BYTES,
+    require_description: bool = False,
+    require_items: bool = False,
+) -> CboCostEstimatesFeed:
+    """Read CBO's ``<response>`` of ``<item key="N">`` elements; every Link must name a publication.
+
+    Every item must carry ``Title``, ``Date``, ``Link``, ``Description`` and
+    ``Bill_Number`` in that exact order. Pass ``require_description=True`` to
+    also refuse empty ``<Description/>`` elements (off by default because the
+    real 117th-Congress feed carries two empty-description publications) and
+    ``require_items=True`` to refuse an empty ``<response/>``.
+    """
     if isinstance(max_bytes, bool) or not isinstance(max_bytes, int) or not 1 <= max_bytes <= MAX_FEED_BYTES:
         raise CboSourceError("max_bytes must be a positive integer no greater than 64 MiB")
-    scan = _FeedScan()
+    scan = _FeedScan(require_description=require_description)
     scan_xml(
         body,
         start=scan.start,
@@ -597,6 +615,8 @@ def parse_cbo_cost_estimates_feed(body: bytes, *, max_bytes: int = DEFAULT_MAX_B
         error_type=CboSourceError,
         label="CBO feed",
     )
+    if require_items and not scan.items:
+        raise CboSourceError("CBO feed lists no items")
     if len({item.publication_id for item in scan.items}) != len(scan.items):
         raise CboSourceError("CBO feed lists a publication more than once")
     return CboCostEstimatesFeed(tuple(scan.items))

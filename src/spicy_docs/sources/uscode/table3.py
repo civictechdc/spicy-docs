@@ -421,12 +421,14 @@ def iter_act_fragments(member: bytes) -> Iterator[bytes]:
         start = member.find(_ACT_OPEN, position)
         if start < 0 or start > cut:
             raise UsCodeSourceError("Table III bulk member closes an act it never opened")
-        if member[position:start].strip():
-            raise UsCodeSourceError("Table III bulk member carries bytes between two act elements")
+        junk = member[position:start].strip()
+        if junk:
+            raise UsCodeSourceError(f"Table III bulk member carries bytes between two act elements: {junk[:60]!r}")
         yield member[start:end]
         position = end
-    if member[position:].strip():
-        raise UsCodeSourceError("Table III bulk member carries bytes after the last act element")
+    junk = member[position:].strip()
+    if junk:
+        raise UsCodeSourceError(f"Table III bulk member carries bytes after the last act element: {junk[:60]!r}")
 
 
 def _known(element: Element, attributes: frozenset[str], children: frozenset[str], label: str) -> None:

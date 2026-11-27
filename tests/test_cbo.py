@@ -102,8 +102,26 @@ def test_feed_carries_no_channel_header_and_no_fiscal_facets():
 
 
 def test_empty_response_is_a_requested_empty_observation_not_a_refusal():
-    """An empty ``<response>`` yields zero items rather than a refusal."""
-    assert parse_cbo_cost_estimates_feed(b'<?xml version="1.0"?><response></response>').items == ()
+    """An empty ``<response>`` yields zero items by default and refuses when ``require_items=True``."""
+    empty = b'<?xml version="1.0"?><response></response>'
+    assert parse_cbo_cost_estimates_feed(empty).items == ()
+    with pytest.raises(CboSourceError, match="no items"):
+        parse_cbo_cost_estimates_feed(empty, require_items=True)
+
+
+def test_empty_description_is_accepted_by_default_and_refused_under_require_description():
+    """Empty ``<Description/>`` is real in the 117th-Congress feed and refuses only when ``require_description=True``."""
+    empty_desc = MINIMAL.replace(b"<Description>D</Description>", b"<Description></Description>")
+    assert parse_cbo_cost_estimates_feed(empty_desc).items[0].description is None
+    assert parse_cbo_cost_estimates_feed(MINIMAL, require_description=True).items[0].description == "D"
+    with pytest.raises(CboSourceError, match="nonempty Description"):
+        parse_cbo_cost_estimates_feed(empty_desc, require_description=True)
+    # Empty <Bill_Number/> remains valid even under strict description/item checks.
+    empty_bill = MINIMAL.replace(b"<Bill_Number>S. 1</Bill_Number>", b"<Bill_Number></Bill_Number>")
+    assert (
+        parse_cbo_cost_estimates_feed(empty_bill, require_description=True, require_items=True).items[0].bill_number
+        is None
+    )
 
 
 def test_numeric_character_references_resolve_to_the_publishers_text():
@@ -122,6 +140,22 @@ def test_numeric_character_references_resolve_to_the_publishers_text():
         (MINIMAL.replace(b'<item key="0">', b"<item>"), "exactly a key attribute"),
         (MINIMAL.replace(b"<Title>A</Title>", b""), "nonempty Title"),
         (MINIMAL.replace(b"<Title>A</Title>", b"<Title> </Title>"), "nonempty Title"),
+        (MINIMAL.replace(b"<Description>D</Description>", b""), "in order"),
+        (MINIMAL.replace(b"<Bill_Number>S. 1</Bill_Number>", b""), "in order"),
+        (
+            MINIMAL.replace(
+                b"<Description>D</Description><Bill_Number>S. 1</Bill_Number>",
+                b"<Bill_Number>S. 1</Bill_Number><Description>D</Description>",
+            ),
+            "in order",
+        ),
+        (
+            MINIMAL.replace(
+                b"<Title>A</Title><Date>Fri, 11 Sep 2026 17:00:00 -0400</Date>",
+                b"<Date>Fri, 11 Sep 2026 17:00:00 -0400</Date><Title>A</Title>",
+            ),
+            "in order",
+        ),
         (MINIMAL.replace(b"<Date>", b"<Dates>").replace(b"</Date>", b"</Dates>"), "unknown field Dates"),
         (MINIMAL.replace(b"<Description>D</Description>", b"<cbo:topic>Health</cbo:topic>"), "malformed"),
         (

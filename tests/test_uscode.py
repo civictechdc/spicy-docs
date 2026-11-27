@@ -699,6 +699,14 @@ def test_the_bulk_member_is_split_on_act_close_and_the_split_is_checked():
     ):
         with pytest.raises(UsCodeSourceError, match=message):
             list(iter_act_fragments(junk))
+    long_junk = b"THIS PROSE SITS BETWEEN TWO <act> ELEMENTS AND IS SEVENTY BYTES LONG"
+    assert len(long_junk) > 60
+    with pytest.raises(UsCodeSourceError, match="bytes between two act elements") as between:
+        list(iter_act_fragments(first + long_junk + first))
+    assert repr(long_junk[:60]) in str(between.value)
+    with pytest.raises(UsCodeSourceError, match="bytes after the last act element") as after:
+        list(iter_act_fragments(first + long_junk))
+    assert repr(long_junk[:60]) in str(after.value)
 
 
 @pytest.mark.parametrize(
