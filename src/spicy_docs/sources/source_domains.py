@@ -26,7 +26,9 @@ from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 from pathlib import Path
 from types import MappingProxyType
-from xml.etree import ElementTree as ET
+from xml.etree.ElementTree import Element
+
+from spicy_docs.reading.xml import parse_xml
 
 DEFAULT_SOURCE_DOMAIN_DIR = Path("sample-data/source-domains")
 CAPTURE_MANIFEST_FILENAME = "documented-enumeration-capture-manifest-v1.json"
@@ -191,7 +193,10 @@ def openapi_schema_enum(
     has_description = False
     in_enum = False
     for line in lines[starts[0] + 1 :]:
-        if line.strip() and not line.startswith(" " * (_OPENAPI_SCHEMA_INDENT + 1)):
+        stripped = line.lstrip()
+        if not stripped or stripped.startswith("#"):
+            continue
+        if not line.startswith(" " * (_OPENAPI_SCHEMA_INDENT + 1)):
             break  # dedented out of the schema block
         if (
             len(line) > _OPENAPI_KEY_INDENT
@@ -227,7 +232,7 @@ def openapi_schema_enum(
             if not member:
                 raise SourceDomainError(f"openapi schema {schema_name!r} enum contains a blank member")
             values.append(member)
-        elif line.strip():
+        else:
             raise SourceDomainError(f"openapi schema {schema_name!r} carries an unexpected line {line!r}")
 
     if schema_type != "string":
@@ -255,24 +260,30 @@ _XSD_OPTIONS_PATTERN = re.compile(
     re.DOTALL,
 )
 _XSD_QUOTED_OPTION = re.compile(r'"([^"]*)"')
+_XSD_QUOTED_SEPARATOR_SPLIT = re.compile(r"[\s,.]+")
+_XSD_QUOTED_ALLOWED_CONNECTORS = frozenset({"and", "or"})
 _XSD_DOCUMENTED_PREFIXES: Mapping[str, str] = MappingProxyType(
     {"RFA_REQUIRED": "Regulatory Flexibility Analysis Required."}
 )
 
-# A DOCTYPE is where entity-expansion and XXE payloads live; this publisher emits
-# none. Same guard the document-population readers apply.
-_ROOT_ELEMENT_START = re.compile(rb"<[A-Za-z_]")
+# Delegate XML parsing to the shared bounded Expat reader so DOCTYPE/entity
+# guards cannot be bypassed by comments, processing instructions, or UTF-16.
+_MAX_XSD_BYTES = 4 * 1024 * 1024
+_MAX_XSD_DEPTH = 64
 
 
-def _parse_xsd(payload: bytes) -> ET.Element:
-    match = _ROOT_ELEMENT_START.search(payload)
-    prolog = payload if match is None else payload[: match.start()]
-    if b"<!doctype" in prolog.lower():
-        raise SourceDomainError("reginfo XSD contains a DOCTYPE declaration — refusing to parse")
+def _parse_xsd(payload: bytes) -> Element:
     try:
-        return ET.fromstring(payload)
-    except ET.ParseError as error:
-        raise SourceDomainError(f"reginfo XSD is not well-formed XML: {error}") from error
+        return parse_xml(
+            payload,
+            max_bytes=_MAX_XSD_BYTES,
+            error_type=ValueError,
+            label="reginfo XSD",
+            allow_external_doctype=False,
+            max_depth=_MAX_XSD_DEPTH,
+        )
+    except ValueError as error:
+        raise SourceDomainError(str(error)) from error
 
 
 def xsd_documented_options(
@@ -299,7 +310,7 @@ def xsd_documented_options(
     """
 
     root = _parse_xsd(payload)
-    scope: ET.Element = root
+    scope: Element = root
     if container_type is not None:
         complex_types = [
             element for element in root.findall(f"./{_XSD_NS}complexType") if element.get("name") == container_type
@@ -320,7 +331,9 @@ def xsd_documented_options(
     if match is None:
         raise SourceDomainError(f"reginfo XSD element {element_name!r} does not state an option list: {sentence!r}")
     prefix = match.group("prefix").strip()
-    allowed_prefix = _XSD_DOCUMENTED_PREFIXES.get(element_name, "") if expected_prefix is None else expected_prefix
+    allowed_prefix = (
+        _XSD_DOCUMENTED_PREFIXES.get(element_name, "") if expected_prefix is None else expected_prefix.strip()
+    )
     if prefix != allowed_prefix:
         raise SourceDomainError(
             f"reginfo XSD element {element_name!r} documentation prefix drifted: "
@@ -329,9 +342,21 @@ def xsd_documented_options(
     body = match.group("body").strip().rstrip(".").strip()
     use_quoted = (match.group("options") is not None) if quoted is None else quoted
     if use_quoted:
+        if body.count('"') % 2 != 0:
+            raise SourceDomainError(f"reginfo XSD element {element_name!r} has an unclosed quote in its option list")
         quoted_raw = _XSD_QUOTED_OPTION.findall(body)
         if not quoted_raw:
             raise SourceDomainError(f"reginfo XSD element {element_name!r} quotes no options")
+        remainder = _XSD_QUOTED_OPTION.sub(" ", body)
+        stray = [
+            token
+            for token in _XSD_QUOTED_SEPARATOR_SPLIT.split(remainder)
+            if token and token.casefold() not in _XSD_QUOTED_ALLOWED_CONNECTORS
+        ]
+        if stray:
+            raise SourceDomainError(
+                f"reginfo XSD element {element_name!r} carries unquoted option text: {' '.join(stray)!r}"
+            )
         raw = [value.strip() for value in quoted_raw]
         if any(not value for value in raw):
             raise SourceDomainError(f"reginfo XSD element {element_name!r} quotes a blank option")

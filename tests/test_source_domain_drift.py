@@ -351,6 +351,42 @@ def test_openapi_schema_enum_refuses_mutations(payload, kwargs, message):
         openapi_schema_enum(payload, "DocketType", **kwargs)
 
 
+def test_openapi_schema_enum_allows_yaml_blank_lines_and_comments():
+    """Valid YAML blank lines after enum and indented # comments inside a schema block parse cleanly."""
+    between_schemas = (
+        b"components:\n"
+        b"  schemas:\n"
+        b"    DocketType:\n"
+        b"      # schema-level comment\n"
+        b"      type: string\n"
+        b"      description: the type of docket\n"
+        b"      enum:\n"
+        b"        # enum-level comment\n"
+        b"        - Rulemaking\n"
+        b"        - Nonrulemaking\n"
+        b"\n"
+        b"    OtherSchema:\n"
+        b"      type: string\n"
+    )
+    assert openapi_schema_enum(between_schemas, "DocketType", require_description=True) == (
+        "Rulemaking",
+        "Nonrulemaking",
+    )
+
+    trailing_eof = (
+        b"components:\n"
+        b"  schemas:\n"
+        b"    DocketType:\n"
+        b"      type: string\n"
+        b"      enum:\n"
+        b"        - Rulemaking\n"
+        b"        - Nonrulemaking\n"
+        b"\n"
+        b"   \n"
+    )
+    assert openapi_schema_enum(trailing_eof, "DocketType") == ("Rulemaking", "Nonrulemaking")
+
+
 def test_xsd_documented_options_reads_all_twenty_unified_agenda_lists():
     """All 20 documented option lists in the pinned reginfo XSD parse verbatim, including RFA_REQUIRED and TTBL_ACTION."""
     xsd = (DOMAIN_DIR / "reginfo-rin-data-ver10262011.xsd").read_bytes()
@@ -430,6 +466,31 @@ def test_xsd_documented_options_refuses_prefix_drift_and_blank_options():
     with pytest.raises(SourceDomainError, match="blank option"):
         xsd_documented_options(blank_unquoted, "TTBL_ACTION")
 
+    unquoted_trailing = (
+        b'<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema">'
+        b'<xs:element name="MAJOR"><xs:annotation>'
+        b'<xs:documentation>One of the following options: "Yes", "No", and Undetermined.</xs:documentation>'
+        b"</xs:annotation></xs:element></xs:schema>"
+    )
+    with pytest.raises(SourceDomainError, match="unquoted option text"):
+        xsd_documented_options(unquoted_trailing, "MAJOR")
+
+    unclosed_quote = (
+        b'<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema">'
+        b'<xs:element name="MAJOR"><xs:annotation>'
+        b'<xs:documentation>One of the following options: "Yes", "No", "Undetermined.</xs:documentation>'
+        b"</xs:annotation></xs:element></xs:schema>"
+    )
+    with pytest.raises(SourceDomainError, match="unclosed quote"):
+        xsd_documented_options(unclosed_quote, "MAJOR")
+
+    # Padded expected_prefix is normalized to match the stripped documentation prefix.
+    assert xsd_documented_options(
+        xsd,
+        "RFA_REQUIRED",
+        expected_prefix="  Regulatory Flexibility Analysis Required.  ",
+    ) == (("Yes", "No", "Undetermined"), 3)
+
 
 def test_an_xsd_documentation_string_without_an_option_list_is_refused():
     payload = (
@@ -441,8 +502,36 @@ def test_an_xsd_documentation_string_without_an_option_list_is_refused():
         xsd_documented_options(payload, "MAJOR")
 
 
-def test_an_xsd_with_a_doctype_is_refused():
-    payload = b'<!DOCTYPE schema [<!ENTITY x "y">]>\n<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema"/>'
+@pytest.mark.parametrize(
+    "payload",
+    [
+        b'<!DOCTYPE schema [<!ENTITY x "y">]>\n<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema"/>',
+        (
+            b'<!-- <a --><!DOCTYPE schema [<!ENTITY e "Yes">]>\n'
+            b'<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema">'
+            b'<xs:element name="MAJOR"><xs:annotation>'
+            b'<xs:documentation>One of the following options: "&e;".</xs:documentation>'
+            b"</xs:annotation></xs:element></xs:schema>"
+        ),
+        (
+            b'<?pi <a ?><!DOCTYPE schema [<!ENTITY e "Yes">]>\n'
+            b'<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema">'
+            b'<xs:element name="MAJOR"><xs:annotation>'
+            b'<xs:documentation>One of the following options: "&e;".</xs:documentation>'
+            b"</xs:annotation></xs:element></xs:schema>"
+        ),
+        (
+            '<?xml version="1.0" encoding="UTF-16"?>'
+            '<!DOCTYPE schema [<!ENTITY e "Yes">]>'
+            '<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema">'
+            '<xs:element name="MAJOR"><xs:annotation>'
+            '<xs:documentation>One of the following options: "&e;".</xs:documentation>'
+            "</xs:annotation></xs:element></xs:schema>"
+        ).encode("utf-16"),
+    ],
+    ids=["plain-doctype", "comment-before-doctype", "pi-before-doctype", "utf16-doctype"],
+)
+def test_an_xsd_with_a_doctype_is_refused(payload):
     with pytest.raises(SourceDomainError, match="DOCTYPE"):
         xsd_documented_options(payload, "MAJOR")
 
