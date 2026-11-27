@@ -25,9 +25,12 @@ import pytest
 
 from spicy_docs.interpretation import citation_grammar
 from spicy_docs.interpretation.citation_grammar import (
+    ActRelativeCitation,
     CfrCitationRange,
     find_act_relative_citations,
+    find_act_relative_occurrences,
     find_cfr_citations,
+    is_proposed_usc_section,
     normalize_popular_name,
     parse_authority_citation,
     parse_cfr_citations,
@@ -4471,3 +4474,162 @@ def test_gpo_bill_margin_line_numbers_opt_in_and_adversarial_bare_lists() -> Non
         (14, "91"),
         (15, "744"),
     ]
+
+
+def test_act_relative_citation_enclosing_section_defaults_to_none_and_participates_in_identity() -> None:
+    """``ActRelativeCitation.enclosing_section`` defaults to ``None`` and distinguishes enclosed enactments."""
+
+    bare = ActRelativeCitation("Small Business Act", "small business act", "3")
+    assert bare.division is None
+    assert bare.enclosing_section is None
+
+    with_division = ActRelativeCitation("Small Business Act", "small business act", "3", "A")
+    assert with_division.division == "A"
+    assert with_division.enclosing_section is None
+
+    enclosed_kw = ActRelativeCitation("Small Business Act", "small business act", "3", enclosing_section="2")
+    enclosed_pos = ActRelativeCitation("Small Business Act", "small business act", "3", None, "2")
+    assert enclosed_kw == enclosed_pos
+    assert enclosed_kw.enclosing_section == "2"
+    assert enclosed_kw != bare
+    assert hash(enclosed_kw) != hash(bare)
+    assert replace(bare, enclosing_section="2") == enclosed_kw
+    assert replace(enclosed_kw, enclosing_section="5") != enclosed_kw
+
+    # Prose parsing leaves enclosing_section unset (None) because the text itself states none.
+    occs = find_act_relative_occurrences(
+        "section 3 of the Small Business Act",
+        act_names={"small business act"},
+    )
+    assert len(occs) == 1
+    assert occs[0].citation == bare
+    assert occs[0].citation.enclosing_section is None
+
+
+def test_is_proposed_usc_section_recognizes_positive_law_amendatory_prose_and_refuses_traps() -> None:
+    """``citation_grammar.is_proposed_usc_section`` enforces explicit U.S.C. context, line-initial titles, and heading bounds."""
+
+    assert "is_proposed_usc_section" in citation_grammar.__all__
+
+    gpo_bill = (
+        "1  SEC. 2. DOMESTIC SOURCING.\n"
+        "2  Chapter 83 of title 41,\n"
+        "3  United States Code, is amended by adding at the end the following new section:\n"
+        "4  ‘‘§ 8302A. Domestic critical supply chains’’.\n"
+    )
+    assert is_proposed_usc_section(41, "8302A", gpo_bill) is True
+    assert is_proposed_usc_section(41, "8302a(b)", gpo_bill) is True
+    assert is_proposed_usc_section(42, "8302A", gpo_bill) is False
+
+    # Line-initial U.S.C. titles 1..26 are never stripped as GPO margin line numbers (F3.1).
+    for title_num, sec_num, line_initial in (
+        (23, "104A", "23 U.S.C. 104A (as added by section 2 of this Act)"),
+        (5, "552c", "5 U.S.C. § 552c (as added by subsection (a))"),
+        (18, "1030A", "18 U.S. Code § 1030A (as added by section 4)"),
+        (1, "112a", "1 U.S.C. 112a (as added by section 1)"),
+        (26, "45Z", "26 U.S.C. 45Z (as added by section 13704)"),
+    ):
+        assert is_proposed_usc_section(title_num, sec_num, line_initial) is True, line_initial
+
+    # Non-U.S.C. Act titles, CFR titles, and state-code titles without explicit U.S.C. context refuse (F3.2).
+    for non_usc_prose in (
+        "To amend title 4 of the Higher Education Act of 1965 by adding at the end § 499A.",
+        "Section 3 amends title 40 of the Code of Federal Regulations by adding at the end § 999.",
+        "Title 18 is amended by adding at the end § 9999.",
+        "under proposed section 499A of title 4 of the Higher Education Act of 1965",
+    ):
+        assert is_proposed_usc_section(4, "499a", non_usc_prose) is False, non_usc_prose
+        assert is_proposed_usc_section(40, "999", non_usc_prose) is False, non_usc_prose
+        assert is_proposed_usc_section(18, "9999", non_usc_prose) is False, non_usc_prose
+
+    # Body cross-reference § typos inside a 500-char proposed section body do NOT match (F3.3).
+    body_with_crossref = (
+        "Title 41, United States Code, is amended by adding at the end the following new section: "
+        "‘‘§ 8302A. Buy American. (a) Consistent with § 8399 and 5 U.S.C. § 99999, agencies shall act.’’"
+    )
+    assert is_proposed_usc_section(41, "8302A", body_with_crossref) is True
+    assert is_proposed_usc_section(41, "8399", body_with_crossref) is False
+    assert is_proposed_usc_section(41, "99999", body_with_crossref) is False
+    assert is_proposed_usc_section(5, "99999", body_with_crossref) is False
+
+    # Inserting-after-section anchor exclusion, table-of-sections quoted item, plural additions, and cross-references.
+    inserting = (
+        "Subchapter II of chapter 5 of title 5, United States Code, is amended "
+        "by inserting after section 99998 the following new section: § 99999. Transparency."
+    )
+    assert is_proposed_usc_section(5, "99999", inserting) is True
+    assert is_proposed_usc_section(5, "99998", inserting) is False
+
+    toc_item = (
+        "The table of sections for chapter 83 of title 41, United States Code, is amended "
+        "by adding at the end the following new item: '8302A. Domestic critical supply chains.'"
+    )
+    assert is_proposed_usc_section(41, "8302A", toc_item) is True
+
+    plural_quoted = (
+        "Chapter 1 of title 23, United States Code, is amended by adding at the end the following new sections: "
+        "'§ 104A. Resilience.' '§ 104B. Corridors. Consistent with § 9999, grants apply.'"
+    )
+    assert is_proposed_usc_section(23, "104A", plural_quoted) is True
+    assert is_proposed_usc_section(23, "104B", plural_quoted) is True
+    assert is_proposed_usc_section(23, "9999", plural_quoted) is False
+
+    plural_inline = "To amend title 23, United States Code, to add at the end new sections 104A and 104B."
+    assert is_proposed_usc_section(23, "104A", plural_inline) is True
+    assert is_proposed_usc_section(23, "104B", plural_inline) is True
+
+    assert (
+        is_proposed_usc_section(38, "1789a", "To amend title 38, United States Code, by adding at the end § 1789A.")
+        is True
+    )
+    assert (
+        is_proposed_usc_section(
+            23, "104a", "by inserting after section 104 of title 23, United States Code, a new section 104A"
+        )
+        is True
+    )
+    assert (
+        is_proposed_usc_section(
+            49,
+            "5340a",
+            "adding at the end of chapter 53 of title 49, United States Code, the following new section: '§ 5340A.'",
+        )
+        is True
+    )
+    assert (
+        is_proposed_usc_section(
+            41, "8302a", "under section 8302A of title 41, United States Code, as added by subsection (a)"
+        )
+        is True
+    )
+    assert (
+        is_proposed_usc_section(41, "8302a", "pursuant to proposed section 8302A of title 41, United States Code")
+        is True
+    )
+    assert (
+        is_proposed_usc_section(
+            41,
+            "8302–1",
+            "Chapter 83 of title 41, United States Code, is amended by inserting after section 8302 "
+            "the following new section: '§ 8302–1. Supply chain resilience'.",
+        )
+        is True
+    )
+
+    # Invalid/reserved U.S.C. titles (0, 53, 55, bool) and non-amendatory prose never match.
+    for bad_title in (0, 53, 55, 99):
+        assert (
+            is_proposed_usc_section(
+                bad_title, "101a", f"Title {bad_title}, United States Code, is amended by adding at the end § 101A."
+            )
+            is False
+        )
+    assert (
+        is_proposed_usc_section(True, "101a", "Title 1, United States Code, is amended by adding at the end § 101A.")
+        is False
+    )
+    assert is_proposed_usc_section(41, "8302a", "Pursuant to 41 U.S.C. 8302A, the witness testified today.") is False
+    assert is_proposed_usc_section(41, "8302a", "We urge Congress to amend title 41. See 41 U.S.C. 8302A.") is False
+    assert is_proposed_usc_section(41, "8302a", None) is False
+    assert is_proposed_usc_section(41, "8302a", "") is False
+    assert is_proposed_usc_section(41, "", gpo_bill) is False
