@@ -2209,7 +2209,7 @@ FILLED_BY: dict[str, tuple[str, ...]] = {
 }
 
 #: A value a description names in backticks.  Prose that says a column carries
-#: ``full_text_slug_thin`` is a claim about the data, and this is where it is
+#: ``full_text_slug_empty_body`` is a claim about the data, and this is where it is
 #: held to one: the string has to appear in the code that fills that column.
 _BACKTICKED = re.compile(r"`([^`]+)`")
 
@@ -2279,8 +2279,8 @@ def test_the_value_check_would_notice_an_invented_value() -> None:
     """The check above passes trivially if nothing is ever named, or if a sentence vouches for itself; prove neither
     where the check claims it."""
     filled = _evidence(TABLE_CONTRACTS["bill_versions"])
-    assert "full_text_slug_thin" in filled
-    assert "full_text_slug_thinned" not in filled
+    assert "full_text_slug_empty_body" in filled
+    assert "full_text_slug_empty_bodies" not in filled
     dockets = TABLE_CONTRACTS["dockets"]
     phrase = "sorts as it reads"
     assert phrase in dockets.descriptions["modify_date"] and phrase in (SOURCE / "schemas/regulations.py").read_text()
