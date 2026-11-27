@@ -82,6 +82,8 @@
 - [GAO report files](sources/gao-files.md): keyless report PDFs and online-report index behind product pages.
 - [regulations.gov API](sources/regulations-gov-api.md): keyed document list and detail, attachment relationships, attachment PDFs.
 - [CBO cost estimates](sources/cbo.md): per-Congress cost-estimate feeds and estimate documents.
+- [CBO Open Data baselines](sources/cbo-data.md): commit-pinned `US-CBO/cbo-data` budget, economic, trust-fund, and demographic baselines.
+- [CBO projection accuracy history](sources/cbo-eval-projections.md): commit-pinned `US-CBO/eval-projections` historical accuracy CSVs (1984–FY2025).
 - [Congress bulk status](sources/congress-bulk-status.md): one BILLSTATUS zip per Congress and bill type, every member proved or refused with its digest · [guide code tables](sources/billstatus-guide.md): the BILLSTATUS guide's own bill-type sentence and code tables.
 - [Congress bulk bill text](sources/congress-bulk-bills.md): one BILLS folder per Congress, session and bill type from the 113th on, its listing read first and its zip once for the printings a caller keeps.
 - [GovInfo package bodies](sources/govinfo-bodies.md): a report, hearing, Record, document or directory body by package id, identity proved from the summary and MODS before any body byte.

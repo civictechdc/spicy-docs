@@ -8,9 +8,10 @@ rather than pretending the route works.
 
 ## The index and the text are reachable without this route
 
-The wall below still stands over every `cbo.gov` document path, and nothing on
-this page has changed. What has changed is that the estimates themselves no
-longer depend on it:
+The wall below still stands over every `cbo.gov` estimate page, PDF, and `.xlsx`
+workbook (reconfirmed `2026-11-27`; only `.zip` files under `/system/files/`,
+the XML/RSS feeds, and the sitemap answer `200`). What has changed is that the
+estimates themselves no longer depend on it:
 
 - **The index is keyless in GovInfo's BILLSTATUS bulk zips.**
   `<cboCostEstimates>` carries the `pubDate`, `title`, `url` and stage
@@ -214,8 +215,10 @@ Nor is there another host to ask. CBO's own retained markup names only
 `www.cbo.gov` paths for its assets — `/system/files/*`, `/sites/default/files/*`,
 `/themes/custom/*`, `/modules/contrib/*` — plus social and analytics hosts and
 `js.datadome.co`. No CDN, no `files`/`static` host, and the feed's `<Link>` is a
-publication *page*, never a PDF locator. The only unwalled paths observed are
-`/rss/{congress}congress-cost-estimates.xml` and `/sites/default/files/css/*`.
+publication *page*, never a PDF locator. In the `2026-09-14` probes the only
+unwalled paths observed were `/rss/{congress}congress-cost-estimates.xml` and
+`/sites/default/files/css/*`; live `2026-11-27` probes refined that boundary by
+extension and route handler (below).
 
 **So the estimate documents have no keyless route, and a browser-backed
 transport is the only path.** `CboAcquirer` already takes one: inject a
@@ -241,6 +244,68 @@ wiring fault. The receipt is
 `corpora/supply-2026-09-02/receipts/pdf-family-rollup-yield-2026-09-20/`; the
 earlier finding stands unchanged, that the default transport cannot reach a
 document, on four paths, on two days, with and without browser headers.
+
+### Live path-allowance boundary (2026-11-27)
+
+Live `2026-11-27` plain-UA (`HEAD` + `GET`) probes of `www.cbo.gov` established
+a finer path and file-extension boundary on DataDome than the earlier September
+baseline: DataDome blocks HTML publication pages, `/cost-estimates/xml`, and
+`.pdf` / `.xlsx` assets under `/system/files/`, while `.zip` bundles under
+`/system/files/` and the RSS endpoints answer `200 OK` without `X-DataDome`.
+
+| Route (`https://www.cbo.gov…`) | Answered `2026-11-27` | Headers / observed shape |
+| --- | --- | --- |
+| `/system/files/2020-07/HR1957directspending.pdf` | `403` | `x-datadome: protected` |
+| `/system/files/2025-01/61124-HR23.pdf` | `403` | `x-datadome: protected` |
+| `/system/files/2026-02/51118-2026-02-Budget-Projections.xlsx` | `403` | `x-datadome: protected` |
+| `/publication/62899` | `403` | `x-datadome: protected` |
+| `/publication/62720` | `403` | `x-datadome: protected` |
+| `/cost-estimates/xml` | `403` | `x-datadome: protected` |
+| `/system/files/2026-02/55022-2026-02-Historical-Economic-Data.zip` | `200 OK` | No `X-DataDome`; `211,318` B, real `PK` ZIP |
+| `/rss/119congress-cost-estimates.xml` | `200 OK` | No `X-DataDome`; `471,794` B |
+| `/publications/all/rss.xml` | `200 OK` | No `X-DataDome`; `15,348` B RSS 2.0, latest 30 publications, links to `/publication/<id>`, 0 PDF enclosures |
+| `/rss/publications.xml` | `200 OK` | No `X-DataDome`; `15,348` B RSS 2.0, identical rolling 30-item feed, links to `/publication/<id>`, 0 PDF enclosures |
+
+### Upstream bulk routes and 2026-11-27 GitHub survey
+
+- **CBO official GitHub datasets:** [`US-CBO/cbo-data`](https://github.com/US-CBO/cbo-data)
+  publishes 13 budget and economic datasets directly on GitHub without
+  DataDome and invites requests for additional datasets at
+  `communications@cbo.gov`. It does not currently publish bill-level cost
+  estimates.
+- **Congress.gov Bill API upstream blocker:**
+  [`LibraryOfCongress/api.congress.gov#408`](https://github.com/LibraryOfCongress/api.congress.gov/issues/408)
+  (open as of Jan/Oct 2026, marked `"blocked by upstream development"`) tracks
+  adding direct CBO report download links to the Congress.gov Bill API so
+  callers are not limited to DataDome-gated `/publication/<id>` URLs.
+
+A `2026-11-27` survey of government and non-government GitHub repositories
+confirmed that no public project has a sanctioned automated route past
+DataDome for live bill-estimate pages or PDFs: `PoliScore-us/poliscore`
+disabled its CBO fetcher, `unitedstates/BillMap` and `bicam-data/bicam-collection`
+consume metadata-only records from GovInfo BILLSTATUS or the Congress API, and
+active 2026 repositories either pivot to `US-CBO/cbo-data` for macro/budget
+series, pull from the Wayback Machine, rely on manual uploads, or log `403`
+DataDome refusals.
+
+### Recommendation on `/publications/all/rss.xml`
+
+**Keep `/publications/all/rss.xml` (and `/rss/publications.xml`) doc-only; do not
+build a `spicy-docs` acquisition reader or scheduled monitor around it.** Two
+observed facts make it unsuitable for source-native acquisition or reliable
+release tracking: (1) it is a rolling window of only the 30 latest publications
+(covering roughly three weeks at November 2026 cadence, with no pagination or
+archive), so any polling gap silently drops items; and (2) every `<item>`
+carries only `title`, `description`, `pubDate`, `dc:creator`, `guid`, and a
+`<link>` to a `403`-walled `https://www.cbo.gov/publication/<id>` page, with
+zero `<enclosure>` elements and zero `.pdf` or `.zip`/`.xlsx` dataset URLs.
+Bill cost estimates already have complete per-Congress coverage via
+`/rss/{congress}congress-cost-estimates.xml`, and macro/outlook datasets have
+direct, non-DataDome release signals in `US-CBO/cbo-data`. Revisit only if
+CBO adds unwalled file enclosures to the feed, publishes bill estimates via
+`US-CBO/cbo-data` or `LibraryOfCongress/api.congress.gov#408`, or an external
+non-contract keyword alert for new macro/outlook announcements is explicitly
+requested.
 
 ### The archive route: Common Crawl holds what the wall refuses
 
