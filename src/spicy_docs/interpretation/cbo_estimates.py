@@ -57,16 +57,22 @@ class LetterPattern:
 
 #: The statutory cover recital, matched as a whole printed line.  Structural
 #: rather than positional: prose that quotes the phrase runs inline, and the
-#: cover prints it alone between blank lines.  Measured: exactly one
-#: occurrence in each of the 7 bodies that carry it, always on the cover.
+#: cover prints it alone between blank lines.  Admits the reviewed GPO cover
+#: typo ``Congressiona Budget Office`` (CRPT-119srpt139, -119srpt144); a typo
+#: match still requires a recognized close and never uses the close-less series
+#: fallback.
 COVER_RECITAL = LetterPattern(
     "cover_recital",
-    r"^[ \t]*\[Including cost estimate of the Congressional Budget Office\][ \t]*$",
+    r"^[ \t]*\[Including cost estimate of the Congressiona[l]? Budget Office\][ \t]*$",
     "Rule XIII cl. 3(a)(1)(B): the one statement, identical in both chambers, that the report contains "
-    "the estimate. The only gate; a heading is never one.",
+    "the estimate, admitting the reviewed publisher typo 'Congressiona Budget Office' (CRPT-119srpt139, "
+    "-119srpt144) under strict close corroboration. The only gate; a heading is never one.",
     rejects=(
         "  the cost estimate of the Congressional Budget Office was not available",
         "  [Including cost estimate of the Joint Committee on Taxation]",
+        "  [Including cost estimate of the Congress Budget Office]",
+        "  [Including cost estimate of the Congression Budget Office]",
+        "The report says [Including cost estimate of the Congressiona Budget Office] in passing.",
     ),
     flags=re.MULTILINE,
 )
@@ -81,6 +87,24 @@ ACCOMPANIES = LetterPattern(
     "cbo_cost_estimates.bill_id.",
     rejects=("The report [To accompany H.R. 801] is on the calendar.",),
     flags=re.MULTILINE,
+)
+
+#: Statutory House Rule XIII / Senate Rule XXVI / CBA clauses that committees
+#: append to a compound CBO estimate section title (CRPT-119hrpt812, -827, -830).
+_STATUTORY_CLAUSE = (
+    r"(?:new )?budget authority"
+    r"|entitlement authority"
+    r"|spending authority"
+    r"|credit authority"
+    r"|tax expenditures?"
+    r"|revenues?"
+    r"|direct spending"
+    r"|(?:federal|unfunded) mandates?(?: statement)?"
+    r"|congressional budget act(?: of 1974)?"
+    r"|cost of legislation"
+    r"|committee cost estimates?"
+    r"|oversight findings?"
+    r"|performance goals?(?: and objectives)?"
 )
 
 #: Where a declared letter *starts*.  A floor by construction and used only
@@ -102,6 +126,25 @@ HEADINGS: tuple[LetterPattern, ...] = (
         r"congressional budget office estimate",
         "the shorter spelling; measured on CRPT-118hrpt53, and on -118hrpt18 and -118hrpt21 over a section "
         "that says the estimate was not received",
+    ),
+    LetterPattern(
+        "cbo_estimate_compound",
+        r"^(?=.{1,120}$)congressional budget office (?:cost )?estimates?[,:;] "
+        r"(?:(?:and )?(?:" + _STATUTORY_CLAUSE + r")(?:(?:[,;] (?:and )?| and )(?:" + _STATUTORY_CLAUSE + r")){0,4})$",
+        "bounded compound statutory title combining CBO estimate with Rule XIII / CBA clauses; measured on "
+        "CRPT-119hrpt812, -119hrpt827 and -119hrpt830; requires a corroborated director close and never uses "
+        "the close-less series fallback",
+        rejects=(
+            "congressional budget office estimate was not available",
+            "congressional budget office estimate, which the committee requested",
+            "congressional budget office cost estimate, h.r. 2260, at 2",
+            "congressional budget office estimate: the committee has requested but not received",
+            "the congressional budget office estimate, new budget authority",
+            (
+                "congressional budget office estimate, new budget authority, entitlement authority, "
+                "spending authority, credit authority, and tax expenditures"
+            ),
+        ),
     ),
     LetterPattern(
         "cost_estimate_prepared_by_cbo",
@@ -131,6 +174,10 @@ HEADINGS: tuple[LetterPattern, ...] = (
         "CRPT-105hrpt149's Government Reform title: the numbered ``VII. STATEMENT OF CBO COST ESTIMATE``",
     ),
 )
+
+#: Heading rules that open a letter only when corroborated by a recognized close
+#: (never through the close-less ``next_heading_in_series`` fallback).
+_REQUIRES_CLOSE = frozenset({"cbo_estimate_compound"})
 
 #: A signatory's name: two to five tokens, each a capitalised word, a
 #: single-letter initial or a surname particle (``Paul Van de Water``), after
@@ -383,7 +430,7 @@ _WHITESPACE = re.compile(r"\s+")
 _PARAGRAPH_BREAK = re.compile(r"\n{2,}|\n(?= {4}\d+\.[ \t])")
 _HEADING_TRAILING_CHARS = "."
 # Bump for control-flow changes not represented by the patterns/thresholds.
-_RULE_REVISION = 3
+_RULE_REVISION = 4
 
 
 @dataclass(frozen=True, slots=True)
@@ -396,29 +443,60 @@ class HeadingBlock:
 
 
 def heading_blocks(text: str) -> Iterator[HeadingBlock]:
-    """Indented heading blocks and flush uppercase lines, in document order."""
-    start = 0
-    block: list[str] = []
-    block_start = 0
-    for line in text.split("\n"):
-        end = start + len(line)
-        indented = line.strip() and len(line) - len(line.lstrip(" \t")) >= _MIN_HEADING_INDENT
-        if indented and not _DOT_LEADER.search(line):
-            if not block:
-                block_start = start
-            block.append(line.strip())
-        else:
-            if block:
-                yield from _heading(block, block_start, start - 1)
-            block = []
-            # Native PDF text loses indentation and blank paragraph lines.
-            # Its four retained section titles are whole uppercase lines;
-            # prose and contents entries must still fail the exact vocabulary.
-            if line == line.lstrip() and line.isupper() and not _DOT_LEADER.search(line):
-                yield from _heading([line], start, end)
-        start = end + 1
-    if block:
-        yield from _heading(block, block_start, len(text))
+    """Indented heading blocks, blank-bounded wrapped headings, and uppercase lines, in document order."""
+    lines = text.split("\n")
+    offsets: list[tuple[int, int]] = []
+    pos = 0
+    for line in lines:
+        end = pos + len(line)
+        offsets.append((pos, end))
+        pos = end + 1
+
+    def _is_indented(line: str) -> bool:
+        return bool(line.strip()) and len(line) - len(line.lstrip(" \t")) >= _MIN_HEADING_INDENT
+
+    index = 0
+    total = len(lines)
+    while index < total:
+        line = lines[index]
+        start, end = offsets[index]
+        if _is_indented(line) and not _DOT_LEADER.search(line):
+            block = [line.strip()]
+            nxt = index + 1
+            while nxt < total and _is_indented(lines[nxt]) and not _DOT_LEADER.search(lines[nxt]):
+                block.append(lines[nxt].strip())
+                nxt += 1
+            yield from _heading(block, start, offsets[nxt - 1][1])
+            index = nxt
+            continue
+        # GPO centers wide multi-line headings in HTML <pre> so line 1 can sit at indent 0-3
+        # while continuation lines stay indented (>= _MIN_HEADING_INDENT), bounded by blank lines
+        # (CRPT-119hrpt812, -813, -815, -827, -829, -830). Bracketed cover recitals/markers
+        # starting with '[' are never merged into a following indented line.
+        stripped = line.strip()
+        if (
+            stripped
+            and not stripped.startswith("[")
+            and not _DOT_LEADER.search(line)
+            and (index == 0 or not lines[index - 1].strip())
+            and index + 1 < total
+            and _is_indented(lines[index + 1])
+            and not _DOT_LEADER.search(lines[index + 1])
+        ):
+            nxt = index + 1
+            while nxt < total and _is_indented(lines[nxt]) and not _DOT_LEADER.search(lines[nxt]):
+                nxt += 1
+            if nxt == total or not lines[nxt].strip():
+                block = [lines[k].strip() for k in range(index, nxt)]
+                yield from _heading(block, start, offsets[nxt - 1][1])
+                index = nxt
+                continue
+        # Native PDF text loses indentation and blank paragraph lines, and wide single-line
+        # uppercase headings in HTML can sit at indent 0-3; prose and contents entries must
+        # still fail the exact vocabulary and dot-leader guard.
+        if line.isupper() and not _DOT_LEADER.search(line):
+            yield from _heading([stripped], start, end)
+        index += 1
 
 
 def _heading(lines: Sequence[str], start: int, end: int) -> Iterator[HeadingBlock]:
@@ -652,9 +730,11 @@ def _letter_date(text: str, letterhead_end: int | None) -> str | None:
 
 
 def _attributed_signatory(text: str, span: tuple[int, int]) -> str | None:
-    """The Director the 118th-Congress attribution names inside a span, read over collapsed whitespace."""
-    found = SIGNATORY.compiled().search(_WHITESPACE.sub(" ", text[span[0] : span[1]]))
-    return None if found is None else found["name"]
+    """The Director the 118th-Congress attribution names at a span's close, read over collapsed whitespace."""
+    last: re.Match[str] | None = None
+    for last in SIGNATORY.compiled().finditer(_WHITESPACE.sub(" ", text[span[0] : span[1]])):
+        pass
+    return None if last is None else last["name"]
 
 
 def _locate_letters(
@@ -702,8 +782,17 @@ def _locate_letters(
         letterhead = letterheads[head_index] if own_head else None
         cutoff = close.start if letterhead is None else letterhead
         heading_index = bisect_left(heading_starts, cutoff) - 1
-        if heading_index >= 0 and heading_starts[heading_index] >= previous_end:
-            opening, heading_rule = headings[heading_index]
+        candidate_opening = (
+            headings[heading_index] if heading_index >= 0 and heading_starts[heading_index] >= previous_end else None
+        )
+        # Do not reach back across another letter's dateline (e.g., an OMB or agency letter
+        # printed under a preceding section heading) to claim that heading for this CBO letter.
+        if candidate_opening is not None:
+            intervening = bisect_left(datelines, candidate_opening[0].span[1])
+            if intervening < len(datelines) and datelines[intervening] < cutoff:
+                candidate_opening = None
+        if candidate_opening is not None:
+            opening, heading_rule = candidate_opening
             start, heading = opening.span[0], opening.text
         elif letterhead is not None:
             opening, start, heading, heading_rule = None, letterhead, None, LETTERHEAD.name
@@ -750,7 +839,11 @@ def read_cbo_estimate(text: str) -> CboEstimateFinding:
     letters: tuple[CboLetter, ...] = ()
     if recital is not None:
         letters = _locate_letters(text, recital.end(), blocks, headings)
-        located = None if letters or heading is None else _letter_end(heading, blocks)
+        recital_is_typo = "Congressional Budget Office" not in recital.group(0)
+        allow_fallback = (
+            not letters and heading is not None and not recital_is_typo and heading_rule not in _REQUIRES_CLOSE
+        )
+        located = _letter_end(heading, blocks) if allow_fallback else None
         if heading is not None and heading_rule is not None and located is not None:
             span = (heading.span[0], located[0])
             letters = (
