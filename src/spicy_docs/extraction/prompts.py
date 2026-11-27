@@ -43,6 +43,9 @@ Keep exactly three fiscal windows in printed order and preserve each literal lab
 amount, answer and footnote. Preserve every reported financial row, named component, publisher-stated total and footer note. Keep the printed source_unit; typed amounts are whole millions, converting billions exactly by 1000. Never infer an unprinted total. An
 asterisk, blank, unreadable amount or 'not estimated' has a null typed amount;
 never infer a zero. Preserve mandate threshold and uncertainty language. Set
-unprinted metadata to null. Publication identity must come from caller-provided
-verified page/PDF association, never a bill/month filename guess. Return only the
-schema object. This is an observation requiring independent numeric review."""
+unit to 'millions-usd', schema_version to 'cbo-estimate-card/1', card_source to 'pdf-llm',
+and page_number to 1. Keep each literal string strictly equal to the exact printed cell
+with no commentary. Set unprinted metadata to null. Publication identity must come from
+caller-provided verified page/PDF association or feed-corroborated PDF content, never a
+bill/month filename guess. Return only the schema object. This is an observation requiring
+independent numeric review."""

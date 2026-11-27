@@ -9,12 +9,22 @@ from __future__ import annotations
 
 import re
 from dataclasses import dataclass
+from email.utils import parsedate_to_datetime
 from urllib.parse import urlsplit
 
 from spicy_docs.schemas.cbo_estimate_cards import CBO_ESTIMATE_CARD_SCHEMA
-from spicy_docs.sources.cbo import CboEstimateCard, CboSourceError, card_row, validate_card
+from spicy_docs.sources.cbo import (
+    CboEstimateCard,
+    CboSourceError,
+    bill_month_document_paths,
+    card_row,
+    validate_card,
+)
 
 PRIMARY_LINK_RULE = "verified-publication-page-primary-pdf-link/1"
+FEED_CONTENT_CORROBORATED_RULE = "verified-feed-pdf-content-match/1"
+QUALIFIED_IDENTITY_RULES = frozenset({PRIMARY_LINK_RULE, FEED_CONTENT_CORROBORATED_RULE})
+_DATE_LINE = re.compile(r"(?:Revised )?([A-Z][a-z]+ [0-9]{1,2}, [0-9]{4})(?: \(Revised\))?")
 
 
 @dataclass(frozen=True)
@@ -24,6 +34,13 @@ class PdfIdentity:
     page_source_sha256: str
     page_source_locator: str
     rule: str = PRIMARY_LINK_RULE
+
+
+def _normalize_corroboration_text(text: str | None) -> str:
+    if not text:
+        return ""
+    cleaned = text.replace("\u2019", "'").replace("\u2018", "'").replace("\u201c", '"').replace("\u201d", '"')
+    return " ".join(cleaned.split()).casefold()
 
 
 def identity_from_page(card, *, pdf_url, source_sha256, source_locator):
@@ -42,6 +59,60 @@ def identity_from_page(card, *, pdf_url, source_sha256, source_locator):
             "PDF identity requires the verified publication page's primary View Document link and original pin"
         )
     return PdfIdentity(card.publication_id, pdf_url, source_sha256, source_locator)
+
+
+def identity_from_feed_pdf(item, feed_bills, *, pdf_url, pdf_text, source_sha256, source_locator):
+    """Corroborate a PDF-only original against a unique CBO feed entry using its printed page content.
+
+    CBO estimate PDFs never embed their own publication_id. When no archived
+    /publication/<id> page exists, a filename-only bill/month match is refused;
+    identity requires ALL of: a unique bill entry in that Congress's feed,
+    the matching bill/month PDF path, a valid CBO cost-estimate card on page 1,
+    and exact printed date, title, and committee/stage subtitle matches.
+    """
+    parts = urlsplit(pdf_url)
+    if (
+        parts.scheme != "https"
+        or parts.hostname != "www.cbo.gov"
+        or parts.query
+        or parts.fragment
+        or not re.fullmatch(r"sha256:[0-9a-f]{64}", source_sha256)
+        or not source_locator
+    ):
+        raise CboSourceError("PDF-only identity requires a canonical cbo.gov PDF URL and verified original pin")
+    bills = feed_bills.by_publication().get(item.publication_id, ())
+    if len(bills) != 1:
+        raise CboSourceError("PDF-only feed corroboration requires exactly one bill identity on the feed item")
+    bill = bills[0]
+    bill_pubs = next((entry.publication_ids for entry in feed_bills.bills if entry.identity == bill), ())
+    if bill_pubs != (item.publication_id,):
+        raise CboSourceError("PDF-only feed corroboration refuses bills with multiple estimates in the Congress feed")
+    if parts.path not in bill_month_document_paths(item, bills):
+        raise CboSourceError("PDF URL does not match the feed item's bill/month document path")
+    candidate = PdfIdentity(
+        item.publication_id,
+        pdf_url,
+        source_sha256,
+        source_locator,
+        rule=FEED_CONTENT_CORROBORATED_RULE,
+    )
+    card = parse_pdf_card_text(pdf_text, identity=candidate)
+    lines = [line.strip() for line in pdf_text.splitlines() if line.strip()]
+    date_match = next((m for line in lines if (m := _DATE_LINE.fullmatch(line)) is not None), None)
+    try:
+        feed_dt = parsedate_to_datetime(item.date)
+    except (TypeError, ValueError) as error:
+        raise CboSourceError("CBO feed item Date is not parseable for PDF corroboration") from error
+    expected_date = f"{feed_dt.strftime('%B')} {feed_dt.day}, {feed_dt.year}"
+    if date_match is None or date_match[1] != expected_date:
+        raise CboSourceError("PDF printed publication date does not match the CBO feed item Date")
+    if _normalize_corroboration_text(card.title) != _normalize_corroboration_text(item.title):
+        raise CboSourceError("PDF printed heading does not match the CBO feed item Title")
+    if not item.description or not card.subtitle:
+        raise CboSourceError("PDF-only feed corroboration requires both feed Description and PDF subtitle")
+    if _normalize_corroboration_text(card.subtitle) != _normalize_corroboration_text(item.description):
+        raise CboSourceError("PDF printed subtitle does not match the CBO feed item Description")
+    return candidate
 
 
 _MEASURES = {
@@ -66,7 +137,7 @@ def parse_pdf_card_text(text, *, identity: PdfIdentity):
     Input is a maintained backend's observation, not publisher bytes. Caller
     retains that observation, its method and the original page separately.
     """
-    if not isinstance(identity, PdfIdentity) or identity.rule != PRIMARY_LINK_RULE:
+    if not isinstance(identity, PdfIdentity) or identity.rule not in QUALIFIED_IDENTITY_RULES:
         raise CboSourceError("PDF-only bill/month candidates have unresolved publication identity")
     flat = " ".join(text.split())
     unit = re.search(r"By Fiscal Year, (Millions|Billions) of Dollars\s+", flat)
@@ -171,7 +242,7 @@ def read_native_pdf_card(payload, *, identity, reader=None):
     return card, observation
 
 
-def structured_pdf_reader(client, *, model, identity):
+def structured_pdf_reader(client, *, model, identity, generation=None):
     """Configure the existing injectable structured interface with the same card schema."""
     from spicy_docs.extraction.gemini import Gemini
     from spicy_docs.extraction.prompts import CBO_ESTIMATE_CARD
@@ -180,6 +251,7 @@ def structured_pdf_reader(client, *, model, identity):
         client,
         model=model,
         mode="structured",
+        generation=generation,
         prompt=CBO_ESTIMATE_CARD + "\nVerified publication_id: " + identity.publication_id,
         outcome_schema=CBO_ESTIMATE_CARD_SCHEMA,
     )

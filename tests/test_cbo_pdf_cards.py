@@ -8,9 +8,18 @@ import pytest
 
 from spicy_docs.extraction.model import Raster
 from spicy_docs.schemas.cbo_estimate_cards import CBO_ESTIMATE_CARD_SCHEMA, CBO_ESTIMATE_CARDS
-from spicy_docs.sources.cbo import CboSourceError, card_row, validate_card
+from spicy_docs.sources.cbo import (
+    CboCostEstimatesFeed,
+    CboEstimateItem,
+    CboSourceError,
+    card_row,
+    cbo_feed_bills,
+    validate_card,
+)
 from spicy_docs.sources.cbo_pdf_cards import (
+    FEED_CONTENT_CORROBORATED_RULE,
     PdfIdentity,
+    identity_from_feed_pdf,
     identity_from_page,
     parse_pdf_card_text,
     structured_card_observation,
@@ -129,3 +138,140 @@ def test_supporting_pdf_link_is_not_an_estimate_identity():
     assert identity_from_page(card, pdf_url="https://www.cbo.gov/system/files/2026-09/s4429.pdf", **pins)
     with pytest.raises(CboSourceError, match="primary View Document"):
         identity_from_page(card, pdf_url="https://www.cbo.gov/system/files/2025-01/60044-2025-01-tef.pdf", **pins)
+
+
+_S3733_PAGE1_TEXT = """Congressional Budget Office
+Cost Estimate
+July 24, 2026
+S. 3733, a bill to amend the Passport Act of June 4, 1920, to authorize certain public libraries to collect and retain a fee for the execution of a passport application
+As ordered reported by the Senate Committee on Foreign Relations on June 17, 2026
+By Fiscal Year, Millions of Dollars
+2026 2026-2031 2026-2036
+Direct Spending (Outlays) 0 0 0
+Revenues 0 0 0
+Increase or Decrease (-) in the Deficit 0 0 0
+Spending Subject to Appropriation (Outlays) 0 * not estimated
+Increases net direct spending in any of the four consecutive 10-year periods beginning in 2037? No
+Statutory pay-as-you-go procedures apply? No
+Mandate Effects
+Increases on-budget deficits in any of the four consecutive 10-year periods beginning in 2037? No
+Contains intergovernmental mandate? No
+Contains private-sector mandate? No
+* = between zero and $500,000.
+"""
+
+
+def _s3733_item(publication_id="62593", **overrides):
+    fields = {
+        "index": 0,
+        "publication_id": publication_id,
+        "title": (
+            "S. 3733, a bill to amend the Passport Act of June 4, 1920, to authorize certain "
+            "public libraries to collect and retain a fee for the execution of a passport application"
+        ),
+        "date": "Fri, 24 Jul 2026 12:49:00 -0400",
+        "link": f"https://www.cbo.gov/publication/{publication_id}",
+        "description": "As ordered reported by the Senate Committee on Foreign Relations on June 17, 2026",
+        "bill_number": "S. 3733",
+    }
+    fields.update(overrides)
+    return CboEstimateItem(**fields)
+
+
+def test_feed_pdf_content_corroboration_resolves_unique_exact_match():
+    item = _s3733_item()
+    feed_bills = cbo_feed_bills(CboCostEstimatesFeed((item,)), 119)
+    pins = {
+        "source_sha256": "sha256:" + "a" * 64,
+        "source_locator": "<urn:uuid:01a003a5-bfd1-7718-8c05-db53eb6510f6>#payload",
+    }
+    ident = identity_from_feed_pdf(
+        item,
+        feed_bills,
+        pdf_url="https://www.cbo.gov/system/files/2026-07/s3733.pdf",
+        pdf_text=_S3733_PAGE1_TEXT,
+        **pins,
+    )
+    assert ident.rule == FEED_CONTENT_CORROBORATED_RULE
+    assert ident.publication_id == "62593"
+    card = parse_pdf_card_text(_S3733_PAGE1_TEXT, identity=ident)
+    row = card_row(card, card_source="pdf-native", identity_rule=ident.rule, page_number=1)
+    assert row["windows"][1]["spending_subject_to_appropriation_outlays_literal"] == "*"
+    assert row["windows"][1]["spending_subject_to_appropriation_outlays_millions"] is None
+    assert row["windows"][2]["spending_subject_to_appropriation_outlays_literal"] == "not estimated"
+
+
+def test_feed_pdf_content_corroboration_refuses_ambiguous_or_mismatched_inputs():
+    item = _s3733_item()
+    feed_bills = cbo_feed_bills(CboCostEstimatesFeed((item,)), 119)
+    url = "https://www.cbo.gov/system/files/2026-07/s3733.pdf"
+    pins = {
+        "source_sha256": "sha256:" + "a" * 64,
+        "source_locator": "<urn:uuid:01a003a5-bfd1-7718-8c05-db53eb6510f6>#payload",
+    }
+
+    # Unverified bill_month rule is still refused by parse_pdf_card_text
+    with pytest.raises(CboSourceError, match="unresolved publication identity"):
+        parse_pdf_card_text(
+            _S3733_PAGE1_TEXT,
+            identity=PdfIdentity("62593", url, pins["source_sha256"], pins["source_locator"], rule="bill_month"),
+        )
+
+    # Duplicate bill in same Congress feed refuses
+    dup_feed = cbo_feed_bills(CboCostEstimatesFeed((item, _s3733_item("62999", index=1))), 119)
+    with pytest.raises(CboSourceError, match="multiple estimates"):
+        identity_from_feed_pdf(item, dup_feed, pdf_url=url, pdf_text=_S3733_PAGE1_TEXT, **pins)
+
+    # Wrong printed date refuses
+    with pytest.raises(CboSourceError, match="date"):
+        identity_from_feed_pdf(
+            item, feed_bills, pdf_url=url, pdf_text=_S3733_PAGE1_TEXT.replace("July 24, 2026", "July 25, 2026"), **pins
+        )
+
+    # Wrong title refuses
+    with pytest.raises(CboSourceError, match="heading"):
+        identity_from_feed_pdf(
+            item, feed_bills, pdf_url=url, pdf_text=_S3733_PAGE1_TEXT.replace("Passport Act", "Customs Act"), **pins
+        )
+
+    # Wrong subtitle refuses
+    with pytest.raises(CboSourceError, match="subtitle"):
+        identity_from_feed_pdf(
+            item, feed_bills, pdf_url=url, pdf_text=_S3733_PAGE1_TEXT.replace("June 17, 2026", "June 18, 2026"), **pins
+        )
+
+    # Wrong bill/month URL path refuses
+    with pytest.raises(CboSourceError, match="bill/month"):
+        identity_from_feed_pdf(
+            item,
+            feed_bills,
+            pdf_url="https://www.cbo.gov/system/files/2026-08/s3733.pdf",
+            pdf_text=_S3733_PAGE1_TEXT,
+            **pins,
+        )
+
+    # Supporting baseline PDF (no cost-estimate card) refuses
+    with pytest.raises(CboSourceError, match="CBO card"):
+        identity_from_feed_pdf(
+            item,
+            feed_bills,
+            pdf_url=url,
+            pdf_text="Congressional Budget Office\nBaseline Projections\nToxic Exposures Fund",
+            **pins,
+        )
+
+
+def test_structured_pdf_reader_forwards_optional_generation_config():
+    class Client:
+        def generate(self, model, body):
+            raise AssertionError("not called")
+
+    recognizer = structured_pdf_reader(
+        Client(),
+        model="gemini-2.5-flash",
+        identity=identity("61232"),
+        generation={"thinkingConfig": {"thinkingBudget": 0}},
+    )
+    assert recognizer.generation["thinkingConfig"] == {"thinkingBudget": 0}
+    assert recognizer.generation["responseJsonSchema"] == CBO_ESTIMATE_CARD_SCHEMA
+    assert "cbo-estimate-card/1" in recognizer.prompt
