@@ -413,3 +413,57 @@ def test_pair_type_refuses_a_version_it_was_not_given() -> None:
 def test_pair_type_refuses_a_source_outside_the_vocabulary() -> None:
     with pytest.raises(SectionDiffError, match="does not cover a 'scanned-fax' version"):
         pair_type("odd-1", "xml-1", (*VERSIONS, VersionRef("odd-1", "scanned-fax")))
+
+
+def test_shape_section_diff_normalizes_empty_version_dates_to_none() -> None:
+    """Empty-string version dates normalize to None, matching bill_versions and bill_sections shapers."""
+    from types import SimpleNamespace
+
+    from spicy_docs.schemas.bill_diff_tables import shape_section_diff
+
+    ref_from = SimpleNamespace(version_code="ih", source="congress")
+    ref_to = SimpleNamespace(version_code="enr", source="congress")
+    diff = SimpleNamespace(summary={"unchanged": 1}, items=())
+    engine = SimpleNamespace(name="deltatrack", version="0.1.0", revision="deadbeef")
+
+    empty_row = shape_section_diff(
+        diff,
+        bill_id="119-hr-1",
+        from_ref=ref_from,
+        to_ref=ref_to,
+        from_version_date="",
+        to_version_date="",
+        pair_type="xml-xml",
+        engine=engine,
+        computed_at="2026-11-27T00:00:00Z",
+    )
+    assert empty_row["from_version_date"] is None
+    assert empty_row["to_version_date"] is None
+
+    populated_row = shape_section_diff(
+        diff,
+        bill_id="119-hr-1",
+        from_ref=ref_from,
+        to_ref=ref_to,
+        from_version_date="2025-01-03",
+        to_version_date="2025-02-01",
+        pair_type="xml-xml",
+        engine=engine,
+        computed_at="2026-11-27T00:00:00Z",
+    )
+    assert populated_row["from_version_date"] == "2025-01-03"
+    assert populated_row["to_version_date"] == "2025-02-01"
+
+    null_row = shape_section_diff(
+        diff,
+        bill_id="119-hr-1",
+        from_ref=ref_from,
+        to_ref=ref_to,
+        from_version_date=None,
+        to_version_date=None,
+        pair_type="xml-xml",
+        engine=engine,
+        computed_at="2026-11-27T00:00:00Z",
+    )
+    assert null_row["from_version_date"] is None
+    assert null_row["to_version_date"] is None

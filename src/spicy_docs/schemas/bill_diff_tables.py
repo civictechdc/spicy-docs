@@ -186,8 +186,8 @@ def shape_section_diff(
     summary = diff.summary
     return {
         **_diff_key(bill_id, from_ref, to_ref),
-        "from_version_date": text(from_version_date),
-        "to_version_date": text(to_version_date),
+        "from_version_date": None if from_version_date == "" else text(from_version_date),
+        "to_version_date": None if to_version_date == "" else text(to_version_date),
         "pair_type": text(pair_type),
         "pair_rule": CONSECUTIVE_PAIR_RULE,
         "added_count": text(summary.get("added", 0)),
