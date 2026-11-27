@@ -54,6 +54,9 @@ def test_retained_records_expose_exact_selected_fields_and_source_positions():
     assert "<!DOCTYPE html>" in fields(first, "ABSTRACT")[0].text
     assert fields(first, "AGENCY")[0].children[0].text == "0503"
     assert fields(first, "PARENT_AGENCY")[0].children[0].text == "0500"
+    assert fields(first, "LEGAL_DLINE_LIST")[0].children == ()
+    assert fields(first, "PARENT_RIN") == []
+    assert fields(first, "CHILD_RIN_LIST") == []
     assert fields(first, "ADDITIONAL_INFO") == []
 
 
@@ -65,6 +68,18 @@ def test_retained_continuation_is_literal_source_text_without_interpretation():
     item = fields(rows[0], "ADDITIONAL_INFO")[0]
     assert item.text == item.leading_text == "".join(raw.itertext())
     assert "1186b" in item.text and "1447" in item.text
+    [dline_list] = fields(rows[0], "LEGAL_DLINE_LIST")
+    [dline_info] = dline_list.children
+    assert dline_info.element.tag == "LEGAL_DLINE_INFO"
+    assert [(child.element.tag, child.text) for child in dline_info.children] == [
+        ("DLINE_TYPE", "Statutory"),
+        ("DLINE_ACTION_STAGE", "Final"),
+        ("DLINE_DATE", "03/01/1997"),
+        (
+            "DLINE_DESC",
+            " The statute requires the Attorney General to promulgate implementing regulations by March 1, 1997.",
+        ),
+    ]
     provenance = json.loads((FIXTURE.parent / "records-provenance.json").read_text())
     assert next(row for row in provenance if row["fixture"] == path.name)["fixture_sha256"] == result.input_sha256
 
@@ -106,14 +121,96 @@ def test_related_rin_list_is_read_literally_in_source_order(name, expected):
     assert next(row for row in provenance if row["fixture"] == name)["fixture_sha256"] == result.input_sha256
 
 
+def test_legal_deadlines_and_parent_child_rins_are_read_literally_in_source_order():
+    # Verbatim fragments from retained editions:
+    # - 202510 (sha256:4dc85fe08251eed1499dee5f2a2f7e3fcf4717baf468409c1f884dd68782b75f, RIN 0648-BJ52)
+    # - 200310 (sha256:618f87489050e147c35e0d0a3c810dfac8280c6b631dbd0a5ce633d7031eb058, RINs 0648-AL67,
+    #   0910-AA04, 0910-AD81)
+    body = (
+        b"<REGINFO_RIN_DATA>"
+        b"<RIN_INFO><RIN>0648-BJ52</RIN>"
+        b"<LEGAL_DLINE_LIST>"
+        b"<LEGAL_DLINE_INFO>"
+        b"<DLINE_TYPE>Judicial</DLINE_TYPE>"
+        b"<DLINE_ACTION_STAGE>NPRM</DLINE_ACTION_STAGE>"
+        b"<DLINE_DATE>10/06/2020</DLINE_DATE>"
+        b"<DLINE_DESC>Court settlement agreement.  Submission of the proposed rule to the Federal Register October 6, 2020.</DLINE_DESC>"
+        b"</LEGAL_DLINE_INFO>"
+        b"<LEGAL_DLINE_INFO>"
+        b"<DLINE_TYPE>Statutory</DLINE_TYPE>"
+        b"<DLINE_ACTION_STAGE>Final</DLINE_ACTION_STAGE>"
+        b"<DLINE_DATE>07/15/2025</DLINE_DATE>"
+        b"<DLINE_DESC>Per a stipulated settlement agreement, the final rule must be submitted to the Office of the Federal Register on or before July 15, 2025.</DLINE_DESC>"
+        b"</LEGAL_DLINE_INFO>"
+        b"</LEGAL_DLINE_LIST>"
+        b"</RIN_INFO>"
+        b"<RIN_INFO><RIN>0648-AL67</RIN>"
+        b"<LEGAL_DLINE_LIST><LEGAL_DLINE_INFO>"
+        b"<DLINE_TYPE>Statutory</DLINE_TYPE><DLINE_ACTION_STAGE>Final</DLINE_ACTION_STAGE>"
+        b"<DLINE_DATE>nulldate</DLINE_DATE>"
+        b"<DLINE_DESC> Final regulations to be published within 30 days of end of NPRM comment period.</DLINE_DESC>"
+        b"</LEGAL_DLINE_INFO></LEGAL_DLINE_LIST>"
+        b"</RIN_INFO>"
+        b"<RIN_INFO><RIN>0910-AA04</RIN>"
+        b"<CHILD_RIN_LIST>"
+        b"<CHILD_RIN><RIN>0910-AD81</RIN><RULE_TITLE>Current Good Mfg. Practices; Qual. Control Proc.; Quality Factors</RULE_TITLE></CHILD_RIN>"
+        b"<CHILD_RIN><RIN>0910-AD80</RIN><RULE_TITLE>Infant Form Cons Comp, Micro Test &amp; Recd Retention Req</RULE_TITLE></CHILD_RIN>"
+        b"<CHILD_RIN><RIN>0910-AD77</RIN><RULE_TITLE>Infant Formula Quality Factors</RULE_TITLE></CHILD_RIN>"
+        b"</CHILD_RIN_LIST>"
+        b"</RIN_INFO>"
+        b"<RIN_INFO><RIN>0910-AD81</RIN><PARENT_RIN>0910-AA04</PARENT_RIN></RIN_INFO>"
+        b"</REGINFO_RIN_DATA>"
+    )
+    _, rows = read(body)
+    assert len(rows) == 4
+    [dlines_2025] = fields(rows[0], "LEGAL_DLINE_LIST")
+    assert [tuple((c.element.tag, c.text) for c in info.children) for info in dlines_2025.children] == [
+        (
+            ("DLINE_TYPE", "Judicial"),
+            ("DLINE_ACTION_STAGE", "NPRM"),
+            ("DLINE_DATE", "10/06/2020"),
+            (
+                "DLINE_DESC",
+                "Court settlement agreement.  Submission of the proposed rule to the Federal Register October 6, 2020.",
+            ),
+        ),
+        (
+            ("DLINE_TYPE", "Statutory"),
+            ("DLINE_ACTION_STAGE", "Final"),
+            ("DLINE_DATE", "07/15/2025"),
+            (
+                "DLINE_DESC",
+                "Per a stipulated settlement agreement, the final rule must be submitted to the Office of the Federal Register on or before July 15, 2025.",
+            ),
+        ),
+    ]
+    [dlines_2003] = fields(rows[1], "LEGAL_DLINE_LIST")
+    assert [(c.element.tag, c.text) for c in dlines_2003.children[0].children] == [
+        ("DLINE_TYPE", "Statutory"),
+        ("DLINE_ACTION_STAGE", "Final"),
+        ("DLINE_DATE", "nulldate"),
+        ("DLINE_DESC", " Final regulations to be published within 30 days of end of NPRM comment period."),
+    ]
+    [child_list] = fields(rows[2], "CHILD_RIN_LIST")
+    assert [tuple((c.element.tag, c.text) for c in item.children) for item in child_list.children] == [
+        (("RIN", "0910-AD81"), ("RULE_TITLE", "Current Good Mfg. Practices; Qual. Control Proc.; Quality Factors")),
+        (("RIN", "0910-AD80"), ("RULE_TITLE", "Infant Form Cons Comp, Micro Test & Recd Retention Req")),
+        (("RIN", "0910-AD77"), ("RULE_TITLE", "Infant Formula Quality Factors")),
+    ]
+    assert [item.text for item in fields(rows[3], "PARENT_RIN")] == ["0910-AA04"]
+
+
 def test_missing_empty_repeated_and_unknown_children_survive_in_source_order():
     body = (
         b"""<REGINFO_RIN_DATA><RIN_INFO note="raw"><RIN/><RIN> second </RIN>
+    <PARENT_RIN/><PARENT_RIN> 0910-AA04 </PARENT_RIN>
     <PUBLICATION/><PUBLICATION><PUBLICATION_ID/><PUBLICATION_ID> x </PUBLICATION_ID></PUBLICATION>
     <CFR_LIST/><CFR_LIST a="v"><CFR/><CFR> </CFR><OTHER flag="x">unexpected</OTHER></CFR_LIST>
     <LEGAL_AUTHORITY_LIST><LEGAL_AUTHORITY/><LEGAL_AUTHORITY>literal</LEGAL_AUTHORITY></LEGAL_AUTHORITY_LIST>
+    <LEGAL_DLINE_LIST/><LEGAL_DLINE_LIST><LEGAL_DLINE_INFO/><OTHER>extra</OTHER></LEGAL_DLINE_LIST>
     <TIMETABLE_LIST><TIMETABLE/><TIMETABLE><TTBL_DATE/><TTBL_DATE>00/00/0000</TTBL_DATE><FR_CITATION/>"""
         b"""</TIMETABLE></TIMETABLE_LIST>
+    <CHILD_RIN_LIST/><CHILD_RIN_LIST><CHILD_RIN/><OTHER>unexpected</OTHER></CHILD_RIN_LIST>
     <ADDITIONAL_INFO/><ADDITIONAL_INFO> A\n\nB^PC </ADDITIONAL_INFO><UNKNOWN>unselected</UNKNOWN>
     </RIN_INFO><RIN_INFO/></REGINFO_RIN_DATA>"""
     )
@@ -121,12 +218,17 @@ def test_missing_empty_repeated_and_unknown_children_survive_in_source_order():
     assert rows[1].fields == ()
     assert rows[0].element.attributes == {"note": "raw"}
     assert [item.text for item in fields(rows[0], "RIN")] == ["", " second "]
+    assert [item.text for item in fields(rows[0], "PARENT_RIN")] == ["", " 0910-AA04 "]
     assert len(fields(rows[0], "PUBLICATION")) == 2
     cfr = fields(rows[0], "CFR_LIST")
     assert cfr[0].children == () and cfr[0].text == ""
     assert [item.text for item in cfr[1].children] == ["", " ", "unexpected"]
     assert cfr[1].children[2].element.attributes == {"flag": "x"}
+    dlines = fields(rows[0], "LEGAL_DLINE_LIST")
+    assert dlines[0].children == () and [c.element.tag for c in dlines[1].children] == ["LEGAL_DLINE_INFO", "OTHER"]
     assert fields(rows[0], "TIMETABLE_LIST")[0].children[0].children == ()
+    child_lists = fields(rows[0], "CHILD_RIN_LIST")
+    assert child_lists[0].children == () and [c.element.tag for c in child_lists[1].children] == ["CHILD_RIN", "OTHER"]
     assert [item.text for item in fields(rows[0], "ADDITIONAL_INFO")] == ["", " A\n\nB^PC "]
     assert fields(rows[0], "UNKNOWN") == []
 

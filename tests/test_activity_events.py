@@ -126,6 +126,34 @@ def test_a_changed_stage_names_the_rule_that_moved_it() -> None:
 
 
 @needs_engine
+def test_null_stage_transitions_never_emit_stage_changed_or_duplicate_bill_added() -> None:
+    """Only non-null -> non-null distinct stage transitions emit stage_changed (ss-kj95)."""
+    tables = family(_status_only_capture(), diff=False)
+    base_row = tables.bills[0]
+
+    # None -> "introduced" (e.g. list-seeded unsubstantiated bill receiving its first BILLSTATUS):
+    # emits neither stage_changed nor a duplicate bill_added.
+    null_prior = snapshot_from_rows(bills=({**base_row, "stage": None},))
+    introduced = snapshot_from_rows(bills=({**base_row, "stage": "introduced"},))
+    assert _events(null_prior, introduced) == ()
+
+    # "introduced" -> None emits no stage_changed or bill_added.
+    assert _events(introduced, null_prior) == ()
+
+    # None -> None emits no events.
+    assert _events(null_prior, null_prior) == ()
+
+    # Genuine non-null transition "introduced" -> "passed_house" emits stage_changed cleanly.
+    passed_house = snapshot_from_rows(bills=({**base_row, "stage": "passed_house"},))
+    events = _events(introduced, passed_house)
+    assert [row["event_type"] for row in events] == ["stage_changed"]
+    data = json.loads(events[0]["event_data_json"])
+    assert data["from"] == "introduced"
+    assert data["to"] == "passed_house"
+    assert events[0]["subject_id"] == NO_SUBJECT
+
+
+@needs_engine
 def test_a_changed_content_hash_marks_the_summary_regenerated() -> None:
     """A changed summary content hash emits summary_generated with regenerated true; an identical hash across passes
     emits nothing.

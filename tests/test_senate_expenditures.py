@@ -18,8 +18,10 @@ from spicy_docs.extraction.model import TableObservation
 from spicy_docs.schemas import TABLE_CONTRACTS
 from spicy_docs.schemas.senate_expenditure_tables import (
     SENATE_EXPENDITURE_RULE_VERSION,
+    extract_unruled_amounts,
     funding_year_label,
     grid_kind,
+    is_summary_description,
     page_context,
     parse_amount,
     shape_senate_expenditure_rows,
@@ -89,15 +91,18 @@ def identities_for(fixture: str) -> tuple[tuple[str, ...], ...]:
     """Each row's identity rebuilt from the extraction, never read back out of the row.
 
     The page, the table ordinal and the row ordinal are walked from the
-    ``PageResult`` stream and the digest is taken from the page text here, so a
-    shaper that mis-keyed a row fails rather than agreeing with itself.
+    ``PageResult`` stream (skipping all-blank rows the shaper omits) and the
+    digest is taken from the page text here, so a shaper that mis-keyed a row
+    fails rather than agreeing with itself.
     """
     source = _SOURCES[fixture]
     out: list[tuple[str, ...]] = []
     for result in pages_for(fixture):
         page_digest = digest(result.text)
         for ordinal, table in enumerate(result.tables):
-            for row_ordinal in range(table.row_count):
+            for row_ordinal, row in enumerate(table.cells):
+                if all(not (cell or "").strip() for cell in row):
+                    continue
                 out.append(
                     (
                         source["package_id"],
@@ -117,11 +122,12 @@ def identities_for(fixture: str) -> tuple[tuple[str, ...], ...]:
 
 
 #: Measured 2026-09-20 over 160 pages of these two volumes and reproduced here
-#: over the 19 committed ones.  Receipt:
+#: over the 19 committed ones (with 3 all-blank B-page rows dropped in BOTH_GRIDS:
+#: B-1243 row 4, B-1245 row 4, B-1246 row 4).  Receipt:
 #: ``~/Work/corpora/supply-2026-09-02/receipts/senate-expenditure-tables-2026-09-20/``.
 MEASURED = {
     SUMMARY_ONLY: {"pages": 7, "tables": 7, "rows": 43},
-    BOTH_GRIDS: {"pages": 12, "tables": 12, "rows": 71},
+    BOTH_GRIDS: {"pages": 12, "tables": 12, "rows": 68},
 }
 
 
@@ -562,8 +568,8 @@ def test_a_heading_directly_above_the_funding_year_states_no_office() -> None:
 
 
 def test_context_corrections_move_the_rule_version() -> None:
-    """A merge can replace older wrapped-office and no-year context readings."""
-    assert SENATE_EXPENDITURE_RULE_VERSION == "003"
+    """A merge can replace older wrapped-office, no-year, blank-row and unruled-amount readings."""
+    assert SENATE_EXPENDITURE_RULE_VERSION == "004"
 
 
 def test_shared_table_without_geometry_retains_null_bbox_and_cell_values() -> None:
@@ -582,3 +588,214 @@ def test_shared_table_without_geometry_retains_null_bbox_and_cell_values() -> No
     assert len(rows) == 1
     assert rows[0]["cells_json"] == '["A17","1,500.00"]'
     assert all(rows[0][key] is None for key in ("bbox_x0", "bbox_y0", "bbox_x1", "bbox_y1"))
+
+
+# ---------------------------------------------------------------------------
+# Rule 004: drop all-blank rows and extract unruled B-page amounts.
+# ---------------------------------------------------------------------------
+
+
+def test_all_blank_rows_are_dropped_with_deterministic_row_ordinals() -> None:
+    """Every emitted row carries at least one non-whitespace cell, and row_ordinal stays monotonic."""
+    for fixture in (SUMMARY_ONLY, BOTH_GRIDS, WRAPPED_OFFICES):
+        for row in rows_for(fixture):
+            cells = read_json_column(row["cells_json"])
+            assert any((cell or "").strip() for cell in cells), row
+
+    # B-1243 originally has 7 rows with row 4 blank (['', None, ...]).
+    b1243 = [row for row in rows_for(BOTH_GRIDS) if row["printed_page"] == "B-1243"]
+    assert [row["row_ordinal"] for row in b1243] == ["0", "1", "2", "3", "5", "6"]
+
+    # B-1246 (INTERN COMPENSATION - JUSTICE) has an empty payment box at row 4.
+    b1246 = [row for row in rows_for(BOTH_GRIDS) if row["printed_page"] == "B-1246"]
+    assert [row["row_ordinal"] for row in b1246] == ["0", "1", "2", "3"]
+
+    # Synthetic table with empty, whitespace-only, and None rows interleaved.
+    table = TableObservation(
+        1,
+        None,
+        5,
+        3,
+        (
+            ("DOCUMENT NO.", "DESCRIPTION", "AMOUNT ($)"),
+            ("", None, None),
+            ("   \n\t  ", None, ""),
+            ("DJST20250194 10/07/2025 ERAJ SHIRVANI 08/05/2025 08/06/2025 STAFF INCIDENTALS $13.20", None, None),
+            (None, None, None),
+        ),
+        tuple((None, None, None) for _ in range(5)),
+    )
+    shaped = shape_senate_expenditure_rows(
+        table,
+        "B-1243",
+        package_id="GPO-CDOC-119sdoc6",
+        file_name="GPO-CDOC-119sdoc6-2.pdf",
+        table_ordinal=0,
+        page_count=1,
+        pages_read=1,
+        body_rendition="pdf",
+        body_derivation="pdf-extraction-lines",
+    )
+    assert [row["row_ordinal"] for row in shaped] == ["0", "3"]
+    assert shaped[1]["amount_count"] == "1"
+
+
+def test_unruled_b_page_positive_payments_totals_and_continuation_extract_cleanly() -> None:
+    """Real B-1243..B-1248 unruled rows populate amounts while excluding payroll subtotals."""
+    by_page_row = {(row["printed_page"], row["row_ordinal"]): row for row in rows_for(BOTH_GRIDS)}
+
+    # B-1243 row 1 (organization_detail total): all 22 figures including closing balance.
+    b1243_total = by_page_row[("B-1243", "1")]
+    assert b1243_total["cells_ruled"] == "false" and b1243_total["row_kind"] == "total"
+    assert b1243_total["amount_count"] == "22"
+    total_amounts = read_json_column(b1243_total["amounts_json"])[3]
+    assert total_amounts[0] == {"text": "3,168,980.00", "amount": "3168980.00"}
+    assert {"text": "-$204,348.74", "amount": "-204348.74"} in total_amounts
+    assert total_amounts[-1] == {"text": "$1,059,196.50", "amount": "1059196.50"}
+
+    # B-1243 row 5 (payroll subtotal block: PERSONNEL BENEFITS / Net Payroll Expenses): excluded.
+    b1243_payroll_sub = by_page_row[("B-1243", "5")]
+    assert b1243_payroll_sub["row_kind"] == "entry" and b1243_payroll_sub["amount_count"] == "0"
+
+    # B-1243 row 6 (5 voucher groups, 11 itemized positive payments verified visually).
+    b1243_entries = by_page_row[("B-1243", "6")]
+    assert b1243_entries["cells_ruled"] == "false" and b1243_entries["amount_count"] == "11"
+    entry_amounts = read_json_column(b1243_entries["amounts_json"])[0]
+    assert [one["amount"] for one in entry_amounts] == [
+        "13.20",
+        "165.89",
+        "291.72",
+        "15.27",
+        "185.87",
+        "872.42",
+        "70.05",
+        "586.66",
+        "91.16",
+        "141.40",
+        "427.00",
+    ]
+    assert sum(Decimal(one["amount"]) for one in entry_amounts) == Decimal("2860.64")
+
+    # B-1244 row 2 (continuation payee_detail): top itinerary unpriced, 27 positive payments extracted.
+    b1244 = by_page_row[("B-1244", "2")]
+    assert b1244["office"] is None and b1244["grid_kind"] == "payee_detail"
+    assert b1244["amount_count"] == "27"
+    b1244_amounts = read_json_column(b1244["amounts_json"])[0]
+    assert b1244_amounts[0] == {"text": "$99.40", "amount": "99.40"}
+    assert b1244_amounts[-1] == {"text": "$710.50", "amount": "710.50"}
+    assert sum(Decimal(one["amount"]) for one in b1244_amounts) == Decimal("5007.16")
+
+    # B-1246 row 1 (INTERN COMPENSATION total): all 8 figures including closing $48,300.00.
+    b1246_total = by_page_row[("B-1246", "1")]
+    assert b1246_total["amount_count"] == "8"
+    assert read_json_column(b1246_total["amounts_json"])[3][-1] == {"text": "$48,300.00", "amount": "48300.00"}
+
+    # B-1248 row 2 (employee payroll lines) extracted; row 3 (payroll subtotals) excluded.
+    assert by_page_row[("B-1248", "2")]["amount_count"] == "9"
+    assert by_page_row[("B-1248", "3")]["amount_count"] == "0"
+
+
+def test_unruled_b_page_negative_adjustments_and_category_subtotals() -> None:
+    """Negative adjustments/credits parse with sign preserved while category subtotals are excluded."""
+    # Verbatim lines from visually reviewed GPO-CDOC-119sdoc6-2.pdf p.786 (B-2012).
+    b2012_blob = (
+        "0002883827 02/20/2026 SERGEANT AT ARMS 10/01/2025 10/31/2025 VOICE AND DATA COMM EQUIPMENT -$32,398.80\n"
+        "DSHH20260041 01/08/2026 CITIBANK - PURCHASE CARD 11/19/2025 11/20/2025 IT SUPPORTIVE EQUIPMENT $509.56\n"
+        "DSHH20260049 01/06/2026 CITIBANK - PURCHASE CARD 12/07/2025 12/07/2025 VOICE AND DATA COMM EQUIPMENT $178.26\n"
+        "DSHH20260231 03/17/2026 CITIBANK - PURCHASE CARD 03/02/2026 03/02/2026 VOICE AND DATA COMM EQUIPMENT $73.58\n"
+        "ACQUISITION OF ASSETS $761.40"
+    )
+    table = TableObservation(
+        786,
+        None,
+        4,
+        7,
+        (
+            (
+                "DOCUMENT NO.",
+                "DATE\nPOSTED",
+                "PAYEE NAME",
+                "OBLIGATION/SERVICE\nDATES",
+                None,
+                "DESCRIPTION",
+                "AMOUNT ($)",
+            ),
+            (None, None, None, "START", "END", None, None),
+            (b2012_blob, None, None, None, None, None, None),
+            ("", None, None, None, None, None, None),
+        ),
+        tuple((None,) * 7 for _ in range(4)),
+    )
+    rows = shape_senate_expenditure_rows(
+        table,
+        "B-2012",
+        package_id="GPO-CDOC-119sdoc6",
+        file_name="GPO-CDOC-119sdoc6-2.pdf",
+        table_ordinal=0,
+        page_count=1264,
+        pages_read=1264,
+        body_rendition="pdf",
+        body_derivation="pdf-extraction-lines",
+    )
+    assert len(rows) == 3  # blank row 3 dropped
+    entry = rows[2]
+    assert entry["row_ordinal"] == "2" and entry["amount_count"] == "4"
+    extracted = read_json_column(entry["amounts_json"])[0]
+    assert extracted == [
+        {"text": "-$32,398.80", "amount": "-32398.80"},
+        {"text": "$509.56", "amount": "509.56"},
+        {"text": "$178.26", "amount": "178.26"},
+        {"text": "$73.58", "amount": "73.58"},
+    ]
+
+    # Verbatim lines from visually reviewed GPO-CDOC-119sdoc6-2.pdf p.1099 (B-2325).
+    b2325_blob = (
+        "0002877577 11/14/2025 SERGEANT AT ARMS 08/01/2025 08/31/2025 FEDERAL AUDIO, VISUAL RECORDNG -$583.85\n"
+        "0002879034 12/17/2025 SERGEANT AT ARMS 09/01/2025 09/30/2025 FEDERAL AUDIO, VISUAL RECORDNG -$3,856.45\n"
+        "0002880044 01/05/2026 SERGEANT AT ARMS 10/01/2025 10/31/2025 FEDERAL AUDIO, VISUAL RECORDNG -$2,602.00\n"
+        "0002880637 01/08/2026 SERGEANT AT ARMS 11/01/2025 11/30/2025 FEDERAL AUDIO, VISUAL RECORDNG -$1,369.00\n"
+        "0002883570 02/20/2026 SERGEANT AT ARMS 12/01/2025 12/31/2025 FEDERAL AUDIO, VISUAL RECORDNG -$3,039.15\n"
+        "0002884733 03/11/2026 SERGEANT AT ARMS 01/01/2026 01/31/2026 FEDERAL AUDIO, VISUAL RECORDNG -$1,371.30\n"
+        "OTHER CONTRACTUAL SERVICES -$12,821.75"
+    )
+    extracted_b2325 = extract_unruled_amounts(b2325_blob, row_kind="entry")
+    assert len(extracted_b2325) == 6
+    assert sum(Decimal(item["amount"]) for item in extracted_b2325) == Decimal("-12821.75")
+
+
+def test_unruled_amount_guards_exclude_noise_and_keep_valid_spellings() -> None:
+    """Headers, page labels, non-monetary decimals, lone amounts and subtotals are excluded."""
+    blob = (
+        "DETAILED AND SUMMARY STATEMENT OF EXPENDITURES\n"
+        "Funding Year 2025\n"
+        "AMOUNT ($)\n"
+        "B-1243\n"
+        "CHARLESTON TO MARTINSBURG ROUTE 66 AND RETURN\n"
+        "MASS MAIL RATIO 0.051046\n"
+        "VERSION 2.5\n"
+        "ACCOUNT 0100 FISCAL YEAR 2025\n"
+        "$56,594.00\n"
+        "SUBTOTAL $500.00\n"
+        "ORGANIZATION TOTALS $1,000.00\n"
+        "UNEXPENDED BALANCE AS OF 03/31/2026 $1,059,196.50\n"
+        "TRAVEL AND TRANSPORTATION OF PERSONS $69.89\n"
+        "Net Payroll Expenses $1,341,829.67\n"
+        "SUMMARY TWO COLUMNS 100.00 200.00\n"
+        # Valid positive, negative, accounting-parens, historical no-$, and vendor named TOTAL:
+        "JE150000224 03/04/2015 02/27/2015 02/27/2015 TRAINING FEES -1,763.00\n"
+        "NUNZIATA, GREGG T POLICY COUNSEL 56,622.67\n"
+        "CREDIT ADJUSTMENT ($125.50)\n"
+        "CREDIT ADJUSTMENT TWO $-45.00\n"
+        "DJST20250999 01/15/2026 TOTAL WIRELESS INC 01/01/2026 01/10/2026 TELECOM $125.00"
+    )
+    assert extract_unruled_amounts(blob, row_kind="header") == []
+    assert extract_unruled_amounts(blob, row_kind="entry") == [
+        {"text": "-1,763.00", "amount": "-1763.00"},
+        {"text": "56,622.67", "amount": "56622.67"},
+        {"text": "($125.50)", "amount": "-125.50"},
+        {"text": "$-45.00", "amount": "-45.00"},
+        {"text": "$125.00", "amount": "125.00"},
+    ]
+    assert is_summary_description("ORGANIZATION TOTALS")
+    assert is_summary_description("UNEXPENDED BALANCE AS OF 03/31/2026")
+    assert not is_summary_description("STAFF TRANSPORTATION")

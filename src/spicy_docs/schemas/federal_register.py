@@ -65,6 +65,10 @@ def project_federal_register_document(document: Mapping[str, Any]) -> dict[str, 
 
     ``modify_date`` is always NULL: the API states no update instant. The ``regulations_dot_gov_*`` columns read only
     what the Register's ``regulations_dot_gov_info`` states; a docket is never read off a document id's prefix.
+    ``agencies_json`` and ``agency_slugs`` preserve the Register's ``agencies`` list in publisher order without
+    deduplicating ``name``, ``id`` or ``slug``: the Register emits one element per publisher agency/subagency entry
+    (distinct ``raw_name`` values, such as an ``<AGENCY>`` heading and a ``<SUBAGY>`` office) that can legitimately
+    resolve to the same canonical parent agency ``name`` and ``id``.
     """
 
     agencies = document.get("agencies") or []
@@ -146,8 +150,16 @@ FEDERAL_REGISTER = table_contract(
         ),
         "comments_close_on": "The public comment deadline, for a document that opens a comment period; often NULL.",
         "signing_date": "The date a presidential document was signed; NULL for other documents.",
-        "agencies_json": "The issuing agencies as the Register's agency objects, a JSON array.",
-        "agency_slugs": "The issuing agencies' Register slugs, comma-separated; NULL when none.",
+        "agencies_json": (
+            "The issuing agencies as the Register's agency objects, a JSON array preserved verbatim in publisher "
+            "order. Each element corresponds to one publisher agency/subagency `<SUBAGY>`/`<AGENCY>` entry "
+            "(`raw_name` distinct); canonical `name`, `id` and `slug` may legitimately repeat across elements and "
+            "are intentionally not deduplicated."
+        ),
+        "agency_slugs": (
+            "The issuing agencies' Register slugs, comma-separated in publisher order (repeating a slug when "
+            "multiple `agencies_json` entries resolve to the same canonical agency); NULL when none."
+        ),
         "docket_ids_json": "The docket labels the document states, a JSON array, as printed (many are agency numbers).",
         "regulation_id_numbers_json": (
             "The Regulation Identifier Numbers the API lists, a JSON array. `[]` on a large share of Rule documents "

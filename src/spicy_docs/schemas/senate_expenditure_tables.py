@@ -31,7 +31,7 @@ from spicy_docs.schemas.tables import (
 #: This module's own rule version, the column a merge prefers the larger value
 #: of.  Zero-padded decimal because the column is compared as a string, the
 #: same spelling ``document_citations.rule_version`` uses.
-SENATE_EXPENDITURE_RULE_VERSION = "003"
+SENATE_EXPENDITURE_RULE_VERSION = "004"
 
 #: Every header label the print states, whitespace collapsed, exactly as
 #: measured.  A cell is a header label when it equals one of these or ends one
@@ -244,10 +244,11 @@ SENATE_EXPENDITURES = table_contract(
             "`Totals` row."
         ),
         "amounts_json": (
-            "One entry per column: null where the cell states no amount, otherwise every line of that cell "
-            "that parses, in printed order, as objects carrying the exact printed line and its decimal.  A "
-            "money cell stacks one amount per fiscal year, which is why this is a list and not a scalar, and "
-            "a line that does not parse is not here and stands unchanged in `cells_json`."
+            "One entry per column: null where the cell states no amount, otherwise the parsed amounts of that "
+            "cell, in printed order, as objects carrying the exact printed amount text and its decimal.  On "
+            "ruled money cells each line stacks one amount per fiscal year; on unruled B-page rows trailing "
+            "monetary amounts are extracted from non-subtotal lines while the full text stands unchanged in "
+            "`cells_json`."
         ),
         "amount_count": "How many amounts this row states across every column; `0` where it states none.",
         "table_row_count": "How many ruled rows the table this row belongs to has.",
@@ -503,12 +504,139 @@ def _row_kind(row: Sequence[str | None]) -> str:
     return "entry"
 
 
-def _row_amounts(row: Sequence[str | None]) -> tuple[list[list[dict[str, str]] | None], int]:
+#: Keywords that mark a summary or balance description rather than an individual
+#: payment line; shared with :mod:`spicy_docs.reading.senate_payment_candidates`.
+SUMMARY_DESCRIPTION_KEYWORDS: tuple[str, ...] = ("TOTAL", "BALANCE")
+
+#: Exact two-decimal monetary token accepted inside unruled B-page text blocks.
+#: Requiring ``.dd`` and valid comma grouping rejects page labels, fiscal years,
+#: account numbers, dates and multi-decimal non-monetary ratios while matching
+#: every measured positive and negative spelling (2011--2026, with or without ``$``).
+_MONETARY_TOKEN = re.compile(
+    r"(?:(?:-?\$?|\$-?)(?:\d{1,3}(?:,\d{3})+|\d+|)\.\d{2}"
+    r"|\(\$?(?:\d{1,3}(?:,\d{3})+|\d+|)\.\d{2}\))\Z"
+)
+
+#: Payroll and object-class subtotal lines printed inside unruled B-page entry
+#: cells.  Excluding them from ``entry`` row amounts prevents double-counting
+#: category or payroll totals alongside the itemized payment/salary lines.
+_SUBTOTAL_LABELS: frozenset[str] = frozenset(
+    {
+        "PERSONNEL COMP. FULL-TIME PERMANENT",
+        "PERSONNEL COMPENSATION",
+        "PERSONNEL BENEFITS",
+        "OTHER PERSONNEL COMPENSATION",
+        "RE-EMPLOYED ANNUITANTS",
+        "REEMPLOYED ANNUITANT",
+        "REEMPLOYED ANNUITANTS",
+        "BENEFITS FOR NON SENATE/FORMER PERSONNEL",
+        "WHEN ACTUALLY EMPLOYED (WAE)",
+        "EMPLOYEE WITHHOLDINGS",
+        "SPECIAL PERSONNEL SERVICES",
+        "NET PAYROLL EXPENSES",
+        "TRAVEL AND TRANSPORTATION OF PERSONS",
+        "TRANSPORTATION OF THINGS",
+        "RENT, COMMUNICATIONS AND UTILITIES",
+        "PRINTING AND REPRODUCTION",
+        "OTHER CONTRACTUAL SERVICES",
+        "SUPPLIES AND MATERIALS",
+        "ACQUISITION OF ASSETS",
+        "MEMBER PROTECTION EXPENSES",
+        "NET REVENUES",
+        "GRANTS, SUBSIDIES AND CONTRIBUTIONS",
+        "INSURANCE CLAIMS AND INDEMNITIES",
+        "OTHER SERVICES",
+    }
+)
+_SUMMARY_WORD = re.compile(r"\b(?:SUB)?TOTALS?\b|\bBALANCE\b")
+
+
+def is_summary_description(description: str) -> bool:
+    """True when a payment-column description states a summary or balance label."""
+    upper = " ".join(description.upper().split())
+    return any(keyword in upper for keyword in SUMMARY_DESCRIPTION_KEYWORDS)
+
+
+def _is_blank_row(row: Sequence[str | None]) -> bool:
+    """True when every cell in a table observation row is absent or whitespace-only."""
+    return all(not (cell or "").strip() for cell in row)
+
+
+def _is_noise_line(stripped: str) -> bool:
+    """True for page headings, exact column header labels, page labels and funding-year lines."""
+    if stripped in SECTION_HEADINGS or stripped.startswith("SUMMARY OF TRANSACTIONS BY APPROPRIATIONS"):
+        return True
+    if _collapse(stripped) in HEADER_LABELS:
+        return True
+    if _PRINTED_PAGE.fullmatch(stripped) is not None:
+        return True
+    return funding_year_label(stripped) is not None
+
+
+def _is_entry_subtotal_prefix(prefix: str) -> bool:
+    """True when the label before an entry amount is a subtotal, summary or header rather than a payment."""
+    collapsed = " ".join(prefix.upper().split())
+    if not collapsed:
+        return True
+    if _is_header_label(collapsed) or collapsed in _SUBTOTAL_LABELS:
+        return True
+    if collapsed.startswith("UNEXPENDED BALANCE AS OF"):
+        return True
+    # Guard summary/total lines (sharing SUMMARY_DESCRIPTION_KEYWORDS semantics)
+    # without dropping dated voucher rows whose payee name contains "TOTAL".
+    return _SLASHED.search(collapsed) is None and _SUMMARY_WORD.search(collapsed) is not None
+
+
+def _decimal_text(amount: Decimal) -> str:
+    return "0.00" if amount == 0 and amount.is_signed() else str(amount)
+
+
+def extract_unruled_amounts(cell: str, *, row_kind: str) -> list[dict[str, str]]:
+    """Signed monetary amounts stated inside one unruled B-page cell, in printed order.
+
+    ``header`` rows yield nothing.  ``entry`` rows require a single trailing
+    two-decimal monetary token preceded by a non-subtotal payment/payroll label
+    (excluding headers, page numbers, bare integers, payroll/object-class
+    subtotals and summary lines).  ``total`` rows (the ``organization_detail``
+    summary block) keep every trailing monetary column on each summary line.
+    """
+    if row_kind == "header":
+        return []
+    found: list[dict[str, str]] = []
+    for line in cell.split("\n"):
+        stripped = line.strip()
+        if not stripped or _is_noise_line(stripped):
+            continue
+        tokens = stripped.split()
+        tail = len(tokens)
+        while tail > 0 and _MONETARY_TOKEN.fullmatch(tokens[tail - 1]) is not None:
+            tail -= 1
+        money_tokens = tokens[tail:]
+        if not money_tokens:
+            continue
+        if row_kind == "entry":
+            if len(money_tokens) != 1:
+                continue
+            prefix = " ".join(tokens[:tail])
+            if _is_entry_subtotal_prefix(prefix):
+                continue
+        for token in money_tokens:
+            amount = parse_amount(token)
+            if amount is not None:
+                found.append({"text": token, "amount": _decimal_text(amount)})
+    return found
+
+
+def _row_amounts(
+    row: Sequence[str | None], *, ruled: bool = True, row_kind: str = "entry"
+) -> tuple[list[list[dict[str, str]] | None], int]:
     """Every amount the row states, per column, in printed order.
 
-    A money cell stacks one amount per fiscal year, so the unit is the line and
-    not the cell.  A line that does not parse contributes nothing and stands
-    unchanged in ``cells_json``.
+    On ruled rows a money cell stacks one amount per fiscal year, so the unit is
+    the whole line.  On unruled B-page rows (``ruled=False``), trailing monetary
+    amounts are extracted from each non-subtotal line inside the blob cell.  A
+    line that does not parse contributes nothing and stands unchanged in
+    ``cells_json``.
     """
     columns: list[list[dict[str, str]] | None] = []
     total = 0
@@ -516,11 +644,14 @@ def _row_amounts(row: Sequence[str | None]) -> tuple[list[list[dict[str, str]] |
         if cell is None:
             columns.append(None)
             continue
-        found = [
-            {"text": line.strip(), "amount": str(amount)}
-            for line in cell.split("\n")
-            if (amount := parse_amount(line)) is not None
-        ]
+        if ruled:
+            found = [
+                {"text": line.strip(), "amount": str(amount)}
+                for line in cell.split("\n")
+                if (amount := parse_amount(line)) is not None
+            ]
+        else:
+            found = extract_unruled_amounts(cell, row_kind=row_kind)
         total += len(found)
         columns.append(found or None)
     return columns, total
@@ -559,9 +690,12 @@ def shape_senate_expenditure_rows(
     bands = _governing_headers(cells)
     rows: list[Row] = []
     for ordinal, row in enumerate(cells):
+        if _is_blank_row(row):
+            continue
         headers = bands[ordinal]
+        row_kind = _row_kind(row)
         ruled = sum(1 for cell in row if cell is not None) > 1
-        amounts, amount_count = _row_amounts(row)
+        amounts, amount_count = _row_amounts(row, ruled=ruled, row_kind=row_kind)
         promoted = {
             "account_title": None,
             "account_number": None,
@@ -583,7 +717,7 @@ def shape_senate_expenditure_rows(
                 "printed_page": text(context.printed_page),
                 "section_heading": text(context.section_heading),
                 "grid_kind": text(kind),
-                "row_kind": text(_row_kind(row)),
+                "row_kind": text(row_kind),
                 "cells_ruled": flag(ruled),
                 "office": text(context.office),
                 "funding_year": text(context.funding_year),
@@ -665,10 +799,13 @@ __all__ = [
     "SECTION_HEADINGS",
     "SENATE_EXPENDITURES",
     "SENATE_EXPENDITURE_RULE_VERSION",
+    "SUMMARY_DESCRIPTION_KEYWORDS",
     "ColumnTotal",
     "PageContext",
+    "extract_unruled_amounts",
     "funding_year_label",
     "grid_kind",
+    "is_summary_description",
     "page_context",
     "parse_amount",
     "shape_senate_expenditure_rows",

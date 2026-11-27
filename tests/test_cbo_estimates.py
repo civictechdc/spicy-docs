@@ -15,6 +15,7 @@ from pathlib import Path
 
 import pytest
 
+from spicy_docs.extraction.body_text import rendition_text
 from spicy_docs.interpretation import cbo_estimates as rules
 from spicy_docs.interpretation.cbo_estimates import (
     ABSENCE_REASONS,
@@ -268,8 +269,8 @@ def test_the_rule_version_moves_when_a_reject_is_deleted() -> None:
 
 def test_the_rule_version_is_pinned() -> None:
     """The rule version is pinned to its digest."""
-    assert CBO_ESTIMATE_RULE_VERSION == "f8b3cdc069a9"
-    assert _rule_version() == "f8b3cdc069a9"
+    assert CBO_ESTIMATE_RULE_VERSION == "7967093c912f"
+    assert _rule_version() == "7967093c912f"
 
 
 @pytest.mark.parametrize(
@@ -404,12 +405,13 @@ def test_a_flush_uppercase_heading_and_signature_cannot_replace_the_recital() ->
 
 
 def test_the_heading_vocabulary_is_a_floor_and_says_so() -> None:
-    """Seven spellings, and the set exists only to locate a span the recital already declared."""
-    assert len(HEADINGS) == 7
+    """Eight spellings, and the set exists only to locate a span the recital already declared."""
+    assert len(HEADINGS) == 8
     assert {p.name for p in HEADINGS} == {
         "statement_of_cbo_cost_estimate",
         "cbo_cost_estimate",
         "cbo_estimate",
+        "cbo_estimate_compound",
         "cost_estimate_prepared_by_cbo",
         "committee_cost_estimate",
         "estimated_costs",
@@ -481,7 +483,7 @@ def test_retained_fixture_pins(directory: Path, suffix: str) -> None:
 def test_the_recital_and_attribution_patterns_are_spelled_once() -> None:
     """The two load-bearing markers are constants, not literals repeated in the reader."""
     source = (Path(__file__).parents[1] / "src/spicy_docs/interpretation/cbo_estimates.py").read_text()
-    assert source.count(r"\[Including cost estimate of the Congressional Budget Office\]") == 1
+    assert source.count(r"\[Including cost estimate of the Congressiona[l]? Budget Office\]") == 1
     assert source.count(COVER_RECITAL.pattern) == 1
     assert source.count(DIRECTOR_ATTRIBUTION.pattern) == 1
     assert source.count(ACCOMPANIES.pattern) == 1
@@ -1050,3 +1052,299 @@ def test_a_dateline_bounds_the_bridge_to_the_approval_lines() -> None:
     (letter,) = read_cbo_estimate(text).letters
     assert letter.end_rule == "for_director+estimate_approval"
     assert text[: letter.span[1]].endswith("for Budget Analysis.") and "June 20" not in text[slice(*letter.span)]
+
+
+# --- compound headings, cover typo, multi-letter HTML & negative controls (ss-uep5) ---
+
+
+_CRPT_119HRPT830_EXCERPT = (
+    "\n                        [To accompany H.R. 5517]\n\n"
+    "      [Including cost estimate of the Congressional Budget Office]\n\n"
+    "    The Committee on Homeland Security reports favorably.\n\n"
+    "  CONGRESSIONAL BUDGET OFFICE ESTIMATE, NEW BUDGET AUTHORITY,\n"
+    "          ENTITLEMENT AUTHORITY, AND TAX EXPENDITURES\n\n"
+    "    With respect to the requirements of clause 3(c)(2) of rule\n"
+    "XIII and section 308(a) of the Congressional Budget Act of\n"
+    "1974, the Committee adopts as its own the cost estimate.\n\n"
+    "    On the basis of costs of similar activities, CBO expects\n"
+    "that implementing the bill would cost less than $500,000.\n"
+    "    The CBO staff contact for this estimate is David Rafferty.\n"
+    "The estimate was reviewed by Christina Hawley Anthony, Deputy\n"
+    "Director of Budget Analysis.\n"
+    "                                         Phillip L. Swagel,\n"
+    "                             Director, Congressional Budget Office.\n\n"
+    "                       FEDERAL MANDATES STATEMENT\n"
+)
+
+
+def test_crpt_119hrpt830_compound_heading_extracts_bounded_letter() -> None:
+    """CRPT-119hrpt830 prints a 2-space-indented two-line compound statutory heading over a director close."""
+    finding = read_cbo_estimate(_CRPT_119HRPT830_EXCERPT)
+    assert finding.report_states_estimate is True
+    assert finding.accompanies == "H.R. 5517"
+    assert (finding.heading, finding.heading_rule) == (None, None)
+    (letter,) = finding.letters
+    assert letter.heading == (
+        "CONGRESSIONAL BUDGET OFFICE ESTIMATE, NEW BUDGET AUTHORITY, ENTITLEMENT AUTHORITY, AND TAX EXPENDITURES"
+    )
+    assert letter.heading_rule == "cbo_estimate_compound"
+    assert letter.end_rule == "director_attribution"
+    assert letter.signatory == "Phillip L. Swagel"
+    span_text = _CRPT_119HRPT830_EXCERPT[slice(*letter.span)]
+    assert span_text.startswith("  CONGRESSIONAL BUDGET OFFICE ESTIMATE, NEW BUDGET AUTHORITY,")
+    assert span_text.endswith("Director, Congressional Budget Office.")
+    assert letter.sha256 == digest(span_text)
+
+
+@pytest.mark.parametrize(
+    ("heading_lines", "expected"),
+    [
+        # CRPT-119hrpt827: flush-0-indent line 1 followed by 20-space line 2.
+        (
+            (
+                "CONGRESSIONAL BUDGET OFFICE ESTIMATE, NEW BUDGET AUTHORITY, ENTITLEMENT\n"
+                "                    AUTHORITY, AND TAX EXPENDITURES"
+            ),
+            "CONGRESSIONAL BUDGET OFFICE ESTIMATE, NEW BUDGET AUTHORITY, ENTITLEMENT AUTHORITY, AND TAX EXPENDITURES",
+        ),
+        # Colon and semicolon compound statutory variants.
+        (
+            "    CONGRESSIONAL BUDGET OFFICE COST ESTIMATE: NEW BUDGET AUTHORITY AND TAX EXPENDITURES",
+            "CONGRESSIONAL BUDGET OFFICE COST ESTIMATE: NEW BUDGET AUTHORITY AND TAX EXPENDITURES",
+        ),
+        (
+            "    Congressional Budget Office Estimate; New Budget Authority, Spending Authority, and Federal Mandates",
+            "Congressional Budget Office Estimate; New Budget Authority, Spending Authority, and Federal Mandates",
+        ),
+    ],
+)
+def test_compound_heading_variants_extract_with_director_close(heading_lines: str, expected: str) -> None:
+    """Bounded compound headings with comma/colon/semicolon statutory clauses locate letters under a close."""
+    text = (
+        RECITAL
+        + heading_lines
+        + "\n\n    CBO estimates no significant cost.\n"
+        + "                                         Phillip L. Swagel,\n"
+        + "                             Director, Congressional Budget Office.\n"
+    )
+    (letter,) = read_cbo_estimate(text).letters
+    assert letter.heading == expected
+    assert letter.heading_rule == "cbo_estimate_compound"
+    assert letter.end_rule == "director_attribution"
+    assert letter.signatory == "Phillip L. Swagel"
+
+
+def test_compound_heading_requires_director_close_and_rejects_prose_or_oversized() -> None:
+    """A compound heading never triggers the close-less series fallback and rejects non-statutory lookalikes."""
+    no_close = (
+        RECITAL
+        + "    VI. CONGRESSIONAL BUDGET OFFICE ESTIMATE, NEW BUDGET AUTHORITY, AND TAX EXPENDITURES\n\n"
+        + "    Summary table without any director attribution.\n\n"
+        + "    VII. CHANGES IN EXISTING LAW\n"
+    )
+    finding = read_cbo_estimate(no_close)
+    assert finding.report_states_estimate is True
+    assert finding.letters == ()
+    assert finding.heading_rule == "cbo_estimate_compound"
+
+    for bad_heading in (
+        "    Congressional Budget Office Cost Estimate, H.R. 2260, at 2",
+        "    Congressional Budget Office Estimate, which the Committee requested",
+        (
+            "    CONGRESSIONAL BUDGET OFFICE ESTIMATE, NEW BUDGET AUTHORITY, ENTITLEMENT AUTHORITY, "
+            "SPENDING AUTHORITY, CREDIT AUTHORITY, AND TAX EXPENDITURES"
+        ),
+    ):
+        text = (
+            RECITAL
+            + bad_heading
+            + "\n\n    Body.\n"
+            + "                                         Phillip L. Swagel,\n"
+            + "                             Director, Congressional Budget Office.\n"
+        )
+        assert read_cbo_estimate(text).letters == ()
+
+
+_CRPT_119SRPT139_EXCERPT = (
+    "\n                         [To accompany S. 3257]\n\n"
+    "      [Including cost estimate of the Congressiona Budget Office]\n\n"
+    "    The Committee on Commerce, Science, and Transportation reports favorably.\n\n"
+    "                            Estimated Costs\n\n"
+    "    In accordance with paragraph 11(a) of rule XXVI of the\n"
+    "Standing Rules of the Senate and section 403 of the\n"
+    "Congressional Budget Act of 1974, the Committee provides the\n"
+    "following cost estimate, prepared by the Congressional Budget\n"
+    "Office:\n\n"
+    "    S. 3257 would require the FAA to review mental health policies.\n"
+    "    The estimate was reviewed by H. Samuel Papenfuss, Deputy Director of Budget\n"
+    "Analysis.\n"
+    "                                         Phillip L. Swagel,\n"
+    "                             Director, Congressional Budget Office.\n\n"
+    "                      Regulatory Impact Statement\n"
+)
+
+
+def test_crpt_119srpt139_cover_recital_typo_extracts_letter_under_close() -> None:
+    """CRPT-119srpt139's reviewed cover typo 'Congressiona Budget Office' locates its corroborated CBO letter."""
+    finding = read_cbo_estimate(_CRPT_119SRPT139_EXCERPT)
+    assert finding.report_states_estimate is True
+    assert finding.accompanies == "S. 3257"
+    assert finding.recital_span is not None
+    assert _CRPT_119SRPT139_EXCERPT[slice(*finding.recital_span)].strip() == (
+        "[Including cost estimate of the Congressiona Budget Office]"
+    )
+    assert (finding.heading, finding.heading_rule) == (None, None)
+    (letter,) = finding.letters
+    assert letter.heading == "Estimated Costs"
+    assert letter.heading_rule == "estimated_costs"
+    assert letter.end_rule == "director_attribution"
+    assert letter.signatory == "Phillip L. Swagel"
+    span_text = _CRPT_119SRPT139_EXCERPT[slice(*letter.span)]
+    assert span_text.startswith("                            Estimated Costs")
+    assert span_text.endswith("Director, Congressional Budget Office.")
+
+
+def test_cover_recital_typo_requires_director_close_and_refuses_other_typos() -> None:
+    """A cover-recital typo never falls back to next_heading_in_series without a close, and other typos fail."""
+    typo_no_close = (
+        "\n      [Including cost estimate of the Congressiona Budget Office]\n\n"
+        "    VI. Estimated Costs\n\n"
+        "    A table with no director close.\n\n"
+        "    VII. Regulatory Impact Statement\n"
+    )
+    finding = read_cbo_estimate(typo_no_close)
+    assert finding.report_states_estimate is True
+    assert finding.letters == ()
+
+    for wrong_cover in (
+        "\n      [Including cost estimate of the Congression Budget Office]\n\n",
+        "\n      [Including cost estimate of the Congress Budget Office]\n\n",
+        "The report says [Including cost estimate of the Congressiona Budget Office] inline.\n",
+    ):
+        text = (
+            wrong_cover
+            + "                            Estimated Costs\n\n"
+            + "    Body.\n"
+            + "                                         Phillip L. Swagel,\n"
+            + "                             Director, Congressional Budget Office.\n"
+        )
+        bad = read_cbo_estimate(text)
+        assert bad.report_states_estimate is False
+        assert bad.letters == ()
+
+
+_CRPT_106HRPT703_HTML_EXCERPT = (
+    "\n                        [To accompany H.R. 4680]\n\n"
+    "      [Including cost estimate of the Congressional Budget Office]\n\n"
+    "      C. Cost Estimate Prepared by the Congressional Budget Office\n\n"
+    "    In compliance with clause 3(c)(3) of rule XIII, the following report is provided.\n\n"
+    "                                     U.S. Congress,\n"
+    "                               Congressional Budget Office,\n"
+    "                                     Washington, DC, June 27, 2000.\n"
+    "Hon. Bill Archer,\nChairman, Committee on Ways and Means,\n"
+    "    Dear Mr. Chairman: CBO estimates H.R. 4680 as ordered reported.\n"
+    "            Sincerely,\n"
+    "                                         Barry B. Anderson,\n"
+    "                                    (For Dan L. Crippen, Director).\n"
+    "    Attachments.\n\n"
+    "          ESTIMATED BUDGETARY EFFECT OF THE MEDICARE Rx 2000 ACT\n"
+    "Source: Congressional Budget office.\n\n\n"
+    "                                     U.S. Congress,\n"
+    "                               Congressional Budget Office,\n"
+    "                                     Washington, DC, June 27, 2000.\n"
+    "Hon. Bill Archer,\nChairman, Committee on Ways and Means,\n"
+    "    Dear Mr. Chairman: CBO has prepared the attached table as modified by a Manager's Amendment.\n"
+    "            Sincerely,\n"
+    "                                          Barry B. Anderson\n"
+    "                                    (For Dan L. Crippen, Director).\n"
+)
+
+
+def test_multi_letter_html_report_extracts_distinct_letters_in_order() -> None:
+    """CRPT-106hrpt703-pt1 HTML reprints two distinct CBO letters without swallowing the second into the first."""
+    finding = read_cbo_estimate(_CRPT_106HRPT703_HTML_EXCERPT)
+    assert finding.report_states_estimate is True
+    assert finding.accompanies == "H.R. 4680"
+    assert len(finding.letters) == 2
+    first, second = finding.letters
+    assert first.span[1] < second.span[0]
+    assert first.heading == "Cost Estimate Prepared by the Congressional Budget Office"
+    assert first.heading_rule == "cost_estimate_prepared_by_cbo"
+    assert second.heading is None
+    assert second.heading_rule == "letterhead"
+    assert (first.signatory, second.signatory) == ("Dan L. Crippen", "Dan L. Crippen")
+    assert (first.letter_date, second.letter_date) == ("2000-06-27", "2000-06-27")
+    assert "Manager's Amendment" not in _CRPT_106HRPT703_HTML_EXCERPT[slice(*first.span)]
+    assert "Manager's Amendment" in _CRPT_106HRPT703_HTML_EXCERPT[slice(*second.span)]
+    rows = letter_rows(_CRPT_106HRPT703_HTML_EXCERPT, package="CRPT-106hrpt703-pt1")
+    assert [row["letter_seq"] for row in rows] == ["0", "1"]
+
+
+def test_multi_letter_modern_html_separates_spans_and_reads_close_signatory() -> None:
+    """Two modern director-attributed letters keep disjoint spans and read the closing Director, not prose mentions."""
+    text = (
+        RECITAL
+        + "               Congressional Budget Office Cost Estimate\n\n"
+        + "    Prior work by Keith Hall, Director, Congressional Budget Office, informed this baseline.\n"
+        + "                                         Phillip L. Swagel,\n"
+        + "                             Director, Congressional Budget Office.\n\n"
+        + "  CONGRESSIONAL BUDGET OFFICE ESTIMATE, NEW BUDGET AUTHORITY,\n"
+        + "          ENTITLEMENT AUTHORITY, AND TAX EXPENDITURES\n\n"
+        + "    Second title estimate body.\n"
+        + "                                         Keith Hall,\n"
+        + "                             Director, Congressional Budget Office.\n"
+    )
+    finding = read_cbo_estimate(text)
+    assert len(finding.letters) == 2
+    first, second = finding.letters
+    assert first.span[1] < second.span[0]
+    assert (first.heading_rule, second.heading_rule) == ("cbo_cost_estimate", "cbo_estimate_compound")
+    assert (first.signatory, second.signatory) == ("Phillip L. Swagel", "Keith Hall")
+    assert "Second title" not in text[slice(*first.span)]
+    assert "Prior work" not in text[slice(*second.span)]
+    assert [row["letter_seq"] for row in letter_rows(text, package="CRPT-119hrpt999")] == ["0", "1"]
+
+
+def test_heading_before_omb_letter_never_emits_omb_or_swallows_it_into_next_cbo_letter() -> None:
+    """An OMB letter under a vocabulary heading emits no CBO letter and is never absorbed by a following CBO letter."""
+    omb = (
+        "                        Committee Cost Estimate\n\n"
+        "                 Executive Office of the President,\n"
+        "                           Office of Management and Budget,\n"
+        "                                     Washington, DC, June 10, 1997.\n"
+        "Hon. William Clay,\n"
+        "    Dear Representative Clay: The Administration opposes this provision.\n"
+        "            Sincerely,\n"
+        "                                      Franklin D. Raines, Director.\n\n"
+    )
+    # Alone under a vocabulary heading: OMB close must be rejected (kills _NEEDS_LETTERHEAD removal).
+    assert read_cbo_estimate(RECITAL + omb).letters == ()
+    # Followed by a real CBO letter with no heading of its own: CBO opens on its letterhead, never swallowing OMB.
+    cbo = (
+        "                                     U.S. Congress,\n"
+        "                               Congressional Budget Office,\n"
+        "                                     Washington, DC, June 16, 1997.\n"
+        "Hon. John R. Kasich,\n"
+        "    Dear Mr. Chairman: CBO has prepared the enclosed cost estimate.\n"
+        "            Sincerely,\n"
+        "                                         June E. O'Neill, Director.\n"
+    )
+    (letter,) = read_cbo_estimate(RECITAL + omb + cbo).letters
+    assert letter.heading_rule == "letterhead"
+    assert letter.signatory == "June E. O'Neill"
+    assert "Raines" not in (RECITAL + omb + cbo)[slice(*letter.span)]
+
+
+def test_crpt_119hrpt758_negative_control_preserves_zero_letters_and_bounded_absence_reason() -> None:
+    """CRPT-119hrpt758 stays undeclared with zero letters and its exact 422-character absence reason."""
+    original = (FIXTURES / "CRPT-119hrpt758.htm").read_bytes()
+    assert hashlib.sha256(original).hexdigest() == "bf716d85bc680819ae654c2cd3f0b4e1d2fd309dab1e0bb28f30b63722d052e6"
+    text = rendition_text(original, rendition="htm", media_type="text/html").text
+    finding = read_cbo_estimate(text)
+    assert finding.report_states_estimate is False
+    assert finding.letters == ()
+    assert finding.absence_rule == "not_received"
+    assert finding.absence_reason is not None
+    assert len(finding.absence_reason) == 422
+    assert finding.absence_reason.startswith("1. Cost of Legislation and the Congressional Budget Act.")
+    assert finding.absence_reason.endswith("estimate of this bill.")

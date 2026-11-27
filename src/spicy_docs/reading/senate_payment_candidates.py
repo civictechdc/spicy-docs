@@ -17,7 +17,7 @@ from itertools import pairwise
 from typing import Any
 
 from spicy_docs.reading.senate_payment_review import review_pages
-from spicy_docs.schemas.senate_expenditure_tables import parse_amount
+from spicy_docs.schemas.senate_expenditure_tables import is_summary_description, parse_amount
 
 #: ``/3`` since ``input_sha256`` is spelled ``sha256:`` plus the hex digest, the spelling every other published
 #: digest uses; candidates of ``/2`` carry the bare hex.
@@ -300,7 +300,7 @@ def payment_candidates(
                     refuse("negative_payment_not_qualified", **detail)
                     group = None
                     continue
-                if any(label in values["description"].upper() for label in ("TOTAL", "BALANCE")):
+                if is_summary_description(values["description"]):
                     refuse("summary_not_payment", **detail)
                     group = None
                     continue

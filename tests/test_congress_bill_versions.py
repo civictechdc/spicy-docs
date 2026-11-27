@@ -14,7 +14,14 @@ from pathlib import Path
 
 import pytest
 
-from spicy_docs.interpretation.version_kind import VersionKindFinding, version_kind, version_kind_finding
+from spicy_docs.interpretation.version_kind import (
+    FULL_TEXT_SLUGS,
+    PROCEDURAL_AMENDMENTS_SLUGS,
+    PROCEDURAL_SUMMARY_SLUGS,
+    VersionKindFinding,
+    version_kind,
+    version_kind_finding,
+)
 from spicy_docs.sources.congress.bill_status import BillIdentity, BillTextFormat, BillTextVersion, parse_bill_status
 from spicy_docs.sources.congress.bill_versions import (
     AFTER_ENROLLMENT_SLUGS,
@@ -492,8 +499,12 @@ def test_choose_format_rejects_a_single_name_for_prefer() -> None:
         ("engrossed-in-house", None, 50_000, "full_text"),
         ("enrolled-bill", None, 50_000, "full_text"),
         ("public-law", None, 50_000, "full_text"),
+        ("private-law", None, None, "full_text"),
         ("reported-in-house", None, 50_000, "full_text"),
+        ("reported-in-senate", None, 50_000, "full_text"),
         ("reported-to-senate", None, 50_000, "full_text"),
+        ("referred-to-senate", None, None, "full_text"),
+        ("referred-to-house", None, None, "full_text"),
         ("placed-on-calendar-senate", None, 50_000, "full_text"),
         ("reference-change-senate", None, 50_000, "full_text"),
         ("returned-to-the-house-by-unanimous-consent", None, 50_000, "full_text"),
@@ -506,9 +517,15 @@ def test_choose_format_rejects_a_single_name_for_prefer() -> None:
         # Procedural summary slugs
         ("statement-of-substance", None, None, "procedural_summary"),
         ("held-at-desk-senate", None, None, "procedural_summary"),
-        # Size-heuristic override
-        ("engrossed-in-house", None, 5_000, "kind_uncertain"),
-        ("introduced-in-house", 3, 50_000, "kind_uncertain"),
+        # Short full-text bills remain full_text; only empty/zero-byte measured bodies demote
+        ("engrossed-in-house", None, 5_000, "full_text"),
+        ("introduced-in-house", 3, 50_000, "full_text"),
+        ("introduced-in-house", 1, 50, "full_text"),
+        ("introduced-in-house", 1, None, "full_text"),
+        ("engrossed-in-house", 0, 0, "kind_uncertain"),
+        ("engrossed-in-house", 0, None, "kind_uncertain"),
+        ("engrossed-in-house", None, 0, "kind_uncertain"),
+        ("engrossed-in-house", 1, 0, "kind_uncertain"),
         ("engrossed-in-house", None, 10_000, "full_text"),
         ("engrossed-in-house", 20, 50_000, "full_text"),
         ("engrossed-in-house", None, None, "full_text"),
@@ -524,12 +541,16 @@ def test_choose_format_rejects_a_single_name_for_prefer() -> None:
         ("Engrossed-Amendment-Senate", None, None, "procedural_amendments"),
         ("Engrossed Amendment Senate", None, None, "procedural_amendments"),
         ("Introduced in House", None, 50_000, "full_text"),
+        ("Private Law", None, None, "full_text"),
+        ("Received in Senate", None, None, "full_text"),
+        ("Reported to Senate", None, None, "full_text"),
+        ("Amendment Ordered to be Printed (Senate)", None, None, "procedural_amendments"),
     ],
 )
 def test_version_kind_matches_version_kind_ts(
     version_code: str | None, section_count: int | None, body_bytes: int | None, expected: str
 ) -> None:
-    """version_kind matches the ported version-kind.ts cases."""
+    """version_kind classifies canonical slugs, display names, short bills, and empty-body captures."""
     assert version_kind(version_code, section_count=section_count, body_bytes=body_bytes) == expected
 
 
@@ -539,8 +560,14 @@ def test_version_kind_matches_version_kind_ts(
         ("engrossed-amendment-senate", None, None, "procedural_amendments", "procedural_amendments_slug"),
         ("statement-of-substance", None, None, "procedural_summary", "procedural_summary_slug"),
         ("introduced-in-house", None, 50_000, "full_text", "full_text_slug"),
-        ("engrossed-in-house", None, 5_000, "kind_uncertain", "full_text_slug_thin"),
-        ("introduced-in-house", 3, 50_000, "kind_uncertain", "full_text_slug_thin"),
+        ("engrossed-in-house", None, 5_000, "full_text", "full_text_slug"),
+        ("introduced-in-house", 1, 200, "full_text", "full_text_slug"),
+        ("introduced-in-house", 1, None, "full_text", "full_text_slug"),
+        ("private-law", None, None, "full_text", "full_text_slug"),
+        ("engrossed-in-house", 0, 0, "kind_uncertain", "full_text_slug_empty_body"),
+        ("engrossed-in-house", 0, None, "kind_uncertain", "full_text_slug_empty_body"),
+        ("engrossed-in-house", None, 0, "kind_uncertain", "full_text_slug_empty_body"),
+        ("introduced-in-house", 1, 0, "kind_uncertain", "full_text_slug_empty_body"),
         ("some-new-amendment-type", None, None, "procedural_amendments", "amendment_substring"),
         ("some-new-version-type", None, 50_000, "full_text", "size_heuristic"),
         ("some-new-version-type", None, 2_000, "unknown", "unknown"),
@@ -555,6 +582,90 @@ def test_version_kind_finding_names_the_rule_that_fired(
     assert finding == VersionKindFinding(expected_kind, expected_rule, section_count, body_bytes)
     # version_kind is a thin wrapper: same slug and size evidence, same kind.
     assert version_kind(version_code, section_count=section_count, body_bytes=body_bytes) == finding.kind
+
+
+def test_every_version_code_in_sealed_vocabulary_classifies_deterministically() -> None:
+    """CI exhaustiveness guard: every VERSION_CODES slug and display type resolves to a non-unknown kind."""
+    assert not (PROCEDURAL_AMENDMENTS_SLUGS & PROCEDURAL_SUMMARY_SLUGS)
+    assert not (PROCEDURAL_AMENDMENTS_SLUGS & FULL_TEXT_SLUGS)
+    assert not (PROCEDURAL_SUMMARY_SLUGS & FULL_TEXT_SLUGS)
+
+    classified = PROCEDURAL_AMENDMENTS_SLUGS | PROCEDURAL_SUMMARY_SLUGS | FULL_TEXT_SLUGS
+    assert set(VERSION_CODES_BY_SLUG) <= classified
+
+    for entry in VERSION_CODES:
+        finding = version_kind_finding(entry.slug)
+        assert finding.kind in {"full_text", "procedural_amendments", "procedural_summary"}, (entry.slug, finding)
+        for type_name in entry.version_types:
+            by_name = version_kind_finding(type_name)
+            assert by_name.kind == finding.kind, (entry.slug, type_name, by_name, finding)
+
+
+@pytest.mark.parametrize(
+    ("code", "expected_kind", "expected_rule"),
+    [
+        # Fixed sealed long slugs & private-law
+        ("referred-to-senate", "full_text", "full_text_slug"),
+        ("referred-to-house", "full_text", "full_text_slug"),
+        ("reported-in-senate", "full_text", "full_text_slug"),
+        ("private-law", "full_text", "full_text_slug"),
+        # Canonical & 119th census short codes
+        ("ih", "full_text", "full_text_slug"),
+        ("is", "full_text", "full_text_slug"),
+        ("rfs", "full_text", "full_text_slug"),
+        ("ats", "full_text", "full_text_slug"),
+        ("cps", "full_text", "full_text_slug"),
+        ("rcs", "full_text", "full_text_slug"),
+        ("rhuc", "full_text", "full_text_slug"),
+        ("cdh", "full_text", "full_text_slug"),
+        ("lth", "full_text", "full_text_slug"),
+        ("ris", "full_text", "full_text_slug"),
+        ("as", "procedural_amendments", "procedural_amendments_slug"),
+        ("eas", "procedural_amendments", "procedural_amendments_slug"),
+        ("eah", "procedural_amendments", "procedural_amendments_slug"),
+        ("hds", "procedural_summary", "procedural_summary_slug"),
+        ("hdh", "procedural_summary", "procedural_summary_slug"),
+        ("sc", "procedural_summary", "procedural_summary_slug"),
+        # Numbered reprints (both in VERSION_CODES and dynamic suffix reprints)
+        ("eas2", "procedural_amendments", "procedural_amendments_slug"),
+        ("eas12", "procedural_amendments", "procedural_amendments_slug"),
+        ("eah3", "procedural_amendments", "procedural_amendments_slug"),
+        ("rfs2", "full_text", "full_text_slug"),
+        ("eh1s", "full_text", "full_text_slug"),
+        ("rh2", "full_text", "full_text_slug"),
+        ("eh2s", "full_text", "full_text_slug"),
+    ],
+)
+def test_short_codes_reprints_and_fixed_slugs_classify_accurately(
+    code: str, expected_kind: str, expected_rule: str
+) -> None:
+    """Short codes, numbered reprints, private-law, and corrected sealed slugs resolve without size heuristics."""
+    finding = version_kind_finding(code, section_count=1, body_bytes=None)
+    assert finding == VersionKindFinding(expected_kind, expected_rule, 1, None)
+
+
+def test_real_short_bill_fixtures_classify_as_full_text() -> None:
+    """Genuine <20-section, <10 KB bills classify as full_text rather than kind_uncertain."""
+    from spicy_docs.interpretation.bill_family import _body_bytes
+    from spicy_docs.sources.congress.bill_tree import engine_available, parse_bill_tree
+
+    if not engine_available():
+        pytest.skip("needs the 'bill-diff' extra: uv sync --extra bill-diff")
+
+    for filename, code in [
+        ("text-119hr6028ih.xml", "introduced-in-house"),
+        ("text-119hjres25enr.xml", "enrolled-bill"),
+        ("text-119hr983enr.xml", "enrolled-bill"),
+    ]:
+        document = parse_bill_tree((FIXTURES / filename).read_bytes(), version=code)
+        body_bytes = _body_bytes(document)
+        assert 1 <= len(document.sections) < 20
+        assert 0 < body_bytes < 10_000
+        # Measured capture and held-row metadata reclassification (body_bytes=None) must agree.
+        measured = version_kind_finding(code, section_count=len(document.sections), body_bytes=body_bytes)
+        held = version_kind_finding(code, section_count=len(document.sections), body_bytes=None)
+        assert measured.kind == "full_text" and measured.rule == "full_text_slug"
+        assert held.kind == "full_text" and held.rule == "full_text_slug"
 
 
 # ---------------------------------------------------------------------------
@@ -643,7 +754,7 @@ def _date_first_order(printings: list[tuple[str, str | None]]) -> list[int]:
 def test_a_dateless_enrolled_printing_follows_the_last_dated_printing_and_precedes_the_law() -> None:
     status = parse_bill_status((FIXTURES / "status-119hr983.xml").read_bytes(), identity=BillIdentity(119, "hr", 983))
     printings = [(version_slug(version.type), version.date) for version in status.text_versions]
-    assert dict(printings)["enrolled-bill"] == "", "the publisher's <date/>, read literally"
+    assert dict(printings)["enrolled-bill"] is None, "the publisher's empty <date/> normalizes to None"
     assert [printings[i][0] for i in printing_order(printings)] == [
         "introduced-in-house",
         "engrossed-in-house",
@@ -761,3 +872,29 @@ def test_only_a_stated_ordinal_of_two_or_more_on_the_stages_own_suffix_moves_the
     """An original, an unnumbered or differently numbered printing, and an unstated package keep the slug."""
     version = BillTextVersion(type=version_type, date=None, formats=(), package_id=package_id)
     assert printing_version_code(version) == code
+
+
+def test_shape_bill_version_normalizes_empty_version_date_and_preserves_reprint_ambiguity() -> None:
+    """Empty version_date normalizes to None while preserving printing code and reprint-ambiguity flag."""
+    from spicy_docs.interpretation.bill_family import BillVersionCapture
+    from spicy_docs.schemas.bill_version_tables import BILL_VERSIONS, shape_bill_version
+
+    version = BillTextVersion(
+        type="Engrossed Amendment Senate",
+        date="",
+        formats=(),
+        package_id="BILLS-119hr6644eas2",
+    )
+    capture = BillVersionCapture(
+        version=version,
+        version_code=printing_version_code(version),
+        source="congress",
+        package_id=version.package_id,
+    )
+    finding = version_kind_finding(capture.version_code)
+    row = BILL_VERSIONS.checked(shape_bill_version(capture, identity=BillIdentity(119, "hr", 6644), kind=finding))
+    assert row["version_code"] == "eas2"
+    assert row["version_date"] is None
+    assert row["version_code_is_reprint_ambiguous"] == "true"
+    assert row["kind"] == "procedural_amendments"
+    assert row["kind_rule"] == "procedural_amendments_slug"

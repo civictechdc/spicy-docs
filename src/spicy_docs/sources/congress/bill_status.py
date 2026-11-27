@@ -252,15 +252,20 @@ class BillSponsor:
 
 @dataclass(frozen=True, slots=True)
 class BillCosponsor:
-    """One source occurrence, with literal dates and flags rather than inferred membership.
+    """One source occurrence, with normalized nullable dates/districts and explicit provenance.
 
-    None is an absent element; an empty element is an empty string. source_xml
-    is the item's own markup exactly as the publisher wrote it, from ``<item>``
-    through ``</item>``, sliced from the input bytes input_sha256 on BillStatus
-    pins. A positive ``sponsorshipWithdrawnDate`` is kept as stated: the
-    retained 119 S 1224 fixture carries one, and 243 of the 506,301 entries in
-    five bulk zips did in the PR #4 review's sweep (2026-09-27). Its status
-    property reports the calendar spelling, not a confirmed withdrawal.
+    Normalized ``sponsorship_date``, ``sponsorship_withdrawn_date`` and
+    ``district`` emit ``None`` for both absent and present-empty XML elements
+    (e.g. ``<sponsorshipWithdrawnDate/>``, ``<district/>``), while
+    ``sponsorship_date_status`` and ``sponsorship_withdrawn_date_status`` record
+    the raw XML leaf's exact status (``"absent"``, ``"empty"``, ``"valid"``, or
+    ``"invalid"``) before normalization. ``source_xml`` is the item's own markup
+    exactly as the publisher wrote it, from ``<item>`` through ``</item>``,
+    sliced from the input bytes ``input_sha256`` on BillStatus pins. A positive
+    ``sponsorshipWithdrawnDate`` is kept as stated: the retained 119 S 1224
+    fixture carries one, and 243 of the 506,301 entries in five bulk zips did in
+    the PR #4 review's sweep (2026-09-27). Its status reports the calendar
+    spelling, not a confirmed withdrawal.
     """
 
     bioguide_id: str | None
@@ -272,14 +277,18 @@ class BillCosponsor:
     state: str | None
     district: str | None
     source_xml: str
+    sponsorship_date_status: str = ""
+    sponsorship_withdrawn_date_status: str = ""
 
-    @property
-    def sponsorship_date_status(self) -> str:
-        return literal_date_status(self.sponsorship_date)
-
-    @property
-    def sponsorship_withdrawn_date_status(self) -> str:
-        return literal_date_status(self.sponsorship_withdrawn_date)
+    def __post_init__(self) -> None:
+        if not self.sponsorship_date_status:
+            object.__setattr__(self, "sponsorship_date_status", literal_date_status(self.sponsorship_date))
+        if not self.sponsorship_withdrawn_date_status:
+            object.__setattr__(
+                self,
+                "sponsorship_withdrawn_date_status",
+                literal_date_status(self.sponsorship_withdrawn_date),
+            )
 
 
 @dataclass(frozen=True, slots=True)
@@ -533,17 +542,9 @@ def _title_text(element: Element) -> str | None:
     return _measured_or_documented(element, "title", "latestTitle")
 
 
-#: The ``<cosponsors><item>`` children a :class:`BillCosponsor` reads, in its field order.
-_COSPONSOR_FIELDS = (
-    "bioguideId",
-    "fullName",
-    "sponsorshipDate",
-    "isOriginalCosponsor",
-    "sponsorshipWithdrawnDate",
-    "party",
-    "state",
-    "district",
-)
+def _empty_to_none(value: str | None) -> str | None:
+    """Normalize a present-but-empty XML leaf ``""`` to ``None`` while preserving all non-empty literals."""
+    return None if value == "" else value
 
 
 def _cosponsor(item: Element, body: bytes, spans: dict[Element, tuple[int, int]]) -> BillCosponsor:
@@ -555,9 +556,29 @@ def _cosponsor(item: Element, body: bytes, spans: dict[Element, tuple[int, int]]
     The span comes from the parse itself (``parse_xml_with_spans``), which
     refuses a document in any encoding but UTF-8 and validates the UTF-8 it
     reads, so a slice from one tag's ``<`` to another's ``>`` decodes.
+
+    Element-presence status for ``sponsorshipDate`` and
+    ``sponsorshipWithdrawnDate`` is captured from the raw XML leaf text before
+    normalizing empty strings to ``None`` on normalized date and district
+    fields, so ``<sponsorshipWithdrawnDate/>`` stays distinguishable from an
+    omitted element while downstream date parsers receive ``None``.
     """
     start, end = spans[item]
-    return BillCosponsor(*(_text(item, name) for name in _COSPONSOR_FIELDS), source_xml=body[start:end].decode("utf-8"))
+    raw_sponsorship_date = _text(item, "sponsorshipDate")
+    raw_withdrawn_date = _text(item, "sponsorshipWithdrawnDate")
+    return BillCosponsor(
+        bioguide_id=_text(item, "bioguideId"),
+        full_name=_text(item, "fullName"),
+        sponsorship_date=_empty_to_none(raw_sponsorship_date),
+        is_original_raw=_text(item, "isOriginalCosponsor"),
+        sponsorship_withdrawn_date=_empty_to_none(raw_withdrawn_date),
+        party=_text(item, "party"),
+        state=_text(item, "state"),
+        district=_empty_to_none(_text(item, "district")),
+        source_xml=body[start:end].decode("utf-8"),
+        sponsorship_date_status=literal_date_status(raw_sponsorship_date),
+        sponsorship_withdrawn_date_status=literal_date_status(raw_withdrawn_date),
+    )
 
 
 def _cbo_cost_estimate(element: Element) -> CboCostEstimate:
@@ -706,7 +727,12 @@ def _text_version(element: Element, identity: BillIdentity) -> BillTextVersion:
     packages = {format_.package_id for format_ in formats if format_.package_id is not None}
     if len(packages) > 1:
         raise BillSourceError("bill text version links disagree on package identity")
-    return BillTextVersion(_text(element, "type"), _text(element, "date"), formats, next(iter(packages), None))
+    return BillTextVersion(
+        _text(element, "type"),
+        _empty_to_none(_text(element, "date")),
+        formats,
+        next(iter(packages), None),
+    )
 
 
 #: The counts a 1.0.0 ``<actions>`` states beside its items. They are tallies

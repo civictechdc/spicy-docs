@@ -78,8 +78,87 @@ def test_an_index_outside_the_list_is_a_named_refusal(index: object) -> None:
 def test_native_present_empty_withdrawal_is_not_absent() -> None:
     body = (FIXTURES / "govinfo_bills/status-113hr4200.xml").read_bytes()
     status = parse_bill_status(body, identity=BillIdentity(113, "hr", 4200))
-    assert status.cosponsors[0].sponsorship_withdrawn_date == ""
-    assert status.cosponsors[0].sponsorship_withdrawn_date_status == "empty"
+    first = status.cosponsors[0]
+    assert first.sponsorship_withdrawn_date is None
+    assert first.sponsorship_withdrawn_date_status == "empty"
+    assert "<sponsorshipWithdrawnDate/>" in first.source_xml
+    row = BILL_COSPONSORS.checked(shape_bill_cosponsor(status, cosponsor_index=0))
+    assert row["sponsorship_withdrawn_date"] is None
+    assert row["sponsorship_withdrawn_date_status"] == "empty"
+    assert "<sponsorshipWithdrawnDate/>" in row["source_xml"]
+
+
+def test_empty_xml_cosponsor_dates_and_districts_normalize_to_none_preserving_provenance() -> None:
+    """Self-closing XML elements normalize to None while preserving empty-vs-absent status and raw source_xml."""
+    root = ET.fromstring(BILL.read_bytes())
+    items = root.findall("bill/cosponsors/item")
+    # Item 0: present empty <sponsorshipWithdrawnDate/> and <district/> (e.g. non-voting delegate).
+    items[0].find("district").text = None
+    ET.SubElement(items[0], "sponsorshipWithdrawnDate")
+    # Item 1: absent <sponsorshipWithdrawnDate>, absent <district>, present empty <sponsorshipDate/>.
+    items[1].remove(items[1].find("district"))
+    items[1].find("sponsorshipDate").text = None
+    # Item 2: explicit zero district "0" must NOT be coerced to None.
+    items[2].find("district").text = "0"
+
+    status = parse_bill_status(ET.tostring(root, encoding="utf-8"), identity=BillIdentity(118, "hr", 1))
+    row0 = BILL_COSPONSORS.checked(shape_bill_cosponsor(status, cosponsor_index=0))
+    assert row0["sponsorship_withdrawn_date"] is None
+    assert row0["sponsorship_withdrawn_date_status"] == "empty"
+    assert row0["district"] is None
+    assert "sponsorshipWithdrawnDate" in row0["source_xml"]
+    assert "district" in row0["source_xml"]
+
+    row1 = BILL_COSPONSORS.checked(shape_bill_cosponsor(status, cosponsor_index=1))
+    assert row1["sponsorship_withdrawn_date"] is None
+    assert row1["sponsorship_withdrawn_date_status"] == "absent"
+    assert row1["sponsorship_date"] is None
+    assert row1["sponsorship_date_status"] == "empty"
+    assert row1["district"] is None
+
+    row2 = BILL_COSPONSORS.checked(shape_bill_cosponsor(status, cosponsor_index=2))
+    assert row2["district"] == "0"
+
+
+def test_direct_bill_cosponsor_construction_preserves_status_and_normalizes_shaped_empties() -> None:
+    """Direct BillCosponsor constructors without explicit status still derive status via __post_init__."""
+    from dataclasses import replace
+
+    from spicy_docs.sources.congress.bill_status import BillCosponsor
+
+    direct_empty = BillCosponsor(
+        bioguide_id="N000147",
+        full_name="Del. Norton, Eleanor Holmes [D-DC-At Large]",
+        sponsorship_date="2023-07-13",
+        is_original_raw="False",
+        sponsorship_withdrawn_date="",
+        party="D",
+        state="DC",
+        district="",
+        source_xml="<item><district/><sponsorshipWithdrawnDate/></item>",
+    )
+    assert direct_empty.sponsorship_date_status == "valid"
+    assert direct_empty.sponsorship_withdrawn_date_status == "empty"
+
+    direct_absent = BillCosponsor(
+        bioguide_id="M001159",
+        full_name="Rep. McMorris Rodgers, Cathy [R-WA-5]",
+        sponsorship_date="2023-03-14",
+        is_original_raw="True",
+        sponsorship_withdrawn_date=None,
+        party="R",
+        state="WA",
+        district="5",
+        source_xml="<item/>",
+    )
+    assert direct_absent.sponsorship_withdrawn_date_status == "absent"
+
+    status = parse_bill_status(BILL.read_bytes(), identity=BillIdentity(118, "hr", 1))
+    patched = replace(status, cosponsors=(direct_empty, direct_absent))
+    shaped = BILL_COSPONSORS.checked(shape_bill_cosponsor(patched, cosponsor_index=0))
+    assert shaped["sponsorship_withdrawn_date"] is None
+    assert shaped["sponsorship_withdrawn_date_status"] == "empty"
+    assert shaped["district"] is None
 
 
 def test_source_xml_is_the_publishers_bytes_even_where_a_serializer_would_respell_them() -> None:

@@ -172,6 +172,21 @@ def test_office_origin_must_be_printed_once_above_the_header(parsed, monkeypatch
     assert result["pages"][0]["status"] == "unqualified_office_context"
 
 
+def test_summary_description_guard_reuses_shared_schema_helper(parsed, monkeypatch):
+    """Summary/balance descriptions refuse through the shared helper used by senate_expenditure_tables."""
+    capture = deepcopy(parsed["capture"])
+    page = capture["pages"]["7"]
+    # Word 107..108 is "STAFF INCIDENTALS" on DJST20250194; replace with a TOTAL label.
+    for word in page["words"]:
+        if word["text"] == "INCIDENTALS":
+            word["text"] = "TOTAL"
+            break
+    monkeypatch.setattr(reader, "review_pages", lambda *args, **kwargs: capture)
+    result = reader.payment_candidates(BODY, pages=[7], source_page_offset=10)
+    assert any(refusal["reason"] == "summary_not_payment" for refusal in result["refusals"])
+    assert not any(row["document"] == "DJST20250194" for row in result["candidates"])
+
+
 @pytest.mark.parametrize(
     ("page", "printed", "message"),
     [("8", "B-1250", "printed pages are not contiguous"), ("7", "1243", "printed B-page continuity")],

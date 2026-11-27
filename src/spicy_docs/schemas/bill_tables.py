@@ -706,14 +706,21 @@ BILL_COSPONSORS = table_contract(
         "cosponsor_index": "Zero-based position in the source cosponsors list, including repeated members.",
         "bioguide_id": "Source member identifier; its presence does not prove target resolution.",
         "full_name": "The source's fullName literal.",
-        "sponsorship_date": "Literal sponsorshipDate; absent is NULL and present empty is an empty string.",
-        "sponsorship_date_status": "Calendar spelling status: absent, empty, valid or invalid.",
+        "sponsorship_date": (
+            "Normalized sponsorshipDate; NULL when absent or present empty (see sponsorship_date_status and source_xml)."
+        ),
+        "sponsorship_date_status": "Calendar spelling status of the raw XML leaf: absent, empty, valid or invalid.",
         "is_original_raw": "Literal isOriginalCosponsor text, without Boolean coercion.",
-        "sponsorship_withdrawn_date": "Literal sponsorshipWithdrawnDate; retained BILLSTATUS source observations include positive dates.",
-        "sponsorship_withdrawn_date_status": "Calendar spelling status, not confirmation of a withdrawal event.",
+        "sponsorship_withdrawn_date": (
+            "Normalized sponsorshipWithdrawnDate; NULL when absent or present empty "
+            "(see sponsorship_withdrawn_date_status and source_xml); retained BILLSTATUS source observations include positive dates."
+        ),
+        "sponsorship_withdrawn_date_status": (
+            "Calendar spelling status of the raw XML leaf, not confirmation of a withdrawal event."
+        ),
         "party": "Party as the cosponsor entry states it.",
         "state": "State as the cosponsor entry states it.",
-        "district": "District as the cosponsor entry states it.",
+        "district": "District as the cosponsor entry states it; NULL when absent or present empty.",
         "source_path": "XPath to the occurrence in the retained XML.",
         "source_xml": (
             "The cosponsor item's markup exactly as the publisher wrote it, from <item> through </item>, cut from "
@@ -738,6 +745,12 @@ _COSPONSOR_FIELDS: tuple[str, ...] = (
 )
 
 
+#: Normalized cosponsor fields where an empty string represents no value while raw status/XML retain provenance.
+_NULLABLE_EMPTY_COSPONSOR_FIELDS: frozenset[str] = frozenset(
+    {"sponsorship_date", "sponsorship_withdrawn_date", "district"}
+)
+
+
 def shape_bill_cosponsor(status: object, *, cosponsor_index: int) -> Row:
     """Project one parsed occurrence; never merge repeated member entries.
 
@@ -756,7 +769,11 @@ def shape_bill_cosponsor(status: object, *, cosponsor_index: int) -> Row:
         raise TableContractError(f"cosponsor_index {cosponsor_index} is outside a list of {len(status.cosponsors)}")
     entry = status.cosponsors[cosponsor_index]
     try:
-        values = {name: text(getattr(entry, name)) for name in _COSPONSOR_FIELDS}
+        values = {
+            name: (None if name in _NULLABLE_EMPTY_COSPONSOR_FIELDS and value == "" else value)
+            for name in _COSPONSOR_FIELDS
+            for value in (text(getattr(entry, name)),)
+        }
         source_xml = entry.source_xml
     except AttributeError as error:
         raise TableContractError(f"cosponsor entry is a {type(entry).__name__} without {error.name}") from error

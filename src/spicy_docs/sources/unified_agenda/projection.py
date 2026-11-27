@@ -12,7 +12,8 @@ Four rules, each measured over all 60 retained editions (241,726 records; receip
   does a lone non-ASCII space (U+2009, U+202F). Whitespace is what ``str.split()`` splits on: Unicode
   whitespace plus U+001C-U+001F and U+0085 (48 of those in the editions, none in a projected path).
   Stripping alone keeps them inside 4,748 records: 1,562 CFR lists, 1,959 authority lists and 1,373 timetables.
-* **Every** ``CFR_LIST/CFR``, ``LEGAL_AUTHORITY_LIST/LEGAL_AUTHORITY`` and ``TIMETABLE_LIST/TIMETABLE`` is
+* **Every** ``CFR_LIST/CFR``, ``LEGAL_AUTHORITY_LIST/LEGAL_AUTHORITY``, ``LEGAL_DLINE_LIST/LEGAL_DLINE_INFO``,
+  ``TIMETABLE_LIST/TIMETABLE``, ``RELATED_RIN_LIST/RELATED_RIN`` and ``CHILD_RIN_LIST/CHILD_RIN`` is
   read, and nothing else inside those lists; no edition repeats a list or puts a foreign child in one, so
   this equals RefSpec's first-list reading on every record while losing nothing if one ever does.
 * **The 2004 editions' one ``0x19`` byte each** is the publisher's mangled ``U+2019`` and is repaired in
@@ -134,6 +135,21 @@ class UnifiedAgendaRelatedRin:
 
 
 @dataclass(frozen=True, slots=True)
+class UnifiedAgendaLegalDeadline:
+    """One ``LEGAL_DLINE_INFO``: each child's text collapsed, ``None`` when absent or blank.
+
+    Publisher strings stay verbatim without date parsing or domain reinterpretation: ``dline_date`` carries
+    ``MM/DD/YYYY`` or literal publisher sentinels such as ``"nulldate"``, and ``dline_type`` /
+    ``dline_action_stage`` keep literal publisher strings including ``"None"``.
+    """
+
+    dline_type: str | None
+    dline_action_stage: str | None
+    dline_date: str | None
+    dline_desc: str | None
+
+
+@dataclass(frozen=True, slots=True)
 class UnifiedAgendaRecordProjection:
     """One proved record's projected fields beside the raw observation they were read from."""
 
@@ -145,6 +161,9 @@ class UnifiedAgendaRecordProjection:
     legal_authority_continuations: tuple[UnifiedAgendaAuthorityContinuation, ...]
     timetable: tuple[UnifiedAgendaTimetableEntry, ...]
     related_rins: tuple[UnifiedAgendaRelatedRin, ...]
+    legal_deadlines: tuple[UnifiedAgendaLegalDeadline, ...] = ()
+    parent_rin: str | None = None
+    child_rins: tuple[str, ...] = ()
 
 
 @dataclass(frozen=True, slots=True)
@@ -246,6 +265,21 @@ def _project(record: UnifiedAgendaRecordObservation, rin: str, publication_id: s
         related_rins=tuple(
             UnifiedAgendaRelatedRin(_first_text(entry.children, "RIN"), _first_text(entry.children, "RIN_RELATION"))
             for entry in _items(fields, "RELATED_RIN_LIST", "RELATED_RIN")
+        ),
+        legal_deadlines=tuple(
+            UnifiedAgendaLegalDeadline(
+                _first_text(entry.children, "DLINE_TYPE"),
+                _first_text(entry.children, "DLINE_ACTION_STAGE"),
+                _first_text(entry.children, "DLINE_DATE"),
+                _first_text(entry.children, "DLINE_DESC"),
+            )
+            for entry in _items(fields, "LEGAL_DLINE_LIST", "LEGAL_DLINE_INFO")
+        ),
+        parent_rin=_first_text(fields, "PARENT_RIN"),
+        child_rins=tuple(
+            child_rin
+            for entry in _items(fields, "CHILD_RIN_LIST", "CHILD_RIN")
+            if (child_rin := _first_text(entry.children, "RIN"))
         ),
     )
 

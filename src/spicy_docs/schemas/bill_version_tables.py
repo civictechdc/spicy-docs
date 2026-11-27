@@ -69,10 +69,8 @@ BILL_VERSIONS = table_contract(
         "label": "The publisher's version-type string verbatim, which is not unique per printing.",
         "version_date": (
             "Congress textVersions action-associated date for this printing, not its online publication time; "
-            "the merge prefers the larger value. An enrolled printing's "
-            "date is empty at the publisher (BILLSTATUS `<date/>` and the printing's own dc:date), so version_date "
-            "is '' (not NULL) on enrolled rows, which sorts before every date: order printings with printing_order "
-            "or NULLIF(version_date, '')."
+            "the merge prefers the larger value. NULL when absent or when the publisher states an empty `<date/>` "
+            "(as on enrolled printings, whose dc:date is also empty): order printings with printing_order."
         ),
         "package_id": "The GovInfo BILLS package id, read from a stated format URL rather than derived by name.",
         "format_name": "Which rendition was read (xml, txt, pdf, html, uslm), as choose_format named it.",
@@ -116,15 +114,15 @@ BILL_VERSIONS = table_contract(
         "cleanup_hyphen_rejoins": "GPO PDF normalization: how many gutter-corroborated hyphen wraps were rejoined.",
         "cleanup_json": "The per-page GPO cleanup breakdown, including which evidence gated bare-digit stripping.",
         "kind": (
-            "Interpreted document kind: `full_text`, `kind_uncertain` (a full-text slug whose document is "
-            "too thin to be sure), `procedural_amendments`, `procedural_summary`, or `unknown`."
+            "Interpreted document kind: `full_text`, `kind_uncertain` (a full-text slug whose measured body "
+            "yielded zero sections or zero bytes), `procedural_amendments`, `procedural_summary`, or `unknown`."
         ),
         "kind_rule": (
             "Which version-kind rule fired, as the classifier names them: `procedural_amendments_slug`, "
-            "`procedural_summary_slug`, `full_text_slug`, `full_text_slug_thin` (a full-text slug the size "
-            "heuristic demoted to kind_uncertain), `amendment_substring` (an unlisted slug this "
-            "repository's own heuristic caught), `size_heuristic` (an unlisted slug a large body promoted "
-            "to full_text), or `unknown` when nothing claimed it."
+            "`procedural_summary_slug`, `full_text_slug`, `full_text_slug_empty_body` (a full-text slug whose "
+            "measured body yielded zero sections or zero bytes, demoted to kind_uncertain), `amendment_substring` "
+            "(an unlisted slug this repository's own heuristic caught), `size_heuristic` (an unlisted slug a "
+            "large body promoted to full_text), or `unknown` when nothing claimed it."
         ),
         "kind_label": "The display label for this kind, supplied by the caller that owns the vocabulary.",
         "kind_warning": (
@@ -221,7 +219,7 @@ def shape_bill_version(
         "version_code": text(capture.version_code),
         "source": bill_version_source(capture.source),
         "label": text(version.type),
-        "version_date": text(version.date),
+        "version_date": None if version.date == "" else text(version.date),
         "package_id": text(capture.package_id),
         "format_name": text(capture.format_name),
         "format_type": text(None if capture.chosen_format is None else capture.chosen_format.type),
@@ -293,7 +291,7 @@ def shape_bill_section(
         "seq": text(seq),
         "body_chars": text(len(body)),
         "body_sha256": digest(body),
-        "version_date": text(version_date),
+        "version_date": None if version_date == "" else text(version_date),
         "congress": bill_congress(bill_id),
     }
 

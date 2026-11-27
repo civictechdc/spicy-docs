@@ -12,6 +12,7 @@ from spicy_docs.sources.unified_agenda.projection import (
     CONTINUATION_LABEL_FAMILIES,
     MANGLED_APOSTROPHE_EDITIONS,
     UnifiedAgendaAuthorityContinuation,
+    UnifiedAgendaLegalDeadline,
     UnifiedAgendaRelatedRin,
     UnifiedAgendaTimetableEntry,
     legal_authority_continuations,
@@ -49,6 +50,9 @@ def test_retained_edition_projects_its_citation_paths_beside_the_raw_record():
     assert (first.rin, first.publication_id) == ("0503-AA90", "202510")
     assert first.legal_authorities == ("5 U.S.C. 301", "42 U.S.C. 2000bb et seq")
     assert first.timetable[0].date_text == "11/00/2026"  # a projected month keeps its zero day
+    assert first.legal_deadlines == ()
+    assert first.parent_rin is None
+    assert first.child_rins == ()
     assert first.legal_authority_continuations == ()
     assert [field.element.tag for field in first.record.fields if field.element.tag == "ABSTRACT"] == ["ABSTRACT"]
 
@@ -110,11 +114,117 @@ def test_related_rins_keep_source_order_repeats_and_cut_off_values():
     assert absent.related_rins == ()
 
 
+def test_legal_deadlines_preserve_order_exact_publisher_values_and_blank_fields():
+    # Verbatim fragments from retained editions:
+    # - 202510 (sha256:4dc85fe08251eed1499dee5f2a2f7e3fcf4717baf468409c1f884dd68782b75f, RIN 0648-BJ52)
+    # - 200310 (sha256:618f87489050e147c35e0d0a3c810dfac8280c6b631dbd0a5ce633d7031eb058, RINs 0648-AL67, 0648-AR44)
+    fields_bj52 = (
+        "<LEGAL_DLINE_LIST>"
+        "<LEGAL_DLINE_INFO>"
+        "<DLINE_TYPE>Judicial</DLINE_TYPE>"
+        "<DLINE_ACTION_STAGE>NPRM</DLINE_ACTION_STAGE>"
+        "<DLINE_DATE>10/06/2020</DLINE_DATE>"
+        "<DLINE_DESC>Court settlement agreement.  Submission of the proposed rule to the Federal Register October 6, 2020.</DLINE_DESC>"
+        "</LEGAL_DLINE_INFO>"
+        "<LEGAL_DLINE_INFO>"
+        "<DLINE_TYPE>Statutory</DLINE_TYPE>"
+        "<DLINE_ACTION_STAGE>Final</DLINE_ACTION_STAGE>"
+        "<DLINE_DATE>07/15/2025</DLINE_DATE>"
+        "<DLINE_DESC>Per a stipulated settlement agreement, the final rule must be submitted to the Office of the Federal Register on or before July 15, 2025.</DLINE_DESC>"
+        "</LEGAL_DLINE_INFO>"
+        "</LEGAL_DLINE_LIST>"
+    )
+    fields_nulldate = (
+        "<LEGAL_DLINE_LIST>"
+        "<LEGAL_DLINE_INFO>"
+        "<DLINE_TYPE>Statutory</DLINE_TYPE><DLINE_ACTION_STAGE>Final</DLINE_ACTION_STAGE>"
+        "<DLINE_DATE>nulldate</DLINE_DATE>"
+        "<DLINE_DESC> Final regulations to be published within 30 days of end of NPRM comment period.</DLINE_DESC>"
+        "</LEGAL_DLINE_INFO>"
+        "<LEGAL_DLINE_INFO>"
+        "<DLINE_TYPE/><DLINE_ACTION_STAGE/><DLINE_DATE>nulldate</DLINE_DATE><DLINE_DESC/>"
+        "</LEGAL_DLINE_INFO>"
+        "<LEGAL_DLINE_INFO>"
+        "<DLINE_TYPE>None</DLINE_TYPE><DLINE_ACTION_STAGE>None</DLINE_ACTION_STAGE>"
+        "<DLINE_DATE> </DLINE_DATE><DLINE_DESC/>"
+        "</LEGAL_DLINE_INFO>"
+        "</LEGAL_DLINE_LIST>"
+    )
+    rows = project(
+        edition(("0648-BJ52", fields_bj52), ("0648-AL67", fields_nulldate), ("0503-AA90", "<LEGAL_DLINE_LIST/>"))
+    )[1]
+    assert rows[0].legal_deadlines == (
+        UnifiedAgendaLegalDeadline(
+            "Judicial",
+            "NPRM",
+            "10/06/2020",
+            "Court settlement agreement. Submission of the proposed rule to the Federal Register October 6, 2020.",
+        ),
+        UnifiedAgendaLegalDeadline(
+            "Statutory",
+            "Final",
+            "07/15/2025",
+            "Per a stipulated settlement agreement, the final rule must be submitted to the Office of the Federal Register on or before July 15, 2025.",
+        ),
+    )
+    assert rows[1].legal_deadlines == (
+        UnifiedAgendaLegalDeadline(
+            "Statutory",
+            "Final",
+            "nulldate",
+            "Final regulations to be published within 30 days of end of NPRM comment period.",
+        ),
+        UnifiedAgendaLegalDeadline(None, None, "nulldate", None),
+        UnifiedAgendaLegalDeadline("None", "None", None, None),
+    )
+    assert rows[2].legal_deadlines == ()
+
+
+def test_parent_and_child_rins_preserve_hierarchy_order_and_empty_states():
+    # Verbatim hierarchy from retained 200310 edition
+    # (sha256:618f87489050e147c35e0d0a3c810dfac8280c6b631dbd0a5ce633d7031eb058, RINs 0910-AA04 and 0910-AD81).
+    parent_fields = (
+        "<CHILD_RIN_LIST>"
+        "<CHILD_RIN><RIN>0910-AD81</RIN><RULE_TITLE>Current Good Mfg. Practices; Qual. Control Proc.; Quality Factors</RULE_TITLE></CHILD_RIN>"
+        "<CHILD_RIN><RIN>0910-AD80</RIN><RULE_TITLE>Infant Form Cons Comp, Micro Test &amp; Recd Retention Req</RULE_TITLE></CHILD_RIN>"
+        "<CHILD_RIN><RIN>0910-AD77</RIN><RULE_TITLE>Infant Formula Quality Factors</RULE_TITLE></CHILD_RIN>"
+        "</CHILD_RIN_LIST>"
+    )
+    child_fields = "<PARENT_RIN>0910-AA04</PARENT_RIN>"
+    empty_fields = "<PARENT_RIN>   </PARENT_RIN><CHILD_RIN_LIST><CHILD_RIN><RIN/></CHILD_RIN><CHILD_RIN><RULE_TITLE>No RIN</RULE_TITLE></CHILD_RIN></CHILD_RIN_LIST>"
+    padded_fields = (
+        "<PARENT_RIN> 0910-AA04 </PARENT_RIN>"
+        "<CHILD_RIN_LIST><CHILD_RIN><RIN> 0910-AD81 </RIN></CHILD_RIN><OTHER><RIN>ignored</RIN></OTHER></CHILD_RIN_LIST>"
+        "<CHILD_RIN_LIST><CHILD_RIN><RIN>0910-AD81</RIN></CHILD_RIN></CHILD_RIN_LIST>"
+    )
+    rows = project(
+        edition(
+            ("0910-AA04", parent_fields),
+            ("0910-AD81", child_fields),
+            ("0910-AD80", empty_fields),
+            ("0910-AD77", padded_fields),
+            ("0910-ZZ00", ""),
+            publication="200310",
+        ),
+        "200310",
+    )[1]
+    assert (rows[0].parent_rin, rows[0].child_rins) == (None, ("0910-AD81", "0910-AD80", "0910-AD77"))
+    assert (rows[1].parent_rin, rows[1].child_rins) == ("0910-AA04", ())
+    assert (rows[2].parent_rin, rows[2].child_rins) == (None, ())
+    # Repeated child RINs across containers survive in source order; foreign siblings are ignored.
+    assert (rows[3].parent_rin, rows[3].child_rins) == ("0910-AA04", ("0910-AD81", "0910-AD81"))
+    assert (rows[4].parent_rin, rows[4].child_rins) == (None, ())
+
+
 def test_every_list_is_read_and_only_its_named_items():
     fields = (
         "<CFR_LIST><CFR>40 CFR 60</CFR><NOTE>not a citation</NOTE></CFR_LIST><CFR_LIST><CFR>40 CFR 63</CFR></CFR_LIST>"
         "<LEGAL_AUTHORITY_LIST/><LEGAL_AUTHORITY_LIST><LEGAL_AUTHORITY>42 USC 7401</LEGAL_AUTHORITY>"
         "</LEGAL_AUTHORITY_LIST>"
+        "<LEGAL_DLINE_LIST><LEGAL_DLINE_INFO><DLINE_TYPE>Statutory</DLINE_TYPE><DLINE_TYPE>second</DLINE_TYPE>"
+        "<DLINE_DATE>01/01/2026</DLINE_DATE></LEGAL_DLINE_INFO><OTHER><DLINE_TYPE>ignored</DLINE_TYPE></OTHER>"
+        "</LEGAL_DLINE_LIST><LEGAL_DLINE_LIST><LEGAL_DLINE_INFO><DLINE_TYPE>Judicial</DLINE_TYPE></LEGAL_DLINE_INFO>"
+        "</LEGAL_DLINE_LIST>"
         "<TIMETABLE_LIST><TIMETABLE><TTBL_ACTION>NPRM</TTBL_ACTION><TTBL_ACTION>second</TTBL_ACTION></TIMETABLE>"
         "<OTHER><TTBL_ACTION>not an entry</TTBL_ACTION></OTHER></TIMETABLE_LIST>"
         "<TIMETABLE_LIST><TIMETABLE><TTBL_ACTION>Final Rule</TTBL_ACTION></TIMETABLE></TIMETABLE_LIST>"
@@ -122,6 +232,10 @@ def test_every_list_is_read_and_only_its_named_items():
     [row] = project(edition(("2060-AA00", fields)))[1]
     assert row.cfr_references == ("40 CFR 60", "40 CFR 63")
     assert row.legal_authorities == ("42 USC 7401",)
+    assert row.legal_deadlines == (
+        UnifiedAgendaLegalDeadline("Statutory", None, "01/01/2026", None),
+        UnifiedAgendaLegalDeadline("Judicial", None, None, None),
+    )
     # A repeated child inside one entry is read at its first occurrence, as both prior readers did.
     assert [entry.action for entry in row.timetable] == ["NPRM", "Final Rule"]
 
@@ -179,6 +293,15 @@ def test_retained_continuation_is_read_whole_and_stops_at_the_paragraph_mark():
     # citation grammar reads whole and misreads if split first.
     _, [row] = project((FIXTURES / "record-199704-1115-AE47.xml").read_bytes(), "199704")
     assert row.legal_authorities[-1] == "..."  # the boxes say more follow
+    assert row.legal_deadlines == (
+        UnifiedAgendaLegalDeadline(
+            "Statutory",
+            "Final",
+            "03/01/1997",
+            "The statute requires the Attorney General to promulgate implementing regulations by March 1, 1997.",
+        ),
+    )
+    assert row.parent_rin is None and row.child_rins == ()
     [continuation] = row.legal_authority_continuations
     assert continuation.label_family == "additional-legal-authority"
     assert continuation.marker == "Additional Legal Authorities:"

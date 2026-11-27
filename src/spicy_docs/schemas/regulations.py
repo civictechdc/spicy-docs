@@ -7,6 +7,7 @@ columns in its order, then on documents and comments the host's ``pdf_extraction
 extract's ``subtype`` and ``duplicate_comments``, added later, are appended after that host column.
 """
 
+import re
 from collections.abc import Mapping
 from json import dumps as json_dumps
 
@@ -15,6 +16,51 @@ from spicy_docs.schemas.tables import INTEGER, VALUE_KEY, Reference, table_contr
 
 #: ``duplicateComments`` is published as INTEGER (32-bit); the count is never negative.
 _COUNT_BOUND = 2**31
+
+#: Unicode dash spellings folded before checking a docket ``rin`` value against placeholder and RIN shapes.
+_RIN_DASHES = str.maketrans(dict.fromkeys("‐‑‒–—―−", "-"))
+#: One RIN-shaped token: canonical ``NNNN-LLNN``, 5-char agency X-series ``NNNN-LLNNN``, historical reversed
+#: ``NNNN-NNLL``, or publisher-spaced/hyphenated variants such as ``7100 AE-62``. ASCII digits only.
+_RIN_TOKEN_PATTERN = r"[0-9]{4}[-\s]+(?:[A-Za-z]{2}-?[A-Za-z0-9]{2,3}|[0-9]{2}[A-Za-z]{2})"
+_RIN_TOKEN_RE = re.compile(_RIN_TOKEN_PATTERN)
+_DOCKET_RIN_RE = re.compile(rf"{_RIN_TOKEN_PATTERN}(?:\s*[,;]\s*{_RIN_TOKEN_PATTERN})*")
+#: Evidenced Regulations.gov placeholder ``rin`` values normalized to NULL (case/whitespace/dash insensitive).
+_PLACEHOLDER_RINS = frozenset({"not assigned", "0000-aa00"})
+
+
+def _docket_rin(value: object) -> str | None:
+    """Normalize publisher placeholder or blank docket ``rin`` strings to ``None`` while preserving valid RINs.
+
+    Retains real historical and edge RIN spellings (including 5-character X-series codes such as ``0648-XA529``,
+    reversed legacy tails such as ``3090-00XX``, publisher-spaced forms such as ``7100 AE-62``, and
+    delimiter-separated multi-RIN strings). Returns ``None`` for absent, blank, ``Not Assigned``, ``0000-AA00``,
+    ``NNNN-XXXX``, or non-RIN placeholder strings.
+    """
+    if value is None:
+        return None
+    if not isinstance(value, str):
+        raise ValueError("docket rin must be text or null")  # noqa: TRY004
+    cleaned = value.strip()
+    if not cleaned:
+        return None
+    folded = cleaned.translate(_RIN_DASHES)
+    if " ".join(folded.lower().split()) in _PLACEHOLDER_RINS:
+        return None
+    if _DOCKET_RIN_RE.fullmatch(folded) is None:
+        return None
+    tokens = [re.sub(r"\s+", "-", token.lower()) for token in _RIN_TOKEN_RE.findall(folded)]
+    if all(token in _PLACEHOLDER_RINS or token.startswith("0000-") or token.endswith("-xxxx") for token in tokens):
+        return None
+    return cleaned
+
+
+def _comment_original_document_id(value: object) -> str | None:
+    """Normalize blank ``originalDocumentId`` strings to ``None``; raw values remain in ``comment_reference_values_json``."""
+    if value is None:
+        return None
+    if not isinstance(value, str):
+        raise ValueError("comment originalDocumentId must be text or null")  # noqa: TRY004
+    return value if value.strip() else None
 
 
 def is_count(value: object) -> bool:
@@ -150,7 +196,7 @@ def _extract_comment(d: dict) -> dict:
         "docket_id": docket_id.strip('"') if docket_id else docket_id,
         "comment_on_document_id": attrs.get("commentOnDocumentId"),
         "comment_on_object_id": attrs.get("commentOn"),
-        "original_document_id": attrs.get("originalDocumentId"),
+        "original_document_id": _comment_original_document_id(attrs.get("originalDocumentId")),
         "comment_reference_values_json": json_dumps(
             {key: attrs[key] for key in ("commentOnDocumentId", "commentOn", "originalDocumentId") if key in attrs}
         ),
@@ -222,6 +268,21 @@ def _extract_document(d: dict, *, attachment_records_json: str | None = None) ->
     }
 
 
+def _extract_docket(d: dict) -> dict:
+    data = d.get("data", {})
+    attrs = data.get("attributes", {}) if isinstance(data, Mapping) else {}
+    docket_id = data.get("id") if isinstance(data, Mapping) else None
+    return {
+        "docket_id": docket_id.strip('"') if docket_id else docket_id,
+        "agency_code": attrs.get("agencyId"),
+        "title": attrs.get("title"),
+        "docket_type": attrs.get("docketType"),
+        "modify_date": attrs.get("modifyDate"),
+        "abstract": attrs.get("dkAbstract"),
+        "rin": _docket_rin(attrs.get("rin")),
+    }
+
+
 DOCKET = RecordType(
     name="dockets",
     path_pattern="/docket/",
@@ -235,15 +296,7 @@ DOCKET = RecordType(
         "rin": str,
     },
     dedup_key="docket_id",
-    extract=lambda d: {
-        "docket_id": (v.strip('"') if (v := d.get("data", {}).get("id")) else v),
-        "agency_code": d.get("data", {}).get("attributes", {}).get("agencyId"),
-        "title": d.get("data", {}).get("attributes", {}).get("title"),
-        "docket_type": d.get("data", {}).get("attributes", {}).get("docketType"),
-        "modify_date": d.get("data", {}).get("attributes", {}).get("modifyDate"),
-        "abstract": d.get("data", {}).get("attributes", {}).get("dkAbstract"),
-        "rin": d.get("data", {}).get("attributes", {}).get("rin"),
-    },
+    extract=_extract_docket,
 )
 
 
@@ -337,7 +390,10 @@ DOCKETS = table_contract(
         "docket_type": "The publisher's docket category: `Rulemaking` or `Nonrulemaking`.",
         "modify_date": "When the publisher last modified the docket, an ISO 8601 UTC instant that sorts as it reads.",
         "abstract": "The agency's summary of the docket (`dkAbstract`), often NULL.",
-        "rin": "The Regulation Identifier Number the publisher ties the docket to, often NULL or `Not Assigned`.",
+        "rin": (
+            "The Regulation Identifier Number the publisher ties the docket to; "
+            "NULL when absent or publisher placeholder ('Not Assigned', '0000-AA00')."
+        ),
     },
 )
 
@@ -398,7 +454,11 @@ COMMENTS = table_contract(
             "The explicit parent document ID (`commentOnDocumentId`), independently nullable from the docket."
         ),
         "comment_on_object_id": "Literal `commentOn` object reference; not the public document ID namespace.",
-        "original_document_id": "Literal `originalDocumentId`; unresolved legacy source reference, not a current key.",
+        "original_document_id": (
+            "Publisher `originalDocumentId` when non-blank; NULL when absent, null, or empty/whitespace "
+            "(verbatim raw value preserved in `comment_reference_values_json`). Unresolved legacy source "
+            "reference, not a current key."
+        ),
         "comment_reference_values_json": (
             "Only present native reference fields as a JSON object, preserving null and empty values. "
             "An empty object means read with no fields; SQL NULL means not retained by an older projection."
