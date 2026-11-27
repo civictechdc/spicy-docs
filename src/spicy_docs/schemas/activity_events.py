@@ -133,7 +133,7 @@ def activity_events(
                     },
                 )
             )
-        elif before["stage"] != row["stage"]:
+        elif before["stage"] is not None and row["stage"] is not None and before["stage"] != row["stage"]:
             events.append(
                 _event(
                     bill_id=row["bill_id"],
