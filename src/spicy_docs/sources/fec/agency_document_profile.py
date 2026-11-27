@@ -3,8 +3,8 @@
 from __future__ import annotations
 
 import hashlib
-import io
 from collections.abc import Mapping
+from contextlib import contextmanager
 from copy import deepcopy
 from dataclasses import replace
 from functools import cache
@@ -12,12 +12,13 @@ from urllib.parse import urlsplit
 
 from rulespec_artifacts import schema_bundle_digest
 
+from spicy_docs.reading.zip_archive import seekable_stream
 from spicy_docs.releases.profile import SourceNativeBlobPage
 from spicy_docs.sources.agency_reports.flat_opc import parse_word_flat_opc
 from spicy_docs.sources.agency_reports.foia import parse_foia_annual_report
 from spicy_docs.sources.fec import agency_profile as native
+from spicy_docs.sources.fec import delimited
 from spicy_docs.sources.fec.catalog import official_url
-from spicy_docs.sources.fec.delimited import selected_stream
 from spicy_docs.sources.fec.originals import original_capture
 
 SCHEMA_NAME = "fec-agency-document-record"
@@ -110,17 +111,34 @@ def iter_retained_agency_documents(scope, *, blob_source):
     )
 
 
-def _records(raw, scope):
+@contextmanager
+def _verified_zip_stream(stream, capture):
+    """Reuse a verified session spool without copying; verify untrusted streams outside sessions."""
+    with seekable_stream(stream, byte_size=capture["byteSize"]) as original:
+        outside_session = delimited._ARCHIVE_SESSION.get() is None
+        if outside_session:
+            delimited._verify_original(original, capture)
+        try:
+            yield original
+        finally:
+            if outside_session and original is stream:
+                delimited._verify_original(original, capture)
+
+
+def _records(stream, scope):
     capture = scope["capture"]
     if scope["format"] == "foia-zip-member":
-        with selected_stream(
-            io.BytesIO(raw),
-            capture=capture,
-            member=scope["member"],
-            max_members=MAX_MEMBERS,
-            max_decoded_bytes=scope["max_decoded_bytes"],
-        ) as (stream, member, digest):
-            decoded = stream.read(scope["max_decoded_bytes"] + 1)
+        with (
+            _verified_zip_stream(stream, capture) as original,
+            delimited.selected_stream(
+                original,
+                capture=capture,
+                member=scope["member"],
+                max_members=MAX_MEMBERS,
+                max_decoded_bytes=scope["max_decoded_bytes"],
+            ) as (member_stream, member, digest),
+        ):
+            decoded = member_stream.read(scope["max_decoded_bytes"] + 1)
         if "sha256:" + hashlib.sha256(decoded).hexdigest() != digest:
             raise ValueError("FOIA selected member digest differs")
         parsed = parse_foia_annual_report(decoded, max_bytes=scope["max_decoded_bytes"])
@@ -132,7 +150,17 @@ def _records(raw, scope):
         for ordinal, element in enumerate(parsed["elements"]):
             yield {"kind": "foia-element", "ordinal_in_report": ordinal, "element": element}
     else:
+        raw = stream.read(capture["byteSize"] + 1)
+        if len(raw) != capture["byteSize"]:
+            raise ValueError("FEC agency document bytes differ from the selected capture")
+        session = delimited._ARCHIVE_SESSION.get()
+        if not (session is not None and session.holds(stream, capture)) and (
+            "sha256:" + hashlib.sha256(raw).hexdigest() != capture["responseSha256"]
+        ):
+            raise ValueError("FEC agency document bytes differ from the selected capture")
         parsed = parse_word_flat_opc(raw, max_bytes=scope["max_decoded_bytes"])
+        if parsed["source"]["sha256"] != capture["responseSha256"]:
+            raise ValueError("FEC agency document bytes differ from the selected capture")
         yield {"kind": "word-report", "report": {"source": parsed["source"], "metadata": parsed["metadata"]}}
         for label, values in (("part", parsed["parts"]), ("element", parsed["elements"]), ("body", parsed["bodies"])):
             for ordinal, value in enumerate(values):
@@ -149,11 +177,8 @@ def _parse_file(stream, *, query_scope, request_key, evidence_ref, byte_size, me
         "application/octet-stream",
     ):
         raise ValueError("FEC agency document differs from the selected capture")
-    raw = stream.read(scope["max_decoded_bytes"] + 1)
-    if len(raw) != byte_size or "sha256:" + hashlib.sha256(raw).hexdigest() != evidence_ref:
-        raise ValueError("FEC agency document bytes differ from the selected capture")
     yield from native._record_pages(
-        _records(raw, scope),
+        _records(stream, scope),
         scope=scope,
         evidence_ref=evidence_ref,
         identity_prefix=_identity_prefix(scope),
