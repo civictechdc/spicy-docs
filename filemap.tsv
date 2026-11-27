@@ -552,7 +552,7 @@ src/spicy_docs/sources/fec/client.py	Official FEC raw metadata readers and indep
 src/spicy_docs/sources/fec/committee_master.py	The FEC committee master: one row per committee per two-year cycle, from the bulk ``cm<yy>.zip`` files.	src
 src/spicy_docs/sources/fec/delimited.py	One FEC original or selected ZIP member, decoded and split into literal delimited rows with byte coordinates.	src
 src/spicy_docs/sources/fec/document_profile.py	Retained PDF page text and API response observations, without a traversal-completeness claim.	src
-src/spicy_docs/sources/fec/election_results.py	Literal rows of the FEC's Federal Elections workbook, with no contest filters.	src
+src/spicy_docs/sources/fec/election_results.py	Literal rows of reviewed FEC Federal Elections workbooks, with no contest filters.	src
 src/spicy_docs/sources/fec/field_layouts.json		config
 src/spicy_docs/sources/fec/filing_profile.py	Publish one pinned, complete OpenFEC processed-filings query observation.	src
 src/spicy_docs/sources/fec/filings.py	Offline positional filing records, separate from financial field mappings.	src
@@ -1022,7 +1022,7 @@ tests/test_fec_candidate_release.py	Candidate-query publication preserves exact 
 tests/test_fec_committee_master.py	The FEC committee master reader: the bytes it verifies, the header it checks, the rows it keys, and its refusals.	test
 tests/test_fec_document_profile.py	Pinned API observations paginate records without duplicating their full array.	test
 tests/test_fec_documents.py	Retained originals expose usable bodies without promising whole-query or visual completeness.	test
-tests/test_fec_election_results.py	Publisher Senate rows preserve fusion, special terms, round zeros and source text.	test
+tests/test_fec_election_results.py	Multi-cycle FEC election workbook reader preserves literal cells and refuses unreviewed layouts.	test
 tests/test_fec_filing_release.py	Selected filing-query publication preserves observations and source evidence.	test
 tests/test_fec_filings.py	Literal filing syntax and source coordinates; fixtures are not valid reports.	test
 tests/test_fec_financial_history_example.py	Known-answer bounds, refusal and resume controls for the financial-history example.	test
