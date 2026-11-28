@@ -2087,7 +2087,7 @@ wheels = [
 
 [[package]]
 name = "spicy-docs"
-version = "0.85.0+readers.20261128.6"
+version = "0.85.0+readers.20261128.7"
 source = { editable = "." }
 dependencies = [
     { name = "inflate64" },

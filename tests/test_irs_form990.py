@@ -7,6 +7,7 @@ import struct
 import zlib
 from io import BytesIO, StringIO
 from pathlib import Path
+from typing import Any
 from zipfile import ZIP_DEFLATED, ZIP_STORED, ZipFile
 
 import inflate64
@@ -58,6 +59,7 @@ def make_return_xml(
     document_cnt=' documentCnt="1"',
     body_xml=None,
     extra_docs="",
+    filer_extra="",
 ):
     form_tag = m.FORM_NODES[return_type]
     if body_xml is None:
@@ -78,7 +80,7 @@ def make_return_xml(
         f"    <TaxPeriodEndDt>{tax_period_end}</TaxPeriodEndDt>\n"
         f"    <ReturnTypeCd>{return_type}</ReturnTypeCd>\n"
         f"    <TaxPeriodBeginDt>{tax_period_begin}</TaxPeriodBeginDt>\n"
-        f"    <Filer><EIN>{ein}</EIN></Filer>\n"
+        f"    <Filer><EIN>{ein}</EIN>{filer_extra}</Filer>\n"
         f"    <TaxYr>{tax_year}</TaxYr>\n"
         f"  </ReturnHeader>\n"
         f"  <ReturnData{document_cnt}>\n"
@@ -603,8 +605,9 @@ def test_stream_legacy_aliases_are_unknown_outside_reviewed_years(submission_yea
     )
     items = list(stream)
 
-    assert all(isinstance(item, m.IRS990Anomaly) for item in items)
-    assert [(item.object_id, item.reason, item.return_type) for item in items] == [
+    anomalies = [item for item in items if isinstance(item, m.IRS990Anomaly)]
+    assert len(anomalies) == len(items)
+    assert [(item.object_id, item.reason, item.return_type) for item in anomalies] == [
         (OID, "unknown_return_type", "990O"),
         (OID2, "unknown_return_type", "990EO"),
         (OID3, "unknown_return_type", "990PR"),
@@ -616,7 +619,8 @@ def test_stream_legacy_aliases_are_unknown_outside_reviewed_years(submission_yea
 def test_missing_or_non_int_submission_year_preserves_canonical_and_refuses_legacy_aliases():
     assert m.canonical_index_return_type("990", submission_year=None) == "990"
     assert m.canonical_index_return_type("990O", submission_year=None) == "990O"
-    assert m.canonical_index_return_type("990O", submission_year=2019.0) == "990O"  # type: ignore[arg-type]
+    non_int_year: Any = 2019.0
+    assert m.canonical_index_return_type("990O", submission_year=non_int_year) == "990O"
 
     xml_990 = make_return_xml()
     canonical_filing = {
@@ -1160,6 +1164,300 @@ def _build_custom_zip(members: list[dict]) -> bytes:
         0,
     )
     return bytes(local_parts) + bytes(central_parts) + eocd
+
+
+# --- Explicit archive-year matching and XML-only admission ---
+
+
+def legacy_archive_stream(*members, **overrides: Any):
+    options: dict[str, Any] = {
+        "index_by_oid": {},
+        "secondary_index_by_oid": {},
+        "archive_sha256": "sha256:" + "b" * 64,
+        "archive_year": 2020,
+        "archive_url": m.BASE_URL + "2020/2020_TEOS_XML_CT1.zip",
+        "allow_xml_only": True,
+    }
+    return m.iter_archive_returns(BytesIO(_build_custom_zip(list(members))), **(options | overrides))
+
+
+@pytest.mark.parametrize(("archive_year", "index_year"), [(2019, 2020), (2020, 2019)])
+@pytest.mark.parametrize("compact", [False, True])
+def test_legacy_archive_matches_both_indexes_and_keeps_native_rows(archive_year, index_year, compact, monkeypatch):
+    same_year = {**ROW, "RETURN_TYPE": "990O"}
+    adjacent_rows = [
+        {**ROW, "OBJECT_ID": OID2, "RETURN_TYPE": "990O"},
+        {**ROW, "OBJECT_ID": OID3, "RETURN_TYPE": "990EO"},
+        {**ROW, "OBJECT_ID": OID4, "RETURN_TYPE": "990PR"},
+    ]
+
+    def load(rows, year):
+        if compact:
+            return m.load_index_map(index(rows), submission_year=year)
+        return {row["object_id"]: row for row in m.iter_index_rows(index(rows), submission_year=year)}
+
+    primary, secondary = load([same_year], archive_year), load(adjacent_rows, index_year)
+    years = {
+        "archive_year": archive_year,
+        "archive_url": m.BASE_URL + f"{archive_year}/{archive_year}_TEOS_XML_CT1.zip",
+    }
+    rows = [same_year, *adjacent_rows]
+    forms = ("990", "990", "990EZ", "990PF")
+    members: list[dict[str, Any]] = [
+        {"name": f"batch/{row['OBJECT_ID']}_public.xml", "raw": make_return_xml(return_type=form)}
+        for row, form in zip(rows, forms, strict=True)
+    ]
+    options = {
+        **years,
+        "index_by_oid": primary,
+        "secondary_index_by_oid": secondary,
+        "allow_xml_only": False,
+    }
+    stream = legacy_archive_stream(*members, return_types=forms, **options)
+    parsed = list(stream)
+    for item, form, row, member, ordinal in zip(parsed, forms, rows, members, (1, 1, 2, 3), strict=True):
+        assert isinstance(item, m.IRS990ParsedReturn)
+        assert item.object_id == row["OBJECT_ID"]
+        same = row is same_year
+        match = {
+            "archive_year": archive_year,
+            "index_year": archive_year if same else index_year,
+            "index_match": "same_year" if same else "adjacent_year",
+            "submission_year": archive_year,
+            "index_row": ordinal,
+        }
+        assert item.return_type == item.record["return_type"] == form
+        assert {key: item.record[key] for key in match} == match
+        assert item.record["native_index"] == row
+        assert item.record["source_locator"] == {
+            **match,
+            "archive_sha256": stream.disposition.archive_sha256,
+            "member_name": member["name"],
+            "member_sha256": "sha256:" + hashlib.sha256(member["raw"]).hexdigest(),
+        }
+    assert stream.disposition.to_dict()["parsed_by_index_match"] == {"same_year": 1, "adjacent_year": 3}
+
+    # Default selection still skips indexed exclusions before opening the member.
+    read_member = m._read_zip_member
+
+    def read_included_only(archive, entry, *, max_bytes):
+        assert entry.filename in {members[0]["name"], members[1]["name"]}
+        return read_member(archive, entry, max_bytes=max_bytes)
+
+    monkeypatch.setattr(m, "_read_zip_member", read_included_only)
+    selected = legacy_archive_stream(*members, **options, yield_skipped=True)
+    assert list(selected)[2:] == [
+        m.IRS990SkippedMember(members[2]["name"], OID3, "990EZ", "excluded_return_type"),
+        m.IRS990SkippedMember(members[3]["name"], OID4, "990PF", "excluded_return_type"),
+    ]
+    assert selected.disposition.to_dict()["excluded_by_index_match"] == {"adjacent_year": 2}
+    assert selected.disposition.accounted_entries == selected.disposition.total_entries == len(members)
+
+
+@pytest.mark.parametrize(
+    ("name_xml", "expected_name"),
+    [
+        ("<BusinessName><BusinessNameLine1Txt>Line One</BusinessNameLine1Txt></BusinessName>", "Line One"),
+        (
+            (
+                "<BusinessName><BusinessNameLine2Txt>Line Two</BusinessNameLine2Txt>"
+                "<BusinessNameLine1Txt>Line One</BusinessNameLine1Txt></BusinessName>"
+            ),
+            "Line One Line Two",
+        ),
+        ("<BusinessName><BusinessNameLine2Txt>Line Two</BusinessNameLine2Txt></BusinessName>", "Line Two"),
+        ("", None),
+        (
+            (
+                '<BusinessName xmlns="urn:other"><BusinessNameLine1Txt>Wrong</BusinessNameLine1Txt></BusinessName>'
+                '<BusinessName><BusinessNameLine1Txt xmlns="urn:other">Wrong</BusinessNameLine1Txt></BusinessName>'
+                "<Other><BusinessName><BusinessNameLine1Txt>Wrong</BusinessNameLine1Txt></BusinessName></Other>"
+            ),
+            None,
+        ),
+    ],
+)
+def test_legacy_xml_only_filing_fields_and_locator(name_xml, expected_name):
+    name = f"{OID}_public.xml"
+    body = make_return_xml(tax_period_end="2016-02-29", filer_extra=name_xml)
+    stream = legacy_archive_stream({"name": name, "raw": body})
+    (item,) = list(stream)
+    assert isinstance(item, m.IRS990ParsedReturn)
+    expected = {
+        "submission_year": 2020,
+        "object_id": OID,
+        "ein": "012345678",
+        "tax_period": "201602",
+        "return_type": "990",
+        "organization_name": expected_name,
+        "return_id": None,
+        "native_index": None,
+        "archive_year": 2020,
+        "index_row": None,
+        "index_year": None,
+        "index_match": "xml_only_unindexed",
+    }
+    assert {key: item.record[key] for key in expected} == expected
+    assert item.record["source_locator"] == {
+        "archive_sha256": stream.disposition.archive_sha256,
+        "member_name": name,
+        "member_sha256": "sha256:" + hashlib.sha256(body).hexdigest(),
+        "archive_year": 2020,
+        "index_row": None,
+        "index_year": None,
+        "index_match": "xml_only_unindexed",
+    }
+    assert stream.disposition.parsed_by_index_match == {"xml_only_unindexed": 1}
+    disabled = legacy_archive_stream({"name": name, "raw": body}, allow_xml_only=False)
+    (unindexed,) = list(disabled)
+    assert isinstance(unindexed, m.IRS990Anomaly) and unindexed.reason == "unindexed_member"
+
+
+@pytest.mark.parametrize("yield_skipped", [False, True])
+def test_legacy_xml_only_excludes_valid_non_990_returns(yield_skipped):
+    forms = ("990EZ", "990PF", "990T")
+    members = [
+        {"name": f"{oid}_public.xml", "raw": make_return_xml(return_type=form)}
+        for oid, form in zip((OID, OID2, OID3), forms, strict=True)
+    ]
+    stream = legacy_archive_stream(*members, yield_skipped=yield_skipped)
+    skipped = [
+        m.IRS990SkippedMember(member["name"], oid, form, "excluded_return_type")
+        for member, oid, form in zip(members, (OID, OID2, OID3), forms, strict=True)
+    ]
+    assert list(stream) == (skipped if yield_skipped else [])
+    assert stream.disposition.anomalies == stream.disposition.parsed_returns == 0
+    assert stream.disposition.excluded_by_return_type == dict.fromkeys(forms, 1)
+    assert stream.disposition.to_dict()["excluded_by_index_match"] == {"xml_only_unindexed": 3}
+    assert stream.disposition.skipped_excluded_return_type == stream.disposition.accounted_entries == len(members)
+
+
+@pytest.mark.parametrize(
+    ("options", "message"),
+    [
+        ({"secondary_index_by_oid": None, "allow_xml_only": False}, "requires secondary_index_by_oid"),
+        ({"secondary_index_by_oid": None, "allow_xml_only": True}, "requires secondary_index_by_oid"),
+        ({"archive_year": None, "secondary_index_by_oid": None}, "require archive_year 2019 or 2020"),
+        ({"archive_url": m.BASE_URL + "2019/2019_TEOS_XML_CT1.zip"}, "differs from archive_year"),
+        ({"archive_url": m.BASE_URL + "2020/index_2020.csv"}, "ZIP archive"),
+        ({"archive_url": "https://example.org/2020/2020_TEOS_XML_CT1.zip"}, "official annual index"),
+        ({"archive_url": m.BASE_URL + "2020/2019_TEOS_XML_CT1.zip"}, "year differs from its file"),
+        ({"index_by_oid": m.load_index_map(index([]), submission_year=2019)}, "primary index year"),
+        ({"secondary_index_by_oid": m.load_index_map(index([]), submission_year=2020)}, "secondary index year"),
+    ],
+)
+def test_legacy_archive_requires_both_index_years_and_validates_supplied_url(options, message):
+    with pytest.raises(m.IRS990Error, match=message):
+        legacy_archive_stream(**options)
+
+
+def test_legacy_dual_match_fails_closed_before_exclusions():
+    options = {
+        "index_by_oid": m.load_index_map(index([{**ROW, "RETURN_TYPE": "990EO"}]), submission_year=2020),
+        "secondary_index_by_oid": m.load_index_map(index([ROW]), submission_year=2019),
+        "yield_skipped": True,
+    }
+    member = {"name": f"{OID}_public.xml", "raw": make_return_xml()}
+    stream = legacy_archive_stream(member, **options)
+    (item,) = list(stream)
+    assert isinstance(item, m.IRS990Anomaly)
+    assert item.reason == "ambiguous_index_match"
+    assert stream.disposition.anomalies_by_reason == {"ambiguous_index_match": 1}
+    assert stream.disposition.accounted_entries == stream.disposition.total_entries == 1
+    with pytest.raises(m.IRS990Error, match="ambiguous_index_match"):
+        list(legacy_archive_stream(member, **options, on_anomaly="raise"))
+
+
+@pytest.mark.parametrize(
+    "body",
+    [
+        make_return_xml(ein="1234567890"),
+        make_return_xml(ein="０12345678"),
+        make_return_xml(tax_period_end="2019-02-29"),
+        make_return_xml(tax_period_end="20191231"),
+        make_return_xml(document_cnt=' documentCnt="0"'),
+        make_return_xml(document_cnt=f' documentCnt="{"1" * 5000}"'),
+        make_return_xml().replace(b"<ReturnTypeCd>990<", b"<ReturnTypeCd>990O<"),
+        make_return_xml().replace(b"<IRS990>", b"<IRS990EZ>").replace(b"</IRS990>", b"</IRS990EZ>"),
+        make_return_xml(document_cnt=' documentCnt="2"', extra_docs="<IRS990/>"),
+        make_return_xml(document_cnt=' documentCnt="2"', extra_docs="<IRS990EZ/>"),
+        make_return_xml(filer_extra="<BusinessName/><BusinessName/>"),
+        make_return_xml(filer_extra="<BusinessName><BusinessNameLine1Txt/><BusinessNameLine1Txt/></BusinessName>"),
+        make_return_xml(filer_extra="<BusinessName><BusinessNameLine2Txt/><BusinessNameLine2Txt/></BusinessName>"),
+        make_return_xml().replace(b' returnVersion="2021v4.2"', b""),
+        make_return_xml()[:-20],
+    ],
+)
+def test_legacy_xml_only_invalid_returns_are_anomalies(body):
+    stream = legacy_archive_stream({"name": f"{OID}_public.xml", "raw": body}, yield_skipped=True)
+    (item,) = list(stream)
+    assert isinstance(item, m.IRS990Anomaly) and item.reason == "parse_error"
+    assert item.member_sha256 == "sha256:" + hashlib.sha256(body).hexdigest()
+    assert stream.disposition.accounted_entries == stream.disposition.anomalies == 1
+
+
+def test_legacy_cross_year_match_still_checks_xml_against_matched_index():
+    secondary = {OID: filing({**ROW, "EIN": "000000001"}, submission_year=2019)}
+    stream = legacy_archive_stream(
+        {"name": f"{OID}_public.xml", "raw": make_return_xml()},
+        secondary_index_by_oid=secondary,
+        archive_url=None,
+    )
+    (item,) = list(stream)
+    assert isinstance(item, m.IRS990Anomaly) and item.reason == "parse_error"
+    assert "differs from the index" in item.detail
+
+
+def test_modern_archive_refuses_legacy_options_and_keeps_strict_misses():
+    modern = {"archive_year": 2021, "archive_url": m.BASE_URL + "2021/2021_TEOS_XML_01A.zip"}
+    with pytest.raises(m.IRS990Error, match="require archive_year 2019 or 2020"):
+        legacy_archive_stream(**modern, secondary_index_by_oid=None)
+    with pytest.raises(m.IRS990Error, match="require archive_year 2019 or 2020"):
+        legacy_archive_stream(**modern, allow_xml_only=False)
+    xml = make_return_xml()
+    stream = legacy_archive_stream(
+        {"name": f"{OID}_public.xml", "raw": xml},
+        {"name": f"{OID2}_public.xml", "raw": xml},
+        **modern,
+        index_by_oid=m.load_index_map(index([ROW]), submission_year=2021),
+        secondary_index_by_oid=None,
+        allow_xml_only=False,
+    )
+    parsed, item = list(stream)
+    assert isinstance(parsed, m.IRS990ParsedReturn) and parsed.record["submission_year"] == 2021
+    assert "index_match" not in parsed.record
+    assert stream.disposition.parsed_by_index_match == {}
+    assert isinstance(item, m.IRS990Anomaly) and item.reason == "unindexed_member"
+
+
+def test_legacy_xml_only_members_keep_zip_safety_checks(monkeypatch):
+    body = make_return_xml()
+    member_name = f"{OID}_public.xml"
+    monkeypatch.setattr(m, "MAX_RETURN_BYTES", len(body))
+    stream = legacy_archive_stream(
+        {"name": f"../{member_name}", "raw": body},
+        {"name": member_name, "raw": body, "flag_bits": 1},
+        {"name": f"{OID2}_public.xml", "raw": body, "file_size": len(body) + 1},
+        {"name": f"{OID3}_public.xml", "raw": body + b" ", "file_size": len(body)},
+    )
+    assert [item.reason for item in stream if isinstance(item, m.IRS990Anomaly)] == [
+        "unsafe_member_path",
+        "encrypted_member",
+        "oversized_member",
+        "oversized_member",
+    ]
+    assert stream.disposition.anomalies == stream.disposition.total_entries == 4
+
+
+@pytest.mark.parametrize("method", [ZIP_DEFLATED, 9])
+def test_legacy_xml_only_bad_crc_refuses_archive(method):
+    body = make_return_xml()
+    stream = legacy_archive_stream(
+        {"name": f"{OID}_public.xml", "raw": body, "method": method, "crc": zlib.crc32(body) ^ 1},
+    )
+    with pytest.raises(m.IRS990Error, match="malformed or incomplete"):
+        list(stream)
+    assert stream.disposition.parsed_returns == 0
 
 
 def test_deflate64_valid_member_stream_path_mixed_and_multichunk(tmp_path):

@@ -56,6 +56,7 @@ FORM_NODES: dict[str, str] = {
     "990T": "IRS990T",
 }
 LEGACY_INDEX_RETURN_TYPE_ALIASES = {"990O": "990", "990EO": "990EZ", "990PR": "990PF"}
+_LEGACY_ADJACENT_INDEX_YEARS = {2019: 2020, 2020: 2019}
 _FORM_TAGS: dict[str, str] = {f"{_NS_PREFIX}{tag}": tag for tag in FORM_NODES.values()}
 
 _URL_RE = re.compile(
@@ -77,6 +78,10 @@ _HEADER_SCALAR_TAGS: dict[str, str] = {
     f"{_NS_PREFIX}TaxPeriodEndDt": "TaxPeriodEndDt",
     f"{_NS_PREFIX}TaxPeriodBeginDt": "TaxPeriodBeginDt",
     f"{_NS_PREFIX}TaxYr": "TaxYr",
+}
+_FILER_BUSINESS_NAME_TAGS = {
+    f"{_NS_PREFIX}BusinessNameLine1Txt": "BusinessNameLine1Txt",
+    f"{_NS_PREFIX}BusinessNameLine2Txt": "BusinessNameLine2Txt",
 }
 _FORM990_SCALAR_TAGS: dict[str, str] = {
     f"{_NS_PREFIX}AmendedReturnInd": "AmendedReturnInd",
@@ -136,7 +141,7 @@ class IRS990Anomaly:
 
 @dataclass(frozen=True, slots=True)
 class IRS990SkippedMember:
-    """One ZIP member explicitly skipped without XML parsing (excluded type or directory)."""
+    """One skipped directory or excluded return."""
 
     member_name: str
     object_id: str | None
@@ -159,6 +164,8 @@ class ArchiveDisposition:
     document_cnt_status_counts: Counter[str] = field(default_factory=Counter)
     excluded_by_return_type: Counter[str] = field(default_factory=Counter)
     anomalies_by_reason: Counter[str] = field(default_factory=Counter)
+    parsed_by_index_match: Counter[str] = field(default_factory=Counter)
+    excluded_by_index_match: Counter[str] = field(default_factory=Counter)
 
     @property
     def accounted_entries(self) -> int:
@@ -178,6 +185,8 @@ class ArchiveDisposition:
             "document_cnt_status_counts": dict(sorted(self.document_cnt_status_counts.items())),
             "excluded_by_return_type": dict(sorted(self.excluded_by_return_type.items())),
             "anomalies_by_reason": dict(sorted(self.anomalies_by_reason.items())),
+            "parsed_by_index_match": dict(sorted(self.parsed_by_index_match.items())),
+            "excluded_by_index_match": dict(sorted(self.excluded_by_index_match.items())),
         }
 
 
@@ -249,8 +258,8 @@ def acquire_original(acquirer, url, *, store, expected_size, etag):
 
 
 def canonical_index_return_type(return_type: str, *, submission_year: int | None) -> str:
-    """Translate index codes verified against the XML for the 2019 and 2020 submission years."""
-    if type(submission_year) is int and submission_year in (2019, 2020):
+    """Translate codes from the 2019 and 2020 annual filing indexes."""
+    if type(submission_year) is int and submission_year in _LEGACY_ADJACENT_INDEX_YEARS:
         return LEGACY_INDEX_RETURN_TYPE_ALIASES.get(return_type, return_type)
     return return_type
 
@@ -549,18 +558,20 @@ def text_at(node, *path):
     return node["text"] if node is not None else None
 
 
-def scan_form990_return(body: bytes, *, filing: Mapping[str, Any], locator: Mapping[str, Any]) -> dict[str, Any]:
+def scan_form990_return(body: bytes, *, filing: Mapping[str, Any] | None, locator: Mapping[str, Any]) -> dict[str, Any]:
     """Stream-parse an IRS return XML via Expat without retaining a whole-document DOM.
 
-    Proves root namespace/version, ReturnHeader identity against ``filing``,
-    single main-form uniqueness, and ``ReturnData/@documentCnt`` accounting while
-    emitting exact positional XPaths on captured Part VII and Schedule I subtrees.
+    Checks ReturnHeader identity against the supplied filing-index row. An explicit
+    ``filing=None`` validates XML identity and captures the filer name from the header.
+    Both paths check the root, main form and document count and preserve exact
+    positional XPaths on captured Part VII and Schedule I subtrees.
     """
     return_version: str | None = None
     header_seen = 0
     data_seen = 0
     in_header = False
     in_filer = False
+    in_filer_business_name = False
     in_data = False
     in_irs990 = False
     in_schedule_i = False
@@ -625,7 +636,7 @@ def scan_form990_return(body: bytes, *, filing: Mapping[str, Any], locator: Mapp
         nonlocal depth, in_tail, return_version
         nonlocal header_seen, data_seen, in_header, in_filer, in_data, in_irs990, in_schedule_i
         nonlocal nested_container, declared_doc_cnt_raw, observed_doc_cnt, schedule_i_count, filer_seen
-        nonlocal subtree_target
+        nonlocal subtree_target, in_filer_business_name
 
         _flush_tail()
         if subtree_stack:
@@ -682,8 +693,18 @@ def scan_form990_return(body: bytes, *, filing: Mapping[str, Any], locator: Mapp
                     if filer_seen > 1:
                         raise IRS990Error("IRS singleton element repeats: Filer")
                     in_filer = True
-            elif in_filer and depth == 4 and tag == f"{_NS_PREFIX}EIN":
-                _start_scalar(header_fields, seen_header_keys, "EIN", "EIN", depth)
+            elif in_filer and depth == 4:
+                if tag == f"{_NS_PREFIX}EIN":
+                    _start_scalar(header_fields, seen_header_keys, "EIN", "EIN", depth)
+                elif filing is None and tag == f"{_NS_PREFIX}BusinessName":
+                    if "BusinessName" in seen_header_keys:
+                        raise IRS990Error("IRS singleton element repeats: Filer/BusinessName")
+                    seen_header_keys.add("BusinessName")
+                    in_filer_business_name = True
+            elif in_filer_business_name and depth == 5:
+                scalar_key = _FILER_BUSINESS_NAME_TAGS.get(tag)
+                if scalar_key is not None:
+                    _start_scalar(header_fields, seen_header_keys, scalar_key, scalar_key, depth)
             return
 
         if in_data:
@@ -760,7 +781,7 @@ def scan_form990_return(body: bytes, *, filing: Mapping[str, Any], locator: Mapp
 
     def end(tag: str) -> None:
         nonlocal depth, in_tail
-        nonlocal in_header, in_filer, in_data, in_irs990, in_schedule_i
+        nonlocal in_header, in_filer, in_filer_business_name, in_data, in_irs990, in_schedule_i
         nonlocal nested_container, active_scalar, subtree_target, tail_target_node
 
         _flush_tail()
@@ -779,7 +800,9 @@ def scan_form990_return(body: bytes, *, filing: Mapping[str, Any], locator: Mapp
                 target_dict[key] = "".join(chunks) if chunks else None
                 active_scalar = None
             if in_header:
-                if depth == 3 and in_filer:
+                if depth == 4 and in_filer_business_name:
+                    in_filer_business_name = False
+                elif depth == 3 and in_filer:
                     in_filer = False
                 elif depth == 2:
                     in_header = False
@@ -820,28 +843,51 @@ def scan_form990_return(body: bytes, *, filing: Mapping[str, Any], locator: Mapp
     elif not (declared_doc_cnt_raw.isascii() and declared_doc_cnt_raw.isdigit()):
         raise IRS990Error("IRS declared return document count is malformed")
     else:
-        declared_doc_cnt = int(declared_doc_cnt_raw)
+        try:
+            declared_doc_cnt = int(declared_doc_cnt_raw)
+        except ValueError as error:
+            raise IRS990Error("IRS declared return document count is malformed") from error
         if observed_doc_cnt > declared_doc_cnt:
             raise IRS990Error("IRS observed return document count exceeds declared documentCnt")
         document_cnt_status = "matched" if observed_doc_cnt == declared_doc_cnt else "redacted_fewer"
 
-    index = filing["native_index"]
-    index_form_type = canonical_index_return_type(index["RETURN_TYPE"], submission_year=filing.get("submission_year"))
+    ein = header_fields.get("EIN")
     form_type = header_fields.get("ReturnTypeCd")
     end_date = header_fields.get("TaxPeriodEndDt")
-    if (
-        header_fields.get("EIN") != index["EIN"]
-        or form_type != index_form_type
-        or not end_date
-        or _ISO_DATE_RE.fullmatch(end_date) is None
-        or end_date[:7].replace("-", "") != index["TAX_PERIOD"]
-    ):
-        raise IRS990Error("IRS XML EIN, return type or tax period differs from the index")
+    tax_period = end_date[:7].replace("-", "") if end_date and _ISO_DATE_RE.fullmatch(end_date) else None
+    if filing is None:
+        if ein is None or _EIN_RE.fullmatch(ein) is None:
+            raise IRS990Error("IRS XML filer EIN is missing or malformed")
+        if tax_period is None:
+            raise IRS990Error("IRS XML tax period end is missing or malformed")
+        if form_type not in FORM_NODES:
+            raise IRS990Error("IRS XML return type is missing or unrecognized")
+        name_lines = (header_fields.get(key) for key in _FILER_BUSINESS_NAME_TAGS.values())
+        filing = {
+            "ein": ein,
+            "tax_period": tax_period,
+            "organization_name": " ".join(line for line in name_lines if line) or None,
+            "return_id": None,
+            "native_index": None,
+        }
+    else:
+        index = filing["native_index"]
+        index_form_type = canonical_index_return_type(
+            index["RETURN_TYPE"], submission_year=filing.get("submission_year")
+        )
+        if (
+            ein != index["EIN"]
+            or form_type != index_form_type
+            or tax_period is None
+            or tax_period != index["TAX_PERIOD"]
+        ):
+            raise IRS990Error("IRS XML EIN, return type or tax period differs from the index")
+    assert end_date is not None
     try:
         date.fromisoformat(end_date)
     except ValueError as error:
         raise IRS990Error("IRS XML tax period end is not a calendar date") from error
-    if index_form_type not in FORM_NODES or main_form_counts[FORM_NODES[index_form_type]] != 1:
+    if form_type is None or form_type not in FORM_NODES or main_form_counts[FORM_NODES[form_type]] != 1:
         raise IRS990Error("IRS form body differs from its return type")
     if sum(main_form_counts.values()) != 1:
         raise IRS990Error("IRS XML has conflicting main return forms")
@@ -1080,14 +1126,46 @@ class IRS990ArchiveStream(Iterable[IRS990ParsedReturn | IRS990Anomaly | IRS990Sk
         return_types: Iterable[str] = ("990",),
         on_anomaly: str = "yield",
         yield_skipped: bool = False,
+        archive_year: int | None = None,
+        secondary_index_by_oid: Mapping[str, dict[str, Any]] | None = None,
+        archive_url: str | None = None,
+        allow_xml_only: bool = False,
     ) -> None:
         allowed = frozenset(return_types)
         if not allowed or not allowed <= set(FORM_NODES):
             raise IRS990Error("IRS archive return_types must select supported TEOS form types")
         if on_anomaly not in {"yield", "raise"}:
             raise IRS990Error("IRS archive on_anomaly must be 'yield' or 'raise'")
+        if archive_year is not None:
+            _validate_submission_year(archive_year)
+        if archive_url is not None:
+            validate_url(archive_url)
+            if not archive_url.endswith(".zip"):
+                raise IRS990Error("IRS archive_url must select an official ZIP archive")
+            if archive_year is not None and not archive_url.startswith(f"{BASE_URL}{archive_year}/"):
+                raise IRS990Error("IRS archive_url differs from archive_year")
+        adjacent_index_year = _LEGACY_ADJACENT_INDEX_YEARS.get(archive_year) if archive_year is not None else None
+        if adjacent_index_year is not None and secondary_index_by_oid is None:
+            raise IRS990Error("IRS 2019–2020 archive matching requires secondary_index_by_oid")
+        if adjacent_index_year is None and (secondary_index_by_oid is not None or allow_xml_only):
+            raise IRS990Error("IRS secondary index matching and XML-only admission require archive_year 2019 or 2020")
+        if (
+            archive_year is not None
+            and isinstance(index_by_oid, IRS990IndexMap)
+            and index_by_oid.submission_year != archive_year
+        ):
+            raise IRS990Error("IRS primary index year differs from archive_year")
+        if (
+            isinstance(secondary_index_by_oid, IRS990IndexMap)
+            and secondary_index_by_oid.submission_year != adjacent_index_year
+        ):
+            raise IRS990Error("IRS secondary index year differs from the adjacent index year")
         self._source = zip_path_or_stream
         self._index_by_oid = index_by_oid
+        self._secondary_index_by_oid = secondary_index_by_oid
+        self._archive_year = archive_year
+        self._adjacent_index_year = adjacent_index_year
+        self._allow_xml_only = allow_xml_only
         self._archive_sha256 = archive_sha256
         self._return_types = allowed
         self._on_anomaly = on_anomaly
@@ -1119,6 +1197,16 @@ class IRS990ArchiveStream(Iterable[IRS990ParsedReturn | IRS990Anomaly | IRS990Sk
             member_sha256=member_sha256,
         )
 
+    def _skip_excluded_member(
+        self, member_name: str, oid: str, rtype: str, index_match: str | None
+    ) -> Iterator[IRS990SkippedMember]:
+        self.disposition.skipped_excluded_return_type += 1
+        self.disposition.excluded_by_return_type[rtype] += 1
+        if index_match is not None:
+            self.disposition.excluded_by_index_match[index_match] += 1
+        if self._yield_skipped:
+            yield IRS990SkippedMember(member_name, oid, rtype, "excluded_return_type")
+
     def __iter__(self) -> Iterator[IRS990ParsedReturn | IRS990Anomaly | IRS990SkippedMember]:
         if self._consumed:
             raise IRS990Error("IRS archive stream can only be iterated once")
@@ -1126,8 +1214,7 @@ class IRS990ArchiveStream(Iterable[IRS990ParsedReturn | IRS990Anomaly | IRS990Sk
 
         _check_archive_size(self._source)
 
-        index_map = self._index_by_oid
-        fast_index = isinstance(index_map, IRS990IndexMap)
+        secondary = self._secondary_index_by_oid
         seen_oids: set[str] = set()
 
         try:
@@ -1186,33 +1273,55 @@ class IRS990ArchiveStream(Iterable[IRS990ParsedReturn | IRS990Anomaly | IRS990Sk
                     continue
                 seen_oids.add(oid)
 
+                index_map = self._index_by_oid
+                index_year = self._archive_year
+                index_match = None
+                if secondary is not None:
+                    index_match = "same_year"
+                    if oid in secondary:
+                        if oid in index_map:
+                            yield self._emit_anomaly(
+                                member_name=entry.filename,
+                                object_id=oid,
+                                reason="ambiguous_index_match",
+                                detail="Archive OBJECT_ID appears in both legacy filing indexes",
+                            )
+                            continue
+                        index_map = secondary
+                        index_year = self._adjacent_index_year
+                        index_match = "adjacent_year"
+
                 filing = None
-                if fast_index:
+                rtype = None
+                if isinstance(index_map, IRS990IndexMap):
                     rtype = index_map.return_type(oid)
-                    if rtype is None:
-                        yield self._emit_anomaly(
-                            member_name=entry.filename,
-                            object_id=oid,
-                            reason="unindexed_member",
-                            detail="Archive OBJECT_ID is absent from the annual filing index",
-                        )
-                        continue
-                    submission_year = index_map.submission_year
-                else:
-                    if oid not in index_map:
-                        yield self._emit_anomaly(
-                            member_name=entry.filename,
-                            object_id=oid,
-                            reason="unindexed_member",
-                            detail="Archive OBJECT_ID is absent from the annual filing index",
-                        )
-                        continue
+                    index_year = index_map.submission_year
+                elif oid in index_map:
                     filing = index_map[oid]
                     rtype = filing["native_index"]["RETURN_TYPE"]
-                    submission_year = filing.get("submission_year")
+                    row_year = filing.get("submission_year")
+                    if index_year is not None and (type(row_year) is not int or row_year != index_year):
+                        raise IRS990Error("IRS index row year differs from its declared index year")
+                    index_year = row_year
 
-                rtype = canonical_index_return_type(rtype, submission_year=submission_year)
-                if rtype not in self._return_types:
+                if rtype is None and filing is None:
+                    if not self._allow_xml_only:
+                        yield self._emit_anomaly(
+                            member_name=entry.filename,
+                            object_id=oid,
+                            reason="unindexed_member",
+                            detail=(
+                                "Archive OBJECT_ID is absent from both legacy filing indexes"
+                                if secondary is not None
+                                else "Archive OBJECT_ID is absent from the annual filing index"
+                            ),
+                        )
+                        continue
+                    index_year = None
+                    index_match = "xml_only_unindexed"
+                else:
+                    if rtype is not None:
+                        rtype = canonical_index_return_type(rtype, submission_year=index_year)
                     if rtype not in FORM_NODES:
                         yield self._emit_anomaly(
                             member_name=entry.filename,
@@ -1222,16 +1331,9 @@ class IRS990ArchiveStream(Iterable[IRS990ParsedReturn | IRS990Anomaly | IRS990Sk
                             return_type=rtype,
                         )
                         continue
-                    self.disposition.skipped_excluded_return_type += 1
-                    self.disposition.excluded_by_return_type[rtype] += 1
-                    if self._yield_skipped:
-                        yield IRS990SkippedMember(
-                            member_name=entry.filename,
-                            object_id=oid,
-                            return_type=rtype,
-                            reason="excluded_return_type",
-                        )
-                    continue
+                    if rtype not in self._return_types:
+                        yield from self._skip_excluded_member(entry.filename, oid, rtype, index_match)
+                        continue
 
                 if entry.flag_bits & 1:
                     yield self._emit_anomaly(
@@ -1268,16 +1370,17 @@ class IRS990ArchiveStream(Iterable[IRS990ParsedReturn | IRS990Anomaly | IRS990Sk
                     )
                     continue
 
-                if filing is None:
+                if rtype is not None and filing is None:
                     filing = index_map[oid]
                 try:
+                    # Reconcile XML using the matched index year before assigning the archive year.
                     record = scan_form990_return(
                         body,
                         filing=filing,
                         locator={
                             "archive_sha256": self._archive_sha256,
                             "member_name": entry.filename,
-                            "index_row": filing["index_row"],
+                            "index_row": filing["index_row"] if filing is not None else None,
                         },
                     )
                 except IRS990Error as error:
@@ -1291,6 +1394,23 @@ class IRS990ArchiveStream(Iterable[IRS990ParsedReturn | IRS990Anomaly | IRS990Sk
                     )
                     continue
 
+                rtype = record["return_type"]
+                if filing is None:
+                    if rtype not in self._return_types:
+                        yield from self._skip_excluded_member(entry.filename, oid, rtype, index_match)
+                        continue
+                    record.update(object_id=oid, index_row=None)
+                if index_match is not None:
+                    match_fields = {
+                        "archive_year": self._archive_year,
+                        "index_year": index_year,
+                        "index_match": index_match,
+                    }
+                    record.update(match_fields, submission_year=self._archive_year)
+                    record["source_locator"].update(match_fields)
+                    if filing is not None:
+                        record["source_locator"]["submission_year"] = self._archive_year
+                    self.disposition.parsed_by_index_match[index_match] += 1
                 self.disposition.parsed_returns += 1
                 self.disposition.parsed_by_return_type[rtype] += 1
                 self.disposition.parsed_by_version[record["return_version"]] += 1
@@ -1312,11 +1432,16 @@ def iter_archive_returns(
     return_types: Iterable[str] = ("990",),
     on_anomaly: str = "yield",
     yield_skipped: bool = False,
+    archive_year: int | None = None,
+    secondary_index_by_oid: Mapping[str, dict[str, Any]] | None = None,
+    archive_url: str | None = None,
+    allow_xml_only: bool = False,
 ) -> IRS990ArchiveStream:
     """Stream an official TEOS ZIP member-by-member without extracting to disk.
 
-    Fast-skips excluded return types (such as 990EZ, 990PF, 990T) via ``index_by_oid``
-    while recording complete entry counts in ``stream.disposition``.
+    For an explicit 2019 or 2020 archive year, supply the primary and adjacent
+    annual indexes. ``allow_xml_only`` admits validated returns missing from both.
+    Indexed exclusions skip decompression. See ``stream.disposition`` for entry counts.
     """
     return IRS990ArchiveStream(
         zip_path_or_stream,
@@ -1325,6 +1450,10 @@ def iter_archive_returns(
         return_types=return_types,
         on_anomaly=on_anomaly,
         yield_skipped=yield_skipped,
+        archive_year=archive_year,
+        secondary_index_by_oid=secondary_index_by_oid,
+        archive_url=archive_url,
+        allow_xml_only=allow_xml_only,
     )
 
 
