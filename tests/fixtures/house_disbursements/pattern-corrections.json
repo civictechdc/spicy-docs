@@ -8090,6 +8090,307 @@
       "byte_offset": 5668173,
       "row_sha256": "e1c6deb316cfcd9a8a32c6700cba0033ad367f5ad964b645e88b5949c5d6b5ec",
       "original_record": "2025 HON. TROY DOWNING,LY2025,MT02DOT,INTERN ALLOWANCES,INTRN,PERSONNEL COMPENSATION,11,DETAIL,,GL, ,TOMASOVIC BRAD,   ,10-Sep-25,1-Sep-25,PART-TIME EMPLOYEE (OTHER COMPENSATION),1100,750\r\n"
+    },
+    "2018-q1-detail.csv:76734": {
+      "file": "2018-q1-detail.csv",
+      "record_number": 76734,
+      "byte_offset": 12690092,
+      "row_sha256": "8e52789e51b6c5aeed42efa6a17a834c9817b4c32b0900c55a72956e0655c2bc",
+      "original_record": "2018 HON. CHELLIE PINGREE,OFFICIAL EXPENSES OF MEMBERS,SUPPLIES AND MATERIALS,DETAIL,1-Mar-18,AP,E0603389,PORTLAND PRESS HERALD/ME SUNDAY TELEGRAM,6-Mar-18,5-Mar-19,PUBLICATIONS/REFERENCE MAT'L,213.95\r\n"
+    },
+    "2019-q2-detail.csv:77702": {
+      "file": "2019-q2-detail.csv",
+      "record_number": 77702,
+      "byte_offset": 12780950,
+      "row_sha256": "b7463fa6f5f3230f7ac3c044ac9bf2834b5deca2a75ab43c8d323261c17e183a",
+      "original_record": "2019 HON. CHELLIE PINGREE,OFFICIAL EXPENSES OF MEMBERS,SUPPLIES AND MATERIALS,DETAIL,24-Apr-19,AP,1103863,CITI PCARD-BANGOR DAILY NEWS,11-Mar-19,11-Mar-20,PUBLICATIONS/REFERENCE MAT'L,93.9\r\n"
+    },
+    "2020-q1-detail.csv:85092": {
+      "file": "2020-q1-detail.csv",
+      "record_number": 85092,
+      "byte_offset": 14043416,
+      "row_sha256": "fc2d97b9bd0db63e571bb584523fe0185de5095cd10b89b9bd290c0f306877d9",
+      "original_record": "2020 HON. CHELLIE PINGREE,OFFICIAL EXPENSES OF MEMBERS,SUPPLIES AND MATERIALS,DETAIL,17-Jan-20,AP,1238468,CITI PCARD-PRESS HERALD MAINE SUNDAY,15-Mar-20,15-Mar-21,PUBLICATIONS/REFERENCE MAT'L,224.93\r\n"
+    },
+    "2020-q4-detail.csv:56386": {
+      "file": "2020-q4-detail.csv",
+      "record_number": 56386,
+      "byte_offset": 9425516,
+      "row_sha256": "5101cdb7a8a566ef6b9411b3973003025a5e44bca4005115b68843ca7e6ccd85",
+      "original_record": "2020 HON. CHELLIE PINGREE,OFFICIAL EXPENSES OF MEMBERS,SUPPLIES AND MATERIALS,DETAIL,11-Dec-20,AP,1360743,CITI PCARD-PRESS HERALD MAINE SUNDAY,20-Nov-20,18-Mar-22,PUBLICATIONS/REFERENCE MAT'L,224.93\r\n"
+    },
+    "2023-q1-detail.csv:93560": {
+      "file": "2023-q1-detail.csv",
+      "record_number": 93560,
+      "byte_offset": 18418993,
+      "row_sha256": "678feaf2c7590a42f7cb6a731b37deb629add3125531ede00c44f51307f88e94",
+      "original_record": "2022 HON. CHELLIE PINGREE,LY2022,ME01PIC,OFFICIAL EXPENSES OF MEMBERS,OTHER,SUPPLIES AND MATERIALS,26,DETAIL,11-Jan-23,AP,1627007,CITI PCARD-PRESS HERALD MAINE SUNDAY,33707,29-Nov-22,29-Nov-23,PUBLICATIONS/REFERENCE MAT'L,2630,224.93\r\n"
+    },
+    "2021-q4-detail.csv:47199": {
+      "file": "2021-q4-detail.csv",
+      "record_number": 47199,
+      "byte_offset": 7936981,
+      "row_sha256": "7ce1a5a271d36a85d9eff62fbcc120cdfeb1c2d1d0fb427a1aedc0cbad935249",
+      "original_record": "2021 HON. BILL HUIZENGA,OFFICIAL EXPENSES OF MEMBERS,SUPPLIES AND MATERIALS,DETAIL,14-Dec-21,AP,X0001396,LUNGA PRESLEY A.,13-Nov-21,12-Dec-21,PUBLICATIONS/REFERENCE MAT'L,19.98,\r\n"
+    },
+    "2022-q1-detail.csv:51105": {
+      "file": "2022-q1-detail.csv",
+      "record_number": 51105,
+      "byte_offset": 8544728,
+      "row_sha256": "e69fe14e5c4b72256c956411606b2b8c658f2cedf606a5f308bacee398d3bee7",
+      "original_record": "2022 HON. BILL HUIZENGA,OFFICIAL EXPENSES OF MEMBERS,SUPPLIES AND MATERIALS,DETAIL,24-Jan-22,AP,X0002375,LUNGA PRESLEY A.,13-Jan-22,12-Feb-22,PUBLICATIONS/REFERENCE MAT'L,11.99,\r\n"
+    },
+    "2022-q1-detail.csv:51121": {
+      "file": "2022-q1-detail.csv",
+      "record_number": 51121,
+      "byte_offset": 8547394,
+      "row_sha256": "1205326290e6d8670eb572d3a0b5dae2cd91b91e2798799a4abf5148f46b4bad",
+      "original_record": "2022 HON. BILL HUIZENGA,OFFICIAL EXPENSES OF MEMBERS,SUPPLIES AND MATERIALS,DETAIL,3-Mar-22,AP,X0003421,LUNGA PRESLEY A.,14-Feb-22,13-Mar-22,PUBLICATIONS/REFERENCE MAT'L,23.98,\r\n"
+    },
+    "2022-q1-detail.csv:51259": {
+      "file": "2022-q1-detail.csv",
+      "record_number": 51259,
+      "byte_offset": 8568933,
+      "row_sha256": "4bc4e124d3c6ff3fce428b6b2df6cc6c886a472202dcfc93e59c5c9c51fbbe65",
+      "original_record": "2021 HON. BILL HUIZENGA,OFFICIAL EXPENSES OF MEMBERS,SUPPLIES AND MATERIALS,DETAIL,4-Jan-22,AP,X0001022,LUNGA PRESLEY A.,13-Dec-21,12-Jan-22,PUBLICATIONS/REFERENCE MAT'L,23.98,\r\n"
+    },
+    "2022-q2-detail.csv:51676": {
+      "file": "2022-q2-detail.csv",
+      "record_number": 51676,
+      "byte_offset": 8585581,
+      "row_sha256": "7209761f32496456d1f9745eddcc00811ca9e4c726ca03078b9cad49fe8be462",
+      "original_record": "2022 HON. BILL HUIZENGA,OFFICIAL EXPENSES OF MEMBERS,SUPPLIES AND MATERIALS,DETAIL,6-Apr-22,AP,X0004399,LUNGA PRESLEY A.,14-Mar-22,13-Apr-22,PUBLICATIONS/REFERENCE MAT'L,23.98,\r\n"
+    },
+    "2023-q1-detail.csv:59927": {
+      "file": "2023-q1-detail.csv",
+      "record_number": 59927,
+      "byte_offset": 11850024,
+      "row_sha256": "fe934a663b3c9d29b25eeb75afc75b42f060279233df2802f22e2a957491f170",
+      "original_record": "2023 HON. BILL HUIZENGA,LY2023,MI04HUB,OFFICIAL EXPENSES OF MEMBERS,OTHER,SUPPLIES AND MATERIALS,26,DETAIL,2-Feb-23,AP,X0044560,LUNGA PRESLEY A.,   ,13-Jan-23,12-Feb-23,PUBLICATIONS/REFERENCE MAT'L,2630,23.98\r\n"
+    },
+    "2023-q1-detail.csv:60113": {
+      "file": "2023-q1-detail.csv",
+      "record_number": 60113,
+      "byte_offset": 11884371,
+      "row_sha256": "193a0097671bbf5bdeaa4f8210f77260fe25b77cb0f4de14f24247e78e71a9bc",
+      "original_record": "2022 HON. BILL HUIZENGA,LY2022,MI02HUB,OFFICIAL EXPENSES OF MEMBERS,OTHER,SUPPLIES AND MATERIALS,26,DETAIL,6-Jan-23,AP,X0036500,LUNGA PRESLEY A.,   ,13-Dec-22,12-Jan-23,PUBLICATIONS/REFERENCE MAT'L,2630,23.98\r\n"
+    },
+    "2023-q4-detail.csv:54642": {
+      "file": "2023-q4-detail.csv",
+      "record_number": 54642,
+      "byte_offset": 10810000,
+      "row_sha256": "e54161a770848f710e6a9facaa3f63a5758195d1d9681b87b28c9ee6a8bbbb06",
+      "original_record": "2023 HON. BILL HUIZENGA,LY2023,MI04HUB,OFFICIAL EXPENSES OF MEMBERS,OTHER,SUPPLIES AND MATERIALS,26,DETAIL,19-Dec-23,AP,X0127804,LUNGA PRESLEY A.,   ,13-Dec-23,12-Jan-24,PUBLICATIONS/REFERENCE MAT'L,2630,29.98\r\n"
+    },
+    "2024-q1-detail.csv:64881": {
+      "file": "2024-q1-detail.csv",
+      "record_number": 64881,
+      "byte_offset": 12762858,
+      "row_sha256": "bee385ccc80e31c90d360d0afac31f75d3f5235dd4ef2712e1128464e2395c91",
+      "original_record": "2024 HON. BILL HUIZENGA,LY2024,MI04HUB,OFFICIAL EXPENSES OF MEMBERS,OTHER,SUPPLIES AND MATERIALS,26,DETAIL,5-Feb-24,AP,X0135223,LUNGA PRESLEY A.,   ,13-Jan-24,12-Feb-24,PUBLICATIONS/REFERENCE MAT'L,2630,29.98\r\n"
+    },
+    "2023-q2-detail.csv:112328": {
+      "file": "2023-q2-detail.csv",
+      "record_number": 112328,
+      "byte_offset": 22114055,
+      "row_sha256": "0d27975265dc6aa3a33e70512580d7209e5147f45e00a8bbd555fd3505e100e1",
+      "original_record": "2023 HON. GABE VASQUEZ,LY2023,NM02VAG,OFFICIAL EXPENSES OF MEMBERS,OTHER,EQUIPMENT,31,DETAIL,31-May-23,GL,MNT0125240, ,   ,1-Apr-23,30-Apr-23,MAINTENANCE / REPAIRS,3118,92.25\r\n"
+    },
+    "2023-q2-detail.csv:112329": {
+      "file": "2023-q2-detail.csv",
+      "record_number": 112329,
+      "byte_offset": 22114231,
+      "row_sha256": "25ba416e165eb023ae5077fdb4713520a441890006be6065a46f7a060546b349",
+      "original_record": "2023 HON. GABE VASQUEZ,LY2023,NM02VAG,OFFICIAL EXPENSES OF MEMBERS,OTHER,EQUIPMENT,31,DETAIL,31-May-23,GL,MNT0125240, ,   ,1-May-23,31-May-23,MAINTENANCE / REPAIRS,3118,167\r\n"
+    },
+    "2023-q3-detail.csv:114432": {
+      "file": "2023-q3-detail.csv",
+      "record_number": 114432,
+      "byte_offset": 22586510,
+      "row_sha256": "c457718c8f79d90fdb1b7f504d2099f39913451af9f959f44e294d7ec144f248",
+      "original_record": "2023 HON. GABE VASQUEZ,LY2023,NM02VAG,OFFICIAL EXPENSES OF MEMBERS,OTHER,EQUIPMENT,31,DETAIL,28-Sep-23,GL,AMM0128262, ,   ,1-Apr-23,30-Apr-23,MAINTENANCE / REPAIRS,3118,11.25,\r\n"
+    },
+    "2024-q2-detail.csv:73858": {
+      "file": "2024-q2-detail.csv",
+      "record_number": 73858,
+      "byte_offset": 14482975,
+      "row_sha256": "14b4273370824772469161c1f779c88b2ec1d082c0aaa01a67e679eb5caebb08",
+      "original_record": "2024 HON. NANCY MACE,LY2024,SC01MAN,OFFICIAL EXPENSES OF MEMBERS,OTHER,EQUIPMENT,31,DETAIL,28-Jun-24,GL,MNT0134884, ,   ,29-May-24,31-May-24,MAINTENANCE / REPAIRS,3118,15\r\n"
+    },
+    "2024-q2-detail.csv:74394": {
+      "file": "2024-q2-detail.csv",
+      "record_number": 74394,
+      "byte_offset": 14588783,
+      "row_sha256": "6592bdf841bef941c89c4809c9dc4b71f33b36c17bd27b2e95ed96ee8d9b0eee",
+      "original_record": "2024 HON. NICOLE MALLIOTAKIS,LY2024,NY11MAN,OFFICIAL EXPENSES OF MEMBERS,OTHER,EQUIPMENT,31,DETAIL,28-Jun-24,GL,MNT0134884, ,   ,1-Jun-24,7-Jun-24,MAINTENANCE / REPAIRS,3118,45.73\r\n"
+    },
+    "2024-q2-detail.csv:112658": {
+      "file": "2024-q2-detail.csv",
+      "record_number": 112658,
+      "byte_offset": 22054006,
+      "row_sha256": "3e17592ba605522fffd5ce869caac558fdfc89b4a3f54460b55e53298c79d65c",
+      "original_record": "2024 HON. GABE VASQUEZ,LY2024,NM02VAG,OFFICIAL EXPENSES OF MEMBERS,OTHER,EQUIPMENT,31,DETAIL,31-May-24,GL,MNT0134250, ,   ,1-May-24,31-May-24,MAINTENANCE / REPAIRS,3118,259.25\r\n"
+    },
+    "2024-q2-detail.csv:112659": {
+      "file": "2024-q2-detail.csv",
+      "record_number": 112659,
+      "byte_offset": 22054183,
+      "row_sha256": "ecedd7aaa200914b59e36b6b88286cabe3a81c140ec807a79d4bfec174b75ad5",
+      "original_record": "2024 HON. GABE VASQUEZ,LY2024,NM02VAG,OFFICIAL EXPENSES OF MEMBERS,OTHER,EQUIPMENT,31,DETAIL,31-May-24,GL,MNT0134250, ,   ,21-May-24,31-May-24,MAINTENANCE / REPAIRS,3118,17.74\r\n"
+    },
+    "2024-q2-detail.csv:112661": {
+      "file": "2024-q2-detail.csv",
+      "record_number": 112661,
+      "byte_offset": 22054535,
+      "row_sha256": "327e745706632056361e69160d751a42a4f7345ed8b7ae766a4c18df111552c6",
+      "original_record": "2024 HON. GABE VASQUEZ,LY2024,NM02VAG,OFFICIAL EXPENSES OF MEMBERS,OTHER,EQUIPMENT,31,DETAIL,28-Jun-24,GL,MNT0134884, ,   ,1-Jun-24,30-Jun-24,MAINTENANCE / REPAIRS,3118,217\r\n"
+    },
+    "2024-q3-detail.csv:107931": {
+      "file": "2024-q3-detail.csv",
+      "record_number": 107931,
+      "byte_offset": 21166003,
+      "row_sha256": "299f29932f458dd1be64f0412e6a034b9666906bbcce3ec8af0eabd95c6b68d3",
+      "original_record": "2024 HON. GABE VASQUEZ,LY2024,NM02VAG,OFFICIAL EXPENSES OF MEMBERS,OTHER,EQUIPMENT,31,DETAIL,31-Jul-24,GL,MNT0135580, ,   ,1-Jul-24,31-Jul-24,MAINTENANCE / REPAIRS,3118,217\r\n"
+    },
+    "2024-q3-detail.csv:107945": {
+      "file": "2024-q3-detail.csv",
+      "record_number": 107945,
+      "byte_offset": 21168729,
+      "row_sha256": "b2f2a722e22c62421b41f95e35ae9ccc2ac0802215bf3ceddac9218903c3665b",
+      "original_record": "2023 HON. GABE VASQUEZ,LY2023,NM02VAG,OFFICIAL EXPENSES OF MEMBERS,OTHER,EQUIPMENT,31,DETAIL,3-Jul-24,AP,1761736,XEROX CORPORATION,9663,2-Jun-24,8-Jun-24,OFFICE EQUIP PURCH LESS THAN $25 000,3105,10202\r\n"
+    },
+    "2017-q4-detail.csv:89049": {
+      "file": "2017-q4-detail.csv",
+      "record_number": 89049,
+      "byte_offset": 14768055,
+      "row_sha256": "fb8de0c306ba686d7782f6748d29829e6a2fc2b390ffd7566940b870fc736993",
+      "original_record": "2017 COMMITTEE ON RULES,GENERAL EXPENDITURES,SUPPLIES AND MATERIALS,DETAIL,20-Nov-17,AP,957556,CITI PCARD-CFR FOREIGN AFFAIRS M,29-Sep-17,27-Oct-17,PUBLICATIONS/REFERENCE MAT'L,-57.1\r\n"
+    },
+    "2023-q3-detail.csv:54807": {
+      "file": "2023-q3-detail.csv",
+      "record_number": 54807,
+      "byte_offset": 10852032,
+      "row_sha256": "ee2c5326c4a525c04775040fa090cb19a11bb5ded1407efdb421835ced41ecf4",
+      "original_record": "2023 HON. DIANA HARSHBARGER,LY2023,TN01HAD,OFFICIAL EXPENSES OF MEMBERS,OTHER,SUPPLIES AND MATERIALS,26,DETAIL,20-Jul-23,AP,X0046454,CITIBANK -Foreign Affairs Mag,33707,24-Jan-23,24-Jan-23,PUBLICATIONS/REFERENCE MAT'L,2630,37.05,\r\n"
+    },
+    "2023-q4-detail.csv:51042": {
+      "file": "2023-q4-detail.csv",
+      "record_number": 51042,
+      "byte_offset": 10099034,
+      "row_sha256": "1ed4dfbf9db93ca639da948d71e6de02f6e9bc197c51dad9c3c97d44f776f023",
+      "original_record": "2023 HON. DIANA HARSHBARGER,LY2023,TN01HAD,OFFICIAL EXPENSES OF MEMBERS,OTHER,SUPPLIES AND MATERIALS,26,DETAIL,6-Oct-23,AP,X0084319,CITIBANK -Foreign Affairs Mag,33707,12-Jun-23,31-Dec-23,PUBLICATIONS/REFERENCE MAT'L,2630,-23.3\r\n"
+    },
+    "2025-q1-detail.csv:118368": {
+      "file": "2025-q1-detail.csv",
+      "record_number": 118368,
+      "byte_offset": 23250826,
+      "row_sha256": "e9db8d16af3456df78b4e27d965392f5311e7fffa7b59dd13fd3cf96b5413cee",
+      "original_record": "2024 HON. MICHAEL WALTZ,LY2024,FL06WAM,OFFICIAL EXPENSES OF MEMBERS,OTHER,SUPPLIES AND MATERIALS,26,DETAIL,31-Jan-25,AP,X0221878,CITIBANK -Foreign Affairs Mag,33707,27-Nov-24,26-Dec-24,PUBLICATIONS/REFERENCE MAT'L,2630,37.05\r\n"
+    },
+    "2017-q1-detail.csv:60490": {
+      "file": "2017-q1-detail.csv",
+      "record_number": 60490,
+      "byte_offset": 10011890,
+      "row_sha256": "b263650db1ac6cf141f55ab46e1b0faf40fcaa5764f187868c0bebf4281a6d50",
+      "original_record": "2017 HON. MICHAEL T. MCCAUL,OFFICIAL EXPENSES OF MEMBERS,SUPPLIES AND MATERIALS,DETAIL,23-Mar-17,AP,E0498538,THE STATESMAN,1-Mar-17,28-Feb-18,PUBLICATIONS/REFERENCE MAT'L,515.79\r\n"
+    },
+    "2018-q2-detail.csv:53348": {
+      "file": "2018-q2-detail.csv",
+      "record_number": 53348,
+      "byte_offset": 8841592,
+      "row_sha256": "2d8c02f93a8e2097c5ef8b35d7f2bf079daa4803cf13b92bf525eb0505a659bb",
+      "original_record": "2018 HON. BILLY LONG,OFFICIAL EXPENSES OF MEMBERS,SUPPLIES AND MATERIALS,DETAIL,24-May-18,AP,E0626725,CARTHAGE PRESS,11-May-18,11-May-19,PUBLICATIONS/REFERENCE MAT'L,35\r\n"
+    },
+    "2018-q4-detail.csv:51361": {
+      "file": "2018-q4-detail.csv",
+      "record_number": 51361,
+      "byte_offset": 8517233,
+      "row_sha256": "a9be8ac2a0c49a4640c3be87634b3e4ab6d2ff1ac4f2ee31ebb859850ef14327",
+      "original_record": "2018 HON. BILLY LONG,OFFICIAL EXPENSES OF MEMBERS,SUPPLIES AND MATERIALS,DETAIL,4-Dec-18,AR,AC-14496,GATEHOUSE MEDIA NE,11-May-18,11-May-19,PUBLICATIONS/REFERENCE MAT'L,-7.66\r\n"
+    },
+    "2019-q1-detail.csv:65660": {
+      "file": "2019-q1-detail.csv",
+      "record_number": 65660,
+      "byte_offset": 19763359,
+      "row_sha256": "52380420c4af2f82f4f2087da94b4aaa4cf68a3f9939e7f0188522ea1cbee719",
+      "original_record": "2019 HON. MICHAEL T. MCCAUL,OFFICIAL EXPENSES OF MEMBERS,SUPPLIES AND MATERIALS,DETAIL,16-MAR-2019,AP,01089334,GATEHOUSE AUSTIN,04-MAR-2019,03-MAR-2020,PUBLICATIONS/REFERENCE MAT'L,685.88                                                                                                                 \n"
+    },
+    "2018-q4-detail.csv:31607": {
+      "file": "2018-q4-detail.csv",
+      "record_number": 31607,
+      "byte_offset": 5280343,
+      "row_sha256": "348b6654ad76ab07aa913fbf1767cd384547a7431dce489432e88f0ea6ab4549",
+      "original_record": "2018 HON. LOIS FRANKEL,OFFICIAL EXPENSES OF MEMBERS,TRAVEL,DETAIL,4-Oct-18,AP,E0658621,WOLF IAN,29-Aug-18,31-Aug-18,CAR RENTAL,65.07\r\n"
+    },
+    "2018-q4-detail.csv:31612": {
+      "file": "2018-q4-detail.csv",
+      "record_number": 31612,
+      "byte_offset": 5281054,
+      "row_sha256": "32c161a1b875b062ac33718cd080566961ef39363be9ad7c19cd1232c119f854",
+      "original_record": "2018 HON. LOIS FRANKEL,OFFICIAL EXPENSES OF MEMBERS,TRAVEL,DETAIL,5-Oct-18,AP,1020972,BLEIBERG DANIEL,29-Aug-18,31-Aug-18,TAXI/PARKING/TOLLS,67.99\r\n"
+    },
+    "2018-q4-detail.csv:31624": {
+      "file": "2018-q4-detail.csv",
+      "record_number": 31624,
+      "byte_offset": 5282876,
+      "row_sha256": "ba8260cf1d2c417e704397079e00634a21438be4cc31dd3ec41820b26f1b3b40",
+      "original_record": "2018 HON. LOIS FRANKEL,OFFICIAL EXPENSES OF MEMBERS,TRAVEL,DETAIL,27-Nov-18,AP,1029079,CITIBANK GOV CARD SERVICE,7-Sep-18,13-Nov-18,COMMERCIAL TRANSPORTATION,1182.4\r\n"
+    },
+    "2018-q4-detail.csv:31625": {
+      "file": "2018-q4-detail.csv",
+      "record_number": 31625,
+      "byte_offset": 5283042,
+      "row_sha256": "8660e98e0e1597ce7b64d02b6833f266d68f50ea34e0fa14f8059ec553549c30",
+      "original_record": "2018 HON. LOIS FRANKEL,OFFICIAL EXPENSES OF MEMBERS,TRAVEL,DETAIL,27-Nov-18,AP,1029079,CITIBANK GOV CARD SERVICE,29-Aug-18,31-Aug-18,LODGING,745.8\r\n"
+    },
+    "2020-q1-detail.csv:40636": {
+      "file": "2020-q1-detail.csv",
+      "record_number": 40636,
+      "byte_offset": 6759577,
+      "row_sha256": "0524ed4ce0173f52e931e055fffda21dda338c61ac3fdab72f728f9d4478609e",
+      "original_record": "2020 HON. LOIS FRANKEL,OFFICIAL EXPENSES OF MEMBERS,TRAVEL,DETAIL,20-Feb-20,AP,1255462,CITIBANK GOV CARD SERVICE,22-Jan-20,25-Jan-20,COMMERCIAL TRANSPORTATION,422.81\r\n"
+    },
+    "2020-q3-detail.csv:27721": {
+      "file": "2020-q3-detail.csv",
+      "record_number": 27721,
+      "byte_offset": 4691654,
+      "row_sha256": "e1f88dc6f68835d14de9aeb1faf181db77eda7998f49db7e039698414cf13573",
+      "original_record": "2020 HON. LOIS FRANKEL,OFFICIAL EXPENSES OF MEMBERS,TRAVEL,DETAIL,8-Sep-20,AR,AC-16218,CITIBANK,22-Jan-20,25-Jan-20,COMMERCIAL TRANSPORTATION,-101.51,\r\n"
+    },
+    "2020-q3-detail.csv:27829": {
+      "file": "2020-q3-detail.csv",
+      "record_number": 27829,
+      "byte_offset": 4709910,
+      "row_sha256": "a6912da3cd188b2642aafa8d2151cf65963f40a7d49c6a92b74f45a939938264",
+      "original_record": "2018 HON. LOIS FRANKEL,OFFICIAL EXPENSES OF MEMBERS,TRAVEL,DETAIL,8-Sep-20,AR,AC-16211,CITIBANK,7-Sep-18,13-Nov-18,COMMERCIAL TRANSPORTATION,-1182.4,\r\n"
+    },
+    "2021-q2-detail.csv:26311": {
+      "file": "2021-q2-detail.csv",
+      "record_number": 26311,
+      "byte_offset": 4433712,
+      "row_sha256": "e18007496d829ae98df6a1a9ac99c8328b5cde3a63b16e02ed5afcffcb7e20c6",
+      "original_record": "2021 HON. ANTONIO DELGADO,OFFICIAL EXPENSES OF MEMBERS,SUPPLIES AND MATERIALS,DETAIL,19-Apr-21,AP,1407761,CITI PCARD-ZOOM.US,24-Mar-21,23-Mar-22,SOFTWARE  LESS THAN  $500,476.68\r\n"
+    },
+    "2022-q2-detail.csv:31537": {
+      "file": "2022-q2-detail.csv",
+      "record_number": 31537,
+      "byte_offset": 5280300,
+      "row_sha256": "96dd93c44fc97edc990bdf80c874f63b8063177e69dcee7239a597617238aab3",
+      "original_record": "2022 HON. ANTONIO DELGADO,OFFICIAL EXPENSES OF MEMBERS,SUPPLIES AND MATERIALS,DETAIL,8-Apr-22,AP,1544744,CITI PCARD-ZOOM.US 888-799-9666,24-Mar-22,23-Mar-23,SOFTWARE  LESS THAN  $500,476.68,\r\n"
+    },
+    "2019-q1-detail.csv:63567": {
+      "file": "2019-q1-detail.csv",
+      "record_number": 63567,
+      "byte_offset": 19133366,
+      "row_sha256": "27710299691441d856231389a04d7ea872033c73e238d5133b2f6155cf04d4bc",
+      "original_record": "2018 HON. SEAN PATRICK MALONEY,OFFICIAL EXPENSES OF MEMBERS,TRAVEL,DETAIL,09-MAR-2019,AP,01087910,CITIBANK GOV CARD SERVICE,19-NOV-2018,19-NOV-2018,COMMERCIAL TRANSPORTATION,195                                                                                                                           \n"
+    },
+    "2018-q1-detail.csv:35145": {
+      "file": "2018-q1-detail.csv",
+      "record_number": 35145,
+      "byte_offset": 5848475,
+      "row_sha256": "93dff01dfe377925a8faaa53498356cd2cd615bd14ddcc816d2a25c5478e6937",
+      "original_record": "2017 HON. BLAKE FARENTHOLD,OFFICIAL EXPENSES OF MEMBERS,SUPPLIES AND MATERIALS,DETAIL,19-Feb-18,AP,974834,CITI PCARD-WHARTON JOURNAL SPECTA,29-Dec-17,26-Jan-18,PUBLICATIONS/REFERENCE MAT'L,45\r\n"
     }
   },
   "corrections": [
@@ -22603,6 +22904,241 @@
         "decision": "approve",
         "reason": "The original source names Black Hat USA, costs 995, and ends August 6, 2020. I independently read both official organizer pages: the Briefings ran August 5–6, 2020 and the early pass cost exactly 995. Restore only the start year to 2020. Keep the House TRAINING description; do not relabel the charge as a specific training course."
       }
+    },
+    {
+      "case": "2019-q2-detail-record-77703",
+      "record": "2019-q2-detail.csv:77703",
+      "changes": [
+        {
+          "field": "PERFORM END DT",
+          "column_index_0based": 9,
+          "before": "15-Mar-29",
+          "after": "15-Mar-20",
+          "normalized_before": "2029-03-15",
+          "normalized_after": "2020-03-15"
+        }
+      ],
+      "evidence_kind": "recurring-bill",
+      "confidence": "high",
+      "reason": "Pingree's Portland Press Herald / Maine Sunday Telegram subscription is a contiguous annual publication across pre-2016 PDFs (2009–2015, consistently billed on exact same-day anniversary bounds) and modern CSVs (2018-q1 record 76734, 6-Mar-18 through 5-Mar-19, 213.95; 2020-q1 record 85092, 15-Mar-20 through 15-Mar-21, 224.93; 2020-q4 record 56386, 224.93; 2023-q1 record 93560, 224.93). Record 85092 renews on the exact 15-Mar-20 anniversary for the identical 224.93 annual rate (spelling the payee with a space instead of a slash), and same-voucher companion 77702 (Bangor Daily News, 11-Mar-19 through 11-Mar-20) follows the same annual same-day-anniversary pattern. Correcting the single year digit from 29 to 20 restores the contiguous 15-Mar-19 through 15-Mar-20 annual term; the original 2019 Q2 PDF repeats 03/15/29 verbatim and the raw literal remains preserved.",
+      "evidence_records": [
+        "2018-q1-detail.csv:76734",
+        "2019-q2-detail.csv:77702",
+        "2020-q1-detail.csv:85092",
+        "2020-q4-detail.csv:56386",
+        "2023-q1-detail.csv:93560"
+      ],
+      "pdf_evidence": null,
+      "supporting_documents": [],
+      "depends_on_records": [],
+      "arithmetic": null,
+      "pattern_conditions": [
+        "Match the full original file hash and size, original row hash and locator, and every before cell.",
+        "Apply only to the enumerated original record."
+      ],
+      "independent_verdict": "ss-9uvk-independent-adjudication-20261128"
+    },
+    {
+      "case": "2022-q1-detail-record-51104",
+      "record": "2022-q1-detail.csv:51104",
+      "changes": [
+        {
+          "field": "PERFORM END DT",
+          "column_index_0based": 9,
+          "before": "12-Jan-22",
+          "after": "12-Feb-22",
+          "normalized_before": "2022-01-12",
+          "normalized_after": "2022-02-12"
+        }
+      ],
+      "evidence_kind": "recurring-bill",
+      "confidence": "high",
+      "reason": "Huizenga / Lunga voucher X0002375 carries two 11.99 publication reimbursements on 24-Jan-22 that sum to 23.98: companion record 51105 explicitly spans 13-Jan-22 through 12-Feb-22, matching the uninterrupted 23.98 monthly sequence across 2022-q1 record 51259 (2021 account, already paying 23.98 in full for 13-Dec-21 through 12-Jan-22), record 51121 (14-Feb-22 through 13-Mar-22, 23.98), 2022-q2 record 51676, and 20 consecutive monthly 23.98 reimbursements with zero reversals. Lunga's own three-year publication billing boundary is 3-for-3 consistent across 2021->2022 (51259/51105), 2022->2023 (2023-q1 records 60113/59927), and 2023->2024 (2023-q4 record 54642 / 2024-q1 record 64881), charging 13-Dec through 12-Jan to the prior legislative year and 13-Jan through 12-Feb to the new legislative year. Correcting the end month from Jan to Feb restores 13-Jan-22 through 12-Feb-22 while keeping both physical 11.99 rows separate without merging.",
+      "evidence_records": [
+        "2021-q4-detail.csv:47199",
+        "2022-q1-detail.csv:51105",
+        "2022-q1-detail.csv:51121",
+        "2022-q1-detail.csv:51259",
+        "2022-q2-detail.csv:51676",
+        "2023-q1-detail.csv:59927",
+        "2023-q1-detail.csv:60113",
+        "2023-q4-detail.csv:54642",
+        "2024-q1-detail.csv:64881"
+      ],
+      "pdf_evidence": null,
+      "supporting_documents": [],
+      "depends_on_records": [],
+      "arithmetic": {
+        "split_voucher_pair": "11.99 + 11.99 = 23.98",
+        "adjacent_monthly_rate": "23.98"
+      },
+      "pattern_conditions": [
+        "Match the full original file hash and size, original row hash and locator, and every before cell.",
+        "Apply only to the enumerated original record."
+      ],
+      "independent_verdict": "ss-9uvk-independent-adjudication-20261128"
+    },
+    {
+      "case": "2024-q2-detail-record-112660",
+      "record": "2024-q2-detail.csv:112660",
+      "changes": [
+        {
+          "field": "PERFORM END DT",
+          "column_index_0based": 14,
+          "before": "7-May-24",
+          "after": "7-Jun-24",
+          "normalized_before": "2024-05-07",
+          "normalized_after": "2024-06-07"
+        }
+      ],
+      "evidence_kind": "maintenance-proration",
+      "confidence": "high",
+      "reason": "Standalone invoices in 2023-q2 establish Vasquez's two maintenance components explicitly: record 112328 (92.25, 1-Apr-23 through 30-Apr-23) and record 112329 (167.00, 1-May-23 through 31-May-23), combining into the 259.25 monthly rate paid through full May 2024 (record 112658, with no May reversal; 2023-q3 record 114432 reconciles April 2023). Record 112659 (21-May-24 through 31-May-24, 17.74 = 50.00 * 11/31) adds a 50.00 component using actual 31-day May proration, and record 112661 (1-Jun-24 through 30-Jun-24, 217.00 = 167.00 + 50.00, continuing in 2024-q3 record 107931 alongside June Xerox replacement 107945) reflects removal of the 92.25 component. Same-batch MNT0134884 controls independently prove actual-calendar-day proration in both months: Mace record 73858 (29-May-24 through 31-May-24, 155.00 * 3/31 = 15.00) and Malliotakis record 74394 (1-Jun-24 through 7-Jun-24, 196.00 * 7/30 = 45.73). Prorating 92.25 over June 1–7 gives 92.25 * 7/30 = 21.53 exact (whereas May 1–7 yields 20.83 and full May was already paid), establishing end date 7-Jun-24.",
+      "evidence_records": [
+        "2023-q2-detail.csv:112328",
+        "2023-q2-detail.csv:112329",
+        "2023-q3-detail.csv:114432",
+        "2024-q2-detail.csv:73858",
+        "2024-q2-detail.csv:74394",
+        "2024-q2-detail.csv:112658",
+        "2024-q2-detail.csv:112659",
+        "2024-q2-detail.csv:112661",
+        "2024-q3-detail.csv:107931",
+        "2024-q3-detail.csv:107945"
+      ],
+      "pdf_evidence": null,
+      "supporting_documents": [],
+      "depends_on_records": [],
+      "arithmetic": {
+        "standalone_removed_component": "92.25",
+        "standalone_retained_component": "167.00",
+        "monthly_before": "259.25",
+        "added_component": "50.00",
+        "monthly_after": "217.00",
+        "formula": "92.25 * 7 / 30 = 21.525 -> 21.53",
+        "competing_may_formula": "92.25 * 7 / 31 = 20.830645... -> 20.83",
+        "same_office_may_control": "50.00 * 11 / 31 = 17.741935... -> 17.74 (record 112659)",
+        "same_batch_may_control": "155.00 * 3 / 31 = 15.00 (Mace record 73858, MNT0134884)",
+        "same_batch_june_control": "196.00 * 7 / 30 = 45.733333... -> 45.73 (Malliotakis record 74394, MNT0134884)"
+      },
+      "pattern_conditions": [
+        "Match the full original file hash and size, original row hash and locator, and every before cell.",
+        "Apply only to the enumerated original record."
+      ],
+      "independent_verdict": "ss-9uvk-independent-adjudication-20261128"
+    },
+    {
+      "case": "2025-q3-detail-record-114274",
+      "record": "2025-q3-detail.csv:114274",
+      "changes": [
+        {
+          "field": "PERFORM END DT",
+          "column_index_0based": 14,
+          "before": "26-Dec-04",
+          "after": "26-Dec-24",
+          "normalized_before": "2004-12-26",
+          "normalized_after": "2024-12-26"
+        }
+      ],
+      "evidence_kind": "historical-invoice",
+      "confidence": "high",
+      "reason": "The raw end date 26-Dec-04 precedes the 27-Nov-24 start by 20 years and precedes Rep. Waltz's 2019 entry into Congress by 15 years, proving a single-digit decade typo (04 -> 24). Across all 462 Waltz publication rows in 42 quarters, 2025-q1 record 118368 (LY2024, X0221878, CITIBANK -Foreign Affairs Mag, 27-Nov-24 through 26-Dec-24, 37.05) is the unique witness starting 27-Nov-24 or ending 26-Dec-*. The Foreign Affairs official About page and in-corpus record 2017-q4:89049 (CITI PCARD-CFR FOREIGN AFFAIRS M) establish that Council on Foreign Relations publishes Foreign Affairs, and cross-office Harshbarger records 2023-q3:54807 (+37.05) and 2023-q4:51042 (-23.30) reproduce the exact 37.05 charge / -23.30 partial refund pair. Association limit: this is an inferred partial credit with a different dollar amount and no printed invoice cross-reference; literal payees remain unmerged and raw literals are preserved.",
+      "evidence_records": [
+        "2017-q4-detail.csv:89049",
+        "2023-q3-detail.csv:54807",
+        "2023-q4-detail.csv:51042",
+        "2025-q1-detail.csv:118368"
+      ],
+      "pdf_evidence": null,
+      "supporting_documents": [
+        {
+          "url": "https://www.foreignaffairs.com/about-foreign-affairs",
+          "sha256": "sha256:5cabd2a182fc2bfb022adc99e3c16324aa901f4a7396d5b3a85aa7fa2d4efb99",
+          "locator": "physical HTML line 111 (About Foreign Affairs body and footer imprint)",
+          "reason": "Official Foreign Affairs About page states 'Foreign Affairs is published by the Council on Foreign Relations (CFR)' and 'Published by The Council on Foreign Relations, Inc.'; establishes publisher-imprint relationship, not invoice identity."
+        }
+      ],
+      "depends_on_records": [],
+      "arithmetic": null,
+      "pattern_conditions": [
+        "Match the full original file hash and size, original row hash and locator, and every before cell.",
+        "Apply only to the enumerated original record."
+      ],
+      "independent_verdict": "ss-9uvk-independent-adjudication-20261128"
+    },
+    {
+      "case": "2018-q4-detail-record-55085",
+      "record": "2018-q4-detail.csv:55085",
+      "changes": [
+        {
+          "field": "PERFORM END DT",
+          "column_index_0based": 9,
+          "before": "28-Feb-17",
+          "after": "28-Feb-18",
+          "normalized_before": "2017-02-28",
+          "normalized_after": "2018-02-28"
+        }
+      ],
+      "evidence_kind": "historical-invoice",
+      "confidence": "high",
+      "reason": "Among all 28 McCaul 2017 publication rows, 2017-q1 record 60490 (E0498538, THE STATESMAN, 1-Mar-17 through 28-Feb-18, 515.79) is the unique positive invoice matching start 1-Mar-17 and end month/day 28-Feb, with zero positive witness for a competing 1-Feb-17 through 28-Feb-17 prior-month credit. New Media Investment Group's SEC Form 10-Q (Note 1 and Note 14) documents GateHouse Media's April 2, 2018 acquisition of the Austin American-Statesman, corroborated in-corpus by 2019-q1 record 65660 (GATEHOUSE AUSTIN, 04-MAR-2019 through 03-MAR-2020). Across the House corpus, AR partial refunds for non-New-England GateHouse papers post under the vendor-master label GATEHOUSE MEDIA NE while copying the original annual dates, proven the very same day (4-Dec-18) by AC-14496 (2018-q4 record 51361, -7.66, copying 11-May-18 through 11-May-19 from 2018-q2 record 53348 CARTHAGE PRESS). Correcting end year 17 to 18 restores 28-Feb-18. Association limit: this is an inferred partial credit across a corporate rename with a different dollar amount and no printed invoice cross-reference; literal payees remain unmerged.",
+      "evidence_records": [
+        "2017-q1-detail.csv:60490",
+        "2018-q2-detail.csv:53348",
+        "2018-q4-detail.csv:51361",
+        "2019-q1-detail.csv:65660"
+      ],
+      "pdf_evidence": null,
+      "supporting_documents": [
+        {
+          "url": "https://www.sec.gov/Archives/edgar/data/1579684/000157968418000005/newm_10-qx04012018xdoc.htm",
+          "sha256": "sha256:0ebe52ff298ba717876d5b79f09f4c9c94c33202051344c25909c9c839b75494",
+          "locator": "Note 1 (Overview) and Note 14 (Subsequent Events - Acquisitions), physical HTML line 15",
+          "reason": "Official SEC Form 10-Q for New Media Investment Group Inc. (filed 2018-05-03) identifies GateHouse Media, Inc. as New Media's operating predecessor and states that on April 2, 2018 the company completed the acquisition of the Austin American-Statesman from Cox Media Group, LLC; establishes publisher-acquisition context, not invoice identity."
+        }
+      ],
+      "depends_on_records": [],
+      "arithmetic": null,
+      "pattern_conditions": [
+        "Match the full original file hash and size, original row hash and locator, and every before cell.",
+        "Apply only to the enumerated original record."
+      ],
+      "independent_verdict": "ss-9uvk-independent-adjudication-20261128"
+    },
+    {
+      "case": "2020-q3-detail-record-27830",
+      "record": "2020-q3-detail.csv:27830",
+      "changes": [
+        {
+          "field": "PERFORM START DT",
+          "column_index_0based": 8,
+          "before": "29-Sep-18",
+          "after": "29-Aug-18",
+          "normalized_before": "2018-09-29",
+          "normalized_after": "2018-08-29"
+        }
+      ],
+      "evidence_kind": "historical-invoice",
+      "confidence": "high",
+      "reason": "The entire 2018 HON. LOIS FRANKEL credit block on 8-Sep-20 consists of two consecutive lines (AC-16211 record 27829 and AC-16212 record 27830) pairing 2-for-2 with two-line positive CITIBANK GOV CARD SERVICE voucher 1029079 in 2018-q4: record 27829 (-1182.40, 7-Sep-18 through 13-Nov-18, COMMERCIAL TRANSPORTATION) reverses record 31624 (+1182.40) dollar-for-dollar and date-for-date, while companion record 31625 (29-Aug-18 through 31-Aug-18, LODGING, +745.80) is Frankel's sole 2018 lodging charge between June 23 and October 29 (independently corroborated by staff trip vouchers 31607 and 31612). Because September has only 30 days, 29-Sep-18 through 31-Sep-18 is a calendar impossibility, mathematically anchoring 31-Aug-18 while Sep in 29-Sep-18 reflects carry-over from 09/07/18 on AC-16211 immediately above. Same-batch partial credit AC-16218 (record 27721, -101.51 against 2020-q1 record 40636, +422.81) confirms partial credits in this batch preserve full original travel dates. Association limit: AC-16212 is an inferred partial credit (-158.18 vs +745.80) with no printed voucher cross-reference; literal payees, amounts, and raw dates remain preserved.",
+      "evidence_records": [
+        "2018-q4-detail.csv:31607",
+        "2018-q4-detail.csv:31612",
+        "2018-q4-detail.csv:31624",
+        "2018-q4-detail.csv:31625",
+        "2020-q1-detail.csv:40636",
+        "2020-q3-detail.csv:27721",
+        "2020-q3-detail.csv:27829"
+      ],
+      "pdf_evidence": null,
+      "supporting_documents": [],
+      "depends_on_records": [],
+      "arithmetic": null,
+      "pattern_conditions": [
+        "Match the full original file hash and size, original row hash and locator, and every before cell.",
+        "Apply only to the enumerated original record."
+      ],
+      "independent_verdict": "ss-9uvk-independent-adjudication-20261128"
     }
   ],
   "proposals": [
@@ -22801,6 +23337,109 @@
           }
         ]
       }
+    },
+    {
+      "case": "2021-q3-detail-record-26737",
+      "record": "2021-q3-detail.csv:26737",
+      "changes": [
+        {
+          "field": "PERFORM END DT",
+          "column_index_0based": 9,
+          "before": "23-Mar-21",
+          "after": "23-Mar-22",
+          "normalized_before": "2021-03-23",
+          "normalized_after": "2022-03-23"
+        }
+      ],
+      "confidence": "moderate",
+      "reason": "Delgado's 2021-q2 record 26311 (1407761, CITI PCARD-ZOOM.US, 24-Mar-21 through 23-Mar-22, 476.68, the sole 2021 software purchase in Delgado's office, renewed in 2022-q2 record 31537 for 24-Mar-22 through 23-Mar-23) makes 23-Mar-22 a strong partial-credit candidate. However, AC-17182 is an isolated single-line generic CITIBANK credit (adjacent AC-17181 and AC-17183 are unrelated offices) that does not name ZOOM.US, carries an unexplained partial amount (-287.40 vs +476.68) with no shared voucher reference, and does not independently exclude a calendar-valid endpoint swap (23-Mar-21 through 24-Mar-21). Following the Larson 52957 standard, leave the raw dates unadjusted and retain 23-Mar-22 as an unapplied moderate proposal.",
+      "evidence_records": [
+        "2021-q2-detail.csv:26311",
+        "2022-q2-detail.csv:31537"
+      ],
+      "proposal": {
+        "confidence": "moderate",
+        "apply_by_default": false,
+        "status": "unapplied",
+        "evidence_kind": "historical-invoice",
+        "evidence_url": "https://www.house.gov/sites/default/files/uploads/documents/SODs/2021q2/APR-JUN%202021%20SOD%20DETAIL%20GRID_FINAL.csv",
+        "evidence_sha256": "sha256:273bd59b85a79ba3f4358042206d5635a983f82939371ace1abf702f466a7935",
+        "evidence_records": [
+          {
+            "source_sha256": "sha256:273bd59b85a79ba3f4358042206d5635a983f82939371ace1abf702f466a7935",
+            "url": "https://www.house.gov/sites/default/files/uploads/documents/SODs/2021q2/APR-JUN%202021%20SOD%20DETAIL%20GRID_FINAL.csv",
+            "record_number": 26311,
+            "row_sha256": "sha256:e18007496d829ae98df6a1a9ac99c8328b5cde3a63b16e02ed5afcffcb7e20c6"
+          },
+          {
+            "source_sha256": "sha256:b39d780da1bd28b0320c3ee8e474c75402b991991cdd445a4df1d1b0e3976852",
+            "url": "https://www.house.gov/sites/default/files/2022-08/APR-JUNE-2022-SOD-DETAIL-GRID-FINAL.csv",
+            "record_number": 31537,
+            "row_sha256": "sha256:96dd93c44fc97edc990bdf80c874f63b8063177e69dcee7239a597617238aab3"
+          }
+        ],
+        "unexcluded_alternative": "A calendar-valid endpoint swap (23-Mar-21 through 24-Mar-21) or an unlinked Citibank partial credit is not independently excluded.",
+        "missing_evidence": "A printed voucher/invoice cross-reference, merchant-named credit payee, or sibling reversal tying AC-17182 directly to voucher 1407761.",
+        "reason": "Inferred partial credit against unique 2021 Delgado office software subscription 2021-q2 record 26311 (CITI PCARD-ZOOM.US, 24-Mar-21 through 23-Mar-22, +476.68), renewed in 2022-q2 record 31537 (24-Mar-22 through 23-Mar-23, +476.68). Moderate confidence only: generic CITIBANK payee, unmatched partial dollar amount (-287.40), no printed voucher link, and calendar-valid swap (23-Mar-21 through 24-Mar-21) unexcluded.",
+        "changes": [
+          {
+            "field": "PERFORM END DT",
+            "column_index_0based": 9,
+            "before": "23-Mar-21",
+            "after": "23-Mar-22",
+            "normalized_before": "2021-03-23",
+            "normalized_after": "2022-03-23"
+          }
+        ]
+      }
+    },
+    {
+      "case": "2019-q3-detail-record-63640",
+      "record": "2019-q3-detail.csv:63640",
+      "changes": [
+        {
+          "field": "PERFORM START DT",
+          "column_index_0based": 8,
+          "before": "19-Nov-19",
+          "after": "19-Nov-18",
+          "normalized_before": "2019-11-19",
+          "normalized_after": "2018-11-19"
+        }
+      ],
+      "confidence": "moderate",
+      "reason": "Although 19-Nov-19 postdates both transaction date 16-Jul-19 and legislative year 2018 and 2019-q1 record 63567 (01087910, CITIBANK GOV CARD SERVICE, 19-NOV-2018 through 19-NOV-2018, 195.00) is the unique 2018 Maloney travel row touching 19-Nov-2018, AC-15244 is an isolated single-line generic CITIBANK credit (adjacent AC-15243 and AC-15245 are unrelated offices) with an unexplained partial dollar gap (-151.90 vs +195.00), no sibling reversal locking it to voucher 01087910, and no printed ticket or invoice cross-reference. Consistent with Larson 52957 and Gambrel 24624, leave the raw dates unadjusted and retain 19-Nov-18 as an unapplied moderate proposal.",
+      "evidence_records": [
+        "2019-q1-detail.csv:63567"
+      ],
+      "proposal": {
+        "confidence": "moderate",
+        "apply_by_default": false,
+        "status": "unapplied",
+        "evidence_kind": "historical-invoice",
+        "evidence_url": "https://www.house.gov/sites/default/files/uploads/documents/SODs/JAN-MAR%202019%20SOD%20DETAIL%20GRID.CSV",
+        "evidence_sha256": "sha256:8a0f951ba6a060cc531f4f8e9093b33fedaa1dba57ca29db9f7795cfb9e5a637",
+        "evidence_records": [
+          {
+            "source_sha256": "sha256:8a0f951ba6a060cc531f4f8e9093b33fedaa1dba57ca29db9f7795cfb9e5a637",
+            "url": "https://www.house.gov/sites/default/files/uploads/documents/SODs/JAN-MAR%202019%20SOD%20DETAIL%20GRID.CSV",
+            "record_number": 63567,
+            "row_sha256": "sha256:27710299691441d856231389a04d7ea872033c73e238d5133b2f6155cf04d4bc"
+          }
+        ],
+        "unexcluded_alternative": "An unlinked Citibank partial credit or different LY 2018 travel date is not independently excluded without a printed ticket/voucher cross-reference or sibling reversal.",
+        "missing_evidence": "A printed ticket/voucher cross-reference, exact amount reversal, or sibling reversal line locking AC-15244 to voucher 01087910.",
+        "reason": "Inferred partial airfare credit against unique 2018 Maloney Nov 19 travel charge 2019-q1 record 63567 (01087910, CITIBANK GOV CARD SERVICE, 19-NOV-2018 through 19-NOV-2018, +195.00), where raw start 19-Nov-19 postdates both tx=16-Jul-19 and LY 2018. Moderate confidence only: isolated generic CITIBANK credit, unexplained -151.90 vs +195.00 partial gap, no sibling reversal, and no printed ticket/voucher link.",
+        "changes": [
+          {
+            "field": "PERFORM START DT",
+            "column_index_0based": 8,
+            "before": "19-Nov-19",
+            "after": "19-Nov-18",
+            "normalized_before": "2019-11-19",
+            "normalized_after": "2018-11-19"
+          }
+        ]
+      }
     }
   ],
   "unresolved": [
@@ -22859,9 +23498,11 @@
     {
       "record": "2017-q1-detail.csv:32448",
       "decision": "retain-original-unresolved-subscription-term",
-      "reason": "The original is a chronological annual term, 29-Dec-18 through 28-Dec-19, paid in February 2017. Targeted retained/new-quarter and public-web searches found no second same-office Wharton invoice or source revision establishing different years. Advance purchase is possible; a mistaken pair of years is also possible.",
-      "evidence_records": [],
-      "external_review": "external-reconciliation-evidence.json"
+      "reason": "The original is a chronological annual term, 29-Dec-18 through 28-Dec-19, paid in February 2017 (repeated verbatim on 2017 Q1 PDF physical page 828). Follow-up review located prior and later same-office Wharton Journal Spectator invoices: 2015 Q1 official PDF (sha256:1261404f5ce9a0b5bebf6ad1c6f173ba289d3dc2bc24bf0ea499a863e5ca2c83, physical page 786 / printed page 778) records E0231325 (01/26/15 through 01/25/17, 102.00) and E0231336 (07/23/15 through 12/31/16, 90.00), and 2018-q1-detail record 35145 records CITI PCARD-WHARTON JOURNAL SPECTA (29-Dec-17 through 26-Jan-18, 45.00). Because Farenthold held two distinct Wharton subscriptions with different expiration dates and prices (102.00, 90.00, 63.50, 45.00), these invoices neither certify 29-Dec-18 through 28-Dec-19 as an error-free advance renewal nor uniquely establish shifted years. Keep unresolved with proposal null.",
+      "evidence_records": [
+        "2018-q1-detail.csv:35145"
+      ],
+      "external_review": "ss-9uvk-independent-adjudication-20261128"
     },
     {
       "record": "2017-q1-detail.csv:38046",
@@ -23253,37 +23894,47 @@
       "external_review": "full-corpus-date-disposition-ledger-final.json"
     },
     {
-      "record": "2018-q4-detail.csv:55085",
-      "decision": "unresolved-after-full-corpus-review",
-      "reason": "McCaul GateHouse credit50.70 has no exact positive invoice in the full42-quarter corpus. March1–February28 could be an annual period with a wrong end year or a prior-month credit with a wrong start month; the source does not distinguish them.",
-      "evidence_records": [],
-      "external_review": "full-corpus-date-disposition-ledger-final.json"
-    },
-    {
-      "record": "2019-q2-detail.csv:77703",
-      "decision": "unresolved-after-full-corpus-review",
-      "reason": "Pingree has only this224.93PressHerald payee occurrence. The neighboring newspaper is a different publication with an annual term; it does not prove whether the target should end in2019or2020. March15,2029 is a source defect without a unique correction witness.",
-      "evidence_records": [],
-      "external_review": "full-corpus-date-disposition-ledger-final.json"
-    },
-    {
       "record": "2019-q3-detail.csv:63640",
-      "decision": "unresolved-after-full-corpus-review",
-      "reason": "Maloney151.90Citibank airfare credit has no same-office positive invoice of that amount across all42quarters. The same-day November19,2018 proposal is plausible, but the full invoice association is absent.",
-      "evidence_records": [],
-      "external_review": "full-corpus-date-disposition-ledger-final.json"
+      "decision": "retain-flagged-original-unresolved-credit-identity",
+      "reason": "Although 19-Nov-19 postdates both transaction date 16-Jul-19 and legislative year 2018 and 2019-q1 record 63567 (01087910, CITIBANK GOV CARD SERVICE, 19-NOV-2018 through 19-NOV-2018, 195.00) is the unique 2018 Maloney travel row touching 19-Nov-2018, AC-15244 is an isolated single-line generic CITIBANK credit (adjacent AC-15243 and AC-15245 are unrelated offices) with an unexplained partial dollar gap (-151.90 vs +195.00), no sibling reversal locking it to voucher 01087910, and no printed ticket or invoice cross-reference. Consistent with Larson 52957 and Gambrel 24624, leave the raw dates unadjusted and retain 19-Nov-18 as an unapplied moderate proposal.",
+      "evidence_records": [
+        "2019-q1-detail.csv:63567"
+      ],
+      "external_review": "ss-9uvk-independent-adjudication-20261128",
+      "proposal": {
+        "confidence": "moderate",
+        "apply_by_default": false,
+        "status": "unapplied",
+        "evidence_kind": "historical-invoice",
+        "evidence_url": "https://www.house.gov/sites/default/files/uploads/documents/SODs/JAN-MAR%202019%20SOD%20DETAIL%20GRID.CSV",
+        "evidence_sha256": "sha256:8a0f951ba6a060cc531f4f8e9093b33fedaa1dba57ca29db9f7795cfb9e5a637",
+        "evidence_records": [
+          {
+            "source_sha256": "sha256:8a0f951ba6a060cc531f4f8e9093b33fedaa1dba57ca29db9f7795cfb9e5a637",
+            "url": "https://www.house.gov/sites/default/files/uploads/documents/SODs/JAN-MAR%202019%20SOD%20DETAIL%20GRID.CSV",
+            "record_number": 63567,
+            "row_sha256": "sha256:27710299691441d856231389a04d7ea872033c73e238d5133b2f6155cf04d4bc"
+          }
+        ],
+        "unexcluded_alternative": "An unlinked Citibank partial credit or different LY 2018 travel date is not independently excluded without a printed ticket/voucher cross-reference or sibling reversal.",
+        "missing_evidence": "A printed ticket/voucher cross-reference, exact amount reversal, or sibling reversal line locking AC-15244 to voucher 01087910.",
+        "reason": "Inferred partial airfare credit against unique 2018 Maloney Nov 19 travel charge 2019-q1 record 63567 (01087910, CITIBANK GOV CARD SERVICE, 19-NOV-2018 through 19-NOV-2018, +195.00), where raw start 19-Nov-19 postdates both tx=16-Jul-19 and LY 2018. Moderate confidence only: isolated generic CITIBANK credit, unexplained -151.90 vs +195.00 partial gap, no sibling reversal, and no printed ticket/voucher link.",
+        "changes": [
+          {
+            "field": "PERFORM START DT",
+            "column_index_0based": 8,
+            "before": "19-Nov-19",
+            "after": "19-Nov-18",
+            "normalized_before": "2019-11-19",
+            "normalized_after": "2018-11-19"
+          }
+        ]
+      }
     },
     {
       "record": "2020-q1-detail.csv:116455",
       "decision": "unresolved-after-full-corpus-review",
       "reason": "The zero non-statutory compensation posting has no employee and no matching nonzero payroll record. Its fourth-quarter-shaped dates suggest2019, but neither amount nor identity supplies an independent period.",
-      "evidence_records": [],
-      "external_review": "full-corpus-date-disposition-ledger-final.json"
-    },
-    {
-      "record": "2020-q3-detail.csv:27830",
-      "decision": "unresolved-after-full-corpus-review",
-      "reason": "Frankel158.18hotel credit has no same-office positive invoice of that exact amount. It could refer to August29–31or another multi-day trip; an end-before-start flag does not distinguish the month.",
       "evidence_records": [],
       "external_review": "full-corpus-date-disposition-ledger-final.json"
     },
@@ -23317,10 +23968,48 @@
     },
     {
       "record": "2021-q3-detail.csv:26737",
-      "decision": "unresolved-after-full-corpus-review",
-      "reason": "Delgado287.40software credit has no exact positive software invoice. Equal287.40airfare charges are a different category and were excluded; no valid identity-based period match was found.",
-      "evidence_records": [],
-      "external_review": "full-corpus-date-disposition-ledger-final.json"
+      "decision": "retain-flagged-original-unresolved-credit-identity",
+      "reason": "Delgado's 2021-q2 record 26311 (1407761, CITI PCARD-ZOOM.US, 24-Mar-21 through 23-Mar-22, 476.68, the sole 2021 software purchase in Delgado's office, renewed in 2022-q2 record 31537 for 24-Mar-22 through 23-Mar-23) makes 23-Mar-22 a strong partial-credit candidate. However, AC-17182 is an isolated single-line generic CITIBANK credit (adjacent AC-17181 and AC-17183 are unrelated offices) that does not name ZOOM.US, carries an unexplained partial amount (-287.40 vs +476.68) with no shared voucher reference, and does not independently exclude a calendar-valid endpoint swap (23-Mar-21 through 24-Mar-21). Following the Larson 52957 standard, leave the raw dates unadjusted and retain 23-Mar-22 as an unapplied moderate proposal.",
+      "evidence_records": [
+        "2021-q2-detail.csv:26311",
+        "2022-q2-detail.csv:31537"
+      ],
+      "external_review": "ss-9uvk-independent-adjudication-20261128",
+      "proposal": {
+        "confidence": "moderate",
+        "apply_by_default": false,
+        "status": "unapplied",
+        "evidence_kind": "historical-invoice",
+        "evidence_url": "https://www.house.gov/sites/default/files/uploads/documents/SODs/2021q2/APR-JUN%202021%20SOD%20DETAIL%20GRID_FINAL.csv",
+        "evidence_sha256": "sha256:273bd59b85a79ba3f4358042206d5635a983f82939371ace1abf702f466a7935",
+        "evidence_records": [
+          {
+            "source_sha256": "sha256:273bd59b85a79ba3f4358042206d5635a983f82939371ace1abf702f466a7935",
+            "url": "https://www.house.gov/sites/default/files/uploads/documents/SODs/2021q2/APR-JUN%202021%20SOD%20DETAIL%20GRID_FINAL.csv",
+            "record_number": 26311,
+            "row_sha256": "sha256:e18007496d829ae98df6a1a9ac99c8328b5cde3a63b16e02ed5afcffcb7e20c6"
+          },
+          {
+            "source_sha256": "sha256:b39d780da1bd28b0320c3ee8e474c75402b991991cdd445a4df1d1b0e3976852",
+            "url": "https://www.house.gov/sites/default/files/2022-08/APR-JUNE-2022-SOD-DETAIL-GRID-FINAL.csv",
+            "record_number": 31537,
+            "row_sha256": "sha256:96dd93c44fc97edc990bdf80c874f63b8063177e69dcee7239a597617238aab3"
+          }
+        ],
+        "unexcluded_alternative": "A calendar-valid endpoint swap (23-Mar-21 through 24-Mar-21) or an unlinked Citibank partial credit is not independently excluded.",
+        "missing_evidence": "A printed voucher/invoice cross-reference, merchant-named credit payee, or sibling reversal tying AC-17182 directly to voucher 1407761.",
+        "reason": "Inferred partial credit against unique 2021 Delgado office software subscription 2021-q2 record 26311 (CITI PCARD-ZOOM.US, 24-Mar-21 through 23-Mar-22, +476.68), renewed in 2022-q2 record 31537 (24-Mar-22 through 23-Mar-23, +476.68). Moderate confidence only: generic CITIBANK payee, unmatched partial dollar amount (-287.40), no printed voucher link, and calendar-valid swap (23-Mar-21 through 24-Mar-21) unexcluded.",
+        "changes": [
+          {
+            "field": "PERFORM END DT",
+            "column_index_0based": 9,
+            "before": "23-Mar-21",
+            "after": "23-Mar-22",
+            "normalized_before": "2021-03-23",
+            "normalized_after": "2022-03-23"
+          }
+        ]
+      }
     },
     {
       "record": "2021-q4-detail.csv:43564",
@@ -23368,13 +24057,6 @@
       "record": "2022-q1-detail.csv:50428",
       "decision": "unresolved-after-full-corpus-review",
       "reason": "The complete eight-row balanced voucher repeats reversedJanuary27–24bounds, with oneDecember31–1allocation. All monetary postings reconcile, but there is no correctly dated member of this voucher from which to infer a unique period. A mechanical swap is a proposal only, not an approved repair.",
-      "evidence_records": [],
-      "external_review": "full-corpus-date-disposition-ledger-final.json"
-    },
-    {
-      "record": "2022-q1-detail.csv:51104",
-      "decision": "unresolved-after-full-corpus-review",
-      "reason": "Huizenga/Lunga has two11.99entries on one voucher; one correctly spansJanuary13–February12, and the other endsJanuary12. A prior23.98December13–January12purchase and later23.98monthly charges suggest two subscriptions, but the source does not uniquely establish whether this row duplicates January or represents December. Keep it unresolved rather than deciding by same amount alone.",
       "evidence_records": [],
       "external_review": "full-corpus-date-disposition-ledger-final.json"
     },
@@ -23456,13 +24138,6 @@
       "external_review": "full-corpus-date-disposition-ledger-final.json"
     },
     {
-      "record": "2024-q2-detail.csv:112660",
-      "decision": "unresolved-after-full-corpus-review",
-      "reason": "Vasquez21.53may be sevenJune days of a92.25maintenance component, inferred from prior259.25, a separately added50component and new217total. This requires both a component decomposition and a calendar-proration assumption. No explicit92.25component invoice was found; keep the June7proposal unapplied.",
-      "evidence_records": [],
-      "external_review": "full-corpus-date-disposition-ledger-final.json"
-    },
-    {
       "record": "2024-q4-detail.csv:17953",
       "decision": "unresolved-after-full-corpus-review",
       "reason": "Both zero-pay entries retain October31,2033with2023starts; nonzero adjacent salary entries cover2023and ordinary quarters continue through2026. The full career and laterzero-adjustmentpattern support a likely2023typo but do not independently identify the exact covered zero-pay period. Repetition in two sources was investigated, not treated as proof of correctness.",
@@ -23487,13 +24162,6 @@
       "record": "2025-q3-detail.csv:23191",
       "decision": "unresolved-after-full-corpus-review",
       "reason": "Martinez2000other compensation overlaps a finalAugust1–8salary segment but itsAugust20start is later. The bonus amount cannot establish whether its period should beAugust1–8or one specific payment day; no authorization record identifies it.",
-      "evidence_records": [],
-      "external_review": "full-corpus-date-disposition-ledger-final.json"
-    },
-    {
-      "record": "2025-q3-detail.csv:114274",
-      "decision": "unresolved-after-full-corpus-review",
-      "reason": "Waltz23.30CouncilonForeignRelations credit is the only same-payee occurrence in all42quarters. November27–December26,2024is plausible, but no original subscription invoice establishes that exact credited period.",
       "evidence_records": [],
       "external_review": "full-corpus-date-disposition-ledger-final.json"
     },

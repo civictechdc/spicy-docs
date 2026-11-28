@@ -337,6 +337,219 @@ def test_supported_advance_renewals_keep_dates_without_unresolved_notes(case):
     assert "service_after_reporting_period" in {issue.code for issue in row.issues}
 
 
+def test_registry_repairs_and_date_reviews_invariants_and_lockstep():
+    registry_keys: set[tuple[str, int]] = set()
+    total_reviews = 0
+    for source_sha, (_, rules) in repairs._REPAIRS.items():
+        offsets = [rule.byte_offset for rule in rules]
+        assert offsets == sorted(offsets)
+        assert len(offsets) == len(set(offsets))
+        repair_records = {rule.record_number for rule in rules}
+        assert len(repair_records) == len(rules)
+        assert all(rule.confidence == "high" for rule in rules)
+        review_map = repairs.reviewed_house_disbursements_dates(source_sha)
+        assert repair_records.isdisjoint(review_map)
+        registry_keys.update((source_sha, record_number) for record_number in repair_records)
+        total_reviews += len(review_map)
+    fixture_keys = (
+        {("sha256:" + case["source_sha256"], case["record_number"]) for case in APPROVED}
+        | {
+            (INVENTORY["sources"][case["source_id"]]["source_sha256"], case["record_number"])
+            for case in INVENTORY["cases"]
+            if case["structural_repair"]
+        }
+        | {
+            (
+                PATTERNS["sources"][PATTERNS["records"][case["record"]]["file"]]["source_sha256"],
+                PATTERNS["records"][case["record"]]["record_number"],
+            )
+            for case in PATTERNS["corrections"]
+        }
+    )
+    assert registry_keys == fixture_keys
+    assert len(registry_keys) == 216
+    assert total_reviews == len(PATTERNS["unresolved"]) == 64
+    proposal_count = sum(
+        1 for review_map in repairs._DATE_REVIEWS.values() for review in review_map.values() if review.proposal
+    )
+    assert proposal_count == 7
+    for case in PATTERNS["unresolved"]:
+        record = PATTERNS["records"][case["record"]]
+        source = PATTERNS["sources"][record["file"]]
+        review = repairs.reviewed_house_disbursements_dates(source["source_sha256"])[record["record_number"]]
+        assert review.row_sha256 == "sha256:" + record["row_sha256"]
+        assert review.reason == case["reason"]
+        assert review.proposal == case.get("proposal")
+
+
+@pytest.mark.parametrize(
+    ("record_key", "expected_kind", "expected_dates", "expected_amount", "mandatory_witnesses", "expected_doc_host"),
+    [
+        (
+            "2019-q2-detail.csv:77703",
+            "recurring-bill",
+            ("2019-03-15", "2020-03-15"),
+            "224.93",
+            {76734, 77702, 85092, 56386, 93560},
+            None,
+        ),
+        (
+            "2022-q1-detail.csv:51104",
+            "recurring-bill",
+            ("2022-01-13", "2022-02-12"),
+            "11.99",
+            {47199, 51105, 51121, 51259, 51676},
+            None,
+        ),
+        (
+            "2024-q2-detail.csv:112660",
+            "maintenance-proration",
+            ("2024-06-01", "2024-06-07"),
+            "21.53",
+            {112328, 112329, 73858, 74394, 112658, 112659, 112661, 107931},
+            None,
+        ),
+        (
+            "2025-q3-detail.csv:114274",
+            "historical-invoice",
+            ("2024-11-27", "2024-12-26"),
+            "-23.30",
+            {118368, 54807, 51042, 89049},
+            "foreignaffairs.com",
+        ),
+        (
+            "2018-q4-detail.csv:55085",
+            "historical-invoice",
+            ("2017-03-01", "2018-02-28"),
+            "-50.70",
+            {60490, 65660, 53348, 51361},
+            "sec.gov",
+        ),
+        (
+            "2020-q3-detail.csv:27830",
+            "historical-invoice",
+            ("2018-08-29", "2018-08-31"),
+            "-158.18",
+            {27829, 31624, 31625, 31607, 31612, 40636, 27721},
+            None,
+        ),
+    ],
+    ids=["pingree-77703", "huizenga-51104", "vasquez-112660", "waltz-114274", "mccaul-55085", "frankel-27830"],
+)
+def test_ss_9uvk_promoted_corrections_preserve_raw_literals_and_mandatory_evidence(
+    monkeypatch,
+    record_key,
+    expected_kind,
+    expected_dates,
+    expected_amount,
+    mandatory_witnesses,
+    expected_doc_host,
+):
+    record = PATTERNS["records"][record_key]
+    source = PATTERNS["sources"][record["file"]]
+    source_sha = source["source_sha256"]
+    assert record["record_number"] not in repairs.reviewed_house_disbursements_dates(source_sha)
+    rule = next(item for item in repairs._REPAIRS[source_sha][1] if item.record_number == record["record_number"])
+    assert rule.evidence_kind == expected_kind
+    assert rule.confidence == "high"
+    assert mandatory_witnesses <= {item.record_number for item in rule.evidence_records}
+    if expected_doc_host is not None:
+        assert any(expected_doc_host in doc.url and doc.sha256 for doc in rule.supporting_documents)
+
+    wire = source["encoding"].removesuffix("-sig")
+    header = source["original_header"].encode(wire)
+    body = header + record["original_record"].encode(wire)
+    digest = "sha256:" + hashlib.sha256(body).hexdigest()
+    monkeypatch.setitem(
+        repairs._REPAIRS, digest, (len(body), (replace(rule, record_number=2, byte_offset=len(header)),))
+    )
+    table = parse_house_disbursements_csv(body, kind="detail", encoding=source["encoding"])
+    assert table.rows[0].original_cells == tuple(next(csv.reader([record["original_record"]])))
+    output, audit = io.StringIO(newline=""), io.StringIO()
+    year, quarter = int(record["file"][:4]), int(record["file"][6])
+    receipt = write_normalized_house_disbursements(table, output, audit=audit, report_year=year, report_quarter=quarter)
+    exported = next(csv.DictReader(io.StringIO(output.getvalue())))
+    assert (exported["service_start_date"], exported["service_end_date"]) == expected_dates
+    assert exported["amount"] == expected_amount
+    assert exported["correction_confidence"] == "high"
+    assert not {"invalid_date", "reversed_service_dates", "long_service_interval", "reviewed_unresolved_dates"} & set(
+        filter(None, exported["issue_codes"].split(";"))
+    )
+    audit_row = json.loads(audit.getvalue())
+    assert audit_row["repairs"][0]["original_record"] == record["original_record"]
+    assert audit_row["repairs"][0]["evidence_kind"] == expected_kind
+    receipt_repairs = receipt["repairs"]
+    assert isinstance(receipt_repairs, list)
+    assert receipt_repairs[0]["confidence"] == "high"
+
+
+@pytest.mark.parametrize(
+    ("record_key", "raw_dates", "proposed_after", "expected_witness"),
+    [
+        ("2021-q3-detail.csv:26737", ("2021-03-24", "2021-03-23"), "2022-03-23", 26311),
+        ("2019-q3-detail.csv:63640", ("2019-11-19", "2018-11-19"), "2018-11-19", 63567),
+    ],
+    ids=["delgado-26737", "maloney-63640"],
+)
+def test_ss_9uvk_recorded_proposals_stay_unapplied_with_raw_dates(
+    monkeypatch, record_key, raw_dates, proposed_after, expected_witness
+):
+    record = PATTERNS["records"][record_key]
+    source = PATTERNS["sources"][record["file"]]
+    source_sha = source["source_sha256"]
+    assert all(rule.record_number != record["record_number"] for rule in repairs._REPAIRS[source_sha][1])
+    review = repairs.reviewed_house_disbursements_dates(source_sha)[record["record_number"]]
+    assert review.proposal is not None
+    assert review.proposal["confidence"] == "moderate"
+    assert review.proposal["apply_by_default"] is False
+    assert review.proposal["status"] == "unapplied"
+    changes = review.proposal["changes"]
+    evidence_records = review.proposal["evidence_records"]
+    assert isinstance(changes, list) and isinstance(evidence_records, list)
+    assert changes[0]["normalized_after"] == proposed_after
+    assert any(item["record_number"] == expected_witness for item in evidence_records)
+
+    wire = source["encoding"].removesuffix("-sig")
+    body = (source["original_header"] + record["original_record"]).encode(wire)
+    table = parse_house_disbursements_csv(body, kind="detail", encoding=source["encoding"])
+    monkeypatch.setitem(repairs._DATE_REVIEWS, table.source_sha256, {2: replace(review, record_number=2)})
+    output, audit = io.StringIO(newline=""), io.StringIO()
+    year, quarter = int(record["file"][:4]), int(record["file"][6])
+    receipt = write_normalized_house_disbursements(table, output, audit=audit, report_year=year, report_quarter=quarter)
+    exported = next(csv.DictReader(io.StringIO(output.getvalue())))
+    assert (exported["service_start_date"], exported["service_end_date"]) == raw_dates
+    assert exported["correction_rules"] == exported["correction_confidence"] == ""
+    assert "reviewed_unresolved_dates" in exported["issue_codes"].split(";")
+    assert receipt["repairs"] == []
+    receipt_reviews = receipt["date_reviews"]
+    assert isinstance(receipt_reviews, list)
+    assert receipt_reviews[0]["proposal"] == review.proposal
+    assert json.loads(audit.getvalue())["reviews"][0]["proposal"] == review.proposal
+
+
+def test_ss_9uvk_farenthold_prose_refresh_keeps_null_proposal():
+    record = PATTERNS["records"]["2017-q1-detail.csv:32448"]
+    source = PATTERNS["sources"]["2017-q1-detail.csv"]
+    source_sha = source["source_sha256"]
+    assert all(rule.record_number != 32448 for rule in repairs._REPAIRS[source_sha][1])
+    review = repairs.reviewed_house_disbursements_dates(source_sha)[32448]
+    assert review.row_sha256 == "sha256:" + record["row_sha256"]
+    assert review.proposal is None
+    for token in ("E0231325", "E0231336", "786", "35145"):
+        assert token in review.reason
+    wire = source["encoding"].removesuffix("-sig")
+    body = (source["original_header"] + record["original_record"]).encode(wire)
+    row = next(
+        normalize_house_disbursements(
+            parse_house_disbursements_csv(body, kind="detail", encoding=source["encoding"]),
+            report_year=2017,
+            report_quarter=1,
+        )
+    )
+    assert (row.values["service_start_date"], row.values["service_end_date"]) == ("2018-12-29", "2019-12-28")
+    assert row.values["amount"] == "63.50"
+
+
 def test_summary_negative_zero_and_distinct_ytd_qtd_amounts():
     rows = list(normalize_house_disbursements(parsed("2026-q2-summary.csv"), report_year=2026, report_quarter=2))
     assert (rows[0].values["ytd_amount"], rows[0].values["qtd_amount"]) == ("34998.78", "3274.25")

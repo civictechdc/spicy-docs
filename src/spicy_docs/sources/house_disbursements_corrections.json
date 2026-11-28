@@ -1950,7 +1950,7 @@
       {
         "record_number": 32448,
         "row_sha256": "sha256:fbcaab0fb9bb4415b1088bab323028e4ef058c6319d075bb4625eff24c8bbc37",
-        "reason": "The original is a chronological annual term, 29-Dec-18 through 28-Dec-19, paid in February 2017. Targeted retained/new-quarter and public-web searches found no second same-office Wharton invoice or source revision establishing different years. Advance purchase is possible; a mistaken pair of years is also possible.",
+        "reason": "The original is a chronological annual term, 29-Dec-18 through 28-Dec-19, paid in February 2017 (repeated verbatim on 2017 Q1 PDF physical page 828). Follow-up review located prior and later same-office Wharton Journal Spectator invoices: 2015 Q1 official PDF (sha256:1261404f5ce9a0b5bebf6ad1c6f173ba289d3dc2bc24bf0ea499a863e5ca2c83, physical page 786 / printed page 778) records E0231325 (01/26/15 through 01/25/17, 102.00) and E0231336 (07/23/15 through 12/31/16, 90.00), and 2018-q1-detail record 35145 records CITI PCARD-WHARTON JOURNAL SPECTA (29-Dec-17 through 26-Jan-18, 45.00). Because Farenthold held two distinct Wharton subscriptions with different expiration dates and prices (102.00, 90.00, 63.50, 45.00), these invoices neither certify 29-Dec-18 through 28-Dec-19 as an error-free advance renewal nor uniquely establish shifted years. Keep unresolved with proposal null.",
         "proposal": null
       },
       {
@@ -4928,6 +4928,68 @@
         "depends_on_records": []
       },
       {
+        "record_number": 27830,
+        "byte_offset": 4710061,
+        "row_sha256": "ee509732a03ad653be9be2bca60055fea5a98fa01e801f8e76b9d6d913f9787d",
+        "before": ",29-Sep-18,",
+        "after": ",29-Aug-18,",
+        "append_empty_field": false,
+        "evidence_url": "https://www.house.gov/sites/default/files/uploads/documents/SODs/2020q3/JULY-SEPT-2020-SOD-DETAIL-GRID-FINAL.csv",
+        "evidence_sha256": "sha256:867a1a4a76d144b89d09c2e0c5f6a8341aa834e9b03998a878d412fb1ac27b3f",
+        "pdf_page": null,
+        "printed_page": null,
+        "name": "pattern-historical-invoice-service-dates-v1",
+        "evidence_kind": "historical-invoice",
+        "evidence_records": [
+          {
+            "source_sha256": "sha256:a99d9626ad8fc3e5a1c8a39070f4a6307099972eb3554dc0ab562f6a8c7e275b",
+            "url": "https://www.house.gov/sites/default/files/uploads/documents/SODs/OCT-DEC%202018%20SOD%20DETAIL%20GRID.csv",
+            "record_number": 31607,
+            "row_sha256": "sha256:348b6654ad76ab07aa913fbf1767cd384547a7431dce489432e88f0ea6ab4549"
+          },
+          {
+            "source_sha256": "sha256:a99d9626ad8fc3e5a1c8a39070f4a6307099972eb3554dc0ab562f6a8c7e275b",
+            "url": "https://www.house.gov/sites/default/files/uploads/documents/SODs/OCT-DEC%202018%20SOD%20DETAIL%20GRID.csv",
+            "record_number": 31612,
+            "row_sha256": "sha256:32c161a1b875b062ac33718cd080566961ef39363be9ad7c19cd1232c119f854"
+          },
+          {
+            "source_sha256": "sha256:a99d9626ad8fc3e5a1c8a39070f4a6307099972eb3554dc0ab562f6a8c7e275b",
+            "url": "https://www.house.gov/sites/default/files/uploads/documents/SODs/OCT-DEC%202018%20SOD%20DETAIL%20GRID.csv",
+            "record_number": 31624,
+            "row_sha256": "sha256:ba8260cf1d2c417e704397079e00634a21438be4cc31dd3ec41820b26f1b3b40"
+          },
+          {
+            "source_sha256": "sha256:a99d9626ad8fc3e5a1c8a39070f4a6307099972eb3554dc0ab562f6a8c7e275b",
+            "url": "https://www.house.gov/sites/default/files/uploads/documents/SODs/OCT-DEC%202018%20SOD%20DETAIL%20GRID.csv",
+            "record_number": 31625,
+            "row_sha256": "sha256:8660e98e0e1597ce7b64d02b6833f266d68f50ea34e0fa14f8059ec553549c30"
+          },
+          {
+            "source_sha256": "sha256:e41710a25f1dab53d36ce01c126130f6fd6e4f9affabd8b640e4443cc2eef6bb",
+            "url": "https://www.house.gov/sites/default/files/uploads/documents/SODs/JAN-MAR-2020-SOD-DETAIL-GRID_FINAL.csv",
+            "record_number": 40636,
+            "row_sha256": "sha256:0524ed4ce0173f52e931e055fffda21dda338c61ac3fdab72f728f9d4478609e"
+          },
+          {
+            "source_sha256": "sha256:867a1a4a76d144b89d09c2e0c5f6a8341aa834e9b03998a878d412fb1ac27b3f",
+            "url": "https://www.house.gov/sites/default/files/uploads/documents/SODs/2020q3/JULY-SEPT-2020-SOD-DETAIL-GRID-FINAL.csv",
+            "record_number": 27721,
+            "row_sha256": "sha256:e1f88dc6f68835d14de9aeb1faf181db77eda7998f49db7e039698414cf13573"
+          },
+          {
+            "source_sha256": "sha256:867a1a4a76d144b89d09c2e0c5f6a8341aa834e9b03998a878d412fb1ac27b3f",
+            "url": "https://www.house.gov/sites/default/files/uploads/documents/SODs/2020q3/JULY-SEPT-2020-SOD-DETAIL-GRID-FINAL.csv",
+            "record_number": 27829,
+            "row_sha256": "sha256:a6912da3cd188b2642aafa8d2151cf65963f40a7d49c6a92b74f45a939938264"
+          }
+        ],
+        "reason": "The entire 2018 HON. LOIS FRANKEL credit block on 8-Sep-20 consists of two consecutive lines (AC-16211 record 27829 and AC-16212 record 27830) pairing 2-for-2 with two-line positive CITIBANK GOV CARD SERVICE voucher 1029079 in 2018-q4: record 27829 (-1182.40, 7-Sep-18 through 13-Nov-18, COMMERCIAL TRANSPORTATION) reverses record 31624 (+1182.40) dollar-for-dollar and date-for-date, while companion record 31625 (29-Aug-18 through 31-Aug-18, LODGING, +745.80) is Frankel's sole 2018 lodging charge between June 23 and October 29 (independently corroborated by staff trip vouchers 31607 and 31612). Because September has only 30 days, 29-Sep-18 through 31-Sep-18 is a calendar impossibility, mathematically anchoring 31-Aug-18 while Sep in 29-Sep-18 reflects carry-over from 09/07/18 on AC-16211 immediately above. Same-batch partial credit AC-16218 (record 27721, -101.51 against 2020-q1 record 40636, +422.81) confirms partial credits in this batch preserve full original travel dates. Association limit: AC-16212 is an inferred partial credit (-158.18 vs +745.80) with no printed voucher cross-reference; literal payees, amounts, and raw dates remain preserved.",
+        "confidence": "high",
+        "supporting_documents": [],
+        "depends_on_records": []
+      },
+      {
         "record_number": 56217,
         "byte_offset": 9437565,
         "row_sha256": "380018a1b935452cc4ee8b3efcdf57bfd6f274ca76c7759c22530e2e89674564",
@@ -4980,11 +5042,6 @@
       }
     ],
     "date_reviews": [
-      {
-        "record_number": 27830,
-        "row_sha256": "sha256:ee509732a03ad653be9be2bca60055fea5a98fa01e801f8e76b9d6d913f9787d",
-        "reason": "Frankel158.18hotel credit has no same-office positive invoice of that exact amount. It could refer to August29–31or another multi-day trip; an end-before-start flag does not distinguish the month."
-      },
       {
         "record_number": 34426,
         "row_sha256": "sha256:63a08339a8cb3cdccb4e34ac855e6ce68241e182b6c5b4eebeed678ca6c348cc",
@@ -5271,6 +5328,80 @@
         "depends_on_records": []
       },
       {
+        "record_number": 51104,
+        "byte_offset": 8544549,
+        "row_sha256": "996ea185a4f7153f9a542fc70fb49868af7b29b1bc875cc5c896d2a1f6d54952",
+        "before": ",12-Jan-22,",
+        "after": ",12-Feb-22,",
+        "append_empty_field": false,
+        "evidence_url": "https://www.house.gov/sites/default/files/2022-05/JAN-MAR-2022-SOD-DETAIL-GRID-FINAL.csv",
+        "evidence_sha256": "sha256:a109e13ed805ff20caa531355cecff84ceef8765a0cb39a604dd71ffd72a2242",
+        "pdf_page": null,
+        "printed_page": null,
+        "name": "pattern-recurring-bill-service-dates-v1",
+        "evidence_kind": "recurring-bill",
+        "evidence_records": [
+          {
+            "source_sha256": "sha256:ff1e9d2519a3232f8604ff9c754857805ddce15ac1977e14ab611dbf30fece73",
+            "url": "https://www.house.gov/sites/default/files/uploads/documents/SODs/2021q4/OCT-DEC-2021-SOD-DETAIL-GRID-FINAL.csv",
+            "record_number": 47199,
+            "row_sha256": "sha256:7ce1a5a271d36a85d9eff62fbcc120cdfeb1c2d1d0fb427a1aedc0cbad935249"
+          },
+          {
+            "source_sha256": "sha256:a109e13ed805ff20caa531355cecff84ceef8765a0cb39a604dd71ffd72a2242",
+            "url": "https://www.house.gov/sites/default/files/2022-05/JAN-MAR-2022-SOD-DETAIL-GRID-FINAL.csv",
+            "record_number": 51105,
+            "row_sha256": "sha256:e69fe14e5c4b72256c956411606b2b8c658f2cedf606a5f308bacee398d3bee7"
+          },
+          {
+            "source_sha256": "sha256:a109e13ed805ff20caa531355cecff84ceef8765a0cb39a604dd71ffd72a2242",
+            "url": "https://www.house.gov/sites/default/files/2022-05/JAN-MAR-2022-SOD-DETAIL-GRID-FINAL.csv",
+            "record_number": 51121,
+            "row_sha256": "sha256:1205326290e6d8670eb572d3a0b5dae2cd91b91e2798799a4abf5148f46b4bad"
+          },
+          {
+            "source_sha256": "sha256:a109e13ed805ff20caa531355cecff84ceef8765a0cb39a604dd71ffd72a2242",
+            "url": "https://www.house.gov/sites/default/files/2022-05/JAN-MAR-2022-SOD-DETAIL-GRID-FINAL.csv",
+            "record_number": 51259,
+            "row_sha256": "sha256:4bc4e124d3c6ff3fce428b6b2df6cc6c886a472202dcfc93e59c5c9c51fbbe65"
+          },
+          {
+            "source_sha256": "sha256:b39d780da1bd28b0320c3ee8e474c75402b991991cdd445a4df1d1b0e3976852",
+            "url": "https://www.house.gov/sites/default/files/2022-08/APR-JUNE-2022-SOD-DETAIL-GRID-FINAL.csv",
+            "record_number": 51676,
+            "row_sha256": "sha256:7209761f32496456d1f9745eddcc00811ca9e4c726ca03078b9cad49fe8be462"
+          },
+          {
+            "source_sha256": "sha256:12d39e99c97a62a3c7a0a881846000e3de08e1e9ba509089ebe7dc494464b133",
+            "url": "https://www.house.gov/sites/default/files/2023-05/JAN-MAR-2023-SOD-DETAIL-GRID-FINAL.csv",
+            "record_number": 59927,
+            "row_sha256": "sha256:fe934a663b3c9d29b25eeb75afc75b42f060279233df2802f22e2a957491f170"
+          },
+          {
+            "source_sha256": "sha256:12d39e99c97a62a3c7a0a881846000e3de08e1e9ba509089ebe7dc494464b133",
+            "url": "https://www.house.gov/sites/default/files/2023-05/JAN-MAR-2023-SOD-DETAIL-GRID-FINAL.csv",
+            "record_number": 60113,
+            "row_sha256": "sha256:193a0097671bbf5bdeaa4f8210f77260fe25b77cb0f4de14f24247e78e71a9bc"
+          },
+          {
+            "source_sha256": "sha256:5bf66f4f541f6912375ca2c7ac5732cb93afa38bab99f0a35bcbf2121774e2b9",
+            "url": "https://www.house.gov/sites/default/files/2024-02/OCT-DEC-2023-SOD-DETAIL-GRID-FINAL.csv",
+            "record_number": 54642,
+            "row_sha256": "sha256:e54161a770848f710e6a9facaa3f63a5758195d1d9681b87b28c9ee6a8bbbb06"
+          },
+          {
+            "source_sha256": "sha256:7798af5224b7ef57c2213306148b526576a83a620a103c2111d944d35e6c0137",
+            "url": "https://www.house.gov/sites/default/files/2024-05/JAN-MAR-2024-SOD-DETAIL-GRID-FINAL.csv",
+            "record_number": 64881,
+            "row_sha256": "sha256:bee385ccc80e31c90d360d0afac31f75d3f5235dd4ef2712e1128464e2395c91"
+          }
+        ],
+        "reason": "Huizenga / Lunga voucher X0002375 carries two 11.99 publication reimbursements on 24-Jan-22 that sum to 23.98: companion record 51105 explicitly spans 13-Jan-22 through 12-Feb-22, matching the uninterrupted 23.98 monthly sequence across 2022-q1 record 51259 (2021 account, already paying 23.98 in full for 13-Dec-21 through 12-Jan-22), record 51121 (14-Feb-22 through 13-Mar-22, 23.98), 2022-q2 record 51676, and 20 consecutive monthly 23.98 reimbursements with zero reversals. Lunga's own three-year publication billing boundary is 3-for-3 consistent across 2021->2022 (51259/51105), 2022->2023 (2023-q1 records 60113/59927), and 2023->2024 (2023-q4 record 54642 / 2024-q1 record 64881), charging 13-Dec through 12-Jan to the prior legislative year and 13-Jan through 12-Feb to the new legislative year. Correcting the end month from Jan to Feb restores 13-Jan-22 through 12-Feb-22 while keeping both physical 11.99 rows separate without merging.",
+        "confidence": "high",
+        "supporting_documents": [],
+        "depends_on_records": []
+      },
+      {
         "record_number": 53038,
         "byte_offset": 8863052,
         "row_sha256": "eccf31f8c622288adfdd34cb5ed2701cbf4e94213815f3592643b0f5929fdc46",
@@ -5515,11 +5646,6 @@
         "record_number": 50428,
         "row_sha256": "sha256:223e71146a331b381a9cda0d8fe52880338e729c691be03e30d6e588e85efb0b",
         "reason": "The complete eight-row balanced voucher repeats reversedJanuary27–24bounds, with oneDecember31–1allocation. All monetary postings reconcile, but there is no correctly dated member of this voucher from which to infer a unique period. A mechanical swap is a proposal only, not an approved repair."
-      },
-      {
-        "record_number": 51104,
-        "row_sha256": "sha256:996ea185a4f7153f9a542fc70fb49868af7b29b1bc875cc5c896d2a1f6d54952",
-        "reason": "Huizenga/Lunga has two11.99entries on one voucher; one correctly spansJanuary13–February12, and the other endsJanuary12. A prior23.98December13–January12purchase and later23.98monthly charges suggest two subscriptions, but the source does not uniquely establish whether this row duplicates January or represents December. Keep it unresolved rather than deciding by same amount alone."
       },
       {
         "record_number": 54390,
@@ -46517,6 +46643,57 @@
         "depends_on_records": []
       },
       {
+        "record_number": 114274,
+        "byte_offset": 22509130,
+        "row_sha256": "3f5604a585e5f101c8bf7cd791f80785407f39b85c507bfebb6b07786afbf0b0",
+        "before": ",26-Dec-04,",
+        "after": ",26-Dec-24,",
+        "append_empty_field": false,
+        "evidence_url": "https://www.house.gov/sites/default/files/2025-11/grids/JULY-SEPTEMBER%202025%20SOD%20DETAIL%20GRID-FINAL.csv",
+        "evidence_sha256": "sha256:a71cda1f90c7f8dc4cafdffa65aad2620c34987a3b59b28d98e4643264a2f773",
+        "pdf_page": null,
+        "printed_page": null,
+        "name": "pattern-historical-invoice-service-dates-v1",
+        "evidence_kind": "historical-invoice",
+        "evidence_records": [
+          {
+            "source_sha256": "sha256:06fbed4683af225e694f733984ba46f1dc1a350d5283591a0e1e58b8d0aa4fae",
+            "url": "https://www.house.gov/sites/default/files/uploads/documents/SODs/OCT-DEC%202017%20SOD%20DETAIL%20GRID.csv",
+            "record_number": 89049,
+            "row_sha256": "sha256:fb8de0c306ba686d7782f6748d29829e6a2fc2b390ffd7566940b870fc736993"
+          },
+          {
+            "source_sha256": "sha256:5e5dc60ee2a5244a040364ec2380c998560c709fd850be636e6e2232fb10e56c",
+            "url": "https://www.house.gov/sites/default/files/2023-11/JULY-SEPTEMBER-2023-SOD-DETAIL-GRID-FINAL.csv",
+            "record_number": 54807,
+            "row_sha256": "sha256:ee2c5326c4a525c04775040fa090cb19a11bb5ded1407efdb421835ced41ecf4"
+          },
+          {
+            "source_sha256": "sha256:5bf66f4f541f6912375ca2c7ac5732cb93afa38bab99f0a35bcbf2121774e2b9",
+            "url": "https://www.house.gov/sites/default/files/2024-02/OCT-DEC-2023-SOD-DETAIL-GRID-FINAL.csv",
+            "record_number": 51042,
+            "row_sha256": "sha256:1ed4dfbf9db93ca639da948d71e6de02f6e9bc197c51dad9c3c97d44f776f023"
+          },
+          {
+            "source_sha256": "sha256:08e61c6d42ee1752e2d328ddcbf541a192e7de9d15a6fa9161df86d48e911bca",
+            "url": "https://www.house.gov/sites/default/files/2025-05/JANUARY-MARCH-2025-SOD-DETAIL-GRID-FINAL.csv",
+            "record_number": 118368,
+            "row_sha256": "sha256:e9db8d16af3456df78b4e27d965392f5311e7fffa7b59dd13fd3cf96b5413cee"
+          }
+        ],
+        "reason": "The raw end date 26-Dec-04 precedes the 27-Nov-24 start by 20 years and precedes Rep. Waltz's 2019 entry into Congress by 15 years, proving a single-digit decade typo (04 -> 24). Across all 462 Waltz publication rows in 42 quarters, 2025-q1 record 118368 (LY2024, X0221878, CITIBANK -Foreign Affairs Mag, 27-Nov-24 through 26-Dec-24, 37.05) is the unique witness starting 27-Nov-24 or ending 26-Dec-*. The Foreign Affairs official About page and in-corpus record 2017-q4:89049 (CITI PCARD-CFR FOREIGN AFFAIRS M) establish that Council on Foreign Relations publishes Foreign Affairs, and cross-office Harshbarger records 2023-q3:54807 (+37.05) and 2023-q4:51042 (-23.30) reproduce the exact 37.05 charge / -23.30 partial refund pair. Association limit: this is an inferred partial credit with a different dollar amount and no printed invoice cross-reference; literal payees remain unmerged and raw literals are preserved.",
+        "confidence": "high",
+        "supporting_documents": [
+          {
+            "url": "https://www.foreignaffairs.com/about-foreign-affairs",
+            "sha256": "sha256:5cabd2a182fc2bfb022adc99e3c16324aa901f4a7396d5b3a85aa7fa2d4efb99",
+            "locator": "physical HTML line 111 (About Foreign Affairs body and footer imprint)",
+            "reason": "Official Foreign Affairs About page states 'Foreign Affairs is published by the Council on Foreign Relations (CFR)' and 'Published by The Council on Foreign Relations, Inc.'; establishes publisher-imprint relationship, not invoice identity."
+          }
+        ],
+        "depends_on_records": []
+      },
+      {
         "record_number": 126428,
         "byte_offset": 24935221,
         "row_sha256": "6aa5a8d435c966808584d93b8fe48ff430e56ef4ca3b9faa2ad228281678be29",
@@ -46553,11 +46730,6 @@
         "record_number": 23191,
         "row_sha256": "sha256:57c82f1a7a501d91404793d5ae67d78a754a3e253c8a8e5ef02a1788aa3cf9ea",
         "reason": "Martinez2000other compensation overlaps a finalAugust1–8salary segment but itsAugust20start is later. The bonus amount cannot establish whether its period should beAugust1–8or one specific payment day; no authorization record identifies it."
-      },
-      {
-        "record_number": 114274,
-        "row_sha256": "sha256:3f5604a585e5f101c8bf7cd791f80785407f39b85c507bfebb6b07786afbf0b0",
-        "reason": "Waltz23.30CouncilonForeignRelations credit is the only same-payee occurrence in all42quarters. November27–December26,2024is plausible, but no original subscription invoice establishes that exact credited period."
       }
     ]
   },
@@ -46891,6 +47063,86 @@
         "depends_on_records": []
       },
       {
+        "record_number": 112660,
+        "byte_offset": 22054360,
+        "row_sha256": "b34eb5f2420e0acad871fd07272f523631f28781b59e0d598daf299f9663853d",
+        "before": ",7-May-24,",
+        "after": ",7-Jun-24,",
+        "append_empty_field": false,
+        "evidence_url": "https://www.house.gov/sites/default/files/2024-08/APRIL-JUNE-2024-SOD-DETAIL-GRID-FINAL.csv",
+        "evidence_sha256": "sha256:6bcd5502d65b380c99ba0fc4b12fac7c5b5ca54ea80764e05a3ad86ad846f8db",
+        "pdf_page": null,
+        "printed_page": null,
+        "name": "pattern-maintenance-proration-service-dates-v1",
+        "evidence_kind": "maintenance-proration",
+        "evidence_records": [
+          {
+            "source_sha256": "sha256:7f7df3792670c177bceaca15b2f081901e235962150d6a69466a9fa1e2249466",
+            "url": "https://www.house.gov/sites/default/files/2023-08/APRIL-JUNE%202023%20SOD%20DETAIL%20GRID-FINAL.csv",
+            "record_number": 112328,
+            "row_sha256": "sha256:0d27975265dc6aa3a33e70512580d7209e5147f45e00a8bbd555fd3505e100e1"
+          },
+          {
+            "source_sha256": "sha256:7f7df3792670c177bceaca15b2f081901e235962150d6a69466a9fa1e2249466",
+            "url": "https://www.house.gov/sites/default/files/2023-08/APRIL-JUNE%202023%20SOD%20DETAIL%20GRID-FINAL.csv",
+            "record_number": 112329,
+            "row_sha256": "sha256:25ba416e165eb023ae5077fdb4713520a441890006be6065a46f7a060546b349"
+          },
+          {
+            "source_sha256": "sha256:5e5dc60ee2a5244a040364ec2380c998560c709fd850be636e6e2232fb10e56c",
+            "url": "https://www.house.gov/sites/default/files/2023-11/JULY-SEPTEMBER-2023-SOD-DETAIL-GRID-FINAL.csv",
+            "record_number": 114432,
+            "row_sha256": "sha256:c457718c8f79d90fdb1b7f504d2099f39913451af9f959f44e294d7ec144f248"
+          },
+          {
+            "source_sha256": "sha256:6bcd5502d65b380c99ba0fc4b12fac7c5b5ca54ea80764e05a3ad86ad846f8db",
+            "url": "https://www.house.gov/sites/default/files/2024-08/APRIL-JUNE-2024-SOD-DETAIL-GRID-FINAL.csv",
+            "record_number": 73858,
+            "row_sha256": "sha256:14b4273370824772469161c1f779c88b2ec1d082c0aaa01a67e679eb5caebb08"
+          },
+          {
+            "source_sha256": "sha256:6bcd5502d65b380c99ba0fc4b12fac7c5b5ca54ea80764e05a3ad86ad846f8db",
+            "url": "https://www.house.gov/sites/default/files/2024-08/APRIL-JUNE-2024-SOD-DETAIL-GRID-FINAL.csv",
+            "record_number": 74394,
+            "row_sha256": "sha256:6592bdf841bef941c89c4809c9dc4b71f33b36c17bd27b2e95ed96ee8d9b0eee"
+          },
+          {
+            "source_sha256": "sha256:6bcd5502d65b380c99ba0fc4b12fac7c5b5ca54ea80764e05a3ad86ad846f8db",
+            "url": "https://www.house.gov/sites/default/files/2024-08/APRIL-JUNE-2024-SOD-DETAIL-GRID-FINAL.csv",
+            "record_number": 112658,
+            "row_sha256": "sha256:3e17592ba605522fffd5ce869caac558fdfc89b4a3f54460b55e53298c79d65c"
+          },
+          {
+            "source_sha256": "sha256:6bcd5502d65b380c99ba0fc4b12fac7c5b5ca54ea80764e05a3ad86ad846f8db",
+            "url": "https://www.house.gov/sites/default/files/2024-08/APRIL-JUNE-2024-SOD-DETAIL-GRID-FINAL.csv",
+            "record_number": 112659,
+            "row_sha256": "sha256:ecedd7aaa200914b59e36b6b88286cabe3a81c140ec807a79d4bfec174b75ad5"
+          },
+          {
+            "source_sha256": "sha256:6bcd5502d65b380c99ba0fc4b12fac7c5b5ca54ea80764e05a3ad86ad846f8db",
+            "url": "https://www.house.gov/sites/default/files/2024-08/APRIL-JUNE-2024-SOD-DETAIL-GRID-FINAL.csv",
+            "record_number": 112661,
+            "row_sha256": "sha256:327e745706632056361e69160d751a42a4f7345ed8b7ae766a4c18df111552c6"
+          },
+          {
+            "source_sha256": "sha256:aa40e4b46b62ef9feb5128639905550245ee267b00e85039441a75278565bcf3",
+            "url": "https://www.house.gov/sites/default/files/2024-11/JULY-SEPTEMBER_2024_SOD_DETAIL_GRID-FINAL.csv",
+            "record_number": 107931,
+            "row_sha256": "sha256:299f29932f458dd1be64f0412e6a034b9666906bbcce3ec8af0eabd95c6b68d3"
+          },
+          {
+            "source_sha256": "sha256:aa40e4b46b62ef9feb5128639905550245ee267b00e85039441a75278565bcf3",
+            "url": "https://www.house.gov/sites/default/files/2024-11/JULY-SEPTEMBER_2024_SOD_DETAIL_GRID-FINAL.csv",
+            "record_number": 107945,
+            "row_sha256": "sha256:b2f2a722e22c62421b41f95e35ae9ccc2ac0802215bf3ceddac9218903c3665b"
+          }
+        ],
+        "reason": "Standalone invoices in 2023-q2 establish Vasquez's two maintenance components explicitly: record 112328 (92.25, 1-Apr-23 through 30-Apr-23) and record 112329 (167.00, 1-May-23 through 31-May-23), combining into the 259.25 monthly rate paid through full May 2024 (record 112658, with no May reversal; 2023-q3 record 114432 reconciles April 2023). Record 112659 (21-May-24 through 31-May-24, 17.74 = 50.00 * 11/31) adds a 50.00 component using actual 31-day May proration, and record 112661 (1-Jun-24 through 30-Jun-24, 217.00 = 167.00 + 50.00, continuing in 2024-q3 record 107931 alongside June Xerox replacement 107945) reflects removal of the 92.25 component. Same-batch MNT0134884 controls independently prove actual-calendar-day proration in both months: Mace record 73858 (29-May-24 through 31-May-24, 155.00 * 3/31 = 15.00) and Malliotakis record 74394 (1-Jun-24 through 7-Jun-24, 196.00 * 7/30 = 45.73). Prorating 92.25 over June 1–7 gives 92.25 * 7/30 = 21.53 exact (whereas May 1–7 yields 20.83 and full May was already paid), establishing end date 7-Jun-24.",
+        "confidence": "high",
+        "supporting_documents": [],
+        "depends_on_records": []
+      },
+      {
         "record_number": 130956,
         "byte_offset": 25713339,
         "row_sha256": "31444090f5564416294544baa4b9cccc377da5620693838f45ba7406acdb271e",
@@ -46929,13 +47181,7 @@
         "depends_on_records": []
       }
     ],
-    "date_reviews": [
-      {
-        "record_number": 112660,
-        "row_sha256": "sha256:b34eb5f2420e0acad871fd07272f523631f28781b59e0d598daf299f9663853d",
-        "reason": "Vasquez21.53may be sevenJune days of a92.25maintenance component, inferred from prior259.25, a separately added50component and new217total. This requires both a component decomposition and a calendar-proration assumption. No explicit92.25component invoice was found; keep the June7proposal unapplied."
-      }
-    ]
+    "date_reviews": []
   },
   {
     "source_sha256": "sha256:f087d15e128aff5a69cbf571fafd3e14c1efd949c2c0bc75b71dd1a43576f236",
@@ -47747,7 +47993,36 @@
       {
         "record_number": 63640,
         "row_sha256": "sha256:d24fe94d6c06a26e9460cd3a86147abc1e47ce879b18837baeb3758d807367c2",
-        "reason": "Maloney151.90Citibank airfare credit has no same-office positive invoice of that amount across all42quarters. The same-day November19,2018 proposal is plausible, but the full invoice association is absent."
+        "reason": "Although 19-Nov-19 postdates both transaction date 16-Jul-19 and legislative year 2018 and 2019-q1 record 63567 (01087910, CITIBANK GOV CARD SERVICE, 19-NOV-2018 through 19-NOV-2018, 195.00) is the unique 2018 Maloney travel row touching 19-Nov-2018, AC-15244 is an isolated single-line generic CITIBANK credit (adjacent AC-15243 and AC-15245 are unrelated offices) with an unexplained partial dollar gap (-151.90 vs +195.00), no sibling reversal locking it to voucher 01087910, and no printed ticket or invoice cross-reference. Consistent with Larson 52957 and Gambrel 24624, leave the raw dates unadjusted and retain 19-Nov-18 as an unapplied moderate proposal.",
+        "proposal": {
+          "confidence": "moderate",
+          "apply_by_default": false,
+          "status": "unapplied",
+          "evidence_kind": "historical-invoice",
+          "evidence_url": "https://www.house.gov/sites/default/files/uploads/documents/SODs/JAN-MAR%202019%20SOD%20DETAIL%20GRID.CSV",
+          "evidence_sha256": "sha256:8a0f951ba6a060cc531f4f8e9093b33fedaa1dba57ca29db9f7795cfb9e5a637",
+          "evidence_records": [
+            {
+              "source_sha256": "sha256:8a0f951ba6a060cc531f4f8e9093b33fedaa1dba57ca29db9f7795cfb9e5a637",
+              "url": "https://www.house.gov/sites/default/files/uploads/documents/SODs/JAN-MAR%202019%20SOD%20DETAIL%20GRID.CSV",
+              "record_number": 63567,
+              "row_sha256": "sha256:27710299691441d856231389a04d7ea872033c73e238d5133b2f6155cf04d4bc"
+            }
+          ],
+          "unexcluded_alternative": "An unlinked Citibank partial credit or different LY 2018 travel date is not independently excluded without a printed ticket/voucher cross-reference or sibling reversal.",
+          "missing_evidence": "A printed ticket/voucher cross-reference, exact amount reversal, or sibling reversal line locking AC-15244 to voucher 01087910.",
+          "reason": "Inferred partial airfare credit against unique 2018 Maloney Nov 19 travel charge 2019-q1 record 63567 (01087910, CITIBANK GOV CARD SERVICE, 19-NOV-2018 through 19-NOV-2018, +195.00), where raw start 19-Nov-19 postdates both tx=16-Jul-19 and LY 2018. Moderate confidence only: isolated generic CITIBANK credit, unexplained -151.90 vs +195.00 partial gap, no sibling reversal, and no printed ticket/voucher link.",
+          "changes": [
+            {
+              "field": "PERFORM START DT",
+              "column_index_0based": 8,
+              "before": "19-Nov-19",
+              "after": "19-Nov-18",
+              "normalized_before": "2019-11-19",
+              "normalized_after": "2018-11-19"
+            }
+          ]
+        }
       },
       {
         "record_number": 94192,
@@ -48289,7 +48564,42 @@
       {
         "record_number": 26737,
         "row_sha256": "sha256:f9ad02f3a427df00c59c93dd929b05af130da4bddb0be7b0970593c6be7d6f43",
-        "reason": "Delgado287.40software credit has no exact positive software invoice. Equal287.40airfare charges are a different category and were excluded; no valid identity-based period match was found."
+        "reason": "Delgado's 2021-q2 record 26311 (1407761, CITI PCARD-ZOOM.US, 24-Mar-21 through 23-Mar-22, 476.68, the sole 2021 software purchase in Delgado's office, renewed in 2022-q2 record 31537 for 24-Mar-22 through 23-Mar-23) makes 23-Mar-22 a strong partial-credit candidate. However, AC-17182 is an isolated single-line generic CITIBANK credit (adjacent AC-17181 and AC-17183 are unrelated offices) that does not name ZOOM.US, carries an unexplained partial amount (-287.40 vs +476.68) with no shared voucher reference, and does not independently exclude a calendar-valid endpoint swap (23-Mar-21 through 24-Mar-21). Following the Larson 52957 standard, leave the raw dates unadjusted and retain 23-Mar-22 as an unapplied moderate proposal.",
+        "proposal": {
+          "confidence": "moderate",
+          "apply_by_default": false,
+          "status": "unapplied",
+          "evidence_kind": "historical-invoice",
+          "evidence_url": "https://www.house.gov/sites/default/files/uploads/documents/SODs/2021q2/APR-JUN%202021%20SOD%20DETAIL%20GRID_FINAL.csv",
+          "evidence_sha256": "sha256:273bd59b85a79ba3f4358042206d5635a983f82939371ace1abf702f466a7935",
+          "evidence_records": [
+            {
+              "source_sha256": "sha256:273bd59b85a79ba3f4358042206d5635a983f82939371ace1abf702f466a7935",
+              "url": "https://www.house.gov/sites/default/files/uploads/documents/SODs/2021q2/APR-JUN%202021%20SOD%20DETAIL%20GRID_FINAL.csv",
+              "record_number": 26311,
+              "row_sha256": "sha256:e18007496d829ae98df6a1a9ac99c8328b5cde3a63b16e02ed5afcffcb7e20c6"
+            },
+            {
+              "source_sha256": "sha256:b39d780da1bd28b0320c3ee8e474c75402b991991cdd445a4df1d1b0e3976852",
+              "url": "https://www.house.gov/sites/default/files/2022-08/APR-JUNE-2022-SOD-DETAIL-GRID-FINAL.csv",
+              "record_number": 31537,
+              "row_sha256": "sha256:96dd93c44fc97edc990bdf80c874f63b8063177e69dcee7239a597617238aab3"
+            }
+          ],
+          "unexcluded_alternative": "A calendar-valid endpoint swap (23-Mar-21 through 24-Mar-21) or an unlinked Citibank partial credit is not independently excluded.",
+          "missing_evidence": "A printed voucher/invoice cross-reference, merchant-named credit payee, or sibling reversal tying AC-17182 directly to voucher 1407761.",
+          "reason": "Inferred partial credit against unique 2021 Delgado office software subscription 2021-q2 record 26311 (CITI PCARD-ZOOM.US, 24-Mar-21 through 23-Mar-22, +476.68), renewed in 2022-q2 record 31537 (24-Mar-22 through 23-Mar-23, +476.68). Moderate confidence only: generic CITIBANK payee, unmatched partial dollar amount (-287.40), no printed voucher link, and calendar-valid swap (23-Mar-21 through 24-Mar-21) unexcluded.",
+          "changes": [
+            {
+              "field": "PERFORM END DT",
+              "column_index_0based": 9,
+              "before": "23-Mar-21",
+              "after": "23-Mar-22",
+              "normalized_before": "2021-03-23",
+              "normalized_after": "2022-03-23"
+            }
+          ]
+        }
       }
     ]
   },
@@ -48388,6 +48698,56 @@
     "byte_size": 19939136,
     "corrections": [
       {
+        "record_number": 77703,
+        "byte_offset": 12781140,
+        "row_sha256": "96c6746a1dc29d52b1a96fbecadab52c2c2a376c671bd1113a8bfaf2afc85fa5",
+        "before": ",15-Mar-29,",
+        "after": ",15-Mar-20,",
+        "append_empty_field": false,
+        "evidence_url": "https://www.house.gov/sites/default/files/uploads/documents/SODs/APR-JUN%202019%20SOD%20DETAIL%20GRID.csv",
+        "evidence_sha256": "sha256:cf1df543a558cb8d7caf0b7c958e314c22f71d5e8cbd3853e1ab5cedbc30a331",
+        "pdf_page": null,
+        "printed_page": null,
+        "name": "pattern-recurring-bill-service-dates-v1",
+        "evidence_kind": "recurring-bill",
+        "evidence_records": [
+          {
+            "source_sha256": "sha256:8f6b29d5917e745721424f7d6ad60e2fbd14a8a370dc866cbb51313260dc5a9f",
+            "url": "https://www.house.gov/sites/default/files/uploads/documents/JAN-MAR%202018%20SOD%20DETAIL%20GRID.csv",
+            "record_number": 76734,
+            "row_sha256": "sha256:8e52789e51b6c5aeed42efa6a17a834c9817b4c32b0900c55a72956e0655c2bc"
+          },
+          {
+            "source_sha256": "sha256:cf1df543a558cb8d7caf0b7c958e314c22f71d5e8cbd3853e1ab5cedbc30a331",
+            "url": "https://www.house.gov/sites/default/files/uploads/documents/SODs/APR-JUN%202019%20SOD%20DETAIL%20GRID.csv",
+            "record_number": 77702,
+            "row_sha256": "sha256:b7463fa6f5f3230f7ac3c044ac9bf2834b5deca2a75ab43c8d323261c17e183a"
+          },
+          {
+            "source_sha256": "sha256:e41710a25f1dab53d36ce01c126130f6fd6e4f9affabd8b640e4443cc2eef6bb",
+            "url": "https://www.house.gov/sites/default/files/uploads/documents/SODs/JAN-MAR-2020-SOD-DETAIL-GRID_FINAL.csv",
+            "record_number": 85092,
+            "row_sha256": "sha256:fc2d97b9bd0db63e571bb584523fe0185de5095cd10b89b9bd290c0f306877d9"
+          },
+          {
+            "source_sha256": "sha256:2f8ab3e6c05e1ab86cb98766a090a09cfc5b5ed7b90255455c26f32ab3841cb4",
+            "url": "https://www.house.gov/sites/default/files/uploads/documents/SODs/2020q4/OCT-DEC%202020%20SOD%20DETAIL%20GRID_FINAL.csv",
+            "record_number": 56386,
+            "row_sha256": "sha256:5101cdb7a8a566ef6b9411b3973003025a5e44bca4005115b68843ca7e6ccd85"
+          },
+          {
+            "source_sha256": "sha256:12d39e99c97a62a3c7a0a881846000e3de08e1e9ba509089ebe7dc494464b133",
+            "url": "https://www.house.gov/sites/default/files/2023-05/JAN-MAR-2023-SOD-DETAIL-GRID-FINAL.csv",
+            "record_number": 93560,
+            "row_sha256": "sha256:678feaf2c7590a42f7cb6a731b37deb629add3125531ede00c44f51307f88e94"
+          }
+        ],
+        "reason": "Pingree's Portland Press Herald / Maine Sunday Telegram subscription is a contiguous annual publication across pre-2016 PDFs (2009–2015, consistently billed on exact same-day anniversary bounds) and modern CSVs (2018-q1 record 76734, 6-Mar-18 through 5-Mar-19, 213.95; 2020-q1 record 85092, 15-Mar-20 through 15-Mar-21, 224.93; 2020-q4 record 56386, 224.93; 2023-q1 record 93560, 224.93). Record 85092 renews on the exact 15-Mar-20 anniversary for the identical 224.93 annual rate (spelling the payee with a space instead of a slash), and same-voucher companion 77702 (Bangor Daily News, 11-Mar-19 through 11-Mar-20) follows the same annual same-day-anniversary pattern. Correcting the single year digit from 29 to 20 restores the contiguous 15-Mar-19 through 15-Mar-20 annual term; the original 2019 Q2 PDF repeats 03/15/29 verbatim and the raw literal remains preserved.",
+        "confidence": "high",
+        "supporting_documents": [],
+        "depends_on_records": []
+      },
+      {
         "record_number": 120085,
         "byte_offset": 19847245,
         "row_sha256": "339a2aab2f90fd07255f466c6bccf10c13913d272253b3e4eeefc0ac168572ec",
@@ -48432,13 +48792,7 @@
         "depends_on_records": []
       }
     ],
-    "date_reviews": [
-      {
-        "record_number": 77703,
-        "row_sha256": "sha256:96c6746a1dc29d52b1a96fbecadab52c2c2a376c671bd1113a8bfaf2afc85fa5",
-        "reason": "Pingree has only this224.93PressHerald payee occurrence. The neighboring newspaper is a different publication with an annual term; it does not prove whether the target should end in2019or2020. March15,2029 is a source defect without a unique correction witness."
-      }
-    ]
+    "date_reviews": []
   },
   {
     "source_sha256": "sha256:e41710a25f1dab53d36ce01c126130f6fd6e4f9affabd8b640e4443cc2eef6bb",
@@ -48628,6 +48982,57 @@
     "byte_size": 16537139,
     "corrections": [
       {
+        "record_number": 55085,
+        "byte_offset": 9131542,
+        "row_sha256": "d5bc5fa63c95743b593eca0553f7fbc0cfde41e720e534e0afb4def1726352b8",
+        "before": ",28-Feb-17,",
+        "after": ",28-Feb-18,",
+        "append_empty_field": false,
+        "evidence_url": "https://www.house.gov/sites/default/files/uploads/documents/SODs/OCT-DEC%202018%20SOD%20DETAIL%20GRID.csv",
+        "evidence_sha256": "sha256:a99d9626ad8fc3e5a1c8a39070f4a6307099972eb3554dc0ab562f6a8c7e275b",
+        "pdf_page": null,
+        "printed_page": null,
+        "name": "pattern-historical-invoice-service-dates-v1",
+        "evidence_kind": "historical-invoice",
+        "evidence_records": [
+          {
+            "source_sha256": "sha256:51572f2ce6e0174c206697a7cc97e0be5eba86b21ba57967412f67366fb0c0aa",
+            "url": "https://www.house.gov/sites/default/files/uploads/documents/SODs/JAN-MAR%202017%20DETAIL%20GRID.csv",
+            "record_number": 60490,
+            "row_sha256": "sha256:b263650db1ac6cf141f55ab46e1b0faf40fcaa5764f187868c0bebf4281a6d50"
+          },
+          {
+            "source_sha256": "sha256:d308381c7256e10f048d0db45e12f33e4fbe78301ddcabed4a59607f97a03a59",
+            "url": "https://www.house.gov/sites/default/files/uploads/documents/SODs/APR-JUNE-2018-SOD-DETAIL-GRID.csv",
+            "record_number": 53348,
+            "row_sha256": "sha256:2d8c02f93a8e2097c5ef8b35d7f2bf079daa4803cf13b92bf525eb0505a659bb"
+          },
+          {
+            "source_sha256": "sha256:a99d9626ad8fc3e5a1c8a39070f4a6307099972eb3554dc0ab562f6a8c7e275b",
+            "url": "https://www.house.gov/sites/default/files/uploads/documents/SODs/OCT-DEC%202018%20SOD%20DETAIL%20GRID.csv",
+            "record_number": 51361,
+            "row_sha256": "sha256:a9be8ac2a0c49a4640c3be87634b3e4ab6d2ff1ac4f2ee31ebb859850ef14327"
+          },
+          {
+            "source_sha256": "sha256:8a0f951ba6a060cc531f4f8e9093b33fedaa1dba57ca29db9f7795cfb9e5a637",
+            "url": "https://www.house.gov/sites/default/files/uploads/documents/SODs/JAN-MAR%202019%20SOD%20DETAIL%20GRID.CSV",
+            "record_number": 65660,
+            "row_sha256": "sha256:52380420c4af2f82f4f2087da94b4aaa4cf68a3f9939e7f0188522ea1cbee719"
+          }
+        ],
+        "reason": "Among all 28 McCaul 2017 publication rows, 2017-q1 record 60490 (E0498538, THE STATESMAN, 1-Mar-17 through 28-Feb-18, 515.79) is the unique positive invoice matching start 1-Mar-17 and end month/day 28-Feb, with zero positive witness for a competing 1-Feb-17 through 28-Feb-17 prior-month credit. New Media Investment Group's SEC Form 10-Q (Note 1 and Note 14) documents GateHouse Media's April 2, 2018 acquisition of the Austin American-Statesman, corroborated in-corpus by 2019-q1 record 65660 (GATEHOUSE AUSTIN, 04-MAR-2019 through 03-MAR-2020). Across the House corpus, AR partial refunds for non-New-England GateHouse papers post under the vendor-master label GATEHOUSE MEDIA NE while copying the original annual dates, proven the very same day (4-Dec-18) by AC-14496 (2018-q4 record 51361, -7.66, copying 11-May-18 through 11-May-19 from 2018-q2 record 53348 CARTHAGE PRESS). Correcting end year 17 to 18 restores 28-Feb-18. Association limit: this is an inferred partial credit across a corporate rename with a different dollar amount and no printed invoice cross-reference; literal payees remain unmerged.",
+        "confidence": "high",
+        "supporting_documents": [
+          {
+            "url": "https://www.sec.gov/Archives/edgar/data/1579684/000157968418000005/newm_10-qx04012018xdoc.htm",
+            "sha256": "sha256:0ebe52ff298ba717876d5b79f09f4c9c94c33202051344c25909c9c839b75494",
+            "locator": "Note 1 (Overview) and Note 14 (Subsequent Events - Acquisitions), physical HTML line 15",
+            "reason": "Official SEC Form 10-Q for New Media Investment Group Inc. (filed 2018-05-03) identifies GateHouse Media, Inc. as New Media's operating predecessor and states that on April 2, 2018 the company completed the acquisition of the Austin American-Statesman from Cox Media Group, LLC; establishes publisher-acquisition context, not invoice identity."
+          }
+        ],
+        "depends_on_records": []
+      },
+      {
         "record_number": 97135,
         "byte_offset": 16121317,
         "row_sha256": "f798fb68e3054fa698bb4abe0c7815ffaa85da7ca2896ae7066d829d4ee53ccc",
@@ -48732,13 +49137,7 @@
         "depends_on_records": []
       }
     ],
-    "date_reviews": [
-      {
-        "record_number": 55085,
-        "row_sha256": "sha256:d5bc5fa63c95743b593eca0553f7fbc0cfde41e720e534e0afb4def1726352b8",
-        "reason": "McCaul GateHouse credit50.70 has no exact positive invoice in the full42-quarter corpus. March1–February28 could be an annual period with a wrong end year or a prior-month credit with a wrong start month; the source does not distinguish them."
-      }
-    ]
+    "date_reviews": []
   },
   {
     "source_sha256": "sha256:d308381c7256e10f048d0db45e12f33e4fbe78301ddcabed4a59607f97a03a59",
