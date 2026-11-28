@@ -35,13 +35,13 @@ def test_base_package_keeps_acquisition_analytics_and_platform_dependencies_opti
     project = configuration["project"]
 
     dependencies = project["dependencies"]
-    assert "rulespec-artifacts==1.1.2" in dependencies
+    assert "rulespec-artifacts==1.1.3" in dependencies
     assert configuration["tool"]["uv"]["sources"]["rulespec-artifacts"] == {
-        "path": "vendor/rulespec_artifacts-1.1.2-py3-none-any.whl"
+        "path": "vendor/rulespec_artifacts-1.1.3-py3-none-any.whl"
     }
-    rulespec_wheel = project_root / "vendor/rulespec_artifacts-1.1.2-py3-none-any.whl"
+    rulespec_wheel = project_root / "vendor/rulespec_artifacts-1.1.3-py3-none-any.whl"
     assert hashlib.sha256(rulespec_wheel.read_bytes()).hexdigest() == (
-        "7d547cd432b1d533b93dcfd3802e4a0e179de6e89301fd6faa8bb917b99830ef"
+        "c551f489c54ef912fdc33fb056d37e5f079bbeb1a8cb4e6f6e52844aecb333ca"
     )
     excluded = ("boto3", "httpx", "loguru", "polars", "tqdm", "pyarrow", "refspec", "rdflib", "rulespec-conformance")
     assert not any(dependency.startswith(excluded) for dependency in dependencies)
