@@ -72,6 +72,15 @@ should never guess archive filenames.
 - `990PF` (`<IRS990PF>`)
 - `990T` (`<IRS990T>`)
 
+The 2019 and 2020 submission indexes use legacy codes that differ from the XML
+in `download990xml_2019_1.zip`, `download990xml_2020_1.zip`, and
+`2020_TEOS_XML_CT1.zip`. For those submission years, `canonical_index_return_type()`
+maps `990O` to `990`, `990EO` to `990EZ`, and `990PR` to `990PF`. Both XML readers
+check the header and main form against the mapped type. Archive selection and
+`excluded_by_return_type` use the mapped type, so the default Form 990 stream
+skips `990EO` and `990PR` without opening their XML members. `IRS990IndexMap.return_type()`
+and `native_index["RETURN_TYPE"]` preserve the literal index code.
+
 Unrecognized return types in an index or archive are never silently skipped;
 they are emitted as `unknown_return_type` anomalies (or refused under
 `on_anomaly="raise"`). Form 990-N (e-Postcard, distributed as a separate non-XML

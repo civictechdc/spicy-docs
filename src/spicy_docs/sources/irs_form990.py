@@ -55,6 +55,7 @@ FORM_NODES: dict[str, str] = {
     "990PF": "IRS990PF",
     "990T": "IRS990T",
 }
+LEGACY_INDEX_RETURN_TYPE_ALIASES = {"990O": "990", "990EO": "990EZ", "990PR": "990PF"}
 _FORM_TAGS: dict[str, str] = {f"{_NS_PREFIX}{tag}": tag for tag in FORM_NODES.values()}
 
 _URL_RE = re.compile(
@@ -247,6 +248,13 @@ def acquire_original(acquirer, url, *, store, expected_size, etag):
     return acquirer.download(url, store=store, max_bytes=bound, expected_size=expected_size, etag=etag)
 
 
+def canonical_index_return_type(return_type: str, *, submission_year: int | None) -> str:
+    """Translate index codes verified against the XML for the 2019 and 2020 submission years."""
+    if type(submission_year) is int and submission_year in (2019, 2020):
+        return LEGACY_INDEX_RETURN_TYPE_ALIASES.get(return_type, return_type)
+    return return_type
+
+
 def _validate_submission_year(submission_year: int) -> int:
     if type(submission_year) is not int or not 2011 <= submission_year <= 2099:
         raise IRS990Error("IRS index requires its explicit submission year")
@@ -404,6 +412,7 @@ class IRS990IndexMap(Mapping[str, dict[str, Any]]):
         }
 
     def return_type(self, oid: str) -> str | None:
+        """Look up the literal index return type without unpacking the row."""
         slot = self._oid_to_slot.get(oid)
         return self._return_types[slot] if slot is not None else None
 
@@ -817,11 +826,12 @@ def scan_form990_return(body: bytes, *, filing: Mapping[str, Any], locator: Mapp
         document_cnt_status = "matched" if observed_doc_cnt == declared_doc_cnt else "redacted_fewer"
 
     index = filing["native_index"]
+    index_form_type = canonical_index_return_type(index["RETURN_TYPE"], submission_year=filing.get("submission_year"))
     form_type = header_fields.get("ReturnTypeCd")
     end_date = header_fields.get("TaxPeriodEndDt")
     if (
         header_fields.get("EIN") != index["EIN"]
-        or form_type != index["RETURN_TYPE"]
+        or form_type != index_form_type
         or not end_date
         or _ISO_DATE_RE.fullmatch(end_date) is None
         or end_date[:7].replace("-", "") != index["TAX_PERIOD"]
@@ -831,7 +841,7 @@ def scan_form990_return(body: bytes, *, filing: Mapping[str, Any], locator: Mapp
         date.fromisoformat(end_date)
     except ValueError as error:
         raise IRS990Error("IRS XML tax period end is not a calendar date") from error
-    if form_type not in FORM_NODES or main_form_counts[FORM_NODES[form_type]] != 1:
+    if index_form_type not in FORM_NODES or main_form_counts[FORM_NODES[index_form_type]] != 1:
         raise IRS990Error("IRS form body differs from its return type")
     if sum(main_form_counts.values()) != 1:
         raise IRS990Error("IRS XML has conflicting main return forms")
@@ -867,11 +877,12 @@ def parse_return(body, *, filing, locator):
     ):
         raise IRS990Error("IRS declared return document count differs from observed XML")
     index = filing["native_index"]
+    index_form_type = canonical_index_return_type(index["RETURN_TYPE"], submission_year=filing.get("submission_year"))
     form = text_at(header, "ReturnTypeCd")
     end = text_at(header, "TaxPeriodEndDt")
     if (
         text_at(header, "Filer", "EIN") != index["EIN"]
-        or form != index["RETURN_TYPE"]
+        or form != index_form_type
         or not end
         or _ISO_DATE_RE.fullmatch(end) is None
         or end[:7].replace("-", "") != index["TAX_PERIOD"]
@@ -881,7 +892,7 @@ def parse_return(body, *, filing, locator):
         date.fromisoformat(end)
     except ValueError as error:
         raise IRS990Error("IRS XML tax period end is not a calendar date") from error
-    if form not in FORM_NODES or child(data, FORM_NODES[form]) is None:
+    if index_form_type not in FORM_NODES or child(data, FORM_NODES[index_form_type]) is None:
         raise IRS990Error("IRS form body differs from its return type")
     if sum(child(data, name) is not None for name in FORM_NODES.values()) != 1:
         raise IRS990Error("IRS XML has conflicting main return forms")
@@ -1175,6 +1186,7 @@ class IRS990ArchiveStream(Iterable[IRS990ParsedReturn | IRS990Anomaly | IRS990Sk
                     continue
                 seen_oids.add(oid)
 
+                filing = None
                 if fast_index:
                     rtype = index_map.return_type(oid)
                     if rtype is None:
@@ -1185,6 +1197,7 @@ class IRS990ArchiveStream(Iterable[IRS990ParsedReturn | IRS990Anomaly | IRS990Sk
                             detail="Archive OBJECT_ID is absent from the annual filing index",
                         )
                         continue
+                    submission_year = index_map.submission_year
                 else:
                     if oid not in index_map:
                         yield self._emit_anomaly(
@@ -1194,8 +1207,11 @@ class IRS990ArchiveStream(Iterable[IRS990ParsedReturn | IRS990Anomaly | IRS990Sk
                             detail="Archive OBJECT_ID is absent from the annual filing index",
                         )
                         continue
-                    rtype = index_map[oid]["native_index"]["RETURN_TYPE"]
+                    filing = index_map[oid]
+                    rtype = filing["native_index"]["RETURN_TYPE"]
+                    submission_year = filing.get("submission_year")
 
+                rtype = canonical_index_return_type(rtype, submission_year=submission_year)
                 if rtype not in self._return_types:
                     if rtype not in FORM_NODES:
                         yield self._emit_anomaly(
@@ -1252,7 +1268,8 @@ class IRS990ArchiveStream(Iterable[IRS990ParsedReturn | IRS990Anomaly | IRS990Sk
                     )
                     continue
 
-                filing = index_map[oid]
+                if filing is None:
+                    filing = index_map[oid]
                 try:
                     record = scan_form990_return(
                         body,

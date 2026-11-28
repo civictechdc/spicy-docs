@@ -42,9 +42,9 @@ def index(rows, fieldnames=None):
     return BytesIO(out.getvalue().encode())
 
 
-def filing(row=None):
+def filing(row=None, *, submission_year=2023):
     target = ROW if row is None else row
-    return m.read_index(index([target]), submission_year=2023, object_ids=[target["OBJECT_ID"]])[0]
+    return m.read_index(index([target]), submission_year=submission_year, object_ids=[target["OBJECT_ID"]])[0]
 
 
 def make_return_xml(
@@ -494,6 +494,192 @@ def test_scan_multi_version_parity(version):
 
 
 # --- Streaming archive reader: fast-skipping, disposition accounting, anomalies ---
+
+
+@pytest.mark.parametrize("submission_year", [2019, 2020])
+def test_legacy_990o_index_matches_both_xml_readers(submission_year):
+    row = {**ROW, "RETURN_TYPE": "990O", "TAX_PERIOD": "201812"}
+    selected = filing(row, submission_year=submission_year)
+    body = make_return_xml(
+        return_version="2018v3.1", tax_period_begin="2018-01-01", tax_period_end="2018-12-31", tax_year="2018"
+    )
+
+    scanned = m.scan_form990_return(body, filing=selected, locator={})
+    parsed = m.parse_return(body, filing=selected, locator={})
+
+    assert scanned["return_type"] == scanned["header"]["ReturnTypeCd"] == "990"
+    assert scanned["form_fields"]["CYTotalRevenueAmt"] == "500"
+    assert m.child(m.child(parsed["native_xml"], "ReturnData"), "IRS990") is not None
+    assert selected["native_index"] == scanned["native_index"] == parsed["native_index"] == row
+
+
+@pytest.mark.parametrize("other_type", ["990EZ", "990PF"])
+def test_legacy_990o_index_rejects_wrong_xml_header_or_body(other_type):
+    selected = filing({**ROW, "RETURN_TYPE": "990O"}, submission_year=2019)
+    body = make_return_xml()
+    wrong_header = body.replace(
+        b"<ReturnTypeCd>990</ReturnTypeCd>", f"<ReturnTypeCd>{other_type}</ReturnTypeCd>".encode()
+    )
+    wrong_body = body.replace(b"<IRS990>", f"<IRS{other_type}>".encode()).replace(
+        b"</IRS990>", f"</IRS{other_type}>".encode()
+    )
+
+    for reader in (m.scan_form990_return, m.parse_return):
+        with pytest.raises(m.IRS990Error, match="return type or tax period differs from the index"):
+            reader(wrong_header, filing=selected, locator={})
+        with pytest.raises(m.IRS990Error, match="form body differs from its return type"):
+            reader(wrong_body, filing=selected, locator={})
+
+
+@pytest.fixture(params=["dict", "compact"])
+def legacy_archive_index(request):
+    rows = [
+        {**ROW, "RETURN_TYPE": "990O"},
+        {**ROW, "OBJECT_ID": OID2, "RETURN_TYPE": "990EO"},
+        {**ROW, "OBJECT_ID": OID3, "RETURN_TYPE": "990PR"},
+    ]
+
+    def load(submission_year):
+        if request.param == "dict":
+            return {row["object_id"]: row for row in m.iter_index_rows(index(rows), submission_year=submission_year)}
+        compact = m.load_index_map(index(rows), submission_year=submission_year)
+        for row in rows:
+            assert compact.return_type(row["OBJECT_ID"]) == row["RETURN_TYPE"]
+            assert compact[row["OBJECT_ID"]]["native_index"] == row
+        return compact
+
+    return load
+
+
+@pytest.mark.parametrize("submission_year", [2019, 2020])
+def test_stream_legacy_990o_and_fast_skip_other_aliases(submission_year, legacy_archive_index, monkeypatch):
+    archive_bytes = BytesIO()
+    with ZipFile(archive_bytes, "w", ZIP_DEFLATED) as zf:
+        zf.writestr(OID + "_public.xml", make_return_xml())
+        zf.writestr(OID2 + "_public.xml", b"NOT XML")
+        zf.writestr(OID3 + "_public.xml", b"NOT XML")
+    archive_bytes.seek(0)
+
+    read_member = m._read_zip_member
+
+    def read_990_only(archive, entry, *, max_bytes):
+        assert entry.filename == OID + "_public.xml"
+        return read_member(archive, entry, max_bytes=max_bytes)
+
+    monkeypatch.setattr(m, "_read_zip_member", read_990_only)
+    stream = m.iter_archive_returns(
+        archive_bytes,
+        index_by_oid=legacy_archive_index(submission_year),
+        archive_sha256="sha256:" + "b" * 64,
+        yield_skipped=True,
+    )
+    parsed, skipped_ez, skipped_pf = list(stream)
+
+    assert isinstance(parsed, m.IRS990ParsedReturn) and parsed.object_id == OID
+    assert parsed.return_type == parsed.record["return_type"] == "990"
+    assert parsed.record["native_index"]["RETURN_TYPE"] == "990O"
+    assert skipped_ez == m.IRS990SkippedMember(OID2 + "_public.xml", OID2, "990EZ", "excluded_return_type")
+    assert skipped_pf == m.IRS990SkippedMember(OID3 + "_public.xml", OID3, "990PF", "excluded_return_type")
+    assert stream.disposition.parsed_by_return_type == {"990": 1}
+    assert stream.disposition.excluded_by_return_type == {"990EZ": 1, "990PF": 1}
+    assert stream.disposition.accounted_entries == stream.disposition.total_entries == 3
+    assert stream.disposition.anomalies == 0
+
+
+@pytest.mark.parametrize("submission_year", [2018, 2021])
+def test_stream_legacy_aliases_are_unknown_outside_reviewed_years(submission_year, legacy_archive_index):
+    archive_bytes = BytesIO()
+    with ZipFile(archive_bytes, "w") as zf:
+        zf.writestr(OID + "_public.xml", make_return_xml())
+        zf.writestr(OID2 + "_public.xml", make_return_xml(return_type="990EZ"))
+        zf.writestr(OID3 + "_public.xml", make_return_xml(return_type="990PF"))
+    archive_bytes.seek(0)
+
+    stream = m.iter_archive_returns(
+        archive_bytes,
+        index_by_oid=legacy_archive_index(submission_year),
+        archive_sha256="sha256:" + "b" * 64,
+        yield_skipped=True,
+    )
+    items = list(stream)
+
+    assert all(isinstance(item, m.IRS990Anomaly) for item in items)
+    assert [(item.object_id, item.reason, item.return_type) for item in items] == [
+        (OID, "unknown_return_type", "990O"),
+        (OID2, "unknown_return_type", "990EO"),
+        (OID3, "unknown_return_type", "990PR"),
+    ]
+    assert stream.disposition.anomalies_by_reason == {"unknown_return_type": 3}
+    assert stream.disposition.accounted_entries == stream.disposition.total_entries == 3
+
+
+def test_missing_or_non_int_submission_year_preserves_canonical_and_refuses_legacy_aliases():
+    assert m.canonical_index_return_type("990", submission_year=None) == "990"
+    assert m.canonical_index_return_type("990O", submission_year=None) == "990O"
+    assert m.canonical_index_return_type("990O", submission_year=2019.0) == "990O"  # type: ignore[arg-type]
+
+    xml_990 = make_return_xml()
+    canonical_filing = {
+        "object_id": OID,
+        "index_row": 1,
+        "native_index": {**ROW, "OBJECT_ID": OID, "RETURN_TYPE": "990"},
+    }
+    scanned = m.scan_form990_return(xml_990, filing=canonical_filing, locator={"member_name": OID + "_public.xml"})
+    parsed = m.parse_return(xml_990, filing=canonical_filing, locator={"member_name": OID + "_public.xml"})
+    assert scanned["return_type"] == "990"
+    assert parsed["native_index"]["RETURN_TYPE"] == "990"
+
+    legacy_no_year = {
+        "object_id": OID,
+        "index_row": 1,
+        "native_index": {**ROW, "OBJECT_ID": OID, "RETURN_TYPE": "990O"},
+    }
+    for reader in (m.scan_form990_return, m.parse_return):
+        with pytest.raises(m.IRS990Error, match="differs from the index"):
+            reader(xml_990, filing=legacy_no_year, locator={"member_name": OID + "_public.xml"})
+        with pytest.raises(m.IRS990Error, match="differs from the index"):
+            reader(
+                xml_990,
+                filing={**legacy_no_year, "submission_year": 2019.0},
+                locator={"member_name": OID + "_public.xml"},
+            )
+
+    archive_bytes = BytesIO()
+    with ZipFile(archive_bytes, "w", ZIP_DEFLATED) as zf:
+        zf.writestr(OID + "_public.xml", xml_990)
+    archive_bytes.seek(0)
+    items = list(
+        m.iter_archive_returns(archive_bytes, index_by_oid={OID: canonical_filing}, archive_sha256="sha256:" + "a" * 64)
+    )
+    assert len(items) == 1 and isinstance(items[0], m.IRS990ParsedReturn) and items[0].return_type == "990"
+
+    archive_bytes.seek(0)
+    legacy_items = list(
+        m.iter_archive_returns(archive_bytes, index_by_oid={OID: legacy_no_year}, archive_sha256="sha256:" + "a" * 64)
+    )
+    assert len(legacy_items) == 1 and isinstance(legacy_items[0], m.IRS990Anomaly)
+    assert legacy_items[0].reason == "unknown_return_type" and legacy_items[0].return_type == "990O"
+
+
+@pytest.mark.parametrize(
+    ("submission_year", "legacy_type", "xml_type"),
+    [
+        (2019, "990EO", "990EZ"),
+        (2020, "990EO", "990EZ"),
+        (2020, "990PR", "990PF"),
+    ],
+)
+def test_read_selected_returns_supports_legacy_990eo_and_990pr_aliases(submission_year, legacy_type, xml_type):
+    row = {**ROW, "OBJECT_ID": OID, "RETURN_TYPE": legacy_type}
+    filings = m.read_index(index([row]), submission_year=submission_year, object_ids=[OID])
+    archive_bytes = BytesIO()
+    with ZipFile(archive_bytes, "w", ZIP_DEFLATED) as zf:
+        zf.writestr(OID + "_public.xml", make_return_xml(return_type=xml_type))
+    archive_bytes.seek(0)
+    records = m.read_selected_returns(archive_bytes, filings=filings, archive_sha256="sha256:" + "c" * 64)
+    assert len(records) == 1
+    assert records[0]["native_index"]["RETURN_TYPE"] == legacy_type
+    assert records[0]["submission_year"] == submission_year
 
 
 def test_iter_archive_returns_streams_fast_skips_and_accounts_all_entries():
