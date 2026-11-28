@@ -886,10 +886,30 @@ def test_keyed_reader_yields_each_payload_with_its_key_and_last_modified(bounded
     assert {item.key: (item.last_modified, item.payload) for item in keyed} == {
         key: (written[key], loads(content)) for key, content in store.items()
     }
-    # The GET's ETag and the bytes read identify each object, so a caller keeps no body to prove what it read.
+    # The ETag and byte size describe the GET that returned each payload.
     assert {item.key: (item.etag, item.size) for item in keyed} == {
         key: (f'"etag:{key}"', len(content)) for key, content in store.items()
     }
+
+
+def test_keyed_reader_preserves_get_bytes_when_the_decoded_payload_changes() -> None:
+    """Retain the original JSON spelling, independently of the caller's mutable dict."""
+    from spicy_docs.sources.mirrulations import KeyedPayload
+
+    key = _docket_key("EPA-2024-0001")
+    raw = b'\xef\xbb\xbf{\r\n  "data": { "id": "EPA-2024-0001", "title": "caf\\u00e9" }\r\n}\n'
+    resource = _FakeS3Resource({key: raw})
+    reader = MirrulationsReader(resource, BUCKET, PREFIX, AGENCY, DOCKET, download_workers=1)
+
+    (item,) = reader.iter_keyed_records()
+
+    legacy = KeyedPayload(key, None, {"data": {"id": "EPA-2024-0001", "title": "café"}}, f'"etag:{key}"', len(raw))
+    assert legacy.raw_bytes is None
+    assert item == legacy
+    item.payload["data"]["title"] = "changed downstream"
+    assert isinstance(item.raw_bytes, bytes)
+    assert item.raw_bytes == raw
+    assert resource.get_requests == [(key, {})]
 
 
 def test_default_reader_still_yields_bare_payloads_and_the_same_manifest() -> None:
@@ -1958,6 +1978,25 @@ def test_derived_text_fetch_pins_etags_and_records_digest_and_text() -> None:
         ],
         "only_in_other_tools": [],
     }
+
+
+@pytest.mark.parametrize("raw", [b"", b"invalid \xff byte\r\n"], ids=["empty", "lossy-decode"])
+def test_derived_attachment_preserves_get_bytes_without_mutating_the_listing(raw: bytes) -> None:
+    from spicy_docs.sources.mirrulations import fetch_derived_text
+
+    key = _derived_key("pypdf", "0001", 1)
+    resource = _FakeS3Resource({key: raw})
+    listed = _one_comment(resource)
+    (original,) = listed.attachments
+    assert original.raw_bytes is None
+
+    (fetched,) = fetch_derived_text(resource, listed).attachments
+
+    assert isinstance(fetched.raw_bytes, bytes)
+    assert fetched.raw_bytes == raw
+    assert fetched.text == raw.decode("utf-8", "replace")
+    assert listed.attachments[0] is original
+    assert (original.raw_bytes, original.text, original.sha256) == (None, None, None)
 
 
 def test_derived_text_fetch_refuses_an_object_listed_over_the_cap_before_any_get() -> None:

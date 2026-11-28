@@ -10,7 +10,7 @@ The reader is a *pure source*: it yields the raw JSON payloads. Flattening them
 into schema-shaped records is the job of the
 :class:`~spicy_regs.transforms.extract.ExtractRecords` transform, which stays
 in spicy-regs. :meth:`MirrulationsReader.iter_keyed_records` yields each payload as a
-:class:`KeyedPayload` with its key and that GET's ``LastModified``, ``ETag`` and byte size.
+:class:`KeyedPayload` with its key and that GET's ``LastModified``, ``ETag``, byte size and exact bytes.
 
 The mirror keeps every re-fetch of a record as another object (``X.json``,
 ``X(1).json``, ``X(1)(2).json``, …), but the suffix does not order them: the
@@ -44,7 +44,7 @@ import time
 from collections import deque
 from collections.abc import Callable, Iterable, Iterator, Mapping, Sized
 from concurrent.futures import FIRST_COMPLETED, Future, ThreadPoolExecutor, wait
-from dataclasses import dataclass, replace
+from dataclasses import dataclass, field, replace
 from datetime import UTC, datetime
 from functools import partial
 from itertools import chain, pairwise
@@ -440,10 +440,11 @@ class MirrulationsSourceObject:
 
 @dataclass(frozen=True, slots=True)
 class KeyedPayload:
-    """One raw payload with the key it was read from and that GET's ``LastModified``, ``ETag`` and byte size.
+    """One decoded payload with its key and that GET's metadata and original bytes.
 
-    All three come from the GET that returned the payload, so they describe exactly these
-    bytes and cost no request; ``last_modified`` and ``etag`` are None only when S3 omitted them.
+    ``raw_bytes`` is the GET body before JSON decoding, not a serialization of
+    ``payload``. It defaults to None for callers constructing a record without a GET.
+    ``last_modified`` and ``etag`` are None only when S3 omitted them.
     """
 
     key: str
@@ -451,6 +452,7 @@ class KeyedPayload:
     payload: dict
     etag: str | None = None
     size: int | None = None
+    raw_bytes: bytes | None = field(default=None, repr=False, compare=False, kw_only=True)
 
 
 def download_object_bytes(
@@ -827,7 +829,14 @@ def download_keyed(
                         validate_payload(payload)
                     except ValueError as exc:
                         raise PayloadParseError(key) from exc
-                return KeyedPayload(key, downloaded.last_modified, payload, downloaded.etag, len(downloaded.content))
+                return KeyedPayload(
+                    key,
+                    downloaded.last_modified,
+                    payload,
+                    downloaded.etag,
+                    len(downloaded.content),
+                    raw_bytes=downloaded.content,
+                )
             except UnresolvedKeyError as exc:
                 if isinstance(exc, TransientDownloadError) and attempt < transient_retries:
                     continue
@@ -1307,7 +1316,7 @@ def comments_extracted_prefix(agency: str, docket_id: str) -> str:
 
 @dataclass(frozen=True, slots=True)
 class DerivedAttachment:
-    """One attachment's extracted-text object; ``sha256`` and ``text`` are set once fetched."""
+    """One attachment's extracted-text object; ``sha256``, ``text`` and ``raw_bytes`` are set once fetched."""
 
     attachment: int
     tool: str
@@ -1316,9 +1325,10 @@ class DerivedAttachment:
     etag: str
     sha256: str | None = None
     text: str | None = None
+    raw_bytes: bytes | None = field(default=None, repr=False, compare=False, kw_only=True)
 
     def to_json(self) -> dict[str, Any]:
-        """The provenance as a plain mapping; the text is the payload and stays out."""
+        """The provenance as a plain mapping, excluding the text and raw bytes."""
         return {
             "attachment": self.attachment,
             "tool": self.tool,
@@ -1434,7 +1444,7 @@ def fetch_derived_text(
     bucket: str = BUCKET,
     max_bytes: int = DEFAULT_MAX_OBJECT_BYTES,
 ) -> CommentDerivedText:
-    """Fetch the chosen attachments, pinned to their listed ETags, adding digest and text.
+    """Fetch the chosen attachments, pinned to their listed ETags, adding digest, text and exact bytes.
 
     Transport failures retry as in the exact reader. An object listed or served
     over ``max_bytes``, a changed or vanished object, bytes that differ from the
@@ -1448,5 +1458,5 @@ def fetch_derived_text(
     for record in comment.attachments:
         content = _pinned_get(s3_resource, bucket, record.key, record.etag, record.size, max_bytes=max_bytes).content
         text = content.decode("utf-8", "replace")
-        fetched.append(replace(record, sha256=bytes_digest(content), text=text))
+        fetched.append(replace(record, sha256=bytes_digest(content), text=text, raw_bytes=content))
     return replace(comment, attachments=tuple(fetched))

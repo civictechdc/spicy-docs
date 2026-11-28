@@ -6,6 +6,7 @@ import gzip
 import hashlib
 import json
 import os
+import re
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
@@ -39,20 +40,30 @@ def commit(store: CentralRawArchiveStore, body: bytes, **metadata):
     )
 
 
+def write_index(root: Path, name: str, rows: list[dict]) -> str:
+    payload = gzip.compress(b"".join(canonical_json_bytes(row) + b"\n" for row in rows), mtime=0)
+    (root / name).write_bytes(payload)
+    return digest(payload)
+
+
+def replace_base_index(root: Path, name: str, rows: list[dict]) -> None:
+    path = root / "snapshot.json"
+    snapshot = json.loads(path.read_text())
+    snapshot["indexes"][name] = write_index(root, name, rows)
+    path.write_text(json.dumps(snapshot))
+
+
 def base(root: Path, body: bytes) -> dict:
     store = CentralRawArchiveStore(root)
     put(store, body)
     descriptor = store.describe_blob(digest(body))
-    indexes = {}
-    for name, rows in {
+    rows_by_index = {
         "objects.jsonl.gz": [descriptor],
         "files.jsonl.gz": [{"sha256": digest(body), "bytes": len(body), "object": descriptor["object"]}],
         "receipts.jsonl.gz": [],
         "provisional-receipts.jsonl.gz": [],
-    }.items():
-        payload = gzip.compress(b"".join(canonical_json_bytes(row) + b"\n" for row in rows), mtime=0)
-        (root / name).write_bytes(payload)
-        indexes[name] = digest(payload)
+    }
+    indexes = {name: write_index(root, name, rows) for name, rows in rows_by_index.items()}
     (root / "snapshot.json").write_text(json.dumps({"objects": 1, "indexes": indexes}))
     return descriptor
 
@@ -141,12 +152,58 @@ def test_verify_derives_object_paths_from_digest_and_encoding(tmp_path):
     assert result["objects"] == 1 and result["base_records"] == 1
     assert result["uncommitted_objects"] == [descriptor["object"] + ".gz"]
     rows = [{"sha256": digest(body), "bytes": len(body), "object": descriptor["object"] + ".gz"}]
-    payload = gzip.compress(b"".join(canonical_json_bytes(row) + b"\n" for row in rows), mtime=0)
-    (tmp_path / "files.jsonl.gz").write_bytes(payload)
-    snapshot = json.loads((tmp_path / "snapshot.json").read_text())
-    snapshot["indexes"]["files.jsonl.gz"] = digest(payload)
-    (tmp_path / "snapshot.json").write_text(json.dumps(snapshot))
+    replace_base_index(tmp_path, "files.jsonl.gz", rows)
     with pytest.raises(ValueError, match="unresolved original reference"):
+        verify_archive(tmp_path)
+
+
+def test_verify_rejects_conflicting_receipt_original_sizes(tmp_path):
+    body = b"original in a gzip wrapper"
+    sha = digest(body)
+    wrapped = tmp_path / "objects" / "sha256" / sha[:2] / f"{sha}.gz"
+    wrapped.parent.mkdir(parents=True)
+    wrapped.write_bytes(gzip.compress(body, mtime=0))
+    store = CentralRawArchiveStore(tmp_path)
+    first = tmp_path / commit(store, body)["object"]
+
+    # Keep the stored descriptor unchanged so shallow verification accepts each
+    # receipt on its own. Only the claimed original length differs.
+    document = json.loads(first.read_bytes())
+    document["objects"][0]["bytes"] += 1
+    document["files"][0]["bytes"] += 1
+    payload = canonical_json_bytes(document)
+    other_sha = digest(payload)
+    second = first.parent.parent / other_sha[:2] / other_sha
+    second.parent.mkdir(exist_ok=True)
+    second.write_bytes(payload)
+
+    assert {path for path, _ in iter_acquisition_receipts(tmp_path)} == {first, second}
+    with pytest.raises(BlobIntegrityError, match="^conflicting retained original descriptions$"):
+        verify_archive(tmp_path)
+
+
+@pytest.mark.parametrize(
+    ("index", "sha_field"),
+    [
+        ("files.jsonl.gz", "sha256"),
+        ("receipts.jsonl.gz", "raw_sha256"),
+        ("provisional-receipts.jsonl.gz", "raw_sha256"),
+    ],
+)
+def test_verify_rejects_base_receipt_outside_verified_originals(tmp_path, index, sha_field):
+    body, receipt = b"indexed original", b"unindexed receipt bytes"
+    descriptor = base(tmp_path, body)
+    store = CentralRawArchiveStore(tmp_path)
+    put(store, receipt)
+    row = {
+        sha_field: digest(body),
+        "bytes": len(body),
+        "object": descriptor["object"],
+        "receipt_object": store.describe_blob(digest(receipt))["object"],
+    }
+    replace_base_index(tmp_path, index, [row])
+
+    with pytest.raises(ValueError, match=rf"^unresolved acquisition receipt in {re.escape(index)}$"):
         verify_archive(tmp_path)
 
 
