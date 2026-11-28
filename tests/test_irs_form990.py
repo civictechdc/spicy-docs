@@ -1411,8 +1411,13 @@ def test_legacy_cross_year_match_still_checks_xml_against_matched_index():
     assert "differs from the index" in item.detail
 
 
-def test_mapping_row_mismatched_object_id_and_url_year_refuse():
-    wrong_row = filing({**ROW, "OBJECT_ID": OID2}, submission_year=2020)
+@pytest.mark.parametrize("bad_field", ["object_id", "native_object_id"])
+def test_mapping_row_mismatched_object_id_refuses(bad_field):
+    wrong_row = filing(ROW, submission_year=2020)
+    if bad_field == "object_id":
+        wrong_row["object_id"] = OID2
+    else:
+        wrong_row["native_index"]["OBJECT_ID"] = OID2
     with pytest.raises(m.IRS990Error, match="OBJECT_ID differs from archive member"):
         list(
             legacy_archive_stream(
@@ -1420,6 +1425,9 @@ def test_mapping_row_mismatched_object_id_and_url_year_refuse():
                 index_by_oid={OID: wrong_row},
             )
         )
+
+
+def test_mapping_row_mismatched_url_year_refuses():
     # Even without archive_year, a 2021 archive_url must refuse a 2020 plain-mapping index row.
     with pytest.raises(m.IRS990Error, match="declared index year"):
         list(
