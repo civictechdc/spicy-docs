@@ -192,14 +192,17 @@ def parse_electronic_ptr(body, filing):
         raise SenateDisclosureError("Only the stated electronic PTR identity can be read")
     page = soup(body)
     headings = page.select("h1")
-    if len(headings) != 1 or text(headings[0]) != filing["report_title"]:
+    if len(headings) != 1:
         raise SenateDisclosureError("Senate report title differs from its listing")
-    report_title(text(headings[0]))
+    html_title = report_title(text(headings[0]))
+    listing_title = report_title(filing["report_title"])
     names = page.select("h2.filedReport")
     if len(names) != 1:
         raise SenateDisclosureError("Senate report filer heading is missing")
     name = text(names[0])
-    # The publisher prints its search identity in parentheses after the display name.
+    # The publisher prints its search identity in parentheses after the display name,
+    # except some retired members whose parenthetical carries their role (e.g. Carper, 2025:
+    # "The Honorable Thomas R Carper (Former Senator)").
     expected = f"({filing['last_name']}, {filing['first_name']})"
 
     def normalize(value):
@@ -213,13 +216,40 @@ def parse_electronic_ptr(body, filing):
     expected_names = [expected]
     if listing_label:
         expected_names.append(listing_label[1])
-    if printed is None or normalize(printed[1]) not in {normalize(value) for value in expected_names}:
+    filer_matches = printed is not None and normalize(printed[1]) in {normalize(value) for value in expected_names}
+    if not filer_matches and printed is not None and printed[1] in {"Senator", "Former Senator", "Candidate"}:
+        display_name = re.sub(
+            r"^(?:The Honorable|Senator|Mr\.|Ms\.|Mrs\.|Dr\.)\s+", "", name[: printed.start()].strip()
+        )
+        filer_matches = normalize(display_name) == normalize(f"{filing['first_name']} {filing['last_name']}")
+    if not filer_matches:
         raise SenateDisclosureError("Senate report filer differs from its listing")
     filed = [text(node) for node in page.select("p.muted strong") if text(node).startswith("Filed ")]
-    if len(filed) != 1 or not re.fullmatch(r"Filed \d{2}/\d{2}/\d{4} @ (?:[1-9]|1[0-2])(?::[0-5]\d)? [AP]M", filed[0]):
+    filed_match = (
+        re.fullmatch(r"Filed (\d{2}/\d{2}/\d{4}) @ ([1-9]|1[0-2])(?::([0-5]\d))? ([AP]M)", filed[0])
+        if len(filed) == 1
+        else None
+    )
+    if filed_match is None:
         raise SenateDisclosureError("Senate filed timestamp layout differs")
-    if slash_date(filed[0].split()[1]) != filing["submitted_date"]:
+    if slash_date(filed_match[1]) != filing["submitted_date"]:
         raise SenateDisclosureError("Senate filed date differs from its listing")
+    # Search-listing report dates roll to UTC (+1 day for filings at/after 7 PM EST / 8 PM EDT),
+    # while the HTML <h1> prints the U.S. Eastern date; amendments inherit the original report's
+    # date and can reflect the same +1 day listing offset (e.g. Collins/McCormick, 2025).
+    if (html_title["amendment_status"], html_title["amendment_number"]) != (
+        listing_title["amendment_status"],
+        listing_title["amendment_number"],
+    ):
+        raise SenateDisclosureError("Senate report title differs from its listing")
+    title_delta_days = (
+        date.fromisoformat(listing_title["report_date"]) - date.fromisoformat(html_title["report_date"])
+    ).days
+    hour_12 = int(filed_match[2])
+    hour_24 = (hour_12 % 12) + (12 if filed_match[4] == "PM" else 0)
+    evening_utc_offset = title_delta_days == 1 and (html_title["amendment_status"] != "none" or hour_24 >= 19)
+    if title_delta_days != 0 and not evening_utc_offset:
+        raise SenateDisclosureError("Senate report title differs from its listing")
     tables = page.select("table")
     if len(tables) != 1 or tuple(text(th) for th in tables[0].select("thead th")) != HEADERS:
         raise SenateDisclosureError("Unexpected Senate transaction table layout")

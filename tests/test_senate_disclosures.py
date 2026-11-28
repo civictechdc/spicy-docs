@@ -1,6 +1,7 @@
 """Exact retained originals and targeted identity/layout/access refusal controls."""
 
 import json
+import re
 from pathlib import Path
 from urllib.parse import parse_qs
 
@@ -173,6 +174,65 @@ def test_native_exact_hour_timestamp_preserves_source_precision():
     assert parse_electronic_ptr(raw, filing)["filed_at_raw"] == "Filed 10/30/2025 @ 5 PM"
     with pytest.raises(SenateDisclosureError, match="timestamp"):
         parse_electronic_ptr(raw.replace(b"@ 5 PM", b"@ 13 PM"), filing)
+
+
+def test_evening_utc_listing_date_offset_and_refusals():
+    # Authentic publisher quirk: evening filings (>= 7 PM EST / 8 PM EDT) appear with UTC date (+1d)
+    # in the search listing title while HTML <h1> prints the Eastern date.
+    row = [
+        "John",
+        "Boozman",
+        "Boozman, John (Senator)",
+        f'<a href="/search/view/ptr/{ORIGINAL}/">Periodic Transaction Report for 06/15/2025</a>',
+        "06/14/2025",
+    ]
+    filing = parse_search(search(rows=[row], recordsTotal=1, recordsFiltered=1), SenateYear(2025), start=0)[2][0]
+    raw = (FIXTURES / "original.html").read_bytes()
+    evening_raw, n_sub = re.subn(rb"Filed\s+06/14/2025\s+@\s+[0-9:]+\s+[AP]M", b"Filed 06/14/2025 @ 8:45 PM", raw)
+    assert n_sub == 1
+    assert parse_electronic_ptr(evening_raw, filing)["transaction_count"] == 7
+
+    # Daytime filing (< 7 PM) cannot shift across UTC midnight and still refuses.
+    daytime_raw, n_day = re.subn(rb"Filed\s+06/14/2025\s+@\s+[0-9:]+\s+[AP]M", b"Filed 06/14/2025 @ 9:45 AM", raw)
+    assert n_day == 1
+    with pytest.raises(SenateDisclosureError, match="title differs"):
+        parse_electronic_ptr(daytime_raw, filing)
+
+    # Reverse (-1 day) or +2 day offsets still refuse even in the evening.
+    with pytest.raises(SenateDisclosureError, match="title differs"):
+        parse_electronic_ptr(evening_raw, {**filing, "report_title": "Periodic Transaction Report for 06/13/2025"})
+    with pytest.raises(SenateDisclosureError, match="title differs"):
+        parse_electronic_ptr(evening_raw, {**filing, "report_title": "Periodic Transaction Report for 06/16/2025"})
+
+    # Amendments inherit the original report's +1 day listing offset even when filed in the morning.
+    amend_row = [
+        "John",
+        "Boozman",
+        "Boozman, John (Senator)",
+        f'<a href="/search/view/ptr/{AMENDED}/">Periodic Transaction Report for 06/15/2025 (Amendment 1)</a>',
+        "07/09/2025",
+    ]
+    amend_filing = parse_search(search(rows=[amend_row], recordsTotal=1, recordsFiltered=1), SenateYear(2025), start=0)[
+        2
+    ][0]
+    assert parse_electronic_ptr((FIXTURES / "amended.html").read_bytes(), amend_filing)["transaction_count"] == 10
+    # Mismatched amendment number still refuses.
+    with pytest.raises(SenateDisclosureError, match="title differs"):
+        parse_electronic_ptr(
+            (FIXTURES / "amended.html").read_bytes(),
+            {**amend_filing, "report_title": "Periodic Transaction Report for 06/15/2025 (Amendment 2)"},
+        )
+
+
+def test_former_senator_role_parenthetical_matches_exact_name_and_refuses_mismatch():
+    raw = (FIXTURES / "original.html").read_bytes().replace(b"(Boozman, John)", b"(Former Senator)")
+    filing = filings()[0]
+    assert parse_electronic_ptr(raw, filing)["filer_heading"].endswith("(Former Senator)")
+    # Unrelated filer name with role parenthetical still refuses.
+    wrong_name, n_name = re.subn(rb"John\s+Boozman", b"Someone Else", raw)
+    assert n_name == 1
+    with pytest.raises(SenateDisclosureError, match="filer differs"):
+        parse_electronic_ptr(wrong_name, filing)
 
 
 def test_open_sets_explicit_user_agent_and_completes_session():
