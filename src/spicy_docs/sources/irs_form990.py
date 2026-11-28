@@ -7,6 +7,7 @@ import hashlib
 import io
 import json
 import re
+import struct
 import sys
 import zlib
 from array import array
@@ -18,7 +19,9 @@ from html.parser import HTMLParser
 from pathlib import Path, PurePosixPath
 from typing import Any, NamedTuple
 from urllib.parse import urljoin
-from zipfile import BadZipFile, ZipFile
+from zipfile import ZIP_BZIP2, ZIP_DEFLATED, ZIP_LZMA, ZIP_STORED, BadZipFile, ZipFile, ZipInfo
+
+import inflate64
 
 from spicy_docs.reading.xml import parse_xml, scan_xml
 
@@ -905,6 +908,135 @@ def _is_safe_zip_member_name(filename: str, *, is_dir: bool = False) -> bool:
     return bool(posix_parts) and not any(part in {".", "..", "/"} for part in posix_parts)
 
 
+_STDLIB_ZIP_METHODS = frozenset({ZIP_STORED, ZIP_DEFLATED, ZIP_BZIP2, ZIP_LZMA})
+_ZIP_DEFLATE64 = 9
+_ZIP_LOCAL_HEADER_SIG = b"PK\x03\x04"
+_ZIP_LOCAL_HEADER_STRUCT = struct.Struct("<4sHHHHHIIIHH")
+_ZIP_FLAG_ENCRYPTED = 0x0001
+_ZIP_FLAG_COMPRESSED_PATCH = 0x0020
+_ZIP_FLAG_STRONG_ENCRYPTION = 0x0040
+_ZIP_FLAG_UTF8 = 0x0800
+_DEFLATE64_CHUNK_BYTES = 65_536
+
+
+def _read_deflate64_member(archive: ZipFile, entry: ZipInfo, *, max_bytes: int) -> bytes:
+    """Stream-decode a PKZIP method-9 (Deflate64 / Enhanced Deflate) member with strict bounds."""
+    fp = archive.fp
+    if fp is None:
+        raise BadZipFile("ZIP archive is closed")
+    if entry.flag_bits & _ZIP_FLAG_ENCRYPTED:
+        raise BadZipFile("ZIP member is encrypted")
+    if entry.flag_bits & _ZIP_FLAG_COMPRESSED_PATCH:
+        raise NotImplementedError("compressed patched data (flag bit 5)")
+    if entry.flag_bits & _ZIP_FLAG_STRONG_ENCRYPTION:
+        raise NotImplementedError("strong encryption (flag bit 6)")
+    if entry.header_offset < 0 or entry.compress_size < 0 or entry.file_size < 0:
+        raise BadZipFile("ZIP member header offsets or sizes are negative")
+
+    fp.seek(entry.header_offset)
+    local_header = fp.read(_ZIP_LOCAL_HEADER_STRUCT.size)
+    if len(local_header) != _ZIP_LOCAL_HEADER_STRUCT.size:
+        raise BadZipFile("Truncated local file header")
+    (
+        sig,
+        _ver,
+        local_flags,
+        local_method,
+        _mtime,
+        _mdate,
+        _local_crc,
+        _local_csize,
+        _local_usize,
+        filename_len,
+        extra_len,
+    ) = _ZIP_LOCAL_HEADER_STRUCT.unpack(local_header)
+    if sig != _ZIP_LOCAL_HEADER_SIG:
+        raise BadZipFile("Bad magic number for local file header")
+    if local_flags & _ZIP_FLAG_ENCRYPTED:
+        raise BadZipFile("Local ZIP header marks member as encrypted")
+    if local_flags & _ZIP_FLAG_COMPRESSED_PATCH:
+        raise NotImplementedError("compressed patched data (flag bit 5)")
+    if local_flags & _ZIP_FLAG_STRONG_ENCRYPTION:
+        raise NotImplementedError("strong encryption (flag bit 6)")
+    if local_method != _ZIP_DEFLATE64:
+        raise BadZipFile("Local ZIP header compression method differs from central directory")
+
+    local_fname = fp.read(filename_len)
+    if len(local_fname) != filename_len:
+        raise BadZipFile("Truncated local file header filename")
+    metadata_encoding = getattr(archive, "metadata_encoding", None) or "cp437"
+    encoding = "utf-8" if (local_flags & _ZIP_FLAG_UTF8) else metadata_encoding
+    try:
+        local_fname_str = local_fname.decode(encoding)
+    except UnicodeDecodeError as error:
+        raise BadZipFile("Local ZIP header filename cannot be decoded") from error
+    orig_filename = getattr(entry, "orig_filename", entry.filename)
+    if local_fname_str != orig_filename:
+        raise BadZipFile("File name in central directory and local header differ")
+
+    if extra_len:
+        extra_field = fp.read(extra_len)
+        if len(extra_field) != extra_len:
+            raise BadZipFile("Truncated local file header extra field")
+
+    payload_start = fp.tell()
+    end_offset = getattr(entry, "_end_offset", None)
+    if (
+        end_offset is not None
+        and end_offset != entry.header_offset
+        and payload_start + entry.compress_size > end_offset
+    ):
+        raise BadZipFile("Overlapped ZIP archive entries")
+
+    inflater = inflate64.Inflater()
+    out = bytearray()
+    crc = 0
+    remaining = entry.compress_size
+    limit = max_bytes + 1
+
+    while remaining > 0:
+        to_read = min(_DEFLATE64_CHUNK_BYTES, remaining)
+        compressed_chunk = fp.read(to_read)
+        if len(compressed_chunk) != to_read:
+            raise BadZipFile("Truncated Deflate64 member payload")
+        remaining -= to_read
+
+        try:
+            decompressed = inflater.inflate(compressed_chunk, limit - len(out))
+        except ValueError as error:
+            raise BadZipFile("Corrupted Deflate64 member payload") from error
+
+        if decompressed:
+            out.extend(decompressed)
+            if len(out) > max_bytes:
+                # Mirror stdlib ZipFile.open(entry).read(max_bytes + 1): stop immediately
+                # at the byte cap without buffering unbounded RAM so the caller reports
+                # oversized_member (IRS990ArchiveStream) or refuses (read_selected_returns).
+                return bytes(out)
+            crc = zlib.crc32(decompressed, crc)
+
+        if inflater.eof and remaining > 0:
+            raise BadZipFile("Unexpected trailing compressed bytes after Deflate64 stream end")
+
+    if not inflater.eof:
+        raise BadZipFile("Truncated or incomplete Deflate64 stream")
+    if len(out) != entry.file_size:
+        raise BadZipFile("Deflate64 decompressed size does not match ZIP header")
+    if (crc & 0xFFFFFFFF) != entry.CRC:
+        raise BadZipFile("Bad CRC-32 for Deflate64 member")
+    return bytes(out)
+
+
+def _read_zip_member(archive: ZipFile, entry: ZipInfo, *, max_bytes: int) -> bytes:
+    """Read one ZIP member bounded to ``max_bytes + 1`` bytes, supporting stdlib methods and Deflate64."""
+    if entry.compress_type in _STDLIB_ZIP_METHODS:
+        with archive.open(entry) as original:
+            return original.read(max_bytes + 1)
+    if entry.compress_type == _ZIP_DEFLATE64:
+        return _read_deflate64_member(archive, entry, max_bytes=max_bytes)
+    raise IRS990Error(f"IRS archive uses unsupported ZIP compression method {entry.compress_type}")
+
+
 def _check_archive_size(source: str | Path | Any) -> None:
     if isinstance(source, (str, Path)):
         try:
@@ -1106,8 +1238,7 @@ class IRS990ArchiveStream(Iterable[IRS990ParsedReturn | IRS990Anomaly | IRS990Sk
                     continue
 
                 try:
-                    with archive.open(entry) as original:
-                        body = original.read(MAX_RETURN_BYTES + 1)
+                    body = _read_zip_member(archive, entry, max_bytes=MAX_RETURN_BYTES)
                 except (BadZipFile, OSError, EOFError, zlib.error, NotImplementedError, RuntimeError) as error:
                     raise IRS990Error("IRS archive is malformed or incomplete") from error
 
@@ -1205,8 +1336,7 @@ def read_selected_returns(stream, *, filings, archive_sha256):
             result = []
             for filing in filings:
                 entry = selected[filing["object_id"]]
-                with archive.open(entry) as original:
-                    body = original.read(MAX_RETURN_BYTES + 1)
+                body = _read_zip_member(archive, entry, max_bytes=MAX_RETURN_BYTES)
                 result.append(
                     parse_return(
                         body,
@@ -1219,5 +1349,5 @@ def read_selected_returns(stream, *, filings, archive_sha256):
                     )
                 )
             return result
-    except (BadZipFile, OSError) as error:
+    except (BadZipFile, OSError, EOFError, zlib.error, NotImplementedError, RuntimeError) as error:
         raise IRS990Error("IRS archive is malformed or incomplete") from error

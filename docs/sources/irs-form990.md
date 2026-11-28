@@ -4,7 +4,10 @@
 reads annual filing-index CSVs, and streams original return XML members directly
 from official bulk ZIP archives without extracting archives to disk or retaining
 whole-document XML DOMs in memory. It uses the shared bounded downloader,
-standard-library ZIP reader, and Expat-backed safe XML scanner (`scan_xml`).
+standard-library ZIP reader (with streaming PKZIP method-9 / Deflate64 decoding
+via `inflate64` for TEOS bulk archives such as `2026_TEOS_XML_05A.zip` and
+`2026_TEOS_XML_05B.zip` that ship Enhanced Deflate members), and Expat-backed
+safe XML scanner (`scan_xml`).
 Downstream financial and schedule interpretation remains in SpicyRegs.
 
 ## Supported official URLs and discovery

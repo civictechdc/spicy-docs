@@ -3,10 +3,13 @@
 import csv
 import hashlib
 import json
+import struct
+import zlib
 from io import BytesIO, StringIO
 from pathlib import Path
-from zipfile import ZipFile
+from zipfile import ZIP_DEFLATED, ZIP_STORED, ZipFile
 
+import inflate64
 import pytest
 
 from spicy_docs.sources import irs_form990 as m
@@ -872,3 +875,293 @@ def test_iter_archive_plain_dict_index_and_narrow_zip_io_exceptions():
     archive_bytes.seek(0)
     with pytest.raises(RuntimeError, match="caller index bug"):
         list(m.iter_archive_returns(archive_bytes, index_by_oid=_BrokenMapping(), archive_sha256="sha256:" + "4" * 64))
+
+
+# --- PKZIP method 9 (Deflate64 / Enhanced Deflate) streaming support ---
+
+
+def _deflate64_compress(data: bytes) -> bytes:
+    deflater = inflate64.Deflater()
+    return deflater.deflate(data) + deflater.flush()
+
+
+def _build_custom_zip(members: list[dict]) -> bytes:
+    """Build a minimal deterministic ZIP with explicit per-member headers/methods (including method 9)."""
+    local_parts = bytearray()
+    central_parts = bytearray()
+    for spec in members:
+        name: str = spec["name"]
+        raw: bytes = spec.get("raw", b"")
+        method: int = spec.get("method", 9)
+        if "payload" in spec:
+            payload: bytes = spec["payload"]
+        elif method == 9:
+            payload = _deflate64_compress(raw)
+        elif method == ZIP_STORED:
+            payload = raw
+        elif method == ZIP_DEFLATED:
+            comp = zlib.compressobj(level=6, wbits=-15)
+            payload = comp.compress(raw) + comp.flush()
+        else:
+            payload = raw
+
+        crc = spec.get("crc", zlib.crc32(raw) & 0xFFFFFFFF)
+        csize = spec.get("compress_size", len(payload))
+        usize = spec.get("file_size", len(raw))
+        cd_flags = spec.get("flag_bits", 0)
+        local_flags = spec.get("local_flags", cd_flags)
+        local_method = spec.get("local_method", method)
+        local_sig = spec.get("local_sig", b"PK\x03\x04")
+        local_name_bytes = spec.get("local_name", name).encode("utf-8")
+        cd_name_bytes = name.encode("utf-8")
+        local_extra: bytes = spec.get("local_extra", b"")
+
+        header_offset = len(local_parts)
+        local_parts.extend(
+            struct.pack(
+                "<4sHHHHHIIIHH",
+                local_sig,
+                21,
+                local_flags,
+                local_method,
+                0,
+                0,
+                crc,
+                csize,
+                usize,
+                len(local_name_bytes),
+                len(local_extra),
+            )
+        )
+        local_parts.extend(local_name_bytes)
+        local_parts.extend(local_extra)
+        local_parts.extend(payload)
+
+        central_parts.extend(
+            struct.pack(
+                "<4sHHHHHHIIIHHHHHII",
+                b"PK\x01\x02",
+                21,
+                21,
+                cd_flags,
+                method,
+                0,
+                0,
+                crc,
+                csize,
+                usize,
+                len(cd_name_bytes),
+                0,
+                0,
+                0,
+                0,
+                0,
+                header_offset,
+            )
+        )
+        central_parts.extend(cd_name_bytes)
+
+    cd_offset = len(local_parts)
+    eocd = struct.pack(
+        "<4sHHHHIIH",
+        b"PK\x05\x06",
+        0,
+        0,
+        len(members),
+        len(members),
+        len(central_parts),
+        cd_offset,
+        0,
+    )
+    return bytes(local_parts) + bytes(central_parts) + eocd
+
+
+def test_deflate64_valid_member_stream_path_mixed_and_multichunk(tmp_path):
+    row_990 = {**ROW, "OBJECT_ID": OID, "RETURN_TYPE": "990"}
+    row_990_2 = {**ROW, "OBJECT_ID": OID2, "RETURN_TYPE": "990"}
+    row_ez = {**ROW, "OBJECT_ID": OID3, "RETURN_TYPE": "990EZ"}
+    row_990_3 = {**ROW, "OBJECT_ID": OID4, "RETURN_TYPE": "990"}
+    idx_map = m.load_index_map(index([row_990, row_990_2, row_ez, row_990_3]), submission_year=2023)
+
+    # Multi-chunk compressed Deflate64 payload (> 65_536 compressed bytes) to exercise chunked streaming
+    incompressible_pad = "".join(
+        f"{(i * 2654435761) & 0xFFFFFFFF:08x}" for i in range(18_000)
+    )  # 144_000 pseudo-random hex chars -> > 70 KiB compressed
+    big_xml = make_return_xml(
+        return_version="2025v6.0",
+        body_xml=(
+            f"<MissionDesc>{incompressible_pad}</MissionDesc>"
+            "<CYTotalRevenueAmt>750</CYTotalRevenueAmt>"
+            "<CYTotalExpensesAmt>500</CYTotalExpensesAmt>"
+            "<CYGrantsAndSimilarPaidAmt>125</CYGrantsAndSimilarPaidAmt>"
+            "<TotalRevenueGrp><TotalRevenueColumnAmt>750</TotalRevenueColumnAmt></TotalRevenueGrp>"
+            "<TotalFunctionalExpensesGrp><TotalAmt>500</TotalAmt></TotalFunctionalExpensesGrp>"
+        ),
+    )
+    big_compressed = _deflate64_compress(big_xml)
+    assert len(big_compressed) > m._DEFLATE64_CHUNK_BYTES
+
+    small_xml = make_return_xml(return_version="2025v4.0")
+    archive_bytes = _build_custom_zip(
+        [
+            {"name": OID + "_public.xml", "raw": small_xml, "method": 9, "local_extra": b"\x01\x02\x03\x04"},
+            # Fast-skipped excluded return type with corrupt payload: must never be decompressed
+            {"name": OID3 + "_public.xml", "raw": b"unused", "payload": b"\xff\xff\xff", "method": 9},
+            # Standard Deflate (method 8) alongside Deflate64 (method 9) in the same archive
+            {"name": OID2 + "_public.xml", "raw": small_xml, "method": ZIP_DEFLATED},
+            # Multi-chunk Deflate64 member (> 64 KiB compressed)
+            {"name": OID4 + "_public.xml", "raw": big_xml, "payload": big_compressed, "method": 9},
+        ]
+    )
+
+    # Test both BytesIO stream and on-disk Path
+    zip_path = tmp_path / "deflate64_mixed.zip"
+    zip_path.write_bytes(archive_bytes)
+    for source in (BytesIO(archive_bytes), zip_path):
+        stream = m.iter_archive_returns(source, index_by_oid=idx_map, archive_sha256="sha256:" + "9" * 64)
+        items = list(stream)
+        parsed = [x for x in items if isinstance(x, m.IRS990ParsedReturn)]
+        assert len(items) == 3 and len(parsed) == 3
+        assert [x.object_id for x in parsed] == [OID, OID2, OID4]
+        assert parsed[0].return_version == "2025v4.0"
+        assert parsed[0].record["form_fields"]["CYTotalRevenueAmt"] == "500"
+        assert parsed[2].return_version == "2025v6.0"
+        assert parsed[2].record["form_fields"]["CYTotalRevenueAmt"] == "750"
+        assert stream.disposition.parsed_returns == 3
+        assert stream.disposition.skipped_excluded_return_type == 1
+        assert stream.disposition.accounted_entries == stream.disposition.total_entries == 4
+
+    # read_selected_returns also decodes method-9 members cleanly
+    selected = m.read_selected_returns(
+        BytesIO(archive_bytes),
+        filings=[filing(row_990), filing(row_990_3)],
+        archive_sha256="sha256:" + "9" * 64,
+    )
+    assert [r["return_version"] for r in selected] == ["2025v4.0", "2025v6.0"]
+
+
+def test_deflate64_corrupt_crc_truncated_wrong_size_and_trailing_fail_closed():
+    idx_map = m.load_index_map(index([ROW]), submission_year=2023)
+    valid_xml = make_return_xml()
+    valid_comp = _deflate64_compress(valid_xml)
+    valid_crc = zlib.crc32(valid_xml) & 0xFFFFFFFF
+
+    # Trailing bytes extending into a subsequent chunk (> 65_536 B compressed total)
+    trailing_payload = valid_comp + (b"\x00" * (m._DEFLATE64_CHUNK_BYTES + 16))
+
+    bad_archives = [
+        # 1. Corrupted CRC-32
+        _build_custom_zip([{"name": OID + "_public.xml", "raw": valid_xml, "method": 9, "crc": valid_crc ^ 1}]),
+        # 2. Corrupted compressed bitstream
+        _build_custom_zip(
+            [{"name": OID + "_public.xml", "raw": valid_xml, "payload": b"\xff\xff\xff\xff\x00\x01", "method": 9}]
+        ),
+        # 3. Truncated compressed stream by 1 byte (eof is False)
+        _build_custom_zip([{"name": OID + "_public.xml", "raw": valid_xml, "payload": valid_comp[:-1], "method": 9}]),
+        # 4. Empty compressed stream (compress_size == 0, eof is False)
+        _build_custom_zip([{"name": OID + "_public.xml", "raw": valid_xml, "payload": b"", "method": 9}]),
+        # 5. Declared compress_size longer than remaining file bytes
+        _build_custom_zip(
+            [
+                {
+                    "name": OID + "_public.xml",
+                    "raw": valid_xml,
+                    "payload": valid_comp,
+                    "compress_size": len(valid_comp) + 1000,
+                    "method": 9,
+                }
+            ]
+        ),
+        # 6. Wrong uncompressed file_size (mismatch against actual decompressed byte length)
+        _build_custom_zip(
+            [{"name": OID + "_public.xml", "raw": valid_xml, "file_size": len(valid_xml) + 1, "method": 9}]
+        ),
+        _build_custom_zip(
+            [{"name": OID + "_public.xml", "raw": valid_xml, "file_size": len(valid_xml) - 1, "method": 9}]
+        ),
+        # 7. Unexpected trailing compressed bytes after Deflate64 EOF across chunk boundary
+        _build_custom_zip([{"name": OID + "_public.xml", "raw": valid_xml, "payload": trailing_payload, "method": 9}]),
+        # 8. Local file header mismatches (bad magic, filename mismatch, method mismatch)
+        _build_custom_zip([{"name": OID + "_public.xml", "raw": valid_xml, "method": 9, "local_sig": b"BAD!"}]),
+        _build_custom_zip(
+            [{"name": OID + "_public.xml", "raw": valid_xml, "method": 9, "local_name": OID2 + "_public.xml"}]
+        ),
+        _build_custom_zip([{"name": OID + "_public.xml", "raw": valid_xml, "method": 9, "local_method": 8}]),
+    ]
+
+    for bad_raw in bad_archives:
+        with pytest.raises(m.IRS990Error, match="malformed or incomplete"):
+            list(m.iter_archive_returns(BytesIO(bad_raw), index_by_oid=idx_map, archive_sha256="sha256:" + "8" * 64))
+        with pytest.raises(m.IRS990Error, match="malformed or incomplete"):
+            m.read_selected_returns(BytesIO(bad_raw), filings=[filing()], archive_sha256="sha256:" + "8" * 64)
+
+
+def test_deflate64_oversized_member_and_zip_bomb_bounded(monkeypatch):
+    idx_map = m.load_index_map(index([ROW]), submission_year=2023)
+    # 4 MiB of zeros compresses to ~160 B under Deflate64 -> genuine high-ratio zip bomb
+    bomb_raw = b"\x00" * (4 * 1024 * 1024)
+    bomb_comp = _deflate64_compress(bomb_raw)
+    assert len(bomb_comp) < 4096
+
+    # Case 1: Declared entry.file_size exceeds MAX_RETURN_BYTES -> refused before decompression
+    declared_oversized = _build_custom_zip(
+        [{"name": OID + "_public.xml", "raw": bomb_raw, "payload": bomb_comp, "method": 9}]
+    )
+    # Case 2: Forged entry.file_size header (64 B) hides 4 MiB Deflate64 bomb -> capped at MAX_RETURN_BYTES + 1
+    forged_bomb = _build_custom_zip(
+        [{"name": OID + "_public.xml", "raw": bomb_raw, "payload": bomb_comp, "file_size": 64, "method": 9}]
+    )
+
+    monkeypatch.setattr(m, "MAX_RETURN_BYTES", 1024)
+
+    s1 = m.iter_archive_returns(BytesIO(declared_oversized), index_by_oid=idx_map, archive_sha256="sha256:" + "7" * 64)
+    items1 = list(s1)
+    assert len(items1) == 1 and isinstance(items1[0], m.IRS990Anomaly)
+    assert items1[0].reason == "oversized_member"
+    assert "ZIP member exceeds 1024 bytes" in items1[0].detail
+
+    s2 = m.iter_archive_returns(BytesIO(forged_bomb), index_by_oid=idx_map, archive_sha256="sha256:" + "7" * 64)
+    items2 = list(s2)
+    assert len(items2) == 1 and isinstance(items2[0], m.IRS990Anomaly)
+    assert items2[0].reason == "oversized_member"
+    assert "Decompressed XML exceeds 1024 bytes" in items2[0].detail
+
+    # read_selected_returns also refuses the forged bomb cleanly
+    with pytest.raises(m.IRS990Error):
+        m.read_selected_returns(BytesIO(forged_bomb), filings=[filing()], archive_sha256="sha256:" + "7" * 64)
+
+
+def test_deflate64_encrypted_unsafe_path_and_unsupported_method_refused():
+    idx_map = m.load_index_map(index([ROW]), submission_year=2023)
+    valid_xml = make_return_xml()
+
+    # 1. Central-directory encrypted flag on method=9 refused BEFORE decompression (even with garbage payload)
+    enc_cd = _build_custom_zip(
+        [{"name": OID + "_public.xml", "raw": valid_xml, "payload": b"\xff\xff", "method": 9, "flag_bits": 1}]
+    )
+    enc_stream = m.iter_archive_returns(BytesIO(enc_cd), index_by_oid=idx_map, archive_sha256="sha256:" + "6" * 64)
+    enc_items = list(enc_stream)
+    assert len(enc_items) == 1 and isinstance(enc_items[0], m.IRS990Anomaly)
+    assert enc_items[0].reason == "encrypted_member"
+    with pytest.raises(m.IRS990Error, match="encrypted"):
+        m.read_selected_returns(BytesIO(enc_cd), filings=[filing()], archive_sha256="sha256:" + "6" * 64)
+
+    # 2. Local-only encrypted flag spoof (CD flag_bits=0, local_flags=1) fails closed
+    enc_local = _build_custom_zip(
+        [{"name": OID + "_public.xml", "raw": valid_xml, "method": 9, "flag_bits": 0, "local_flags": 1}]
+    )
+    with pytest.raises(m.IRS990Error, match="malformed or incomplete"):
+        list(m.iter_archive_returns(BytesIO(enc_local), index_by_oid=idx_map, archive_sha256="sha256:" + "6" * 64))
+
+    # 3. Zip-slip member path on method=9 refused BEFORE decompression
+    slip = _build_custom_zip([{"name": f"../evil/{OID}_public.xml", "raw": valid_xml, "payload": b"\xff", "method": 9}])
+    slip_items = list(m.iter_archive_returns(BytesIO(slip), index_by_oid=idx_map, archive_sha256="sha256:" + "6" * 64))
+    assert len(slip_items) == 1 and isinstance(slip_items[0], m.IRS990Anomaly)
+    assert slip_items[0].reason == "unsafe_member_path"
+
+    # 4. Truly unsupported compression method (method=99) fails closed cleanly naming the method
+    unsupported = _build_custom_zip([{"name": OID + "_public.xml", "raw": valid_xml, "method": 99}])
+    with pytest.raises(m.IRS990Error, match="unsupported ZIP compression method 99"):
+        list(m.iter_archive_returns(BytesIO(unsupported), index_by_oid=idx_map, archive_sha256="sha256:" + "6" * 64))
+    with pytest.raises(m.IRS990Error, match="unsupported ZIP compression method 99"):
+        m.read_selected_returns(BytesIO(unsupported), filings=[filing()], archive_sha256="sha256:" + "6" * 64)
