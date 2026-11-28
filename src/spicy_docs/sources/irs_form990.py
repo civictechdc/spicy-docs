@@ -1138,21 +1138,26 @@ class IRS990ArchiveStream(Iterable[IRS990ParsedReturn | IRS990Anomaly | IRS990Sk
             raise IRS990Error("IRS archive on_anomaly must be 'yield' or 'raise'")
         if archive_year is not None:
             _validate_submission_year(archive_year)
+        url_year: int | None = None
         if archive_url is not None:
             validate_url(archive_url)
             if not archive_url.endswith(".zip"):
                 raise IRS990Error("IRS archive_url must select an official ZIP archive")
-            if archive_year is not None and not archive_url.startswith(f"{BASE_URL}{archive_year}/"):
+            url_year = int(archive_url.removeprefix(BASE_URL).split("/", 1)[0])
+            if archive_year is not None and url_year != archive_year:
                 raise IRS990Error("IRS archive_url differs from archive_year")
         adjacent_index_year = _LEGACY_ADJACENT_INDEX_YEARS.get(archive_year) if archive_year is not None else None
+        if adjacent_index_year is not None and archive_url is None:
+            raise IRS990Error("IRS 2019–2020 archive matching requires a validated archive_url")
         if adjacent_index_year is not None and secondary_index_by_oid is None:
             raise IRS990Error("IRS 2019–2020 archive matching requires secondary_index_by_oid")
         if adjacent_index_year is None and (secondary_index_by_oid is not None or allow_xml_only):
             raise IRS990Error("IRS secondary index matching and XML-only admission require archive_year 2019 or 2020")
+        primary_index_year = archive_year if archive_year is not None else url_year
         if (
-            archive_year is not None
+            primary_index_year is not None
             and isinstance(index_by_oid, IRS990IndexMap)
-            and index_by_oid.submission_year != archive_year
+            and index_by_oid.submission_year != primary_index_year
         ):
             raise IRS990Error("IRS primary index year differs from archive_year")
         if (
@@ -1164,6 +1169,7 @@ class IRS990ArchiveStream(Iterable[IRS990ParsedReturn | IRS990Anomaly | IRS990Sk
         self._index_by_oid = index_by_oid
         self._secondary_index_by_oid = secondary_index_by_oid
         self._archive_year = archive_year
+        self._primary_index_year = primary_index_year
         self._adjacent_index_year = adjacent_index_year
         self._allow_xml_only = allow_xml_only
         self._archive_sha256 = archive_sha256
@@ -1274,7 +1280,7 @@ class IRS990ArchiveStream(Iterable[IRS990ParsedReturn | IRS990Anomaly | IRS990Sk
                 seen_oids.add(oid)
 
                 index_map = self._index_by_oid
-                index_year = self._archive_year
+                index_year = self._primary_index_year
                 index_match = None
                 if secondary is not None:
                     index_match = "same_year"
@@ -1298,7 +1304,14 @@ class IRS990ArchiveStream(Iterable[IRS990ParsedReturn | IRS990Anomaly | IRS990Sk
                     index_year = index_map.submission_year
                 elif oid in index_map:
                     filing = index_map[oid]
-                    rtype = filing["native_index"]["RETURN_TYPE"]
+                    native_index = filing.get("native_index")
+                    if (
+                        not isinstance(native_index, Mapping)
+                        or filing.get("object_id") != oid
+                        or native_index.get("OBJECT_ID") != oid
+                    ):
+                        raise IRS990Error("IRS index row OBJECT_ID differs from archive member OBJECT_ID")
+                    rtype = native_index["RETURN_TYPE"]
                     row_year = filing.get("submission_year")
                     if index_year is not None and (type(row_year) is not int or row_year != index_year):
                         raise IRS990Error("IRS index row year differs from its declared index year")

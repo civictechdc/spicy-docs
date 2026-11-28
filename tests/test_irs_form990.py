@@ -1335,6 +1335,10 @@ def test_legacy_xml_only_excludes_valid_non_990_returns(yield_skipped):
 @pytest.mark.parametrize(
     ("options", "message"),
     [
+        ({"archive_url": None}, "requires a validated archive_url"),
+        ({"archive_year": None, "secondary_index_by_oid": None, "allow_xml_only": False,
+          "archive_url": m.BASE_URL + "2021/2021_TEOS_XML_01A.zip",
+          "index_by_oid": m.load_index_map(index([]), submission_year=2020)}, "primary index year"),
         ({"secondary_index_by_oid": None, "allow_xml_only": False}, "requires secondary_index_by_oid"),
         ({"secondary_index_by_oid": None, "allow_xml_only": True}, "requires secondary_index_by_oid"),
         ({"archive_year": None, "secondary_index_by_oid": None}, "require archive_year 2019 or 2020"),
@@ -1401,11 +1405,95 @@ def test_legacy_cross_year_match_still_checks_xml_against_matched_index():
     stream = legacy_archive_stream(
         {"name": f"{OID}_public.xml", "raw": make_return_xml()},
         secondary_index_by_oid=secondary,
-        archive_url=None,
     )
     (item,) = list(stream)
     assert isinstance(item, m.IRS990Anomaly) and item.reason == "parse_error"
     assert "differs from the index" in item.detail
+
+
+def test_mapping_row_mismatched_object_id_and_url_year_refuse():
+    wrong_row = filing({**ROW, "OBJECT_ID": OID2}, submission_year=2020)
+    with pytest.raises(m.IRS990Error, match="OBJECT_ID differs from archive member"):
+        list(
+            legacy_archive_stream(
+                {"name": f"{OID}_public.xml", "raw": make_return_xml()},
+                index_by_oid={OID: wrong_row},
+            )
+        )
+    # Even without archive_year, a 2021 archive_url must refuse a 2020 plain-mapping index row.
+    with pytest.raises(m.IRS990Error, match="declared index year"):
+        list(
+            m.iter_archive_returns(
+                BytesIO(_build_custom_zip([{"name": f"{OID}_public.xml", "raw": make_return_xml()}])),
+                index_by_oid={OID: filing(ROW, submission_year=2020)},
+                archive_sha256="sha256:" + "b" * 64,
+                archive_url=m.BASE_URL + "2021/2021_TEOS_XML_01A.zip",
+            )
+        )
+
+
+def test_retained_legacy_irs_witnesses_archive_stream():
+    fx = Path(__file__).parent / "fixtures" / "irs_form990"
+    cross_raw = (fx / "201900529349300110_public.xml").read_bytes()
+    xml990_raw = (fx / "202000109349300300_public.xml").read_bytes()
+    xml990ez_raw = (fx / "202000139349200015_public.xml").read_bytes()
+
+    cross_row = {
+        "RETURN_ID": "17219645",
+        "FILING_TYPE": "EFILE",
+        "EIN": "341265529",
+        "TAX_PERIOD": "201812",
+        "SUB_DATE": "7/15/2020 5:20:28 PM",
+        "TAXPAYER_NAME": "ASHLAND COUNTY RESIDENTIAL SERVICES",
+        "RETURN_TYPE": "990",
+        "DLN": "93493052001109",
+        "OBJECT_ID": "201900529349300110",
+    }
+    # 1. Cross-year witness from download990xml_2019_1.zip matched in index_2020.csv stays submission_year=2019.
+    s19 = legacy_archive_stream(
+        {"name": "201900529349300110_public.xml", "raw": cross_raw},
+        archive_year=2019,
+        archive_url=m.BASE_URL + "2019/download990xml_2019_1.zip",
+        index_by_oid=m.load_index_map(index([]), submission_year=2019),
+        secondary_index_by_oid=m.load_index_map(index([cross_row]), submission_year=2020),
+    )
+    (cross_item,) = list(s19)
+    assert isinstance(cross_item, m.IRS990ParsedReturn)
+    assert cross_item.object_id == "201900529349300110"
+    assert cross_item.record["submission_year"] == 2019
+    assert cross_item.record["index_year"] == 2020
+    assert cross_item.record["index_match"] == "adjacent_year"
+    assert cross_item.record["header"]["EIN"] == "341265529"
+    assert cross_item.record["native_index"]["EIN"] == "341265529"
+    assert cross_item.record["native_index"]["TAXPAYER_NAME"] == "ASHLAND COUNTY RESIDENTIAL SERVICES"
+    assert cross_item.record["native_index"]["RETURN_ID"] == "17219645"
+
+    # 2. XML-only Form 990 + XML-only excluded Form 990-EZ from download990xml_2020_1.zip.
+    s20 = legacy_archive_stream(
+        {"name": "202000109349300300_public.xml", "raw": xml990_raw},
+        {"name": "202000139349200015_public.xml", "raw": xml990ez_raw},
+        archive_year=2020,
+        archive_url=m.BASE_URL + "2020/download990xml_2020_1.zip",
+        index_by_oid=m.load_index_map(index([]), submission_year=2020),
+        secondary_index_by_oid=m.load_index_map(index([]), submission_year=2019),
+        yield_skipped=True,
+    )
+    parsed_item, skipped_item = list(s20)
+    assert isinstance(parsed_item, m.IRS990ParsedReturn)
+    assert parsed_item.object_id == "202000109349300300"
+    assert parsed_item.record["submission_year"] == 2020
+    assert parsed_item.record["index_match"] == "xml_only_unindexed"
+    assert parsed_item.record["return_id"] is None
+    assert parsed_item.record["native_index"] is None
+    assert parsed_item.record["tax_period"] == "201907"
+    assert parsed_item.record["organization_name"] is not None
+    assert isinstance(skipped_item, m.IRS990SkippedMember)
+    assert skipped_item == m.IRS990SkippedMember(
+        "202000139349200015_public.xml", "202000139349200015", "990EZ", "excluded_return_type"
+    )
+    assert s20.disposition.anomalies == 0
+    assert s20.disposition.parsed_by_index_match == {"xml_only_unindexed": 1}
+    assert s20.disposition.excluded_by_index_match == {"xml_only_unindexed": 1}
 
 
 def test_modern_archive_refuses_legacy_options_and_keeps_strict_misses():
